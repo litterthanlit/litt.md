@@ -59,10 +59,10 @@ const toList = (v: string | string[] | undefined): string[] => (Array.isArray(v)
 const trigger =
   "group/trigger flex min-h-control-md w-full cursor-pointer items-center gap-4 rounded-control py-3 text-left text-body text-fg font-normal " +
   "data-[state=open]:font-title " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-matter " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** Sections that open in place: titles in ink split by hairlines, the open one at weight, its content under it. */
 export function Accordion<M extends boolean = false>({

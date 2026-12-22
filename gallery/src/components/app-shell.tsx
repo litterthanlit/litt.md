@@ -174,7 +174,7 @@ export function SidebarNav({ label, heading, children }: SidebarNavProps) {
 const row =
   "relative flex w-full items-center gap-3 rounded-control px-3 whitespace-nowrap select-none after:absolute after:inset-x-0 after:-inset-y-0.5 " +
   "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 export type SidebarLinkProps = Omit<ComponentProps<"a">, "ref"> & {
   /** Marks the page you are on: sets aria-current="page" and fills the row. Set it on at most one link. */

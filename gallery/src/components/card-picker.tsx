@@ -127,7 +127,7 @@ export function CardPicker<T extends string>({
                 "relative flex min-h-16 min-w-0 select-none items-center gap-3 rounded-surface bg-surface-1 p-3 text-left [-webkit-tap-highlight-color:transparent] " +
                 (device ? "" : "transition-colors duration-(--dur-instant) ease-matter ") +
                 (off ? "cursor-not-allowed" : "cursor-pointer") +
-                (off || picked ? "" : " " + HAND + (device ? " active:[transform:translateY(var(--press-depth))]" : ""))
+                (off || picked ? "" : " " + HAND + (device ? " active:translate-y-(--press-sink)" : ""))
               }
             >
               <input
@@ -186,7 +186,7 @@ export function CardPicker<T extends string>({
               )}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-surface peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
+                className="pointer-events-none absolute inset-0 rounded-surface peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-focus"
               />
             </label>
           );
@@ -564,7 +564,7 @@ export function CoverPicker({ covers, value, defaultValue, onValueChange, label 
                   tabIndex={on ? 0 : -1}
                   onClick={() => pick(i, true)}
                   onKeyDown={(e) => onKey(e, i)}
-                  className="matter-target relative grid size-9 cursor-pointer place-items-center rounded-pill sm:size-11 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
+                  className="matter-target relative grid size-9 cursor-pointer place-items-center rounded-pill sm:size-11 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
                 >
                   <motion.span
                     aria-hidden="true"

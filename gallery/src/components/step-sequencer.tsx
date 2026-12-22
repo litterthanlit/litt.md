@@ -284,8 +284,8 @@ function RackBody({
                         aria-label={`${lane.name}, step ${i + 1}${on ? ", active" : ""}`}
                         onClick={() => toggleStep(lane.id, i)}
                         className={
-                          "relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-control border transition-colors duration-(--dur-instant) ease-matter pointer-coarse:h-control-md " +
-                          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                          "relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-control border matter-press pointer-coarse:h-control-md " +
+                          "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " +
                           (on
                             ? isNow
                               ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight]"

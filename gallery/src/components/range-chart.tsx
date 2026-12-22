@@ -171,7 +171,7 @@ const PAGE = 10; // bars a Page key moves when there are no segments
 
 /** What a finger holding a segment shows: the fg 6% fill that rows and tabs share, and the hover text color. */
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
-const RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const RING = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 /** The rail draws an edge slider's focus ring on its cap's face, so the ring is the cap's shape and not the slider's box. */
 const CAP_RING =
   "[&:has([data-edge=from]:focus-visible)_[data-cap=from]]:outline-2 [&:has([data-edge=from]:focus-visible)_[data-cap=from]]:outline-offset-2 [&:has([data-edge=from]:focus-visible)_[data-cap=from]]:outline-focus " +
@@ -749,9 +749,9 @@ export function RangeChart({
                     aria-label={`${s.label} ${percent(s.share)}`}
                     onClick={() => settleTo([s.start, s.end - 1], true)}
                     className={
-                      "@container matter-target relative flex h-full min-w-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-caption font-title select-none " +
-                      "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                      "@container matter-target matter-press-wide relative isolate flex h-full min-w-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-caption font-title select-none " +
+                      "[-webkit-tap-highlight-color:transparent] " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                       (disabled ? "cursor-not-allowed text-fg-disabled" : pressed ? "cursor-pointer text-fg" : "cursor-pointer text-fg-subtle hover:text-fg " + PRESS)
                     }
                   >
@@ -760,7 +760,7 @@ export function RangeChart({
                         layoutId="segment"
                         transition={glide}
                         aria-hidden="true"
-                        className="absolute inset-0 rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--block-lift) forced-colors:border-2"
+                        className="absolute inset-0 -z-1 rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--block-lift) forced-colors:border-2"
                       />
                     )}
                     {/* The padding is inside the container, so the queries measure the whole segment and a narrow one

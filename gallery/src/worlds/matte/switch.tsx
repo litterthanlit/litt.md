@@ -9,9 +9,9 @@ import type { SwitchBodyProps } from "@/components/switch";
 
 const track =
   "[--sw-travel:16px] peer relative z-1 inline-flex h-[26px] w-[42px] shrink-0 cursor-pointer touch-pan-y self-center rounded-pill " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color] duration-(--dur-instant) ease-matter motion-reduce:transition-none " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const off = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]";
 const on = "bg-fg forced-colors:bg-[Highlight]";

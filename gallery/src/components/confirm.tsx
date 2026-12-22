@@ -153,10 +153,10 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
         className={
           "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-4px)] [-webkit-tap-highlight-color:transparent] " +
           "transition-[translate,background-color] duration-(--dur-instant) ease-matter " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
           (disabled
             ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
-            : "bg-cap text-fg shadow-(--cap-lift) " + (done ? "cursor-default" : "cursor-grab active:translate-y-(--press-depth) active:cursor-grabbing active:bg-cap-held active:shadow-(--cap-press)"))
+            : "bg-cap text-fg shadow-(--cap-lift) " + (done ? "cursor-default" : "cursor-grab active:translate-y-(--press-sink) active:cursor-grabbing active:bg-cap-held active:shadow-(--cap-press)"))
         }
       >
         {done ? (
@@ -475,7 +475,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omi
         onBlur={end}
         className={
           "matter-target relative isolate grid h-control-md w-full touch-none place-items-center overflow-hidden rounded-control px-4 text-body font-title select-none pointer-coarse:h-control-lg " +
-          "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+          "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
           (disabled ? "cursor-not-allowed bg-surface-2 text-fg-subtle" : "bg-block text-fg " + (done ? "cursor-default" : "cursor-pointer"))
         }
       >
@@ -484,7 +484,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omi
         <motion.span
           aria-hidden="true"
           data-part={depth ? "mark" : undefined}
-          className="absolute inset-0 overflow-hidden bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+          className="absolute inset-0 overflow-hidden bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
           style={{ x: outer }}
         >
           <motion.span className="absolute inset-0 grid place-items-center px-4" style={{ x: inner }}>

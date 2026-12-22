@@ -125,7 +125,7 @@ const TRAVEL = 44;
 /** How far a finger moves before a press becomes a drag, in px. */
 const SLOP = 4;
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The tray is the button, sunk into the surface (--tray, --tray-shade), as on the boards of 26 October. The row's label
    is stretched over the whole row, so the tray sits above it (z-1) and a press on the tray itself still lands on the
@@ -134,7 +134,7 @@ const tray =
   "[--sw-travel:44px] " +
   "peer relative z-1 inline-flex h-8 w-23 shrink-0 cursor-pointer touch-pan-y items-center self-start overflow-hidden rounded-control p-0.5 " +
   "bg-tray shadow-(--tray-shade) " +
-  "transition-[background-color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "enabled:group-hover/switch:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border forced-colors:p-px " + // the border is real, so the padding gives it back its px

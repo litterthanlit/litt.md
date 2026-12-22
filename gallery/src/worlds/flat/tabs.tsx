@@ -19,10 +19,10 @@ const press =
 
 const trigger =
   "matter-target relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none rounded-pill font-title " +
-  "text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:text-fg " +
+  "text-fg-muted matter-press hover:text-fg data-[state=active]:text-fg " +
   press + " " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /** The open tab carries the rule, kept mounted under its label so it glides. */
 export function TabsTriggerFlatBody({ value, active, shapeClass, enter, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {

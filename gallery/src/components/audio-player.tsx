@@ -325,7 +325,7 @@ function AudioPlayerDepthBody({ title, subtitle, playing: isPlaying, time, total
           aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
           aria-pressed={isPlaying}
           onClick={toggle}
-          className="matter-target relative z-[3] grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-fg transition-[opacity,transform] duration-(--dur-instant) ease-matter hover:opacity-70 motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+          className="matter-target relative z-[3] grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-fg matter-press hover:opacity-70 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
         >
           <AnimatePresence mode="wait" initial={false}>
             {isPlaying ? (

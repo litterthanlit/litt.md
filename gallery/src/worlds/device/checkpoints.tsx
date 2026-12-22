@@ -19,10 +19,10 @@ import { CHECKPOINTS, VERB, turnsIn, type CheckpointsProps } from "@/components/
 
 const KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key px-3 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
+  "matter-press " +
+  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border ";
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -128,7 +128,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
         aria-labelledby={`${uid}-title`}
         aria-activedescendant={`${uid}-cp-${at(pick)?.id}`}
         onKeyDown={onKeyDown}
-        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {checkpoints.map((c, i) => {
           const sel = i === pick;
@@ -143,8 +143,8 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
               onClick={() => move(i)}
               className={
                 "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
-                "transition-colors duration-(--dur-instant) ease-matter " +
-                (sel ? "bg-select forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "hover:bg-surface-2")
+                "matter-press " +
+                (sel ? "bg-select forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "hover:bg-surface-2")
               }
             >
               <span className="flex min-w-0 items-baseline gap-2.5">

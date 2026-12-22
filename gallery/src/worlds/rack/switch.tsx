@@ -15,14 +15,14 @@
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The key is the button. The row's label is stretched over the whole row, so the key sits above it (z-1). */
 const key =
   "[--sw-travel:24px] " +
   "peer relative z-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
   "text-caption font-title leading-none select-none " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "disabled:cursor-not-allowed forced-colors:border " +
   focusRing;
 
@@ -30,7 +30,7 @@ const key =
 const off =
   "bg-block text-fg-muted shadow-(--block-lift) enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press)";
 const lit =
-  "bg-accent text-accent-fg shadow-(--block-lift) enabled:hover:bg-accent-hover enabled:active:shadow-(--block-press) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+  "bg-accent text-accent-fg shadow-(--block-lift) enabled:hover:bg-accent-hover enabled:active:shadow-(--block-press) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 const flat = "bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]";
 
 /** Rack, the toggle key: its word on its face, lit when on. */

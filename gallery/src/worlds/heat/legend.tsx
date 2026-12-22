@@ -56,7 +56,7 @@ export function LegendHeatBody({ label, items, lines, className, noteId, note, p
             className={
               "group/leg matter-target relative inline-flex h-control-sm shrink-0 items-center gap-2 rounded-none border border-line bg-canvas px-2.5 whitespace-nowrap select-none " +
               "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md forced-colors:border " +
-              "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
               (last ? "cursor-default" : "cursor-pointer hover:border-line-strong hover:bg-surface-1 pointer-coarse:active:bg-surface-1")
             }
             onClick={(e) => press(e, item.name)}

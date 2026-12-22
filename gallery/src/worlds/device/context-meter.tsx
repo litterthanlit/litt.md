@@ -18,10 +18,10 @@ const SEGMENTS = 24;
 const MICRO_KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block px-2.5 text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
+  "matter-press " +
+  "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 /** Device: the smoked-LCD instrument with a listbox of its sources and one Compact key. */
 export function ContextMeterDeviceBody({ title, sources, limit, used, share, nearly, onCompact, className }: ContextMeterBodyProps) {
@@ -164,7 +164,7 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
         aria-labelledby={`${uid}-title`}
         aria-activedescendant={active ? `${uid}-b-${activeIdx}` : undefined}
         onKeyDown={onListKeyDown}
-        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {sources.map((bucket, idx) => {
           const selectedRow = bucket.name === active?.name;
@@ -178,9 +178,9 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
               onClick={() => selectIdx(idx)}
               className={
                 "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
-                "transition-colors duration-(--dur-instant) ease-matter " +
+                "matter-press " +
                 (selectedRow
-                  ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                  ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                   : "text-fg hover:bg-surface-2")
               }
             >

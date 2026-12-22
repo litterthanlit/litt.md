@@ -41,7 +41,7 @@
  *   lamp in its series' hue (bodies/). Rack is a row of track names, each beside a small clip swatch (the hue's tint in its
  *   mark edge); a hidden series is an empty outline (worlds/rack/legend.tsx).
  */
-import { useId, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from "react";
+import { useId, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { LegendFlatBody } from "@/worlds/flat/legend";
 import { LegendDeviceBody } from "@/worlds/device/legend";
@@ -143,18 +143,12 @@ export type LegendBodyProps = {
 
 const LEGEND_NOTE = "At least one series stays shown.";
 
-/* A block changes in the instant tier's colors, and sinks by transform: the cast, the face and the travel. */
-const flip: CSSProperties = {
-  transitionProperty: "transform, color, background-color, box-shadow",
-  transitionDuration: "var(--dur-instant)",
-  transitionTimingFunction: "var(--ease-out)",
-};
 /* A block standing in the tray, and a bay with no block in it (hidden): the cut's own shade, flush with the floor. */
 const standing = "bg-block text-fg shadow-[var(--highlight),var(--block-lift)]";
 const flush = "bg-transparent text-fg shadow-(--cut-shade)";
 const handle =
   "hover:bg-[color-mix(in_oklab,var(--block),transparent_55%)] " +
-  "active:shadow-[var(--highlight),var(--block-press)] active:[transform:translateY(var(--press-depth))]";
+  "active:shadow-[var(--highlight),var(--block-press)] active:translate-y-(--press-sink)";
 
 /** Press, blocks in a tray: a shown series is a block with its hue chip, a hidden one sinks flush and says Hidden. */
 function PressBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
@@ -175,11 +169,10 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
             aria-disabled={last || undefined}
             aria-describedby={last ? noteId : undefined}
             aria-keyshortcuts="Alt+Enter"
-            style={flip}
             className={
               "matter-target relative inline-flex h-control-sm grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 " +
               "whitespace-nowrap select-none text-small [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md forced-colors:border " +
-              "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
               (shown ? standing : flush + " forced-colors:border-dashed") +
               (last ? " cursor-default" : " cursor-pointer " + handle)
             }

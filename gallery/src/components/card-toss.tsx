@@ -336,7 +336,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
         data-slot="stack"
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
-        className="relative mt-1 mb-6 aspect-[4/5] w-full max-w-64 touch-pan-y cursor-grab rounded-surface select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus active:cursor-grabbing [-webkit-tap-highlight-color:transparent]"
+        className="relative mt-1 mb-6 aspect-[4/5] w-full max-w-64 touch-pan-y cursor-grab rounded-surface select-none focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus active:cursor-grabbing [-webkit-tap-highlight-color:transparent]"
       >
         {cards.map((card, index) => (
           <CardFace key={card.id} card={card} index={index} total={cards.length} rig={rigOf(card.id)} pull={pull} z={order.includes(card.id) ? SHOWN + 8 - order.indexOf(card.id) : 20} />
@@ -348,7 +348,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
               type="button"
               data-depth-shuffle=""
               onClick={shuffle}
-              className="matter-target relative inline-flex h-control-md cursor-pointer items-center rounded-pill bg-accent px-5 text-small font-title text-accent-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-safe:active:scale-[var(--press-scale)] forced-colors:border [-webkit-tap-highlight-color:transparent]"
+              className="matter-target relative inline-flex h-control-md cursor-pointer items-center rounded-pill bg-accent px-5 text-small font-title text-accent-fg matter-press hover:bg-accent-hover focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
             >
               Shuffle again
             </button>
@@ -362,7 +362,7 @@ export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss,
           data-depth-undo=""
           onClick={undo}
           disabled={gone.length === 0}
-          className="matter-target relative inline-flex h-control-md cursor-pointer items-center gap-2 rounded-pill bg-block px-4 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-(--block-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 motion-safe:active:scale-[var(--press-scale)] forced-colors:border [-webkit-tap-highlight-color:transparent]"
+          className="matter-target relative inline-flex h-control-md cursor-pointer items-center gap-2 rounded-pill bg-block px-4 text-small font-title text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border [-webkit-tap-highlight-color:transparent]"
         >
           <UndoIcon size={16} />
           Undo

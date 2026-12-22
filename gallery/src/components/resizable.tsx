@@ -284,7 +284,7 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
         /* Flat: no line; a small grey grip pill stands at the middle of the handle. */
         "in-[[data-material=flat],[data-material=matte]]:bg-transparent in-[[data-material=flat],[data-material=matte]]:hover:bg-transparent in-[[data-material=flat],[data-material=matte]]:data-[dragging]:bg-transparent in-[[data-material=flat],[data-material=matte]]:after:absolute in-[[data-material=flat],[data-material=matte]]:after:top-1/2 in-[[data-material=flat],[data-material=matte]]:after:left-1/2 in-[[data-material=flat],[data-material=matte]]:after:-translate-1/2 in-[[data-material=flat],[data-material=matte]]:after:rounded-pill in-[[data-material=flat],[data-material=matte]]:after:bg-line-strong in-[[data-material=flat],[data-material=matte]]:hover:after:bg-fg-subtle in-[[data-material=flat],[data-material=matte]]:data-[dragging]:after:bg-fg-subtle",
         "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-line-strong data-[dragging]:bg-fg-subtle",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus",
         /* The hit area: 24px, or 44px under a finger, centered on the hairline. */
         "before:absolute",
         horizontal

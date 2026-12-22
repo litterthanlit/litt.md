@@ -155,11 +155,11 @@ export function Knob({ label, value, defaultValue, onValueChange, onSettle, min,
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
-        className="group/knob relative h-7 cursor-pointer touch-none rounded-pill bg-block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+        className="group/knob relative h-7 cursor-pointer touch-none rounded-pill bg-block focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
       >
         <motion.span aria-hidden="true" style={{ clipPath: clip }} className="absolute inset-0 rounded-pill bg-fg forced-colors:bg-[CanvasText]" />
         <motion.span aria-hidden="true" style={{ x, left: INSET, top: INSET, width: H - 2 * INSET, height: H - 2 * INSET }} className="absolute">
-          <span className="block size-full rounded-pill bg-surface-1 transition-[scale] duration-(--dur-instant) ease-matter group-active/knob:scale-85 forced-colors:border" />
+          <span className="block size-full rounded-pill bg-surface-1 matter-press motion-safe:group-active/knob:scale-85 forced-colors:border" />
         </motion.span>
       </div>
     </div>

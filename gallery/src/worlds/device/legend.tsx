@@ -14,20 +14,11 @@
  *   Under Device's color rule (plans/024) a series is never a hue; its word names it, and with `lines` the lamp is the
  *   12 by 4px rail cut as the chart dashes the line (WCAG 1.4.1). The well is `data-part="well"`, a key `"key"`.
  * - The last shown key cannot be let up: it stays down, with aria-disabled and the hidden note.
- * - Motion: nothing glides. A key switches in place in three steps on the instant tier (100ms); reduced motion zeroes
- *   the tier, so it switches at once.
+ * - Motion: nothing glides. A key takes Device's press from tokens.css: it drops a step and comes back in two.
+ *   Reduced motion leaves the change of face alone.
  * - Forced colors gives the well and each key a real border, a lit lamp is a system highlight and a dim one an outline.
  */
-import type { CSSProperties } from "react";
 import type { LegendBodyProps, LegendHue } from "@/components/legend";
-
-/* The detent: a key changes in three steps on the instant tier, never a glide. */
-const STEPS = "steps(3, end)";
-const detent: CSSProperties = {
-  transitionProperty: "transform, color, box-shadow, background-color",
-  transitionDuration: "var(--dur-instant)",
-  transitionTimingFunction: `${STEPS}, ${STEPS}, ${STEPS}, ${STEPS}`,
-};
 
 /* A lit lamp at its series' level: the chart's order (blue, amber, teal, then violet, rose and Flat's three more) steps 100, 55, 30%. */
 const LAMP: Record<LegendHue, string> = {
@@ -54,9 +45,9 @@ const LINE_OFF = "stroke-fg-disabled";
 const DASH: Partial<Record<LegendHue, string>> = { teal: "5 2", violet: "2 2", rose: "6 2 2 2", sky: "8 2", bubblegum: "4 1 1 1 1 1", sun: "1 1" };
 
 const up = "bg-block text-fg-subtle shadow-(--key-lift)";
-const down = "bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] text-fg shadow-(--tray-shade) [transform:translateY(var(--press-depth))]";
+const down = "bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] text-fg shadow-(--tray-shade) translate-y-(--press-depth)";
 const held =
-  "hover:text-fg active:text-fg active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))]";
+  "hover:text-fg active:text-fg active:shadow-(--block-press) active:translate-y-(--press-sink)";
 
 /** Device: a bank of latching keys, a shown series down with its lamp lit in its hue. */
 export function LegendDeviceBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
@@ -81,11 +72,10 @@ export function LegendDeviceBody({ label, items, lines, className, noteId, note,
             aria-describedby={last ? noteId : undefined}
             aria-keyshortcuts="Alt+Enter"
             data-part="key"
-            style={detent}
             className={
               "matter-target relative inline-flex h-9.5 grow items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-2.5 font-title text-caption matter-legend " +
               "whitespace-nowrap select-none [-webkit-tap-highlight-color:transparent] forced-colors:border " +
-              "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
               (shown ? down + (last ? " cursor-default forced-colors:border-2" : " cursor-pointer forced-colors:border-2") : up + " cursor-pointer " + held)
             }
             onClick={(e) => press(e, item.name)}

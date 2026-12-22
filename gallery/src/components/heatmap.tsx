@@ -651,7 +651,7 @@ export function Heatmap({
                       style={{ width: cell, height: cell }}
                       className={
                         "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
-                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                         (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=flat],[data-material=matte]]:motion-safe:scale-110 " : "") +
                         (level < 0 ? "" : level === 0 ? EMPTY : fills[level - 1])
                       }

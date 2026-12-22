@@ -100,8 +100,8 @@ function namesOf(accept: string[] | undefined): Kind {
 /* A row's ×: a 24px box under a mouse and 44px on a coarse pointer, drawn when its row is reached for. */
 const REACH =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted opacity-0 hover:text-fg " +
-  "transition-opacity duration-(--dur-instant) ease-matter group-hover/row:opacity-100 group-focus-within/row:opacity-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus " +
+  "matter-press group-hover/row:opacity-100 group-focus-within/row:opacity-100 " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus " +
   "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
 
 /* The one row every list here is made of, before a world gives it its hairline. */
@@ -209,7 +209,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
       onClick={() => input.current?.click()}
       className={
         "matter-target relative inline-block cursor-pointer rounded-control font-title underline underline-offset-4 " +
-        "decoration-[color-mix(in_oklab,var(--fg)_30%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "decoration-[color-mix(in_oklab,var(--fg)_30%,transparent)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         "pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:no-underline"
       }
     >

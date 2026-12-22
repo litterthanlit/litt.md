@@ -7,13 +7,13 @@
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The input is the box; the mark sits over it in the same grid cell. The input is above the label's stretched click area (z-1). */
 const box =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "bg-surface-2 shadow-[inset_0_0_0_1.5px_color-mix(in_oklab,var(--fg)_18%,transparent)] " +
-  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "group-hover/choice:bg-[color-mix(in_oklab,var(--matte-well),var(--fg)_5%)] " +
   "aria-invalid:shadow-[inset_0_0_0_1.5px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +

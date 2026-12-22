@@ -108,7 +108,7 @@ export function CommandPanelMatteBody({
                     }}
                     className={
                       "group/opt relative flex h-(--matte-h-row) scroll-mt-8 scroll-mb-2 cursor-pointer items-center gap-3 rounded-control px-3 text-body font-normal text-(--matte-text) " +
-                      "transition-colors duration-(--dur-instant) ease-matter data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
+                      "matter-press data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
                       "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]"
                     }
                   >

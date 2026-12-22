@@ -262,7 +262,7 @@ export function FlingRuler({
           maskImage: "linear-gradient(to right, transparent, black 18%, black 82%, transparent)",
           WebkitMaskImage: "linear-gradient(to right, transparent, black 18%, black 82%, transparent)",
         }}
-        className="relative w-full touch-pan-y cursor-grab overflow-hidden rounded-control select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[grabbed]:cursor-grabbing [-webkit-tap-highlight-color:transparent]"
+        className="relative w-full touch-pan-y cursor-grab overflow-hidden rounded-control select-none focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus data-[grabbed]:cursor-grabbing [-webkit-tap-highlight-color:transparent]"
       >
         <motion.div style={{ x }} className="absolute top-0 left-1/2 h-full will-change-transform">
           {ticks.map((t, i) => {

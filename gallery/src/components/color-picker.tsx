@@ -172,7 +172,7 @@ const FIELD =
   "flex h-control-md w-full min-w-0 cursor-pointer items-center gap-2 rounded-control bg-field px-control-pad-md text-left font-field text-body font-normal text-field-ink " +
   "pointer-coarse:text-(length:--control-text-lg) [-webkit-tap-highlight-color:transparent] " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
   "aria-invalid:focus-visible:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
@@ -186,7 +186,7 @@ const FIELD =
   "in-[[data-material=plain]]:focus-visible:border-b-2 in-[[data-material=plain]]:focus-visible:border-focus in-[[data-material=plain]]:focus-visible:shadow-none " +
   "in-[[data-material=plain]]:aria-invalid:border-b-2 in-[[data-material=plain]]:aria-invalid:border-danger in-[[data-material=plain]]:aria-invalid:shadow-none " +
   "in-[[data-material=plain]]:disabled:border-b in-[[data-material=plain]]:disabled:border-line in-[[data-material=plain]]:disabled:bg-transparent in-[[data-material=plain]]:disabled:shadow-none " +
-  "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
+  "forced-colors:border forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 /* ----------------------------------------------------------------- the panel */
 
@@ -488,7 +488,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
                       "relative block size-6 forced-color-adjust-none " +
                       ROUND +
                       " peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-solid peer-checked:outline-fg " +
-                      "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-solid peer-focus-visible:outline-focus!"
+                      "peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-solid peer-focus-visible:outline-focus!"
                     }
                     style={{ backgroundColor: hex }}
                   >

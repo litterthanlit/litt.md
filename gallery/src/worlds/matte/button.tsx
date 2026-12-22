@@ -6,8 +6,8 @@
  * confirm, the one red fill.
  *
  * - Heights 32, 40 and 48 (--control-sm, -md and -lg); the text sits at the body step in the title weight (450).
- * - A press shrinks the key to --press-scale (0.97) on the instant tier (160ms); a disabled or busy button stays put,
- *   and reduced motion sets the scale to 1.
+ * - A press closes the key's shadow onto the paper (--matte-press-shadow, tokens.css) at once, and it opens again slowly.
+ *   Words alone (ghost) have no shadow to close, so they give a little (--press-scale). A disabled or busy button stays put.
  * - A disabled button is a quiet fill with --fg-disabled words and no shadow.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
@@ -16,11 +16,8 @@ import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/bu
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color,translate,scale] duration-(--dur-instant) ease-matter " +
-  "[-webkit-tap-highlight-color:transparent] enabled:not-data-loading:active:scale-[var(--press-scale)] " +
-  "active:translate-y-(--press-depth) disabled:cursor-not-allowed disabled:active:translate-y-0 " +
-  "data-loading:cursor-wait data-loading:active:translate-y-0 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-press cursor-pointer disabled:cursor-not-allowed data-loading:cursor-wait [-webkit-tap-highlight-color:transparent] " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const sizes: Record<ButtonSize, string> = {
   sm: "h-control-sm px-3.5 text-small",
@@ -32,7 +29,7 @@ const iconSizes: Record<ButtonSize, string> = { sm: "size-control-sm", md: "size
 const variants: Record<ButtonVariant, string> = {
   primary: "matter-lit forced-colors:border-2 bg-(--matte-accent) text-(--matte-on-accent) hover:brightness-125 enabled:pointer-coarse:active:brightness-125",
   secondary: "matter-lit-soft bg-surface-1 text-fg forced-colors:border hover:brightness-[0.97] enabled:pointer-coarse:active:brightness-[0.97]",
-  ghost: "bg-transparent text-fg-muted hover:text-fg enabled:pointer-coarse:active:text-fg",
+  ghost: "bg-transparent text-fg-muted hover:text-fg enabled:active:text-fg enabled:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)]",
   danger:
     /* status-ok: destructive action. Its red word names what it does, not a state. */
     "matter-lit-soft bg-surface-1 text-danger forced-colors:border hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +

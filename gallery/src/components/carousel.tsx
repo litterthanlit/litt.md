@@ -486,7 +486,7 @@ export function CarouselContent({ children, className = "" }: CarouselContentPro
         /* 4px of room on every side, so a slide's focus ring is never cut by the scroll box. */
         "-m-1 flex min-w-0 snap-x snap-mandatory scroll-p-1 gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain p-1",
         "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        "rounded-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+        "rounded-surface focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus",
         dragging ? "cursor-grabbing select-none" : "",
         className,
       ].join(" ")}

@@ -275,7 +275,7 @@ export function AgentThrottle({
                               setSelectedRow(idx);
                               stepRow(idx, -1);
                             }}
-                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
                           >
                             −
                           </button>
@@ -288,7 +288,7 @@ export function AgentThrottle({
                               setSelectedRow(idx);
                               stepRow(idx, 1);
                             }}
-                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
                           >
                             +
                           </button>

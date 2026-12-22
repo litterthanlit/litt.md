@@ -55,7 +55,7 @@ export function ParallelAgentsDeviceBody({ agents, done, total, head, said, clas
         aria-labelledby={`${uid}-title`}
         aria-activedescendant={active ? `${uid}-a-${active.name}` : undefined}
         onKeyDown={onKeyDown}
-        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="grid min-w-0 gap-0 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {agents.map((a, i) => {
           const selected = a === active;
@@ -67,8 +67,8 @@ export function ParallelAgentsDeviceBody({ agents, done, total, head, said, clas
               aria-selected={selected}
               onClick={() => select(i)}
               className={
-                "flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 transition-colors duration-(--dur-instant) ease-matter " +
-                (selected ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "text-fg hover:bg-surface-2")
+                "flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 matter-press " +
+                (selected ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg hover:bg-surface-2")
               }
             >
               <span aria-hidden="true" data-part="light" className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + LAMP[a.state]} />

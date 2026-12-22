@@ -35,7 +35,7 @@ const brackets =
 
 const capTravel = "pointer-events-none absolute inset-y-0";
 const capLine = "absolute top-2.5 -right-px h-6 w-0.5 bg-fg group-data-disabled:bg-fg-disabled forced-colors:bg-[CanvasText]";
-const ringOne = " group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-focus";
+const ringOne = " group-has-[:focus-visible]:outline-(length:--focus-width) group-has-[:focus-visible]:outline-offset-(--focus-gap) group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";
 const thumbTrack = "absolute inset-y-0";
 const thumbHidden = "block h-full w-2 opacity-0 focus-visible:outline-none";

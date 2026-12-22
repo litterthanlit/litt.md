@@ -14,7 +14,7 @@ const field =
   "pointer-coarse:text-(length:--control-text-lg) " +
   "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:not-aria-invalid:hover:border-fg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +
   "forced-colors:border";

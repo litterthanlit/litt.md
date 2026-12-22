@@ -38,8 +38,8 @@ const field =
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
   "not-aria-invalid:hover:border-line-strong hover:bg-(--block-hover) not-aria-invalid:data-[state=open]:border-line-strong data-[state=open]:bg-(--block-hover) " +
-  "transition-[background-color,border-color,color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "matter-press " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
   "forced-colors:border";
@@ -92,7 +92,7 @@ export function SelectHeatList({ root, glide, children }: SelectListBodyProps) {
 const row =
   "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-none px-3 text-small font-title outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "text-fg-muted data-[state=checked]:bg-surface-1 data-[state=checked]:text-fg " +
   "group-data-[quiet=false]/list:data-[highlighted]:bg-block group-data-[quiet=false]/list:data-[highlighted]:text-accent-text " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:bg-[Highlight] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +

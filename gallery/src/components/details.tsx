@@ -267,7 +267,7 @@ export function DetailsLink({ className = "", children, ...rest }: DetailsLinkPr
       className={
         "inline-flex min-h-6 items-center rounded-control text-accent-text underline decoration-[color-mix(in_oklab,var(--accent-text)_40%,transparent)] " +
         "underline-offset-2 transition-colors duration-(--dur-instant) ease-matter hover:decoration-accent-text " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         className
       }
       {...rest}

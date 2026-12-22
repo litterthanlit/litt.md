@@ -18,7 +18,7 @@ const box =
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* A mark sits centered in the box, shown only in its state. */
 const mark =

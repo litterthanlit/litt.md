@@ -218,7 +218,7 @@ const MANY_FIELD = "min-h-control-md px-2.5 py-2";
 
 const CHEVRON =
   "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md text-field-ink-subtle outline-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-[color] duration-(--dur-instant) ease-matter hover:text-field-ink " +
+  "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
 
 /* A Tag arrives with a fade and a 0.98 scale and leaves with a fade, on a press; a key's change is instant. The exit
@@ -685,7 +685,7 @@ type PanelProps = {
 /* Grey rows; the letters you typed are ink (MATCH), and the picked and lit rows are ink. */
 const ROW =
   "relative flex h-control-md w-full cursor-pointer select-none items-center gap-3 rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small outline-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
 const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";

@@ -156,8 +156,8 @@ const rowFill =
   PRESS_FILL;
 
 const rowOpen =
-  "flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-4 rounded-control px-4 py-2 text-left " +
-  "[-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "flex min-h-14 min-w-0 flex-1 cursor-pointer matter-press matter-press-wide items-center gap-4 rounded-control px-4 py-2 text-left " +
+  "[-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function RowText({ item }: { item: ListItem }) {
   return (
@@ -199,9 +199,9 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", classN
               onClick={item.action.onClick}
               aria-label={`${item.action.label} ${item.title}`}
               className={
-                "matter-target relative mr-2 shrink-0 cursor-pointer rounded-control px-3 text-small text-fg-muted opacity-0 transition-[opacity,color] duration-(--dur-instant) ease-matter " +
+                "matter-target relative mr-2 shrink-0 cursor-pointer rounded-control px-3 text-small text-fg-muted opacity-0 matter-press " +
                 "hover:text-fg group-hover/row:opacity-100 group-has-[:focus-visible]/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 " +
-                "[-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                "[-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               }
             >
               {item.action.label}
@@ -251,7 +251,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         checked={selected}
         onChange={(e) => onSelectedChange?.(e.target.checked)}
         aria-label={`Select ${project.name}`}
-        className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       />
     </label>
   );
@@ -308,7 +308,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         type="button"
         aria-label={`Open ${project.name}`}
         onClick={() => onOpen?.(project)}
-        className="absolute inset-0 z-0 cursor-pointer rounded-surface [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="absolute inset-0 z-0 cursor-pointer rounded-surface [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       />
     </article>
   );
@@ -356,8 +356,8 @@ export function ProjectFilters({
             onClick={() => onChange(f.id)}
             className={
               "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-control-pad-sm text-small font-title " +
-              "transition-[background-color,color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+              "matter-press [-webkit-tap-highlight-color:transparent] " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (on
                 ? "bg-surface-3 text-fg"
                 : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg")

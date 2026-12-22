@@ -10,8 +10,8 @@
  * - Motion: nothing moves on its own (R4). At rest each picture holds one frame. The card under the hand, with focus,
  *   or named by `active` lifts on Flat's expressive spring, and its picture quickens and brightens toward the
  *   pointer; a press rings out from the press, and a card that comes up by focus or by `active` rings from its centre.
- *   A press shrinks the card to --press-scale. Under reduced motion each picture is drawn once, a card lifts at once,
- *   and nothing rings.
+ *   A press shrinks the card by a quarter of --press-scale's give. Under reduced motion each picture is drawn once, a
+ *   card lifts at once, and nothing rings.
  * - Semantics: a list named Projects; each card is a link named by its project and described by its line and year.
  *   Pictures are hidden from a screen reader.
  */
@@ -302,9 +302,9 @@ function Card({ project, up, newTab, onHand }: { project: DitherProject; up: "ha
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && onHand(true, true)}
         onBlur={() => onHand(false, true)}
         onPointerDown={(e) => field.current?.ring(e.clientX, e.clientY)}
-        className="matter-paper group/card grid gap-2 rounded-surface bg-surface-1 p-2 pb-3 text-fg no-underline select-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus forced-colors:border sm:gap-3 sm:p-3 sm:pb-4 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
+        className="matter-paper group/card grid gap-2 rounded-surface bg-surface-1 p-2 pb-3 text-fg no-underline select-none focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-3 focus-visible:outline-focus forced-colors:border sm:gap-3 sm:p-3 sm:pb-4 [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
       >
-        <span className="grid gap-2 transition-[scale] duration-(--dur-instant) ease-matter group-active/card:scale-[var(--press-scale)] sm:gap-3">
+        <span className="grid gap-2 matter-press group-active/card:scale-[calc(1-(1-var(--press-scale))/4)] sm:gap-3">
           <span
             aria-hidden="true"
             onPointerMove={(e) => field.current?.hand(e.clientX, e.clientY, true)}

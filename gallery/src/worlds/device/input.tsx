@@ -29,7 +29,7 @@ const well =
   "has-[[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "has-[[aria-invalid=true]:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] " +
   "has-disabled:cursor-not-allowed has-disabled:bg-surface-2 has-disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "forced-colors:border forced-colors:has-focus-visible:outline-2 forced-colors:has-focus-visible:outline-solid forced-colors:has-focus-visible:outline-offset-2";
+  "forced-colors:border forced-colors:has-focus-visible:outline-(length:--focus-width) forced-colors:has-focus-visible:outline-solid forced-colors:has-focus-visible:outline-offset-(--focus-gap)";
 
 const STEPS = "steps(3, end)";
 const steps: CSSProperties = { transitionProperty: "box-shadow", transitionDuration: "var(--dur-instant)", transitionTimingFunction: `${STEPS}` };

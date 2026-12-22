@@ -38,7 +38,7 @@ export function ConfirmFlatBody({ label, confirmedLabel, done, disabled, track, 
         className={
           "relative grid aspect-square h-full shrink-0 touch-none place-items-center rounded-pill [-webkit-tap-highlight-color:transparent] " +
           "transition-colors duration-(--dur-instant) ease-matter " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:border " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) forced-colors:border " +
           (done ? "focus-visible:outline-danger-fg " : "focus-visible:outline-focus ") +
           (disabled ? "cursor-not-allowed bg-surface-3 text-fg-disabled" : "bg-fg text-canvas " + (done ? "cursor-default" : "cursor-grab active:cursor-grabbing"))
         }

@@ -67,9 +67,9 @@ const STATE_WORD: Record<MemoryState, string> = {
 
 const KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const KEY_TONE = {
   quiet: "bg-block text-fg shadow-(--key-lift) hover:bg-(--block-hover)",
@@ -206,7 +206,7 @@ export function MemoryBank({
                 }}
                 className={
                   "matter-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
-                  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (on ? "bg-block text-fg shadow-(--key-lift) forced-colors:border" : "text-fg-subtle hover:text-fg")
                 }
               >
@@ -225,7 +225,7 @@ export function MemoryBank({
         aria-activedescendant={active ? `${uid}-m-${active.id}` : undefined}
         onKeyDown={onBankKeyDown}
         data-part="well"
-        className="grid grid-cols-3 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+        className="grid grid-cols-3 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
       >
         {Array.from({ length: slots }, (_, i) => {
           const entry = bank[i];

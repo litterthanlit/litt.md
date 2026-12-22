@@ -22,7 +22,7 @@ const WELL = "[&>[data-ring]]:rounded-control [&>[data-ring]]:bg-surface-3! [&>[
 export const MENU_CALM_LOOK: MenuLook = {
   row:
     "group/row relative flex h-(--matte-h-row) w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-body font-normal outline-none " +
-    "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+    "[-webkit-tap-highlight-color:transparent] matter-press " +
     "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled pointer-coarse:active:bg-surface-3 " +
     "forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]",
   tone: "text-(--matte-text) data-[highlighted]:text-fg pointer-coarse:active:text-fg",

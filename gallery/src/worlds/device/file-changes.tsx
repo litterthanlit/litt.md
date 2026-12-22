@@ -16,9 +16,9 @@ import type { FileChangesBodyProps } from "@/components/file-changes";
 const KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
   "bg-block px-2.5 text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const WORD = { kept: "Kept", undone: "Undone", pending: "Waiting" } as const;
 
@@ -78,7 +78,7 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
           aria-label="Files changed"
           aria-activedescendant={active ? `${uid}-file-${active.change.id}` : undefined}
           onKeyDown={onKeyDown}
-          className="grid min-w-0 gap-0 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="grid min-w-0 gap-0 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           {rows.map((r, i) => {
             const selected = r === active;
@@ -91,8 +91,8 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
                 onClick={() => select(i)}
                 className={
                   "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
-                  "transition-colors duration-(--dur-instant) ease-matter " +
-                  (selected ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "text-fg hover:bg-surface-2")
+                  "matter-press " +
+                  (selected ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg hover:bg-surface-2")
                 }
               >
                 <span className={"min-w-0 truncate font-mono text-caption " + (selected ? "font-title text-select-ink" : "text-fg")}>{r.change.path}</span>
@@ -139,7 +139,7 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
                 type="button"
                 data-part="key"
                 onClick={() => decide(pending, "kept", `Kept ${pending.length} ${pending.length === 1 ? "file" : "files"}.`)}
-                className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 transition-[transform,box-shadow] duration-(--dur-instant) ease-matter active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 matter-press active:shadow-(--block-press) active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
               >
                 <span aria-hidden="true" data-part="light" className="inline-block size-1.5 shrink-0 rounded-pill bg-accent forced-colors:border" />
                 <span>Keep all</span>

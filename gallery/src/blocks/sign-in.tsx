@@ -56,14 +56,14 @@ function signIn(fields: Fields): Promise<{ ok: true } | { ok: false; message: st
 
 const link =
   "inline-flex min-h-6 items-center rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:underline " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 /* A link inside a sentence is underlined, so it never depends on color alone to read as a link. */
 const inlineLink =
   "rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 const quietLink =
   "inline-flex min-h-6 items-center rounded-control text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 export function SignIn() {
   const form = useRef<HTMLFormElement>(null);
@@ -106,7 +106,7 @@ export function SignIn() {
   return (
     <div className="grid min-h-full w-full grid-rows-[auto_1fr_auto] gap-12 px-6 py-8 @container sm:px-12">
       <header>
-        <a href={LINKS.home} className="inline-flex min-h-6 items-center rounded-control text-body font-title text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <a href={LINKS.home} className="inline-flex min-h-6 items-center rounded-control text-body font-title text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
           {PRODUCT}
         </a>
       </header>

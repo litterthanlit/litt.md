@@ -1063,12 +1063,12 @@ function MagicButton({
       disabled={disabled}
       onClick={onClick}
       className={
-        "group matter-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title transition-[background-color,border-color,color,opacity,transform] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "group matter-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-[calc(var(--radius-surface)-8px)] px-3.5 text-small font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         (disabled
           ? "cursor-not-allowed bg-surface-3 text-fg-subtle "
           : primary
-            ? "cursor-pointer bg-fg text-surface-1 motion-safe:active:scale-[var(--press-scale)] "
-            : "cursor-pointer border border-line bg-surface-1 text-fg hover:border-[color-mix(in_oklab,var(--data-blue)_36%,var(--line))] motion-safe:active:scale-[var(--press-scale)] ") +
+            ? "cursor-pointer bg-fg text-surface-1 "
+            : "cursor-pointer border border-line bg-surface-1 text-fg hover:border-[color-mix(in_oklab,var(--data-blue)_36%,var(--line))] ") +
         className
       }
     >
@@ -2556,7 +2556,7 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={startNewChat}
-              className="matter-target relative inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg matter-press matter-press-wide hover:bg-surface-3 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <PlusIcon size={14} className="shrink-0 text-fg-muted" />
               <span className="truncate">New chat</span>
@@ -2566,7 +2566,7 @@ function WorkspaceInner({
               type="button"
               aria-label="Hide sidebar"
               onClick={() => setSidebarOpen(false)}
-              className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted matter-press hover:bg-surface-3 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <SidebarIcon size={15} />
             </button>
@@ -2677,7 +2677,7 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={() => setShortcutsOpen(true)}
-              className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption matter-press hover:bg-surface-3 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <span className="truncate font-normal text-fg-muted">Shortcuts</span>
               <Kbd>?</Kbd>
@@ -2685,7 +2685,7 @@ function WorkspaceInner({
             <button
               type="button"
               onClick={() => setView({ kind: "connectors" })}
-              className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left text-caption matter-press hover:bg-surface-3 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <span className="truncate font-title text-fg-muted">matter studio</span>
               <span className="shrink-0 font-normal tabular-nums text-fg-subtle">{usedPct5h}% used</span>
@@ -2705,14 +2705,14 @@ function WorkspaceInner({
                   type="button"
                   aria-label="Show sidebar"
                   onClick={() => setSidebarOpen(true)}
-                  className="matter-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative grid size-8 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   <SidebarIcon size={15} />
                 </button>
                 <button
                   type="button"
                   onClick={startNewChat}
-                  className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   <PlusIcon size={13} />
                   <span>New chat</span>
@@ -2726,7 +2726,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "home" })}
                 aria-current={view.kind === "home" ? "page" : undefined}
                 className={
-                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (view.kind === "home" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2740,7 +2740,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "activity" })}
                 aria-current={view.kind === "activity" ? "page" : undefined}
                 className={
-                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (view.kind === "activity" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2756,7 +2756,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "automations" })}
                 aria-current={view.kind === "automations" ? "page" : undefined}
                 className={
-                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (view.kind === "automations" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2769,7 +2769,7 @@ function WorkspaceInner({
                 onClick={() => setView({ kind: "connectors" })}
                 aria-current={view.kind === "connectors" ? "page" : undefined}
                 className={
-                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (view.kind === "connectors" ? "bg-surface-2 font-title text-fg" : "text-fg-muted hover:text-fg")
                 }
               >
@@ -2780,7 +2780,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={startNewChat}
-                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-small font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 <PlusIcon size={13} />
                 <span>New</span>
@@ -2794,7 +2794,7 @@ function WorkspaceInner({
               onClick={() => {
                 setCmdOpen(true);
               }}
-              className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <SearchIcon size={12} className="shrink-0" />
               <span className="sr-only">Open quick dispatch </span>
@@ -2807,7 +2807,7 @@ function WorkspaceInner({
               aria-pressed={contextOpen}
               onClick={() => setContextOpen((v) => !v)}
               className={
-                "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                 (contextOpen
                   ? "bg-fg text-surface-1 hover:opacity-90"
                   : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
@@ -2828,7 +2828,7 @@ function WorkspaceInner({
                 <button
                   type="button"
                   className={
-                    "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,color,opacity] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    "matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                     (sweeping
                       ? "bg-fg text-surface-1 hover:opacity-90"
                       : "border border-line bg-surface-1 text-fg hover:bg-surface-2")
@@ -2868,7 +2868,7 @@ function WorkspaceInner({
                     type="button"
                     onClick={sweeping ? stopSweep : startSweep}
                     className={
-                      "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-[background-color,opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                      "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                       (sweeping
                         ? "border border-line bg-surface-1 text-fg hover:bg-surface-2"
                         : "bg-fg text-surface-1 hover:opacity-90")
@@ -2958,7 +2958,7 @@ function WorkspaceInner({
                           <button
                             type="button"
                             onClick={() => setFilterMode((m) => (m === "snoozed" ? "pending" : "snoozed"))}
-                            className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                            className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                           >
                             <ClockIcon size={12} />
                             <span className="tabular-nums">
@@ -2973,7 +2973,7 @@ function WorkspaceInner({
                             setFilterMode("pending");
                             setActiveReviewId(INITIAL_REVIEWS[0]!.id);
                           }}
-                          className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                         >
                           Reset queue
                         </button>
@@ -2990,7 +2990,7 @@ function WorkspaceInner({
                       <button
                         type="button"
                         onClick={() => setShortcutsOpen(true)}
-                        className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        className="inline-flex min-h-6 cursor-pointer items-center gap-1.5 matter-press hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <Kbd>?</Kbd>
                         <span>shortcuts</span>
@@ -3020,7 +3020,7 @@ function WorkspaceInner({
                         aria-current={isActive ? "true" : undefined}
                         onClick={() => focusReviewCard(item.id)}
                         className={
-                          "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 py-2 text-left transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                          "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] border px-2.5 py-2 text-left matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                           (isActive
                             ? tone.activeLink
                             : "border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg")
@@ -3088,7 +3088,7 @@ function WorkspaceInner({
                     <button
                       type="button"
                       onClick={() => setFilterMode("pending")}
-                      className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                     >
                       Back to queue
                     </button>
@@ -3168,7 +3168,7 @@ function WorkspaceInner({
                               aria-expanded={!collapsed}
                               aria-label={collapsed ? `Expand ${item.title}` : `Collapse ${item.title}`}
                               onClick={() => setCollapsedIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
-                              className="matter-target relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                              className="matter-target relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle matter-press hover:bg-surface-3 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                             >
                               <ChevronDownIcon
                                 size={14}
@@ -3228,7 +3228,7 @@ function WorkspaceInner({
                                         clearPrTimers();
                                         setPrStage(prStage === "merging" ? "ready" : "draft");
                                       }}
-                                      className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                      className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                     >
                                       <StopIcon size={10} />
                                       <span>Stop</span>
@@ -3245,7 +3245,7 @@ function WorkspaceInner({
                                           setOpenActivityId("pr-188-lifecycle");
                                           setView({ kind: "activity" });
                                         }}
-                                        className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                       >
                                         View in Activity
                                       </button>
@@ -3266,7 +3266,7 @@ function WorkspaceInner({
                                       <button
                                         type="button"
                                         onClick={resetPrFlow}
-                                        className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                       >
                                         <UndoIcon size={12} />
                                         <span>Replay PR flow</span>
@@ -3286,7 +3286,7 @@ function WorkspaceInner({
                                       <button
                                         type="button"
                                         aria-label={`Snooze ${item.title}`}
-                                        className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                       >
                                         <ClockIcon size={15} />
                                       </button>
@@ -3312,7 +3312,7 @@ function WorkspaceInner({
                                     type="button"
                                     aria-label={`Discuss ${item.title} in chat`}
                                     onClick={() => discussInChat(item)}
-                                    className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                    className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                   >
                                     <MessageIcon size={14} />
                                   </button>
@@ -3323,7 +3323,7 @@ function WorkspaceInner({
                                 type="button"
                                 aria-label={`Dismiss ${item.title}`}
                                 onClick={() => dismissReview(item)}
-                                className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-subtle matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                               >
                                 <XIcon size={14} />
                               </button>
@@ -3358,7 +3358,7 @@ function WorkspaceInner({
                         <button
                           type="button"
                           onClick={() => setView({ kind: "activity" })}
-                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3.5 text-small font-title text-fg matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                         >
                           Open Activity
                         </button>
@@ -3398,7 +3398,7 @@ function WorkspaceInner({
                 <button
                   type="button"
                   onClick={() => setView({ kind: "home" })}
-                  className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   Back to queue
                 </button>
@@ -3475,7 +3475,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={() => setView({ kind: "home" })}
-                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 Back to queue
               </button>
@@ -3525,7 +3525,7 @@ function WorkspaceInner({
                       <button
                         type="button"
                         onClick={() => runAutomationNow(rule)}
-                        className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-caption font-title text-fg matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                       >
                         <PlayIcon size={11} />
                         <span>Run now</span>
@@ -3554,7 +3554,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={() => setView({ kind: "home" })}
-                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 Back to queue
               </button>
@@ -3614,7 +3614,7 @@ function WorkspaceInner({
                             updateThread(activeThread.id, (t) => ({ ...t, applied: false }));
                             toast({ message: "Reverted file changes" });
                           }}
-                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                         >
                           Revert
                         </button>
@@ -3625,7 +3625,7 @@ function WorkspaceInner({
                             updateThread(activeThread.id, (t) => ({ ...t, applied: true }));
                             toast({ message: `Applied changes to ${activeThread.files.length} files` });
                           }}
-                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] bg-fg px-3.5 text-small font-title text-surface-1 hover:opacity-90 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                         >
                           Apply changes
                         </button>
@@ -3651,7 +3651,7 @@ function WorkspaceInner({
                         type="button"
                         aria-label={`Remove ${chip.label}`}
                         onClick={() => setChips((prev) => prev.filter((c) => c.id !== chip.id))}
-                        className="grid size-4 cursor-pointer place-items-center text-fg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                        className="grid size-4 cursor-pointer matter-press place-items-center text-fg-subtle hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                       >
                         <XIcon size={10} />
                       </button>
@@ -3683,7 +3683,7 @@ function WorkspaceInner({
                   aria-label={threadRunning ? "Stop response" : "Send message"}
                   onClick={() => (threadRunning ? stopTurn() : sendPrompt(prompt))}
                   className={
-                    "matter-target relative grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] transition-[background-color,color,opacity] duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                    "matter-target relative grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-surface)-8px)] matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                     (canSend ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90" : "cursor-not-allowed bg-surface-2 text-fg-subtle")
                   }
                 >
@@ -3712,7 +3712,7 @@ function WorkspaceInner({
               <button
                 type="button"
                 onClick={() => setView({ kind: "home" })}
-                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 Back to queue
               </button>
@@ -3850,7 +3850,7 @@ function WorkspaceInner({
                   type="button"
                   aria-label="Close context panel"
                   onClick={() => setContextOpen(false)}
-                  className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   <XIcon size={14} />
                 </button>
@@ -3893,7 +3893,7 @@ function WorkspaceInner({
                       type="submit"
                       disabled={!newRuleText.trim()}
                       className={
-                        "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title transition-opacity duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                        "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-2.5 text-caption font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                         (newRuleText.trim()
                           ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
                           : "cursor-not-allowed bg-surface-2 text-fg-subtle")
@@ -3914,7 +3914,7 @@ function WorkspaceInner({
                           type="button"
                           aria-label={`Remove rule ${idx + 1}`}
                           onClick={() => removeStudioRule(idx)}
-                          className="grid size-5 shrink-0 cursor-pointer place-items-center text-fg-subtle hover:text-fg focus-visible:outline-2 focus-visible:outline-focus"
+                          className="grid size-5 shrink-0 cursor-pointer matter-press place-items-center text-fg-subtle hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus"
                         >
                           <XIcon size={11} />
                         </button>
@@ -3944,7 +3944,7 @@ function WorkspaceInner({
                             }
                           }}
                           className={
-                            "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                            "matter-target relative flex min-h-10 w-full min-w-0 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-left matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                             (idx > 0 ? "border-t border-line" : "")
                           }
                         >
@@ -3990,7 +3990,7 @@ function SidebarRow({
       aria-current={active ? "page" : undefined}
       onClick={onClick}
       className={
-        "matter-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "matter-target relative flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2.5 py-1.5 text-left matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         (active ? "bg-surface-3 font-title text-fg" : "bg-transparent font-normal text-fg-muted hover:bg-surface-3 hover:text-fg")
       }
     >
@@ -4074,7 +4074,7 @@ function DiffCardBody({
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : file.id)}
-                className="matter-target relative -mx-2 flex min-h-10 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative -mx-2 flex min-h-10 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-2.5 rounded-[calc(var(--radius-surface)-8px)] px-2 py-1.5 text-left matter-press matter-press-wide hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 <FileIcon size={13} className="shrink-0 text-fg-subtle" />
                 <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
@@ -4128,7 +4128,7 @@ function DiffCardBody({
                                   setCommentText("");
                                 }}
                                 className={
-                                  "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                                  "group flex w-full min-w-0 cursor-pointer items-baseline gap-2 px-3 py-1 text-left matter-press hover:bg-surface-3 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                                   (line.type === "add"
                                     ? "bg-surface-1 text-fg"
                                     : line.type === "del"
@@ -4209,7 +4209,7 @@ function DiffCardBody({
                                         disabled={!commentText.trim()}
                                         onClick={() => submitPatch(file.id, i, commentText)}
                                         className={
-                                          "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title transition-opacity duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                                          "matter-target relative inline-flex h-8 shrink-0 items-center rounded-[calc(var(--radius-surface)-8px)] px-3 text-caption font-title matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                                           (commentText.trim()
                                             ? "cursor-pointer bg-fg text-surface-1 hover:opacity-90"
                                             : "cursor-not-allowed bg-surface-2 text-fg-subtle")
@@ -4220,7 +4220,7 @@ function DiffCardBody({
                                       <button
                                         type="button"
                                         onClick={() => setCommentTarget(null)}
-                                        className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                                        className="matter-target relative inline-flex h-8 shrink-0 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                                       >
                                         Cancel
                                       </button>
@@ -4451,7 +4451,7 @@ function ChatTurn({
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="matter-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="matter-target relative -mx-2 inline-flex h-8 w-fit cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-small text-fg-muted matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
           >
             <span>{open ? "Hide steps" : "Show steps"}</span>
             <ChevronRightIcon
@@ -4464,7 +4464,7 @@ function ChatTurn({
             <button
               type="button"
               onClick={onReplay}
-              className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] px-2 text-caption font-title text-fg-subtle matter-press hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               <RetryIcon size={11} />
               <span>Replay run</span>
@@ -4531,7 +4531,7 @@ function CommandTrace({ label, commands }: { label?: string; commands: CommandRu
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : run.id)}
                 className={
-                  "matter-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                  "matter-target relative flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 px-3 py-2 text-left matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                   (idx > 0 ? "border-t border-line" : "")
                 }
               >
@@ -4753,7 +4753,7 @@ function PullRequestCardBody({
               <button
                 type="button"
                 onClick={onCancelMerge}
-                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 Cancel
               </button>
@@ -4824,7 +4824,7 @@ function ActivityTaskCard({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 bg-surface-1 px-5 py-4 text-left transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-3 bg-surface-1 px-5 py-4 text-left matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <span
@@ -4924,7 +4924,7 @@ function ActivityTaskCard({
               <button
                 type="button"
                 onClick={onDeny}
-                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-3 text-small font-title text-fg matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 Deny
               </button>
@@ -4961,7 +4961,7 @@ function ActivityTaskCard({
                 <button
                   type="button"
                   onClick={onRerun}
-                  className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2.5 text-caption font-title text-fg matter-press hover:bg-surface-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   <RetryIcon size={11} />
                   <span>{task.id === "release-merge" ? "Reset approval gate" : "Re-run task"}</span>
@@ -5077,7 +5077,7 @@ function ParallelWorkersPanel({
                           setSteeringId(isSteering ? null : worker.id);
                           setSteerText("");
                         }}
-                        className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 px-2 text-caption font-title text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                       >
                         Steer
                       </button>
@@ -5085,7 +5085,7 @@ function ParallelWorkersPanel({
                         type="button"
                         aria-label={`Stop ${worker.name}`}
                         onClick={() => onStop(worker.id)}
-                        className="matter-target relative grid size-7 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        className="matter-target relative grid size-7 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] border border-line bg-surface-1 text-fg-muted hover:bg-surface-2 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                       >
                         <StopIcon size={10} />
                       </button>
@@ -5189,7 +5189,7 @@ function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () => void 
                 type="button"
                 aria-label="Close keyboard shortcuts"
                 onClick={onClose}
-                className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="matter-target relative grid size-8 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-surface)-8px)] text-fg-muted matter-press hover:bg-surface-3 hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 <XIcon size={14} />
               </button>

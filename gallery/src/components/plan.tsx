@@ -132,8 +132,8 @@ export function Plan({ label, steps, className = "" }: PlanProps) {
         aria-controls={listId}
         onClick={() => setOpen(!open)}
         className={
-          "group/line flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control text-left text-small text-fg-subtle pointer-coarse:min-h-11 " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
+          "group/line flex min-h-8 w-full cursor-pointer matter-press items-center gap-2 rounded-control text-left text-small text-fg-subtle pointer-coarse:min-h-11 " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
         }
       >
         <span className="min-w-0 truncate">

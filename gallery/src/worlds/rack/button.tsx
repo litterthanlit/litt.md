@@ -19,10 +19,10 @@ import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
-  "cursor-pointer transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
+  "cursor-pointer matter-press " +
   "[-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const press = "enabled:not-data-loading:active:shadow-(--block-press)";
 

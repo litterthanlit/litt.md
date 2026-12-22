@@ -138,7 +138,7 @@ const plateBase =
   "forced-colors:border";
 const plateShort = " h-control-md [--sl-pad:max(14px,min(var(--radius-control),calc(var(--control-md)/2)))]";
 const plateTall = " h-17 [--sl-pad:max(14px,min(var(--radius-control),34px))]";
-const plateRing = "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus";
+const plateRing = "has-[:focus-visible]:outline-(length:--focus-width) has-[:focus-visible]:outline-offset-(--focus-gap) has-[:focus-visible]:outline-focus";
 
 /* The slot: cut deep, 16px tall and 8px outside the cap's travel at each end, its corners the control radius less 2px.
    Its top wall shades the floor and its lower wall catches the light (--slot-shade). It clips the fill. Disabled, it is
