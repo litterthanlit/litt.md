@@ -1042,8 +1042,8 @@ const COPY = {
   },
   form: {
     title: "Form",
-    description: "The pieces that turn fields into a page: settings sections, fieldsets, an error summary that takes focus and links to each field, and the action row.",
-    docs: "Import FormSection, Fieldset, ErrorSummary and FormActions from components/matter/form. The fields themselves come from input, select, checkbox, switch and slider.",
+    description: "A form in one column with one accent, the submit. After a submit, a short list at the top says in words how many things to fix, links to each field and takes focus, or says that it worked. Sections are a heading under a hairline; fieldsets have a grey legend and no frame.",
+    docs: "Import Form, FormSection, Fieldset and FormActions from components/matter/form. Form's onSubmit gets the FormData and returns the problems ({ id, message }), the words that say it worked, or nothing, now or as a promise. Keep the problems in state and pass each field its error. The fields come from input, select, checkbox, switch and slider.",
   },
   checkbox: {
     title: "Checkbox and radio",
@@ -1326,8 +1326,8 @@ const COPY = {
   },
   steps: {
     title: "Steps",
-    description: "Where someone is in a flow of a few steps, in the step marks: a check for done, a half-filled circle for now, an empty circle for what is left. A row, a column, or in a narrow box Step 2 of 4 with a rail per step.",
-    docs: "Import Steps from components/matter/steps. Pass the steps and the current index; onStepSelect lets done steps go back.",
+    description: "Where someone is in a flow of a few steps, in words: \"Step two of four\" over a row of names with a hairline between, done ones grey with a tick. In a narrow box it is one sentence.",
+    docs: "Import Steps from components/matter/steps. Pass a label, steps of { id, label } and the current index; onStepSelect lets done steps go back.",
   },
   media: {
     title: "Media",
@@ -1442,7 +1442,7 @@ const COPY = {
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
   },
   team: {

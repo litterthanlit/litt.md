@@ -4,6 +4,14 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-21 · Anatomy: Form and Steps
+
+- **breaking** `form`, `press-form`, `flat-form`, `device-form`, `plain-form`, `rack-form`, `heat-form`, `matte-form`: There is a new `Form`, a real `<form noValidate>` that takes `onSubmit` and `children` (plus `id`, `className`, `aria-label`, `aria-labelledby`). `onSubmit` gets the FormData and returns the problems, the words that say it worked, or nothing, now or as a promise. `ErrorSummary`, `ErrorSummaryProps` and `Optional` are gone: `Form` draws the list, with no panel or red edge, counted in words ("Three things to fix"), and it takes focus. `Fieldset` loses `help`, its legend is grey and its error has a mark; `rows` has hairlines between rows only, in every world. `FormSection` loses `className` and is one column everywhere, a heading under a hairline, the first one too. `FormActions` takes `children` only. Fields sit 16px apart.
+  Migrate: Replace `<form noValidate onSubmit>` and `<ErrorSummary>` with `<Form onSubmit>`, and return the errors from it instead of counting failed submits. Keep them in state to pass each field its `error`. Delete `align` and `className` on `FormActions`, `className` on `FormSection` and `help` on `Fieldset`. Write "(optional)" in the label where you used `Optional`.
+- **breaking** `steps`, `press-steps`, `flat-steps`, `device-steps`, `plain-steps`, `rack-steps`, `heat-steps`, `matte-steps`: `Steps` takes `steps` (`{ id, label }`), `current`, `onStepSelect`, `label` and `className`. Gone: `orientation`, a step's `description`, the vertical checklist, the step marks and the rails. Every world draws one grey line ("Step two of four") over a row of names with a hairline between, done ones grey with a tick. Under 29rem of its own box it is one sentence, "Step two of four · Shipping".
+  Migrate: Delete `orientation` and each step's `description`. For a checklist, use a List.
+- **changed** `settings`: The form is `Form` in one narrower column. A failed save lists what to fix at the top, and a good one says "Settings saved." there instead of in a toast. Cancel also clears the list. Depth's rows are unchanged.
+
 ## 2027-02-17 · One list of number words
 
 - **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Ships `motion/words.ts`: `inWords(n)`, a count in words up to twenty and digits above, and `sentence(words)`, which starts it with a capital. Every part that says a count uses it, so they all stop at the same number. Nothing to change in your code.
