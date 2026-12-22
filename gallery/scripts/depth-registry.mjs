@@ -65,7 +65,7 @@ function styles(id) {
   const value = key => {
     const values = [...tokens.matchAll(new RegExp("  --" + key + ": ([^;]+);", "g"))].map(m => m[1]);
     if (!values.length) throw Error("Missing depth token " + key);
-    if (key === "press-scale") return tokens.split('[data-material="flat"] {')[1].match(/--press-scale: ([^;]+);/)[1];
+    if (/^(press-scale|(dur|ease)-(down|back)|focus-(width|gap))$/.test(key)) return tokens.split('[data-material="flat"] {')[1].match(new RegExp("--" + key + ": ([^;]+);"))[1];
     if (/^flat-(line|success|danger|data-)/.test(key)) return "light-dark(" + values[0] + ", " + values[1] + ")";
     return values[0];
   };
@@ -76,7 +76,7 @@ function styles(id) {
     .replaceAll("study-turn", id + "-turn").replaceAll("study-breathe", id + "-breathe");
   const variables = [...new Set(css.match(/--flat-[\w-]+/g))].map(k => k.slice(2));
   variables.push("flat-surface-2", "flat-well-ground", "flat-panel-lift", "flat-study-paper", "flat-study-ink", "flat-study-muted", "flat-study-well",
-    "flat-study-progress", "dur-instant", "dur-responsive", "ease-responsive", "press-scale");
+    "flat-study-progress", "dur-instant", "dur-responsive", "ease-responsive", "ease-out", "dur-down", "ease-down", "dur-back", "ease-back", "press-scale", "focus-width", "focus-gap");
   return `${panel} {
   ${variables.map(k => "--" + k + ": " + value(k) + ";").join("\n  ")}
   ${["data-blue","data-amber","data-violet","line","line-control","danger","success"].map(k => "--" + k + ": " + value("flat-" + k) + ";").join("\n  ")}

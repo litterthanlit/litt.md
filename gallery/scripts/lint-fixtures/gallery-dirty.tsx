@@ -41,7 +41,8 @@ export function ProjectCard({ open }: { open: boolean }) {
         style={{ fontWeight: 300 }} // expect: weight
       />
       <h3 className="text-body text-fg font-title" style={{ fontWeight: 500 }} />
-      <span className="text-caption text-fg-subtle font-label" style={{ fontWeight: 600 }} />
+      <span className="text-caption text-fg-subtle font-label" /> {/* expect: weight */}
+      <span className="text-figure font-label" style={{ fontWeight: 600 }} />
       <span className="font-mono text-caption font-normal text-fg-subtle" />
       <div
         className="rounded-md bg-surface-2" // expect: radius
@@ -168,6 +169,10 @@ export function ProjectCard({ open }: { open: boolean }) {
       <a href="#c" className={TARGET_ROW + " justify-between"} />
       <a href="#d" className={"matter-target " + POSITION} />
       <a href="#e" className="matter-target sm:relative" /> {/* expect: other */}
+      {/* outline-none hides the ring drawn under focus-visible: in the same list. */}
+      <input className="outline-none focus-visible:outline-(length:--focus-width) focus-visible:outline-focus" /> {/* expect: other */}
+      <input className="outline-none" />
+      <button type="button" className="focus-visible:outline-(length:--focus-width) focus-visible:outline-focus">Go</button>
       {/* Flat has no dots: outside a Flat part only what sits behind Flat's variant is judged. */}
       <span className="size-2 rounded-pill bg-success" />
       <span className="before:size-2 before:rounded-pill in-[[data-material=device]]:size-1.5 in-[[data-material=device]]:rounded-pill" />

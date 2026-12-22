@@ -17,6 +17,7 @@
  * below it. A highlight is seen when one shot has at least MIN of its
  * pixels in colors the other barely has (each channel in 8 steps, so text antialiasing falls into a handful of
  * bins and both shots carry the same text colors). Two rows that differ only in their words stay well under it.
+ * On a page from each part that fills with Highlight, every word on the fill opts out and is HighlightText.
  *
  * The self-test injects CSS that puts the highlights back as they were (the glide ring with no fill, the lit rows in
  * CanvasText and the tab's mark (the folder tab's face, the bubble or the lamp) with its Highlight border, left to forced-color-adjust: auto, no outline on the current cell, Rack's launched
@@ -75,6 +76,7 @@ const BROKEN = [
   "[data-play-index] button[data-current],[data-play-index] button[data-current] *{forced-color-adjust:auto!important;background:transparent!important;color:CanvasText!important}",
   "[data-play-index] button[data-current] path{fill:none!important;stroke:currentColor!important}",
   "main button[data-variant]{border-width:0!important;outline:none!important}",
+  "main [data-body],main [data-body] *{forced-color-adjust:auto!important}",
 ].join("\n");
 
 /**
@@ -82,18 +84,19 @@ const BROKEN = [
  * each one's box into the part to compare: the whole row, the whole tab, a cell and the
  * outline around it.
  */
-const MENU = (trigger, open) => ({
+const MENU = (trigger, open, within = "") => ({
   clip: (b) => b,
   async arrange(pg) {
     const t = pg.locator(trigger).first();
     await t.focus();
     await pg.keyboard.press(open);
-    await pg.waitForSelector(ROW, { timeout: 5000 });
+    /* A page can show lists of its own, so rows are looked for inside what opened (the command menu's dialog). */
+    await pg.waitForSelector(within ? `${within} :is(${ROW})` : ROW, { timeout: 5000 });
     await pg.waitForTimeout(150);
     await pg.keyboard.press("ArrowDown");
     await pg.waitForTimeout(300);
-    return pg.evaluate(({ ROW, LIT }) => {
-      const rows = [...document.querySelectorAll(ROW)].filter((r) => r.getClientRects().length && !r.closest("main [aria-hidden='true']"));
+    return pg.evaluate(({ ROW, LIT, within }) => {
+      const rows = [...(within ? document.querySelector(within) : document).querySelectorAll(ROW)].filter((r) => r.getClientRects().length && !r.closest("main [aria-hidden='true']"));
       const i = rows.findIndex((r) => r.matches(LIT));
       if (i < 0) return "no row is lit after ArrowDown";
       const other = rows[i + 2] ?? rows[i - 2] ?? rows[i + 1] ?? rows[i - 1];
@@ -101,14 +104,14 @@ const MENU = (trigger, open) => ({
       rows[i].setAttribute("data-fc", "lit");
       other.setAttribute("data-fc", "other");
       return "";
-    }, { ROW, LIT });
+    }, { ROW, LIT, within });
   },
 });
 const CASES = {
   menu: MENU('main [aria-haspopup="menu"]', "Enter"),
   select: MENU('main button[role="combobox"]', "Enter"),
   combobox: MENU('main input[role="combobox"]', "ArrowDown"),
-  "command-menu": MENU('main [data-stage-panel] button', "Enter"),
+  "command-menu": MENU('main [data-stage-panel] button', "Enter", '[role="dialog"]'),
   /* The whole tab: each world draws the current one its own way (Press a folder tab standing forward, Flat a bubble,
      Device a lamp), and in forced colors each must still tell it from its neighbour. */
   tabs: {
@@ -167,6 +170,28 @@ const VARIANTS = {
   },
 };
 for (const w of ["press", "flat", "device", "plain", "rack", "heat", "matte"]) CASES[`${w}/button`] = VARIANTS;
+/* Words on a Highlight fill. Left to forced-color-adjust: auto the browser lays a Canvas plate under them and keeps their
+   HighlightText, so they are the plate's own color: every one needs the opt-out and HighlightText. */
+const WORDS = {
+  inspect: (pg) => pg.evaluate(() => {
+    const probe = document.body.appendChild(document.createElement("i"));
+    probe.style.cssText = "forced-color-adjust:none;background:Highlight;color:HighlightText";
+    const { backgroundColor: fill, color: ink } = getComputedStyle(probe);
+    probe.remove();
+    let lit = 0;
+    for (const el of document.querySelectorAll("main [data-body], main [data-body] *")) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      let on = el;
+      while (on && ["rgba(0, 0, 0, 0)", "transparent"].includes(getComputedStyle(on).backgroundColor)) on = on.parentElement;
+      if (!on || getComputedStyle(on).backgroundColor !== fill) continue;
+      lit++;
+      const c = getComputedStyle(el);
+      if (c.forcedColorAdjust !== "none" || c.color !== ink) return `"${el.textContent.trim().slice(0, 30)}" cannot be read on its Highlight fill (${c.color}, forced-color-adjust: ${c.forcedColorAdjust})`;
+    }
+    return lit ? "" : "no words on a Highlight fill";
+  }),
+};
+for (const id of ["rack/tabs", "rack/switch", "rack/segmented", "heat/tabs", "heat/switch", "device/file-changes", "device/parallel-agents", "press/env-switch"]) CASES[id] = WORDS;
 const pages = Object.keys(CASES).filter((id) => !only.length || only.includes(id));
 if (!pages.length) { console.error("No pages matched."); process.exit(1); }
 
@@ -203,7 +228,8 @@ const seen = [];
 const started = Date.now();
 for (const theme of ["light", "dark"]) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, forcedColors: "active", colorScheme: theme, reducedMotion: "reduce" });
-  await Promise.all(pages.map(async (id) => {
+  const queue = [...pages];
+  const check = async (id) => {
     const pg = await ctx.newPage();
     try {
       await pg.goto(`http://localhost:${port}/index.html#${id}`, { waitUntil: "domcontentloaded" });
@@ -231,7 +257,8 @@ for (const theme of ["light", "dark"]) {
       found.push({ id, theme, what: `running the check: ${String(e.message || e).split("\n")[0]}`, broke: true });
     }
     await pg.close();
-  }));
+  };
+  await Promise.all(Array.from({ length: 6 }, async () => { while (queue.length) await check(queue.shift()); }));
   await ctx.close();
 }
 await browser.close();

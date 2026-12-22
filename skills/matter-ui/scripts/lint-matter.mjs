@@ -18,10 +18,11 @@
  *
  * Put `matter-allow` on a line (in a comment) to exempt it, with a reason.
  *
- * Checks: weight by role (400 text, 500 titles with font-title, 600 caption labels with font-label;
- * nothing else), the three radii, zero-offset shadows, no `transition-all`,
+ * Checks: weight by role (400 text, 500 titles with font-title, 600 figures and typed digits with font-label;
+ * nothing else, and never on text-caption), the three radii, zero-offset shadows, no `transition-all`,
  * only transform, opacity and color-family fades, duration and ease classes
- * that pair by tier, no literal timings or easings, no raw or quoted colors, and no touch target (matter-target)
+ * that pair by tier, no literal timings or easings, no raw or quoted colors, no outline-none beside a focus-visible:
+ * outline (it hides the ring), and no touch target (matter-target)
  * without relative, absolute, fixed or sticky in its class list (rule `other`; test:targets sees the same in a build),
  * and no dot in a Flat part (rule `other`: a 4 to 12px box with rounded-pill as a status dot, bullet or dot tag; see
  * "Flat's dots" below, and KNOWN_DOTS for the ones not taken out yet, which warn).
@@ -67,7 +68,7 @@ const RULES = ["weight", "radius", "shadow", "color", "type", "motion", "other"]
    block sits into a control), such as calc(var(--radius-surface)-4px) for a cover set 4px into a card. */
 const INSETS = [2, 4, 8, 12, 16, 24];
 const concentricInset = (v, prefix) => {
-  const m = new RegExp(`^calc\\(var\\(--${prefix}(?:radius-(?:control|surface)|object-radius)\\)-(\\d+)px\\)$`).exec(v);
+  const m = new RegExp(`^calc\\(var\\(--${prefix}(?:radius-(?:control|surface|key)|object-radius)\\)-(\\d+)px\\)$`).exec(v);
   return !!m && INSETS.includes(Number(m[1]));
 };
 /* A world's object (the Playground's, plans/018) takes --object-radius, the one radius past the scale (R9), and the
@@ -169,7 +170,7 @@ function lintGallery(files, root, full = false) {
       const fail = (rule, message) => fails.push({ file: rel(f), line: i + 1, rule, message });
       const warn = (rule, message) => warns.push({ file: rel(f), line: i + 1, rule, message });
 
-      if (/\bfont-(thin|extralight|light|medium|semibold|bold|extrabold|black)\b/.test(line)) fail("weight", "weight by role (R8): use font-normal (text), font-title (titles, buttons, tabs) or font-label (12px labels)");
+      if (/\bfont-(thin|extralight|light|medium|semibold|bold|extrabold|black)\b/.test(line)) fail("weight", "weight by role (R8): use font-normal (text), font-title (titles, buttons, tabs) or font-label (a figure, typed digits)");
       if (/\bfont-\[\d+\]/.test(line)) fail("weight", "arbitrary weight (R8): use font-normal, font-title or font-label");
       if (/fontWeight\s*:\s*['"]?(?!(?:400|500|600)\b)(?:\d|bold|bolder|lighter)/.test(line)) fail("weight", "fontWeight other than 400, 500 or 600 (R8): use font-normal, font-title or font-label");
       for (const m of line.matchAll(/\brounded(-[\w-]*\[[^\]\s]*\]|-[\w[\]().%-]+)?(?=[\s"'`]|$)/g)) {
@@ -260,6 +261,7 @@ function lintGallery(files, root, full = false) {
     if (!f.endsWith(".css")) {
       const lines = text.split("\n");
       for (const line of new Set(unpositionedTargets(text))) if (!lines[line - 1].includes("matter-allow")) fails.push({ file: rel(f), line, rule: "other", message: TARGET_MESSAGE });
+      for (const u of undoing(text)) if (!lines[u.line - 1].includes("matter-allow")) fails.push({ file: rel(f), ...u });
       for (const k of lintDots(f, text, false, true, (kind, line, message) => (kind === "warn" ? warns : fails).push({ file: rel(f), line, rule: "other", message }))) dotsSeen.add(k);
     }
     if (!f.endsWith(".css")) for (const x of extraAnswers(text)) fails.push({ file: rel(f), line: x, rule: "other", message: "a second data-answer (R13): one answer row per part carries the tint; mark the rest in words" });
@@ -594,6 +596,28 @@ function unpositionedTargets(text) {
     }
   }
   return [...scopes.values()].filter((s) => s.targets.length && !s.positioned && !s.dynamic).flatMap((s) => s.targets);
+}
+/* Two pairs that undo each other in one class list. outline-none sets Tailwind's outline style to none for the
+   focus-visible: outline too, so the ring never draws. text-caption with font-label makes the quiet line the heavy one. */
+function undoing(text) {
+  const scopes = new Map();
+  for (const f of scanSource(text, false).frags) {
+    const s = scopes.get(f.scope) ?? { mute: null, ring: false, small: null, heavy: false };
+    scopes.set(f.scope, s);
+    for (const t of fragTokens(f)) {
+      const bare = !t.variants.length;
+      if (bare && t.base === "outline-none") s.mute ??= t.line;
+      if (t.variants.length === 1 && t.variants[0] === "focus-visible" && /^outline-(?:\d|\(length:)/.test(t.base)) s.ring = true;
+      if (bare && /^text-(?:matter-)?caption$/.test(t.base)) s.small ??= t.line;
+      if (bare && /^font-(?:matter-)?label$/.test(t.base)) s.heavy = true;
+    }
+  }
+  const out = [];
+  for (const s of scopes.values()) {
+    if (s.mute && s.ring) out.push({ line: s.mute, rule: "other", message: "outline-none in the same class list as a focus-visible: outline: it sets the outline style to none there too, so the ring never shows. Drop outline-none" });
+    if (s.small && s.heavy) out.push({ line: s.small, rule: "weight", message: "text-caption with font-label (R8): small words step back, so they are never the heavy ones. Drop font-label, or use font-title for a word that leads" });
+  }
+  return out;
 }
 const HOVER_CLASS_MESSAGE = "ungated :hover in an arbitrary variant: Tailwind's hover: gates itself, [&_x:hover]: does not. Prefix it with [@media(hover:hover)_and_(pointer:fine)]:";
 const HOVER_MESSAGE = "ungated :hover: a touch screen sticks hover after a tap. Put it inside @media (hover: hover) and (pointer: fine), or in a Tailwind hover: variant";
@@ -942,6 +966,7 @@ function lintHostFile(file, text, rel) {
   } else {
     checkTokens(sc.frags, codeLines, add);
     for (const line of unpositionedTargets(text)) add("fail", line, "other", TARGET_MESSAGE);
+    for (const u of undoing(text)) add("fail", u.line, u.rule, u.message);
     lintDots(file, text, true, /^(?:"use client";\n)?\/\/ @matter\//.test(text), (kind, line, message) => add(kind, line, "other", message));
   }
 
