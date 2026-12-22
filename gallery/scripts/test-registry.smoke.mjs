@@ -92,8 +92,9 @@ const RECIPES = {
   },
   table: {
     needs: ["Table"],
-    top: [`const SMOKE_COLUMNS = [{ id: "name", label: "Deploy", sortable: true }, { id: "seconds", label: "Build time", numeric: true, cell: (r) => r.seconds + " s" }];`, `const SMOKE_ROWS = Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
-    state: [`const [tableSort, setTableSort] = useState(null);`, `const [tableOpened, setTableOpened] = useState("");`],
+    types: ["TableColumn", "TableSort"],
+    top: [`const SMOKE_COLUMNS: TableColumn<{ id: string; name: string; seconds: number }>[] = [{ id: "name", label: "Deploy", sortable: true }, { id: "seconds", label: "Build time", numeric: true, cell: (r) => r.seconds + " s" }];`, `const SMOKE_ROWS = Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
+    state: [`const [tableSort, setTableSort] = useState<TableSort | null>(null);`, `const [tableOpened, setTableOpened] = useState("");`],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-table-wrap">
           <Table aria-label="Many deploys" className="max-h-64" columns={SMOKE_COLUMNS} rows={SMOKE_ROWS} sort={tableSort} onSortChange={setTableSort} onRowAction={(r) => setTableOpened(r.name)} />
           <p role="status">{tableOpened}</p>
@@ -158,7 +159,7 @@ const RECIPES = {
           <TextField label="Project name" defaultValue="matterui.dev" hint="Shown in the dashboard." data-testid="matter-textfield" />
           <TextField label="Work email" type="email" defaultValue="nina@" error="Enter a full address, like nina@halo.studio." />
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-            <Input size="lg" aria-label="Email" placeholder="you@studio.com" data-testid="matter-input-lg" />
+            <Input aria-label="Email" placeholder="you@studio.com" data-testid="matter-input" />
             <@Btn type="submit">Send</@Btn>
           </div>
           <Textarea label="Project brief" rows={3} hint="What you are building." />
@@ -281,8 +282,8 @@ const RECIPES = {
   slider: {
     needs: ["Slider", "RangeSlider"],
     jsx: `<div className="grid w-full max-w-sm gap-8" data-testid="matter-slider">
-          <Slider name="speed" label="Animation speed" min={0.5} max={2} step={0.1} defaultValue={1} minLabel="Slower" maxLabel="Faster" showValue formatValue={(v) => \`\${v.toFixed(1)}x\`} />
-          <form data-testid="matter-range" onSubmit={(e) => e.preventDefault()}><RangeSlider name="window" label="Smoke window" min={0} max={100} defaultValue={[20, 80]} minLabel="Faster" maxLabel="Slower" showValue formatValue={(v) => \`\${v}s\`} /></form>
+          <Slider name="speed" label="Animation speed" range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }} defaultValue={1} format={(v) => \`\${v.toFixed(1)}x\`} />
+          <form data-testid="matter-range" onSubmit={(e) => e.preventDefault()}><RangeSlider name="window" label="Smoke window" range={{ min: 0, max: 100, minLabel: "Faster", maxLabel: "Slower" }} defaultValue={[20, 80]} format={(v) => \`\${v}s\`} /></form>
         </div>`,
   },
   "date-picker": {
@@ -446,22 +447,24 @@ const RECIPES = {
   },
   avatar: {
     needs: ["Avatar", "AvatarGroup"],
+    top: [`const SMOKE_FACE_SRC = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Crect width='44' height='44' fill='gray'/%3E%3C/svg%3E";`],
     jsx: `<div className="flex flex-wrap items-center gap-3" data-testid="matter-avatars">
           <Avatar name="Stripe" data-testid="avatar-stripe" />
           <Avatar name="Stripe" size="sm" data-testid="avatar-stripe-2" />
-          <Avatar name="@stripe.com" hue="rose" size="lg" data-testid="avatar-rose" />
-          <Avatar name="Ramp" decorative data-testid="avatar-decorative" />
+          <Avatar name="@stripe.com" size="lg" data-testid="avatar-at" />
+          <Avatar name="Oddway Press" data-testid="avatar-rose" />
+          <Avatar name="Ramp" aria-hidden="true" data-testid="avatar-hidden" />
           <span>Ramp</span>
-          <AvatarGroup label="Smoke team, 6 people" total={6} max={3}>
+          <Avatar name="Tomas Berg" status="online" data-testid="avatar-online" />
+          <Avatar name="Ava Okafor" status="offline" data-testid="avatar-offline" />
+          <Avatar name="Halo Studio" src={SMOKE_FACE_SRC} data-testid="avatar-photo" />
+          <Avatar name="Halo Studio" src="data:image/png;base64,AAAA" data-testid="avatar-broken" />
+          <AvatarGroup total={6} data-testid="avatar-group">
             <Avatar name="Ines Duarte" />
             <Avatar name="Marlow Labs" />
             <Avatar name="Sidebar Weekly" />
             <Avatar name="Grotta Type" />
           </AvatarGroup>
-          <Avatar name="Halo Studio" look="fluid" size="lg" data-testid="avatar-fluid" />
-          <Avatar name="Halo Studio" look="fluid" size="lg" data-testid="avatar-fluid-2" />
-          <Avatar name="Halo Studio" look="film" size="lg" data-testid="avatar-film" />
-          <Avatar name="Halo Studio" look="thermal" size="lg" data-testid="avatar-thermal" />
         </div>`,
   },
   callout: {
@@ -761,12 +764,14 @@ export const recipeNeedsFor = (item, shadcnRegistry) => (shadcnRegistry ? SHADCN
 
 /**
  * Index the exports of the files an install wrote.
- * files: [{rel, content}] -> Map<exportName, rel>
+ * files: [{rel, content}] -> Map<exportName, rel[]>: every file that exports the name, since two items can share one
+ * (thinking and depth-thinking both export Thinking).
  */
 export function indexExports(files) {
   const index = new Map();
   const add = (name, rel) => {
-    if (!index.has(name)) index.set(name, rel);
+    const rels = index.get(name) ?? [];
+    if (!rels.includes(rel)) index.set(name, [...rels, rel]);
   };
   for (const { rel, content } of files) {
     if (!/\.(tsx?|mts)$/.test(rel)) continue;
@@ -784,6 +789,17 @@ export function indexExports(files) {
     }
   }
   return index;
+}
+
+/**
+ * The file an item's recipe imports `name` from: the item's own module, else the only file that exports it. Two files
+ * and neither the item's own is an error, because either pick could put another component on the page under this item's name.
+ */
+export function exportFile(index, item, name) {
+  const rels = index.get(name) ?? [];
+  const own = rels.find((rel) => path.basename(rel).replace(/\.\w+$/, "") === item);
+  if (!own && rels.length > 1) throw new Error(`${name} (item ${item}) is exported by ${rels.join(" and ")}, and neither is ${item}'s own file`);
+  return own ?? rels[0];
 }
 
 const posix = (p) => p.split(path.sep).join("/");
@@ -829,9 +845,9 @@ export function buildSmokePage({ app, pageRel, items, files, shadcnRegistry = fa
       for (const name of absent) missing.push({ item, name });
       continue;
     }
-    for (const n of r.needs) need(index.get(n), n, "values");
+    for (const n of r.needs) need(exportFile(index, item, n), n, "values");
     for (const t of r.types ?? []) {
-      if (index.has(t)) need(index.get(t), t, "types");
+      if (index.has(t)) need(exportFile(index, item, t), t, "types");
       else missing.push({ item, name: t });
     }
     if (r.wrap) wraps.push(r.wrap);
@@ -841,7 +857,7 @@ export function buildSmokePage({ app, pageRel, items, files, shadcnRegistry = fa
     rendered.push(item);
   }
 
-  if (btn === "Button" && sections.some((x) => x.jsx.includes("@Btn"))) need(index.get("Button"), "Button", "values");
+  if (btn === "Button" && sections.some((x) => x.jsx.includes("@Btn"))) need(exportFile(index, "button", "Button"), "Button", "values");
   for (const x of sections) x.jsx = x.jsx.replaceAll("@Btn", btn);
   const lines = [];
   if (app === "next") lines.push('"use client";');
@@ -1834,6 +1850,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.waitForTimeout(100);
           const after = await thumb.getAttribute("aria-valuetext");
           if (before !== "1.0x" || after !== "1.1x") throw new Error(`aria-valuetext went from ${before} to ${after}, expected 1.0x to 1.1x`);
+          const shown = (await item("slider").locator("[data-testid=matter-slider]").innerText()).replace(/\s+/g, " ");
+          if (!shown.includes("1.1x")) throw new Error(`the shown value is not 1.1x: "${shown}"`);
           return `${before} to ${after}`;
         });
         await attempt("range slider: two named thumbs, the keys act on the focused one, the thumbs never cross, a form sends both values under one name", async () => {
@@ -2796,7 +2814,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("bar-list")) {
-        await attempt("bar list reads each row, lines the bars up, fills in the data hue, and its rows press", async () => {
+        await attempt("bar list reads each row, lines the bars up, fills in the data hue, marks a delta good or bad and keeps its words in ink, and its rows press", async () => {
           const box = item("bar-list").locator("[data-testid=matter-bar-list]");
           const list = box.getByRole("list", { name: "Smoke shortcuts" });
           await list.waitFor({ state: "visible", timeout: 8000 });
@@ -2820,7 +2838,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               probe.remove();
               return c;
             }, v);
-          const [blue, accent, success, danger] = [await colorOf("--matter-data-blue"), await colorOf("--matter-accent"), await colorOf("--matter-success"), await colorOf("--matter-danger")];
+          const [blue, accent, fg, success, danger] = [await colorOf("--matter-data-blue"), await colorOf("--matter-accent"), await colorOf("--matter-fg"), await colorOf("--matter-status-success-mark"), await colorOf("--matter-status-danger-mark")];
           const geo = await list.evaluate((ol) =>
             [...ol.querySelectorAll("li")].map((li) => {
               const fill = li.querySelector("[style*='width']");
@@ -2833,9 +2851,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const shares = [1, 164 / 412, 31 / 412];
           if (geo.some((g, i) => Math.abs(g.x - geo[0].x) > 0.5 || Math.abs(g.w - geo[0].w) > 0.5 || Math.abs(g.value - geo[0].value) > 0.5 || g.h !== 4 || Math.abs(g.share - shares[i]) > 0.01)) throw new Error(`the bars do not line up or fill to value / max: ${JSON.stringify(geo)}`);
           if (geo.some((g) => g.fill !== blue || g.fill === accent)) throw new Error(`a bar is ${geo[0].fill}, not the blue mark tone (${blue})`);
-          const good = await rows.nth(0).getByText("Up 15%").evaluate((el) => getComputedStyle(el).color);
-          const bad = await rows.nth(1).getByText("Down 27%").evaluate((el) => getComputedStyle(el).color);
-          if (good !== success || bad !== danger) throw new Error(`the deltas are ${good} and ${bad}, not success (${success}) and danger (${danger})`);
+          const delta = (n, words) => rows.nth(n).getByText(words).evaluate((el) => ({ words: getComputedStyle(el).color, mark: getComputedStyle(el.querySelector("svg")).color }));
+          const [good, bad] = [await delta(0, "Up 15%"), await delta(1, "Down 27%")];
+          if (good.words !== fg || bad.words !== fg) throw new Error(`the deltas' words are ${good.words} and ${bad.words}, not --matter-fg (${fg})`);
+          if (good.mark !== success || bad.mark !== danger) throw new Error(`the deltas' marks are ${good.mark} and ${bad.mark}, not the success mark (${success}) and the danger mark (${danger})`);
           const buttons = list.getByRole("button");
           if ((await buttons.count()) !== 3) throw new Error(`onSelect should make 3 button rows, found ${await buttons.count()}`);
           await buttons.nth(1).hover();
@@ -2967,71 +2986,79 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("avatar")) {
-        await attempt("avatars: initials named for a screen reader, a hue from the name, a group that overlaps and counts", async () => {
+        await attempt("avatars: initials named for a screen reader, a hue from the name, a presence dot said in words, a photo that falls back, and a group that overlaps, counts and reads as one", async () => {
           const box = item("avatar").locator("[data-testid=matter-avatars]");
           const one = box.getByTestId("avatar-stripe");
           await one.waitFor({ state: "visible", timeout: 5000 });
+          const words = async (el) => (await el.innerText()).replace(/\s+/g, " ").trim();
           if ((await one.getAttribute("role")) !== "img" || (await one.getAttribute("aria-label")) !== "Stripe") throw new Error("initials are not a role=img named Stripe");
-          if ((await one.innerText()).trim() !== "S") throw new Error(`Stripe shows "${(await one.innerText()).trim()}", not S`);
+          if ((await words(one)) !== "S") throw new Error(`Stripe shows "${await words(one)}", not S`);
+          if ((await words(box.getByTestId("avatar-at"))) !== "S") throw new Error("@stripe.com did not skip the @ for its initial");
           const dims = await one.evaluate((el) => {
             const r = el.getBoundingClientRect();
             return { w: Math.round(r.width), h: Math.round(r.height), radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) };
           });
           if (dims.w !== 32 || dims.h !== 32 || dims.radius < 16) throw new Error(`the default avatar is ${dims.w} by ${dims.h} with a ${dims.radius}px radius`);
-          const colors = (id) => box.getByTestId(id).evaluate((el) => ({ color: getComputedStyle(el).color, fill: getComputedStyle(el).backgroundColor }));
+          const colors = (id) => box.getByTestId(id).locator(":scope > span").first().evaluate((el) => ({ color: getComputedStyle(el).color, fill: getComputedStyle(el).backgroundColor }));
           const [first, again, rose] = [await colors("avatar-stripe"), await colors("avatar-stripe-2"), await colors("avatar-rose")];
           if (first.color !== again.color || first.fill !== again.fill) throw new Error("the same name got two different hues");
           const want = await page.evaluate(() => {
             const probe = document.createElement("span");
             document.body.append(probe);
-            probe.style.color = "var(--matter-data-rose-text)";
-            probe.style.backgroundColor = "var(--matter-data-rose-tint)";
-            const out = { color: getComputedStyle(probe).color, fill: getComputedStyle(probe).backgroundColor };
+            const read = (prop, value) => {
+              probe.style[prop] = value;
+              return getComputedStyle(probe)[prop];
+            };
+            const out = {
+              color: read("color", "var(--matter-data-rose-text)"),
+              fill: read("backgroundColor", "var(--matter-data-rose-tint)"),
+              online: read("backgroundColor", "var(--matter-status-success-mark)"),
+            };
             probe.remove();
             return out;
           });
-          if (rose.color !== want.color || rose.fill !== want.fill) throw new Error(`hue="rose" is ${rose.color} on ${rose.fill}, not the rose text tone on its tint`);
-          if ((await box.getByTestId("avatar-rose").innerText()).trim() !== "S") throw new Error("@stripe.com did not skip the @ for its initial");
-          const quiet = box.getByTestId("avatar-decorative");
-          if ((await quiet.getAttribute("aria-hidden")) !== "true" || (await quiet.getAttribute("aria-label"))) throw new Error("a decorative avatar is still labelled or not hidden");
-          if (await box.getByRole("img", { name: "Ramp" }).count()) throw new Error("a decorative avatar is still in the accessibility tree");
-          const group = box.getByRole("group", { name: "Smoke team, 6 people" });
-          const faces = group.getByRole("img");
-          const names = await faces.evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-          if (names.join("|") !== "Ines Duarte|Marlow Labs|Sidebar Weekly|3 more") throw new Error(`the group reads ${names.join("|")}`);
-          if ((await group.innerText()).replace(/\s+/g, " ").trim() !== "ID ML SW +3") throw new Error(`the group shows "${(await group.innerText()).replace(/\s+/g, " ").trim()}"`);
-          const [a, b] = [await faces.nth(0).boundingBox(), await faces.nth(1).boundingBox()];
-          const lap = Math.round(a.x + a.width - b.x);
+          if (rose.color !== want.color || rose.fill !== want.fill) throw new Error(`Oddway Press is ${rose.color} on ${rose.fill}, not the rose text tone on its tint`);
+          if (first.fill === rose.fill) throw new Error("two names that hash apart share a hue");
+          if (await box.getByRole("img", { name: "Ramp" }).count()) throw new Error("an aria-hidden avatar is still in the accessibility tree");
+          const dot = (id) => box.getByTestId(id).evaluate((el) => {
+            const d = el.lastElementChild;
+            const [e, r, cs] = [el.getBoundingClientRect(), d.getBoundingClientRect(), getComputedStyle(d)];
+            return { label: el.getAttribute("aria-label"), w: r.width, corner: Math.abs(e.right - r.right) < 0.5 && Math.abs(e.bottom - r.bottom) < 0.5, fill: cs.backgroundColor, border: parseFloat(cs.borderTopWidth) };
+          });
+          const [online, offline] = [await dot("avatar-online"), await dot("avatar-offline")];
+          if (online.label !== "Tomas Berg, online" || offline.label !== "Ava Okafor, offline") throw new Error(`presence reads "${online.label}" and "${offline.label}"`);
+          if (online.w !== 8 || offline.w !== 8 || !online.corner || !offline.corner) throw new Error(`a presence dot is not 8px at the lower right: ${JSON.stringify([online, offline])}`);
+          if (online.fill !== want.online) throw new Error(`the online dot is ${online.fill}, not --matter-status-success-mark (${want.online})`);
+          if (offline.fill !== "rgba(0, 0, 0, 0)" || !(offline.border >= 1)) throw new Error(`the offline dot is not hollow: ${offline.fill} with a ${offline.border}px edge`);
+          const photo = box.getByTestId("avatar-photo");
+          if (!(await photo.locator("img").evaluate((el) => el.complete && el.naturalWidth > 0)) || (await words(photo))) throw new Error("a photo that loads is not shown alone");
+          const broken = box.getByTestId("avatar-broken");
+          await broken.locator("img").waitFor({ state: "detached", timeout: 3000 });
+          if ((await words(broken)) !== "HS") throw new Error(`a photo that fails shows "${await words(broken)}", not the initials HS`);
+          const group = box.getByRole("img", { name: "Ines Duarte, Marlow Labs, Sidebar Weekly, Grotta Type and 2 more", exact: true });
+          if ((await group.count()) !== 1) throw new Error(`the group reads "${await box.getByTestId("avatar-group").getAttribute("aria-label")}"`);
+          if (await group.getByRole("img").count()) throw new Error("a member of the group is read twice");
+          if ((await words(group)) !== "ID ML SW +3") throw new Error(`the group shows "${await words(group)}"`);
+          const faces = await group.locator(":scope > span").evaluateAll((els) =>
+            els.map((el) => {
+              const r = el.getBoundingClientRect();
+              return { x: r.x, w: r.width, z: Number(getComputedStyle(el).zIndex) || 0, mask: getComputedStyle(el).maskImage };
+            }),
+          );
+          const lap = Math.round(faces[0].x + faces[0].w - faces[1].x);
           if (Math.abs(lap - 8) > 1) throw new Error(`avatars overlap by ${lap}px, not a quarter of 32`);
-          const wrap = (n) => faces.nth(n).evaluate((el) => ({ z: getComputedStyle(el.parentElement).zIndex, ring: getComputedStyle(el.parentElement).boxShadow }));
-          const [w0, w1] = [await wrap(0), await wrap(1)];
-          if (!(Number(w0.z) > Number(w1.z))) throw new Error(`the first avatar is not on top (z ${w0.z} against ${w1.z})`);
-          if (!/\b2px\b/.test(w0.ring)) throw new Error(`the ring is "${w0.ring}"`);
-          /* Pictures: each look paints its canvas from the renamed tokens, a name draws the same pixels twice, and the
-             looks differ. All black would mean the tokens did not resolve. */
-          const art = (id) =>
-            box.getByTestId(id).evaluate((el) => {
-              const c = el.querySelector("canvas");
-              if (!c || !c.width) return null;
-              const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-              let sum = 0;
-              let hash = 0;
-              for (let i = 0; i < d.length; i += 4) {
-                sum += d[i] + d[i + 1] + d[i + 2];
-                hash = (Math.imul(hash, 31) + d[i] * 7 + d[i + 1] * 3 + d[i + 2]) | 0;
-              }
-              return { mean: sum / (d.length / 4) / 3, hash, label: el.getAttribute("aria-label"), initials: el.innerText.trim(), opaque: d[3 + 4 * Math.floor(d.length / 8)] };
-            });
-          const [fluid, again2, film, thermal] = [await art("avatar-fluid"), await art("avatar-fluid-2"), await art("avatar-film"), await art("avatar-thermal")];
-          for (const [look, a] of [["fluid", fluid], ["film", film], ["thermal", thermal]]) {
-            if (!a) throw new Error(`look="${look}" drew no canvas`);
-            if (a.opaque !== 255) throw new Error(`look="${look}" left its canvas transparent`);
-            if (a.mean < 30) throw new Error(`look="${look}" is nearly black (mean ${a.mean.toFixed(0)}): the tokens did not resolve`);
-            if (a.label !== "Halo Studio") throw new Error(`look="${look}" is named "${a.label}"`);
-          }
-          if (fluid.hash !== again2.hash) throw new Error("the same name drew two different fluid marks");
-          if (fluid.hash === film.hash || film.hash === thermal.hash) throw new Error("two looks drew the same picture");
-          return `32px, ${lap}px overlap, ${names.length} marks, three looks painted`;
+          if (!(faces[0].z > faces[1].z)) throw new Error(`the first avatar is not on top (z ${faces[0].z} against ${faces[1].z})`);
+          /* Each face but the last is cut by a circle 2px wider than the next one, on the next one's centre. */
+          faces.forEach((f, i) => {
+            const next = faces[i + 1];
+            if (!next) {
+              if (f.mask !== "none") throw new Error(`the last circle is cut: ${f.mask}`);
+              return;
+            }
+            const cut = /circle at ([\d.]+)px [\d.]+px.* ([\d.]+)px\)$/.exec(f.mask);
+            if (!cut || Math.abs(f.x + Number(cut[1]) - (next.x + 16)) > 0.5 || Number(cut[2]) !== 18) throw new Error(`face ${i + 1} is not cut 2px clear of the next: ${f.mask}`);
+          });
+          return `32px, ${lap}px overlap, ${faces.length} circles, a dot, a photo and its fallback`;
         });
       }
       if (has("callout")) {
@@ -3046,15 +3073,17 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const probe = await page.evaluate(() => {
             const el = document.createElement("span");
             document.body.append(el);
-            el.style.color = "var(--matter-warning)";
-            const out = { warning: getComputedStyle(el).color };
+            el.style.color = "var(--matter-status-warning-mark)";
+            const mark = getComputedStyle(el).color;
+            el.style.color = "var(--matter-fg)";
+            const out = { mark, fg: getComputedStyle(el).color };
             el.remove();
             return out;
           });
           const icon = await note.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (icon !== probe.warning) throw new Error(`the mark is ${icon}, not --matter-warning (${probe.warning})`);
+          if (icon !== probe.mark) throw new Error(`the mark is ${icon}, not --matter-status-warning-mark (${probe.mark})`);
           const title = await note.locator("p").first().evaluate((el) => getComputedStyle(el).color);
-          if (title === probe.warning) throw new Error("the sentence took the status color");
+          if (title !== probe.fg) throw new Error(`the sentence is ${title}, not --matter-fg (${probe.fg})`);
           const surface = await note.evaluate((el) => {
             const cs = getComputedStyle(el);
             return { fill: cs.backgroundColor, shadow: cs.boxShadow, left: cs.borderLeftWidth, top: cs.borderTopWidth };
@@ -3095,7 +3124,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               el.remove();
               return out;
             }, value);
-          const [fg, muted, subtle, danger] = [await tone("var(--matter-fg)"), await tone("var(--matter-fg-muted)"), await tone("var(--matter-fg-subtle)"), await tone("var(--matter-danger)")];
+          const [fg, muted, subtle, danger] = [await tone("var(--matter-fg)"), await tone("var(--matter-fg-muted)"), await tone("var(--matter-fg-subtle)"), await tone("var(--matter-status-danger-mark)")];
           const readStep = (scope, n) =>
             scope.getByRole("listitem").nth(n).evaluate((li) => {
               const label = li.querySelector("p");
@@ -3136,7 +3165,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await failed.getByRole("button", { name: /Smoke failed plan/ }).click();
           const [bad, skip] = [await readStep(failed, 1), await readStep(failed, 2)];
           if (bad.text !== "Run the build, failedFailedBuild failed: font file missing") throw new Error(`the failed step reads "${bad.text}"`);
-          if (bad.icon !== danger) throw new Error(`the failed icon is ${bad.icon}, not --matter-danger (${danger})`);
+          if (bad.icon !== danger) throw new Error(`the failed icon is ${bad.icon}, not --matter-status-danger-mark (${danger})`);
           if (bad.label !== fg) throw new Error(`the failed label is ${bad.label}, not --matter-fg (${fg})`);
           if (skip.text !== "Compress the videos, skippedSkipped" || skip.icon !== subtle) throw new Error(`the skipped step reads "${skip.text}" in ${skip.icon}`);
           if (!/One of four done/.test(((await failed.textContent()) ?? "").replace(/\s+/g, " "))) throw new Error("a failed and a skipped step counted as done");
@@ -3146,7 +3175,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
       if (has("run")) {
         await attempt("run: a working run offers Stop and Escape halts it, the steps fold behind one line that opens, and a finished run shows its answer", async () => {
           const box = item("run").locator("[data-testid=matter-run]");
-          const run = box.getByRole("group", { name: "Fix checkout retry" });
+          const run = box.getByRole("group", { name: "Run", exact: true });
           await run.waitFor({ state: "visible", timeout: 5000 });
           const fold = run.getByRole("button", { name: /2 steps/ });
           if ((await fold.getAttribute("aria-expanded")) !== "false") throw new Error("the steps line is not aria-expanded=false at rest");
@@ -3157,7 +3186,10 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await stop.waitFor({ state: "visible", timeout: 3000 });
           await fold.press("Escape");
           await stop.waitFor({ state: "detached", timeout: 3000 });
-          return "steps fold behind one line and open, Stop shows while working and Escape stops it";
+          await run.getByText("Stopped", { exact: true }).first().waitFor({ state: "visible", timeout: 3000 });
+          await box.getByTestId("run-finish").click();
+          await run.getByText("Checkout retries on network errors.").waitFor({ state: "visible", timeout: 3000 });
+          return "steps fold behind one line and open, Stop shows while working and Escape stops it, then the answer";
         });
       }
       if (has("run-list")) {
@@ -3492,7 +3524,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("file-changes")) {
-        await attempt("file changes: the header counts files and lines, Keep all is the raised block, a row opens its diff, Keep calls onDecide with its id and the row says kept, Undo by keyboard hands focus to Keep, Keep the rest acts on pending files only and the header becomes a receipt", async () => {
+        await attempt("file changes: the header counts files and lines, Keep all is the primary and Undo all a ghost, a row opens its diff, Keep calls onDecide with its id and the row says kept, Undo by keyboard hands focus to Keep, Keep the rest acts on pending files only and the header becomes a receipt", async () => {
           const box = item("file-changes").locator("[data-testid=matter-file-changes]");
           await box.scrollIntoViewIfNeeded();
           const list = box.getByRole("list", { name: "Files changed" });
@@ -3513,17 +3545,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           };
           const decided = async () => (await box.getByTestId("file-changes-decided").innerText()).trim();
           const keepAll = box.getByRole("button", { name: "Keep all", exact: true });
-          const look = await keepAll.evaluate((el) => {
+          const fill = (loc) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
+          const accentFill = await page.evaluate(() => {
             const probe = document.createElement("span");
             document.body.append(probe);
-            probe.style.backgroundColor = "var(--matter-block)";
-            const block = getComputedStyle(probe).backgroundColor;
             probe.style.backgroundColor = "var(--matter-accent)";
-            const accent = getComputedStyle(probe).backgroundColor;
+            const out = getComputedStyle(probe).backgroundColor;
             probe.remove();
-            return { bg: getComputedStyle(el).backgroundColor, block, accent };
+            return out;
           });
-          if (look.bg !== look.block || look.bg === look.accent) throw new Error(`Keep all is ${look.bg}, not the raised block --matter-block (${look.block})`);
+          if ((await fill(keepAll)) !== accentFill) throw new Error(`Keep all is ${await fill(keepAll)}, not the primary --matter-accent (${accentFill})`);
+          const undoAll = await fill(box.getByRole("button", { name: "Undo all", exact: true }));
+          if (undoAll !== "rgba(0, 0, 0, 0)") throw new Error(`Undo all is filled with ${undoAll}: it is a ghost, so Keep all is the one loud button`);
 
           const row = box.getByRole("button", { name: "src/styles/fonts.css, modified, 1 line added, 1 removed", exact: true });
           if ((await row.getAttribute("aria-expanded")) !== "false") throw new Error("with three files a diff starts open");
@@ -3555,7 +3588,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if ((await decided()) !== "fonts kept | test undone | type kept") throw new Error(`Keep the rest decided "${await decided()}", not only the pending file`);
           if (!/All reviewed: 2 kept, 1 undone/.test(await text(box))) throw new Error(`the header is not a receipt: "${await text(box)}"`);
           if (await box.getByRole("button", { name: /^(Keep|Undo) (all|the rest)$/ }).count()) throw new Error("the header's buttons stayed with nothing pending");
-          return "3 files changed, 14 lines added, 2 removed; Keep all is --matter-block; the diff opens; Keep, Undo by Enter with focus handed to Keep, Keep the rest on pending only; All reviewed: 2 kept, 1 undone";
+          return "3 files changed, 14 lines added, 2 removed; Keep all is the primary; the diff opens; Keep, Undo by Enter with focus handed to Keep, Keep the rest on pending only; All reviewed: 2 kept, 1 undone";
         });
       }
       if (has("message")) {
@@ -3800,7 +3833,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("toast")) {
-        await attempt("toast.error stays, has Dismiss, and Esc closes it", async () => {
+        await attempt("toast.error stays, has Dismiss, and F8 then Esc closes it and hands focus back", async () => {
           await item("toast").locator("[data-testid=toast-error-trigger]").click();
           const card = page.locator("[data-toast-id]").filter({ hasText: "Could not save the brief" });
           await card.waitFor({ state: "visible", timeout: 5000 });
@@ -3808,9 +3841,15 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           // Past the longest clock a toast has (8s with an action): an error has none.
           await page.waitForTimeout(8500);
           if (!(await card.isVisible())) throw new Error("the error toast left on its own");
+          // Esc closes the focused toast, and F8 is how the keyboard gets there.
+          await page.keyboard.press("F8");
+          const on = await page.evaluate(() => document.activeElement?.textContent);
+          if (on !== "Dismiss") throw new Error(`F8 moved focus to "${on}", not the toast's Dismiss`);
           await page.keyboard.press("Escape");
           await card.waitFor({ state: "hidden", timeout: 4000 });
-          return "stays past 8s, Dismiss shown, Esc closes";
+          const back = await page.evaluate(() => document.activeElement?.getAttribute("data-testid"));
+          if (back !== "toast-error-trigger") throw new Error(`focus went to "${back}" after Esc, not back to the button that was focused`);
+          return "stays past 8s, Dismiss shown, F8 then Esc closes, focus back";
         });
         await attempt("toast shows", async () => {
           await item("toast").locator("[data-testid=toast-trigger]").click();
