@@ -50,12 +50,12 @@ function fingerFor(r: number) {
   return (1 - Math.sqrt(Math.max(0, 1 - 4 * a * (BREAKOUT + r)))) / (2 * a);
 }
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The track, in px: 48 by 28, the thumb 20 and 4px in, so it crosses 20. */
 const pill =
   "[--sw-travel:20px] [--x:0] " +
-  "peer relative z-1 inline-flex h-7 w-12 shrink-0 cursor-pointer touch-pan-y self-center overflow-hidden rounded-[calc(var(--radius-surface)-8px)] row-end-3 " +
+  "peer relative z-1 inline-flex h-7 w-12 shrink-0 cursor-pointer matter-press touch-pan-y self-center overflow-hidden rounded-[calc(var(--radius-surface)-8px)] row-end-3 " +
   "shadow-[inset_0_0_0_1.5px_var(--line-control)] [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:opacity-40 " +
   "forced-colors:border " +

@@ -61,7 +61,13 @@ export function SegmentedRackBody({ label, name, value, options, disabled, class
               <span className="matter-trim relative">{o.label}</span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                className={
+                  "pointer-events-none absolute inset-0 peer-focus-visible:outline-(length:--focus-width) " +
+                  /* An ink ring would vanish on the ink key, so there it is drawn in the paper, 2px inside the edge. */
+                  (selected && !off
+                    ? "peer-focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] peer-focus-visible:outline-canvas forced-colors:peer-focus-visible:outline-[HighlightText]"
+                    : "peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus")
+                }
               />
             </label>
           );

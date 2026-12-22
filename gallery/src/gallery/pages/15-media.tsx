@@ -54,7 +54,7 @@ export const docs: PageDocs = {
     "With onOpen the frame is a real button named by the alt text, with aria-haspopup=\"dialog\", so the alt must not be empty.",
     "A failed image keeps its alt text as its name; the words \"Image didn't load\" are for sighted people and are not read twice.",
     "The caption is a figcaption, read with the image.",
-    "Keyboard focus draws the 2px focus ring at a 2px offset around the frame. Hover only strengthens the hairline, so touch loses nothing.",
+    "Keyboard focus draws the world's focus ring around the frame. Hover only strengthens the hairline, so touch loses nothing.",
     "Under reduced motion the image appears without its fade.",
   ],
 };

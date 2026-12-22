@@ -28,7 +28,7 @@ export function ParallelAgentsRackBody({ agents, done, total, head, said, classN
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-2 p-2.5">
         {agents.map((a) => (
           <li key={a.name} className="grid min-w-0 content-between gap-2 rounded-well border border-line-strong bg-surface-2 p-2 forced-colors:border">
-            <span className={"inline-flex min-w-0 items-center gap-1.5 rounded-control px-2 py-0.5 text-caption font-label forced-colors:border " + TONE[a.hue].header}>
+            <span className={"inline-flex min-w-0 items-center gap-1.5 rounded-control px-2 py-0.5 text-caption forced-colors:border " + TONE[a.hue].header}>
               <span className="truncate">{crewLabel(a)}</span>
             </span>
             {a.line && <span className="truncate text-caption text-fg-muted">{a.line}</span>}

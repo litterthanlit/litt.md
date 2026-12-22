@@ -7,13 +7,13 @@
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The input is the box. The mark sits in the same grid cell. The input sits above the label's stretched
    click area (z-1), so a click on the box itself still lands on the input. */
 const box =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
-  "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "disabled:cursor-not-allowed " +
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
   focusRing;

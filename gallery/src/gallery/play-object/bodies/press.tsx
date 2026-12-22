@@ -25,12 +25,12 @@ import { COMPACT_BOX, COMPACT_SCREEN, SCREEN_HEIGHT } from "../body";
 
 const keyBase =
   "matter-target relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control bg-block text-fg " +
-  "shadow-[var(--highlight),var(--block-lift)] transition-[background-color,box-shadow,transform] duration-(--dur-instant) ease-matter " +
-  "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "shadow-[var(--highlight),var(--block-lift)] " +
+  "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-depth) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const keyLatched =
-  "aria-pressed:bg-tray aria-pressed:shadow-(--tray-shade) aria-pressed:[transform:translateY(var(--press-depth))] " +
+  "aria-pressed:bg-tray aria-pressed:shadow-(--tray-shade) aria-pressed:translate-y-(--press-depth) " +
   "forced-colors:aria-pressed:border-[Highlight]";
 
 /** Scrubbing the selector by its cells: a press picks the cell under it and a drag picks every cell it passes. The
@@ -87,9 +87,8 @@ function TraySelector({ takes, at, selector, pick, index, compact = false }: Pic
         title="Index"
         className={
           "matter-target relative inline-flex h-7 shrink-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2 text-caption font-title select-none " +
-          "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
           (at === null
-            ? "bg-block text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+            ? "bg-block text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
             : "text-fg-muted hover:text-fg")
         }
       >
@@ -101,7 +100,7 @@ function TraySelector({ takes, at, selector, pick, index, compact = false }: Pic
         className={
           "grid min-w-0 flex-1 cursor-ew-resize touch-pan-y grid-flow-col auto-cols-fr items-stretch gap-0.5 rounded-[calc(var(--radius-control)-2px)] select-none " +
           (compact ? "" : "@min-[57rem]:auto-cols-auto ") +
-          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
         }
       >
         {takes.map((t, i) => {
@@ -117,7 +116,7 @@ function TraySelector({ takes, at, selector, pick, index, compact = false }: Pic
                 "grid h-7 min-w-0 place-items-center rounded-[calc(var(--radius-control)-2px)] text-caption whitespace-nowrap " +
                 "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
                 (active
-                  ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                  ? "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                   : "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg")
               }
             >
@@ -199,9 +198,9 @@ function PressBody({ takes, at, selector, pick, step, index, play, readout, scre
    off the text backplate, so its words stay HighlightText on Highlight. */
 const HOME_ROW =
   "matter-target relative flex h-control-sm w-full min-w-0 cursor-pointer items-center gap-3 rounded-[calc(var(--radius-control)-2px)] px-3 text-left text-small select-none " +
-  "transition-[background-color,color,box-shadow,transform] duration-(--dur-instant) ease-matter motion-reduce:transition-none " +
-  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+  "motion-reduce:transition-none " +
+  "active:shadow-(--block-press) active:translate-y-(--press-depth) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus pointer-coarse:h-control-md";
 const ROW_AT_REST = "bg-transparent font-normal text-fg-muted";
 const ROW_RAISED =
   "bg-block font-title text-fg shadow-[var(--highlight),var(--block-lift)] " +
@@ -289,7 +288,7 @@ function PressHome({ takes, current, list, row, everything, part, compact }: Pla
         </nav>
         <a
           {...link}
-          className="matter-target relative mt-auto self-start rounded-control px-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="matter-target relative mt-auto self-start rounded-control px-1 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           {words}
         </a>

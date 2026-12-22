@@ -22,14 +22,14 @@ const brackets =
 const box =
   "group/box relative flex min-w-0 flex-1 items-center rounded-none border border-line-control bg-field font-field font-normal text-field-ink " +
   "transition-[border-color] duration-(--dur-instant) ease-matter " +
-  "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus " +
+  "has-[input:focus-visible]:outline-(length:--focus-width) has-[input:focus-visible]:outline-offset-(--focus-gap) has-[input:focus-visible]:outline-focus " +
   "data-[invalid]:border-danger " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:border-line data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled " +
   "forced-colors:border";
 
 const key =
   "matter-target relative grid h-full w-8 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-none border [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,border-color] duration-(--dur-instant) ease-matter forced-colors:border " +
+  "matter-press forced-colors:border " +
   "enabled:cursor-pointer enabled:border-line enabled:bg-block enabled:text-fg enabled:hover:border-line-strong enabled:hover:bg-(--block-hover) enabled:hover:text-accent-text " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled";
 

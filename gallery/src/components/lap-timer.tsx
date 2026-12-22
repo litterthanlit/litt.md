@@ -232,8 +232,8 @@ export function LapTimer({
                     aria-pressed={on}
                     onClick={() => setActiveIdx(i)}
                     className={
-                      "relative flex min-h-control-sm w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                      "relative flex min-h-control-sm w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-left matter-press pointer-coarse:min-h-control-md " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                       (on ? "bg-surface-1" : "bg-canvas hover:bg-surface-1")
                     }
                   >

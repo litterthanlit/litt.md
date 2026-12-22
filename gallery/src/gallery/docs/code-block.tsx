@@ -47,7 +47,7 @@ export function CodeBlock({ code, label, lang = "tsx", tone = "card", className 
         className={
           "docs-code overflow-auto rounded-surface font-mono text-small text-fg [tab-size:2] " +
           (flush
-            ? /* The stage's own padding, so code and demo line up. */ "max-h-144 p-8 pt-12 focus-visible:-outline-offset-2 sm:p-12 sm:pr-16"
+            ? /* The stage's own padding, so code and demo line up. */ "max-h-144 p-8 pt-12 focus-visible:-outline-offset-(--focus-width) sm:p-12 sm:pr-16"
             : "max-h-112 bg-surface-2 p-4 shadow-[inset_0_0_0_1px_var(--line)] sm:p-6 " + (copyable ? "pt-12 sm:pr-16" : ""))
         }
       >

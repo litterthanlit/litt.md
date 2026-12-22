@@ -185,7 +185,7 @@ export function Conversation({ label, busy = false, agentName = "Matter", classN
           onScroll={onScroll}
           className={
             "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 [scroll-behavior:auto] " +
-            "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           }
         >
           <div ref={column} className="mx-auto flex w-full max-w-[48rem] flex-col gap-8 py-6">

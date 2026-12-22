@@ -181,7 +181,7 @@ function averageRow(cohorts: Cohort[], periods: number, valueType: "percent" | "
 
 /* ----------------------------------------------------------------- cells */
 
-const headCell = "h-control-md border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3 align-middle text-caption font-label whitespace-nowrap text-fg-subtle matter-legend";
+const headCell = "h-control-md border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3 align-middle text-caption whitespace-nowrap text-fg-subtle matter-legend";
 const bodyCell = "h-control-md px-3 py-3 align-middle whitespace-nowrap";
 /** The sticky cohort column: the box's own surface under it, and a hairline at its end once the periods scroll under it. */
 const sticky =
@@ -289,7 +289,7 @@ export function CohortGrid({
         className={
           "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 " +
           "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         }
       >
         <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small">

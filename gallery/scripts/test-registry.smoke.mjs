@@ -92,8 +92,8 @@ const RECIPES = {
   },
   table: {
     needs: ["Table"],
-    top: [`const SMOKE_COLUMNS = [{ id: "name", label: "Deploy", sortable: true }, { id: "seconds", label: "Build time", numeric: true, cell: (r) => r.seconds + " s" }];`, `const SMOKE_ROWS = Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
-    state: [`const [tableSort, setTableSort] = useState(null);`, `const [tableOpened, setTableOpened] = useState("");`],
+    top: [`const SMOKE_COLUMNS = [{ id: "name", label: "Deploy", sortable: true }, { id: "seconds", label: "Build time", numeric: true, cell: (r: { seconds: number }) => r.seconds + " s" }];`, `const SMOKE_ROWS = Array.from({ length: 60 }, (_, i) => ({ id: "r" + i, name: "Deploy " + (i + 1), seconds: 20 + (i % 60) }));`],
+    state: [`const [tableSort, setTableSort] = useState<{ column: string; direction: "ascending" | "descending" } | null>(null);`, `const [tableOpened, setTableOpened] = useState("");`],
     jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-table-wrap">
           <Table aria-label="Many deploys" className="max-h-64" columns={SMOKE_COLUMNS} rows={SMOKE_ROWS} sort={tableSort} onSortChange={setTableSort} onRowAction={(r) => setTableOpened(r.name)} />
           <p role="status">{tableOpened}</p>
@@ -3492,7 +3492,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("file-changes")) {
-        await attempt("file changes: the header counts files and lines, Keep all is the raised block, a row opens its diff, Keep calls onDecide with its id and the row says kept, Undo by keyboard hands focus to Keep, Keep the rest acts on pending files only and the header becomes a receipt", async () => {
+        await attempt("file changes: the header counts files and lines, Keep all is the one accent button, a row opens its diff, Keep calls onDecide with its id and the row says kept, Undo by keyboard hands focus to Keep, Keep the rest acts on pending files only and the header becomes a receipt", async () => {
           const box = item("file-changes").locator("[data-testid=matter-file-changes]");
           await box.scrollIntoViewIfNeeded();
           const list = box.getByRole("list", { name: "Files changed" });
@@ -3523,7 +3523,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             probe.remove();
             return { bg: getComputedStyle(el).backgroundColor, block, accent };
           });
-          if (look.bg !== look.block || look.bg === look.accent) throw new Error(`Keep all is ${look.bg}, not the raised block --matter-block (${look.block})`);
+          if (look.bg !== look.accent || look.bg === look.block) throw new Error(`Keep all is ${look.bg}, not the accent --matter-accent (${look.accent})`);
 
           const row = box.getByRole("button", { name: "src/styles/fonts.css, modified, 1 line added, 1 removed", exact: true });
           if ((await row.getAttribute("aria-expanded")) !== "false") throw new Error("with three files a diff starts open");

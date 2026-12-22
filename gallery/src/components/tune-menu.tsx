@@ -74,7 +74,7 @@ const SELECTED =
 
 const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
-const PRESS = "transition-transform duration-(--dur-instant) ease-matter active:scale-[var(--press-scale)]";
+const PRESS = "matter-press ";
 
 function defaultsOf(params: TuneParameter[]): Record<string, number> {
   return Object.fromEntries(params.map((p) => [p.id, p.defaultValue]));
@@ -286,7 +286,7 @@ export function TuneMenu({
                     onKeyDown={onKey(i, p)}
                     onPointerDown={onPointer(p)}
                     onPointerMove={onPointer(p)}
-                    className="grid h-control-sm min-w-0 cursor-pointer touch-none select-none place-items-center outline-none pointer-coarse:h-control-md focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    className="grid h-control-sm min-w-0 cursor-pointer touch-none select-none place-items-center pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
                   >
                     {p.kind === "level" ? (
                       <DashBar param={p} value={v} />

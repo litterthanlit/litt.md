@@ -147,7 +147,7 @@ export function ReactionBar({
               transition={settle}
               className={
                 "matter-target relative inline-flex h-control-sm cursor-pointer items-center gap-2 rounded-pill px-3 text-small select-none [-webkit-tap-highlight-color:transparent] " +
-                "transition-colors duration-(--dur-instant) ease-matter focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+                "matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                 (isOn
                   ? "bg-block font-title text-fg hover:bg-(--block-hover) forced-colors:border-2 forced-colors:border-[Highlight]"
                   : "bg-transparent font-normal text-fg-muted shadow-[inset_0_0_0_1.5px_var(--line-control)] hover:text-fg forced-colors:border forced-colors:border-[ButtonBorder]")

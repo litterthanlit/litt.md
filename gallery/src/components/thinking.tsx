@@ -92,10 +92,10 @@ export function Thinking({ active = false, open: openProp, onOpenChange, childre
         onClick={toggle}
         className={
           "group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control text-small font-normal select-none " +
-          "transition-[color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
+          "matter-press [-webkit-tap-highlight-color:transparent] " +
           "pointer-coarse:h-control-md " +
           (active ? "text-fg " : "text-fg-subtle hover:text-fg-muted pointer-coarse:active:text-fg-muted ") +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (coarse ? "h-control-md" : "h-control-sm")
         }
       >

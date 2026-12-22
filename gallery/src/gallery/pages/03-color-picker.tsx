@@ -130,7 +130,7 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
       />
       {colour && <Strip colour={colour} name={name} detail={detail} />}
       <div className="grid gap-2">
-        <Button variant="primary" type="submit">
+        <Button variant="primary" type="submit" className="w-full">
           {save}
         </Button>
         <p role="status" className="min-h-5 text-caption font-normal text-fg-subtle">

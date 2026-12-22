@@ -203,15 +203,15 @@ export function sidebarOrder(material: Material): SidebarItem[] {
 const SECTION_BTN =
   "matter-target relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 text-left " +
   "text-small font-title text-fg select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] " +
+  "hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] " +
   "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline in-[[data-material=plain]]:hover:underline-offset-4 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus ";
 
 const LINK_BASE =
   "relative flex items-center justify-between gap-2 rounded-control pl-3 pr-2.5 text-small select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "in-[[data-material=plain]]:rounded-none " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus ";
 
 const LINK_IDLE =
   "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
@@ -338,7 +338,7 @@ export function SidebarContent({
       <div
         className={
           "relative flex w-full min-w-0 items-center rounded-control bg-surface-1 outline-1 -outline-offset-1 outline-line-control " +
-          "focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-focus " +
+          "focus-within:outline-(length:--focus-width) focus-within:-outline-offset-(--focus-width) focus-within:outline-focus " +
           "in-[[data-material=flat]]:bg-[light-dark(var(--flat-well-ground),var(--flat-study-paper))] in-[[data-material=flat]]:outline-(--flat-control-edge) " +
           "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas " +
           (touch ? "min-h-11" : "h-control-sm pointer-coarse:min-h-11")
@@ -369,7 +369,7 @@ export function SidebarContent({
             type="button"
             onClick={clearFilter}
             aria-label="Clear filter"
-            className="matter-target relative mr-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
+            className="matter-target relative mr-1 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus"
           >
             <XIcon size={12} aria-hidden="true" />
           </button>
@@ -397,7 +397,7 @@ export function SidebarContent({
         <button
           type="button"
           onClick={clearFilter}
-          className="matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-2.5 text-caption font-title text-fg outline-1 -outline-offset-1 outline-line-control transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+          className="matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-2.5 text-caption font-title text-fg outline-1 -outline-offset-1 outline-line-control hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:min-h-11"
         >
           Clear filter
         </button>

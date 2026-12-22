@@ -43,7 +43,7 @@ const capFace =
   "absolute inset-0 rounded-pill bg-(image:--flat-bead) shadow-(--flat-bead-lift) " +
   "forced-colors:border forced-colors:bg-none forced-colors:bg-[Canvas] forced-colors:shadow-none";
 /* One bead rings itself when the root has keyboard focus; on a range the focused bead rings itself (cap.ring). */
-const ringOne = " group-has-[:focus-visible]:outline-2 group-has-[:focus-visible]:outline-offset-2 group-has-[:focus-visible]:outline-focus";
+const ringOne = " group-has-[:focus-visible]:outline-(length:--focus-width) group-has-[:focus-visible]:outline-offset-(--focus-gap) group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";
 const thumbTrack = "absolute inset-y-0";
 const thumbHidden = "block h-full w-2 opacity-0 focus-visible:outline-none";

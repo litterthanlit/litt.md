@@ -22,7 +22,7 @@ import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import type { ConfirmBodyProps } from "@/components/confirm";
 
-const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const ring = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The key sinks and its shade steps in the same three steps as the home run, on the instant tier. */
 const STEPS = "steps(3, end)";
@@ -36,7 +36,7 @@ const keyBase =
   "relative grid aspect-square h-full shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-2px)] [-webkit-tap-highlight-color:transparent] " +
   ring +
   " forced-colors:border";
-const keyUp = "cursor-grab bg-block text-fg shadow-(--key-lift) active:translate-y-(--press-depth) active:cursor-grabbing active:shadow-(--block-press)";
+const keyUp = "cursor-grab bg-block text-fg shadow-(--key-lift) active:translate-y-(--press-sink) active:cursor-grabbing active:shadow-(--block-press)";
 const keyLatched = "cursor-default translate-y-(--press-depth) bg-block text-fg shadow-(--block-press)";
 const keyDisabled = "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]";
 

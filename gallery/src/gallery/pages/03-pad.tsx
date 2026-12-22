@@ -64,7 +64,7 @@ const [voice, setVoice] = useState<PadValue>({ x: 10, y: 55 });
     "The tooltip, the axis words and the default mark are for eyes. The tooltip is hidden from screen readers because the inputs already say the value, and the default is added to each input's description as text.",
     "A press anywhere on the pad moves the thumb there, so the whole pad is the target and no extra hit area is needed. It captures the pointer, so a drag may leave the pad, and it is marked data-no-drag so a sheet never moves under it.",
     "On a touch screen the pad owns every drag that starts on it, so it does not scroll the page. The tooltip stands above the finger, not beside the thumb.",
-    "The focus ring is a 2px outline at a 2px offset, drawn on the thumb when an input is focus-visible. A click or a tap does not show it. The thumb never changes size, so nothing shifts.",
+    "The focus ring is drawn on the thumb when an input is focus-visible. A click or a tap does not show it. The thumb never changes size, so nothing shifts.",
     "A disabled pad is muted, skipped by Tab and marked aria-disabled. Say why it is locked in the help text.",
   ],
 };

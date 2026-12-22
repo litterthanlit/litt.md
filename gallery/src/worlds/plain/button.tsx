@@ -1,10 +1,10 @@
 /**
  * Button, Plain's body (proposals/plain.md, Quiet): a word, and the main one held in four corner brackets.
  *
- * - Nothing is filled, lined or underlined. Primary is --fg at the title weight inside four 6px corner marks, the one
+ * - Nothing is filled or boxed. Primary is --fg at the title weight inside four 6px corner marks, the one
  *   framed thing on a screen, so the main action is found without a fill. Secondary and ghost are --fg-muted words
- *   that come to --fg, and take the brackets, under the hand. Danger is --danger words that take them under the hand;
- *   in a dialog's footer the confirm is framed at the title weight.
+ *   that come to --fg and take a 1px line under the hand. Danger is --danger words that take the same line; in a dialog's
+ *   footer the confirm is framed at the title weight. A press thickens the line to 3px (tokens.css), at once.
  * - The brackets are the word's own color (currentColor), drawn as a background, so they move nothing.
  * - The height is the control scale's, so the hit area holds (WCAG 2.5.8), with no side padding: the words line up
  *   with the text around them, and the brackets stand just outside them.
@@ -15,9 +15,9 @@ import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/bu
 
 const base =
   "matter-target group/btn relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none cursor-pointer " +
-  "bg-transparent transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
+  "matter-press bg-transparent decoration-1 underline-offset-[0.25em] [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed data-loading:cursor-wait " +
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus";
 
 /* Four corner marks, each two 1px bars 6px long, in the word's color. */
 const brackets =
@@ -35,20 +35,14 @@ const sizes: Record<ButtonSize, string> = {
 
 const variants: Record<ButtonVariant, string> = {
   primary: "font-title text-fg forced-colors:border-2",
-  secondary: "font-normal text-fg-muted forced-colors:border enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
-  ghost: "font-normal text-fg-muted enabled:hover:text-fg enabled:pointer-coarse:active:text-fg",
+  secondary: "font-normal text-fg-muted forced-colors:border enabled:hover:text-fg enabled:hover:underline enabled:pointer-coarse:active:text-fg",
+  ghost: "font-normal text-fg-muted enabled:hover:text-fg enabled:hover:underline enabled:pointer-coarse:active:text-fg",
   /* status-ok: destructive action. Its red word names what it does, not a state. */
-  danger: "font-normal text-danger forced-colors:border in-[[data-dialog-footer]]:font-title",
+  danger: "font-normal text-danger forced-colors:border enabled:hover:underline in-[[data-dialog-footer]]:font-title",
 };
 
-/* When the brackets show: always for the main action, under the hand for the rest. */
-const framed: Record<ButtonVariant, string> = {
-  primary: "",
-  secondary: "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100",
-  ghost: "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100",
-  danger:
-    "opacity-0 group-enabled/btn:group-hover/btn:opacity-100 group-enabled/btn:pointer-coarse:group-active/btn:opacity-100 in-[[data-dialog-footer]]:opacity-100",
-};
+/* The brackets mark the main action alone. A dialog's danger confirm is one. */
+const framed: Record<ButtonVariant, string> = { primary: "", secondary: "hidden", ghost: "hidden", danger: "hidden in-[[data-dialog-footer]]:block" };
 
 export function ButtonPlainBody({ variant, size, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;

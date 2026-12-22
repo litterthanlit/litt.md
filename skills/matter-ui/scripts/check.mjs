@@ -17,9 +17,9 @@
  *               its fill at least 0.12 from each hue's mark and its text from each hue's text, in OKLab. The inks keep
  *               4.5:1 on a hovered block (--block-hover), under Press and under Flat.
  * 6. Weight:    weight by role (R8): --weight 400 (text), --weight-title 500 (titles),
- *               --weight-label 600 (12px labels). Nothing at 700 or more or below 400, no
+ *               --weight-label 600 (figures, typed digits). Nothing at 700 or more or below 400, no
  *               font-medium, -semibold or -bold (font-title and font-label are the role
- *               utilities), no 600 above the caption size, Google Fonts loads only
+ *               utilities), no 600 at the caption size, Google Fonts loads only
  *               400, 500 and 600 (the mono too, for Device's full mono).
  * 7. Radius:    corners are 0, --radius-control (4), --radius-surface (control + 4) or pill, and a block set
  *               2px into a control takes the control radius less 2px. R9's one exception for parts: Device's em
@@ -92,7 +92,7 @@
  *               behind the shadcn variable it falls back to (--background, --foreground, --card, --muted-foreground, --border,
  *               --primary, --primary-foreground, --ring, --radius), in the calm block alone; the ink is the primary and
  *               --matte-accent, which data-accent="blue" or "pink" restates, is the only thing the swap touches; corners 14 and
- *               22, a press of 0.97, the instant tier at 160ms, 1px where the ring is 0.5px on a low-resolution screen. WCAG
+ *               22, a press of 0.98, the instant tier at 160ms, 1px where the ring is 0.5px on a low-resolution screen. WCAG
  *               contrast, in both themes: text and muted at 4.5:1 on paper, ground and well; the icon at 3:1 on paper; ok, bad,
  *               warn and link at 4.5:1 on paper; each key's words at 4.5:1 on its face; each agent hue's text at 4.5:1 on its
  *               22% tint and on every surface, and its mark at 3:1.
@@ -462,7 +462,7 @@ if (!apcaFails) ok(`${apcaChecks} text pairs reach APCA Lc 60 in both themes, un
 console.log("Weight by role (R8)");
 const weightFails = [];
 const assetFiles = fs.readdirSync(path.join(skillDir, "assets")).filter((f) => /\.(css|html)$/.test(f)).map((f) => `assets/${f}`);
-// Three weights, one per role: text 400, titles 500, 12px labels 600. Nothing else exists.
+// Three weights, one per role: text and small words 400, titles 500, figures and typed digits 600. Nothing else exists.
 const ROLE_WEIGHTS = { "--weight": 400, "--weight-title": 500, "--weight-label": 600 };
 const roleVar = (v) => /^var\((--weight(?:-title|-label)?)\)$/.exec(v)?.[1];
 /* The big steps' own weight tokens (v1.22): the title weight everywhere, the label weight in Flat's block alone. */
@@ -491,7 +491,7 @@ const TITLE_STEPS = ["display", "h1", "h2", "h3", "h4", "figure", "figure-lg"];
     if (elsewhere > 0) weightFails.push(`tokens.css: ${n} is lifted outside Flat's block (only Flat may set it to the label weight)`);
   }
 }
-const captionSize = (v) => /^var\(--type-caption-size\)$/.test(v) || /^(?:0?\.75rem|12px|1[01]px|[0-9]px)$/.test(v);
+const captionSize = (v) => /^var\(--type-caption-size\)$/.test(v) || /^(?:0?\.8125rem|0?\.75rem|1[23]px|1[01]px|[0-9]px)$/.test(v);
 for (const f of assetFiles) {
   const text = strip(read(f));
   for (const m of text.matchAll(/(?<![\w-])font-weight\s*:\s*([^;}"]+)/g)) {
@@ -504,18 +504,18 @@ for (const f of assetFiles) {
     const [name, v] = [m[1], m[2].trim()];
     if (/^--weight(?:-|$)/.test(name) && !(name in ROLE_WEIGHTS)) weightFails.push(`${f}: defines ${name} (only --weight, --weight-title and --weight-label exist)`);
     else if (!okWeight(v)) weightFails.push(`${f}: ${name} is ${v} (only 400, 500, 600 or a role token)`);
-    // A type step's weight follows its role: titles for display to h4, labels for the caption, text for the rest.
+    // A type step's weight follows its role: titles for display to h4, text for the rest: the small words step back.
     const step = /^--text-([\w-]+?)--font-weight$/.exec(name)?.[1];
     if (step) {
-      const want = BIG_STEPS.includes(step) ? `--type-${step}-weight` : step === "figure-lg" ? "--type-figure-weight" : TITLE_STEPS.includes(step) ? "--weight-title" : step === "caption" ? "--weight-label" : "--weight";
+      const want = BIG_STEPS.includes(step) ? `--type-${step}-weight` : step === "figure-lg" ? "--type-figure-weight" : TITLE_STEPS.includes(step) ? "--weight-title" : "--weight";
       if ((roleVar(v) ?? (bigVar(v) && `--type-${bigVar(v)}-weight`)) !== want) weightFails.push(`${f}: ${name} is ${v}, must be var(${want})`);
     }
   }
-  // 600 is for 12px labels only: a rule that sets the label weight sets nothing larger than the caption.
+  // The small words step back: 600 is for a figure, typed digits and Depth's headings, never at the caption size.
   for (const m of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const w = (/(?<![\w-])font-weight\s*:\s*([^;}]+)/.exec(m[2]) || [])[1]?.replace(/!important/, "").trim();
     const size = (/(?<![\w-])font-size\s*:\s*([^;}]+)/.exec(m[2]) || [])[1]?.trim();
-    if (w && size && weightOf(w) === 600 && !captionSize(size)) weightFails.push(`${f}: ${m[1].trim()} sets ${w} at font-size ${size} (600 is for the caption size only)`);
+    if (w && size && weightOf(w) === 600 && captionSize(size)) weightFails.push(`${f}: ${m[1].trim()} sets ${w} at font-size ${size} (the small words are never the heavy ones)`);
   }
   // Google Fonts: each face loads only the weights the roles use, and the mono only 400. Ranges load everything between.
   for (const m of text.matchAll(/[?&]family=([^&"'\s]+)/g)) {
@@ -532,7 +532,7 @@ for (const f of assetFiles) {
   }
   for (const m of text.matchAll(/\bfont-(thin|extralight|light|medium|semibold|bold|extrabold|black)\b/g)) weightFails.push(`${f}: uses ${m[0]} (use font-normal, font-title or font-label)`);
 }
-weightFails.length ? weightFails.forEach(fail) : ok(`weights by role in ${assetFiles.length} asset files: 400 text, 500 titles, 600 caption labels, nothing else`);
+weightFails.length ? weightFails.forEach(fail) : ok(`weights by role in ${assetFiles.length} asset files: 400 text and small words, 500 titles, 600 figures, nothing else`);
 
 // 7. Radius ---------------------------------------------------------------
 console.log("Radius (control 4, surface 8, pill)");
@@ -708,13 +708,14 @@ for (const w of rootCss.matchAll(/:root\[data-material="(\w+)"\],\s*\[data-mater
     worldSprings.push(`${world} ${own(`--spring-${tier}`)}`);
   }
 }
-const BOUND = { "--dur-instant": 240, "--dur-responsive": 600, "--dur-expressive": 600 };
+/* The press is a pair of its own: --dur-down lands it at once, --dur-back brings it home. */
+const BOUND = { "--dur-instant": 240, "--dur-responsive": 600, "--dur-expressive": 600, "--dur-down": 100, "--dur-back": 600 };
 for (const [n, v] of durTokens) {
   const ex = /^--dur-exit-(responsive|expressive)$/.exec(n);
   if (ex) {
     const want = Math.round((springTime[ex[1]] ?? NaN) * exit);
     if (!(Math.abs(v - want) <= 1)) motionFails.push(`tokens.css: ${n} is ${v}ms, must be ${want}ms (visual time x --exit)`);
-  } else if (!(n in BOUND)) motionFails.push(`tokens.css: ${n} is not a tier (instant, responsive, expressive, exit-responsive, exit-expressive)`);
+  } else if (!(n in BOUND)) motionFails.push(`tokens.css: ${n} is not a tier (instant, responsive, expressive, exit-responsive, exit-expressive) or the press pair (down, back)`);
   else if (!(v <= BOUND[n])) motionFails.push(`tokens.css: ${n} is ${v}ms, over its ${BOUND[n]}ms bound`);
 }
 
@@ -722,16 +723,27 @@ for (const [n, v] of durTokens) {
 for (const n of new Set([...durTokens.keys(), "--dur-instant", "--dur-responsive", "--dur-expressive", "--dur-exit-responsive", "--dur-exit-expressive", "--stagger", "--travel"]))
   if (!isZero(n)) motionFails.push(`tokens.css: ${n} is not zeroed under prefers-reduced-motion`);
 if (!/(?<![\w-])--press-scale\s*:\s*1\s*;/.test(reducedBlock)) motionFails.push("tokens.css: --press-scale is not 1 under prefers-reduced-motion");
+for (const n of ["--press-depth", "--press-sink"]) if (!isZero(n)) motionFails.push(`tokens.css: ${n} is not 0 under prefers-reduced-motion`);
+/* Every world that restates the press restates the whole pair, down within 100ms and back within 600ms, never quicker
+   back than down. */
+for (const w of tokenCss.replace(reducedBlock, "").matchAll(/:root\[data-material="(\w+)"\],\s*\[data-material="\1"\]\s*\{([^}]*)\}/g)) {
+  const own = (n) => (w[2].match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*([^;]+);`)) || [])[1]?.trim();
+  if (own("--dur-down") === undefined && own("--press-scale") === undefined) continue;
+  const missing = ["--dur-down", "--ease-down", "--dur-back", "--ease-back", "--press-scale", "--press-sink"].filter((n) => own(n) === undefined);
+  if (missing.length) { motionFails.push(`tokens.css: ${w[1]} sets part of the press but not ${missing.join(", ")}`); continue; }
+  const [down, back] = [ms(own("--dur-down")), ms(own("--dur-back"))];
+  if (!(down <= BOUND["--dur-down"] && back <= BOUND["--dur-back"] && down <= back)) motionFails.push(`tokens.css: ${w[1]}'s press is ${down}ms down and ${back}ms back; down is at most 100ms, back at most 600ms and never the quicker`);
+}
 
 // 9c. transitions and animations in the assets
 const layoutProps = /\b(width|height|min-width|max-width|min-height|max-height|top|right|bottom|left|inset|margin(-[a-z]+)?|padding(-[a-z]+)?)\b/;
-const movement = new Set(["transform", "opacity", "translate", "scale", "rotate"]);
+const movement = new Set(["transform", "opacity", "translate", "scale", "rotate", "background-size"]); // background-size: Heat's slab, which paints and never lays out
 const fades = new Set(["color", "background-color", "border-color", "fill", "box-shadow"]); // Q17; box-shadow is the focus ring, never --glow (R2)
 const passthru = new Set(["none", "inherit", "initial", "unset"]);
 const easeWords = new Set(["ease", "ease-in", "ease-out", "ease-in-out", "linear", "step-start", "step-end", "allow-discrete", "normal"]);
 const tierEase = { "--dur-instant": "--ease-out", "--dur-responsive": "--ease-responsive", "--dur-expressive": "--ease-expressive",
-  "--dur-exit-responsive": "--ease-out", "--dur-exit-expressive": "--ease-out" };
-const knownEase = new Set(["--ease-out", "--ease-responsive", "--ease-expressive"]);
+  "--dur-exit-responsive": "--ease-out", "--dur-exit-expressive": "--ease-out", "--dur-down": "--ease-down", "--dur-back": "--ease-back" };
+const knownEase = new Set(["--ease-out", "--ease-responsive", "--ease-expressive", "--ease-down", "--ease-back"]);
 // The property names in one transition layer (or a transition-property list).
 const propsIn = (layer) => layer.replace(/var\([^)]*\)|(?:cubic-bezier|steps|linear)\([^)]*\)/g, " ").split(/\s+/)
   .filter((t) => /^[a-z][a-z-]*$/.test(t) && !easeWords.has(t));
@@ -744,14 +756,14 @@ for (const f of assetFiles) {
       if (passthru.has(p)) continue;
       if (p === "all" || layoutProps.test(p)) motionFails.push(`${f}: ${prop} animates "${p}" (layout property or all)`);
       else if (!movement.has(p) && !fades.has(p)) motionFails.push(`${f}: ${prop} animates "${p}" (only transform, opacity and color fades)`);
-      else if (fades.has(p) && prop === "transition" && !/var\(--dur-instant\)/.test(layer)) motionFails.push(`${f}: "${p}" fades only at var(--dur-instant)`);
+      else if (fades.has(p) && prop === "transition" && !/var\(--dur-instant\)/.test(layer) && !(p === "box-shadow" && /var\(--dur-back\)/.test(layer))) motionFails.push(`${f}: "${p}" fades only at var(--dur-instant)${p === "box-shadow" ? " or, under a press, var(--dur-back)" : ""}`);
     }
     for (const v of value.matchAll(/var\((--(?:dur|ease)-[\w-]+)\)/g))
       if (!(v[1] in tierEase) && !knownEase.has(v[1])) motionFails.push(`${f}: ${prop} uses unknown motion token ${v[1]}`);
     if (prop === "transition" || prop === "animation") for (const layer of layers) {
       const durs = [...layer.matchAll(/var\((--dur-[\w-]+)\)/g)].map((x) => x[1]);
       const eases = [...layer.matchAll(/var\((--ease-[\w-]+)\)/g)].map((x) => x[1]);
-      if (durs.length && tierEase[durs[0]] && (!eases.length || eases.some((e) => e !== tierEase[durs[0]])))
+      if (durs.length && tierEase[durs[0]] && (!eases.length || eases.some((e) => e !== tierEase[durs[0]] && !(durs[0] === "--dur-back" && e === "--ease-out"))))
         motionFails.push(`${f}: ${durs[0]} pairs with ${tierEase[durs[0]]}: ${prop}: ${layer}`);
     }
     const bare = value.replace(/var\([^)]*\)/g, " ");
@@ -1069,7 +1081,7 @@ console.log("Worlds (each world's own accent and face)");
   if (fontSans !== 7) worldFails.push(`tokens.css declares --font-sans ${fontSans} times; only Press's theme roots, Flat, Quiet's base, Device, Plain, Rack and Heat set a face`);
   if (/--font-choice\s*:/.test(strip(css))) worldFails.push("tokens.css declares --font-choice; it is the project's or the reader's, so matter never sets it");
   const mono = blockOf(':root[data-accent="mono"], [data-accent="mono"]'), flat = blockOf(':root[data-material="flat"], [data-material="flat"]');
-  for (const [k, v] of mono) if (k !== "--focus-ring" && flat.get(k) !== v) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${v} as monochrome's block (Flat's own accent is the ink)`);
+  for (const [k, v] of mono) if (!k.startsWith("--focus") && flat.get(k) !== v) worldFails.push(`flat: ${k} is ${flat.get(k) ?? "unset"}, not ${v} as monochrome's block (Flat's own accent is the ink)`);
   const flatAt = css.search(/:root\[data-material="flat"\],\s*\[data-material="flat"\]\s*\{/);
   for (const accent of ["blue", "pink"]) {
     const own = blockOf(`:root[data-accent="${accent}"], [data-accent="${accent}"]`);
@@ -1111,7 +1123,7 @@ console.log('Rack (data-material="rack")');
     for (const n of RACK_MAPPED) if (rack.get(n) !== `var(${rackName(n)})`) rackFails.push(`the rack block maps ${n} to ${rack.get(n) ?? "nothing"}, not var(${rackName(n)})`);
     if (rack.get("--focus-pink") !== "var(--rack-accent-pink)") rackFails.push("the rack block must map --focus-pink to var(--rack-accent-pink)");
     for (const [k, v] of rack) if (/(^|[\s,(])none($|[\s,)])/.test(v) && k !== "--light") rackFails.push(`rack: ${k} is "${v}" (an empty shadow is 0 0 0 0 transparent)`);
-    if (rack.get("--press-depth") !== "1px") rackFails.push(`rack: --press-depth is ${rack.get("--press-depth") ?? "unset"}, must be 1px (a key goes down a pixel)`);
+    if (rack.get("--press-depth") !== "0px") rackFails.push(`rack: --press-depth is ${rack.get("--press-depth") ?? "unset"}, must be 0px (nothing moves; a pressed key turns to ink)`);
     if (rack.get("--light") !== "none") rackFails.push("rack: --light must be none (no light falls on a rack)");
     const ring = rack.get("--focus-ring") || "";
     if (!/var\(--focus\)/.test(ring) || /#|rgb/.test(ring)) rackFails.push(`rack: --focus-ring must restate the ring with var(--focus) (is "${ring}")`);
@@ -1214,10 +1226,11 @@ console.log('Heat (data-material="heat")');
       for (const layer of splitLayers(map.get(`--heat-${n}`) || ""))
         if (!/^(inset )?0 0 0 (0|1px) (transparent|rgba\([^)]*\))$/.test(layer)) heatFails.push(`${theme}: --heat-${n} layer "${layer}" is not a zero-offset 1px outline (nothing casts in Heat)`);
   /* By day the lime is only a fill: words and the ring are the ink, and a lit key's outline carries it on the concrete.
-     At night it reads on its own, so it is its own link and ring. */
+     At night it reads on its own, so it is its own link. The ring is the ink by day and the cream by night, so it is never
+     taken for the amber of the chosen row. */
   if (light.get("--heat-accent-text") !== light.get("--heat-fg")) heatFails.push("light: --heat-accent-text must be the ink (--heat-fg); by day the amber is only a fill");
   if (light.get("--heat-focus") !== light.get("--heat-fg")) heatFails.push("light: --heat-focus must be the ink (--heat-fg)");
-  if (dark.get("--heat-accent-text") !== dark.get("--heat-accent") || dark.get("--heat-focus") !== dark.get("--heat-accent")) heatFails.push("dark: --heat-accent-text and --heat-focus must be the amber itself, as the selected row's words");
+  if (dark.get("--heat-accent-text") !== dark.get("--heat-accent") || dark.get("--heat-focus") !== dark.get("--heat-fg")) heatFails.push("dark: --heat-accent-text must be the amber itself, as the selected row's words, and --heat-focus the cream (--heat-fg)");
   {
     const m = /^0 0 0 1px rgba\(0, 0, 0, ([\d.]+)\)/.exec(light.get("--heat-block-lift") || "");
     if (!m) heatFails.push("light: --heat-block-lift must open with one black 1px outline, 0 0 0 1px rgba(0, 0, 0, a)");
@@ -1290,7 +1303,7 @@ console.log('Matte (data-material="matte")');
     /* Ink is the primary, blue only light: the accent fill is the ink and the link is blue. */
     if (q.get("--accent") !== "var(--fg)") matteFails.push(`matte: --accent is ${q.get("--accent") ?? "unset"}, not var(--fg): ink is the primary`);
     if (q.get("--accent-text") !== "var(--matte-link)") matteFails.push("matte: --accent-text (links) must be var(--matte-link)");
-    if (q.get("--press-scale") !== "0.97") matteFails.push("matte: --press-scale must be 0.97");
+    if (q.get("--press-scale") !== "0.98") matteFails.push("matte: --press-scale must be 0.98 (a lit key does not shrink, its shadow closes)");
     if (q.get("--dur-instant") !== "var(--matte-dur-press)") matteFails.push("matte: --dur-instant must be var(--matte-dur-press)");
     for (const [n, want, max] of [["--matte-dur-press", 160, 240], ["--matte-dur-menu", 180, 240], ["--matte-dur-panel", 300, 600]]) {
       const v = ms(q.get(n) || "");

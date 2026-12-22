@@ -1,8 +1,8 @@
 /**
  * Button, Heat's body (proposals/heat.md; taste/matter-principles.md, Heat): a flat square racing-menu key.
  *
- * - Square corners (`rounded-none`), zero cast, zero bevel, zero bottom wall. Press answers on the frame
- *   (`active:scale-[var(--press-scale)]`).
+ * - Square corners (`rounded-none`), zero cast, zero bevel, zero bottom wall. A press sweeps a slab in from
+ *   the left, amber on a cell and cream on the amber primary, and it leaves by the right (tokens.css).
  * - Primary is the amber fill (`bg-accent text-accent-fg`) in a crisp 1px control line, with ink corner brackets
  *   appearing under the hand.
  * - Secondary is a flat dark cell (`bg-block text-fg border border-line`) whose four 8px amber corner brackets
@@ -16,10 +16,8 @@ import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/bu
 
 const base =
   "matter-target group relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title rounded-none " +
-  "cursor-pointer transition-[background-color,color,border-color,transform] duration-(--dur-instant) ease-matter " +
-  "[-webkit-tap-highlight-color:transparent] enabled:not-data-loading:active:scale-[var(--press-scale)] " +
-  "disabled:cursor-not-allowed data-loading:cursor-wait " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "matter-press cursor-pointer disabled:cursor-not-allowed data-loading:cursor-wait [-webkit-tap-highlight-color:transparent] " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const pads: Record<ButtonSize, string> = {
   sm: "px-control-pad-sm",
@@ -48,7 +46,7 @@ const disabledLook =
 /* Four 8px corner marks that snap in on hover/active/focus-visible (never on disabled). */
 const brackets =
   "pointer-events-none absolute inset-0 opacity-0 bg-no-repeat " +
-  "transition-opacity duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "group-enabled:group-hover:opacity-100 group-enabled:group-active:opacity-100 group-enabled:group-focus-visible:opacity-100 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] " +

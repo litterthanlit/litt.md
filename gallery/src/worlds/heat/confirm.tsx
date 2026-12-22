@@ -70,7 +70,7 @@ export function ConfirmHeatBody({ label, confirmedLabel, done, disabled, track, 
         className={
           "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-none border [-webkit-tap-highlight-color:transparent] " +
           "transition-[background-color,border-color,color] duration-(--dur-instant) ease-matter " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
           (disabled
             ? "cursor-not-allowed border-line bg-surface-2 text-fg-disabled"
             : done

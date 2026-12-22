@@ -301,7 +301,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
       : null;
 
   const LINK =
-    "matter-target relative inline-flex h-control-sm items-center rounded-control px-control-pad-sm text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+    "matter-target relative inline-flex h-control-sm items-center rounded-control px-control-pad-sm text-small font-title text-fg-muted hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md";
 
   return (
     <div {...lookAttributes({ accent: look.accent, material }, dark)} data-play-object={body.name} className="grid min-w-0 gap-4 bg-transparent">
@@ -364,7 +364,7 @@ function Loaded({ material, dark, lead, actions }: Props) {
 
 const RAIL_ROW =
   "matter-target relative flex h-control-sm w-full cursor-pointer items-center rounded-control px-2 text-left text-small " +
-  "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md";
+  "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus pointer-coarse:h-control-md";
 
 /**
  * The menu, always there while a part shows (Nick, 2026-11-16): a slim rail on the screen's left, the set in the quiet
@@ -398,7 +398,7 @@ function Rail({ material, takes, total, at, open }: { material: Material; takes:
 
 const ROW =
   "matter-target relative grid w-full cursor-pointer content-start gap-0.5 rounded-control px-3 py-2 text-left in-[[data-material=flat],[data-material=matte]]:gap-1 in-[[data-material=flat],[data-material=matte]]:py-3 " +
-  "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /**
  * Home, inside the screen (Nick, 2026-11-15, after design.how's systems): the world's name and line, then the set to
@@ -444,7 +444,7 @@ function HomeView({ material, takes, total, groups, open }: { material: Material
       <a
         href={routeHref(`${material}/components`)}
         data-play-everything=""
-        className={"matter-target relative justify-self-start rounded-control text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + FLAT_HOME.everything}
+        className={"matter-target relative justify-self-start rounded-control text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + FLAT_HOME.everything}
       >
         Every component, {total} in {groups} groups
       </a>

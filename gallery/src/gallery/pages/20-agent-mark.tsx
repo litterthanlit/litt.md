@@ -116,12 +116,12 @@ function MatrixDemo() {
       tabIndex={0}
       role="region"
       aria-label="All eight agents in all six states"
-      className="w-full max-w-3xl overflow-x-auto rounded-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="w-full max-w-3xl overflow-x-auto rounded-surface focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
     >
       <div
         {...paper(flat, "grid min-w-[34rem] gap-3 p-4 sm:p-5")}
       >
-        <div className="grid grid-cols-[6.5rem_repeat(6,minmax(0,1fr))] items-center gap-2 border-b border-line pb-2 text-center text-caption font-label text-fg-muted">
+        <div className="grid grid-cols-[6.5rem_repeat(6,minmax(0,1fr))] items-center gap-2 border-b border-line pb-2 text-center text-caption text-fg-muted">
           <span className="text-left">Agent</span>
           {AGENT_STATES.map((s) => (
             <span key={s}>{AGENT_STATE_WORDS[s]}</span>

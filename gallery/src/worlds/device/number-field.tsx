@@ -38,10 +38,10 @@ const field =
 /* A key on its skirt. Its sink and fill step on the instant tier. */
 const key =
   "matter-target relative grid shrink-0 place-items-center rounded-[calc(var(--radius-well)-4px)] select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,transform,box-shadow] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--key-lift) enabled:forced-colors:border " +
   "enabled:hover:bg-(--block-hover) " +
-  "enabled:active:shadow-(--block-press) enabled:active:[transform:translateY(var(--press-depth))] " +
+  "enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-sink) " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] disabled:forced-colors:border";
 
 /** Device: a clean tabular value field flanked by tactile − and + keys. */

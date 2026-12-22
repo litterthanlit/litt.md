@@ -455,7 +455,7 @@ function EmptyDemo() {
             action={
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
-                  <Button key={s} size="sm" onClick={() => setPicked(s)}>
+                  <Button key={s} size="sm" className="matter-press-wide" onClick={() => setPicked(s)}>
                     {s}
                   </Button>
                 ))}
@@ -754,7 +754,7 @@ function TakeEmptyDemo() {
             action={
               <div className="flex flex-wrap gap-2">
                 {TAKE_SUGGESTIONS.map((s) => (
-                  <Button key={s} size="sm" onClick={() => setPicked(s)}>
+                  <Button key={s} size="sm" className="matter-press-wide" onClick={() => setPicked(s)}>
                     {s}
                   </Button>
                 ))}

@@ -35,10 +35,10 @@ function peaksOf(title: string): number[] {
 const KEY =
   "matter-target relative inline-flex h-7 min-w-14 cursor-pointer items-center justify-center gap-1.5 rounded-key px-2.5 " +
   "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
-  "transition-[transform,box-shadow,background-color] duration-(--dur-instant) ease-matter " +
-  "hover:bg-(--block-hover) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "aria-pressed:shadow-(--block-press) aria-pressed:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "aria-pressed:shadow-(--block-press) aria-pressed:translate-y-(--press-depth) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 /** Device's audio player: title and spec, a waveform that is the scrubber, a Play key and an LCD timecode. */
 export function AudioPlayerDeviceBody({ title, subtitle, playing, time, total, live, titleId, trackRef, slider, toggle, className }: AudioPlayerBodyProps) {
@@ -88,7 +88,7 @@ export function AudioPlayerDeviceBody({ title, subtitle, playing, time, total, l
         onPointerUp={up}
         onPointerCancel={up}
         onPointerLeave={() => setHover(null)}
-        className="matter-target relative h-16 w-full min-w-0 cursor-ew-resize touch-none overflow-hidden rounded-control py-1 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="matter-target relative h-16 w-full min-w-0 cursor-ew-resize touch-none overflow-hidden rounded-control py-1 select-none focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         <svg aria-hidden="true" viewBox={`0 0 ${BARS * 4} 56`} preserveAspectRatio="none" className="h-full w-full">
           {peaks.map((amp, i) => {

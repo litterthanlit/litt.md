@@ -70,7 +70,7 @@ export function MenuButton({ open, onToggle, ref }: { open: boolean; onToggle: (
         "relative grid size-control-sm shrink-0 place-items-center rounded-control text-fg-muted [-webkit-tap-highlight-color:transparent] lg:hidden " +
         "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +
         "pointer-coarse:size-control-md pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       }
     >
       {/* Both glyphs in one cell, cross-fading on the instant tier, so the button never changes size. */}
@@ -106,7 +106,7 @@ const GROUP_ICON: Record<MenuGroup | "Worlds", ReactNode> = {
 const rowBase =
   "flex w-full items-center gap-3 rounded-control px-3 text-left select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus ";
 const rowIdle = "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]";
 const rowCurrent = "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:shadow-none forced-colors:border";
 
@@ -128,7 +128,7 @@ function PageRow({ page, current, size }: { page: PageEntry; current: boolean; s
       className={
         "flex h-13 items-center rounded-control px-3 text-[28px] leading-[34px] font-title select-none [-webkit-tap-highlight-color:transparent] " + // matter-allow: Nick's 28px exception for the gallery menu
         "transition-colors duration-(--dur-instant) ease-matter " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         (current ? "text-fg" : "text-fg-subtle hover:text-fg pointer-coarse:active:text-fg")
       }
     >

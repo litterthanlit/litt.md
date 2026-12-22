@@ -222,10 +222,10 @@ function MicroKey({
       onClick={onPress}
       className={
         "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
-        "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter " +
-        "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-        "data-[pressed]:shadow-(--block-press) data-[pressed]:[transform:translateY(var(--press-depth))] " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+        "matter-press " +
+        "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+        "data-[pressed]:shadow-(--block-press) data-[pressed]:translate-y-(--press-depth) " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
         (cap === "space" ? "min-w-12 px-2.5" : "w-7 px-0")
       }
     >
@@ -394,7 +394,7 @@ export function FileBrowser<T extends FileItem>({
           aria-activedescendant={selected ? optionId(selected) : undefined}
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className="relative min-w-0 overflow-y-auto py-1.5 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          className="relative min-w-0 overflow-y-auto py-1.5 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
         >
           {total > 0 ? (
             <div className="relative min-w-0" style={{ height: listHeight }}>
@@ -425,7 +425,7 @@ export function FileBrowser<T extends FileItem>({
                       onOpen?.(item);
                     }}
                     className={
-                      "absolute inset-x-0 flex cursor-pointer items-center gap-2.5 px-3 select-none transition-colors duration-(--dur-instant) ease-matter " +
+                      "absolute inset-x-0 flex cursor-pointer items-center gap-2.5 px-3 select-none matter-press " +
                       (isSel ? "text-select-ink forced-colors:text-[HighlightText]" : "hover:bg-fg/[0.035]")
                     }
                     style={{ top: i * ROW_PX, height: ROW_PX }}

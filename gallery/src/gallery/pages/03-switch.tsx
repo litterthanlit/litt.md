@@ -216,7 +216,7 @@ function DigestFormDemo() {
         <Checkbox name="approved" label="Halden Studio approved the launch" />
       </div>
       <div className="grid gap-3">
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="primary" className="w-full">
           Save
         </Button>
         <p role="status" className="min-h-5 text-small text-fg-subtle">
@@ -306,7 +306,7 @@ function PhantomFormDemo() {
         <Checkbox name="checked" label="The mics on inputs 1 and 2 take 48 V" />
       </div>
       <div className="grid gap-3">
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="primary" className="w-full">
           Save
         </Button>
         <p role="status" className="min-h-5 text-small text-fg-subtle">
@@ -415,7 +415,7 @@ function SubscribeFormDemo() {
         <Checkbox name="agreed" label="I agree to get the letter by email" />
       </div>
       <div className="grid gap-3">
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="primary" className="w-full">
           Save
         </Button>
         <p role="status" className="min-h-5 text-small text-fg-subtle">

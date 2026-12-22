@@ -127,9 +127,9 @@ function Fold({ id, labelledBy, className, children }: { id: string; labelledBy:
 
 const row =
   "flex w-full cursor-pointer items-center gap-2 px-3 text-left text-small font-title text-fg h-control-sm pointer-coarse:h-control-md " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
+  "matter-press hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /** One fold of the inspector: a row that opens and closes, over the controls it holds. */
 export function InspectorGroup({ title, summary, defaultOpen = true, children }: InspectorGroupProps) {

@@ -57,13 +57,12 @@ const TRAY = "flex h-control-sm items-stretch gap-0.5 rounded-control bg-tray p-
 const CELL =
   "matter-target relative grid h-full cursor-pointer select-none place-items-center " + BLOCK_RADIUS + " " +
   "text-small tabular-nums [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 /** A block: Previous and Next stand up in the tray and sink under a hand. */
 const BLOCK =
   CELL + " " +
   "enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:forced-colors:border " +
-  "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-depth) " +
+  "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-sink) " +
   "disabled:cursor-not-allowed disabled:bg-slot disabled:text-fg-disabled disabled:shadow-(--tray-shade) disabled:forced-colors:border";
 const END = "px-3 font-title";
 

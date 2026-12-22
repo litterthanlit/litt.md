@@ -9,7 +9,7 @@
 
   [data-depth-part="booking-calendar"] {
     [data-month] { font-weight: var(--weight-title); letter-spacing: -.025em; }
-    [role="columnheader"] { font-weight: var(--weight-label); }
+    [role="columnheader"] { font-weight: var(--weight); }
     [role="grid"] { row-gap: var(--space-1); }
     [role="radio"] { border-radius: min(var(--radius-surface), 12px); }
     /* Book spans the card, so it is never rounder than the card that holds it. */

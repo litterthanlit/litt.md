@@ -187,10 +187,10 @@ function TabList({ label, children }: { label: string; children: ReactNode }) {
    neighbours (z-10), so its face glides over them whichever way it goes. */
 const triggerBase =
   "matter-target group/tab relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center whitespace-nowrap select-none font-title " +
-  "text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg data-[state=active]:z-10 data-[state=active]:text-fg " +
+  "text-fg-subtle matter-press hover:text-fg data-[state=active]:z-10 data-[state=active]:text-fg " +
   "[-webkit-tap-highlight-color:transparent] enabled:pointer-coarse:active:text-fg " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /* The radius is the body's: Press's tab is cut square at its foot. */
 const SHAPE = "h-control-md px-control-pad-md text-body";
@@ -223,7 +223,7 @@ function PressTriggerBody({ value, shapeClass, active, enter, className, trigger
       {/* Every tab has its seated face: a tab a shade darker and lower than the plate. */}
       <span
         aria-hidden="true"
-        className="absolute inset-x-0 top-1 bottom-0.5 -z-10 rounded-t-control bg-tray shadow-(--tray-shade) forced-colors:border group-hover/tab:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] group-active/tab:translate-y-(--press-depth) transition-colors duration-(--dur-instant) ease-matter"
+        className="absolute inset-x-0 top-1 bottom-0.5 -z-10 rounded-t-control bg-tray shadow-(--tray-shade) forced-colors:border group-hover/tab:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] group-active/tab:translate-y-(--press-sink) matter-press"
       />
       {active && (
         <motion.span

@@ -29,7 +29,7 @@ const BRACKETS =
 const SLAB =
   "group/box relative flex flex-col rounded-none border border-line-strong bg-canvas font-field font-normal text-field-ink " +
   "transition-[border-color] duration-(--dur-instant) ease-matter " +
-  "has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-focus " +
+  "has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-gap) has-[textarea:focus-visible]:outline-focus " +
   "data-[disabled]:border-line data-[disabled]:bg-surface-2 " +
   "forced-colors:border";
 
@@ -95,8 +95,8 @@ export function ComposerHeatBody({ className, disabled, big, chips, label, areaI
 
 const REMOVE =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-none text-fg-muted " +
-  "transition-[color,background-color] duration-(--dur-instant) ease-matter hover:bg-accent-tint hover:text-accent-text " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+  "matter-press hover:bg-accent-tint hover:text-accent-text " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "matter-target";
 
 /** Heat, the chip: a sharp square telemetry cell with a 2px amber left rail while removable. */

@@ -155,9 +155,9 @@ export type CommandPanelProps = {
 
 const DEVICE_CAP_KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
-  "transition-[transform,box-shadow] duration-(--dur-instant) ease-matter " +
-  "active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
+  "matter-press " +
+  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 /** Input, list and footer. The caller supplies the surface around it; CommandMenu wraps it in a dialog. */
 export function CommandPanel({ groups, query, onQueryChange, onSelect: onSelectItem, placeholder = "Search commands", initialSource = "keyboard", autoFocus, onCancel, status }: CommandPanelProps) {
@@ -353,7 +353,7 @@ function CommandPanelDefaultBody({
               <button
                 type="button"
                 onClick={onCancel}
-                className="matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+                className="matter-target relative inline-flex h-control-sm shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-title text-fg-muted hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
               >
                 Cancel
               </button>
@@ -418,7 +418,7 @@ function CommandPanelDefaultBody({
                     onSelect(r);
                   }}
                   className={
-                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small transition-colors duration-(--dur-instant) ease-matter aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
+                    "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small matter-press matter-press-wide aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
                       : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
@@ -506,7 +506,7 @@ function CommandPanelDefaultBody({
             className="ml-auto flex h-7 min-w-0 max-w-full items-center gap-2 rounded-control in-[[data-material=device]]:rounded-key bg-field pl-1 pr-2.5 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
             style={{ backgroundImage: "var(--lcd)" }}
           >
-            <span data-part="chip" className="grid size-5 shrink-0 place-items-center rounded-control bg-chip text-chip-ink">
+            <span data-part="chip" className="grid size-5 shrink-0 place-items-center rounded-control in-[[data-material=device]]:rounded-[calc(var(--radius-key)-4px)] bg-chip text-chip-ink">
               {status ? (
                 <span data-part="light" className="size-2 rounded-pill bg-signal" />
               ) : (

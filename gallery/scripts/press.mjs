@@ -3,7 +3,10 @@
  * Press check: every control answers a press. Holding the pointer down on a button, tab, switch or radio must change
  * how it looks (transform, scale, translate, box-shadow, filter, colour, border or opacity, on the control, its
  * children or their ::before/::after) within a beat. Hover is not enough, so the pointer rests on the control first and
- * only what :active adds is counted. From a build, in light, with a mouse.
+ * only what :active adds is counted. It may give, but not narrow by more than 16px. What moves must come home over the
+ * world's --dur-back, so a control whose own transition beats the shared one fails. Every element on the page that takes
+ * the shared press is measured too, pressed or not: it must be a control or a piece inside one, never a table's row or
+ * cell or a scroll thumb. From a build, in light, with a mouse.
  *
  *   npm run build && npm run test:press
  *   node scripts/press.mjs --dist dist --pages press/button,rack
@@ -32,6 +35,8 @@ const selfTest = args.includes("--self-test");
 const only = (get("pages", selfTest ? "press/button,flat/button,rack/button,heat/button,device/button,plain/button" : "") || "").split(",").filter(Boolean);
 const CONCURRENCY = Number(get("concurrency", "6"));
 const PER_PAGE = Number(get("per-page", "10"));
+/** The most a control may narrow under the finger, in px. */
+const PULL = 16;
 const { shard, shards } = parseShard(get("shard", "1/1"));
 
 const roots = [process.env.A11Y_TOOLS, path.join(here, ".."), "/opt/node22/lib"].filter(Boolean);
@@ -65,18 +70,49 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "light" });
 
 const CONTROL = 'button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"]';
-const LOOKS = ["transform", "scale", "translate", "filter", "boxShadow", "opacity", "backgroundColor", "backgroundImage", "color", "borderTopColor", "borderBottomColor", "outlineColor", "textDecorationLine"];
+const LOOKS = ["backgroundSize", "textDecorationThickness", "transform", "scale", "translate", "filter", "boxShadow", "opacity", "backgroundColor", "backgroundImage", "color", "borderTopColor", "borderBottomColor", "outlineColor", "textDecorationLine"];
 
-/* The looks of a control, its children to three levels and their pseudo-elements, as one flat list. */
+/* The looks of a control, its children to three levels and their pseudo-elements, as one flat list. One entry a look, so
+   a shadow still easing in from the hover does not hide the scale that answers the press. */
 const looksOf = (el, looks) => {
   const out = [];
   const walk = (n, d) => {
-    for (const ps of [null, "::before", "::after"]) { const c = getComputedStyle(n, ps); out.push(looks.map((k) => c[k]).join("|")); }
+    for (const ps of [null, "::before", "::after"]) { const c = getComputedStyle(n, ps); out.push(...looks.map((k) => c[k])); }
     if (d === 0) out.push(`@${n.getAttribute("aria-expanded")}|${n.getAttribute("data-state")}`);
     if (d < 3) for (const k of n.children) walk(k, d + 1);
   };
   walk(el, 0);
   return out;
+};
+
+/* Everything on the page that takes the shared press, read from its styles without pressing it. It is on the wrong thing
+   when it is not a control or a piece inside one, or is a table's row or cell. It snaps home when scale or translate is
+   missing from its transition, or has a time other than the world's --dur-back. It narrows when it is wide and gives in
+   full. A world with no way back (Plain, Rack) and one that moves nothing have nothing to snap or narrow. */
+const onThePress = ({ own, PULL }) => {
+  const ROLES = '[role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"]';
+  const CONTROLS = `button, label, a, summary, input, [role="button"], [role="menuitem"], [role="option"], [role="treeitem"], [role="slider"], [role="checkbox"], ${ROLES}`;
+  const ms = (v) => parseFloat(v) * (/[\d.]ms\s*$/.test(v) ? 1 : 1000);
+  const out = [];
+  let moving = 0;
+  for (const el of document.querySelectorAll(`main .matter-press, main .matter-target:is(button, ${ROLES})`)) {
+    if (!el.getClientRects().length || el.matches(':disabled, [aria-disabled="true"], [data-loading], [data-press="off"]')) continue;
+    const label = `<${el.tagName.toLowerCase()}> "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)}"`;
+    /* A mark drawn beside its own input (a checkbox, a switch) is a piece of that control. */
+    if (!(el.closest(CONTROLS) || el.parentElement.querySelector(":scope > input")) || /^(?:TR|TD|TH)$/.test(el.tagName)) out.push(`${label} takes the press but is no control: fade its colour with transition-[background-color]`);
+    if (own) el.style.transition = "color 80ms";
+    const c = getComputedStyle(el);
+    const back = ms(c.getPropertyValue("--dur-back") || "0");
+    const scale = parseFloat(c.getPropertyValue("--press-scale"));
+    if (!(back > 0) || (scale === 1 && !parseFloat(c.getPropertyValue("--press-depth")))) continue;
+    moving++;
+    const pull = el.offsetWidth * (1 - scale) * (el.matches(".w-full, .matter-press-wide") ? 0.25 : 1);
+    if (pull > PULL) out.push(`${label} narrows by ${Math.round(pull)}px when pressed: give it w-full or .matter-press-wide`);
+    const i = c.transitionProperty.split(",").findIndex((x) => x.trim() === "all" || x.trim() === (scale !== 1 ? "scale" : "translate"));
+    const times = c.transitionDuration.split(",").map(ms);
+    if (i < 0 || Math.abs(times[i % times.length] - back) > 1) out.push(`${label} snaps back after a press: its own transition beats the shared one, so drop it or use .matter-press`);
+  }
+  return { moving, out: [...new Set(out)] };
 };
 
 const found = [];
@@ -90,6 +126,15 @@ async function checkPage(id) {
     await openVariants(pg).catch(() => {});
     await pg.evaluate(() => document.fonts.ready);
     await pg.waitForTimeout(300);
+    const still = await pg.evaluate(onThePress, { own: false, PULL });
+    if (selfTest) {
+      /* Break each rule on the page and see that it is told: a transition of its own, a press on a cell, no room to give. */
+      if (still.moving) found.push({ id, what: "a control with its own transition", changed: !(await pg.evaluate(onThePress, { own: true, PULL })).out.some((x) => /snaps back/.test(x)) });
+      if (still.moving && /^(?:flat|matte)\//.test(id)) found.push({ id, what: "a wide control that gives in full", changed: !(await pg.evaluate(onThePress, { own: false, PULL: 1 })).out.some((x) => /narrows/.test(x)) });
+      await pg.evaluate(() => { const t = document.createElement("table"); t.innerHTML = '<tr><td class="matter-press">Cell</td></tr>'; t.id = "press-self-test"; document.querySelector("main").append(t); });
+      found.push({ id, what: "a table cell on the press", changed: !(await pg.evaluate(onThePress, { own: false, PULL })).out.some((x) => /no control/.test(x)) });
+      await pg.evaluate(() => document.getElementById("press-self-test").remove());
+    } else for (const what of still.out) found.push({ id, what });
     /* The controls are found again before each press, since a press can re-render the page. */
     const nth = (i) => pg.evaluateHandle(({ CONTROL, i }) => {
       const seen = new Set();
@@ -151,6 +196,7 @@ async function checkPage(id) {
       await pg.mouse.down();
       await pg.waitForTimeout(260);
       const held = await target.evaluate(looksOf, LOOKS).catch(() => null);
+      const pull = selfTest ? 0 : await target.evaluate((el) => el.offsetWidth * (1 - Math.min(1, parseFloat(getComputedStyle(el).scale) || 1))).catch(() => 0);
       await pg.mouse.move(0, 0);
       await pg.mouse.up();
       await pg.keyboard.press("Escape");
@@ -162,6 +208,7 @@ async function checkPage(id) {
       const changed = held.some((v, j) => steady(j) && v !== base[j] && !(selfTest && v[0] === "@"));
       if (selfTest) found.push({ id, what: spot.label, changed });
       else if (!changed) found.push({ id, what: `${spot.label} shows nothing while pressed` });
+      else if (pull > PULL) found.push({ id, what: `${spot.label} narrows by ${Math.round(pull)}px while pressed: give it w-full or .matter-press-wide` });
     }
   } catch (e) {
     found.push({ id, what: `running the check: ${String(e.stack || e).split("\n")[0]}` });
@@ -194,5 +241,5 @@ if (!found.length) {
   process.exit(0);
 }
 for (const f of found) console.log(`✗ ${f.id}: ${f.what}`);
-console.log(`\npress${which}: ${new Set(found.map((f) => f.id)).size} of ${pages.length} pages have a control that does not answer a press.`);
+console.log(`\npress${which}: ${new Set(found.map((f) => f.id)).size} of ${pages.length} pages have a control that does not answer a press as it should.`);
 process.exit(1);

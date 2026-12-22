@@ -195,7 +195,7 @@ function Frame({ ref, label, className = "", children }: { ref?: Ref<HTMLDivElem
       tabIndex={0}
       className={
         "relative w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas shadow-[inset_0_0_0_1px_var(--line)] " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }
     >

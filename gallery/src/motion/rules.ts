@@ -22,6 +22,9 @@
  *   or LCD 0.7 and chip 0.4, in Device's block alone        -> DEVICE_RADII_EM, cornerRule(px, s, { world, em })
  * - the last linear() stop is 1 and responsive never passes
  *   1                                                        -> spring.ts toCss
+ * - a press lands within 100ms and is home within 600ms
+ *   (--dur-down, --dur-back). Each world sets its own pair
+ *   and no dial changes it, so there is no row for it here   -> tokens.css
  *
  * One rule here is stricter than the script. check.mjs accepts any --exit
  * between 0 and 1. The profile fixes exits at 0.75x, so a different value is

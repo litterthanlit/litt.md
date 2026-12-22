@@ -13,8 +13,8 @@ const TOUCH = "pointer-coarse:h-control-md";
 /* A key: a fill in a 1px outline, the square-cornered one shape for what a hand touches. */
 const KEY =
   "matter-target relative grid h-control-sm cursor-pointer select-none place-items-center rounded-control text-small " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color,box-shadow] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + TOUCH;
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + TOUCH;
 const END =
   KEY +
   " px-4 font-title enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) enabled:forced-colors:border " +

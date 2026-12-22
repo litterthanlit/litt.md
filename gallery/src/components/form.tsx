@@ -77,7 +77,7 @@ export type FormResult = FormError[] | string | void;
 
 const link =
   "inline-flex min-h-6 items-center rounded-control text-fg underline underline-offset-4 pointer-coarse:min-h-11 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const saidOf = (answer: FormError[] | string) =>
   typeof answer === "string" ? answer : `${sentence(inWords(answer.length))} ${answer.length === 1 ? "thing" : "things"} to fix`;

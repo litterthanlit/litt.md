@@ -20,12 +20,12 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import type { SwitchBodyProps } from "@/components/switch";
 import { useSound } from "@/motion/sound";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The button holds the well and the glass side by side; its label is the row's, stretched over the whole row. */
 const housing =
   "[--sw-travel:20px] " +
-  "peer relative z-1 inline-flex h-8 shrink-0 cursor-pointer touch-pan-y items-center gap-2 self-start rounded-control " +
+  "peer relative z-1 inline-flex h-8 shrink-0 cursor-pointer matter-press touch-pan-y items-center gap-2 self-start rounded-control " +
   "disabled:cursor-not-allowed " +
   focusRing;
 
@@ -40,7 +40,7 @@ const wellDisabled = " bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 const keyBase =
   "pointer-events-none flex h-7 w-6 shrink-0 items-center justify-center gap-1 rounded-[calc(var(--radius-control)-2px)] " +
   "bg-block shadow-(--key-lift) " +
-  "group-active/switch:shadow-(--block-press) group-active/switch:[transform:translateY(var(--press-depth))] " +
+  "group-active/switch:shadow-(--block-press) group-active/switch:translate-y-(--press-sink) " +
   "forced-colors:border";
 const keyDisabled = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 

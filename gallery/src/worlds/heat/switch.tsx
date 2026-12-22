@@ -12,12 +12,12 @@
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const track =
   "[--sw-travel:44px] " +
   "peer relative z-1 inline-grid h-8 w-23 shrink-0 cursor-pointer touch-pan-y grid-cols-2 items-stretch self-start overflow-hidden rounded-none border border-line bg-canvas " +
-  "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "enabled:group-hover/switch:border-line-strong " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 " +
   "forced-colors:border " +
@@ -41,12 +41,12 @@ export function SwitchHeatBody({ shown, disabled, words, root, className }: Swit
   const onCell = disabled
     ? "text-fg-disabled"
     : onActive
-      ? "bg-block text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+      ? "bg-block text-accent-text forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
       : "text-fg-muted";
   const offCell = disabled
     ? "text-fg-disabled"
     : offActive
-      ? "bg-block text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+      ? "bg-block text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
       : "text-fg-muted";
 
   return (

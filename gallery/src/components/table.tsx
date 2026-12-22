@@ -72,7 +72,7 @@ const pressDress: TableDress = {
   /* The rail: each header cell is the tray (opaque, so rows pass under it) with the rail's face 4px in from its top and
      its foot, standing on --block-lift. The cell clips the face's ends, as a slat's. */
   head:
-    "overflow-hidden border-b border-transparent bg-tray text-caption font-label matter-legend " +
+    "overflow-hidden border-b border-transparent bg-tray text-caption matter-legend " +
     "before:absolute before:-z-1 before:top-1 before:bottom-1 before:-start-4 before:-end-4 before:rounded-[calc(var(--radius-surface)-4px)] before:bg-block before:shadow-(--block-lift) " +
     "first:before:start-1 last:before:end-1 only:before:start-1 only:before:end-1 forced-colors:before:border",
   /* The row draws nothing itself: its slat is in its cells, and lifts under the hand and when held. */
@@ -174,12 +174,14 @@ export function Table<R extends TableRowData = TableRowData>({
 }: TableProps<R>) {
   const captionId = useId();
   const region = useRef<HTMLDivElement>(null);
-  const [scrolls, setScrolls] = useState(false);
+  const [scrolls, setScrolls] = useState<boolean>();
   const material = useMaterial();
   const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress });
 
-  /* The region is focusable only while there is something to scroll. It is measured after every commit, in the same
-     frame; the observer catches what React does not draw: a resize, a font that loads. */
+  /* The region scrolls, and takes focus, only while there is something to scroll: a column that lands on part of a pixel
+     would otherwise let a finger nudge a table that fits. Until it has been measured it can scroll, so nothing is cut off
+     before the script runs. It is measured after every commit, in the same frame; the observer catches what React does
+     not draw: a resize, a font that loads. */
   const measure = useCallback(() => {
     const el = region.current;
     if (el) setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
@@ -206,7 +208,7 @@ export function Table<R extends TableRowData = TableRowData>({
       data-body={material}
       data-depth-part="table"
       {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
-      className={"relative w-full overflow-auto " + dress.region + " focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " + className}
+      className={"relative w-full " + (scrolls === false ? "overflow-hidden " : "overflow-auto ") + dress.region + " focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + className}
     >
       <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small contain-paint">
         <caption id={captionId} className="sr-only">
@@ -236,12 +238,12 @@ export function Table<R extends TableRowData = TableRowData>({
                   type="button"
                   onClick={() => onSortChange?.(nextSort(sort, column.id))}
                   className={[
-                    "group/sort flex h-control-md w-full cursor-pointer items-center gap-1 px-4 text-caption matter-legend",
+                    "group/sort flex h-control-md w-full cursor-pointer matter-press items-center gap-1 px-4 text-caption matter-legend",
                     /* Numbers sit flush right, so the icon goes to the left of the label to keep the label above the figures. */
                     column.numeric ? "flex-row-reverse" : "",
-                    "transition-[background-color,color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent]",
+                    "[-webkit-tap-highlight-color:transparent]",
                     "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]",
-                    "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+                    "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus",
                     sorted === "none" ? "text-fg-subtle hover:text-fg pointer-coarse:active:text-fg" : "text-fg",
                   ].join(" ")}
                 >
@@ -281,7 +283,7 @@ export function Table<R extends TableRowData = TableRowData>({
                     <button
                       type="button"
                       onClick={() => onRowAction(row)}
-                      className="-my-3 cursor-pointer rounded-control py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      className="-my-3 cursor-pointer matter-press rounded-control py-3 text-left focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                     >
                       {content}
                     </button>

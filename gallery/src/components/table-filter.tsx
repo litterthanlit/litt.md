@@ -63,8 +63,8 @@ const COUNT = new Intl.NumberFormat();
 
 const button =
   "flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-control px-1.5 [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+  "matter-press " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "pointer-coarse:h-11 pointer-coarse:min-w-11";
 const idle =
   "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg " +

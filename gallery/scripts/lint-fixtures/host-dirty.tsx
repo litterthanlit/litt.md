@@ -317,7 +317,8 @@ export function Weights() {
       />
       <h2 className="font-normal font-matter-sans font-matter-mono" style={{ fontWeight: 400 }} />
       <h2 className="font-matter-title text-matter-body text-matter-fg" style={{ fontWeight: 500 }} />
-      <span className="font-matter-label text-matter-caption text-matter-fg-subtle" style={{ fontWeight: 600 }} />
+      <span className="font-matter-label text-matter-caption text-matter-fg-subtle" /> {/* expect: weight */}
+      <span className="font-matter-label text-matter-figure text-matter-fg" style={{ fontWeight: 600 }} />
       <strong className="font-matter-title text-matter-fg">Studio</strong>
     </div>
   );
@@ -505,6 +506,8 @@ export function Targets() {
       <a href="#b" className={cn("matter-target inline-flex", "h-matter-control-sm")} /> {/* expect: other */}
       <a href="#c" className={cn("matter-target inline-flex", "relative h-matter-control-sm")} />
       <a href="#d" className="matter-target pointer-coarse:relative inline-flex" />
+      <input className="outline-none focus-visible:outline-2" /> {/* expect: other */}
+      <input className="outline-none focus-visible:bg-matter-surface-2" />
     </nav>
   );
 }

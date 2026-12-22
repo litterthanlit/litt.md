@@ -117,7 +117,7 @@ function Tape({ takes, at, selector, pick, className }: Pick<PlayObjectBodyProps
       onPointerDown={scrub}
       className={
         "relative cursor-ew-resize touch-pan-y rounded-control select-none " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }
     >
@@ -215,8 +215,8 @@ function PlayKey({ play, className, onDial = false }: { play: PlayObjectBodyProp
         (onDial
           ? "bg-dial text-dial-ink shadow-(--dial-lift) active:shadow-(--dial-press) aria-pressed:shadow-(--dial-press) "
           : "bg-block text-fg shadow-(--key-lift) active:shadow-(--block-press) aria-pressed:shadow-(--tray-shade) aria-pressed:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] ") +
-        "active:[transform:translateY(var(--press-depth))] aria-pressed:[transform:translateY(var(--press-depth))] " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
+        "active:translate-y-(--press-depth) aria-pressed:translate-y-(--press-depth) " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
         className
       }
     >
@@ -258,9 +258,9 @@ function RecorderMute({ compact = false, className = "" }: { compact?: boolean; 
       style={STEP}
       className={
         "matter-target relative grid cursor-pointer place-items-center rounded-pill transition-colors duration-(--dur-instant) ease-matter " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border forced-colors:aria-pressed:border-[Highlight] " +
         (compact
-          ? "size-11 bg-block text-fg shadow-(--key-lift) active:shadow-(--block-press) active:[transform:translateY(var(--press-depth))] aria-pressed:shadow-(--tray-shade)"
+          ? "size-11 bg-block text-fg shadow-(--key-lift) active:shadow-(--block-press) active:translate-y-(--press-depth) aria-pressed:shadow-(--tray-shade)"
           : "size-9 border border-line bg-transparent text-fg-subtle hover:bg-surface-1 hover:text-fg aria-pressed:border-line-strong aria-pressed:bg-surface-2 aria-pressed:text-fg")
       }
     >
@@ -288,15 +288,15 @@ const LEGEND_ON = {
 } as const;
 const legend =
   "pointer-events-none absolute top-[calc(100%+0.25rem)] left-1/2 z-10 hidden -translate-x-1/2 items-center whitespace-nowrap rounded-chip bg-chip px-1.5 py-0.5 " +
-  "text-caption font-label text-chip-ink uppercase forced-colors:border ";
+  "text-caption text-chip-ink uppercase forced-colors:border ";
 
 const side =
   "absolute top-1/4 grid h-1/2 w-1/4 cursor-pointer place-items-center text-dial-ink opacity-80 hover:opacity-100 " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 /* The top and bottom of the cap: Index and Every component. */
 const edge =
   "absolute left-1/4 grid h-1/4 w-1/2 cursor-pointer place-items-center text-dial-ink opacity-80 hover:opacity-100 " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function Dial({
   at,
@@ -524,7 +524,7 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
 const FILE_ROW =
   "group/row matter-target relative grid h-control-sm w-full min-w-0 cursor-pointer grid-cols-[2.5ch_minmax(0,1fr)_2.5rem] items-center gap-3 rounded-key px-3 text-left text-small select-none " +
   "[@media(max-height:52rem)]:h-7 pointer-coarse:h-control-md " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 const FILE_ROW_ON =
   "bg-select text-select-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]";
 const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] data-pointer:text-fg";
@@ -595,7 +595,7 @@ function DeviceHome({ world, takes, current, list, row, everything, part, compac
         </nav>
         <a
           {...link}
-          className="matter-target relative mt-auto self-start px-3 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="matter-target relative mt-auto self-start px-3 text-small text-fg underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         >
           {words}
         </a>

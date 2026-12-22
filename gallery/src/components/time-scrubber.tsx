@@ -346,7 +346,7 @@ export function TimeScrubber({
         onKeyDown={onKeyDown}
         className={
           "relative h-control-lg touch-pan-y overflow-hidden rounded-surface select-none forced-colors:border " +
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed bg-surface-3" : "cursor-grab bg-cut active:cursor-grabbing")
         }
       >

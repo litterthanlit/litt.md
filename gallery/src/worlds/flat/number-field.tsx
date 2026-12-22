@@ -31,7 +31,7 @@ const steppers =
 
 const stepper =
   "matter-target relative grid size-7 shrink-0 place-items-center rounded-control select-none pointer-coarse:size-11 [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "enabled:cursor-pointer enabled:text-fg-muted enabled:hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] enabled:hover:text-fg " +
   "enabled:active:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled";

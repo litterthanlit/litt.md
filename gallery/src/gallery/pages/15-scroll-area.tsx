@@ -59,7 +59,7 @@ useLayoutEffect(() => {
   ],
   a11y: [
     "The scrolling is the browser's own, so the wheel, touch, momentum, the keyboard and assistive tech work as they do on the page.",
-    "While it scrolls, the viewport is a region named by label and a Tab stop. Keyboard focus draws a 2px focus ring inside its edges, so nothing around it can cut the ring off.",
+    "While it scrolls, the viewport is a region named by label and a Tab stop. Keyboard focus draws the focus ring inside its edges, so nothing around it can cut the ring off.",
     "The thumb and the hairlines are hidden from screen readers, because they only mirror the scroll position.",
     "The thumb is only there while scrolling or under a mouse, so it never says on its own that there is more. The hairline on an edge does, and so does content that is visibly cut off at the edge.",
     "On touch screens the thumb shows only while the content moves, because there is no hover. It is 10px wide, too small for a finger, so on touch the content itself is what you drag.",
@@ -151,7 +151,7 @@ function CoverStripDemo() {
             <li key={work.name} className="w-48 shrink-0">
               <a
                 href="#scroll-area"
-                className="group/work grid gap-2 rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                className="group/work grid gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               >
                 <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
                   <ProjectCover name={work.cover} />
@@ -224,7 +224,7 @@ function ClientPanelDemo() {
                       "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small " +
                       "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
                     }
                   >
@@ -344,7 +344,7 @@ function TakeStripDemo() {
             <li key={take.name} className="w-48 shrink-0">
               <a
                 href="#scroll-area"
-                className="group/work grid gap-2 rounded-control focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                className="group/work grid gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               >
                 <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
                   <Waveform seed={take.seed} />
@@ -414,7 +414,7 @@ function CrewPanelDemo() {
                       "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small " +
                       "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
                     }
                   >

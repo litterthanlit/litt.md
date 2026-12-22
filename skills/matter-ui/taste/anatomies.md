@@ -124,7 +124,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Table
 **Loud:** each row's name, the first column at weight 500. Every other cell is regular.
-- Headers are 12px grey labels; the sorted one is in ink with its arrow.
+- Headers are 13px grey words; the sorted one is in ink with its arrow.
 - Numbers right-aligned and tabular. Status is a mark plus a word.
 - Hairlines between rows; no zebra stripes, no vertical lines, in any world.
 - Props: `columns`, `rows`, `sort`, `onSortChange`, `onRowAction`.

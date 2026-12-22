@@ -205,7 +205,7 @@ export function openRandom({ material, list, hrefOf, from }: { material: Materia
 const WORD =
   "flex min-h-7 items-center rounded-control px-3 py-1 text-small select-none [-webkit-tap-highlight-color:transparent] " +
   "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 const WORD_OFF = " text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
 const WORD_ON = " bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg";
 
@@ -318,7 +318,7 @@ export function NoMatches({ discovery }: { discovery: ReturnType<typeof useDisco
       <button
         type="button"
         onClick={set.clear}
-        className="-mx-2 rounded-control px-2 py-1 text-small text-fg underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="-mx-2 rounded-control px-2 py-1 text-small text-fg underline underline-offset-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         Show everything
       </button>
@@ -339,8 +339,8 @@ export function FavoriteButton({ page }: { page: Pick<PageEntry, "id" | "title">
       onClick={() => toggleSaved(page.id)}
       className={
         "matter-target relative inline-grid size-8 shrink-0 place-items-center rounded-control select-none [-webkit-tap-highlight-color:transparent] " +
-        "transition-colors duration-(--dur-instant) ease-matter pointer-coarse:size-11 " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "pointer-coarse:size-11 " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
         (on ? "text-fg" : "text-fg-subtle hover:text-fg")
       }
     >
@@ -383,7 +383,7 @@ export function Related({ page, material }: { page: PageEntry; material: Materia
           <li key={p.id}>
             <a
               href={routeHref(`${material}/${p.id}`)}
-              className="flex min-h-7 items-center rounded-control px-2 py-1 text-small text-fg underline-offset-4 hover:underline pointer-coarse:min-h-control-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="flex min-h-7 items-center rounded-control px-2 py-1 text-small text-fg underline-offset-4 hover:underline pointer-coarse:min-h-control-md focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               {p.title}
             </a>

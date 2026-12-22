@@ -71,7 +71,7 @@ const SHAKE_SECONDS = 0.4;
 const BURST_SECONDS = 0.7;
 const BURST_DELAY = 0.12;
 const BURST_EASE: [number, number, number, number] = [0.2, 0, 0, 1];
-/** How deep a press goes in fun mode (the locked --press-scale is 0.98). */
+/** How deep a press goes in fun mode (each world sets its own --press-scale). */
 const PRESS_SCALE = 0.95;
 
 const spring = (s: Spring): Transition => ({ type: "spring", visualDuration: s.time, bounce: s.bounce });

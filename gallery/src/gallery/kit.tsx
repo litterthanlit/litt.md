@@ -450,7 +450,7 @@ export function Page({
                   className={
                     "matter-target relative -ms-2 inline-flex h-control-sm shrink-0 items-center gap-2 rounded-control px-2 text-small font-title text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
                     "transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md " +
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                   }
                 >
                   <ExpandIcon />
@@ -544,7 +544,7 @@ export function AppFrame({ label, phone = false, bare = false, className = "", c
       onClickCapture={stayPut}
       className={
         "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line " +
-        "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         (bare ? "" : phone ? "p-4 " : "p-8 ") +
         className
       }
@@ -678,7 +678,7 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
       aria-expanded={variants.open}
       aria-controls={controls}
       onClick={variants.toggle}
-      className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:h-control-md"
+      className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
     >
       {more > 0 ? "Variants" : "Notes"}
       <ChevronDownIcon className="transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180" />

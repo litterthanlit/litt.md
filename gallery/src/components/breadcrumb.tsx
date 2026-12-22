@@ -43,9 +43,9 @@ const SHOWN = 4;
 const link =
   "inline-flex h-control-sm min-w-6 shrink-0 items-center justify-center rounded-control whitespace-nowrap text-fg-muted " +
   "pointer-coarse:h-control-md pointer-coarse:min-w-11 " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "hover:text-fg pointer-coarse:active:text-fg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** The "/" between two levels. Decoration: a screen reader hears the list instead. */
 function Slash() {

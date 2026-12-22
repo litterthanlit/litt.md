@@ -237,7 +237,7 @@ export function Sources({ sources, children }: SourcesProps) {
 const MARK =
   "inline-block min-w-4 rounded-control px-0.5 text-center align-baseline text-caption font-normal leading-none tabular-nums " +
   "transition-colors duration-(--dur-instant) ease-matter";
-const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 const MARK_REST = "text-fg-subtle";
 const mark = (lit: boolean) => MARK + " " + (lit ? MARK_LIT : MARK_REST);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
@@ -248,7 +248,7 @@ const markInk = (lit: boolean) => (lit ? "data-citation:text-fg" : "data-citatio
    a line, so it cannot be wider. The visible number is the span inside. */
 const MARK_HIT =
   "relative inline-flex size-6 -my-1.5 -me-1 items-center justify-center rounded-control align-baseline after:absolute after:inset-x-0 after:inset-y-0 pointer-coarse:after:-inset-y-2.5";
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const FOCUS = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** How many waves apart the marks of one source pop in fun mode. One wave is tuned for neighbouring bars; marks sit a clause apart. */
 const MARK_WAVES = 6;
@@ -438,8 +438,8 @@ const ROW =
   "transition-colors duration-(--dur-instant) ease-matter";
 const ROW_LINK =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]";
-const ROW_LIT = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]";
+const ROW_LIT = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 
 /** One row: the lead (the row's number in grey, empty for a result the turn does not cite), the title over the site. */
 function SourceRow({ row, n, store }: { row: ParsedSource; n: number | null; store: LightStore }) {

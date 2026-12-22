@@ -52,8 +52,8 @@ export function LegendFlatBody({ label, items, lines, className, noteId, note, p
             aria-keyshortcuts="Alt+Enter"
             className={
               "matter-target relative inline-flex h-control-sm shrink-0 items-center gap-2 rounded-pill px-3 whitespace-nowrap select-none font-title " +
-              "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md " +
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+              "[-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (last
                 ? "cursor-default"
                 : "cursor-pointer hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]")

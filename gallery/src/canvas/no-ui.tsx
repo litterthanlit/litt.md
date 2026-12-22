@@ -17,7 +17,7 @@ export type NoUiColumn = "plain" | "none";
 
 /* ------------------------------------------------------------------ the parts, as type */
 
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focus = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** An action: an underlined word in link blue. The main one carries an arrow. */
 function Act({ children, main = false, type = "button", onClick }: { children: ReactNode; main?: boolean; type?: "button" | "submit"; onClick?: () => void }) {
@@ -55,7 +55,7 @@ function Words<T extends string>({ legend, options, value, onChange }: { legend:
     <fieldset className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
       <legend className="float-left me-3 text-small text-fg">{legend}</legend>
       {options.map((o) => (
-        <label key={o} className="cursor-pointer text-small has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus">
+        <label key={o} className="cursor-pointer text-small has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-offset-(--focus-gap) has-focus-visible:outline-focus">
           <input type="radio" name={name} value={o} checked={o === value} onChange={() => onChange(o)} className="sr-only" />
           <span className={o === value ? "font-title text-fg" : "text-accent-text underline underline-offset-[0.15em]"}>{o}</span>
         </label>

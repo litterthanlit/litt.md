@@ -319,8 +319,8 @@ const CELL = "aspect-square w-full";
 const ROW = "grid grid-cols-[repeat(7,minmax(0,2.5rem))] pointer-coarse:grid-cols-[repeat(7,minmax(0,2.75rem))]";
 const dayBase =
   "matter-target relative grid size-full place-items-center rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-pill text-small tabular-nums select-none " +
-  "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "[-webkit-tap-highlight-color:transparent] " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /** One day as it is drawn and read. */
 type Day = {
@@ -531,8 +531,8 @@ export function Calendar<M extends CalendarMode = "single">({
                 }}
                 className={
                   "matter-target relative h-8 cursor-pointer rounded-control px-2 text-small whitespace-nowrap pointer-coarse:h-11 " +
-                  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
-                  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:aria-pressed:underline " +
+                  "[-webkit-tap-highlight-color:transparent] matter-press " +
+                  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:aria-pressed:underline " +
                   HOVER +
                   (on ? " text-fg" : " text-fg-muted hover:text-fg")
                 }
@@ -722,9 +722,9 @@ function DayCell({
 /* The calendar button at the field's start: grey, the field's height square, so it is 44px under any pointer. */
 const opener =
   "matter-target absolute inset-y-0 start-0 z-10 grid w-11 place-items-center rounded-control text-fg-subtle " +
-  "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+  "[-webkit-tap-highlight-color:transparent] matter-press " +
   "enabled:cursor-pointer enabled:hover:text-fg data-[state=open]:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 /**
  * A form field for a day or a range: the date in words, typed or picked from a Calendar in a popover (a bottom sheet on a
@@ -967,9 +967,9 @@ function bkMonthWeeks({ year, month }: BkMonth): (string | null)[][] {
 
 const BK_CIRCLE_NAV =
   "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg " +
-  "transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) " +
-  "motion-safe:active:scale-[var(--press-scale)] disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
+  "matter-press hover:bg-(--block-hover) " +
+  "disabled:cursor-not-allowed disabled:text-fg-disabled " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
 
 /** The booking calendar, an option of the date picker: pick an open day, pick a timeslot, confirm on one white paper. */
 export function BookingCalendar({
@@ -1220,7 +1220,7 @@ export function BookingCalendar({
                   type="button"
                   data-part={depth ? "pill" : undefined}
                   onClick={edit}
-                  className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg transition-[background-color,transform] duration-(--dur-instant) ease-matter hover:bg-(--block-hover) motion-safe:active:scale-[var(--press-scale)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Change time
                 </button>
@@ -1293,13 +1293,12 @@ export function BookingCalendar({
                               aria-current={isToday ? "date" : undefined}
                               onClick={() => open && pickDay(iso)}
                               className={
-                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums transition-[background-color,color,transform] duration-(--dur-instant) ease-matter " +
-                                "@md:size-9 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
+                                "@md:size-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (chosen
-                                  ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                                  ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
-                                    ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ") +
-                                      "motion-safe:active:scale-[var(--press-scale)]"
+                                    ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
                                     : "cursor-default text-fg-disabled")
                               }
                             >
@@ -1351,10 +1350,10 @@ export function BookingCalendar({
                           onClick={() => pickSlot(s)}
                           className={
                             "matter-target relative flex h-9 cursor-pointer items-center justify-center rounded-pill px-2 text-small font-label tabular-nums " +
-                            "transition-[background-color,color,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
-                            "@md:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                            "matter-press " +
+                            "@md:px-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                             (chosen
-                              ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
+                              ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                               : "bg-block text-fg hover:bg-(--block-hover)")
                           }
                         >
@@ -1376,8 +1375,8 @@ export function BookingCalendar({
                     onClick={confirm}
                     className={
                       "matter-target relative flex h-10 w-full items-center justify-center rounded-pill px-4 text-small font-label tabular-nums " +
-                      "transition-[opacity,transform] duration-(--dur-instant) ease-matter motion-safe:active:scale-[var(--press-scale)] " +
-                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                      "matter-press " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                       (selectedSlot
                         ? "cursor-pointer bg-fg text-canvas hover:opacity-90"
                         : "cursor-not-allowed bg-block text-fg-disabled")

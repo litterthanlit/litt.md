@@ -12,11 +12,11 @@
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const inputBase =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start border border-line-control bg-block " +
-  "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "enabled:not-aria-invalid:group-hover/choice:border-fg enabled:group-hover/choice:bg-(--block-hover) " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 " +

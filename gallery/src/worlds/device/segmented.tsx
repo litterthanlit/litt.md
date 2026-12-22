@@ -7,24 +7,15 @@
  *   face a step darker (--block mixed 55% toward --tray) and inset-shaded with --tray-shade, the well's own cut, its lamp lit in --fg.
  *   The others stand up on --key-lift, whose skirt is the 2px of well left under each key, their lamp a dim ring. A press on a standing key sinks it too, and choosing it
  *   lets the last one up. The word stays, so a lamp never says the state alone.
- * - Nothing glides. The change switches in place in three steps on the instant tier (100ms), as the Switch's detent
- *   does; reduced motion zeroes the tier, so it happens at once.
+ * - Nothing glides. A key takes Device's press from tokens.css: it drops a step and comes back in two. Reduced motion
+ *   leaves the change of face alone.
  * - Words are in the mono at the title weight (font-field). Forced colors gives the well and every key real borders,
  *   the lit lamp is a system highlight and the dim one an outline.
  */
-import type { CSSProperties } from "react";
 import type { SegmentedBodyProps } from "@/components/segmented";
 import { useSound } from "@/motion/sound";
 
 const look = { track: "h-control-md", key: "px-3 text-small" };
-
-/* The detent: the sink, the colors and the cast change in three steps on the instant tier. */
-const STEPS = "steps(3, end)";
-const flip: CSSProperties = {
-  transitionProperty: "transform, color, box-shadow, background-color",
-  transitionDuration: "var(--dur-instant)",
-  transitionTimingFunction: `${STEPS}, ${STEPS}, ${STEPS}, ${STEPS}`,
-};
 
 /** Device, the keys: a row of keys in one well, the chosen one latched down with its lamp lit. */
 export function SegmentedDeviceBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
@@ -63,15 +54,15 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
                 }}
               />
               <span
-                style={flip}
+                data-press={off ? "off" : undefined}
                 className={
-                  "relative mb-0.5 flex items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
+                  "matter-press relative mb-0.5 flex items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
                   look.key +
                   (off
                     ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
                     : selected
-                      ? " bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] text-fg shadow-(--tray-shade) [transform:translateY(var(--press-depth))]"
-                      : " bg-block text-fg-subtle shadow-(--key-lift) hover:text-fg group-active/key:text-fg group-active/key:shadow-(--block-press) group-active/key:[transform:translateY(var(--press-depth))]")
+                      ? " bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] text-fg shadow-(--tray-shade) translate-y-(--press-depth)"
+                      : " bg-block text-fg-subtle shadow-(--key-lift) hover:text-fg group-active/key:text-fg group-active/key:shadow-(--block-press) group-active/key:translate-y-(--press-sink)")
                 }
               >
                 <span
@@ -87,7 +78,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
               </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-focus"
+                className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"
               />
             </label>
           );

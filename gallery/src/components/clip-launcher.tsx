@@ -278,7 +278,7 @@ export function ClipLauncher({
                 </div>
               );
             })}
-            <div role="columnheader" className="flex items-center justify-center rounded-well border border-line bg-surface-2 px-2 py-1.5 text-caption font-label text-fg-muted">
+            <div role="columnheader" className="flex items-center justify-center rounded-well border border-line bg-surface-2 px-2 py-1.5 text-caption text-fg-muted">
               Master
             </div>
           </div>
@@ -299,7 +299,7 @@ export function ClipLauncher({
                           type="button"
                           aria-label={`Stop ${track.name} in ${scene}`}
                           onClick={() => stopTrack(track)}
-                          className="group flex min-h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-control border border-line bg-tray text-fg-subtle transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md hover:border-line-strong hover:text-fg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border"
+                          className="group flex min-h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-control border border-line bg-tray text-fg-subtle matter-press pointer-coarse:min-h-control-md hover:border-line-strong hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
                         >
                           <span aria-hidden="true" className="size-2 border border-current opacity-50 group-hover:opacity-100" />
                         </button>
@@ -317,11 +317,11 @@ export function ClipLauncher({
                         aria-label={`${track.name}, ${clip.name}, ${clip.bars} bars${isOn ? ", playing" : ""}`}
                         onClick={() => toggleClip(track, clip)}
                         className={
-                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border py-1 pr-2 pl-2 text-left transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
-                          "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border py-1 pr-2 pl-2 text-left matter-press pointer-coarse:min-h-control-md " +
+                          "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                           (isOn
-                            ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-                            : `${tone.tint} ${tone.border} ${tone.text} hover:border-fg`)
+                            ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                            : `${tone.tint} ${tone.border} ${tone.text} focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:border-fg`)
                         }
                       >
                         <span aria-hidden="true" className={"absolute inset-y-0 left-0 w-1 " + tone.bar} />
@@ -352,11 +352,11 @@ export function ClipLauncher({
                     aria-label={`Launch scene ${scene}`}
                     onClick={() => launchScene(rowIdx)}
                     className={
-                      "flex min-h-control-sm min-w-0 cursor-pointer items-center justify-between gap-1 rounded-control border px-2 text-caption font-title transition-colors duration-(--dur-instant) ease-matter pointer-coarse:min-h-control-md " +
-                      "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus forced-colors:border " +
+                      "flex min-h-control-sm min-w-0 cursor-pointer items-center justify-between gap-1 rounded-control border px-2 text-caption font-title matter-press pointer-coarse:min-h-control-md " +
+                      "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                       (isSceneActive
-                        ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]"
-                        : "border-line-strong bg-block text-fg hover:bg-(--block-hover)")
+                        ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                        : "border-line-strong bg-block text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-(--block-hover)")
                     }
                   >
                     <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 shrink-0 fill-current">

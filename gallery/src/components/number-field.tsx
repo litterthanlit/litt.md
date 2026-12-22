@@ -95,10 +95,10 @@ const CUT = FIELD;
    --fg-disabled) in the socket the block leaves, so the end that cannot move reads as such. */
 const HALF =
   "matter-target relative grid h-full aspect-square shrink-0 place-items-center select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:forced-colors:border " +
   "enabled:hover:bg-(--block-hover) " +
-  "enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-depth) " +
+  "enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-sink) " +
   "disabled:cursor-not-allowed disabled:bg-slot disabled:text-fg-disabled disabled:shadow-(--tray-shade) forced-colors:border";
 const HALF_MINUS = " rounded-l-control rounded-r-none group-has-[[data-dir=plus]:enabled:active]/rocker:enabled:-translate-y-px";
 const HALF_PLUS = " rounded-r-control rounded-l-none group-has-[[data-dir=minus]:enabled:active]/rocker:enabled:-translate-y-px";

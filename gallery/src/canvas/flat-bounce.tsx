@@ -174,7 +174,7 @@ function ExpressiveCell({ spring, tick, before }: { spring: Spring; tick: number
                 type="button"
                 aria-label={`Deal the mosaic, ${words}`}
                 onClick={dealOut}
-                className={"grid size-14 cursor-pointer place-items-center " + card + " focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"}
+                className={"grid size-14 cursor-pointer place-items-center " + card + " focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"}
               >
                 <span aria-hidden="true" className="grid gap-1">
                   <span className="block h-1.5 w-6 rounded-pill bg-fg" />

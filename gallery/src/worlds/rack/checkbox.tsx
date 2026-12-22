@@ -15,14 +15,14 @@
 import { CheckIcon } from "@/components/icons";
 import type { ChoiceBodyProps } from "@/components/checkbox";
 
-const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The input is the box. The wash and the mark sit in the same grid cell. The input sits above the label's stretched
    click area (z-1), so a click on the box itself still lands on the input. */
 const box =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start " +
   "bg-slot shadow-[inset_0_0_0_1px_var(--line-control)] " +
-  "transition-[background-color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border " + // forced colors drops box-shadow, so the edge becomes a real border
@@ -37,7 +37,7 @@ const onRadio = " checked:bg-fg checked:shadow-(--block-lift) aria-invalid:check
 /* Hover and press, as a grey wash over the box. It is not tied to the input's own :hover, because the row is the target. */
 const wash =
   "pointer-events-none relative z-1 col-start-1 row-start-1 size-5 self-start bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] opacity-0 " +
-  "transition-[opacity,background-color] duration-(--dur-instant) ease-matter " +
+  "matter-press " +
   "group-hover/choice:opacity-100 group-active/choice:bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] group-active/choice:opacity-100 " +
   /* A checked box is --fg, where an --fg wash would not show, so the wash there is --canvas. */
   "peer-checked:bg-[color-mix(in_oklab,var(--canvas)_12%,transparent)] group-active/choice:peer-checked:bg-[color-mix(in_oklab,var(--canvas)_20%,transparent)] " +
