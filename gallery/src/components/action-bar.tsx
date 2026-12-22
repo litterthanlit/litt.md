@@ -100,10 +100,10 @@ const WORDS =
   "[@media(hover:hover)_and_(pointer:fine)]:[&_button[data-variant=danger]:hover]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "[&_button[data-variant=danger][data-body=device]>[aria-hidden]]:hidden [&_button[data-variant=danger][data-body=device]>[data-part=key]]:hidden";
 
-/* On a phone the actions draw closer, so the count and two of them share a line. With less room than that they wrap under
-   the count: the words never get smaller to fit. */
+/* On a phone the actions draw closer, so the count and two of them share a line. With less room than that they wrap, their
+   words under the count's, with Clear at the end of the line. The words never get smaller to fit. */
 const NARROW =
-  "@max-[26rem]:gap-x-1 @max-[26rem]:pl-3 @max-[26rem]:[&_button[data-variant]:not([aria-label])]:px-2 " +
+  "@max-[26rem]:gap-x-3 @max-[26rem]:[&>div]:-ms-2 @max-[26rem]:[&>div]:grow @max-[26rem]:[&>div]:justify-start @max-[26rem]:[&>div>:last-child]:ms-auto @max-[26rem]:pl-3 @max-[26rem]:[&_button[data-variant]:not([aria-label])]:px-2 " +
   "@max-[26rem]:[&_button[data-variant]:not([aria-label])]:text-small @max-[26rem]:[&_button[aria-label]]:w-8";
 
 function Bar({
