@@ -1,43 +1,40 @@
 /**
- * Command menu: ⌘K search over pages, projects and actions.
+ * Command menu: ⌘K search over pages, projects and actions (anatomies.md, "Command menu").
  *
- * - Overlay, focus trap and Esc come from @radix-ui/react-dialog. The panel is
- *   floating glass with the modal shadow, rounded-surface, max width 560, 15dvh
- *   from the top. Rows and their highlight are rounded-control inside a 4px
- *   list inset, so the corners stay concentric.
- * - The list is the combobox + listbox pattern: DOM focus stays in the input
- *   and aria-activedescendant names the highlighted option. Rows never take
- *   focus (mousedown is prevented), so the caret never leaves the field.
- * - The first enabled row is always highlighted. Arrows move and wrap, skipping
- *   disabled rows. Enter fires only on the highlighted row. Escape clears a
- *   non-empty query first and closes when it is empty. Every handler returns
- *   early while an IME is composing. Pointer leave keeps the highlight.
- * - Filtering keeps the original order and shows a designed empty state.
- * - Motion, responsive tier, only when a pointer opens it: the panel grows out of the button under Flat
- *   (transform-origin on the button, from GROW, @/motion/deal), rises under Press and switches on under Device;
- *   the overlay fades on opacity only; exits use useExit. Opened from the keyboard (the shortcut, Enter on the
- *   trigger), the panel and its overlay appear and leave at once with no animation: a menu opened hundreds of
- *   times a day by a shortcut must not make you wait. Typing
- *   changes the list instantly and the panel's height is never animated: the
- *   list has a max height and scrolls inside. The gliding highlight is glide.tsx.
+ * - Loud: what you typed, then the first match, a soft fill. One field and one list: no tabs and no footer of key
+ *   hints. Groups get a grey label. A row's shortcut sits grey on its right. The letters you typed show at the title
+ *   weight in each row.
+ * - Recent items (a group with `kind: "recent"`) show only before you type. When nothing matches, one grey line says
+ *   so ("Nothing called teel") and a `kind: "fallback"` group offers the nearest thing with the query in it ("Search
+ *   the docs for teel"); onSelect gets the query as its second argument.
+ * - Overlay, focus trap and Esc come from @radix-ui/react-dialog. The panel is floating glass with the modal shadow,
+ *   rounded-surface, max width 560, 15dvh from the top. Rows and their highlight are rounded-control inside a 4px list
+ *   inset, so the corners stay concentric.
+ * - The list is the combobox + listbox pattern: DOM focus stays in the input and aria-activedescendant names the lit
+ *   option. Rows never take focus (mousedown is prevented), so the caret never leaves the field.
+ * - The first enabled row is always lit. Arrows move and wrap, skipping disabled rows. Enter fires only on the lit
+ *   row. Escape clears a non-empty query first and closes when it is empty. Every handler returns early while an IME
+ *   is composing. Pointer leave keeps the highlight.
+ * - Motion, responsive tier, only when a pointer opens it: the panel grows out of the button under Flat (transform-origin
+ *   on the button, from GROW, @/motion/deal), rises under Press and switches on under Device; the overlay fades on
+ *   opacity only; exits use useExit. Opened from the keyboard (the shortcut, Enter on the trigger), the panel and its
+ *   overlay appear and leave at once: a menu opened hundreds of times a day by a shortcut must not make you wait. The
+ *   menu tells which from the last input on the page (a key or a press), so you pass nothing for it. Typing changes
+ *   the list instantly and the panel's height is never animated: the list has a max height and scrolls inside. The
+ *   gliding highlight is glide.tsx.
  * - The panel body (CommandPanel) renders without the dialog too, for a static preview.
- * - Compact screens (useDevice().compact, foundations.md section 6): the panel moves
- *   to the top edge, --space-2 below the safe-area inset and --space-2 from each side,
- *   not 15dvh down. The wrapper takes the position and height of window.visualViewport
- *   (resize and scroll events), so the list is the visible screen less the keyboard and
- *   no row hides behind it. Before the first read, and without a visual viewport, 100dvh
- *   stands in. The motion is the same responsive drop. It is not draggable, because the
- *   list scrolls. Nothing else moves; the panel's height is still never animated.
- * - Coarse pointers (useDevice().coarse): the placeholder is shorter beside Cancel (a focused field
- *   clips instead of ellipsizing), the footer hints (arrows, enter, esc) and the
- *   row shortcuts are gone, and a Cancel button (--control-md tall) sits beside the field
- *   when onCancel is given; CommandMenu always gives it. The field keeps the focus, as it
- *   is the first thing in the dialog that takes it, because typing is the point. Both
- *   signals come from useDevice, so <DeviceProvider mode="phone"> previews them.
- * - Device: under data-material="device" the search and the results set in the mono (font-field) and the group labels are engraved (matter-legend).
- * - Plain: the panel is the page inside its line (matter-glass). The search has one 1px --line-control rule under the words, drawn
- *   as a background so the text never moves. Rows are grey words; the row under the keys is --fg with four corner brackets
- *   round its label, and the glide's wash and ring are removed. The footer keeps a 1px --line top rule.
+ * - Compact screens (useDevice().compact, foundations.md section 6): the panel moves to the top edge, --space-2 below
+ *   the safe-area inset and --space-2 from each side, not 15dvh down. The wrapper takes the position and height of
+ *   window.visualViewport, so the list is the visible screen less the keyboard and no row hides behind it. It is not
+ *   draggable, because the list scrolls.
+ * - Coarse pointers (useDevice().coarse): the row shortcuts are gone, and a Cancel button (--control-md tall) sits
+ *   beside the field when onCancel is given; CommandMenu always gives it. The field keeps the focus, because typing
+ *   is the point. Both signals come from useDevice, so <DeviceProvider mode="phone"> previews them.
+ * - Device: under data-material="device" the search and the results set in the mono (font-field), the group labels
+ *   are engraved (matter-legend), and its own footer of keys and an LCD readout stays until the world pass.
+ * - Plain: the panel is the page inside its line (matter-glass). The search has one 1px --line-control rule under the
+ *   words, drawn as a background so the text never moves. Rows are grey words; the row under the keys is --fg with
+ *   four corner brackets round its label, and the glide's wash and ring are removed.
  */
 import {
   useEffect,
@@ -51,12 +48,11 @@ import {
 } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { MATTE_GROW, GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
 import { Button } from "./button";
 import { SearchIcon } from "./icons";
-import { Kbd } from "./kbd";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
 import { MATTE_SHELL, MATTE_SCRIM, CommandPanelMatteBody } from "@/worlds/matte/command-menu";
 
@@ -77,40 +73,62 @@ export type CommandItem = {
 export type CommandGroup = {
   /** Unique among the groups. */
   id: string;
-  /** The group label above its rows. */
+  /** The group label above its rows, in grey. */
   heading: string;
   items: CommandItem[];
+  /** "recent": shown only before you type. "fallback": shown only when nothing else matches, each row followed by the query ("Search the docs for teel"); onSelect then gets the query. Leave it out for a group the search filters. */
+  kind?: "recent" | "fallback";
 };
 
-export type CommandSection = { id: string; heading: string; rows: (CommandItem & { index: number })[] };
+/** A shown row: the item, its index in the shown list, and whether it is a fallback that carries the query. */
+export type CommandRow = CommandItem & { index: number; fallback?: boolean };
+export type CommandSection = { id: string; heading: string; rows: CommandRow[] };
 
-/** Keeps the original order. Matches the label, ignoring case. */
+/**
+ * Keeps the original order. Matches the label, ignoring case. Recent groups show only with an empty query; fallback
+ * groups only when a query matches nothing else. `nothing` says a query found no match of its own.
+ */
 function filter(groups: CommandGroup[], query: string) {
   const q = query.trim().toLowerCase();
   const flat: CommandItem[] = [];
   const sections: CommandSection[] = [];
-  for (const g of groups) {
-    const rows: CommandSection["rows"] = [];
-    for (const item of g.items) {
-      if (q && !item.label.toLowerCase().includes(q)) continue;
-      rows.push({ ...item, index: flat.length });
-      flat.push(item);
-    }
+  const add = (g: CommandGroup, items: CommandItem[], fallback?: boolean) => {
+    const rows = items.map((item) => ({ ...item, index: flat.push(item) - 1, fallback }));
     if (rows.length) sections.push({ id: g.id, heading: g.heading, rows });
+  };
+  for (const g of groups) {
+    if (g.kind === "fallback" || (q && g.kind === "recent")) continue;
+    add(g, q ? g.items.filter((item) => item.label.toLowerCase().includes(q)) : g.items);
   }
-  return { sections, flat };
+  const nothing = q !== "" && flat.length === 0;
+  if (nothing) for (const g of groups) if (g.kind === "fallback") add(g, g.items, true);
+  return { sections, flat, nothing };
+}
+
+/** The label with the letters you typed at the title weight, or a fallback's label followed by the query. */
+export function RowLabel({ row, query }: { row: CommandRow; query: string }) {
+  const q = query.trim();
+  if (row.fallback) {
+    return (
+      <>
+        {row.label} <span className="font-title text-fg">{q}</span>
+      </>
+    );
+  }
+  const at = q ? row.label.toLowerCase().indexOf(q.toLowerCase()) : -1;
+  if (at < 0) return <>{row.label}</>;
+  return (
+    <>
+      {row.label.slice(0, at)}
+      <span data-match="" className="font-title text-fg forced-colors:text-[inherit]">
+        {row.label.slice(at, at + q.length)}
+      </span>
+      {row.label.slice(at + q.length)}
+    </>
+  );
 }
 
 const firstEnabled = (items: CommandItem[]) => items.findIndex((i) => !i.disabled);
-
-function Hint({ keys, children }: { keys: string; children: ReactNode }) {
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      <Kbd>{keys}</Kbd>
-      <span className="truncate">{children}</span>
-    </span>
-  );
-}
 
 /* ----------------------------------------------------------------- panel */
 
@@ -121,8 +139,10 @@ export type CommandPanelProps = {
   query: string;
   /** Called with the new text on each keystroke, and with "" when Esc clears the field. */
   onQueryChange: (query: string) => void;
-  /** Called with the item when a row is chosen with Enter or a click. */
-  onSelect: (item: CommandItem) => void;
+  /** Called with the item when a row is chosen with Enter or a click, and with the query (a fallback row carries it). */
+  onSelect: (item: CommandItem, query: string) => void;
+  /** The hint in the empty field, which also names it for a screen reader. Defaults to "Search commands". */
+  placeholder?: string;
   /** How the panel came up. A keyboard open shows the ring on the first row at once. */
   initialSource?: GlideSource;
   /** Focuses the search field when the panel mounts. CommandMenu does not need it, because the dialog focuses the field itself. */
@@ -140,13 +160,14 @@ const DEVICE_CAP_KEY =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:border";
 
 /** Input, list and footer. The caller supplies the surface around it; CommandMenu wraps it in a dialog. */
-export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSource = "keyboard", autoFocus, onCancel, status }: CommandPanelProps) {
+export function CommandPanel({ groups, query, onQueryChange, onSelect: onSelectItem, placeholder = "Search commands", initialSource = "keyboard", autoFocus, onCancel, status }: CommandPanelProps) {
   const material = useMaterial();
   const isDevice = material === "device";
   const { play } = useSound();
   const uid = useId();
   const listId = `${uid}-list`;
-  const { sections, flat } = useMemo(() => filter(groups, query), [groups, query]);
+  const { sections, flat, nothing } = useMemo(() => filter(groups, query), [groups, query]);
+  const onSelect = (item: CommandItem) => onSelectItem(item, query.trim());
 
   /* The highlighted row. Null means "the first enabled row", which is where every
      new query starts (adjusted during render, so there is no stale frame). */
@@ -226,6 +247,8 @@ export function CommandPanel({ groups, query, onQueryChange, onSelect, initialSo
       status={status}
       sections={sections}
       flat={flat}
+      nothing={nothing}
+      placeholder={placeholder}
       current={current}
       active={active}
       glide={glide}
@@ -254,6 +277,10 @@ export type CommandPanelBodyProps = {
   sections: CommandSection[];
   /** The matching rows in order. */
   flat: CommandItem[];
+  /** The query matched nothing of its own: say so in one line, above any fallback rows. */
+  nothing: boolean;
+  /** The field's hint and name. */
+  placeholder: string;
   /** The index of the highlighted row (-1 when none). */
   current: number;
   active: CommandItem | undefined;
@@ -276,9 +303,9 @@ export type CommandPanelBodyProps = {
   onSelect: (item: CommandItem) => void;
 };
 
-/** The search, the rows and the hints of every world but Matte. */
+/** The search and the rows of every world but Matte (and Device's footer). */
 function CommandPanelDefaultBody({
-  uid, listId, query, onQueryChange, onCancel, status, sections, flat, current, active, glide, optionId, countLabel, play, move, runActive, onKeyDown, onPick, autoFocus, onSelect,
+  uid, listId, query, onQueryChange, onCancel, status, sections, flat, nothing, placeholder, current, active, glide, optionId, countLabel, play, move, runActive, onKeyDown, onPick, autoFocus, onSelect,
 }: CommandPanelBodyProps) {
   const { coarse } = useDevice();
   const material = useMaterial();
@@ -300,7 +327,7 @@ function CommandPanelDefaultBody({
           <SearchIcon className="shrink-0 text-fg-subtle" />
           <input
             role="combobox"
-            aria-label="Search pages, projects and actions"
+            aria-label={placeholder}
             aria-expanded={flat.length > 0}
             aria-controls={flat.length > 0 ? listId : undefined}
             aria-activedescendant={active ? optionId(active) : undefined}
@@ -310,7 +337,7 @@ function CommandPanelDefaultBody({
             spellCheck={false}
             autoFocus={autoFocus}
             value={query}
-            placeholder={coarse && onCancel ? "Search pages and actions" : "Search pages, projects and actions"}
+            placeholder={placeholder}
             onChange={(e) => {
               onQueryChange(e.target.value);
               onPick();
@@ -339,12 +366,17 @@ function CommandPanelDefaultBody({
         </div>
       </div>
 
-      {flat.length > 0 ? (
+      <p role="status" data-command-empty="" className={nothing ? "min-w-0 break-words px-4.5 pt-3 pb-1 text-small text-fg-muted" : "sr-only"}>
+        {nothing ? `Nothing called ${query.trim()}` : ""}
+      </p>
+
+      {flat.length > 0 && (
         <div
           id={listId}
           role="listbox"
           data-depth-part="command-menu"
           aria-label="Results"
+          data-filtered={query.trim() ? "" : undefined}
           ref={glide.ref}
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
@@ -362,8 +394,10 @@ function CommandPanelDefaultBody({
               <div
                 id={`${uid}-g-${s.id}`}
                 className={
-                  "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " +
-                  (isDevice ? "font-title" : "matter-legend")
+                  /* A fallback's row says what it is ("Search the docs for teel"), so its label is for screen readers only. */
+                  s.rows[0]?.fallback
+                    ? "sr-only"
+                    : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
                 }
               >
                 <span className="truncate">{s.heading}</span>
@@ -404,7 +438,9 @@ function CommandPanelDefaultBody({
                           "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat [background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] [background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] [background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]"
                         }
                       />
-                      <span className="block truncate in-[[data-material=plain]]:overflow-visible in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">{r.label}</span>
+                      <span className="block truncate in-[[data-material=plain]]:overflow-visible in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">
+                        <RowLabel row={r} query={query} />
+                      </span>
                     </span>
                   </span>
                   {r.shortcut && !coarse && (
@@ -413,7 +449,7 @@ function CommandPanelDefaultBody({
                         {r.shortcut}
                       </kbd>
                     ) : (
-                      <span className="ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums text-fg-subtle">
+                      <span className="ml-auto shrink-0 pl-4 text-caption font-normal tabular-nums text-fg-subtle group-data-[active]/opt:text-fg">
                         {r.shortcut}
                       </span>
                     )
@@ -423,17 +459,9 @@ function CommandPanelDefaultBody({
             </div>
           ))}
         </div>
-      ) : (
-        <div role="status" className="grid justify-items-center gap-2 px-6 py-12 text-center">
-          <SearchIcon className="text-fg-subtle" />
-          <p className="max-w-full break-words text-small font-title text-fg">No results for “{query.trim()}”</p>
-          <p className="text-caption font-normal text-fg-subtle">Check the spelling, or try a project name.</p>
-        </div>
       )}
 
-      {/* A container query, not a viewport one: the same panel is 358 wide in the dialog and 295 in a card.
-          Under 24rem the arrow hint goes first, since the Enter hint says what will happen.
-          On a touch screen every hint here is a keyboard one, so the whole footer goes. */}
+      {/* Device's keys and LCD readout, its own until the world pass. On a touch screen they are keyboard keys, so they go. */}
       {!coarse && isDevice && (
         <div
           onMouseDown={(e) => e.preventDefault()}
@@ -496,19 +524,6 @@ function CommandPanelDefaultBody({
         </div>
       )}
 
-      {!coarse && !isDevice && (
-        <div data-depth-part="command-menu" data-depth-hints="" className="@container shrink-0 border-t border-[var(--glass-border)] in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=plain]]:border-[var(--line)]">
-          <div className="flex h-10 items-center gap-4 px-4 text-caption text-fg-subtle">
-            <span className="flex @max-sm:hidden">
-              <Hint keys="↑↓">to move</Hint>
-            </span>
-            {active && <Hint keys="↵">to open {active.label}</Hint>}
-            <span className="ml-auto flex shrink-0">
-              <Hint keys="esc">to close</Hint>
-            </span>
-          </div>
-        </div>
-      )}
     </>
   );
 }
@@ -527,18 +542,18 @@ export type CommandMenuProps = {
   onOpenChange: (open: boolean) => void;
   /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, disabled? }. */
   groups: CommandGroup[];
-  /** Called with the chosen item, and then the menu closes itself. */
-  onSelect: (item: CommandItem) => void;
-  /** Keyboard (the shortcut, Enter on the trigger) or pointer. A keyboard open appears and leaves with no animation and shows the first row's ring at once; a pointer open animates. Pass "pointer" from a button's click (e.detail is 0 for Enter or Space). */
-  openedBy?: "keyboard" | "pointer";
+  /** Called with the chosen item, and the query for a fallback row ("Search the docs for teel"); then the menu closes itself. */
+  onSelect: (item: CommandItem, query: string) => void;
+  /** The hint in the empty search field, which also names it for a screen reader. Defaults to "Search commands". */
+  placeholder?: string;
 };
 
 /** The dialog form. Overlay, focus trap and Esc come from Radix Dialog, and the query starts empty on every open. */
-export function CommandMenu({ open, onOpenChange, groups, onSelect, openedBy = "keyboard" }: CommandMenuProps) {
+export function CommandMenu({ open, onOpenChange, groups, onSelect, placeholder }: CommandMenuProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
-        {open && <Body key="body" groups={groups} onSelect={onSelect} onClose={() => onOpenChange(false)} openedBy={openedBy} />}
+        {open && <Body key="body" groups={groups} onSelect={onSelect} placeholder={placeholder} onClose={() => onOpenChange(false)} />}
       </AnimatePresence>
     </Dialog.Root>
   );
@@ -548,13 +563,13 @@ export function CommandMenu({ open, onOpenChange, groups, onSelect, openedBy = "
 function Body({
   groups,
   onSelect,
+  placeholder,
   onClose,
-  openedBy,
 }: {
   groups: CommandGroup[];
-  onSelect: (item: CommandItem) => void;
+  onSelect: (item: CommandItem, query: string) => void;
+  placeholder?: string;
   onClose: () => void;
-  openedBy: "keyboard" | "pointer";
 }) {
   const material = useMaterial();
   const matte = material === "matte";
@@ -578,7 +593,8 @@ function Body({
   const overlayRoot = useOverlayRoot();
   /* Read once per open: the shortcut that closes a menu a click opened must not make its exit instant. With no exit
      target, AnimatePresence removes the body as soon as it closes. */
-  const [instant] = useState(openedBy === "keyboard");
+  const [openedBy] = useState(lastInput);
+  const instant = openedBy === "keyboard";
 
   return (
     <Dialog.Portal container={overlayRoot} forceMount>
@@ -643,10 +659,11 @@ function Body({
               groups={groups}
               query={query}
               onQueryChange={setQuery}
+              placeholder={placeholder}
               initialSource={openedBy}
               onCancel={onClose}
-              onSelect={(item) => {
-                onSelect(item);
+              onSelect={(item, q) => {
+                onSelect(item, q);
                 onClose();
               }}
             />

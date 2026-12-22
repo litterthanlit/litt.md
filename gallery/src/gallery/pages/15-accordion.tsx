@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/accordion";
+import { Accordion } from "@/components/accordion";
 import { Card, CardBody, CardDescription, CardTitle } from "@/components/card";
 import { Switch } from "@/components/switch";
 import { Tag } from "@/components/tag";
@@ -13,35 +13,33 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["open"],
   summary:
-    "Sections that open in place, split by hairlines. The height snaps and is never animated: the content fades in and drops a little, the chevron turns half a turn, and the rows below move to their new place by transform, so the page never jumps.",
+    "Sections that open in place. The open section's title is the loud thing; the rest are titles in ink, split by hairlines, with a grey chevron at the end. Opening pushes what is below, and nothing animates on first paint.",
   tiers: ["instant", "responsive"],
 };
 
 export const docs: PageDocs = {
   components: ["accordion"],
-  exports: ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"],
-  usage: `import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/accordion";
+  exports: ["Accordion"],
+  usage: `import { useState } from "react";
+import { Accordion } from "@/components/accordion";
 
 // One section open at a time. Pressing the open one closes it again.
-<Accordion defaultValue="start">
-  <AccordionItem value="start">
-    <AccordionTrigger>How does a project start?</AccordionTrigger>
-    <AccordionContent>With a call about what the site has to do, then a one-page brief.</AccordionContent>
-  </AccordionItem>
-  <AccordionItem value="timing">
-    <AccordionTrigger>How long does a Framer site take?</AccordionTrigger>
-    <AccordionContent>Most sites launch four to six weeks after the brief.</AccordionContent>
-  </AccordionItem>
-</Accordion>
+const [open, setOpen] = useState("start");
+<Accordion
+  value={open}
+  onValueChange={setOpen}
+  items={[
+    { id: "start", title: "How does a project start?", content: "With a call about what the site has to do, then a one-page brief." },
+    { id: "timing", title: "How long does a Framer site take?", content: "Most sites launch four to six weeks after the brief." },
+  ]}
+/>
 
-// Several open at once, controlled: the value is a list.
-const [open, setOpen] = useState<string[]>(["domain"]);
-<Accordion type="multiple" value={open} onValueChange={setOpen}>
-  …
-</Accordion>
+// Several open at once: the value is a list.
+const [groups, setGroups] = useState<string[]>(["domain"]);
+<Accordion multiple value={groups} onValueChange={setGroups} items={settings} />
 
-// Under a card's h3 title, the triggers sit in h4 headings. The size does not change.
-<Accordion headingLevel={4}>…</Accordion>`,
+// Under a card's h3 title, the titles sit in h4 headings. The size does not change.
+<Accordion headingLevel={4} items={checklist} />`,
   use: [
     "Questions and answers, where people scan the questions and open the one they have.",
     "Groups of settings most people never open, such as redirects or password protection for a site.",
@@ -52,25 +50,24 @@ const [open, setOpen] = useState<string[]>(["domain"]);
     "Content nearly everyone needs, or reads in order. Show it on the page, because each closed section costs a press.",
     "Switching between views of the same thing, such as Preview and Code. Use Tabs.",
     "Navigation. Links belong in the sidebar (App shell) or a Menu, not in sections that open.",
-    "The steps of a run, with their status and time. Use Plan with a time on each step.",
+    "The steps of a run, with their status. Use Plan.",
   ],
   keyboard: [
-    [["Tab"], "Moves through the triggers and into open content, in page order."],
+    [["Tab"], "Moves through the titles and into open content, in page order."],
     [["Enter", "Space"], "Opens or closes the focused section."],
-    [["ArrowDown"], "Moves to the next trigger, and from the last back to the first. Disabled ones are skipped."],
-    [["ArrowUp"], "Moves to the previous trigger, and from the first to the last."],
-    [["Home"], "Moves to the first trigger."],
-    [["End"], "Moves to the last trigger."],
+    [["ArrowDown"], "Moves to the next title, and from the last back to the first. Disabled ones are skipped."],
+    [["ArrowUp"], "Moves to the previous title, and from the first to the last."],
+    [["Home"], "Moves to the first title."],
+    [["End"], "Moves to the last title."],
   ],
   a11y: [
-    "Each trigger is a real <button> inside a heading, h3 unless you set headingLevel, so a screen reader can list the sections by heading. Pick the level that fits the page's outline.",
-    "The button carries aria-expanded and aria-controls. The open content is a region named by its trigger.",
+    "Each title is a real <button> inside a heading, h3 unless you set headingLevel, so a screen reader can list the sections by heading. Pick the level that fits the page's outline.",
+    "The button carries aria-expanded and aria-controls. The open content is a region named by its title.",
     "Closed content is not in the page, so Tab skips it and the browser's find does not reach it. Keep anything people search for out of a closed section.",
-    "With type \"single\" and collapsible={false}, the open trigger is aria-disabled, because pressing it does nothing.",
-    "Open and closed differ in the chevron's direction and in the content being there, never in color alone.",
-    "Keyboard focus draws the 2px focus ring at a 2px offset around the trigger. Mouse and touch presses do not show it.",
-    "Triggers are 56px tall at least. A coarse pointer has no hover, so a pressed trigger fills there instead.",
-    "Under reduced motion nothing moves: the content appears, the chevron flips and the rows below take their place at once.",
+    "Open and closed differ in the chevron's direction, the title's weight and the content being there, never in color alone.",
+    "Keyboard focus draws the 2px focus ring at a 2px offset around the title. Mouse and touch presses do not show it.",
+    "Titles are 44px tall at least. A coarse pointer has no hover, so a pressed title fills there instead.",
+    "Under reduced motion nothing moves: the content appears and the chevron turns at once.",
     "A disabled section is greyed out, skipped by Tab and the arrow keys, and cannot open. Say why near the accordion if it is not obvious.",
   ],
 };
@@ -106,15 +103,14 @@ const QUESTIONS = [
 ];
 
 function StudioQuestionsDemo() {
+  const [open, setOpen] = useState("start");
   return (
-    <Accordion defaultValue="start" className="w-full max-w-xl">
-      {QUESTIONS.map(({ id, q, a }) => (
-        <AccordionItem key={id} value={id}>
-          <AccordionTrigger>{q}</AccordionTrigger>
-          <AccordionContent>{a}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <Accordion
+      value={open}
+      onValueChange={setOpen}
+      items={QUESTIONS.map(({ id, q, a }) => ({ id, title: q, content: a }))}
+      className="w-full max-w-xl"
+    />
   );
 }
 
@@ -142,48 +138,63 @@ function SiteSettingsDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <p className="text-small font-title text-fg">Settings for grottatype.com</p>
-      <Accordion type="multiple" value={open} onValueChange={setOpen}>
-        <AccordionItem value="domain">
-          <AccordionTrigger>Domain</AccordionTrigger>
-          <AccordionContent className="grid gap-3">
-            <p>grottatype.com points at Framer, and the www address redirects to it.</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Tag status="success">Connected</Tag>
-              <Tag>SSL renews 2 Jan</Tag>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="password">
-          <AccordionTrigger>Password protection</AccordionTrigger>
-          <AccordionContent className="max-w-none">
-            <Switch
-              label="Ask for a password"
-              description="Visitors see a password page until the type specimens launch."
-            />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="analytics">
-          <AccordionTrigger>Analytics</AccordionTrigger>
-          <AccordionContent className="max-w-none">
-            <Switch label="Count visits" description="No cookies, so there is no banner." defaultChecked />
-            <Switch label="Share a public dashboard" />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="redirects">
-          <AccordionTrigger>Redirects</AccordionTrigger>
-          <AccordionContent>
-            <ul className="grid gap-2 font-mono text-small">
-              {REDIRECTS.map(([from, to]) => (
-                <li key={from} className="flex flex-wrap gap-x-2">
-                  <span className="text-fg">{from}</span>
-                  <span className="text-fg-subtle">to</span>
-                  <span>{to}</span>
-                </li>
-              ))}
-            </ul>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <Accordion
+        multiple
+        value={open}
+        onValueChange={setOpen}
+        items={[
+          {
+            id: "domain",
+            title: "Domain",
+            content: (
+              <div className="grid gap-3">
+                <p>grottatype.com points at Framer, and the www address redirects to it.</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Tag status="success">Connected</Tag>
+                  <Tag>SSL renews 2 Jan</Tag>
+                </div>
+              </div>
+            ),
+          },
+          {
+            id: "password",
+            title: "Password protection",
+            content: (
+              <div>
+                <Switch
+                  label="Ask for a password"
+                  description="Visitors see a password page until the type specimens launch."
+                />
+              </div>
+            ),
+          },
+          {
+            id: "analytics",
+            title: "Analytics",
+            content: (
+              <div>
+                <Switch label="Count visits" description="No cookies, so there is no banner." defaultChecked />
+                <Switch label="Share a public dashboard" />
+              </div>
+            ),
+          },
+          {
+            id: "redirects",
+            title: "Redirects",
+            content: (
+              <ul className="grid gap-2 font-mono text-small">
+                {REDIRECTS.map(([from, to]) => (
+                  <li key={from} className="flex flex-wrap gap-x-2">
+                    <span className="text-fg">{from}</span>
+                    <span className="text-fg-subtle">to</span>
+                    <span>{to}</span>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]}
+      />
       <p role="status" className="min-h-5 text-small text-fg-subtle">
         {names.length ? `Open: ${names.join(", ")}` : "All closed"}
       </p>
@@ -217,25 +228,29 @@ const CHECKLIST = [
 ];
 
 function CardDemo() {
+  const [open, setOpen] = useState("design");
   return (
     <Card className="w-full max-w-md">
       <CardBody>
         <CardTitle>Sidebar Weekly, launch checklist</CardTitle>
         <CardDescription>Goes live on 4 November.</CardDescription>
-        <Accordion headingLevel={4} defaultValue="design" className="mt-6">
-          {CHECKLIST.map(({ id, title, items }) => (
-            <AccordionItem key={id} value={id}>
-              <AccordionTrigger>{title}</AccordionTrigger>
-              <AccordionContent className="text-small">
-                <ul className="grid list-disc gap-2 pl-4">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <Accordion
+          headingLevel={4}
+          value={open}
+          onValueChange={setOpen}
+          className="mt-6"
+          items={CHECKLIST.map(({ id, title, items }) => ({
+            id,
+            title,
+            content: (
+              <ul className="grid list-disc gap-2 pl-4 text-small">
+                {items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ),
+          }))}
+        />
       </CardBody>
     </Card>
   );
@@ -272,15 +287,14 @@ const RECORDER_QUESTIONS = [
 ];
 
 function RecorderQuestionsDemo() {
+  const [open, setOpen] = useState("battery");
   return (
-    <Accordion defaultValue="battery" className="w-full max-w-xl">
-      {RECORDER_QUESTIONS.map(({ id, q, a }) => (
-        <AccordionItem key={id} value={id}>
-          <AccordionTrigger>{q}</AccordionTrigger>
-          <AccordionContent>{a}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <Accordion
+      value={open}
+      onValueChange={setOpen}
+      items={RECORDER_QUESTIONS.map(({ id, q, a }) => ({ id, title: q, content: a }))}
+      className="w-full max-w-xl"
+    />
   );
 }
 
@@ -306,45 +320,60 @@ function ChannelSettingsDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <p className="text-small font-title text-fg">Settings for channel 2, boom</p>
-      <Accordion type="multiple" value={open} onValueChange={setOpen}>
-        <AccordionItem value="input">
-          <AccordionTrigger>Input</AccordionTrigger>
-          <AccordionContent className="grid gap-3">
-            <p>A condenser mic on the XLR input, with the gain at +42 dB and a low cut at 80 Hz.</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Tag status="success">Signal</Tag>
-              <Tag>Peak −9 dB</Tag>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="phantom">
-          <AccordionTrigger>Phantom power</AccordionTrigger>
-          <AccordionContent className="max-w-none">
-            <Switch label="48 V phantom power" description="For a condenser mic. Leave it off for a dynamic one." defaultChecked />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="safety">
-          <AccordionTrigger>Safety track</AccordionTrigger>
-          <AccordionContent className="max-w-none">
-            <Switch label="Record a safety track" description="A second copy 12 dB lower, in case a shout clips." defaultChecked />
-            <Switch label="Link to channel 1" />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="routing">
-          <AccordionTrigger>Routing</AccordionTrigger>
-          <AccordionContent>
-            <ul className="grid gap-2 font-mono text-small">
-              {ROUTES.map(([from, to]) => (
-                <li key={to} className="flex flex-wrap gap-x-2">
-                  <span className="text-fg">{from}</span>
-                  <span className="text-fg-subtle">to</span>
-                  <span>{to}</span>
-                </li>
-              ))}
-            </ul>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <Accordion
+        multiple
+        value={open}
+        onValueChange={setOpen}
+        items={[
+          {
+            id: "input",
+            title: "Input",
+            content: (
+              <div className="grid gap-3">
+                <p>A condenser mic on the XLR input, with the gain at +42 dB and a low cut at 80 Hz.</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Tag status="success">Signal</Tag>
+                  <Tag>Peak −9 dB</Tag>
+                </div>
+              </div>
+            ),
+          },
+          {
+            id: "phantom",
+            title: "Phantom power",
+            content: (
+              <div>
+                <Switch label="48 V phantom power" description="For a condenser mic. Leave it off for a dynamic one." defaultChecked />
+              </div>
+            ),
+          },
+          {
+            id: "safety",
+            title: "Safety track",
+            content: (
+              <div>
+                <Switch label="Record a safety track" description="A second copy 12 dB lower, in case a shout clips." defaultChecked />
+                <Switch label="Link to channel 1" />
+              </div>
+            ),
+          },
+          {
+            id: "routing",
+            title: "Routing",
+            content: (
+              <ul className="grid gap-2 font-mono text-small">
+                {ROUTES.map(([from, to]) => (
+                  <li key={to} className="flex flex-wrap gap-x-2">
+                    <span className="text-fg">{from}</span>
+                    <span className="text-fg-subtle">to</span>
+                    <span>{to}</span>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]}
+      />
       <p role="status" className="min-h-5 text-small text-fg-subtle">
         {names.length ? `Open: ${names.join(", ")}` : "All closed"}
       </p>
@@ -376,25 +405,29 @@ const SCENE_CHECKLIST = [
 ];
 
 function SceneCardDemo() {
+  const [open, setOpen] = useState("card");
   return (
     <Card className="w-full max-w-md">
       <CardBody>
         <CardTitle>Scene 12, sound checklist</CardTitle>
         <CardDescription>Rolls on 18 November.</CardDescription>
-        <Accordion headingLevel={4} defaultValue="card" className="mt-6">
-          {SCENE_CHECKLIST.map(({ id, title, items }) => (
-            <AccordionItem key={id} value={id}>
-              <AccordionTrigger>{title}</AccordionTrigger>
-              <AccordionContent className="text-small">
-                <ul className="grid list-disc gap-2 pl-4">
-                  {items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+        <Accordion
+          headingLevel={4}
+          value={open}
+          onValueChange={setOpen}
+          className="mt-6"
+          items={SCENE_CHECKLIST.map(({ id, title, items }) => ({
+            id,
+            title,
+            content: (
+              <ul className="grid list-disc gap-2 pl-4 text-small">
+                {items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            ),
+          }))}
+        />
       </CardBody>
     </Card>
   );
@@ -431,15 +464,14 @@ const READER_QUESTIONS = [
 ];
 
 function ReaderQuestionsDemo() {
+  const [open, setOpen] = useState("when");
   return (
-    <Accordion defaultValue="when" className="w-full max-w-xl">
-      {READER_QUESTIONS.map(({ id, q, a }) => (
-        <AccordionItem key={id} value={id}>
-          <AccordionTrigger>{q}</AccordionTrigger>
-          <AccordionContent>{a}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <Accordion
+      value={open}
+      onValueChange={setOpen}
+      items={READER_QUESTIONS.map(({ id, q, a }) => ({ id, title: q, content: a }))}
+      className="w-full max-w-xl"
+    />
   );
 }
 
@@ -465,45 +497,60 @@ function YourSiteSettingsDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <p className="text-small font-title text-fg">Settings for your site</p>
-      <Accordion type="multiple" value={open} onValueChange={setOpen}>
-        <AccordionItem value="address">
-          <AccordionTrigger>Address</AccordionTrigger>
-          <AccordionContent className="grid gap-3">
-            <p>example.com is yours, and the www address goes to it.</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <Tag status="success">Connected</Tag>
-              <Tag>Renews 2 January</Tag>
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="private">
-          <AccordionTrigger>Private posts</AccordionTrigger>
-          <AccordionContent className="max-w-none">
-            <Switch label="Ask for a password" description="For drafts you want a friend to read before they go out." />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="readers">
-          <AccordionTrigger>Readers</AccordionTrigger>
-          <AccordionContent className="max-w-none">
-            <Switch label="Count readers" description="No cookies, so there is no banner." defaultChecked />
-            <Switch label="Show the reader count on the site" />
-          </AccordionContent>
-        </AccordionItem>
-        <AccordionItem value="links">
-          <AccordionTrigger>Old links</AccordionTrigger>
-          <AccordionContent>
-            <ul className="grid gap-2 font-mono text-small">
-              {OLD_LINKS.map(([from, to]) => (
-                <li key={from} className="flex flex-wrap gap-x-2">
-                  <span className="text-fg">{from}</span>
-                  <span className="text-fg-subtle">to</span>
-                  <span>{to}</span>
-                </li>
-              ))}
-            </ul>
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      <Accordion
+        multiple
+        value={open}
+        onValueChange={setOpen}
+        items={[
+          {
+            id: "address",
+            title: "Address",
+            content: (
+              <div className="grid gap-3">
+                <p>example.com is yours, and the www address goes to it.</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Tag status="success">Connected</Tag>
+                  <Tag>Renews 2 January</Tag>
+                </div>
+              </div>
+            ),
+          },
+          {
+            id: "private",
+            title: "Private posts",
+            content: (
+              <div>
+                <Switch label="Ask for a password" description="For drafts you want a friend to read before they go out." />
+              </div>
+            ),
+          },
+          {
+            id: "readers",
+            title: "Readers",
+            content: (
+              <div>
+                <Switch label="Count readers" description="No cookies, so there is no banner." defaultChecked />
+                <Switch label="Show the reader count on the site" />
+              </div>
+            ),
+          },
+          {
+            id: "links",
+            title: "Old links",
+            content: (
+              <ul className="grid gap-2 font-mono text-small">
+                {OLD_LINKS.map(([from, to]) => (
+                  <li key={from} className="flex flex-wrap gap-x-2">
+                    <span className="text-fg">{from}</span>
+                    <span className="text-fg-subtle">to</span>
+                    <span>{to}</span>
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]}
+      />
       <p role="status" className="min-h-5 text-small text-fg-subtle">
         {names.length ? `Open: ${names.join(", ")}` : "All closed"}
       </p>
@@ -521,7 +568,7 @@ export default function AccordionPage() {
         align="start"
         code="StudioQuestionsDemo"
         byWorld={{ flat: { demo: <ReaderQuestionsDemo />, title: "Reader questions", code: "ReaderQuestionsDemo" }, device: { demo: <RecorderQuestionsDemo />, title: "Recorder questions", code: "RecorderQuestionsDemo" } }}
-        caption="Press a question. Its answer snaps into place, then fades in and drops a little, while the questions below slide down by transform and the chevron turns half a turn, all on the responsive tier. Opening another closes this one: its answer fades on the exit token as the rows below rise. No height is animated, so no text stretches and the page never jumps."
+        caption="Press a question. Its title takes the weight, its chevron turns to point down, and its answer appears under it, pushing the questions below down. Opening another closes this one. The answer that starts open is simply there: nothing animates on first paint."
       >
         <StudioQuestionsDemo />
       </Stage>
@@ -533,7 +580,7 @@ export default function AccordionPage() {
         align="start"
         code="SiteSettingsDemo"
         byWorld={{ flat: { demo: <YourSiteSettingsDemo />, code: "YourSiteSettingsDemo" }, device: { demo: <ChannelSettingsDemo />, title: "Channel settings", code: "ChannelSettingsDemo" } }}
-        caption="With type multiple, several sections stay open and the value is a list. Each one opens and closes with the same motion. The settings inside keep their own: a switch's thumb slides on the instant tier, and the rows around it stay still."
+        caption="With multiple, several sections stay open and the value is a list. The settings inside keep their own behavior, and the line under the accordion says which sections are open."
       >
         <SiteSettingsDemo />
       </Stage>
@@ -545,7 +592,7 @@ export default function AccordionPage() {
         align="start"
         code="CardDemo"
         byWorld={{ device: { demo: <SceneCardDemo />, code: "SceneCardDemo" } }}
-        caption="The accordion brings no card, so the page put one around it. Its triggers sit in h4 headings under the card's title. While a section closes, the accordion keeps its height until the content has faded, so the card's edge never cuts across the rows still rising. Then it snaps, as it snapped open."
+        caption="The accordion brings no card, so the page put one around it. Its titles sit in h4 headings under the card's title, and the hairlines run between them."
       >
         <CardDemo />
       </Stage>

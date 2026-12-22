@@ -8,7 +8,7 @@
  */
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { Checkbox, CheckboxGroup } from "@/components/checkbox";
+import { CheckboxGroup } from "@/components/checkbox";
 import { TextField } from "@/components/input";
 import { NumberField } from "@/components/number-field";
 import { Progress } from "@/components/progress";
@@ -88,12 +88,18 @@ function SegmentedToday() {
 }
 
 function CheckboxesToday() {
+  const [picked, setPicked] = useState(["source", "fonts"]);
   return (
-    <CheckboxGroup legend="Include in the export">
-      <Checkbox label="Source files" defaultChecked />
-      <Checkbox label="Fonts" description="Only the ones the site uses." defaultChecked />
-      <Checkbox label="Analytics history" />
-    </CheckboxGroup>
+    <CheckboxGroup
+      legend="Include in the export"
+      value={picked}
+      onValueChange={setPicked}
+      options={[
+        { value: "source", label: "Source files" },
+        { value: "fonts", label: "Fonts", description: "Only the ones the site uses." },
+        { value: "analytics", label: "Analytics history" },
+      ]}
+    />
   );
 }
 
@@ -303,7 +309,7 @@ export const ITEMS: CanvasItem[] = [
   { id: "input-today", name: "Input · today", x: C2, y: ROW.b, width: PAIR, height: 200, render: () => <InputsToday /> },
   { id: "input-well", name: "Input · well", x: C2 + 480, y: ROW.b, width: PAIR, height: 200, render: () => <InputWells /> },
 
-  { id: "number-today", name: "Number field · today", x: C1, y: ROW.c, width: PAIR, height: 130, render: () => <NumberField label="Seats" defaultValue={3} min={1} max={12} /> },
+  { id: "number-today", name: "Number field · today", x: C1, y: ROW.c, width: PAIR, height: 130, render: () => <NumberField label="Seats" defaultValue={3} range={{ min: 1, max: 12 }} /> },
   { id: "number-tray", name: "Number field · tray", x: C1 + 480, y: ROW.c, width: PAIR, height: 130, render: () => <NumberTray label="Seats" unit="seats" /> },
 
   { id: "progress-today", name: "Progress · today", x: C2, y: ROW.c, width: PAIR, height: 280, render: () => <ProgressToday /> },

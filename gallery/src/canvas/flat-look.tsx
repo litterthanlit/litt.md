@@ -15,7 +15,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { Button } from "@/components/button";
 import { Chart } from "@/components/chart";
-import { Checkbox, CheckboxGroup } from "@/components/checkbox";
+import { CheckboxGroup } from "@/components/checkbox";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
@@ -132,11 +132,7 @@ function Controls({ look }: { look: Look }) {
             <TextField label="Project name" defaultValue="Atelier Nord" />
           </div>
           <Select label="Region" options={REGIONS} defaultValue="fra" />
-          <CheckboxGroup legend="Include in the export">
-            <Checkbox label="Source files" defaultChecked />
-            <Checkbox label="Fonts" />
-            <Checkbox label="Analytics history" />
-          </CheckboxGroup>
+          <ExportOptions />
           <Slider label="Rollout" range={{ min: 0, max: 100, step: 5, minLabel: "None", maxLabel: "Everyone" }} defaultValue={40} format={(v) => `${v}%`} />
         </div>
       </div>
@@ -271,5 +267,21 @@ export function FlatLookFrame({ look }: { look: Look }) {
         </div>
       </MaterialProvider>
     </div>
+  );
+}
+
+function ExportOptions() {
+  const [picked, setPicked] = useState(["source"]);
+  return (
+    <CheckboxGroup
+      legend="Include in the export"
+      value={picked}
+      onValueChange={setPicked}
+      options={[
+        { value: "source", label: "Source files" },
+        { value: "fonts", label: "Fonts" },
+        { value: "analytics", label: "Analytics history" },
+      ]}
+    />
   );
 }

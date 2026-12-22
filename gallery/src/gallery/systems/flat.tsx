@@ -99,10 +99,10 @@ function Post() {
       </header>
       <ul className="flex flex-wrap gap-2" aria-label="Filed under">
         <li>
-          <Tag hue="sky">Photos</Tag>
+          <Tag>Photos</Tag>
         </li>
         <li>
-          <Tag hue="bubblegum">The coast</Tag>
+          <Tag>The coast</Tag>
         </li>
       </ul>
       <div>

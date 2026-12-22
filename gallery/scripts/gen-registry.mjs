@@ -992,8 +992,8 @@ const COPY = {
   },
   "command-menu": {
     title: "Command menu",
-    description: "Search every page, project and action from the keyboard. The panel drops in over a dimmed canvas and one highlight glides between rows.",
-    docs: "Import CommandMenu and useCommandShortcut from components/matter/command-menu. Give it groups of items and an onSelect.",
+    description: "Search every page, project and action from the keyboard. One field and one list, with no tabs and no footer of key hints: what you type leads, then the first match, a soft fill, with the letters you typed at the title weight, grey group labels and grey shortcuts on the right. Recent items show only before you type, and a search that finds nothing says so in one line and offers the nearest thing (\"Search the docs for teel\"). The panel drops in over a dimmed canvas when a pointer opens it and appears at once from the keyboard.",
+    docs: "Import CommandMenu and useCommandShortcut from components/matter/command-menu. Give it open, onOpenChange, groups of { id, heading, items, kind? } and an onSelect, which gets the item and the query. A group with kind \"recent\" shows only before you type, and one with kind \"fallback\" only when nothing matches, with the query after each row. placeholder names the field.",
   },
   dialog: {
     title: "Dialog",
@@ -1047,8 +1047,8 @@ const COPY = {
   },
   checkbox: {
     title: "Checkbox and radio",
-    description: "Real checkboxes and radios drawn in the matter look, with the label on the right and the whole row clickable. A group is a fieldset with a legend, and a select-all box can show the mixed state.",
-    docs: "Import Checkbox, CheckboxGroup, Radio and RadioGroup from components/matter/checkbox. They are native inputs, so name and value work in a form. Pass appearance=\"native\" for the browser's own 16px box.",
+    description: "Real checkboxes and radios. The option's words lead, the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all a dash. A group has a grey legend, no frame, and a help line that an error takes with a mark and words.",
+    docs: "Import Checkbox, CheckboxGroup, Radio and RadioGroup from components/matter/checkbox. Checkbox takes label, description, checked (true, false or \"mixed\"), onCheckedChange and disabled. CheckboxGroup takes legend, options ({ value, label, description, disabled }), value, onValueChange and error. They are native inputs, so name and value work in a form.",
   },
   segmented: {
     title: "Segmented control",
@@ -1062,8 +1062,8 @@ const COPY = {
   },
   tag: {
     title: "Tag",
-    description: "A small label at the control radius that names a thing or reports its state. A status tag colors its text, never the fill, and always says the status in words.",
-    docs: "Import Tag from components/matter/tag. Leave status out for a plain label, or set it to success, warning, danger or neutral: the text takes that color and there is no dot, so the word carries the status.",
+    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status colour beside the word, which says the status. A removable tag shows its × when reached for.",
+    docs: "Import Tag from components/matter/tag. It takes children, status (success, warning, danger or neutral) and onRemove, which shows a × named \"Remove\" and the tag's word on hover or focus, and always on touch.",
   },
   popover: {
     title: "Popover",
@@ -1103,8 +1103,8 @@ const COPY = {
   },
   pagination: {
     title: "Pagination",
-    description: "Previous and next for a table that shows one page of many. The range comes first, in words and mono, like 21 to 40 of 143. Page numbers show only when the row is wide enough, and the buttons at either end disable.",
-    docs: "Import Pagination from components/matter/pagination. Hold the page in state and pass page, pageSize, total and onPageChange. Give it a label that says what is paged.",
+    description: "Previous and next for a table that shows one page of many. Where you are comes first, in words: 21 to 40 of 312 orders, the range in ink and the rest grey. Previous and Next are quiet buttons that stay in place, disabled, at either end. No row of page numbers.",
+    docs: "Import Pagination from components/matter/pagination. Hold the page in state and pass page, pageSize, total and onPageChange. Pass as label what is paged, in the plural as it reads after a number (\"orders\"): the range says it and the nav is named \"Pages of orders\".",
   },
   states: {
     title: "Empty and loading states",
@@ -1120,8 +1120,8 @@ const COPY = {
   },
   callout: {
     title: "Callout",
-    description: "An inline note in the page flow: a tip, a heads-up or a result to act on. A raised surface with a 16px icon, a title, a line of detail, and an optional action and close button. Only the icon takes the status color, and a hidden word before the title says the same thing, so there is never a rail, a tinted fill or a colored border. It measures its own width and drops the action below the text under 28rem.",
-    docs: "Import Callout from components/matter/callout. Pass a title, a description and a tone, and an action (an sm Button or a Kbd) or onDismiss when there is something to do. Set live for a callout that appears after an action. It fills the width of its container, so give the container a width.",
+    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status colour, and a warning or an error is announced once.",
+    docs: "Import Callout from components/matter/callout. It takes tone (neutral, success, warning or danger), title (the sentence), children (a grey second line), action ({ label, onClick }) and onDismiss. Information is a note; success and warning are polite statuses and danger an alert.",
   },
   distribution: {
     title: "Distribution",
@@ -1236,8 +1236,8 @@ const COPY = {
      item; the lead checks every docs line against the finished component. */
   combobox: {
     title: "Combobox",
-    description: "Type to find one value, or several, in a long list: a client, a framework, a teammate. The Input's field with the Menu's glass list under it: filtered as you type, ignoring case and accents, with the first match lit, one gliding highlight, a check on each pick and optional group labels. With multiple the picks sit in the field as removable tokens. Solid inside a dialog, and anchored under the field on a phone.",
-    docs: "Import Combobox from components/matter/combobox. Give it a label and options as { value, label, disabled?, group? } or groups of { label, options }, and hold the value in state with value and onValueChange: a string (\"\" for none), or an array with multiple. Add hint, error and placeholder as on a field, and name to post the value with a form.",
+    description: "Type to find one value, or several, in a long list: a client, a framework, a teammate. What you type leads, then the first match: the list under the field filters as you type, ignoring case and accents, each option grey with the letters you typed in ink and the first match a soft fill, with a check on each pick and optional grey group labels. No match says so in one grey line (\"Nothing called teel\"). With multiple up to three picks sit in the field as Tags whose x shows when reached for, and more fold into words (\"Four chosen\"). Solid inside a dialog, and anchored under the field on a phone.",
+    docs: "Import Combobox from components/matter/combobox. Give it a label and options as { value, label, disabled?, group? } or groups of { label, options }, and hold the value in state with value and onValueChange: a string (\"\" for none), or an array with multiple. Pass name to post the value with a form. Without a visible label pass aria-label; for an error set aria-invalid and link your message with aria-describedby. It imports Tag.",
   },
   "color-picker": {
     title: "Color picker",
@@ -1291,13 +1291,13 @@ const COPY = {
   },
   "date-picker": {
     title: "Date picker",
-    description: "A day or a range from a month calendar, as YYYY-MM-DD strings. A field in the Select trigger's look opens the calendar in a popover, a bottom sheet on a phone, with optional presets. Day numbers in mono, the picked day filled with the foreground, today ringed, six weeks always, the full date-grid keyboard, and months that slide in from the side they come from.",
-    docs: "Import DatePicker and Calendar from components/matter/date-picker, plus getToday, addDays and getWeekday for date math on YYYY-MM-DD strings. Values are YYYY-MM-DD strings, or { start, end } with mode=\"range\". DatePicker needs a label; hold the value in state with value and onValueChange, and pass name for a form (a range sends name-start and name-end). min, max and isDisabled rule days out; presets take { label, value }.",
+    description: "A day or a range as YYYY-MM-DD strings, shown in words (\"Tue 14 Jan\"), never a format hint. Type a date in any common form, or open a month calendar from the button at the field's start, in a popover (a bottom sheet on a phone): today in ink, the chosen day an ink fill, days you can't pick grey, a range's days tinted between its ends, and presets as grey words above it. Six weeks always, the full date-grid keyboard, and months that slide in from the side they come from.",
+    docs: "Import DatePicker and Calendar from components/matter/date-picker, plus getToday, addDays, getWeekday and parseDay for dates as YYYY-MM-DD strings. Values are YYYY-MM-DD strings, or { start, end } with mode=\"range\". DatePicker takes label, value, onValueChange, mode and range; range is { min, max, isDisabled, presets }, and a preset is { label, value }. Pass name for a form (a range sends name-start and name-end), and your own error through aria-invalid and aria-describedby.",
   },
   accordion: {
     title: "Accordion",
-    description: "Sections that open in place, split by hairlines: 56px triggers in headings with a chevron that turns half a turn, one section open at a time or several. The height snaps, the content fades in and drops a little, and the rows below move by transform, so the page never jumps.",
-    docs: "Import Accordion, AccordionItem, AccordionTrigger and AccordionContent from components/matter/accordion. Give each AccordionItem a unique value and put an AccordionTrigger and an AccordionContent in it. Use type=\"multiple\" to let several stay open (the value is then a list), defaultValue or value with onValueChange for the open state, and headingLevel to fit the page's outline.",
+    description: "Sections that open in place: titles in ink split by hairlines, each in a heading with a grey chevron at its end, and the open one at the title weight. One section open at a time or several. Opening pushes what is below, and nothing animates on first paint.",
+    docs: "Import Accordion from components/matter/accordion. Pass items as { id, title, content, disabled? }. Hold the open section in value with onValueChange (an id, \"\" when all are closed); set multiple to let several stay open, and the value is then a list of ids. Pass headingLevel to fit the page's outline.",
   },
   "scroll-area": {
     title: "Scroll area",
@@ -1306,8 +1306,8 @@ const COPY = {
   },
   breadcrumb: {
     title: "Breadcrumb",
-    description: "Where a page sits, with a slash between the levels and the current page in the foreground. Past four levels the middle folds into a round ghost button that opens the Menu, and phones show the last two levels. No motion of its own.",
-    docs: "Import Breadcrumb from components/matter/breadcrumb. Pass items as { label, href }, the last one being the current page. Pass renderLink and onNavigate to route with your router, and maxVisible to change where the trail folds.",
+    description: "Where a page sits: the current page in ink and not a link, the levels before it as grey links split by a grey slash. Past four levels the middle folds behind a \"…\" button named in words that unfolds them in place, and phones show the last two levels. No motion of its own.",
+    docs: "Import Breadcrumb from components/matter/breadcrumb. Pass items as { label, href }, the last one being the current page, and a label for the nav when a page has more than one. Every level is a plain link.",
   },
   progress: {
     title: "Progress",
@@ -1346,8 +1346,8 @@ const COPY = {
   },
   "number-field": {
     title: "Number field",
-    description: "A labelled number with − and + inside the field's end: steps by the arrow keys, a press or a hold, reads what is typed in the page's locale, keeps it between its bounds and on its step, and shows it formatted with Intl.NumberFormat.",
-    docs: "Import NumberField from components/matter/number-field. Pass a label, min, max and step, and a unit or a format for a currency or a percent. The value is a number, or null when empty.",
+    description: "A labelled number in ink with tabular figures and its unit in grey inside the field: − and + show when reached for, the arrow keys always step, a held stepper repeats, out of range says the limit in words under the field, and what is typed is read in the page's locale and kept in range and on its step.",
+    docs: "Import NumberField from components/matter/number-field. Pass a label, a unit and range { min, max, step }; hold the value with value and onValueChange. The value is a number, or null when empty. A field with no visible label takes aria-label.",
   },
   "hover-card": {
     title: "Hover card",

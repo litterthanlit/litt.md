@@ -1,7 +1,7 @@
 /**
  * Rack's scenes (scene.ts): a music studio at work, the screens you touch all day. The colour is the music's, never the
- * chrome's: each track keeps one of the five clip colours (the data hues, R7) everywhere it shows, its name as a chip,
- * its sections, its level. Pastel clips with dark marks in light, deep clips with bright marks in dark. No accent fill
+ * chrome's: each track keeps one of the five clip colours (the data hues, R7) everywhere it shows: its
+ * sections, its level; its name is a grey tag. Pastel clips with dark marks in light, deep clips with bright marks in dark. No accent fill
  * (the yellow lights a switch that is on, R6), so every switch here is neutral and every cap the plain cap.
  */
 import { useState } from "react";
@@ -12,14 +12,14 @@ import { Slider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { Switch } from "@/components/switch";
 import { Table } from "@/components/table";
-import { Tag, type TagHue } from "@/components/tag";
+import { Tag } from "@/components/tag";
 import { Button } from "@/components/button";
 import { TimeScrubber, type TimeScrubberMark } from "@/components/time-scrubber";
 import type { SystemScenes } from "./scene";
 
 /* The set: five tracks, each with its clip colour, used by every scene so a colour means one track on the whole page. */
 
-type Track = { id: string; name: string; hue: TagHue; volume: number; peak: number; state: "Armed" | "Muted" | null };
+type Track = { id: string; name: string; hue: "amber" | "blue" | "teal" | "violet" | "rose"; volume: number; peak: number; state: "Armed" | "Muted" | null };
 const TRACKS: Track[] = [
   { id: "drums", name: "Drums", hue: "amber", volume: -3, peak: -1.2, state: null },
   { id: "bass", name: "Bass", hue: "blue", volume: -6.5, peak: -4.8, state: null },
@@ -88,7 +88,7 @@ function Tracks() {
   return (
     <Table aria-label="Tracks, Ghost town"
     columns={[
-      { id: "track", label: "Track", cell: (t) => <Tag hue={t.hue}>{t.name}</Tag> },
+      { id: "track", label: "Track", cell: (t) => <Tag>{t.name}</Tag> },
       { id: "clip", label: "Clip", cell: (t) => (
 <div className="w-28">
                 <Sparkline label={`${t.name} clip`} values={CLIPS[t.id]!} min={0} max={1} hue={t.hue} height={24} />

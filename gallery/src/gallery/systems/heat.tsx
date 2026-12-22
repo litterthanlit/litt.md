@@ -9,7 +9,7 @@ import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 
 import { Button } from "@/components/button";
 import { Kbd } from "@/components/kbd";
 import { Table } from "@/components/table";
-import { Tag, type TagHue } from "@/components/tag";
+import { Tag } from "@/components/tag";
 import type { SystemScenes } from "./scene";
 
 /* ---------- the panel ---------- */
@@ -301,15 +301,15 @@ function Controls() {
   );
 }
 
-/* ---------- C. Standings: the scoreboard, each team in its own colour ---------- */
+/* ---------- C. Standings: the scoreboard, each team by name ---------- */
 
-type Driver = { id: string; name: string; team: string; hue: TagHue; gap: number | null; best: number; state: "Pit" | "Out" | null };
+type Driver = { id: string; name: string; team: string; gap: number | null; best: number; state: "Pit" | "Out" | null };
 const GRID: Driver[] = [
-  { id: "vale", name: "Rin Vale", team: "Northline", hue: "blue", gap: null, best: 71.402, state: null },
-  { id: "osei", name: "Kofi Osei", team: "Kestrel", hue: "amber", gap: 1.218, best: 71.655, state: null },
-  { id: "marr", name: "Ida Marr", team: "Halcyon", hue: "teal", gap: 3.904, best: 71.981, state: "Pit" },
-  { id: "dunn", name: "Theo Dunn", team: "Vantage", hue: "violet", gap: 6.37, best: 72.118, state: null },
-  { id: "sato", name: "Mei Sato", team: "Redline", hue: "rose", gap: null, best: 72.6, state: "Out" },
+  { id: "vale", name: "Rin Vale", team: "Northline", gap: null, best: 71.402, state: null },
+  { id: "osei", name: "Kofi Osei", team: "Kestrel", gap: 1.218, best: 71.655, state: null },
+  { id: "marr", name: "Ida Marr", team: "Halcyon", gap: 3.904, best: 71.981, state: "Pit" },
+  { id: "dunn", name: "Theo Dunn", team: "Vantage", gap: 6.37, best: 72.118, state: null },
+  { id: "sato", name: "Mei Sato", team: "Redline", gap: null, best: 72.6, state: "Out" },
 ];
 const lap = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}`;
 const STATE_TAG = { Pit: "warning", Out: "danger" } as const;
@@ -324,7 +324,7 @@ function Standings() {
           label: "Driver",
           cell: (d) => (
             <span className="flex min-w-0 items-center gap-2">
-              <Tag hue={d.hue}>{d.team}</Tag>
+              <Tag>{d.team}</Tag>
               <span className="truncate">{d.name}</span>
               {d.state ? <Tag status={STATE_TAG[d.state]}>{d.state}</Tag> : null}
             </span>
@@ -343,7 +343,7 @@ export const heat: SystemScenes = {
   scenes: [
     { id: "audio", title: "Audio", line: "A settings menu you drive with the arrow keys: the row you are on held in amber brackets, its level a row of dashes, ‹ › to change it.", Render: Audio },
     { id: "controls", title: "Controls", line: "Which key does what: pick a cell, press Enter, then the key you want; a key taken elsewhere moves over.", Render: Controls },
-    { id: "standings", title: "Standings", line: "The scoreboard: each team in its own colour, the gaps in tabular figures, the pit and the retired as tags.", Render: Standings },
+    { id: "standings", title: "Standings", line: "The scoreboard: each team by name, the gaps in tabular figures, the pit and the retired as tags.", Render: Standings },
   ],
   cover: "audio",
 };

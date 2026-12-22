@@ -159,7 +159,7 @@ const ITEMS: Record<PressRound2Id, Item> = {
   },
   tags: {
     line: "Kept as they are: each status a raised block with a coloured word. Building, the one tinted fill, becomes a blue word on a block like the rest; that is the only change.",
-    left: today(() => <Statuses building="tint" />, "Today, kept"),
+    left: today(() => <Statuses />, "Today, kept"),
     right: { label: "Building matched (the only change)", render: () => <TagsMatched /> },
   },
   "chart-blocks": {

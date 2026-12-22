@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
+import { XCircleIcon } from "@/components/icons";
 import {
   addDays,
   BookingCalendar,
@@ -16,40 +17,42 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "date-picker",
   title: "Date picker",
-  lede: "A day or a range, picked from a month, or a day and a timeslot to book.",
+  lede: "A day or a range, in words, typed or picked from a month; or a day and a timeslot to book.",
   order: 2.08,
   group: "Inputs",
   verbs: ["select", "open"],
   summary:
-    "A day, or a range of days, from a month calendar, kept as YYYY-MM-DD strings. The field opens the calendar in a popover, a bottom sheet on a phone. A new month slides in from the side it comes from, and nothing else moves.",
+    "The chosen date is the loud thing, in words (\"Tue 14 Jan\"), never a format hint. Type a date in any common form, or open the month from the calendar button: today is in ink, the chosen day an ink fill, days you can't pick are grey, and a range tints the days between its ends. Values are YYYY-MM-DD strings. A new month slides in from the side it comes from, and nothing else moves.",
   tiers: ["instant", "responsive"],
 };
 
 export const docs: PageDocs = {
   components: ["date-picker"],
-  exports: ["DatePicker", "Calendar", "BookingCalendar", "getToday", "addDays", "getWeekday"],
+  exports: ["DatePicker", "Calendar", "BookingCalendar", "getToday", "addDays", "getWeekday", "parseDay"],
   usage: `import { DatePicker, Calendar, BookingCalendar, getToday, addDays, getWeekday } from "@/components/date-picker";
 
-// One day. Values are YYYY-MM-DD strings, never Date objects.
+// One day. Values are YYYY-MM-DD strings, never Date objects. range says which days can be picked.
 const [launch, setLaunch] = useState<string | null>(null);
-<DatePicker label="Launch date" name="launch" min={getToday()} value={launch} onValueChange={setLaunch} />
+<DatePicker label="Launch date" name="launch" range={{ min: getToday() }} value={launch} onValueChange={setLaunch} />
 
-// A range, with presets. A form gets period-start and period-end.
+// A range, with presets above the calendar. A form gets period-start and period-end.
 const today = getToday();
 <DatePicker
   mode="range"
   label="Report period"
   name="period"
-  max={today}
   defaultValue={{ start: addDays(today, -6), end: today }}
-  presets={[
-    { label: "Last 7 days", value: { start: addDays(today, -6), end: today } },
-    { label: "Last 30 days", value: { start: addDays(today, -29), end: today } },
-  ]}
+  range={{
+    max: today,
+    presets: [
+      { label: "Last week", value: { start: addDays(today, -6), end: today } },
+      { label: "Last month", value: { start: addDays(today, -29), end: today } },
+    ],
+  }}
 />
 
 // The calendar on its own, with weekends ruled out.
-<Calendar label="Handover call" value={day} onValueChange={setDay} isDisabled={(d) => [0, 6].includes(getWeekday(d))} />
+<Calendar label="Handover call" value={day} onValueChange={setDay} range={{ isDisabled: (d) => [0, 6].includes(getWeekday(d)) }} />
 
 // A day and a timeslot to book: only the days and times that are open.
 <BookingCalendar
@@ -63,40 +66,40 @@ const today = getToday();
   onBook={(booking) => console.log(booking)}
 />`,
   use: [
-    "A day for something that happens once: a launch, a deadline, a handover call. Use DatePicker in a form, with min or max where the past or the future makes no sense.",
-    "A report's period. Use mode=\"range\" and give it presets such as Last 7 days, because most people want one of a few periods.",
+    "A day for something that happens once: a launch, a deadline, a handover call. Use DatePicker in a form, with range.min or range.max where the past or the future makes no sense.",
+    "A report's period. Use mode=\"range\" and give it range.presets such as Last week, because most people want one of a few periods.",
     "A calendar that stays on the page beside what it filters, such as a schedule. Use Calendar on its own.",
     "Booking a short call or office hours, where a day and a time together are the job: BookingCalendar, with only the days and times that are actually open.",
-    "Days that cannot be picked: before min, after max, or any day isDisabled rules out, such as weekends.",
+    "Days that cannot be picked: before range.min, after range.max, or any day range.isDisabled rules out, such as weekends.",
     "Dates that must not drift. The values are plain YYYY-MM-DD strings, so no time zone can move a day on its way to the server.",
   ],
   skip: [
     "A time as well as a day. This picks whole days; pair it with a Select of times.",
-    "A birth date or another day years away. Paging there month by month is slow, so use an Input with the format in its hint.",
+    "A birth date or another day years away is fine to type, but paging there month by month is slow: say in your own words that typing works.",
     "A booking that needs more than one slot, recurring schedules or a team calendar. Keep BookingCalendar to one slot.",
     "Several separate days. A range is one start and one end.",
     "A relative period with no calendar, such as Last 7 days or Last 30 days alone. Use Segmented or Select.",
-    "Typing a date. The field is a button that opens the calendar; a typed date needs locale-aware parsing, which this does not do.",
   ],
   keyboard: [
-    [["Enter", "Space"], "On the field: opens the calendar with focus on the picked day, else today."],
+    [["ArrowDown"], "In the field: reads what was typed and opens the calendar with focus on the picked day, else today."],
+    [["Enter"], "In the field: reads what was typed, as leaving the field does."],
     [["ArrowLeft", "ArrowRight"], "Moves a day. Past the first or last day of the month the next month slides in."],
     [["ArrowUp", "ArrowDown"], "Moves a week."],
     [["Home", "End"], "Moves to the first or last day of the week."],
     [["PageUp", "PageDown"], "Moves a month, to the same day or the month's last."],
     [["Shift+PageUp", "Shift+PageDown"], "Moves a year."],
-    [["Enter", "Space"], "Picks the focused day. In a range the first pick is the start and the second the end. In the field it closes the calendar and focus returns to the field."],
+    [["Enter", "Space"], "Picks the focused day. In a range the first pick is the start and the second the end. In the field's calendar it closes and focus returns to the calendar button."],
     [["Tab"], "Moves between the presets, previous and next, and the grid, which is one tab stop."],
-    [["Esc"], "Closes the calendar, keeps the value and returns focus to the field."],
+    [["Esc"], "Closes the calendar, keeps the value and returns focus to the calendar button."],
   ],
   a11y: [
     "The grid is a role=\"grid\" named by the month, which is also a polite live region, so a screen reader hears the new month after paging. Weekday headers carry their full names.",
     "Each day is a button whose name reads in full, such as \"Saturday 17 October 2026, today, selected\", with start of range, end of range or in range in a range. Its gridcell carries aria-selected.",
     "Disabled days stay in the grid and in the arrow keys' path as aria-disabled buttons, so a person can hear why a day cannot be picked. Days of the last and next month are dimmed and take no pointer; the keys page to them.",
-    "The field is a button with aria-haspopup=\"dialog\", named by its label and the date it shows. A hint or an error is linked with aria-describedby, and an error sets aria-invalid. Clicking the label focuses the field without opening it.",
-    "The popover is a dialog named by the label. Focus lands on the picked day, or today, and goes back to the field when a pick closes it. On a phone it is a bottom sheet with the label as its heading, a Close button and Esc.",
-    "Focus is an inset 2px ring in the focus color. The picked day is a foreground fill with canvas text, never the accent, and today is a hairline ring, so neither depends on color alone: the names say both.",
-    "Days are 40px, and 44px on a coarse pointer, as are previous and next. Under reduced motion the month changes at once, with no slide.",
+    "The field is a text field named by its label, holding the date in words. A date it cannot read, or a day that cannot be picked, puts the field back and says why under it, linked with aria-describedby, with aria-invalid, and once in a polite status. Your own error goes in through aria-describedby and aria-invalid.",
+    "The calendar button beside the date is named for the field (\"Calendar for Launch date\") and opens a dialog named by the button. Focus lands on the picked day, or today, and goes back to the button when a pick closes it. On a phone it is a bottom sheet named the same way.",
+    "Focus is an inset 2px ring in the focus color. The picked day is an ink fill with canvas text, never the accent, and today is marked by weight or a hairline ring, so neither depends on color alone: the names say both, and today carries aria-current=\"date\".",
+    "Days are 40px, and 44px on a coarse pointer, as are previous and next, the presets and the calendar button. Under reduced motion the month changes at once, with no slide.",
     "BookingCalendar's timeslots are a radiogroup named for the chosen day, each change and the confirmation are announced once in a polite status, and its days read in full (\"Thu, 10 December 2026, 4 open\").",
     "A form gets YYYY-MM-DD through a hidden field named name, or name-start and name-end for a range. Validate on submit yourself and pass the message to error.",
   ],
@@ -140,6 +143,16 @@ function BookedDemo() {
   );
 }
 
+/** An error the demo's form draws under a field, which the field points at. */
+function FormError({ id, children }: { id: string; children: string | null }) {
+  return children ? (
+    <p id={id} className="-mt-4 flex items-center gap-2 px-1 text-small text-fg">
+      <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
+      {children}
+    </p>
+  ) : null;
+}
+
 /** A quiet status line beside a field, so each stage shows what it did. */
 function Status({ children }: { children: string }) {
   return (
@@ -168,7 +181,7 @@ function LaunchDateDemo() {
     if (!launch) {
       setError("Choose the day the site goes live.");
       setSent("");
-      e.currentTarget.querySelector<HTMLElement>("[aria-haspopup=dialog]")?.focus();
+      document.getElementById("launch-date")?.focus();
       return;
     }
     setSent(`Sent launch=${new FormData(e.currentTarget).get("launch")}`);
@@ -178,15 +191,17 @@ function LaunchDateDemo() {
       <DatePicker
         label="Launch date"
         name="launch"
-        min={today}
+        id="launch-date"
+        range={{ min: today }}
         value={launch}
         onValueChange={(day) => {
           setLaunch(day);
           setError(null);
         }}
-        hint="The Marlow Labs site goes live at 09:00 on this day."
-        error={error}
+        aria-invalid={!!error}
+        aria-describedby={error ? "launch-error" : undefined}
       />
+      <FormError id="launch-error">{error}</FormError>
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Schedule launch
@@ -199,6 +214,10 @@ function LaunchDateDemo() {
 
 /* ---------------------------------------------------------- a report period */
 
+const WORDS = ["no days", "one day", "two days", "three days", "four days", "five days", "six days", "seven days", "eight days", "nine days", "ten days"];
+/** A count of days in words, digits past ten. */
+const inWords = (n: number) => WORDS[n] ?? `${n} days`;
+
 /** How many days a range covers, ends included. */
 function length(r: DateRange) {
   let n = 1;
@@ -209,25 +228,16 @@ function length(r: DateRange) {
 function ReportPeriodDemo() {
   const today = getToday();
   const presets: DatePreset<"range">[] = [
-    { label: "Last 7 days", value: { start: addDays(today, -6), end: today } },
-    { label: "Last 30 days", value: { start: addDays(today, -29), end: today } },
+    { label: "Last week", value: { start: addDays(today, -6), end: today } },
+    { label: "Last month", value: { start: addDays(today, -29), end: today } },
     { label: "This month", value: { start: `${today.slice(0, 7)}-01`, end: today } },
   ];
   const [period, setPeriod] = useState<DateRange>(presets[0]!.value);
   const days = length(period);
   return (
     <div className="grid w-full max-w-sm gap-3">
-      <DatePicker
-        mode="range"
-        label="Report period"
-        name="period"
-        max={today}
-        presets={presets}
-        value={period}
-        onValueChange={setPeriod}
-        hint="Deploys and build minutes for Grotta Type."
-      />
-      <Status>{`${days} ${days === 1 ? "day" : "days"} of deploys`}</Status>
+      <DatePicker mode="range" label="Report period" name="period" range={{ max: today, presets }} value={period} onValueChange={setPeriod} />
+      <Status>{`${inWords(days)} of deploys for Grotta Type`}</Status>
     </div>
   );
 }
@@ -281,7 +291,7 @@ function WeekdaysDemo() {
   const [day, setDay] = useState<string | null>(null);
   return (
     <div className="grid gap-4">
-      <Calendar label="Handover call" min={today} isDisabled={weekend} value={day} onValueChange={setDay} />
+      <Calendar label="Handover call" range={{ min: today, isDisabled: weekend }} value={day} onValueChange={setDay} />
       <Status>{day ? `Handover call with Grotta Type on ${spoken(day)}.` : "Pick a weekday for the handover call."}</Status>
     </div>
   );
@@ -293,14 +303,7 @@ function LaunchTile() {
   const [launch, setLaunch] = useState<string | null>(null);
   return (
     <div className="w-full max-w-xs">
-      <DatePicker
-        label="Launch date"
-        name="launch"
-        min={getToday()}
-        value={launch}
-        onValueChange={setLaunch}
-        hint="The Marlow Labs site goes live at 09:00 on this day."
-      />
+      <DatePicker label="Launch date" name="launch" range={{ min: getToday() }} value={launch} onValueChange={setLaunch} />
     </div>
   );
 }
@@ -317,7 +320,7 @@ function TimerDemo() {
     if (!start) {
       setError("Choose the day the recorder starts.");
       setSent("");
-      e.currentTarget.querySelector<HTMLElement>("[aria-haspopup=dialog]")?.focus();
+      document.getElementById("timer-start")?.focus();
       return;
     }
     setSent(`Sent timer=${new FormData(e.currentTarget).get("timer")}`);
@@ -327,15 +330,17 @@ function TimerDemo() {
       <DatePicker
         label="Timer start"
         name="timer"
-        min={today}
+        id="timer-start"
+        range={{ min: today }}
         value={start}
         onValueChange={(day) => {
           setStart(day);
           setError(null);
         }}
-        hint="The recorder wakes and arms at 05:30 on this day, for the dawn chorus."
-        error={error}
+        aria-invalid={!!error}
+        aria-describedby={error ? "timer-error" : undefined}
       />
+      <FormError id="timer-error">{error}</FormError>
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Set timer
@@ -349,25 +354,16 @@ function TimerDemo() {
 function TakesPeriodDemo() {
   const today = getToday();
   const presets: DatePreset<"range">[] = [
-    { label: "Last 7 days", value: { start: addDays(today, -6), end: today } },
-    { label: "Last 30 days", value: { start: addDays(today, -29), end: today } },
+    { label: "Last week", value: { start: addDays(today, -6), end: today } },
+    { label: "Last month", value: { start: addDays(today, -29), end: today } },
     { label: "This month", value: { start: `${today.slice(0, 7)}-01`, end: today } },
   ];
   const [period, setPeriod] = useState<DateRange>(presets[0]!.value);
   const days = length(period);
   return (
     <div className="grid w-full max-w-sm gap-3">
-      <DatePicker
-        mode="range"
-        label="Export takes from"
-        name="period"
-        max={today}
-        presets={presets}
-        value={period}
-        onValueChange={setPeriod}
-        hint="Every take on card A in the range, as WAV."
-      />
-      <Status>{`${days} ${days === 1 ? "day" : "days"} of takes`}</Status>
+      <DatePicker mode="range" label="Export takes from" name="period" range={{ max: today, presets }} value={period} onValueChange={setPeriod} />
+      <Status>{`${inWords(days)} of takes from card A, as WAV`}</Status>
     </div>
   );
 }
@@ -413,7 +409,7 @@ function MixReviewDemo() {
   const [day, setDay] = useState<string | null>(null);
   return (
     <div className="grid gap-4">
-      <Calendar label="Mix review" min={today} isDisabled={weekend} value={day} onValueChange={setDay} />
+      <Calendar label="Mix review" range={{ min: today, isDisabled: weekend }} value={day} onValueChange={setDay} />
       <Status>{day ? `Mix review of take_04 on ${spoken(day)}.` : "Pick a weekday for the mix review."}</Status>
     </div>
   );
@@ -423,14 +419,7 @@ function TimerTile() {
   const [start, setStart] = useState<string | null>(null);
   return (
     <div className="w-full max-w-xs">
-      <DatePicker
-        label="Timer start"
-        name="timer"
-        min={getToday()}
-        value={start}
-        onValueChange={setStart}
-        hint="The recorder wakes and arms at 05:30 on this day, for the dawn chorus."
-      />
+      <DatePicker label="Timer start" name="timer" range={{ min: getToday() }} value={start} onValueChange={setStart} />
     </div>
   );
 }
@@ -447,7 +436,7 @@ function SendDateDemo() {
     if (!day) {
       setError("Choose the day the issue goes out.");
       setSent("");
-      e.currentTarget.querySelector<HTMLElement>("[aria-haspopup=dialog]")?.focus();
+      document.getElementById("send-on")?.focus();
       return;
     }
     setSent(`Sent send=${new FormData(e.currentTarget).get("send")}`);
@@ -457,15 +446,17 @@ function SendDateDemo() {
       <DatePicker
         label="Send on"
         name="send"
-        min={today}
+        id="send-on"
+        range={{ min: today }}
         value={day}
         onValueChange={(next) => {
           setDay(next);
           setError(null);
         }}
-        hint="Issue 14 goes out at 9:00 on this day, to 412 subscribers."
-        error={error}
+        aria-invalid={!!error}
+        aria-describedby={error ? "send-error" : undefined}
       />
+      <FormError id="send-error">{error}</FormError>
       <div className="grid gap-3">
         <Button variant="primary" type="submit">
           Schedule issue
@@ -480,7 +471,7 @@ function SendDateTile() {
   const [day, setDay] = useState<string | null>(null);
   return (
     <div className="w-full max-w-xs">
-      <DatePicker label="Send on" name="send" min={getToday()} value={day} onValueChange={setDay} hint="Issue 14 goes out at 9:00 on this day." />
+      <DatePicker label="Send on" name="send" range={{ min: getToday() }} value={day} onValueChange={setDay} />
     </div>
   );
 }
@@ -500,17 +491,17 @@ export default function DatePickerPage() {
             title: "The day an issue goes out",
             code: "SendDateDemo",
             caption:
-              "The field holds the date in words, and it stays pressed while the calendar is open. Click it and the calendar grows out of it in a popover, on the responsive tier, with focus on today. Days before today are dimmed, because an issue cannot go out in the past. A pick closes it and focus returns to the field. Schedule with no date and the error says what to do.",
+              "The field holds the date in words. Type \"20 jan\" or \"tomorrow\" and leave the field, or press the calendar button and pick. Today is in ink at weight and the chosen day an ink fill; days before today are grey, because an issue cannot go out in the past. Type yesterday and the line under the field says from when. Schedule with no date and the error says what to do.",
           },
           device: {
             demo: <TimerDemo />,
             title: "A timer for a dawn recording",
             code: "TimerDemo",
             caption:
-              "A recorder can wake by itself and arm for a take you will not be awake for. The field holds the date in words, and it stays pressed while the calendar is open. Press it and the calendar opens in a popover, with focus on today. Days before today are dimmed, because a timer cannot start in the past. A pick closes it and focus returns to the field. Set the timer with no date and the error says what to do.",
+              "A recorder can wake by itself and arm for a take you will not be awake for. The field holds the date in words; type one, or press the calendar button and the calendar opens in a popover with focus on today. Days before today are dimmed, because a timer cannot start in the past. A pick closes it and focus returns to the button. Set the timer with no date and the error says what to do.",
           },
         }}
-        caption="The field is the Select's raised trigger with the date in words: you press it, so it is a block, and it stays pressed while the calendar is open. Click it and the calendar grows out of it in a popover, on the responsive tier, with focus on today. Days before today are dimmed, because a launch cannot be in the past. A pick closes it and focus returns to the field. Submit with no date and the error says what to do."
+        caption="The field holds the date in words, never a format hint. Type a date in any common form (“20 jan”, “20/1”, “tomorrow”) and leave the field, or press the calendar button: the month opens in a popover with focus on today. Days before today can't be picked, because a launch cannot be in the past; type one and the line under the field says from when. A pick closes it and focus returns to the button. Submit with no date and the error says what to do."
       >
         <LaunchDateDemo />
       </Stage>
@@ -522,7 +513,7 @@ export default function DatePickerPage() {
         align="start"
         code="ReportPeriodDemo"
         byWorld={{ device: { demo: <TakesPeriodDemo />, title: "Takes to export", code: "TakesPeriodDemo" } }}
-        caption="A range takes two picks. The first fills a day, and the band follows the pointer until the second, then the popover closes. The presets sit in a column beside the calendar and pick in one click; on a phone they sit above it as buttons, in a bottom sheet. Days after today are dimmed."
+        caption="A range takes two picks. The first fills a day, and the tint follows the pointer until the second, then the popover closes. The presets are grey words above the calendar and pick in one press; the one that matches is in ink. Typing works too: “1 dec to 7 dec”. Days after today can't be picked."
       >
         <ReportPeriodDemo />
       </Stage>
@@ -533,7 +524,7 @@ export default function DatePickerPage() {
         align="start"
         code="ScheduleDemo"
         byWorld={{ device: { demo: <SessionsDemo />, code: "SessionsDemo" } }}
-        caption="The calendar on its own. Page with the arrows or PageUp and PageDown, and the new month slides half of the travel token in from the side it comes from as the old one fades, on the responsive tier. Always six weeks, so the list beside it never moves. Today has a hairline ring; the picked day is filled with the foreground, never the accent."
+        caption="The calendar on its own. Page with the arrows or PageUp and PageDown, and the new month slides half of the travel token in from the side it comes from as the old one fades, on the responsive tier. Always six weeks, so the list beside it never moves. Today is marked without a fill; the picked day is an ink fill, never the accent."
       >
         <ScheduleDemo />
       </Stage>
@@ -543,7 +534,7 @@ export default function DatePickerPage() {
         tier="instant"
         code="WeekdaysDemo"
         byWorld={{ device: { demo: <MixReviewDemo />, code: "MixReviewDemo" } }}
-        caption="isDisabled rules out weekends and min rules out the past. Those days are dimmed and take no hover, and the arrow keys still reach them, so a screen reader can say why. A day under the pointer fills on the instant tier."
+        caption="range.isDisabled rules out weekends and range.min rules out the past. Those days are grey and take no hover, and the arrow keys still reach them, so a screen reader can say why. A day under the pointer fills on the instant tier."
       >
         <WeekdaysDemo />
       </Stage>
@@ -552,7 +543,7 @@ export default function DatePickerPage() {
         title="Book a timeslot"
         tier="expressive"
         code="BookingDemo"
-        caption="BookingCalendar: pick any open day and its timeslots swap in beside it. Choose a time and press Book to land on the confirmation, or Change time to pick another. Unavailable days are quiet and out of reach."
+        caption="BookingCalendar, a separate part that shares this page: pick any open day and its timeslots swap in beside it. Choose a time and press Book to land on the confirmation, or Change time to pick another. Unavailable days are quiet and out of reach."
       >
         <BookingDemo />
       </Stage>

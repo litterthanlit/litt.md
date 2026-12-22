@@ -120,10 +120,10 @@ export function SignIn() {
           </div>
 
           {signedIn ? (
-            <Callout live tone="success" title="Signed in" description="A real page would open the dashboard now." />
+            <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
           ) : (
             <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="grid gap-6">
-              {refused && <Callout live tone="danger" title="Could not sign in" description={refused} />}
+              {refused && <Callout tone="danger" title="Could not sign in">{refused}</Callout>}
               <TextField
                 label="Email"
                 type="email"

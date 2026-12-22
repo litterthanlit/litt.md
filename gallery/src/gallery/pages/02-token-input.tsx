@@ -87,7 +87,7 @@ function SendersDemo() {
       />
       <TextField label="That says" defaultValue="invoice" />
       <p className="flex items-center gap-2 text-small text-fg-muted">
-        Goes to <Tag hue="amber">Finance</Tag>
+        Goes to <Tag>Finance</Tag>
       </p>
     </div>
   );

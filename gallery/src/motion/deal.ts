@@ -483,6 +483,20 @@ function listen() {
 /* From the moment the engine loads, so the press that mounts an overlay is already noted when the overlay asks. */
 listen();
 
+/* The hand behind the last action on the page: the last key or press anywhere, heard first, in the capture phase. A
+   shortcut, Enter or Backspace is a key; a click or a tap is a press. Read it while rendering the change a hand made,
+   so a keyboard action appears at once and only a press moves (SKILL.md: never animate keyboard actions). */
+let hand: "keyboard" | "pointer" = "keyboard";
+if (typeof window !== "undefined") {
+  window.addEventListener("keydown", () => (hand = "keyboard"), true);
+  window.addEventListener("pointerdown", () => (hand = "pointer"), true);
+}
+
+/** Which hand made the last action on the page: "keyboard" or "pointer". Keyboard actions never animate. */
+export function lastInput(): "keyboard" | "pointer" {
+  return hand;
+}
+
 /** Starts noting presses (once per page), so openerBox() can answer. Call it in any overlay that grows from its opener. */
 export function useOpeners() {
   useEffect(listen, []);

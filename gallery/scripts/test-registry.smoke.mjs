@@ -166,13 +166,10 @@ const RECIPES = {
   },
   checkbox: {
     needs: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
-    state: [`const [target, setTarget] = useState("a");`],
+    state: [`const [target, setTarget] = useState("a");`, `const [deliverables, setDeliverables] = useState(["source"]);`],
     jsx: `<div className="grid w-full max-w-sm gap-4" data-testid="matter-choices">
-          <CheckboxGroup legend="Deliverables" help="Pick what the client gets.">
-            <Checkbox label="Source files" defaultChecked data-testid="matter-checkbox" />
-            <Checkbox label="All pages" indeterminate />
-            <Checkbox label="Native box" appearance="native" />
-          </CheckboxGroup>
+          <Checkbox label="All pages" checked="mixed" data-testid="matter-checkbox" />
+          <CheckboxGroup legend="Deliverables" options={[{ value: "source", label: "Source files" }, { value: "notes", label: "Handoff notes", description: "A PDF with the type and spacing." }]} value={deliverables} onValueChange={setDeliverables} error={deliverables.length ? undefined : "Pick at least one."} />
           <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
             <Radio value="a" label="Production" description="matterui.dev" />
             <Radio value="b" label="Preview" />
@@ -232,7 +229,7 @@ const RECIPES = {
     ],
     state: [`const [cbStack, setCbStack] = useState<string[]>(["astro"]);`],
     jsx: `<form className="grid w-full max-w-sm gap-4" data-testid="matter-combobox" aria-label="Combobox smoke" onSubmit={(e) => e.preventDefault()}>
-          <Combobox label="Client" name="client" options={CB_CLIENTS} placeholder="Search clients" hint="Type to search." />
+          <Combobox label="Client" name="client" options={CB_CLIENTS} />
           <Combobox multiple label="Stack" name="stack" options={CB_STACK} value={cbStack} onValueChange={setCbStack} />
         </form>`,
   },
@@ -257,18 +254,18 @@ const RECIPES = {
         </div>`,
   },
   accordion: {
-    needs: ["Accordion", "AccordionItem", "AccordionTrigger", "AccordionContent"],
-    state: [`const [accOpen, setAccOpen] = useState<string[]>(["domain"]);`],
+    needs: ["Accordion"],
+    state: [`const [accOne, setAccOne] = useState("start");`, `const [accOpen, setAccOpen] = useState<string[]>(["domain"]);`],
     jsx: `<div className="grid w-full max-w-xl gap-8" data-testid="matter-accordion">
-          <Accordion defaultValue="start">
-            <AccordionItem value="start"><AccordionTrigger>How does a project start?</AccordionTrigger><AccordionContent>With a call about what the site has to do, then a one-page brief.</AccordionContent></AccordionItem>
-            <AccordionItem value="timing"><AccordionTrigger>How long does a site take?</AccordionTrigger><AccordionContent>Most sites launch four to six weeks after the brief.</AccordionContent></AccordionItem>
-            <AccordionItem value="copy"><AccordionTrigger>Do you write the copy?</AccordionTrigger><AccordionContent>You bring the words and I shape them to the layout.</AccordionContent></AccordionItem>
-          </Accordion>
-          <Accordion type="multiple" value={accOpen} onValueChange={setAccOpen} headingLevel={4}>
-            <AccordionItem value="domain"><AccordionTrigger>Domain</AccordionTrigger><AccordionContent>smoke.studio points at the host.</AccordionContent></AccordionItem>
-            <AccordionItem value="analytics"><AccordionTrigger>Analytics</AccordionTrigger><AccordionContent>Visits are counted without cookies.</AccordionContent></AccordionItem>
-          </Accordion>
+          <Accordion value={accOne} onValueChange={setAccOne} items={[
+            { id: "start", title: "How does a project start?", content: "With a call about what the site has to do, then a one-page brief." },
+            { id: "timing", title: "How long does a site take?", content: "Most sites launch four to six weeks after the brief." },
+            { id: "copy", title: "Do you write the copy?", content: "You bring the words and I shape them to the layout." },
+          ]} />
+          <Accordion multiple value={accOpen} onValueChange={setAccOpen} headingLevel={4} items={[
+            { id: "domain", title: "Domain", content: "smoke.studio points at the host." },
+            { id: "analytics", title: "Analytics", content: "Visits are counted without cookies." },
+          ]} />
           <p data-testid="accordion-open">{accOpen.join(",") || "none"}</p>
         </div>`,
   },
@@ -295,9 +292,9 @@ const RECIPES = {
   "date-picker": {
     needs: ["DatePicker", "Calendar"],
     jsx: `<form className="grid w-full max-w-sm gap-6" data-testid="matter-date-picker" aria-label="Date picker smoke">
-          <DatePicker label="Launch date" name="launch" defaultValue="2026-10-17" hint="The site goes live at 09:00." />
-          <DatePicker mode="range" label="Report period" name="period" defaultValue={{ start: "2026-10-03", end: "2026-10-17" }} presets={[{ label: "First week", value: { start: "2026-10-01", end: "2026-10-07" } }]} />
-          <Calendar label="Studio schedule" defaultValue="2026-10-17" isDisabled={(d) => d === "2026-10-20"} />
+          <DatePicker label="Launch date" name="launch" defaultValue="2026-10-17" />
+          <DatePicker mode="range" label="Report period" name="period" defaultValue={{ start: "2026-10-03", end: "2026-10-17" }} range={{ presets: [{ label: "First week", value: { start: "2026-10-01", end: "2026-10-07" } }] }} />
+          <Calendar label="Studio schedule" defaultValue="2026-10-17" range={{ isDisabled: (d) => d === "2026-10-20" }} />
         </form>`,
   },
   "color-picker": {
@@ -353,7 +350,7 @@ const RECIPES = {
   pagination: {
     needs: ["Pagination"],
     state: [`const [pg, setPg] = useState(2);`],
-    jsx: `<div className="w-full max-w-xl" data-testid="matter-pagination"><Pagination label="Smoke pages" page={pg} pageSize={20} total={143} onPageChange={setPg} /></div>`,
+    jsx: `<div className="w-full max-w-xl" data-testid="matter-pagination"><Pagination label="orders" page={pg} pageSize={20} total={143} onPageChange={setPg} /></div>`,
   },
   pad: {
     needs: ["Pad"],
@@ -474,8 +471,8 @@ const RECIPES = {
   callout: {
     needs: ["Callout"],
     state: [`const [noteOpen, setNoteOpen] = useState(true);`],
-    jsx: `<div className="grid w-80 gap-4" data-testid="matter-callout">
-          {noteOpen && <Callout tone="warning" title="Plan renews in 3 days" description="Change it before 4 November." action={<@Btn type="button" data-testid="callout-action">Manage plan</@Btn>} onDismiss={() => setNoteOpen(false)} />}
+    jsx: `<div className="grid w-full max-w-md gap-4" data-testid="matter-callout">
+          {noteOpen && <Callout tone="warning" title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setNoteOpen(false)}>Switch to monthly billing before then.</Callout>}
         </div>`,
   },
   sparkline: {
@@ -707,7 +704,7 @@ const RECIPES = {
   },
   "number-field": {
     needs: ["NumberField"],
-    jsx: `<div className="w-full max-w-xs" data-testid="matter-number-field"><NumberField label="Seats" unit="seats" min={1} max={50} defaultValue={8} help="€12 a seat a month." /></div>`,
+    jsx: `<div className="w-full max-w-xs" data-testid="matter-number-field"><NumberField label="Seats" unit="seats" range={{ min: 1, max: 50 }} defaultValue={8} /></div>`,
   },
   "hover-card": {
     needs: ["HoverCard", "HoverCardTrigger", "HoverCardContent"],
@@ -1358,7 +1355,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("breadcrumb")) {
-        await attempt("breadcrumb marks the current page and folds its middle into a menu of links", async () => {
+        await attempt("breadcrumb marks the current page and folds its middle behind a button that unfolds it", async () => {
           const nav = item("breadcrumb").getByRole("navigation", { name: "Smoke docs" });
           await nav.waitFor({ state: "visible", timeout: 5000 });
           // A level's words, without the aria-hidden slash before it.
@@ -1375,25 +1372,24 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             current: [...el.querySelectorAll("[aria-current=page]")].map((c) => `${c.tagName}:${c.textContent}`),
           });
           const got = await nav.evaluate(read);
-          const want = "Docs||Custom domains|DNS records|Verify ownership";
+          const want = "Docs||DNS records|Verify ownership";
           if (got.levels.join("|") !== want) throw new Error(`the levels read ${got.levels.join("|")}, not ${want}`);
-          if (got.slashes.join("") !== "////") throw new Error(`the separators are ${JSON.stringify(got.slashes)}, not four aria-hidden slashes`);
+          if (got.slashes.join("") !== "///") throw new Error(`the separators are ${JSON.stringify(got.slashes)}, not three aria-hidden slashes`);
           if (got.current.join() !== "SPAN:Verify ownership") throw new Error(`aria-current="page" is on ${got.current.join() || "nothing"}, not the last level as text`);
           if (got.links.some((h) => h !== 32)) throw new Error(`the links are ${got.links.join("/")}px tall, not 32`);
-          const more = nav.getByRole("button", { name: "Show 3 more levels" });
+          const more = nav.getByRole("button", { name: "Show four more levels" });
           await more.click();
-          const menu = page.getByRole("menu");
-          await menu.waitFor({ state: "visible", timeout: 5000 });
-          const rows = await menu.evaluate((el) => [...el.querySelectorAll("[role=menuitem]")].map((r) => `${r.tagName}:${r.textContent.trim()}:${r.getAttribute("href")}`));
-          await page.keyboard.press("Escape");
-          await menu.waitFor({ state: "hidden", timeout: 4000 });
-          const folded = "A:Guides:#guides|A:Publishing:#publishing|A:Domains:#domains";
-          if (rows.join("|") !== folded) throw new Error(`the folded menu holds ${rows.join("|")}, not ${folded}`);
-          const back = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-          if (back !== "Show 3 more levels") throw new Error(`Esc left focus on ${back}, not the "…" button`);
+          const open = await nav.evaluate(read);
+          const all = "Docs|Guides|Publishing|Domains|Custom domains|DNS records|Verify ownership";
+          if (open.levels.join("|") !== all) throw new Error(`unfolded, the levels read ${open.levels.join("|")}, not ${all}`);
+          const hrefs = await nav.evaluate((el) => [...el.querySelectorAll("a")].map((a) => a.getAttribute("href")).join(" "));
+          if (hrefs !== "#docs #guides #publishing #domains #custom #dns") throw new Error(`the unfolded links go to ${hrefs}`);
+          const focused = await page.evaluate(() => document.activeElement?.textContent?.trim());
+          if (focused !== "Guides") throw new Error(`after unfolding, focus is on ${focused}, not the first unfolded level`);
+          const rows = open.levels.slice(1, -2);
           let phoneDetail = "";
           if (theme === "light") {
-            // A phone shows the last two levels, and a finger gets a 44px hit area without the text moving.
+            // A phone shows the last two levels, and every link and the button are 44px each way under a finger.
             const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
             try {
               const p2 = await phone.newPage();
@@ -1406,20 +1402,29 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
                 text: el.innerText.replace(/\s+/g, " ").trim(),
                 link: (() => {
                   const a = el.querySelector("a");
-                  return a ? { box: Math.round(a.getBoundingClientRect().height), hit: getComputedStyle(a, "::before").height } : null;
+                  if (!a) return null;
+                  const r = a.getBoundingClientRect();
+                  return { h: Math.round(r.height), w: Math.round(r.width) };
+                })(),
+                button: (() => {
+                  const b = el.querySelector("button");
+                  if (!b) return null;
+                  const r = b.getBoundingClientRect();
+                  return { h: Math.round(r.height), w: Math.round(r.width) };
                 })(),
                 overflow: el.scrollWidth - el.clientWidth,
               }));
               if (small.levels !== 3 || !small.text.endsWith("DNS records / Verify ownership")) throw new Error(`a phone shows ${small.levels} items, "${small.text}"`);
-              if (!(await n2.getByRole("button", { name: "Show 5 more levels" }).count())) throw new Error('a phone has no "Show 5 more levels" button');
-              if (!small.link || small.link.box !== 32 || small.link.hit !== "44px") throw new Error(`a link on a phone is ${JSON.stringify(small.link)}, not 32px with a 44px hit area`);
+              if (!(await n2.getByRole("button", { name: "Show five more levels" }).count())) throw new Error('a phone has no "Show five more levels" button');
+              if (!small.link || small.link.h < 44 || small.link.w < 44) throw new Error(`a link on a phone is ${JSON.stringify(small.link)}, not 44px each way`);
+              if (!small.button || small.button.h < 44 || small.button.w < 44) throw new Error(`the button on a phone is ${JSON.stringify(small.button)}, not 44px each way`);
               if (small.overflow > 0) throw new Error(`the trail overflows its nav by ${small.overflow}px on a phone`);
               phoneDetail = `; phone: ${small.text}`;
             } finally {
               await phone.close();
             }
           }
-          return `${got.levels.length} items, folded ${rows.length}${phoneDetail}`;
+          return `${got.levels.length} items, unfolded ${rows.length}${phoneDetail}`;
         });
       }
       if (has("menu")) {
@@ -1579,7 +1584,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("combobox")) {
-        await attempt("combobox filters past accents, wraps past a disabled option, picks by key and keeps tokens with multiple", async () => {
+        await attempt("combobox filters past accents, inks the matched letters, wraps past a disabled option, picks by key and keeps Tags with multiple", async () => {
           const form = item("combobox").locator("[data-testid=matter-combobox]");
           const input = form.getByRole("combobox", { name: "Client" });
           await input.waitFor({ state: "visible", timeout: 5000 });
@@ -1612,6 +1617,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-combobox.png`) });
           if (!info.glass) throw new Error('the combobox list has no ".matter-glass" class');
           if (!info.blur || info.blur === "none") throw new Error(`.matter-glass has no backdrop-filter: ${JSON.stringify(info)}`);
+          const matched = await list.locator("[data-match]").first().textContent();
+          if (matched !== "Zür") throw new Error(`"zur" should draw "Zür" as the matched letters; it draws ${JSON.stringify(matched)}`);
           if (info.options.join("|") !== "Zürich Opera House") throw new Error(`"zur" should find only Zürich Opera House, ignoring the accent; the list shows ${JSON.stringify(info.options)}`);
           if (info.rows.some((h) => h !== 44)) throw new Error(`rows are ${info.rows}px, not 44`);
           if ((await lit(input)) !== "Zürich Opera House") throw new Error(`the first match is not lit: ${await lit(input)}`);
@@ -1641,16 +1648,16 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.waitForTimeout(400);
           if ((await posted("stack")) !== "astro|nextjs") throw new Error(`picking Next.js should add it; the form posts "${await posted("stack")}"`);
           if ((await stack.getAttribute("aria-expanded")) !== "true" || (await stack.inputValue()) !== "") throw new Error("with multiple a pick should clear the text and keep the list open");
-          if (!(await form.getByRole("button", { name: "Remove Next.js" }).count())) throw new Error('no "Remove Next.js" button on the new token');
+          if (!(await form.getByRole("button", { name: "Remove Next.js" }).count())) throw new Error('no "Remove Next.js" button on the new Tag');
           await page.keyboard.press("Escape");
           await page.waitForTimeout(400);
           await page.keyboard.press("Backspace");
           await page.waitForTimeout(400);
-          if ((await posted("stack")) !== "astro") throw new Error(`Backspace in an empty field should remove the last token; the form posts "${await posted("stack")}"`);
+          if ((await posted("stack")) !== "astro") throw new Error(`Backspace in an empty field should remove the last pick; the form posts "${await posted("stack")}"`);
           const said = await form.locator("[role=status]").nth(1).textContent();
           if (said !== "Removed Next.js") throw new Error(`the live region says "${said}"`);
           await page.evaluate(() => document.activeElement?.blur());
-          return `glass list, rows ${info.rows.join("/")}, accents, wrap, Enter, tokens`;
+          return `glass list, rows ${info.rows.join("/")}, accents, matched letters, wrap, Enter, Tags`;
         });
       }
       if (has("form")) {
@@ -1711,7 +1718,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("accordion")) {
-        await attempt("accordion: triggers in headings, one section open at a time, the keys move between them, and rows move by transform while heights snap", async () => {
+        await attempt("accordion: titles in headings, one section open at a time, the keys move between them, and opening pushes the rows below with no transform", async () => {
           const box = item("accordion").locator("[data-testid=matter-accordion]");
           const first = box.getByRole("button", { name: "How does a project start?" });
           const second = box.getByRole("button", { name: "How long does a site take?" });
@@ -1722,7 +1729,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const heading = await first.evaluate((el) => el.parentElement?.tagName);
           if (heading !== "H3") throw new Error(`a trigger sits in ${heading}, not an h3`);
           const tall = await first.evaluate((el) => el.getBoundingClientRect().height);
-          if (tall < 56) throw new Error(`a trigger is ${tall}px tall, under 56`);
+          if (tall < 44) throw new Error(`a title is ${tall}px tall, under 44`);
+          if (Number(await first.evaluate((el) => getComputedStyle(el).fontWeight)) <= Number(await second.evaluate((el) => getComputedStyle(el).fontWeight))) throw new Error("the open title is not heavier than a closed one");
           const region = box.getByRole("region", { name: "How does a project start?" });
           await region.waitFor({ state: "visible", timeout: 3000 });
           if ((await first.getAttribute("aria-controls")) !== (await region.getAttribute("id"))) throw new Error("aria-controls does not name the open region");
@@ -1743,31 +1751,24 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           });
           if (edges.join("|") !== `1px|${line}|1px|${line}`) throw new Error(`the hairlines are ${edges.join(" / ")}, not 1px of --matter-line (${line})`);
 
-          /* Open the second: the first closes, the second row rises by a translate (never a scale), and the new
-             content has its full height from the first frame, because heights snap. */
+          /* Open the second: the first closes and the second's content is in the flow at its full height from the first
+             frame, pushing what is below; no row moves by transform. */
           const frames = await second.evaluate(async (btn) => {
             const item = btn.closest("h3").parentElement;
             const out = [];
             btn.click();
             for (let i = 0; i < 8; i++) {
               await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-              const m = new DOMMatrixReadOnly(getComputedStyle(item).transform);
               const content = item.querySelector("[role=region]");
-              out.push({ y: m.m42, sx: m.a, sy: m.d, h: content ? Math.round(content.getBoundingClientRect().height) : 0 });
+              out.push({ tf: getComputedStyle(item).transform, h: content ? Math.round(content.getBoundingClientRect().height) : 0 });
             }
             return out;
           });
-          if (!frames.some((f) => Math.abs(f.y) > 1)) throw new Error(`the second row did not move by transform: ${JSON.stringify(frames)}`);
-          if (frames.some((f) => Math.abs(f.sx - 1) > 0.001 || Math.abs(f.sy - 1) > 0.001)) throw new Error("a row scaled, so its text would stretch");
+          if (frames.some((f) => f.tf !== "none")) throw new Error(`a row moved by transform: ${JSON.stringify(frames)}`);
           if (!frames[0].h || new Set(frames.map((f) => f.h)).size !== 1) throw new Error(`the content's height changed while it opened: ${frames.map((f) => f.h).join(",")}`);
           await page.waitForTimeout(900);
           if ((await first.getAttribute("aria-expanded")) !== "false" || (await second.getAttribute("aria-expanded")) !== "true") throw new Error("opening the second did not close the first");
           if (await box.getByRole("region", { name: "How does a project start?" }).count()) throw new Error("the closed section's content is still in the page");
-          const settled = await second.evaluate((el) => {
-            const item = el.closest("h3").parentElement;
-            return { tf: getComputedStyle(item).transform, minH: item.parentElement.style.minHeight };
-          });
-          if ((settled.tf !== "none" && !/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(settled.tf)) || settled.minH) throw new Error(`after the motion the row is ${settled.tf} and the root holds ${settled.minH || "no"} min-height`);
 
           /* Keys: arrows move between triggers, Home and End go to the ends, Space toggles. */
           await page.keyboard.press("Shift");
@@ -1794,7 +1795,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           const open = (await box.locator("[data-testid=accordion-open]").textContent())?.trim();
           if (open !== "domain,analytics") throw new Error(`with type multiple the value reads "${open}", not "domain,analytics"`);
           await page.evaluate(() => document.activeElement?.blur());
-          return `rose by ${Math.round(Math.max(...frames.map((f) => Math.abs(f.y))))}px, content ${frames[0].h}px from the first frame`;
+          return `content ${frames[0].h}px from the first frame, no transform`;
         });
       }
       if (has("scroll-area")) {
@@ -2028,13 +2029,15 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
       }
       if (has("date-picker")) {
         const active = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
-        await attempt("date picker opens on the picked day, the keys move, Enter picks and returns focus", async () => {
-          const field = item("date-picker").getByRole("button", { name: /^Launch date/ });
-          const before = (await field.textContent())?.trim();
-          if (before !== "17 Oct 2026") throw new Error(`the field reads "${before}", not "17 Oct 2026"`);
-          if ((await field.getAttribute("aria-haspopup")) !== "dialog") throw new Error("the field has no aria-haspopup=dialog");
-          await field.click();
-          const dialog = page.getByRole("dialog", { name: "Launch date" });
+        /* The field says the date in words, with the year only when it is not this year, so drop 2026 before comparing. */
+        const words = async (field) => (await field.inputValue()).replace(/ 2026/g, "").trim();
+        await attempt("date picker: the date in words, opens on the picked day, the keys move, Enter picks and returns focus", async () => {
+          const field = item("date-picker").getByRole("textbox", { name: "Launch date" });
+          const opener = item("date-picker").getByRole("button", { name: "Calendar for Launch date" });
+          const before = await words(field);
+          if (before !== "Sat 17 Oct") throw new Error(`the field reads "${before}", not "Sat 17 Oct"`);
+          await opener.click();
+          const dialog = page.getByRole("dialog", { name: "Calendar for Launch date" });
           await dialog.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(500);
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-date-picker.png`) });
@@ -2045,27 +2048,43 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!/^Sunday,? 18 October 2026/.test(moved)) throw new Error(`ArrowRight moved focus to "${moved}"`);
           await page.keyboard.press("Enter");
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const after = (await field.textContent())?.trim();
-          if (after !== "18 Oct 2026") throw new Error(`the field reads "${after}" after picking 18 October`);
-          if (!(await field.evaluate((el) => el === document.activeElement))) throw new Error("focus did not return to the field");
+          const after = await words(field);
+          if (after !== "Sun 18 Oct") throw new Error(`the field reads "${after}" after picking 18 October`);
+          if (!(await opener.evaluate((el) => el === document.activeElement))) throw new Error("focus did not return to the calendar button");
           const sent = await page.evaluate(() => new FormData(document.querySelector("[data-item=date-picker] [data-testid=matter-date-picker]")).get("launch"));
           if (sent !== "2026-10-18") throw new Error(`the form sends launch=${sent}`);
           return `${before} to ${after}, sends ${sent}`;
         });
+        await attempt("date picker: a typed date is read on Enter, and text that is not a date goes back and says why", async () => {
+          const field = item("date-picker").getByRole("textbox", { name: "Launch date" });
+          await field.fill("20 oct 2026");
+          await field.press("Enter");
+          const typed = await words(field);
+          if (typed !== "Tue 20 Oct") throw new Error(`typing "20 oct 2026" left the field at "${typed}"`);
+          await field.fill("someday");
+          await field.press("Tab");
+          const back = await words(field);
+          if (back !== "Tue 20 Oct") throw new Error(`text that is not a date left the field at "${back}"`);
+          const note = item("date-picker").getByText("Try a date like 14 Jan", { exact: true }).first();
+          if (!(await note.isVisible())) throw new Error("no note says why the text was not taken");
+          if ((await field.getAttribute("aria-invalid")) !== "true") throw new Error("the field is not aria-invalid while the note shows");
+          return `${typed}, then kept after "someday"`;
+        });
         await attempt("date range: a preset picks and closes, two days pick a range, the form sends start and end", async () => {
-          const field = item("date-picker").getByRole("button", { name: /^Report period/ });
-          const before = (await field.textContent())?.trim();
-          if (before !== "3 Oct to 17 Oct 2026") throw new Error(`the field reads "${before}"`);
-          const dialog = page.getByRole("dialog", { name: "Report period" });
-          await field.click();
+          const field = item("date-picker").getByRole("textbox", { name: "Report period" });
+          const opener = item("date-picker").getByRole("button", { name: "Calendar for Report period" });
+          const before = await words(field);
+          if (before !== "Sat 3 Oct to Sat 17 Oct") throw new Error(`the field reads "${before}"`);
+          const dialog = page.getByRole("dialog", { name: "Calendar for Report period" });
+          await opener.click();
           await dialog.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(400);
           await dialog.getByRole("button", { name: "First week" }).click();
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const preset = (await field.textContent())?.trim();
-          if (preset !== "1 Oct to 7 Oct 2026") throw new Error(`the preset left the field at "${preset}"`);
+          const preset = await words(field);
+          if (preset !== "Thu 1 Oct to Wed 7 Oct") throw new Error(`the preset left the field at "${preset}"`);
           await page.waitForTimeout(300);
-          await field.click();
+          await opener.click();
           await dialog.waitFor({ state: "visible", timeout: 5000 });
           await page.waitForTimeout(400);
           await dialog.getByRole("button", { name: /^Monday,? 12 October 2026/ }).click();
@@ -2073,8 +2092,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!(await dialog.isVisible())) throw new Error("the popover closed after the first end of a range");
           await dialog.getByRole("button", { name: /^Wednesday,? 14 October 2026/ }).click();
           await dialog.waitFor({ state: "hidden", timeout: 4000 });
-          const picked = (await field.textContent())?.trim();
-          if (picked !== "12 Oct to 14 Oct 2026") throw new Error(`two picks left the field at "${picked}"`);
+          const picked = await words(field);
+          if (picked !== "Mon 12 Oct to Wed 14 Oct") throw new Error(`two picks left the field at "${picked}"`);
           const sent = await page.evaluate(() => {
             const data = new FormData(document.querySelector("[data-item=date-picker] [data-testid=matter-date-picker]"));
             return `${data.get("period-start")} ${data.get("period-end")}`;
@@ -2925,7 +2944,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if ((await input.getAttribute("aria-invalid")) !== null) throw new Error("changing the text should clear the rejection");
           await page.keyboard.press("Backspace");
           await page.waitForTimeout(300);
-          if ((await posted()) !== "@stripe.com|ramp.com|brex.com") throw new Error(`Backspace in an empty input should remove the last token; the form posts "${await posted()}"`);
+          if ((await posted()) !== "@stripe.com|ramp.com|brex.com") throw new Error(`Backspace in an empty input should remove the last pick; the form posts "${await posted()}"`);
           await page.keyboard.press("ArrowLeft");
           const onButton = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
           if (onButton !== "Remove brex.com") throw new Error(`ArrowLeft focused "${onButton}", not "Remove brex.com"`);
@@ -3078,39 +3097,41 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("callout")) {
-        await attempt("callout: a note with its tone in the icon only, the action below the text when narrow, and a close that unmounts", async () => {
+        await attempt("callout: no box, the tone in the mark only, a warning said as a status, the action a text button on the sentence's line, and a × named for the sentence that unmounts", async () => {
           const box = item("callout").locator("[data-testid=matter-callout]");
-          const note = box.getByRole("note");
+          const note = box.getByRole("status");
           await note.waitFor({ state: "visible", timeout: 5000 });
           const said = ((await note.textContent()) ?? "").replace(/\s+/g, " ").trim();
-          if (!said.startsWith("Warning: Plan renews in 3 days")) throw new Error(`the note reads "${said}"`);
+          if (!said.startsWith("Warning: Your plan renews on 4 November.")) throw new Error(`the callout reads "${said}"`);
           const hidden = await note.locator("p > span").first().boundingBox();
           if (!hidden || hidden.width > 1.5) throw new Error("the Warning: prefix is visible");
           const probe = await page.evaluate(() => {
             const el = document.createElement("span");
             document.body.append(el);
             el.style.color = "var(--matter-warning)";
-            el.style.backgroundColor = "var(--matter-surface-1)";
-            const out = { warning: getComputedStyle(el).color, surface: getComputedStyle(el).backgroundColor };
+            const out = { warning: getComputedStyle(el).color };
             el.remove();
             return out;
           });
           const icon = await note.locator("svg").first().evaluate((el) => getComputedStyle(el).color);
-          if (icon !== probe.warning) throw new Error(`the icon is ${icon}, not --matter-warning (${probe.warning})`);
+          if (icon !== probe.warning) throw new Error(`the mark is ${icon}, not --matter-warning (${probe.warning})`);
           const title = await note.locator("p").first().evaluate((el) => getComputedStyle(el).color);
-          if (title === probe.warning) throw new Error("the title took the status color");
-          const surface = await note.locator("xpath=./*").first().evaluate((el) => {
+          if (title === probe.warning) throw new Error("the sentence took the status color");
+          const surface = await note.evaluate((el) => {
             const cs = getComputedStyle(el);
-            return { fill: cs.backgroundColor, left: cs.borderLeftWidth, shadow: cs.boxShadow };
+            return { fill: cs.backgroundColor, shadow: cs.boxShadow, left: cs.borderLeftWidth, top: cs.borderTopWidth };
           });
-          if (surface.fill !== probe.surface) throw new Error(`the callout fill is ${surface.fill}, not --matter-surface-1`);
-          if (surface.left !== "0px") throw new Error(`the callout has a ${surface.left} left border`);
-          const [text, action, close] = [await note.locator("p").nth(1).boundingBox(), await box.getByTestId("callout-action").boundingBox(), await note.getByRole("button", { name: "Dismiss" }).boundingBox()];
-          if (action.y < text.y + text.height - 1) throw new Error("at 20rem wide the action did not drop below the text");
-          if (close.y > text.y) throw new Error("the close button is not at the top end");
-          await note.getByRole("button", { name: "Dismiss" }).click();
+          if (!/rgba\(0, 0, 0, 0\)|transparent/.test(surface.fill)) throw new Error(`the callout has a fill, ${surface.fill}`);
+          if (surface.shadow !== "none") throw new Error(`the callout has a shadow, ${surface.shadow}`);
+          if (surface.left !== "0px" || surface.top !== "0px") throw new Error("the callout has a border");
+          const sentence = await note.locator("p").first().boundingBox();
+          const action = await note.getByRole("button", { name: "Manage plan" }).boundingBox();
+          if (!action || action.y > sentence.y + 8) throw new Error("the action is not on the sentence's line");
+          if (action.height < 23.5) throw new Error(`the action is ${action.height}px tall, under 24px`);
+          const close = note.getByRole("button", { name: /^Dismiss Your plan renews/ });
+          await close.click();
           await note.waitFor({ state: "detached", timeout: 3000 });
-          return "warning icon, hairline surface, action below, close unmounts";
+          return "no box, warning mark, status role, action on the line, named close unmounts";
         });
       }
       if (has("plan")) {
@@ -3749,17 +3770,25 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("pagination")) {
-        await attempt("pagination reports the range and disables its ends", async () => {
-          const nav = item("pagination").getByRole("navigation", { name: "Smoke pages" });
+        await attempt("pagination says where you are in words, draws no page numbers and disables its ends in place", async () => {
+          const nav = item("pagination").getByRole("navigation", { name: "Pages of orders" });
           const range = async () => (await nav.locator("p").innerText()).trim();
-          if ((await range()) !== "21 to 40 of 143") throw new Error(`the range reads "${await range()}"`);
-          await nav.getByRole("button", { name: "Next" }).click();
-          if ((await range()) !== "41 to 60 of 143") throw new Error(`after Next the range reads "${await range()}"`);
-          await nav.getByRole("button", { name: "Previous" }).click();
-          await nav.getByRole("button", { name: "Previous" }).click();
-          if ((await range()) !== "1 to 20 of 143") throw new Error(`on the first page the range reads "${await range()}"`);
-          if (!(await nav.getByRole("button", { name: "Previous" }).isDisabled())) throw new Error("Previous is not disabled on the first page");
-          return "21 to 40, 41 to 60, 1 to 20";
+          if ((await range()) !== "21 to 40 of 143 orders") throw new Error(`the range reads "${await range()}"`);
+          if (await nav.getByRole("button", { name: /^Page \d/ }).count()) throw new Error("it draws page numbers");
+          const nextButton = nav.getByRole("button", { name: "Next" });
+          const prevButton = nav.getByRole("button", { name: "Previous" });
+          await nextButton.click();
+          if ((await range()) !== "41 to 60 of 143 orders") throw new Error(`after Next the range reads "${await range()}"`);
+          const before = await prevButton.boundingBox();
+          await prevButton.click();
+          await prevButton.click();
+          if ((await range()) !== "1 to 20 of 143 orders") throw new Error(`on the first page the range reads "${await range()}"`);
+          if (!(await prevButton.isDisabled())) throw new Error("Previous is not disabled on the first page");
+          const after = await prevButton.boundingBox();
+          if (!before || !after || Math.abs(before.x - after.x) > 0.5 || Math.abs(before.y - after.y) > 0.5) throw new Error(`disabled, Previous moved from ${JSON.stringify(before)} to ${JSON.stringify(after)}`);
+          const focused = await page.evaluate(() => document.activeElement?.textContent?.trim());
+          if (focused !== "Next") throw new Error(`focus went to "${focused}", not Next, when Previous was disabled`);
+          return "21 to 40, 41 to 60, 1 to 20 of 143 orders";
         });
       }
       if (has("popover")) {
@@ -3798,12 +3827,17 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("command-menu")) {
-        await attempt("command menu opens", async () => {
+        await attempt("command menu opens, says when nothing matches and has no key-hint footer", async () => {
           await item("command-menu").locator("[data-testid=cmd-trigger]").click();
           await page.getByRole("dialog").waitFor({ state: "visible", timeout: 5000 });
           await page.getByText("Settings page").first().waitFor({ state: "visible", timeout: 3000 });
           await page.waitForTimeout(500);
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-command.png`) });
+          await page.keyboard.type("teel");
+          await page.getByRole("dialog").getByText("Nothing called teel").waitFor({ state: "visible", timeout: 3000 });
+          if (await page.getByRole("dialog").getByText("to close").count()) throw new Error("the command menu still draws a footer of key hints");
+          // The first Esc clears the query, the second closes the menu.
+          await page.keyboard.press("Escape");
           await page.keyboard.press("Escape");
           await page
             .getByRole("dialog")

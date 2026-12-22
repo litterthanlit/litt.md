@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/combobox";
 import { Dialog } from "@/components/dialog";
@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Inputs",
   verbs: ["type", "select"],
   summary:
-    "Type to find one value, or several, in a long list. The Input's field with the Menu's list under it: the list opens from the field as you type, filters at once with the first match lit, and keeps one highlight that follows the keys. Several picks stand in the field as tokens you can take out again.",
+    "Type to find one value, or several, in a long list. What you type leads, then the first match: the list opens from the field as you type and filters at once, each option grey with the letters you typed in ink, and the first match lit. No match says so in one grey line. Several picks sit in the field as Tags; past three they fold into words.",
   fun: "Move through the list: the highlight reaches for the next row, then gathers itself there.",
   tiers: ["instant", "responsive"],
 };
@@ -32,22 +32,24 @@ const CLIENTS = [
 
 // One value is a string, "" while nothing is picked. Pass name and a form sends it.
 const [client, setClient] = useState("");
-<Combobox label="Client" name="client" options={CLIENTS} value={client} onValueChange={setClient} placeholder="Search clients" />
+<Combobox label="Client" name="client" options={CLIENTS} value={client} onValueChange={setClient} />
 
-// Several values are an array. The picks sit in the field as tokens, and the list stays open after each pick.
+// Several values are an array. Up to three sit in the field as Tags, more fold into words ("Four chosen").
 const [stack, setStack] = useState(["framer", "sanity"]);
 <Combobox multiple label="Stack" options={FRAMEWORKS} value={stack} onValueChange={setStack} />
 
-// Options can also come as groups. Inside a dialog or a sheet the list turns solid by itself.
+// Options can also come as groups. An error is yours to say: mark the field and link your message.
 <Combobox
   label="Reviewer"
   options={[{ label: "Design", options: DESIGNERS }, { label: "Engineering", options: ENGINEERS }]}
-  error="Choose who reviews the preview."
-/>`,
+  aria-invalid
+  aria-describedby="reviewer-error"
+/>
+<p id="reviewer-error">Choose who reviews the preview.</p>`,
   use: [
     "One value from a list too long to scan: a client, a teammate, a Framer site. A person types a few letters instead of scrolling.",
-    "Several values from a known list, such as the frameworks a site is built with. Pass multiple, and the picks become tokens.",
-    "A form field. The label, the hint and the error are wired up, and with name every value posts through a hidden input.",
+    "Several values from a known list, such as the frameworks a site is built with. Pass multiple, and the picks become Tags.",
+    "A form field. The label is wired up, and with name every value posts through a hidden input.",
     "Inside a dialog, a sheet or on a phone, with no change from you. The list stays solid over another overlay, and on a phone it stays under the field and fits the screen above the keyboard.",
   ],
   skip: [
@@ -57,25 +59,25 @@ const [stack, setStack] = useState(["framer", "sanity"]);
     "Results a server finds as you type. The combobox filters the options it is given, so fetch them yourself and pass them in.",
   ],
   keyboard: [
-    [["a-z"], "Opens the list and filters it, ignoring case and accents. The first match is lit."],
+    [["a-z"], "Opens the list and filters it, ignoring case and accents. The letters you typed show in ink in each option, and the first match is lit."],
     [["ArrowDown"], "On a closed list: opens it with the pick lit, or the first option. In the list: lights the next option. It wraps and skips disabled options."],
     [["ArrowUp"], "In the list: lights the previous option, wrapping. On a closed list: opens it with the pick lit, or the last option."],
     [["Enter"], "Picks the lit option. One value closes the list. With multiple it adds the option, or removes it if it was picked, and the list stays open. On a closed list Enter submits the form."],
     [["Esc"], "Closes the list and keeps what you typed. A second Esc puts the picked label back in the field."],
-    [["Backspace"], "With multiple, in an empty field: removes the last token."],
-    [["ArrowLeft", "ArrowRight"], "With multiple, at the start of the text: ArrowLeft walks into the tokens' remove buttons, and ArrowRight past the last one returns to the field. Backspace or Delete removes the focused token."],
+    [["Backspace"], "With multiple, in an empty field: removes the last pick."],
+    [["ArrowLeft", "ArrowRight"], "With multiple, up to three picks, at the start of the text: ArrowLeft walks into the Tags' remove buttons, and ArrowRight past the last one returns to the field. Backspace or Delete removes the focused Tag."],
     [["Tab"], "Leaves the field. The list closes and the field shows the picked label again. A one-value field left empty clears its pick."],
   ],
   a11y: [
     "The field is role=\"combobox\" with aria-expanded, aria-controls and aria-autocomplete=\"list\". Focus stays in it, and aria-activedescendant names the lit option, so a screen reader reads each option as the arrows move.",
     "The list is role=\"listbox\", named by the label, with role=\"option\" rows and aria-selected on the picks. With multiple it is aria-multiselectable. Each group label names a role=\"group\".",
-    "A polite live region says how many options match a moment after typing stops (\"4 options\", \"No matches\"), and with multiple what was added or removed.",
-    "The label is a real label, so clicking it focuses the field. The hint or the error is linked with aria-describedby. An error also sets aria-invalid and draws the danger edge, and its message should say how to fix it.",
-    "A pick carries a check, and the field's text or a token says the same, so the check is never the only signal. A keyboard-lit option carries a 1px focus ring, because a faint fill alone is not enough. A pointer-lit one does not.",
-    "With multiple the tokens are a list named by the label, each with a remove button named after it (\"Remove Next.js\"). The remove buttons are not Tab stops, so the field stays one stop: reach them with ArrowLeft, or pick the option again.",
-    "On touch the text is 16px so iOS does not zoom, the sm field grows to 44px, rows are 44px and the remove buttons have 44px targets. A tap on the chevron opens the list without opening the keyboard.",
-    "A form reads the value from hidden inputs. They carry no validation of their own, so check the value on submit and pass the message to error.",
-    "Under reduced motion the list and the tokens appear and leave at once, with no travel.",
+    "A polite live region says how many options match, in words, a moment after typing stops (\"Four options\", \"Nothing called teel\"), and with multiple what was added or removed.",
+    "The label is a real label, so clicking it focuses the field. Where the row around the field already names it, leave out label and pass aria-label. For an error, set aria-invalid, which draws the danger edge, and link your message with aria-describedby; say how to fix it.",
+    "A pick carries a check, and the field's text or a Tag says the same, so the check is never the only signal. The lit option is a soft fill, and aria-activedescendant tells a screen reader which one it is.",
+    "With multiple the Tags are a list named by the label, each with a remove button named after it (\"Remove Next.js\") that shows on hover or focus. The remove buttons are not Tab stops, so the field stays one stop: reach them with ArrowLeft, or pick the option again. Past three picks the field says how many in words, and a screen reader hears their names after it.",
+    "On touch the text is 16px so iOS does not zoom, the field and rows are 44px, and the remove buttons are always shown with 44px targets. A tap on the chevron opens the list without opening the keyboard.",
+    "A form reads the value from hidden inputs. They carry no validation of their own, so check the value on submit and say what is wrong next to the field.",
+    "Under reduced motion the list and the Tags appear and leave at once, with no travel.",
   ],
 };
 
@@ -194,6 +196,16 @@ function Status({ children }: { children: string }) {
   );
 }
 
+/** An error you draw under the field yourself, linked with aria-describedby. */
+function FieldError({ id, children }: { id: string; children: string | null }) {
+  /* status-ok: a field's validation note */
+  return (
+    <p id={id} className="min-h-5 text-small text-danger">
+      {children}
+    </p>
+  );
+}
+
 /* ------------------------------------------------------- one value, in a form */
 
 function NewProjectDemo() {
@@ -212,8 +224,6 @@ function NewProjectDemo() {
         options={CLIENTS}
         value={client}
         onValueChange={setClient}
-        placeholder="Search 30 clients"
-        hint="Accents are optional: zurich finds Zürich."
       />
       <TextField label="Project name" name="project" defaultValue="Spring launch site" />
       <div className="grid gap-3">
@@ -229,7 +239,7 @@ function NewProjectDemo() {
 /* --------------------------------------------------------- several values */
 
 function SiteStackDemo() {
-  const [stack, setStack] = useState(["framer", "sanity"]);
+  const [stack, setStack] = useState(["framer", "astro", "sanity"]);
   return (
     <div className="grid w-full max-w-md gap-3">
       <Combobox
@@ -239,8 +249,6 @@ function SiteStackDemo() {
         options={FRAMEWORKS}
         value={stack}
         onValueChange={setStack}
-        placeholder="Add a framework"
-        hint="Pick all the site uses. Backspace removes the last one."
       />
       <Status>{stack.length ? `Tagged ${stack.map((v) => labelIn(FRAMEWORKS, v)).join(", ")}` : "No frameworks yet"}</Status>
     </div>
@@ -252,26 +260,29 @@ function SiteStackDemo() {
 function StatesDemo() {
   const [billing, setBilling] = useState("");
   const [error, setError] = useState<string | null>("Choose who gets the invoices for Marlow Labs.");
+  const errorId = useId();
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <Combobox
-        label="Billing contact"
-        options={TEAM}
-        value={billing}
-        error={error}
-        placeholder="Search the team"
-        onValueChange={(next) => {
-          setBilling(next);
-          setError(next ? null : "Choose who gets the invoices for Marlow Labs.");
-        }}
-      />
+      <div className="grid gap-2">
+        <Combobox
+          label="Billing contact"
+          options={TEAM}
+          value={billing}
+          aria-invalid={Boolean(error)}
+          aria-describedby={errorId}
+          onValueChange={(next) => {
+            setBilling(next);
+            setError(next ? null : "Choose who gets the invoices for Marlow Labs.");
+          }}
+        />
+        <FieldError id={errorId}>{error}</FieldError>
+      </div>
       <Combobox
         multiple
         disabled
         label="Locked stack"
         options={FRAMEWORKS}
         defaultValue={["framer", "tailwind"]}
-        hint="Set at kickoff, so it cannot change."
       />
     </div>
   );
@@ -283,6 +294,7 @@ function ReviewDemo() {
   const [open, setOpen] = useState(false);
   const [reviewer, setReviewer] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
   const [status, setStatus] = useState("");
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -319,17 +331,20 @@ function ReviewDemo() {
       >
         They get a link to the preview of marlow-labs.framer.website.
         <form id="review-form" onSubmit={submit} noValidate className="grid gap-6">
-          <Combobox
-            label="Reviewer"
-            options={TEAM}
-            value={reviewer}
-            error={error}
-            placeholder="Search the team"
-            onValueChange={(next) => {
-              setReviewer(next);
-              if (next) setError(null);
-            }}
-          />
+          <div className="grid gap-2">
+            <Combobox
+              label="Reviewer"
+              options={TEAM}
+              value={reviewer}
+              aria-invalid={Boolean(error)}
+              aria-describedby={errorId}
+              onValueChange={(next) => {
+                setReviewer(next);
+                if (next) setError(null);
+              }}
+            />
+            <FieldError id={errorId}>{error}</FieldError>
+          </div>
           <TextField label="Note" placeholder="The new pricing page is ready." />
         </form>
       </Dialog>
@@ -350,8 +365,6 @@ function ClientTile() {
         options={CLIENTS}
         value={client}
         onValueChange={setClient}
-        placeholder="Search 30 clients"
-        hint="Accents are optional: zurich finds Zürich."
       />
     </div>
   );
@@ -467,8 +480,6 @@ function SlateDemo() {
         options={LOCATIONS}
         value={location}
         onValueChange={setLocation}
-        placeholder="Search 30 locations"
-        hint="Accents are optional: zurich finds Zürich."
       />
       <TextField label="Take name" name="take" defaultValue="take_04" spellCheck={false} />
       <div className="grid gap-3">
@@ -492,8 +503,6 @@ function TakeTagsDemo() {
         options={TAGS}
         value={tags}
         onValueChange={setTags}
-        placeholder="Add a tag"
-        hint="Tag everything you hear. Backspace removes the last one."
       />
       <Status>{tags.length ? `Tagged ${tags.map((v) => labelIn(TAGS, v)).join(", ")}` : "No tags yet"}</Status>
     </div>
@@ -503,26 +512,29 @@ function TakeTagsDemo() {
 function CrewStatesDemo() {
   const [boom, setBoom] = useState("");
   const [error, setError] = useState<string | null>("Choose who holds the boom on scene 12.");
+  const errorId = useId();
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
-      <Combobox
-        label="Boom operator"
-        options={CREW}
-        value={boom}
-        error={error}
-        placeholder="Search the crew"
-        onValueChange={(next) => {
-          setBoom(next);
-          setError(next ? null : "Choose who holds the boom on scene 12.");
-        }}
-      />
+      <div className="grid gap-2">
+        <Combobox
+          label="Boom operator"
+          options={CREW}
+          value={boom}
+          aria-invalid={Boolean(error)}
+          aria-describedby={errorId}
+          onValueChange={(next) => {
+            setBoom(next);
+            setError(next ? null : "Choose who holds the boom on scene 12.");
+          }}
+        />
+        <FieldError id={errorId}>{error}</FieldError>
+      </div>
       <Combobox
         multiple
         disabled
         label="Archived tags"
         options={TAGS}
         defaultValue={["dialogue", "interior"]}
-        hint="Set when the take was archived, so they cannot change."
       />
     </div>
   );
@@ -532,6 +544,7 @@ function ListenDemo() {
   const [open, setOpen] = useState(false);
   const [listener, setListener] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
   const [status, setStatus] = useState("");
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -568,17 +581,20 @@ function ListenDemo() {
       >
         They get a link to take_04.wav · 48 kHz · 24 bit.
         <form id="listen-form" onSubmit={submit} noValidate className="grid gap-6">
-          <Combobox
-            label="Listener"
-            options={CREW}
-            value={listener}
-            error={error}
-            placeholder="Search the crew"
-            onValueChange={(next) => {
-              setListener(next);
-              if (next) setError(null);
-            }}
-          />
+          <div className="grid gap-2">
+            <Combobox
+              label="Listener"
+              options={CREW}
+              value={listener}
+              aria-invalid={Boolean(error)}
+              aria-describedby={errorId}
+              onValueChange={(next) => {
+                setListener(next);
+                if (next) setError(null);
+              }}
+            />
+            <FieldError id={errorId}>{error}</FieldError>
+          </div>
           <TextField label="Note" placeholder="A car passes at 00M 41S. Keep it?" />
         </form>
       </Dialog>
@@ -597,8 +613,6 @@ function LocationTile() {
         options={LOCATIONS}
         value={location}
         onValueChange={setLocation}
-        placeholder="Search 30 locations"
-        hint="Accents are optional: zurich finds Zürich."
       />
     </div>
   );
@@ -655,8 +669,6 @@ function NewPostDemo() {
         options={PLACES}
         value={place}
         onValueChange={setPlace}
-        placeholder="Search 30 places"
-        hint="Readers see it under the picture, in the post and in Issue 14."
       />
       <TextField label="Post title" name="title" defaultValue="Open water" />
       <div className="grid gap-3">
@@ -679,8 +691,6 @@ function PlaceTile() {
         options={PLACES}
         value={place}
         onValueChange={setPlace}
-        placeholder="Search 30 places"
-        hint="Readers see it under the picture, in the post and in Issue 14."
       />
     </div>
   );
@@ -701,17 +711,17 @@ export default function ComboboxPage() {
             title: "A place for a new post",
             code: "NewPostDemo",
             caption:
-              "Thirty places in three groups, where the pictures were taken. Type and the list grows out of the field and slides a quarter of the travel token on the responsive tier, then filters at once, with the first match lit and no change of height animated. Accents are optional, so zurich finds Zürich. Enter picks, the field shows the place, and Save post sends it through the field's name.",
+              "Thirty places in three groups, where the pictures were taken. Type and the list opens from the field on the responsive tier, then filters at once: each place grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich, and a name that is not there says so in one grey line. Enter picks, the field shows the place, and Save post sends it through the field's name.",
           },
           device: {
             demo: <SlateDemo />,
             title: "A location on the slate",
             code: "SlateDemo",
             caption:
-              "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list grows out of the field and slides a quarter of the travel token on the responsive tier, then filters at once, with the first match lit. Accents are optional, so zurich finds Zürich. Enter picks, the glass shows the location, and Slate take sends it with the take's name through the fields' names.",
+              "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list opens from the field on the responsive tier, then filters at once: each location grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich. Enter picks, the glass shows the location, and Slate take sends it with the take's name through the fields' names.",
           },
         }}
-        caption="Thirty clients in three groups. Type and the list grows out of the field and slides a quarter of the travel token on the responsive tier, then filters at once, with the first match lit and no change of height animated. Accents are optional, so zurich finds Zürich. Enter picks, the field shows the client, and Create project sends it through the field's name."
+        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once: each client grey with the letters you typed in ink, and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks, the field shows the client, and Create project sends it through the field's name."
       >
         <NewProjectDemo />
       </Stage>
@@ -728,10 +738,10 @@ export default function ComboboxPage() {
             title: "Tags on a take",
             code: "TakeTagsDemo",
             caption:
-              "With multiple, each pick becomes a token before the text, and the list stays open for the next one. A new token comes in while its neighbours slide, and a removed one goes, on the responsive tier. Pick a checked tag again, press its x, or press Backspace in an empty field to remove one.",
+              "With multiple, each pick becomes a Tag before the text, and the list stays open for the next one. Past three they fold into words, such as Four chosen. A new Tag comes in while its neighbours slide, and a removed one goes, on the responsive tier. Pick a checked tag again, press its x, or press Backspace in an empty field to remove one.",
           },
         }}
-        caption="With multiple, each pick becomes a raised token before the text, a block you can lift back out of the field, and the list stays open for the next one. A new token fades in while its neighbors slide, and a removed one fades out, on the responsive tier. Pick a checked framework again, press its x, or press Backspace in an empty field to remove one."
+        caption="With multiple, each pick becomes a Tag before the text, and the list stays open for the next one. A Tag shows its x when you point at it or reach it with ArrowLeft. Past three picks they fold into words, such as Four chosen, so the field stays one line. A new Tag fades in while its neighbors slide, and a removed one fades out, on the responsive tier. Pick a checked framework again, press its x, or press Backspace in an empty field to remove one."
       >
         <SiteStackDemo />
       </Stage>
@@ -741,7 +751,7 @@ export default function ComboboxPage() {
         tier="instant"
         code="StatesDemo"
         byWorld={{ device: { demo: <CrewStatesDemo />, code: "CrewStatesDemo" } }}
-        caption="The line turns to danger on an error, and to the focus color with a ring on focus, both on the instant tier, and the box never moves. The message says how to fix it and clears on a pick. The disabled field lies flat, muted and skipped by Tab, and its tokens lie flat with it and stay readable."
+        caption="An error is yours to say: aria-invalid draws the danger edge on the instant tier, and the message you link with aria-describedby says how to fix it and clears on a pick. The disabled field is muted and skipped by Tab, and its Tags stay readable with no x."
       >
         <StatesDemo />
       </Stage>
@@ -752,7 +762,7 @@ export default function ComboboxPage() {
         align="start"
         code="ReviewDemo"
         byWorld={{ device: { demo: <ListenDemo />, code: "ListenDemo" } }}
-        caption="Glass never sits on glass. The dialog is glass, so the list opens solid: surface 2 with the float shadow. Esc closes only the list, and a second Esc closes the dialog. Ilse is on leave, so the arrows skip her."
+        caption="Over a dialog the list opens solid, so one floating surface never sits on another. Esc closes only the list, and a second Esc closes the dialog. Ilse is on leave, so the arrows skip her."
       >
         <ReviewDemo />
       </Stage>

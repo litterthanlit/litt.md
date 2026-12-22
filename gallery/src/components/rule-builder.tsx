@@ -703,10 +703,7 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
       return (
         <Combobox
           multiple
-          size="sm"
-          hideLabel
-          label={label}
-          placeholder="Values"
+          aria-label={label}
           options={options}
           value={Array.isArray(v) ? v : []}
           onValueChange={set}
@@ -728,7 +725,17 @@ function ValueControl({ condition, label, invalid, describedBy }: { condition: R
     );
   }
   if (field?.type === "number") {
-    return <NumberField size="sm" hideLabel label={label} value={typeof v === "number" ? v : null} onValueChange={set} disabled={disabled} />;
+    /* Device draws the number in a well at its em radius (1.05em), rounder than the row it sits in; in a row the well
+       takes the row's control radius, and its keys and glass (the well's radius less their 4px inset) follow. */
+    return (
+      <NumberField
+        aria-label={label}
+        value={typeof v === "number" ? v : null}
+        onValueChange={set}
+        disabled={disabled}
+        className="in-[[data-material=device]]:[--radius-well:var(--radius-control)]"
+      />
+    );
   }
   return (
     <Input

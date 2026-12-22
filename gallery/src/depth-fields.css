@@ -136,9 +136,10 @@
   letter-spacing: -.015em;
 }
 
+/* A group's label is grey words, not a heading at weight. */
 [data-material="flat"] [data-depth-part="command-menu"] [role="group"] > :first-child {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -.01em;
 }
 
@@ -191,49 +192,45 @@
     border-radius: var(--radius-surface);
   }
 
-  /* Keep the control edge on small checks. The unchecked face catches the same top light. */
+  /* A box is recessed glass with no colour: the well's ground, light below and a shade under the top wall, in its
+     control edge. Checked or mixed, the ink fills it, lit on its top edge, with the tick or dash in the paper's colour. A chosen radio is the ink
+     with a paper dot. Never Depth blue: the one blue fill is the primary action's, and a form holds many boxes. */
   [data-material="flat"] [data-depth-part="checkbox"]:enabled {
-    background-image: var(--flat-glass);
-    background-color: var(--flat-study-paper);
-    box-shadow: inset 0 0 0 1.5px var(--flat-control-edge);
+    background-color: var(--cut);
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 7%, transparent), transparent 70%);
+    box-shadow: inset 0 1px 2px color-mix(in oklab, var(--fg) 14%, transparent), inset 0 0 0 1px var(--line-control);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-    background-color: var(--flat-glass-primary-base);
-    background-image: var(--flat-glass-primary);
-    box-shadow: var(--flat-glass-primary-lift);
+    background-color: var(--fg);
+    background-image: linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 60%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, white 22%, transparent);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) ~ span {
-    color: var(--flat-action-fg);
+    color: var(--canvas);
   }
 
   [data-material="flat"] [data-depth-part="checkbox"][type="radio"]:enabled:checked {
-    background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px), var(--flat-glass-primary);
+    background-image: radial-gradient(circle, var(--canvas) 4px, transparent 4.5px), linear-gradient(180deg, color-mix(in oklab, white 12%, transparent), transparent 60%);
   }
 
   @media (hover: hover) {
     [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):hover > [data-depth-part="checkbox"]:enabled:not(:checked):not([type="checkbox"]:indeterminate) {
-      background-color: var(--flat-study-well);
-      box-shadow: inset 0 0 0 1.5px var(--flat-study-ink);
+      box-shadow: inset 0 1px 2px color-mix(in oklab, var(--fg) 14%, transparent), inset 0 0 0 1px var(--fg-muted);
     }
 
     [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):hover > [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-      background-image: var(--flat-glass-primary-hover);
-    }
-
-    [data-material="flat"] div:has(> [data-depth-part="checkbox"][type="radio"]:enabled):hover > [data-depth-part="checkbox"][type="radio"]:enabled:checked {
-      background-image: radial-gradient(circle, var(--flat-action-fg) 4px, transparent 4.5px), var(--flat-glass-primary-hover);
+      background-color: color-mix(in oklab, var(--fg) 86%, var(--canvas));
     }
   }
 
   [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):active > [data-depth-part="checkbox"]:enabled:not(:checked):not([type="checkbox"]:indeterminate) {
-    background-color: color-mix(in oklab, var(--flat-study-well) 60%, var(--flat-study-ink) 8%);
-    box-shadow: inset 0 0 0 1.5px var(--flat-study-ink);
+    box-shadow: inset 0 1px 3px color-mix(in oklab, var(--fg) 22%, transparent), inset 0 0 0 1px var(--fg-muted);
   }
 
   [data-material="flat"] div:has(> [data-depth-part="checkbox"]:enabled):active > [data-depth-part="checkbox"]:enabled:is(:checked, [type="checkbox"]:indeterminate) {
-    box-shadow: var(--flat-glass-primary-press);
+    background-color: color-mix(in oklab, var(--fg) 78%, var(--canvas));
   }
 
   [data-material="flat"] [data-depth-part="checkbox"]:enabled[aria-invalid="true"] {
@@ -426,13 +423,27 @@
     }
   }
 
-  [data-material="flat"] [data-depth-part="command-menu"][data-depth-hints] {
-    border-color: var(--flat-edge);
+  [data-material="flat"] [data-depth-part="select"] [role="option"]:not([data-disabled]),
+  [data-material="flat"] [data-depth-part="command-menu"] [role="option"]:not([aria-disabled="true"]) {
+    color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-part="select"] [role="option"]:not([data-disabled]),
-  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]),
-  [data-material="flat"] [data-depth-part="command-menu"] [role="option"]:not([aria-disabled="true"]) {
+  /* Command menu, once you type: the rows go grey and the letters you typed and the lit row stay ink. */
+  [data-material="flat"] [data-depth-part="command-menu"][data-filtered] [role="option"]:not([aria-disabled="true"]):not([data-active]) {
+    color: var(--flat-study-muted);
+  }
+
+  [data-material="flat"] [data-depth-part="command-menu"][data-filtered] [data-match] {
+    color: var(--flat-study-ink);
+  }
+
+  /* Combobox: grey options with the letters you typed in ink; the picked and lit options are ink. */
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]) {
+    color: var(--flat-study-muted);
+  }
+
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"]:not([aria-disabled="true"]):is([aria-selected="true"], [data-active]),
+  [data-material="flat"] [data-depth-float="combobox"] [data-match] {
     color: var(--flat-study-ink);
   }
 
@@ -441,7 +452,10 @@
     color: var(--flat-study-ink);
   }
 
-  [data-material="flat"] [data-depth-float="combobox"] [role="option"][aria-selected="true"] svg,
+  [data-material="flat"] [data-depth-float="combobox"] [role="option"][aria-selected="true"] svg {
+    color: var(--flat-study-ink);
+  }
+
   [data-material="flat"] [data-depth-part="menu"] [data-state="checked"] svg {
     color: var(--flat-study-progress);
   }
@@ -461,19 +475,20 @@
   }
 
   [data-material="flat"] [data-depth-part="menu"]:not(:has([data-glide-row][data-destructive][data-highlighted])) [data-ring="true"],
-  [data-material="flat"] :is([data-depth-float="select"], [data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring="true"] {
+  [data-material="flat"] [data-depth-float="select"] [data-ring="true"] {
     background: var(--flat-blue);
+    box-shadow: none;
+  }
+
+  /* Combobox and Command menu: the first match is a soft fill from the keys as from the pointer, never blue. */
+  [data-material="flat"] :is([data-depth-float="combobox"], [data-depth-part="command-menu"]) [data-ring="true"] {
     box-shadow: none;
   }
 
   [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not([data-destructive]),
   [data-material="flat"] [data-depth-part="menu"]:has([data-ring="true"]) [data-glide-row][data-highlighted]:not([data-destructive]) :is(span, svg),
   [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted],
-  [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted] :is(span, svg),
-  [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active],
-  [data-material="flat"] [data-depth-float="combobox"]:has([data-ring="true"]) [role="option"][data-active] :is(span, svg),
-  [data-material="flat"] [data-depth-part="command-menu"]:has([data-ring="true"]) [role="option"][data-active],
-  [data-material="flat"] [data-depth-part="command-menu"]:has([data-ring="true"]) [role="option"][data-active] :is(span, svg) {
+  [data-material="flat"] [data-depth-float="select"]:has([data-ring="true"]) [role="option"][data-highlighted] :is(span, svg) {
     color: var(--flat-action-fg);
   }
 

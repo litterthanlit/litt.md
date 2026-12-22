@@ -742,7 +742,11 @@ export function inspectDepthControls(id) {
     const rect = el.getBoundingClientRect();
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ||
         !rect.width || !rect.height || el.closest(".sr-only") || getComputedStyle(el).clipPath === "inset(50%)") continue;
-    const shell = el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"]') && el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],[data-combobox-field],div:has(> input[data-sidebar-filter])');
+    /* A field's text and the buttons that sit inside it (a stepper, the list's chevron, the calendar) are judged by the
+       field's own surface. The date field's wrapper only positions its parts, so its surface is its input's. */
+    const fieldShell = el.matches('input,textarea,[data-depth-part="number-field"] button[aria-controls],button[aria-label="Show options"],[data-date-field] > button[aria-label^="Calendar for "]') &&
+      el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],[data-combobox-field],[data-date-field],div:has(> input[data-sidebar-filter])');
+    const shell = fieldShell?.matches?.("[data-date-field]") ? fieldShell.querySelector(":scope > input") : fieldShell;
     const style = getComputedStyle(shell || el);
     // A disabled Button uses the frost tint alone. Verify the actual paint,
     // so an arbitrary flat disabled face still fails.

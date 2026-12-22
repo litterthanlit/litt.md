@@ -142,7 +142,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
     ]}
     rows={rows.map((d) => ({ ...d, id: `${page}-${d.project}-${d.time}` }))}
   />
-            <Pagination className="mt-4" label={`${label} deploys pages`} page={page} pageSize={PAGE_SIZE} total={DEPLOYS.length} onPageChange={setPage} />
+            <Pagination className="mt-4" label={`${label} deploys`} page={page} pageSize={PAGE_SIZE} total={DEPLOYS.length} onPageChange={setPage} />
           </div>
         </PressSection>
       </div>
@@ -459,7 +459,7 @@ function Shortcuts() {
           { label: "Reply", value: 164, lead: <Kbd>R</Kbd> },
         ]}
       />
-      <Callout title="Try H to snooze" description="You snoozed 31 threads with the mouse this week." action={<Kbd>H</Kbd>} />
+      <Callout title="Try H to snooze">You snoozed thirty-one threads with the mouse this week.</Callout>
     </Panel>
   );
 }
@@ -477,7 +477,7 @@ function NewRule() {
         <TokenInput label="Mail from" defaultValue={["@stripe.com", "ramp.com", "brex.com"]} collapseAfter={1} placeholder="Add a sender" />
         <TextField label="That says" defaultValue="invoice" />
         <p className="flex items-center gap-3 text-small text-fg">
-          Goes to <Tag hue="amber">Finance</Tag>
+          Goes to <Tag>Finance</Tag>
         </p>
       </div>
       <div className="grid gap-2">

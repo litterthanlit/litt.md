@@ -10,13 +10,9 @@ import {
 import {
   ArrowUpRightIcon,
   CopyIcon,
-  FileIcon,
   FolderIcon,
-  PlusIcon,
   SearchIcon,
   SettingsIcon,
-  SunIcon,
-  UserIcon,
 } from "@/components/icons";
 /* Device's own glyphs, apart, so the shared demo's imports stay as they are. */
 import { ActivityIcon, ClockIcon, DownloadIcon, FlagIcon, PlayIcon } from "@/components/icons";
@@ -31,11 +27,11 @@ export const meta: PageMeta = {
   order: 5.06, group: "Overlays",
   verbs: ["type", "open"],
   summary:
-    "Search every page, project and action from the keyboard. The panel opens over a dimmed page, and one highlight moves between rows as you arrow through them. On a phone it sits at the top edge and follows the keyboard.",
+    "Search every page, project and action from the keyboard. One field and one list: what you type leads, then the first match, lit with a soft fill. Groups have grey labels and shortcuts sit grey on the right. Recent items show before you type, and a search that finds nothing says so in one line and offers the nearest thing. On a phone it sits at the top edge and follows the keyboard.",
   fun: "Move through the results: the highlight reaches for each row, then gathers itself there.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "The hand opens it with a press or the shortcut, then types. The field keeps focus the whole time, and the rows only light. One highlight moves to the row you point at or arrow to, and a keyboard move adds a focus ring. Opened by the shortcut, it appears and leaves at once, because something opened hundreds of times a day must not make you wait. Opened by a click, it opens on the responsive tier, 200ms with no bounce, the way its world's body opens a panel. Typing is instant, and the list never animates its height. Under reduced motion the panel appears at once and the highlight jumps to the row.",
+    "The hand opens it with a press or the shortcut, then types. The field keeps focus the whole time, and the rows only light. One highlight moves to the row you point at or arrow to, and a keyboard move adds a focus ring. Opened by the shortcut or a key, it appears and leaves at once, because something opened hundreds of times a day must not make you wait; the menu tells from the last key or press on the page. Opened by a click, it opens on the responsive tier, 200ms with no bounce, the way its world's body opens a panel. Typing is instant, and the list never animates its height. Under reduced motion the panel appears at once and the highlight jumps to the row.",
   movesByWorld: {
     device: "The hand opens it with a press or the shortcut, then types. The field keeps focus the whole time, and the rows only light. One highlight jumps to the row you point at or arrow to, and a keyboard move adds a focus ring. Opened by the shortcut, it appears and leaves at once. Opened by a click, it switches on where it stands, in steps, with no slide. The search and the rows are set in the mono. Typing is instant, and the list never animates its height. Under reduced motion the panel appears at once.",
   },
@@ -47,48 +43,33 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { Button } from "@/components/button";
 import { CommandMenu, CommandPanel, useCommandShortcut, type CommandGroup } from "@/components/command-menu";
-import { FolderIcon, PlusIcon, SearchIcon } from "@/components/icons";
-import { Kbd } from "@/components/kbd";
+import { SearchIcon } from "@/components/icons";
 
-/* A group is { id, heading, items }.
-   An item is { id, label, icon?, shortcut?, disabled? }. */
+/* A group is { id, heading, items, kind? }. An item is { id, label, icon?, shortcut?, disabled? }.
+   kind "recent" shows only before you type; kind "fallback" only when nothing matches, with the query after it. */
 const groups: CommandGroup[] = [
-  {
-    id: "projects",
-    heading: "Projects",
-    items: [
-      { id: "northwind", label: "Northwind site", icon: <FolderIcon /> },
-      { id: "atlas", label: "Atlas portfolio", icon: <FolderIcon /> },
-    ],
-  },
-  {
-    id: "actions",
-    heading: "Actions",
-    items: [{ id: "new", label: "New project", icon: <PlusIcon />, shortcut: "⌘N" }],
-  },
+  { id: "recent", heading: "Recent", kind: "recent", items: [{ id: "billing", label: "Open billing settings" }] },
+  { id: "go", heading: "Go to", items: [{ id: "invoices", label: "Invoices", shortcut: "G I" }] },
+  { id: "actions", heading: "Actions", items: [{ id: "new", label: "New project", shortcut: "N" }] },
+  { id: "docs", heading: "Docs", kind: "fallback", items: [{ id: "search-docs", label: "Search the docs for" }] },
 ];
 
 function Search() {
   const [open, setOpen] = useState(false);
-  /* A keyboard open appears at once and a pointer open animates. Enter on the button is a click with detail 0. */
-  const [openedBy, setOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
-  useCommandShortcut(() => {
-    setOpenedBy("keyboard");
-    setOpen((o) => !o);
-  });
+  /* A shortcut or a key opens it at once; a click animates it. The menu tells which by itself. */
+  useCommandShortcut(() => setOpen((o) => !o));
   return (
     <>
-      <Button
-        icon={<SearchIcon />}
-        keys="⌘K"
-        onClick={(e) => {
-          setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
-          setOpen(true);
-        }}
-      >
+      <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
-      <CommandMenu open={open} onOpenChange={setOpen} groups={groups} openedBy={openedBy} onSelect={(item) => run(item.id)} />
+      <CommandMenu
+        open={open}
+        onOpenChange={setOpen}
+        groups={groups}
+        placeholder="Search commands"
+        onSelect={(item, query) => (item.id === "search-docs" ? searchDocs(query) : run(item.id))}
+      />
     </>
   );
 }
@@ -112,83 +93,70 @@ function Search() {
   ],
   keyboard: [
     [["⌘K", "Ctrl+K"], "Opens the menu, or closes it when it is open. useCommandShortcut listens for it while the page that calls it is mounted."],
-    [["Type"], "Filters the rows by label, ignoring case. The order stays the same and the first enabled row is lit."],
+    [["Type"], "Filters the rows by label, ignoring case, and hides the recent ones. The order stays the same, the letters you typed show at the title weight, and the first enabled row is lit. With no match, the nearest thing (a fallback row) is lit."],
     [["ArrowDown"], "Lights the next enabled row. It wraps from the last row to the first and skips disabled rows."],
     [["ArrowUp"], "Lights the previous enabled row, the same way."],
-    [["Enter"], "Chooses the lit row and closes the menu. With no match, nothing happens."],
+    [["Enter"], "Chooses the lit row and closes the menu. With no match and no fallback row, nothing happens."],
     [["Escape"], "Clears the query first. With an empty field it closes the menu and returns focus to where it was."],
     [["Tab"], "Stays in the search field, because it is the only thing in the dialog that takes focus. On a touch screen it also reaches the Cancel button."],
   ],
   a11y: [
     "The field is a combobox and the rows are options in a listbox. Focus never leaves the field, and aria-activedescendant names the lit row, so a screen reader reads the row while you keep typing. Clicking a row does not steal focus either.",
     "In the dialog form, Radix Dialog traps focus, hides the page behind from screen readers and closes on Esc. The dialog is named Command menu, and focus goes back to whatever had it before the menu opened.",
-    "The field, the Results list and each group have a label, and the group label is its heading. The labels are written in English inside the component, so edit them in the file for another language.",
-    "A keyboard-driven highlight gets an inset 1px focus ring, because a faint fill alone is too weak to see. A pointer-driven highlight shows no ring.",
+    "The field is named by its placeholder, and the Results list and each group have a label; the group label is its heading. The other words are written in English inside the component, so edit them in the file for another language.",
+    "The lit row is a soft fill, and aria-activedescendant tells a screen reader which row it is while focus stays in the field.",
     "A disabled row is marked aria-disabled, is never lit, and Enter and clicks skip it. If the reason is not obvious, say it in text elsewhere.",
-    "When nothing matches, the empty state is a status region that names the query and gives a hint. The footer drops the Enter hint, since there is nothing to open.",
+    "When nothing matches, one line says so (\"Nothing called teel\") in a status region, so a screen reader hears it, and a fallback row offers the nearest thing with the query in it.",
     "Rows are 44px and the field is 52px. On touch screens the field uses 16px text, so iOS does not zoom in when it is focused.",
     "While an input method is composing a word, Enter, Esc, the arrows and the shortcut do nothing to the menu.",
     "Give every item an id that is unique across all groups, because the ids name the rows for screen readers. The shortcut text on a row is a hint and does not bind the key.",
     "Under reduced motion the dialog appears and leaves at once, with no travel, and the highlight jumps to the row.",
     "On a narrow screen the panel sits at the top edge and its list is as tall as the visible screen less the on-screen keyboard (read from the visual viewport), so no row hides behind the keyboard. The list scrolls inside the panel.",
-    "On a touch screen the field keeps focus when the menu opens, because typing is the point. The key hints and row shortcuts are not rendered, since a finger has no keys, and a Cancel button (44px tall) sits beside the field. Cancel is also the visible way to close, as a phone has no Esc.",
+    "On a touch screen the field keeps focus when the menu opens, because typing is the point. The row shortcuts are not rendered, since a finger has no keys, and a Cancel button (44px tall) sits beside the field. Cancel is also the visible way to close, as a phone has no Esc.",
   ],
 };
 
 const GROUPS: CommandGroup[] = [
   {
-    id: "pages",
-    heading: "Pages",
+    id: "recent",
+    heading: "Recent",
+    kind: "recent",
     items: [
-      { id: "overview", label: "Overview", icon: <FileIcon /> },
-      { id: "projects", label: "All projects", icon: <FolderIcon /> },
-      { id: "templates", label: "Templates", icon: <FileIcon /> },
-      { id: "settings", label: "Settings", icon: <SettingsIcon />, shortcut: "⌘," },
+      { id: "billing", label: "Open billing settings", shortcut: "G B" },
+      { id: "invite", label: "Invite a teammate" },
     ],
   },
   {
-    id: "projects",
-    heading: "Projects",
+    id: "go",
+    heading: "Go to",
     items: [
-      { id: "northwind", label: "Northwind site", icon: <FolderIcon /> },
-      { id: "atlas", label: "Atlas portfolio", icon: <FolderIcon /> },
-      { id: "brand", label: "Brand refresh", icon: <FolderIcon /> },
-      { id: "lumen", label: "Lumen docs", icon: <FolderIcon /> },
+      { id: "invoices", label: "Invoices", shortcut: "G I" },
+      { id: "deploys", label: "Deploys", shortcut: "G D" },
+      { id: "team", label: "Team", shortcut: "G T" },
     ],
   },
   {
     id: "actions",
     heading: "Actions",
     items: [
-      { id: "new", label: "New project", icon: <PlusIcon />, shortcut: "⌘N" },
-      { id: "link", label: "Copy share link", icon: <CopyIcon />, shortcut: "⌘L" },
-      { id: "theme", label: "Switch theme", icon: <SunIcon /> },
-      { id: "invite", label: "Invite a teammate", icon: <UserIcon /> },
-      { id: "export", label: "Export build", icon: <ArrowUpRightIcon />, disabled: true },
+      { id: "new", label: "New project", shortcut: "N" },
+      { id: "link", label: "Copy link", shortcut: "⌘L" },
+      { id: "theme", label: "Toggle dark mode", shortcut: "⌘⇧D" },
+      { id: "export", label: "Export build", disabled: true },
     ],
   },
+  { id: "docs", heading: "Docs", kind: "fallback", items: [{ id: "search-docs", label: "Search the docs for" }] },
 ];
 
 function OpenDemo() {
   const [open, setOpen] = useState(false);
-  const [openedBy, setOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [last, setLast] = useState("Nothing picked yet");
 
-  useCommandShortcut(() => {
-    setOpenedBy("keyboard");
-    setOpen((o) => !o);
-  });
+  useCommandShortcut(() => setOpen((o) => !o));
 
   return (
     <div className="grid justify-items-center gap-6">
-      <Button
-        icon={<SearchIcon />}
-        keys="⌘K"
-        onClick={(e) => {
-          setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
-          setOpen(true);
-        }}
-      >
+      <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -196,8 +164,7 @@ function OpenDemo() {
         open={open}
         onOpenChange={setOpen}
         groups={GROUPS}
-        openedBy={openedBy}
-        onSelect={(item: CommandItem) => setLast(`Picked ${item.label}`)}
+        onSelect={(item: CommandItem, query) => setLast(`Picked ${item.label}${query && item.id.startsWith("search") ? ` ${query}` : ""}`)}
       />
     </div>
   );
@@ -234,7 +201,7 @@ function ReplayDemo() {
       <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
-      <CommandMenu open={open} onOpenChange={setOpen} groups={GROUPS} openedBy="pointer" onSelect={() => {}} />
+      <CommandMenu open={open} onOpenChange={setOpen} groups={GROUPS} onSelect={() => {}} />
     </div>
   );
 }
@@ -247,7 +214,6 @@ export const study: PageStudy = {
     { name: "The highlight", selector: "[data-ring]" },
     { name: "The row", selector: "[role=option]" },
     { name: "A disabled row", selector: "[aria-disabled=true]" },
-    { name: "The footer", selector: "[role=listbox] + div" },
   ],
   states: {
     default: <PanelDemo />,
@@ -262,7 +228,7 @@ export const study: PageStudy = {
 };
 
 function EmptyDemo() {
-  return <PanelDemo initialQuery="figma" />;
+  return <PanelDemo initialQuery="teel" />;
 }
 
 /* A phone in a frame: the touch layout of the panel, and the real dialog at the top edge of the screen. */
@@ -291,8 +257,7 @@ function PhoneDemo() {
           open={open}
           onOpenChange={setOpen}
           groups={GROUPS}
-          openedBy="pointer"
-          onSelect={(item: CommandItem) => setLast(`Picked ${item.label}`)}
+          onSelect={(item: CommandItem, query) => setLast(`Picked ${item.label}${query && item.id.startsWith("search") ? ` ${query}` : ""}`)}
         />
       </div>
     </DeviceProvider>
@@ -337,24 +302,13 @@ const TAKE_GROUPS: CommandGroup[] = [
 
 function RecorderOpenDemo() {
   const [open, setOpen] = useState(false);
-  const [openedBy, setOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [last, setLast] = useState("Nothing picked yet");
 
-  useCommandShortcut(() => {
-    setOpenedBy("keyboard");
-    setOpen((o) => !o);
-  });
+  useCommandShortcut(() => setOpen((o) => !o));
 
   return (
     <div className="grid justify-items-center gap-6">
-      <Button
-        icon={<SearchIcon />}
-        keys="⌘K"
-        onClick={(e) => {
-          setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
-          setOpen(true);
-        }}
-      >
+      <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -362,8 +316,7 @@ function RecorderOpenDemo() {
         open={open}
         onOpenChange={setOpen}
         groups={TAKE_GROUPS}
-        openedBy={openedBy}
-        onSelect={(item: CommandItem) => setLast(`Picked ${item.label}`)}
+        onSelect={(item: CommandItem, query) => setLast(`Picked ${item.label}${query && item.id.startsWith("search") ? ` ${query}` : ""}`)}
       />
     </div>
   );
@@ -422,8 +375,7 @@ function RecorderPhoneDemo() {
           open={open}
           onOpenChange={setOpen}
           groups={TAKE_GROUPS}
-          openedBy="pointer"
-          onSelect={(item: CommandItem) => setLast(`Picked ${item.label}`)}
+          onSelect={(item: CommandItem, query) => setLast(`Picked ${item.label}${query && item.id.startsWith("search") ? ` ${query}` : ""}`)}
         />
       </div>
     </DeviceProvider>
@@ -434,58 +386,55 @@ function RecorderPhoneDemo() {
 
 const SITE_GROUPS: CommandGroup[] = [
   {
-    id: "pages",
-    heading: "Pages",
+    id: "recent",
+    heading: "Recent",
+    kind: "recent",
     items: [
-      { id: "posts", label: "Posts", icon: <FileIcon /> },
-      { id: "series", label: "Series", icon: <FolderIcon /> },
-      { id: "letter", label: "Letter", icon: <FileIcon /> },
-      { id: "settings", label: "Settings", icon: <SettingsIcon />, shortcut: "⌘," },
+      { id: "open-water", label: "Open water" },
+      { id: "letter", label: "Letter", shortcut: "G L" },
+    ],
+  },
+  {
+    id: "pages",
+    heading: "Go to",
+    items: [
+      { id: "posts", label: "Posts", shortcut: "G P" },
+      { id: "series", label: "Series" },
+      { id: "settings", label: "Settings", shortcut: "⌘," },
     ],
   },
   {
     id: "posts",
     heading: "Posts",
     items: [
-      { id: "open-water", label: "Open water", icon: <FileIcon /> },
-      { id: "dusk-tide", label: "Dusk tide", icon: <FileIcon /> },
-      { id: "silk", label: "Notes on a slow shutter", icon: <FileIcon /> },
-      { id: "garden", label: "What the garden did", icon: <FileIcon /> },
+      { id: "dusk-tide", label: "Dusk tide" },
+      { id: "silk", label: "Notes on a slow shutter" },
+      { id: "garden", label: "What the garden did" },
     ],
   },
   {
     id: "actions",
     heading: "Actions",
     items: [
-      { id: "new", label: "New post", icon: <PlusIcon />, shortcut: "⌘N" },
-      { id: "link", label: "Copy the site's link", icon: <CopyIcon />, shortcut: "⌘L" },
-      { id: "theme", label: "Switch theme", icon: <SunIcon /> },
-      { id: "reader", label: "Add a reader", icon: <UserIcon /> },
-      { id: "send", label: "Send issue 14 now", icon: <ArrowUpRightIcon />, disabled: true },
+      { id: "new", label: "New post", shortcut: "N" },
+      { id: "link", label: "Copy the site's link", shortcut: "⌘L" },
+      { id: "theme", label: "Switch theme" },
+      { id: "reader", label: "Add a reader" },
+      { id: "send", label: "Send issue 14 now", disabled: true },
     ],
   },
+  { id: "search", heading: "Search", kind: "fallback", items: [{ id: "search-posts", label: "Search the posts for" }] },
 ];
 
 function SiteOpenDemo() {
   const [open, setOpen] = useState(false);
-  const [openedBy, setOpenedBy] = useState<"keyboard" | "pointer">("keyboard");
   const [last, setLast] = useState("Nothing picked yet");
 
-  useCommandShortcut(() => {
-    setOpenedBy("keyboard");
-    setOpen((o) => !o);
-  });
+  useCommandShortcut(() => setOpen((o) => !o));
 
   return (
     <div className="grid justify-items-center gap-6">
-      <Button
-        icon={<SearchIcon />}
-        keys="⌘K"
-        onClick={(e) => {
-          setOpenedBy(e.detail === 0 ? "keyboard" : "pointer");
-          setOpen(true);
-        }}
-      >
+      <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
@@ -493,8 +442,7 @@ function SiteOpenDemo() {
         open={open}
         onOpenChange={setOpen}
         groups={SITE_GROUPS}
-        openedBy={openedBy}
-        onSelect={(item: CommandItem) => setLast(`Picked ${item.label}`)}
+        onSelect={(item: CommandItem, query) => setLast(`Picked ${item.label}${query && item.id.startsWith("search") ? ` ${query}` : ""}`)}
       />
     </div>
   );
@@ -556,7 +504,7 @@ export default function CommandMenuPage() {
       <Stage
         title="Open it"
         tier="responsive"
-        caption="⌘K or Ctrl+K opens it while this page is open, at once and with no animation, and closes it the same way. A click on Search animates it: the overlay fades on opacity only, the panel arrives in the material's way on the responsive tier and leaves with the quicker exit."
+        caption="⌘K or Ctrl+K opens it while this page is open, at once and with no animation, and closes it the same way. Before you type it shows the recent items. A click on Search animates it: the overlay fades on opacity only, the panel arrives in the material's way on the responsive tier and leaves with the quicker exit."
         code="OpenDemo"
         byWorld={{ flat: { demo: <SiteOpenDemo />, code: "SiteOpenDemo" }, device: { demo: <RecorderOpenDemo />, code: "RecorderOpenDemo" } }}
       >
@@ -567,7 +515,7 @@ export default function CommandMenuPage() {
         title="Keyboard and glide"
         tier="responsive"
         size="lg"
-        caption="The first enabled row is always lit. Arrows move and wrap, skipping disabled rows, and Enter fires only on the lit row. Esc clears the query first, then closes. The highlight glides to the row nearest the pointer, or follows the arrow keys with a focus ring. Typing changes the list instantly and the panel never animates its height."
+        caption="The first enabled row is always lit, a soft fill, and the letters you typed show at the title weight. Arrows move and wrap, skipping disabled rows, and Enter fires only on the lit row. Esc clears the query first, then closes. The highlight glides to the row nearest the pointer or follows the arrow keys. Typing changes the list instantly and the panel never animates its height."
         code="PanelDemo"
         byWorld={{ device: { demo: <RecorderPanelDemo />, code: "RecorderPanelDemo" } }}
       >
@@ -577,7 +525,7 @@ export default function CommandMenuPage() {
       <Stage
         title="Empty state"
         tier="instant"
-        caption="Filtering keeps the original order. When nothing matches, the panel says so and the footer drops the Enter hint, since there is nothing to open."
+        caption="Filtering keeps the original order and hides the recent items. When nothing matches, one grey line says so, Nothing called teel, and the nearest thing is offered with the query in it: Search the docs for teel."
         code="EmptyDemo"
         byWorld={{ device: { demo: <RecorderEmptyDemo />, code: "RecorderEmptyDemo" } }}
       >
@@ -588,7 +536,7 @@ export default function CommandMenuPage() {
         title="On a phone"
         tier="responsive"
         size="lg"
-        caption="The panel moves to the top edge and follows the visible screen, so the keyboard never covers a row. The key hints and row shortcuts go, a Cancel button sits beside the field, and the field keeps focus because typing is the point. Opened by a tap, it drops in from the top and is not draggable, because its list scrolls. This stage forces the phone layout on a desktop."
+        caption="The panel moves to the top edge and follows the visible screen, so the keyboard never covers a row. The row shortcuts go, a Cancel button sits beside the field, and the field keeps focus because typing is the point. Opened by a tap, it drops in from the top and is not draggable, because its list scrolls. This stage forces the phone layout on a desktop."
         code="PhoneDemo"
         byWorld={{ device: { demo: <RecorderPhoneDemo />, code: "RecorderPhoneDemo" } }}
       >

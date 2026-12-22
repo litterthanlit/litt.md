@@ -142,15 +142,12 @@ export function CartLine({ item, onQuantityChange, onRemove, locale, className =
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <NumberField
-            size="sm"
-            hideLabel
-            label={`Quantity of ${item.title}`}
-            min={1}
-            max={item.maxQuantity}
+            aria-label={`Quantity of ${item.title}`}
+            range={{ min: 1, max: item.maxQuantity }}
             required
             value={item.quantity}
             onValueChange={(q) => q !== null && onQuantityChange(q)}
-            className="w-28"
+            className="w-32"
           />
           <Button size="sm" variant="ghost" data-cart-remove="" aria-label={`Remove ${item.title}`} onClick={onRemove}>
             Remove

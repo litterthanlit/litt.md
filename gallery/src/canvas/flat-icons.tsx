@@ -359,7 +359,7 @@ function UseFrame({ dark }: { dark: boolean }) {
             ]}
           />
           <span className="text-caption text-fg-subtle">Tabs take words only; the icon rides in the label's children.</span>
-          <Callout icon={<I n="Coffee" />} title="Issue 14 goes out Friday at 9:00" description="4 min read, 1,204 readers this week." />
+          <Callout title="Issue 14 goes out Friday at 9:00">4 min read, 1,204 readers this week.</Callout>
         </div>
       </div>
       <Empty title="No drafts yet" action={<Button icon={<I n="Plus" />}>New post</Button>}>
