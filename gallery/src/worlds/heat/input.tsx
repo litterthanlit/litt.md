@@ -13,7 +13,7 @@ const field =
   "w-full min-w-0 rounded-none border border-line-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
-  "enabled:hover:border-fg " +
+  "enabled:not-aria-invalid:hover:border-fg " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled " +

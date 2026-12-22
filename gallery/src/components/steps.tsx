@@ -1,160 +1,128 @@
 /**
- * Steps: where someone is in a flow of a few steps, such as setting up a studio or checking out
- * (components.md, "Steps"). It says which steps are done, which one is now and what is left.
+ * Steps: where someone is in a flow of a few steps, such as checking out or setting up a studio
+ * (anatomies.md, "Steps").
  *
- * - Marks: the step marks Plan and Tool call use, so one mark means one thing everywhere: a check in a circle for done
- *   (--fg-muted), a half-filled circle for the current step (--fg, never spinning or pulsing) and an empty circle for
- *   what is left (--fg-subtle). Never a number in a colored disc and never the accent: a step is not an action.
- * - Words: the current step's label at the title weight in --fg, done ones in --fg-muted, the rest in --fg-subtle,
- *   with an optional description under each in the vertical form.
- * - Horizontal: one row, a hairline between steps, in --fg once the step before it is done. When its box is narrower
- *   than about 640px it becomes "Step 2 of 4", the current label, and a row of 4px rails, one per step, the done and
- *   current ones in --fg. The box decides, not the screen, so it also fits a narrow panel.
- * - Vertical: a column, with the hairline running down between the marks, for a side panel or a checklist.
- * - Going back: with onStepSelect, done steps are buttons that go back to that step. The current step and what is left
- *   are never buttons: a flow moves forward by its own Continue.
- * - Accessibility: an ordered list named by the label. The current step has aria-current="step", and each step's state
- *   is said in hidden text ("done", "current", "not started"). Nothing animates; the colors change at once.
- * - Flat: done is an ink disc with a tick, now an ink ring, to come the --line-control edge; connectors and rails are thin ink or grey pills.
+ * - Loud: the current step's name, in ink at the title weight.
+ * - Wide: a grey line, "Step two of four", over one row of words with a hairline between. A done step is grey with a
+ *   tick, later ones are grey. No circles, discs, beads or numbers.
+ * - Narrow: when its own box is under 29rem, the row becomes one sentence, "Step two of four · Shipping". The box
+ *   decides, not the screen, so it also fits a side panel. 29rem holds four ordinary words with their ticks and
+ *   hairlines, and it grows with the reader's text size; a longer row wraps rather than clips.
+ * - Finished (current is steps.length or more): "All four steps done", every step grey with its tick.
+ * - Going back: with onStepSelect, done steps are buttons. The current step and what is left never are, because a flow
+ *   moves forward by its own Continue. A step chosen this way keeps focus once it is the current one. In the narrow
+ *   form there is nothing to press, so keep a Back button beside it.
+ * - Accessibility: an ordered list inside a nav named by label. The current step has aria-current="step", and done
+ *   and not started are said in hidden text. The narrow form keeps the whole list for a screen reader.
+ * - Nothing animates.
  */
-import type { ReactNode } from "react";
-import { CheckIcon, StatusIcon } from "@/components/icons";
+import { useEffect, useRef } from "react";
+import { CheckIcon } from "@/components/icons";
+import { inWords } from "@/motion/words";
 
 export type Step = {
   /** Unique, and the React key. */
   id: string;
-  /** One or two words: "Details", "Team", "Billing". */
+  /** One or two words: "Cart", "Shipping", "Payment". */
   label: string;
-  /** A line under the label, in the vertical form only. */
-  description?: ReactNode;
 };
 
 export type StepsProps = {
-  /** What the flow is, as the list's name: "Set up your studio". */
-  label: string;
+  /** The steps, in the order someone takes them. */
   steps: Step[];
   /** The index of the step someone is on. Steps before it are done. Set it to steps.length once the flow is finished. */
   current: number;
   /** Makes done steps buttons that go back to that step. */
   onStepSelect?: (index: number) => void;
-  /** horizontal fits above a form; vertical fits a side panel or a checklist. */
-  orientation?: "horizontal" | "vertical";
+  /** What the flow is, as the name of its navigation: "Checkout". */
+  label: string;
+  /** Extra classes, such as a width. */
   className?: string;
 };
 
 type State = "done" | "current" | "todo";
-const SAID: Record<State, string> = { done: "done", current: "current", todo: "not started" };
-const INK: Record<State, string> = { done: "text-fg-muted", current: "text-fg font-title", todo: "text-fg-subtle" };
-const MARK: Record<State, "done" | "running" | "pending"> = { done: "done", current: "running", todo: "pending" };
+const SAID: Record<State, string> = { done: ", done", current: "", todo: ", not started" };
+const INK: Record<State, string> = { done: "text-fg-muted", current: "font-title text-fg", todo: "text-fg-subtle" };
 
-const back =
-  "rounded-control transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+const word = "inline-flex min-h-6 items-center gap-1.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-/* Flat's mark (proposals/flat-pill.md): done is an ink disc with a tick, now an ink ring, to come the 3:1 control edge. */
-const FLAT_MARK: Record<State, string> = {
-  done: "bg-fg text-canvas",
-  current: "border-2 border-fg",
-  todo: "border-[1.5px] border-line-control",
-};
-
-/** The mark, the label and the hidden state of one step, as a button when it can be gone back to. */
-function Label({ step, state, onSelect }: { step: Step; state: State; onSelect?: () => void }) {
-  const words = (
-    <>
-      {step.label}
-      <span className="sr-only">, {SAID[state]}</span>
-    </>
-  );
-  const mark = (
-    <>
-      <StatusIcon
-        status={MARK[state]}
-        className={"shrink-0 in-[[data-material=flat],[data-material=matte]]:hidden " + (state === "current" ? "text-fg" : state === "done" ? "text-fg-muted" : "text-fg-subtle")}
-      />
-      <span aria-hidden="true" data-depth-bead={state === "done" ? "" : undefined} className={"hidden size-4 shrink-0 place-items-center rounded-pill in-[[data-material=flat],[data-material=matte]]:grid " + FLAT_MARK[state]}>
-        {state === "done" && <CheckIcon className="size-3" />}
-      </span>
-    </>
-  );
-  return onSelect && state === "done" ? (
-    <button type="button" onClick={onSelect} className={"flex min-w-0 items-center gap-2 text-left text-small " + INK[state] + " " + back}>
-      {mark}
-      <span className="min-w-0 truncate">{words}</span>
-    </button>
-  ) : (
-    <span className={"flex min-w-0 items-center gap-2 text-small " + INK[state]}>
-      {mark}
-      <span className="min-w-0 truncate">{words}</span>
-    </span>
-  );
-}
-
-/** Where someone is in a flow of a few steps: done, now and what is left, in the step marks. */
-export function Steps({ label, steps, current, onStepSelect, orientation = "horizontal", className = "" }: StepsProps) {
+/** Where someone is in a flow of a few steps: said in words, then the steps in a row. */
+export function Steps({ steps, current, onStepSelect, label, className = "" }: StepsProps) {
   const stateOf = (i: number): State => (i < current ? "done" : i === current ? "current" : "todo");
-  const now = steps[Math.min(current, steps.length - 1)];
   const finished = current >= steps.length;
+  const now = steps[current];
 
-  if (orientation === "vertical") {
-    return (
-      <ol aria-label={label} className={"grid " + className}>
-        {steps.map((step, i) => {
-          const state = stateOf(i);
-          return (
-            <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2">
-              <div className="col-span-2">
-                <Label step={step} state={state} onSelect={onStepSelect && (() => onStepSelect(i))} />
-              </div>
-              {/* The hairline down to the next mark, in --fg once this step is done. */}
-              <span aria-hidden="true" className={"mx-auto w-px " + (i < steps.length - 1 ? (state === "done" ? "bg-fg in-[[data-material=flat],[data-material=matte]]:bg-fg" : "bg-line in-[[data-material=flat],[data-material=matte]]:bg-surface-3") : "") + " in-[[data-material=flat],[data-material=matte]]:w-0.5 in-[[data-material=flat],[data-material=matte]]:rounded-pill"} />
-              <div className={"pb-6 text-small text-fg-subtle " + (i === steps.length - 1 ? "pb-0" : "")}>
-                {step.description && <p className="pt-1">{step.description}</p>}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    );
-  }
+  /* The button that was pressed becomes plain words, which would drop focus to the page. */
+  const chosen = useRef<number | null>(null);
+  const here = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (chosen.current === current) here.current?.focus();
+    chosen.current = null;
+  }, [current]);
 
   return (
-    <div className={"@container w-full " + className}>
-      {/* Wide: every step in one row. */}
-      <ol aria-label={label} className="hidden items-center gap-3 @min-[40rem]:flex">
+    <nav aria-label={label} className={"@container w-full " + className}>
+      <p className="text-body text-fg @min-[29rem]:mb-2 @min-[29rem]:text-small @min-[29rem]:text-fg-muted">
+        {finished ? (
+          `All ${inWords(steps.length)} steps done`
+        ) : (
+          <>
+            Step {inWords(current + 1)} of {inWords(steps.length)}
+            {now && (
+              <span className="@min-[29rem]:hidden">
+                {" · "}
+                <span className="font-title">{now.label}</span>
+              </span>
+            )}
+          </>
+        )}
+      </p>
+
+      <ol role="list" className="m-0 hidden list-none flex-wrap items-center gap-x-2.5 gap-y-1 p-0 @min-[29rem]:flex">
         {steps.map((step, i) => {
           const state = stateOf(i);
+          const words = (
+            <>
+              {state === "done" && <CheckIcon size={13} aria-hidden="true" className="shrink-0" />}
+              <span>
+                {step.label}
+                <span className="sr-only">{SAID[state]}</span>
+              </span>
+            </>
+          );
           return (
-            <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="flex min-w-0 flex-1 items-center gap-3 last:flex-none">
-              <Label step={step} state={state} onSelect={onStepSelect && (() => onStepSelect(i))} />
-              {i < steps.length - 1 && <span aria-hidden="true" className={"h-px min-w-6 flex-1 in-[[data-material=flat],[data-material=matte]]:h-0.5 in-[[data-material=flat],[data-material=matte]]:rounded-pill " + (state === "done" ? "bg-fg in-[[data-material=flat],[data-material=matte]]:bg-fg" : "bg-line in-[[data-material=flat],[data-material=matte]]:bg-surface-3")} />}
+            <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="flex flex-1 items-center gap-2.5 whitespace-nowrap text-body last:flex-none">
+              {state === "done" && onStepSelect ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    chosen.current = i;
+                    onStepSelect(i);
+                  }}
+                  className={"matter-target relative cursor-pointer hover:text-fg " + word + " " + INK.done}
+                >
+                  {words}
+                </button>
+              ) : (
+                <span ref={state === "current" ? here : undefined} tabIndex={state === "current" ? -1 : undefined} className={word + " " + INK[state]}>
+                  {words}
+                </span>
+              )}
+              {i < steps.length - 1 && <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-line" />}
             </li>
           );
         })}
       </ol>
 
-      {/* Narrow: where you are in words, and one rail per step. */}
-      <div className="grid gap-2 @min-[40rem]:hidden">
-        <p className="flex items-baseline justify-between gap-4">
-          <span className="text-small font-title text-fg">{finished ? "All steps done" : now?.label}</span>
-          <span className="text-caption font-normal tabular-nums text-fg-subtle">
-            {finished ? `${steps.length} of ${steps.length}` : `Step ${current + 1} of ${steps.length}`}
-          </span>
-        </p>
-        <ol aria-label={label} className="flex gap-1">
-          {steps.map((step, i) => {
-            const state = stateOf(i);
-            return (
-              <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="flex-1">
-                <span className={"block h-1 rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-pill " + (state === "todo" ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3" : "bg-fg in-[[data-material=flat],[data-material=matte]]:bg-fg")} />
-                <span className="sr-only">
-                  {step.label}, {SAID[state]}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
+      {/* Narrow: the sentence is all that shows, and a screen reader still hears every step. */}
+      <ol role="list" className="sr-only @min-[29rem]:hidden">
+        {steps.map((step, i) => (
+          <li key={step.id} aria-current={i === current ? "step" : undefined}>
+            {step.label}
+            {SAID[stateOf(i)]}
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }

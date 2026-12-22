@@ -197,9 +197,6 @@ const RECIPES = {
               <CardPicker legend="Plan, wide" name="plan-wide" defaultValue="pro" options={CARD_PLANS} />
             </div>
           </div>
-          <div data-testid="card-picker-sm" style={{ width: 320 }}>
-            <CardPicker size="sm" legend="Layout" defaultValue="list" options={["List", "Grid", "Board"].map((l) => ({ value: l.toLowerCase(), label: l, picture: <span data-testid="card-picker-picture" style={{ display: "block", width: 16, height: 16, background: "currentColor" }} /> }))} />
-          </div>
         </div>`,
   },
   popover: {
@@ -234,15 +231,14 @@ const RECIPES = {
         </form>`,
   },
   form: {
-    needs: ["FormSection", "Fieldset", "ErrorSummary", "FormActions"],
-    jsx: `<form noValidate className="w-full max-w-xl" aria-label="Form smoke">
-          <ErrorSummary errors={[{ id: "smoke-email", message: "Enter an email." }]} focusKey={1} />
+    needs: ["Form", "FormSection", "Fieldset", "FormActions"],
+    jsx: `<Form className="max-w-xl" aria-label="Form smoke" onSubmit={() => [{ id: "smoke-email", message: "Enter an email." }]}>
           <FormSection title="Profile" description="Shown to clients.">
             <input id="smoke-email" aria-label="Email" />
             <Fieldset legend="Invoice address" description="On every invoice."><input aria-label="Street" /></Fieldset>
           </FormSection>
-          <FormActions className="mt-12"><@Btn type="submit">Save</@Btn><@Btn type="button">Cancel</@Btn></FormActions>
-        </form>`,
+          <FormActions><@Btn type="submit">Save</@Btn><@Btn type="button">Cancel</@Btn></FormActions>
+        </Form>`,
   },
   switch: {
     needs: ["Switch"],
@@ -435,7 +431,7 @@ const RECIPES = {
     needs: ["TokenInput"],
     state: [`const [senders, setSenders] = useState<string[]>(["@stripe.com", "ramp.com", "brex.com"]);`],
     jsx: `<form className="grid w-full max-w-md gap-4" data-testid="matter-token-input" aria-label="Token input smoke" onSubmit={(e) => e.preventDefault()}>
-          <TokenInput label="Mail from" name="from" collapseAfter={1} placeholder="Add a sender" hint="Press Enter or a comma to add one." value={senders} onValueChange={setSenders} validate={(v) => /^[a-z0-9.@-]+$/.test(v) || \`\${v} has characters a domain cannot.\`} />
+          <TokenInput label="Mail from" name="from" value={senders} onValueChange={setSenders} validate={(v) => /^[a-z0-9.@-]+$/.test(v) || \`\${v} has characters a domain cannot.\`} />
         </form>`,
   },
   heatmap: {
@@ -677,11 +673,11 @@ const RECIPES = {
   },
   "code-input": {
     needs: ["CodeInput"],
-    jsx: `<div data-testid="matter-code-input"><CodeInput label="Sign-in code" defaultValue="246" help="We sent six digits to ines@halo.studio." /></div>`,
+    jsx: `<div data-testid="matter-code-input"><CodeInput label="Enter the code we sent to ines@halo.studio" defaultValue="246" /></div>`,
   },
   "file-drop": {
     needs: ["FileDrop", "FileList", "FileRow"],
-    jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="matter-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} hint="PDF or images, up to 10 MB" onFiles={() => {}} /><FileList label="Project files"><FileRow name="halo-brief.pdf" size={2516582} /><FileRow name="brand-fonts.zip" size={6291456} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,
+    jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="matter-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} maxSize={10485760} onFiles={() => {}} /><FileList label="Project files"><FileRow file={{ name: "halo-brief.pdf", size: 2516582 }} /><FileRow file={{ name: "brand-fonts.zip", size: 6291456 }} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,
   },
   steps: {
     needs: ["Steps"],
@@ -713,7 +709,7 @@ const RECIPES = {
   "action-bar": {
     needs: ["ActionBar"],
     state: [`const [abCount, setAbCount] = useState(3);`],
-    jsx: `<div className="w-full" data-testid="matter-action-bar"><ActionBar count={abCount} noun="projects" onClear={() => setAbCount(0)}><@Btn type="button">Archive</@Btn></ActionBar></div>`,
+    jsx: `<div className="w-full" data-testid="matter-action-bar"><ActionBar count={abCount} noun="projects" onClear={() => setAbCount(0)}><@Btn type="button" variant="ghost">Archive</@Btn></ActionBar></div>`,
   },
   tree: {
     needs: ["Tree"],
@@ -1240,7 +1236,6 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
       if (has("card-picker")) {
         const narrow = item("card-picker").getByTestId("card-picker-form");
         const wide = item("card-picker").getByTestId("card-picker-wide");
-        const small = item("card-picker").getByTestId("card-picker-sm");
         /* The described-by text of a radio, as a screen reader reads it after the name. */
         const description = (radio) => radio.evaluate((el) => (el.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" "));
         const cards = (scope) => scope.locator("label").evaluateAll((ls) => ls.map((l) => { const r = l.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }));
@@ -1251,39 +1246,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!said.includes("Unlimited projects and previews.") || !said.includes("$12 a month")) throw new Error(`Pro's description is "${said}"`);
           return said;
         });
-        /* Press's body (wave two): every card is a plate in the tray, filled --matter-block; the picked one alone is raised
-           (its own lift, the block's own fill), the rest seated a step darker. So: the picked card is the block, no card
-           is the accent, and one card wears a lift no other card shares. */
-        await attempt("card picker: one raised block per tray, filled --matter-block, never the accent", async () => {
+        /* The chosen card is told by its ring alone: 2px on it, a hairline on every other, and no fill of its own. */
+        await attempt("card picker: a 2px ring on the chosen card only, never a fill", async () => {
           await page.mouse.move(0, 0);
-          const fills = [], allFills = [];
-          for (const scope of [narrow, wide, small]) {
-            const cards = await scope.locator("label").evaluateAll((els) =>
-              els.map((el) => ({ fill: getComputedStyle(el).backgroundColor, shadow: getComputedStyle(el).boxShadow, picked: !!el.querySelector("input:checked") })),
+          for (const scope of [narrow, wide]) {
+            const cs = await scope.locator("label").evaluateAll((els) =>
+              els.map((el) => ({ fill: getComputedStyle(el).backgroundColor, ring: getComputedStyle(el.querySelector("[data-edge]")).borderTopWidth, picked: !!el.querySelector("input:checked") })),
             );
-            const filled = cards.map((c) => c.fill).filter((c) => c !== "rgba(0, 0, 0, 0)" && c !== "transparent");
-            if (!filled.length) throw new Error("a picker has no filled card");
-            const picked = cards.filter((c) => c.picked);
-            if (picked.length !== 1) throw new Error(`a picker has ${picked.length} picked cards`);
-            const raised = cards.filter((c) => c.shadow === picked[0].shadow).length;
-            if (raised !== 1) throw new Error(`${raised} cards wear the picked card's lift, expected the one raised block`);
-            fills.push(picked[0].fill);
-            allFills.push(...filled);
+            if (cs.filter((c) => c.picked).length !== 1) throw new Error("a picker should have one chosen card");
+            if (!cs.every((c) => c.ring === (c.picked ? "2px" : "1px"))) throw new Error(`rings: ${JSON.stringify(cs)}`);
+            if (new Set(cs.map((c) => c.fill)).size !== 1) throw new Error(`the chosen card has its own fill: ${JSON.stringify(cs)}`);
           }
-          const [block, accentFill] = await page.evaluate(() => {
-            const probe = document.createElement("div");
-            document.body.append(probe);
-            probe.style.background = "var(--matter-block)";
-            const b = getComputedStyle(probe).backgroundColor;
-            probe.style.background = "var(--matter-accent)";
-            const a = getComputedStyle(probe).backgroundColor;
-            probe.remove();
-            return [b, a];
-          });
-          if (fills.some((f) => f !== block)) throw new Error(`the block is ${fills.join(", ")}, --matter-block is ${block}`);
-          if (block === accentFill) throw new Error(`the block is the accent (${accentFill})`);
-          if (allFills.includes(accentFill)) throw new Error(`a card is filled with the accent (${accentFill})`);
-          return block;
+          return "2px on the chosen, 1px on the rest, one fill";
         });
         await attempt("card picker: a click picks, and the arrow keys skip a disabled card", async () => {
           const team = narrow.getByRole("radio", { name: "Team", exact: true });
@@ -1301,23 +1275,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (sent !== "team") throw new Error(`the form sends plan=${sent}`);
           return "plan=team";
         });
-        await attempt("card picker: stacked at 360px, one row at 720px, every card the same size", async () => {
-          const n = await cards(narrow), w = await cards(wide);
-          const same = (cs) => cs.every((c) => Math.abs(c.w - cs[0].w) <= 1 && Math.abs(c.h - cs[0].h) <= 1);
-          if (!(n.every((c) => c.x === n[0].x) && new Set(n.map((c) => c.y)).size === n.length)) throw new Error(`360px is not stacked: ${JSON.stringify(n)}`);
-          /* A seated Press card sits --press-depth lower than the raised one, so a row is one y within 2px. */
-          if (!(w.every((c) => Math.abs(c.y - w[0].y) <= 2) && new Set(w.map((c) => c.x)).size === w.length)) throw new Error(`720px is not one row: ${JSON.stringify(w)}`);
-          if (!same(n) || !same(w)) throw new Error(`cards differ in size: ${JSON.stringify({ n, w })}`);
-          return `rows ${n[0].w}x${n[0].h}, columns ${w[0].w}x${w[0].h}`;
-        });
-        await attempt("card picker: sm draws tiles, the word under the picture, under 72px tall", async () => {
-          const tiles = await cards(small);
-          if (tiles.some((t) => t.h >= 72) || !tiles.every((t) => Math.abs(t.y - tiles[0].y) <= 2)) throw new Error(`tiles: ${JSON.stringify(tiles)}`);
-          const tile = small.locator("label").first();
-          const pic = await tile.getByTestId("card-picker-picture").boundingBox();
-          const word = await tile.getByText("List", { exact: true }).boundingBox();
-          if (!pic || !word || word.y < pic.y + pic.height) throw new Error(`the word is not under the picture: ${JSON.stringify({ pic, word })}`);
-          return `${tiles.length} tiles, ${tiles[0].h}px tall`;
+        await attempt("card picker: one column at 360px and 720px, rows 8px apart", async () => {
+          for (const [scope, width] of [[narrow, 360], [wide, 720]]) {
+            const cs = await cards(scope);
+            if (!cs.every((c) => c.x === cs[0].x && Math.abs(c.w - width) <= 1)) throw new Error(`${width}px is not one column: ${JSON.stringify(cs)}`);
+            if (!cs.slice(1).every((c, i) => Math.abs(c.y - cs[i].y - cs[i].h - 8) <= 1)) throw new Error(`rows are not 8px apart: ${JSON.stringify(cs)}`);
+          }
+          return "one column at both widths";
         });
       }
       if (has("list")) {
@@ -1661,20 +1625,20 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("form")) {
-        await attempt("error summary takes focus and names its fields", async () => {
-          // The summary takes focus once, when it mounts, and earlier steps have moved focus since: start from a fresh page.
+        await attempt("a failed submit lists what to fix, takes focus and links to the field", async () => {
           await page.reload({ waitUntil: "networkidle" });
           await page.waitForTimeout(600);
-          const summary = item("form").getByRole("region", { name: "Fix 1 field to save" });
-          await summary.waitFor({ state: "visible", timeout: 5000 });
-          const focused = await summary.evaluate((el) => el === document.activeElement);
-          if (!focused) throw new Error("the error summary did not take focus");
+          await item("form").getByRole("button", { name: "Save" }).click();
+          const list = item("form").getByRole("group", { name: "One thing to fix" });
+          await list.waitFor({ state: "visible", timeout: 5000 });
+          const focused = await list.evaluate((el) => el === document.activeElement);
+          if (!focused) throw new Error("the list of problems did not take focus");
           const hash = await page.evaluate(() => location.hash);
           await item("form").getByRole("link", { name: "Enter an email." }).click();
           const onField = await page.evaluate(() => document.activeElement?.id);
-          if (onField !== "smoke-email") throw new Error(`the summary link focused ${onField}, not the field`);
-          if ((await page.evaluate(() => location.hash)) !== hash) throw new Error("the summary link changed the URL hash");
-          return "focus on the summary, then on the field";
+          if (onField !== "smoke-email") throw new Error(`the link focused ${onField}, not the field`);
+          if ((await page.evaluate(() => location.hash)) !== hash) throw new Error("the link changed the URL hash");
+          return "focus on the list, then on the field";
         });
       }
       if (has("switch")) {
@@ -2006,7 +1970,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         await attempt("color picker opens on the area, the keys and the hex change it, the form sends the hex", async () => {
           const field = item("color-picker").getByRole("button", { name: /^Brand color/ });
           const before = (await field.textContent())?.trim() ?? "";
-          if (!before.startsWith("#2f5bd3")) throw new Error(`the field reads "${before}"`);
+          if (!before.startsWith("#2F5BD3")) throw new Error(`the field reads "${before}"`);
           await field.click();
           const dialog = page.getByRole("dialog", { name: "Brand color" });
           await dialog.waitFor({ state: "visible", timeout: 5000 });
@@ -2890,47 +2854,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("token-input")) {
-        await attempt("token input folds to +2, validates, adds on a comma, removes by key and posts its values", async () => {
+        await attempt("token input adds on a comma, marks a bad value, takes the last back into the text and posts its values", async () => {
           const form = item("token-input").locator("[data-testid=matter-token-input]");
           const input = form.getByRole("textbox", { name: "Mail from" });
           await input.waitFor({ state: "visible", timeout: 5000 });
           const field = input.locator("xpath=ancestor::div[contains(@class,'cursor-text')][1]");
-          const color = (name) =>
-            page.evaluate((n) => {
-              const probe = document.createElement("span");
-              probe.style.color = `var(${n})`;
-              document.body.append(probe);
-              const c = getComputedStyle(probe).color;
-              probe.remove();
-              return c;
-            }, name);
           const posted = () => page.evaluate(() => new FormData(document.querySelector("[data-item=token-input] [data-testid=matter-token-input]")).getAll("from").join("|"));
-          const note = () => input.evaluate((el) => document.getElementById(el.getAttribute("aria-describedby") ?? "")?.textContent ?? "");
+          const note = () => input.evaluate((el) => document.getElementById((el.getAttribute("aria-describedby") ?? "").split(" ").at(-1))?.textContent ?? "");
           await page.waitForTimeout(500);
-          const more = field.locator("li[aria-label='2 more']");
-          if ((await field.locator("li").count()) !== 2 || (await more.textContent()) !== "+2") throw new Error("an unfocused field with three values and collapseAfter 1 should show one token and +2");
           const box = await field.boundingBox();
-          const tokenH = await field.locator("li").first().evaluate((el) => Math.round(el.getBoundingClientRect().height));
-          const x = await form.getByRole("button", { name: "Remove @stripe.com" }).boundingBox();
-          // Press's remove button is a 20px block on the token (a 44px target on a finger, through its ::before).
-          if (Math.round(box.height) !== 44 || tokenH !== 24 || Math.round(x.width) !== 20) throw new Error(`field ${box.height}px, token ${tokenH}px, remove button ${x.width}px: expected 44, 24 and 20`);
-          // Its edge is the Input's cut: the slot's shaded top wall and the field's lit lower wall, no drawn line.
-          const edge = await field.evaluate((el) => getComputedStyle(el).boxShadow);
-          const cut = await page.evaluate(() => {
-            const probe = document.createElement("span");
-            probe.style.boxShadow = "var(--matter-slot-shade),var(--matter-field-shade)";
-            document.body.append(probe);
-            const c = getComputedStyle(probe).boxShadow;
-            probe.remove();
-            return c;
-          });
-          if (!edge.endsWith(cut)) throw new Error(`the field edge is "${edge}", not the cut of --matter-slot-shade and --matter-field-shade ("${cut}")`);
+          const tagH = await field.locator("li > span").first().evaluate((el) => Math.round(el.getBoundingClientRect().height));
+          if (Math.round(box.height) !== 44 || tagH !== 24) throw new Error(`field ${box.height}px, Tag ${tagH}px: expected 44 and 24`);
           await field.click({ position: { x: box.width - 20, y: box.height / 2 } });
-          await page.waitForTimeout(500);
-          if ((await field.locator("li").count()) !== 3) throw new Error("focusing the field should open it to all three tokens");
-          const ring = await field.evaluate((el) => getComputedStyle(el).boxShadow);
-          const focus = await color("--matter-focus");
-          if (!ring.includes(focus)) throw new Error(`the focused field has no --matter-focus ring: "${ring}"`);
           await page.keyboard.type("invoice.com,");
           await page.waitForTimeout(400);
           if ((await posted()) !== "@stripe.com|ramp.com|brex.com|invoice.com") throw new Error(`a comma should add invoice.com; the form posts "${await posted()}"`);
@@ -2938,24 +2873,27 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (said !== "Added invoice.com") throw new Error(`the live region says "${said}"`);
           await page.keyboard.type("bad value");
           await page.keyboard.press("Enter");
-          if ((await input.inputValue()) !== "bad value" || (await input.getAttribute("aria-invalid")) !== "true") throw new Error("a rejected value should stay in the input and mark it invalid");
-          if (!(await note()).includes("has characters a domain cannot")) throw new Error(`the message under the field reads "${await note()}"`);
-          await input.fill("");
-          if ((await input.getAttribute("aria-invalid")) !== null) throw new Error("changing the text should clear the rejection");
+          if ((await input.getAttribute("aria-invalid")) !== "true" || !(await posted()).endsWith("|bad value")) throw new Error("a value that fails should be a Tag, stay in the value and mark the field");
+          if (!(await note()).includes("has characters a domain cannot")) throw new Error(`the line under the field reads "${await note()}"`);
           await page.keyboard.press("Backspace");
           await page.waitForTimeout(300);
-          if ((await posted()) !== "@stripe.com|ramp.com|brex.com") throw new Error(`Backspace in an empty input should remove the last pick; the form posts "${await posted()}"`);
+          if ((await input.inputValue()) !== "bad value" || (await input.getAttribute("aria-invalid")) !== null) throw new Error("Backspace should take the last value back into the text and clear the mark");
+          await input.fill("");
           await page.keyboard.press("ArrowLeft");
           const onButton = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-          if (onButton !== "Remove brex.com") throw new Error(`ArrowLeft focused "${onButton}", not "Remove brex.com"`);
+          if (onButton !== "Remove invoice.com") throw new Error(`ArrowLeft focused "${onButton}", not "Remove invoice.com"`);
           await page.keyboard.press("ArrowRight");
           if (!(await input.evaluate((el) => el === document.activeElement))) throw new Error("ArrowRight past the last remove button should return to the input");
           await form.getByRole("button", { name: "Remove @stripe.com" }).click();
           await page.waitForTimeout(300);
-          if ((await posted()) !== "ramp.com|brex.com") throw new Error(`the x should remove @stripe.com; the form posts "${await posted()}"`);
+          if ((await posted()) !== "ramp.com|brex.com|invoice.com") throw new Error(`the x should remove @stripe.com; the form posts "${await posted()}"`);
+          if (!(await input.evaluate((el) => el === document.activeElement))) throw new Error("removing with the mouse should return focus to the field");
+          await page.keyboard.type("acme.com,");
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-token-input.png`) });
-          await page.evaluate(() => document.activeElement?.blur());
-          return "+2, 44/24/20px, the cut, comma, validate, keys, posted values";
+          await input.evaluate((el) => el.blur());
+          await page.waitForTimeout(300);
+          if (!(await field.textContent()).includes("Four added")) throw new Error("four values should fold into words when focus leaves");
+          return "44/24px, comma, a marked value, Backspace into the text, keys, posted values, the fold";
         });
       }
       if (has("heatmap")) {

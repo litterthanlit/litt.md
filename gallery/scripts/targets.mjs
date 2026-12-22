@@ -33,7 +33,7 @@ const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));
 const selfTest = args.includes("--self-test");
-const only = (get("pages", selfTest ? "press,press/button,press/token-input" : "") || "").split(",").filter(Boolean);
+const only = (get("pages", selfTest ? "press,press/button,press/list" : "") || "").split(",").filter(Boolean);
 const CONCURRENCY = Number(get("concurrency", "6"));
 const { shard, shards } = parseShard(get("shard", "1/1"));
 const WIDTH = 390;
@@ -216,7 +216,7 @@ const which = shards > 1 ? ` (shard ${shard}/${shards})` : "";
 
 if (selfTest) {
   const caught = [...new Set(found.filter((f) => /position: static/.test(f.what)).map((f) => f.id))];
-  const smallPages = pages.filter((id) => /\/token-input$/.test(id));
+  const smallPages = pages.filter((id) => /\/list$/.test(id));
   const tooSmall = smallPages.filter((id) => found.some((f) => f.id === id && / by \d+px$/.test(f.what)));
   const missed = [...pages.filter((id) => !caught.includes(id)).map((id) => `${id} (unpositioned)`), ...smallPages.filter((id) => !tooSmall.includes(id)).map((id) => `${id} (under 24px)`)];
   console.log(`targets self-test: with every target unpositioned, the check failed ${caught.length} of ${pages.length} pages; with every hit area gone, ${tooSmall.length} of ${smallPages.length} pages with small controls (${took}).`);

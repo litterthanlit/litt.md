@@ -117,7 +117,6 @@ function Plan() {
     <Plate>
       <CardPicker
         legend="Plan"
-        size="sm"
         value={plan}
         onValueChange={setPlan}
         options={PLANS.map(({ value, label, description, price }) => ({ value, label, description, detail: `$${price} / mo` }))}
@@ -162,8 +161,6 @@ function Invite() {
       </div>
       <TokenInput
         label="Emails"
-        hint="Press Enter or a comma after each address."
-        placeholder="name@company.com"
         value={people}
         onValueChange={(v) => {
           setPeople(v);

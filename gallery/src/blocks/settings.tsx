@@ -3,10 +3,10 @@
  * Swap the saved values at the top for your user's, and `save` for your request; the sections and their words stay.
  *
  * One left-aligned column of sections: the profile, what we email you about, and how the app looks to you, then Save
- * and Cancel. From 1024 up each section's title takes the left third. A failed save puts a summary on top that takes
- * focus, and a good one ends in a toast. Deleting the studio sits apart, after a hairline, behind a slide to confirm.
+ * and Cancel. A failed save puts a list of what to fix on top, which takes focus, and each field says its own error; a
+ * good one says "Settings saved." in the same place. Deleting the studio sits apart, after a hairline, behind a slide to confirm.
  * Save is the one accent fill. Render it inside your app's shell (the dashboard block's AppShell, for one), and mount
- * the Toaster once near your root so the saved toast shows.
+ * the Toaster once near your root so the toast after a delete shows.
  *
  * Under Depth it is the rows instead: no title and no boxes, grey section labels over rows whose names are the loud
  * thing, switches at the row's end, and Change and Delete waiting for the pointer or focus, then a dialog that says what
@@ -15,7 +15,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
-import { ErrorSummary, Fieldset, FormActions, FormSection, type FormError } from "@/components/form";
+import { Fieldset, Form, FormActions, FormSection, type FormError } from "@/components/form";
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
@@ -70,20 +70,18 @@ function check(v: Values, ids: Ids): FormError[] {
 }
 
 /**
- * Pretends to save for a moment, then runs onSaved. Await your request here instead.
+ * Pretends to save for a moment. Await your request here instead.
  */
-function useSave(onSaved: () => void) {
+function useSave() {
   const [saving, setSaving] = useState(false);
   const timer = useRef(0);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const save = () => {
+  const save = async () => {
     setSaving(true);
-    timer.current = window.setTimeout(() => {
-      setSaving(false);
-      onSaved();
-    }, 1200);
+    await new Promise<void>((done) => (timer.current = window.setTimeout(done, 1200)));
+    setSaving(false);
   };
   return { saving, save };
 }
@@ -97,20 +95,19 @@ function SettingsForm() {
   const [saved, setSaved] = useState(SAVED);
   const [values, setValues] = useState(SAVED);
   const [errors, setErrors] = useState<FormError[]>([]);
-  const [failedSaves, setFailedSaves] = useState(0);
-  const { saving, save } = useSave(() => {
-    setSaved(values);
-    toast({ message: "Settings saved" });
-  });
+  const { saving, save } = useSave();
+  /* The form's list of problems stays until the next submit, so Cancel starts the form afresh to clear it. */
+  const [afresh, setAfresh] = useState(0);
+  const cancel = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (afresh) cancel.current?.focus();
+  }, [afresh]);
 
-  /* A change to one setting that keeps the rest. A field that was wrong is checked again as you type. */
+  /* A change to one setting that keeps the rest. */
   const set =
     <K extends keyof Values>(key: K) =>
-    (value: Values[K]) => {
-      const next = { ...values, [key]: value };
-      setValues(next);
-      if (errors.length) setErrors(check(next, ids));
-    };
+    (value: Values[K]) =>
+      setValues((v) => ({ ...v, [key]: value }));
   const text = (key: "name" | "email") => ({
     id: ids[key],
     value: values[key],
@@ -119,27 +116,24 @@ function SettingsForm() {
   });
 
   return (
-    <div className="@container grid w-full max-w-3xl grid-cols-1 gap-12">
+    <div className="@container grid w-full max-w-md grid-cols-[minmax(0,1fr)] gap-8">
       <header className="grid gap-1">
         <Heading level={1} className="text-h1 text-fg">Settings</Heading>
         <p className="text-body text-fg-muted">Your profile, your email and how {STUDIO} looks to you.</p>
       </header>
 
-      <form
-        noValidate
+      <Form
+        key={afresh}
         aria-label="Account settings"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (saving) return;
+        onSubmit={async () => {
           const found = check(values, ids);
           setErrors(found);
-          if (found.length) return setFailedSaves((n) => n + 1);
-          save();
+          if (found.length) return found;
+          await save();
+          setSaved(values);
+          return "Settings saved.";
         }}
       >
-        {/* With errors, the summary comes first, and Profile takes the 48px and the hairline every later section has. */}
-        <ErrorSummary errors={errors} focusKey={failedSaves} />
-
         <FormSection title="Profile" description="Shown to the clients you invite to a project.">
           <TextField label="Name" autoComplete="name" {...text("name")} />
           <TextField label="Email" type="email" inputMode="email" autoComplete="email" {...text("email")} />
@@ -184,25 +178,27 @@ function SettingsForm() {
           />
         </FormSection>
 
-        <FormActions align="fields" className="mt-12">
+        <FormActions>
           <Button type="submit" variant="primary" pending={saving}>
             Save changes
           </Button>
           <Button
+            ref={cancel}
             variant="ghost"
             disabled={saving}
             onClick={() => {
               setValues(saved);
+              if (errors.length) setAfresh((n) => n + 1);
               setErrors([]);
             }}
           >
             Cancel
           </Button>
         </FormActions>
-      </form>
+      </Form>
 
       {/* Apart from the form: it is not saved with it, and a slide is harder to do by accident than a press. */}
-      <div className="border-t border-line pt-12">
+      <div>
         <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy.`}>
           <Confirm
             label={`Slide to delete ${STUDIO}`}

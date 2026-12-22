@@ -20,6 +20,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useTransform, type Mo
 import { Button } from "@/components/button";
 import { EditIcon, PlusIcon, StatusDot, TerminalIcon, TrashIcon } from "@/components/icons";
 import { byWorld, useExit, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { inWords } from "@/motion/words";
 import { CheckpointsDeviceBody } from "@/worlds/device/checkpoints";
 
 export type Checkpoint = {
@@ -62,9 +63,8 @@ export const CHECKPOINTS: Checkpoint[] = [
 
 export const ROW = 36;
 export const VERB = { edit: "Edited", run: "Ran", create: "Created", delete: "Deleted" } as const;
-const ONES = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 /** A count of turns in words up to twenty, digits above: "three turns", "one turn", "no turns". */
-export const turnsIn = (n: number) => `${Number.isInteger(n) && n >= 0 && n <= 20 ? ONES[n] : n} ${n === 1 ? "turn" : "turns"}`;
+export const turnsIn = (n: number) => `${inWords(n)} ${n === 1 ? "turn" : "turns"}`;
 export const fileName = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
 /** What undoing `turns` would do: files brought back and files taken away. */

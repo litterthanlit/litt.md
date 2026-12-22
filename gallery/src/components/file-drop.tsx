@@ -1,49 +1,47 @@
 /**
- * File drop: where someone adds files, by dropping them or choosing them, and where they watch them upload
- * (components.md, "File drop").
+ * File drop (taste/anatomies.md, File drop): where someone adds files, and where they watch them upload.
  *
- * - FileDrop is the area. This file is the contract; the look is a body per material (below).
- * - On a touch screen nothing is dragged in, so the words say "Add files" and the button does the work.
- * - Choosing: Choose files opens the file picker; so does a click anywhere on the area. Only the button is a tab stop.
- * - Checking: files whose type is not in accept or whose size is over maxSize are turned away, each with a sentence
- *   under the area that says which file and why. The rest go to onFiles. The sentences go when the next files come.
- * - FileList and FileRow show what was added: one row per file, its name, its size, and while it uploads a
- *   progress rail under the name. A failed file says why in --danger and offers Retry. Remove is a button named for
- *   its file, and says Cancel while the file uploads.
- * - Dragging is counted, because enter and leave fire for children too; the words say what a drop will do. A body shows
- *   it on the instant tier and under forced colors keeps an outline.
- * - Disabled lies flat: no drop and no tab stop. The words stay --fg-subtle, because they still say something (when
- *   it opens again), as a disabled Slide to confirm's do.
- * - One contract, four bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the checking, the
- *   drag count, the picker and its hidden input, the alert, the list and the row's actions. It resolves them once into
- *   FileDropBodyProps and FileRowBodyProps and renders the body the material picks (byWorld).
- *   - PressBody and PressRowBody, below: a plate that stands (--block, --plate-lift) with a deep tray cut into it
- *     (--tray, --tray-shade) that holds a raised arrow block (--block, --block-lift), the words and Choose files. While
- *     files are over it the tray goes deeper (--slot, --slot-shade) and its lower wall catches the light. The list is
- *     a tray of slats: each file a raised block with its name, size and a Progress rail cut into it.
- *   - worlds/flat/file-drop.tsx: a sheet of paper on the grey ground with an ink circle, the words and a Choose files
- *     pill, ringed in ink while a file is over it. The list is a second sheet; each file a line of words on it with
- *     Retry and Remove as words.
- *   - worlds/device/file-drop.tsx: a slot with an engraved legend over LCD glass and a Choose key; each file a line of
- *     glass whose upload lights segments in steps.
- *   - worlds/rack/file-drop.tsx: a well (--tray) in a dashed edge, lit in the ink while a file is over it; the files
- *     are thin rows on one panel, each on a hairline.
+ * - Loud: the sentence that says what to do ("Drop PDFs here, or choose files"). The part writes it from `accept`, and
+ *   "choose files" is a real button drawn as an underlined word. On a touch screen nothing can be dragged in, so the
+ *   sentence is the button alone ("Choose PDFs"), 44px tall.
+ * - The dashed well is the one box that carries. It is unfilled at rest; with a file over it the line turns solid ink
+ *   and the floor takes a soft fill, so the state never rests on colour. A grey line under the sentence says the size
+ *   limit. A click anywhere in the well opens the picker; only the button is a tab stop.
+ * - A file it can't take gets its own row under the well: the danger mark, the reason and a × to dismiss it. It is
+ *   announced once, and goes when the next files come.
+ * - FileList and FileRow show what was added: rows split by a hairline, the name in ink, the size in grey, a × when
+ *   reached for, and a thin data line under the row while it uploads. A failed row says why and offers Retry. The app
+ *   does the uploading; a row draws the progress it is given.
+ * - Bodies: a world draws the well in its own line and corner (worlds/<world>/file-drop.tsx) and the rows in its own
+ *   hairline. This file is the contract and Press's body; Matte uses Depth's and Plain uses Press's.
+ * - Motion: none beyond the well's own colour, on the instant tier.
  */
 import { useId, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { ArrowUpIcon, FileIcon, RetryIcon, StatusDot, XIcon } from "@/components/icons";
-import { Progress, named } from "@/components/progress";
+import { XCircleIcon, XIcon } from "@/components/icons";
 import { byWorld, useDevice, useMaterial } from "@/motion";
+import { inWords } from "@/motion/words";
 import { FileDropDeviceBody, FileRowDeviceBody } from "@/worlds/device/file-drop";
 import { FileDropFlatBody, FileRowFlatBody } from "@/worlds/flat/file-drop";
 import { FileDropHeatBody, FileRowHeatBody } from "@/worlds/heat/file-drop";
 import { FileDropRackBody, FileRowRackBody } from "@/worlds/rack/file-drop";
 
+const MB = 1024 * 1024;
+
 /** 2048 to "2.0 KB": the size in the units people read. */
-export function formatSize(bytes: number): string {
+function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${bytes < 10 * 1024 ? (bytes / 1024).toFixed(1) : Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes < MB) return `${bytes < 10 * 1024 ? (bytes / 1024).toFixed(1) : Math.round(bytes / 1024)} KB`;
+  return `${(bytes / MB).toFixed(1)} MB`;
+}
+
+/* A limit is read in a sentence, so a small whole number of megabytes is said in words. */
+function limitWords(bytes: number): string {
+  const mb = bytes / MB;
+  if (Number.isInteger(mb) && mb >= 1 && mb <= 20) return `${inWords(mb)} ${mb === 1 ? "megabyte" : "megabytes"}`;
+  if (mb >= 1024) return `${+(mb / 1024).toFixed(1)} GB`;
+  if (mb >= 1) return `${+mb.toFixed(1)} MB`;
+  return formatSize(bytes);
 }
 
 /** Does a file match one entry of an accept list: ".pdf", "image/*" or "image/png"? */
@@ -54,50 +52,122 @@ function matches(file: File, rule: string): boolean {
   return file.type.toLowerCase() === r;
 }
 
-export type FileRejection = { file: File; reason: string };
+type Kind = { many: string; one: string };
+
+const office = (app: string, ...rules: string[]) =>
+  Object.fromEntries(rules.map((r) => [r, { many: `${app} files`, one: `${app === "Excel" ? "an" : "a"} ${app} file` }]));
+
+const KINDS: Record<string, Kind> = {
+  ".pdf": { many: "PDFs", one: "a PDF" },
+  "application/pdf": { many: "PDFs", one: "a PDF" },
+  "image/*": { many: "images", one: "an image" },
+  "video/*": { many: "videos", one: "a video" },
+  "audio/*": { many: "sound files", one: "a sound file" },
+  ".csv": { many: "CSV files", one: "a CSV file" },
+  "text/csv": { many: "CSV files", one: "a CSV file" },
+  "image/svg+xml": { many: "SVG files", one: "an SVG file" },
+  "text/plain": { many: "text files", one: "a text file" },
+  ".txt": { many: "text files", one: "a text file" },
+  "text/*": { many: "text files", one: "a text file" },
+  ...office("Word", ".doc", ".docx", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+  ...office("Excel", ".xls", ".xlsx", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+  ...office("PowerPoint", ".ppt", ".pptx", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
+};
+
+/* What any file is called, and one the well can't put a name to. */
+const ANY: Kind = { many: "files", one: "a file" };
+
+/* Any other entry is named by its extension or its subtype: ".zip" is "ZIP files". */
+function kindOf(rule: string): Kind {
+  const r = rule.trim().toLowerCase();
+  const known = KINDS[r];
+  if (known) return known;
+  const name = (r.startsWith(".") ? r.slice(1) : (r.split("/")[1] ?? r).replace(/^x-/, "")).toUpperCase();
+  if (!/^[A-Z0-9]+$/.test(name)) return ANY;
+  /* "an MP4 file", "an SVG file", "a FLAC file": the article follows how the name is said, not only its first letter. */
+  return { many: `${name} files`, one: `${/^([AEIOX]|MP|SVG|SRT|HTML|RTF|M4|STL)/.test(name) ? "an" : "a"} ${name} file` };
+}
+
+const joined = (words: string[]) => (words.length < 2 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`);
+
+/** What the files are called, several and one: "PDFs or images", "a PDF or an image". */
+function namesOf(accept: string[] | undefined): Kind {
+  const kinds = [...new Map((accept ?? []).map((r) => [kindOf(r).many, kindOf(r)])).values()];
+  if (!kinds.length || kinds.includes(ANY)) return ANY; // one type without a name, and a list of the others would be wrong
+  return { many: joined(kinds.map((k) => k.many)), one: joined(kinds.map((k) => k.one)) };
+}
+
+/* A row's ×: a 24px box under a mouse and 44px on a coarse pointer, drawn when its row is reached for. */
+const REACH =
+  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted opacity-0 hover:text-fg " +
+  "transition-opacity duration-(--dur-instant) ease-matter group-hover/row:opacity-100 group-focus-within/row:opacity-100 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus " +
+  "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
+
+/* The one row every list here is made of, before a world gives it its hairline. */
+const ROW = "group/row grid min-h-11 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-2 py-1.5";
 
 /* ------------------------------------------------------------------ FileDrop */
 
 export type FileDropProps = {
-  /** What the files are for, as the area's name: "Project files". Screen readers hear it with the button. */
+  /** What the files are for, as the area's name: "Supplier invoices". Screen readers hear it with the button. */
   label: string;
-  /** The types it takes, as a file input's accept: [".pdf", "image/*"]. Leave it out to take any file. */
+  /** The types it takes, as a file input's accept: [".pdf", "image/*"]. The sentence is written from it. Leave it out to take any file. */
   accept?: string[];
-  /** The largest file it takes, in bytes. */
+  /** The largest file it takes, in bytes. The line under the sentence says it. */
   maxSize?: number;
   /** Takes several files at once. Default true. */
   multiple?: boolean;
   /** Runs with the files that passed the checks, in the order they came. */
   onFiles: (files: File[]) => void;
-  /** Runs with the files that were turned away and why. The area also says it under itself. */
-  onReject?: (rejected: FileRejection[]) => void;
-  /** The line under "Drop files here": the types and the limit, "PDF or images, up to 10 MB". */
-  hint?: ReactNode;
+  /** No drop, no picker and no tab stop. Say why, and when it opens again, beside it. */
   disabled?: boolean;
+  /** Extra classes for the wrapper, such as a width. */
   className?: string;
+  /** The id of the choose button, for a link from an error summary. */
+  id?: string;
 };
 
-/** An area to drop files on or choose them from. It checks type and size, says what it turned away, and hands over the rest. */
-export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, onReject, hint, disabled = false, className = "" }: FileDropProps) {
+type Rejection = { key: string; name: string; reason: string };
+
+/** A dashed well to drop files on or choose them from. It checks type and size, says what it can't take, and hands over the rest. */
+export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, disabled = false, className = "", id }: FileDropProps) {
   const { coarse } = useDevice();
   const input = useRef<HTMLInputElement>(null);
-  const hintId = useId();
-  const [over, setOver] = useState(0); // how many dragged items are over the area: enter and leave fire for children too
-  const [turnedAway, setTurnedAway] = useState<FileRejection[]>([]);
+  const button = useRef<HTMLButtonElement>(null);
+  const sentenceId = useId();
+  const limitId = useId();
+  const batch = useRef(0);
+  const [over, setOver] = useState(0); // how many dragged items are over the well: enter and leave fire for children too
+  const [turnedAway, setTurnedAway] = useState<Rejection[]>([]);
+  const [said, setSaid] = useState<{ batch: number; words: string }>({ batch: 0, words: "" });
+  const Well = byWorld(useMaterial(), { press: PressWell, flat: FileDropFlatBody, device: FileDropDeviceBody, rack: FileDropRackBody, heat: FileDropHeatBody });
+  const Row = byWorld(useMaterial(), { press: PressRow, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody });
+
+  const names = namesOf(accept);
+  const each = maxSize === undefined ? "" : `Up to ${limitWords(maxSize)}${multiple ? " each" : ""}`;
 
   const take = (list: FileList | null) => {
     if (!list || disabled) return;
     const files = [...list].slice(0, multiple ? undefined : 1);
     const ok: File[] = [];
-    const no: FileRejection[] = [];
+    const no: Rejection[] = [];
+    batch.current += 1;
     for (const file of files) {
-      if (accept?.length && !accept.some((r) => matches(file, r))) no.push({ file, reason: `${file.name} is not a type this takes.` });
-      else if (maxSize !== undefined && file.size > maxSize) no.push({ file, reason: `${file.name} is ${formatSize(file.size)}, over the ${formatSize(maxSize)} limit.` });
+      const key = `${batch.current}-${no.length}`;
+      if (accept?.length && !accept.some((r) => matches(file, r))) no.push({ key, name: file.name, reason: `${file.name} isn't ${names === ANY ? "a type this takes" : names.one}` });
+      else if (maxSize !== undefined && file.size > maxSize) no.push({ key, name: file.name, reason: `${file.name} is over ${limitWords(maxSize)}` });
       else ok.push(file);
     }
     setTurnedAway(no);
-    if (no.length) onReject?.(no);
+    setSaid({ batch: batch.current, words: no.map((r) => r.reason).join(". ") });
     if (ok.length) onFiles(ok);
+  };
+
+  const dismiss = (key: string) => {
+    setTurnedAway((all) => all.filter((r) => r.key !== key));
+    setSaid((s) => ({ ...s, words: "" })); // taking words away is not announced
+    button.current?.focus();
   };
 
   const dragging = over > 0 && !disabled;
@@ -123,211 +193,223 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, onR
       setOver(0);
       take(e.dataTransfer.files);
     },
-    /* A click anywhere chooses files too; the button is the keyboard's way in, so the area is no tab stop. */
+    /* A click anywhere chooses files too; the button is the keyboard's way in, so the well is no tab stop. */
     onClick: (e) => {
       if (!disabled && !(e.target as Element).closest("button")) input.current?.click();
     },
   };
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: FileDropFlatBody, device: FileDropDeviceBody, rack: FileDropRackBody, heat: FileDropHeatBody });
+
+  const choose = (words: string) => (
+    <button
+      ref={button}
+      id={id}
+      type="button"
+      disabled={disabled}
+      aria-describedby={[coarse ? "" : sentenceId, each ? limitId : ""].filter(Boolean).join(" ") || undefined}
+      onClick={() => input.current?.click()}
+      className={
+        "matter-target relative inline-block cursor-pointer rounded-control font-title underline underline-offset-4 " +
+        "decoration-[color-mix(in_oklab,var(--fg)_30%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
+        "pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:no-underline"
+      }
+    >
+      {words}
+    </button>
+  );
 
   return (
-    <div className={"grid grid-cols-[minmax(0,1fr)] gap-3 " + className}>
-      <Body
-        area={area}
-        words={dragging ? (multiple ? "Drop to add these files" : "Drop to add this file") : coarse ? "Add files" : "Drop files here"}
-        hint={hint}
-        hintId={hintId}
-        dragging={dragging}
-        disabled={disabled}
-        chooseLabel={multiple ? "Choose files" : "Choose a file"}
-        onChoose={() => input.current?.click()}
-        picker={
-          <input
-            ref={input}
-            type="file"
-            tabIndex={-1}
-            aria-hidden="true"
-            className="sr-only"
-            multiple={multiple}
-            accept={accept?.join(",")}
-            disabled={disabled}
-            onChange={(e) => {
-              take(e.target.files);
-              e.target.value = ""; // so choosing the same file again still counts
-            }}
-          />
-        }
-      />
-      {/* What was turned away, and why. An alert, because it answers what the person just did. */}
-      <div role="alert" className="grid gap-1 empty:hidden">
-        {turnedAway.map((r) => (
-          /* status-ok: field error */
-          <p key={r.file.name + r.file.size} className="text-small text-danger">
-            {r.reason}
+    <div className={"grid grid-cols-[minmax(0,1fr)] " + className}>
+      <Well area={area} dragging={dragging} disabled={disabled}>
+        <p id={sentenceId} className={"text-body text-balance " + (disabled ? "text-fg-subtle" : "text-fg")}>
+          {coarse ? (
+            choose(`Choose ${multiple ? names.many : names.one}`)
+          ) : (
+            <>
+              Drop {multiple ? names.many : names.one} here, or {choose(multiple ? "choose files" : "choose a file")}
+            </>
+          )}
+        </p>
+        {each && (
+          <p id={limitId} className="text-small text-fg-subtle">
+            {each}
           </p>
-        ))}
+        )}
+        <input
+          ref={input}
+          type="file"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only"
+          multiple={multiple}
+          accept={accept?.join(",")}
+          disabled={disabled}
+          onChange={(e) => {
+            take(e.target.files);
+            e.target.value = ""; // so choosing the same file again still counts
+          }}
+        />
+      </Well>
+      {/* Said once, as they arrive. A new batch is a new node, so the same reason twice is still said. */}
+      <div role="alert" className="sr-only">
+        <span key={said.batch}>{said.words}</span>
       </div>
+      {turnedAway.length > 0 && (
+        <ul aria-label={`${label}, not added`} className="grid grid-cols-[minmax(0,1fr)]">
+          {turnedAway.map((r) => (
+            <Row key={r.key} className={ROW}>
+              {/* status-ok: field error */}
+              <p className="flex min-w-0 items-start gap-2 text-small wrap-anywhere text-danger">
+                <XCircleIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-mark" />
+                {r.reason}
+              </p>
+              <button type="button" aria-label={`Dismiss ${r.name}`} onClick={() => dismiss(r.key)} className={REACH}>
+                <XIcon size={12} aria-hidden="true" />
+              </button>
+            </Row>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
 
 /**
- * What the contract hands the area's body: the drag, the picker and the words, resolved once. A body draws the group
- * (`area`: its role, name, drag and drop handlers and the click that chooses, kept whole, plus its own className and
- * data-body), the words, the hint, a Choose button that calls onChoose and is described by the hint, and the hidden
- * `picker` input, which it renders anywhere inside the group. It says dragging and disabled without color alone: the
- * words change, and a disabled area has no tab stop.
+ * What the contract hands the well's body: the group's own attributes (`area`: its role, name, drag and drop handlers
+ * and the click that chooses, to be kept whole) and what stands in it. The body adds its line, corner, fill and
+ * data-body, and says `dragging` with a solid line as well as a fill.
  */
 export type FileDropBodyProps = {
   area: ComponentProps<"div">;
-  /** "Drop files here", "Drop to add these files" while dragging, or "Add files" on a touch screen. */
-  words: string;
-  hint?: ReactNode;
-  /** The hint's id, which the Choose button names with aria-describedby. */
-  hintId: string;
   dragging: boolean;
   disabled: boolean;
-  /** "Choose files", or "Choose a file" when it takes one. */
-  chooseLabel: string;
-  onChoose: () => void;
-  /** The hidden file input. */
-  picker: ReactNode;
+  children: ReactNode;
 };
 
-/**
- * Press, the instrument: a plate that stands on the page (--block, --plate-lift) with a deep tray cut into it
- * (--tray, --tray-shade, 4px in, its corners the plate's less those 4px). In the tray stands the arrow on a raised
- * block (--block, --block-lift), then the words, and Choose files at the end. While files are over it the tray goes
- * deeper: its floor is the slot's (--slot, a step toward --fg) and its walls are the slot's (--slot-shade), whose lower wall catches
- * the light. The words change too, so it is never said by depth alone. Disabled lies flat: --surface-2 with the
- * hairline, and a tray that is only a --surface-3 floor.
- */
-function PressBody({ area, words, hint, hintId, dragging, disabled, chooseLabel, onChoose, picker }: FileDropBodyProps) {
+/* The well's room and layout, the same in every world. */
+const WELL = "grid justify-items-center gap-1 px-4 py-6 text-center transition-colors duration-(--dur-instant) ease-matter ";
+
+/* Press, the instrument: a dashed cut line at the surface radius; solid ink over a tray floor while a file is over it. */
+function PressWell({ area, dragging, disabled, children }: FileDropBodyProps) {
   return (
     <div
       {...area}
       data-body="press"
       className={
-        "rounded-surface p-1 forced-colors:border " +
-        (disabled ? "cursor-not-allowed bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]" : "cursor-pointer bg-block shadow-(--plate-lift)")
+        WELL +
+        "rounded-surface -outline-offset-2 " +
+        (dragging
+          ? "cursor-pointer bg-tray outline-2 outline-solid outline-fg forced-colors:outline-[Highlight]"
+          : "outline-1 outline-dashed " + (disabled ? "cursor-not-allowed outline-line" : "cursor-pointer outline-line-control"))
       }
     >
-      <div
-        className={
-          "flex flex-wrap items-center gap-4 rounded-[calc(var(--radius-surface)-4px)] p-4 transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter forced-colors:border sm:flex-nowrap sm:p-5 " +
-          (disabled
-            ? "bg-surface-3"
-            : dragging
-              ? "bg-[color-mix(in_oklab,var(--slot),var(--fg)_6%)] shadow-(--slot-shade) forced-colors:outline-2 forced-colors:outline-solid forced-colors:outline-[Highlight]"
-              : "bg-tray shadow-(--tray-shade)")
-        }
-      >
-        <span
-          aria-hidden="true"
-          className={
-            "grid size-8 shrink-0 place-items-center rounded-control forced-colors:border " +
-            (disabled ? "bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]" : "bg-block text-fg shadow-(--block-lift)")
-          }
-        >
-          <ArrowUpIcon />
-        </span>
-        <div className="grid min-w-0 flex-1 basis-40 gap-1">
-          <p className={"text-body font-title " + (disabled ? "text-fg-subtle" : "text-fg")}>{words}</p>
-          {/* The hint is on the tray's floor, a step darker than the plate, so it takes the full ink to keep 4.5:1 there. */}
-          {hint && (
-            <p id={hintId} className={"text-small " + (disabled ? "text-fg-subtle" : "text-fg")}>
-              {hint}
-            </p>
-          )}
-        </div>
-        <Button size="sm" variant="secondary" disabled={disabled} aria-describedby={hint ? hintId : undefined} onClick={onChoose}>
-          {chooseLabel}
-        </Button>
-        {picker}
-      </div>
+      {children}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ FileList and FileRow */
 
-/* Press: the list is a tray, and each file stands in it as a slat. Flat: rows parted by space on a sheet of paper. Device: lines of glass. Rack: one panel of thin rows. */
-const listLook = {
-  press: "gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border ",
-  flat: "matter-paper gap-1 rounded-surface bg-surface-1 px-5 py-3 forced-colors:border ",
-  device: "gap-2 ",
-  rack: "overflow-hidden rounded-surface border border-line-strong bg-surface-1 [&>li:last-child]:border-b-0 ",
-  heat: "overflow-hidden rounded-none border border-line-strong bg-canvas ",
-};
+/** What the contract hands a row's body: what stands in the row. The body adds its hairline and data-body. */
+export type FileRowBodyProps = { className: string; children: ReactNode };
+
+/* Press: a row on the cut line. */
+function PressRow({ className, children }: FileRowBodyProps) {
+  return (
+    <li data-body="press" className={className + " border-b border-line"}>
+      {children}
+    </li>
+  );
+}
 
 /** The files that were added, one row each. Name it, so a screen reader knows whose files these are. */
-export function FileList({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
-  const material = useMaterial();
+export function FileList({
+  label,
+  children,
+  className = "",
+}: {
+  /** Whose files these are: "Invoices added". */
+  label: string;
+  /** The FileRows. */
+  children: ReactNode;
+  /** Extra classes for the list. */
+  className?: string;
+}) {
   return (
-    <ul aria-label={label} className={"grid grid-cols-[minmax(0,1fr)] " + byWorld(material, listLook) + className}>
+    <ul aria-label={label} className={"grid grid-cols-[minmax(0,1fr)] " + className}>
       {children}
     </ul>
   );
 }
 
 export type FileRowProps = {
-  name: string;
-  /** In bytes. */
-  size?: number;
+  /** The file: its name, and its size in bytes when you know it. A browser's File fits. */
+  file: { name: string; size?: number };
   /** How far the upload is, 0 to 100. Leave it out once the file is in. */
   progress?: number;
-  /** Why the upload failed. Shown in --danger under the name, with Retry. */
+  /** Why the upload failed, said in the row beside the danger mark. */
   error?: ReactNode;
+  /** Offers Retry on a failed row. */
   onRetry?: () => void;
+  /** Offers the ×, which says Cancel while the file uploads and Remove after. */
   onRemove?: () => void;
 };
 
-/** What the contract hands a row's body: the row's props and whether it is uploading (a rail shows, and Remove says Cancel). */
-export type FileRowBodyProps = FileRowProps & { uploading: boolean };
-
-/** One file in a FileList: its name and size, a Progress rail while it uploads, why it failed, Retry and Remove. */
-export function FileRow(props: FileRowProps) {
-  const uploading = props.progress !== undefined && props.progress < 100 && !props.error;
-  const Body = byWorld(useMaterial(), { press: PressRowBody, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody });
-  return <Body {...props} uploading={uploading} />;
-}
-
-/**
- * Press, a slat: a raised block (--block, --block-lift) standing in the list's tray, 4px in, its corners the tray's less
- * those 4px. Its name and size are on its face, a Progress rail is cut into it under them, and Retry and Remove are
- * ghost icon buttons at its end.
- */
-function PressRowBody({ name, size, progress, error, uploading, onRetry, onRemove }: FileRowBodyProps) {
+/** One file in a FileList: its name and size, a thin line while it uploads, why it failed, Retry and the ×. */
+export function FileRow({ file, progress, error, onRetry, onRemove }: FileRowProps) {
+  const Row = byWorld(useMaterial(), { press: PressRow, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody });
+  const { name, size } = file;
+  const uploading = progress !== undefined && progress < 100 && !error;
+  const percent = Math.round(Math.max(0, Math.min(100, progress ?? 0)));
   return (
-    <li
-      data-body="press"
-      className="flex items-center gap-3 rounded-[calc(var(--radius-surface)-4px)] bg-block py-3 pr-2 pl-4 shadow-(--block-lift) forced-colors:border"
-    >
-      <FileIcon className="shrink-0 text-fg-muted" />
-      <div className="grid min-w-0 flex-1 gap-2">
-        <p className="flex items-baseline justify-between gap-4">
-          <span className="min-w-0 truncate text-caption font-normal text-fg">{name}</span>
-          {size !== undefined && <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{formatSize(size)}</span>}
-        </p>
-        {uploading && !error && <Progress label={named("Uploading", name)} value={progress ?? 0} />}
-        {error && (
-          <p className="flex items-center gap-1.5 text-small text-fg">
-            <StatusDot tone="danger" />
-            {error}
-          </p>
-        )}
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
+    <Row className={ROW}>
+      <p className="flex min-w-0 items-baseline justify-between gap-3">
+        <span className="min-w-0 truncate text-small text-fg" title={name}>
+          {name}
+        </span>
+        {size !== undefined && <span className="shrink-0 text-caption font-normal tabular-nums text-fg-subtle">{formatSize(size)}</span>}
+      </p>
+      <span className="flex items-center gap-2 justify-self-end">
         {error && onRetry && (
-          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label={`Retry ${name}`} onClick={onRetry} />
+          <Button size="sm" variant="ghost" aria-label={`Retry ${name}`} onClick={onRetry}>
+            Retry
+          </Button>
         )}
-        {onRemove && (
-          <Button icon={<XIcon />} size="sm" variant="ghost" aria-label={uploading ? `Cancel ${name}` : `Remove ${name}`} onClick={onRemove} />
+        {onRemove ? (
+          <button type="button" aria-label={`${uploading ? "Cancel" : "Remove"} ${name}`} onClick={onRemove} className={REACH}>
+            <XIcon size={12} aria-hidden="true" />
+          </button>
+        ) : (
+          /* Its room is kept, so sizes line up down the list. */
+          <span aria-hidden="true" className="w-6" />
         )}
-      </div>
-      <span role="status" className="sr-only">
-        {error ? `Uploading ${name}: failed.` : ""}
       </span>
-    </li>
+      {uploading && (
+        <div
+          role="progressbar"
+          aria-label={`Uploading ${name}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          aria-valuetext={`${percent}%`}
+          className="col-span-2 h-[3px] overflow-hidden rounded-control bg-slot forced-colors:border"
+        >
+          {/* Only a transform changes as the value grows. */}
+          <div
+            data-line=""
+            className="h-full w-full origin-left bg-data-blue transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"
+            style={{ transform: `scaleX(${percent / 100})` }}
+          />
+        </div>
+      )}
+      {error && (
+        <p className="col-span-2 flex min-w-0 items-start gap-2 text-small text-fg">
+          <XCircleIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-mark" />
+          <span className="min-w-0">{error}</span>
+        </p>
+      )}
+      <span role="status" className="sr-only">
+        {error ? `Uploading ${name}: failed.` : progress !== undefined && progress >= 100 ? `Uploading ${name}: done.` : ""}
+      </span>
+    </Row>
   );
 }

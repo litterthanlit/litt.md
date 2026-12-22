@@ -713,6 +713,8 @@ export function inspectDepthControls(id) {
       "Disclosure rows expand in place and use the enclosing list surface."],
   ];
   const byPage = {
+    "action-bar": ['[data-depth-float="action-bar"] button[data-variant="danger"]', "A destructive action in the bar is red words with no fill; the bar is the one surface (anatomy: Action bar)."],
+    "file-drop": ['[role="group"] p > button.underline', "The choose button is an underlined word in the well's sentence (anatomy: File drop)."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
     "menu": ['button.text-left.rounded-control', "The pointer menu's targets are the document rows and thumbnail cards."],
     "file-changes": ['button[aria-expanded], textarea[data-bare]', "File names expand a diff in place. The page's Composer asks on its own paper (see composer)."],
@@ -722,6 +724,7 @@ export function inspectDepthControls(id) {
     "run-list": ['button[data-run-row]', "A run row is one grey line. The selected row is lifted and an unselected row only tints on hover."],
     "scroll-area": ['button.text-left', "The contact list scrolls as one surface."],
     "table": ['th button', "Sort and filter labels stay in the table header."],
+    "steps": ['nav li > button', "A done step is a grey word in the row that links back. A face would break the row (anatomy: words with a hairline between)."],
     "plan": ['button[aria-expanded][aria-controls].text-small', "The count line is one grey line that opens the steps in place (anatomy: Plan)."],
     "run": ['button[aria-expanded][aria-controls].text-small', "The steps line is one grey line that opens the steps in place (anatomy: Run)."],
     "thinking": ['[data-state] > button.group', "Disclosure text expands the transcript in place."],

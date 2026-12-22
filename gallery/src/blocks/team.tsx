@@ -14,7 +14,7 @@ import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
 import { Dialog } from "@/components/dialog";
-import { MoreIcon, PlusIcon } from "@/components/icons";
+import { MoreIcon, PlusIcon, XCircleIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
@@ -22,6 +22,7 @@ import { Table } from "@/components/table";
 import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
 import { Heading } from "@/components/framed";
+import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
 
@@ -46,15 +47,17 @@ const ROLES: { value: Exclude<Role, "owner">; label: string; can: string }[] = [
 ];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const check = (v: string) => (EMAIL.test(v) ? true : `${v} is not a full address.`);
 /** "One person", "Four people": the number in words, and the noun that goes with it. */
-const count = (n: number, one: string, many = `${one}s`) => `${WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
 
 /* ----------------------------------------------------------------- the invite dialog */
 
 function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (emails: string[], role: Role) => void }) {
   /* The footer's Send invites submits the form by its id, so the id is this dialog's own. */
   const formId = useId();
+  const errorId = `${formId}-error`;
+  const emailsId = `${formId}-emails`;
   const [open, setOpen] = useState(false);
   const [emails, setEmails] = useState<string[]>([]);
   const [role, setRole] = useState<Exclude<Role, "owner">>("editor");
@@ -63,7 +66,9 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!emails.length) return setError("Add at least one address.");
-    if (emails.length > seatsLeft) return setError(`There ${seatsLeft === 1 ? "is one seat" : `are ${seatsLeft} seats`} left. Remove an address, or add seats first.`);
+    /* The field already says what is wrong with an address, so go back to it rather than say it twice. */
+    if (emails.some((v) => check(v) !== true)) return document.getElementById(emailsId)?.focus();
+    if (emails.length > seatsLeft) return setError(`There ${seatsLeft === 1 ? "is one seat" : `are ${inWords(seatsLeft)} seats`} left. Remove an address, or add seats first.`);
     onInvite(emails, role);
     setOpen(false);
   };
@@ -94,18 +99,27 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
       >
         Each one gets an email with a link that joins the studio.
         <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
-          <TokenInput
-            label="Email addresses"
-            hint="Press Enter or a comma after each address."
-            placeholder="name@studio.com"
-            value={emails}
-            onValueChange={(next) => {
-              setEmails(next);
-              if (error) setError(null);
-            }}
-            validate={(v) => (EMAIL.test(v) ? true : `${v} is not a full address.`)}
-            error={error}
-          />
+          <div className="grid gap-1">
+            <TokenInput
+              id={emailsId}
+              label="Email addresses"
+              value={emails}
+              onValueChange={(next) => {
+                setEmails(next);
+                if (error) setError(null);
+              }}
+              validate={check}
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? errorId : undefined}
+            />
+            {error && (
+              /* status-ok: a field's validation note */
+              <p id={errorId} role="alert" className="flex items-center gap-2 text-small text-danger">
+                <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
+                <span>{error}</span>
+              </p>
+            )}
+          </div>
           <div className="grid gap-2">
             <div className="grid gap-2">
               <span aria-hidden="true" className="text-small text-fg-muted">Role</span>

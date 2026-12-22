@@ -17,7 +17,7 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 const inputBase =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start border border-line-control bg-block " +
   "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
-  "enabled:group-hover/choice:border-fg enabled:group-hover/choice:bg-(--block-hover) " +
+  "enabled:not-aria-invalid:group-hover/choice:border-fg enabled:group-hover/choice:bg-(--block-hover) " +
   "aria-invalid:border-danger " +
   "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-2 " +
   "forced-colors:border " +

@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["type", "select", "drag", "press"],
   summary:
-    "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast, the view's one expressive moment. Save is the one accent fill.",
+    "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one accent fill.",
   summaryByWorld: {
     flat: "An account's settings as rows, with no title and no boxes: grey section labels over rows whose names are the loud thing, switches at the row's end, and Change and Delete that wait for the pointer or focus. Change opens a dialog with one field; Delete asks first and says what it removes.",
   },
@@ -36,7 +36,7 @@ function PhoneDemo() {
 }
 
 const DESKTOP_CAPTION =
-  "From 1024 up each section's title takes the left third and its fields the rest; in this frame they stack. Clear the name and press Save: the summary on top takes focus, its links move to the fields, and each error clears as you fix it. A good save shows the button's loading state, then the toast. Cancel puts back every saved value. Deleting the studio is apart from the form and is never saved with it: slide the thumb to the end, or press it and confirm with the keys.";
+  "One column, each section a heading under a hairline. Clear the name and press Save: the list on top says one thing to fix and takes focus, its link moves to the field, and the field says it too. Fix it and save: the button shows its loading state, then the words say it is saved. Cancel puts back every saved value. Deleting the studio is apart from the form and is never saved with it: slide the thumb to the end, or press it and confirm with the keys.";
 const PHONE_CAPTION =
   "One column. The fields and the controls grow to 44px for a finger, Save and Cancel go full width with Save on top, and the slide to confirm spans the column.";
 

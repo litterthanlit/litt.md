@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   group: "Navigation",
   verbs: ["select", "press"],
   summary:
-    "Things inside things, opened a level at a time: a project's files, a docs site's pages. Rows of 32px indented 16px a level, with a hairline guide down each level, and the selected row in the selected segment's look. The chevron turns on the responsive tier and the children appear in place, with nothing growing. It has the keys of a file tree.",
+    "Things inside things, opened a level at a time: a project's files, a docs site's pages. The selected row is the one that stands out; the rest are words in ink, set in by level. A row's detail waits until you reach for it, and it has the keys of a file tree.",
   tiers: ["instant", "responsive"],
 };
 
@@ -19,20 +19,20 @@ export const docs: PageDocs = {
   exports: ["Tree"],
   usage: `import { Tree, type TreeNode } from "@/components/tree";
 
-// An item with children (even none yet) is a branch. detail sits at the end of the row.
+// An item with children (even none yet) is a branch. detail shows when the row is reached for.
 const files: TreeNode[] = [
   { id: "src", label: "src", children: [
-    { id: "src/app", label: "app", children: [
-      { id: "src/app/layout.tsx", label: "layout.tsx", detail: "M" },
+    { id: "src/components", label: "components", children: [
+      { id: "src/components/tree.tsx", label: "tree.tsx", detail: "5 kB" },
     ] },
   ] },
   { id: "package.json", label: "package.json" },
 ];
 
-<Tree label="Files" items={files} defaultExpanded={["src", "src/app"]} onSelect={(id) => open(id)} />
+<Tree label="Project files" items={files} defaultExpanded={["src", "src/components"]} onSelect={(id) => open(id)} />
 
-// Inside a raised panel, so the selected row steps up from surface-1.
-<Tree label="Pages" items={pages} on="surface-1" />`,
+// One kind of thing needs no icons.
+const pages: TreeNode[] = [{ id: "install", label: "Install", icon: null }];`,
   use: [
     "A hierarchy people move through and open parts of: a project's files, a docs site's pages, nested folders of assets.",
     "A side panel that picks what the main area shows, such as the file a diff is about.",
@@ -54,9 +54,9 @@ const files: TreeNode[] = [
   a11y: [
     "role=\"tree\" named by the label; each row is a treeitem with its level, its place among its siblings, aria-expanded on a branch and aria-selected.",
     "One Tab stop, on the selected row (or the first), and the arrow keys inside, as in a file manager.",
-    "The nesting is drawn by indent and a hairline guide, never by color alone.",
-    "Rows are 44px tall on a touch screen.",
-    "The chevron's turn is the only motion; under reduced motion it snaps.",
+    "A row's detail is always read out. On screen it shows on hover or focus, and always on a touch screen and in forced colors.",
+    "The selected row is set at weight as well as filled, so color is not the only sign. Rows are 44px tall on a touch screen.",
+    "The chevron's turn is the only motion. A key, or reduced motion, turns it at once.",
   ],
 };
 
@@ -66,91 +66,47 @@ const FILES: TreeNode[] = [
     label: "src",
     children: [
       {
-        id: "src/app",
-        label: "app",
-        children: [
-          { id: "src/app/layout.tsx", label: "layout.tsx", detail: "M" },
-          { id: "src/app/page.tsx", label: "page.tsx" },
-          { id: "src/app/work", label: "work", children: [{ id: "src/app/work/[slug]/page.tsx", label: "[slug]/page.tsx", detail: "+" }] },
-        ],
-      },
-      {
         id: "src/components",
         label: "components",
         children: [
-          { id: "src/components/header.tsx", label: "header.tsx" },
-          { id: "src/components/case-study.tsx", label: "case-study.tsx", detail: "+" },
+          { id: "src/components/button.tsx", label: "button.tsx", detail: "4 kB" },
+          { id: "src/components/field.tsx", label: "field.tsx", detail: "7 kB" },
+          { id: "src/components/tree.tsx", label: "tree.tsx", detail: "5 kB" },
         ],
       },
-      { id: "src/fonts.ts", label: "fonts.ts", detail: "M" },
+      { id: "src/styles", label: "styles", children: [{ id: "src/styles/tokens.css", label: "tokens.css", detail: "12 kB" }] },
+      { id: "src/main.tsx", label: "main.tsx", detail: "1 kB" },
     ],
   },
-  { id: "public", label: "public", children: [{ id: "public/og.png", label: "og.png", detail: "48 kB" }] },
-  { id: "package.json", label: "package.json", detail: "M" },
-  { id: "next.config.ts", label: "next.config.ts" },
+  { id: "public", label: "public", children: [{ id: "public/icon.svg", label: "icon.svg", detail: "2 kB" }] },
+  { id: "package.json", label: "package.json", detail: "2 kB" },
 ];
 
 function FilesDemo() {
-  const [selected, setSelected] = useState<string | null>("src/app/layout.tsx");
+  const [selected, setSelected] = useState("src/components/tree.tsx");
   return (
-    <div className="grid w-full max-w-xs gap-4">
-      <Tree label="Files" items={FILES} defaultExpanded={["src", "src/app"]} selected={selected} onSelect={(id, node) => !node.children && setSelected(id)} />
-      <p className="text-caption font-normal text-fg-subtle">{selected ?? "No file open"}</p>
-    </div>
+    <Tree
+      label="Project files"
+      className="w-full max-w-xs"
+      items={FILES}
+      defaultExpanded={["src", "src/components"]}
+      selected={selected}
+      onSelect={(id, node) => !node.children && setSelected(id)}
+    />
   );
 }
+
+/* One kind of thing: every row is a page, so an icon would say nothing. */
+const page = (id: string, label: string, detail?: string): TreeNode => ({ id, label, detail, icon: null });
 
 const PAGES: TreeNode[] = [
-  { id: "start", label: "Getting started", children: [{ id: "install", label: "Install" }, { id: "first-site", label: "Your first site" }] },
-  { id: "guides", label: "Guides", children: [{ id: "domains", label: "Domains" }, { id: "previews", label: "Preview links" }, { id: "cms", label: "The CMS" }] },
-  { id: "reference", label: "Reference", children: [{ id: "cli", label: "CLI" }, { id: "api", label: "API" }] },
+  { ...page("start", "Getting started"), children: [page("install", "Install"), page("first-site", "Your first site")] },
+  { ...page("guides", "Guides"), children: [page("domains", "Domains", "Updated Tuesday"), page("previews", "Preview links"), page("cms", "The CMS", "Draft")] },
+  { ...page("reference", "Reference"), children: [page("cli", "CLI"), page("api", "API")] },
 ];
 
-function PanelDemo() {
-  return (
-    <div className="matter-raised w-full max-w-xs rounded-surface p-2">
-      <Tree label="Pages" items={PAGES} on="surface-1" defaultExpanded={["guides"]} defaultSelected="previews" />
-    </div>
-  );
-}
-
-/* ---------- Flat's own (plans/024, phase 3): a small site's pages ---------- */
-
-const SITE: TreeNode[] = [
-  {
-    id: "posts",
-    label: "Posts",
-    children: [
-      {
-        id: "posts/spring",
-        label: "Spring series",
-        children: [
-          { id: "posts/spring/open-water", label: "Open water", detail: "6 pictures" },
-          { id: "posts/spring/dusk-tide", label: "Dusk tide", detail: "2 pictures" },
-          { id: "posts/spring/red-sun", label: "A red sun in March", detail: "Draft" },
-        ],
-      },
-      {
-        id: "posts/garden",
-        label: "The garden",
-        children: [{ id: "posts/garden/what-it-did", label: "What the garden did", detail: "4 pictures" }],
-      },
-      { id: "posts/silk", label: "Notes on a slow shutter", detail: "Draft" },
-    ],
-  },
-  { id: "letter", label: "Letter", children: [{ id: "letter/14", label: "Issue 14", detail: "Friday" }] },
-  { id: "about", label: "About" },
-  { id: "subscribe", label: "Subscribe" },
-];
-
-function SitePagesDemo() {
-  const [selected, setSelected] = useState<string | null>("posts/spring/open-water");
-  return (
-    <div className="grid w-full max-w-xs gap-4">
-      <Tree label="Your site" items={SITE} defaultExpanded={["posts", "posts/spring"]} selected={selected} onSelect={(id, node) => !node.children && setSelected(id)} />
-      <p className="text-caption font-normal text-fg-subtle">{selected ?? "No page open"}</p>
-    </div>
-  );
+function PagesDemo() {
+  return <Tree label="Documentation" className="w-full max-w-xs" items={PAGES} defaultExpanded={["guides"]} defaultSelected="previews" />;
 }
 
 export default function TreePage() {
@@ -161,28 +117,19 @@ export default function TreePage() {
         tier="responsive"
         align="start"
         code="FilesDemo"
-        byWorld={{
-          flat: {
-            demo: <SitePagesDemo />,
-            title: "A site's pages",
-            code: "SitePagesDemo",
-            caption:
-              "Press a folder to open it: the chevron turns a quarter on the responsive tier and the pages appear in place. Press a page to open it. Tab in and try the arrows: right opens and goes in, left closes and goes out. Type a letter to jump to a name. The words at the ends say how many pictures a post holds, or that it is a draft.",
-          },
-        }}
-        caption="Press a folder to open it: the chevron turns a quarter on the responsive tier and the files appear in place. Press a file to open it. Tab in and try the arrows: right opens and goes in, left closes and goes out. Type a letter to jump to a name. M and + at the ends are change marks."
+        caption="Press a folder to open it, and a file to choose it. Tab in and try the arrows: right opens and goes in, left closes and goes out. Type a letter to jump to a name. A file's size shows when you reach for its row."
       >
         <FilesDemo />
       </Stage>
 
       <Stage
-        title="On a panel"
+        title="Pages, with no icons"
         tier="responsive"
         align="start"
-        code="PanelDemo"
-        caption="On a raised panel the selected row steps up to surface-2, one surface above what it sits on, as the selected segment does everywhere. The hairline guides keep the levels apart without color."
+        code="PagesDemo"
+        caption="Every row is a page, so icon is null and depth is the indent alone."
       >
-        <PanelDemo />
+        <PagesDemo />
       </Stage>
     </Page>
   );

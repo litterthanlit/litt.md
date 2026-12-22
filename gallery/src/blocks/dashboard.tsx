@@ -474,7 +474,7 @@ function NewRule() {
   return (
     <Panel title="New rule" tag={<Tag status="neutral">Draft</Tag>}>
       <div className="grid gap-4">
-        <TokenInput label="Mail from" defaultValue={["@stripe.com", "ramp.com", "brex.com"]} collapseAfter={1} placeholder="Add a sender" />
+        <TokenInput label="Mail from" defaultValue={["@stripe.com", "ramp.com", "brex.com"]} />
         <TextField label="That says" defaultValue="invoice" />
         <p className="flex items-center gap-3 text-small text-fg">
           Goes to <Tag>Finance</Tag>

@@ -29,6 +29,7 @@ import { Approval } from "@/components/approval";
 import type { CrewAgent } from "@/components/agent-crew";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 import { useDevice } from "@/motion";
+import { inWords } from "@/motion/words";
 
 /* ---------------------------------------------------------------- the script
 
@@ -145,9 +146,6 @@ const BUILD_PASSED: LogLine[] = [
   { time: "39.8s", level: "success", text: "✓ Generating static pages (14/14)" },
   { time: "41.0s", level: "success", text: "✓ Finalizing page optimization" },
 ];
-
-/** A count in words, to ten, for the grey result words ("three sources"). */
-const inWords = (n: number) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] ?? String(n);
 
 /** What the web search found. The answer cites the first two; the list in the search call says the others are not cited. */
 const FOUND: Source[] = [

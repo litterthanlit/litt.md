@@ -56,7 +56,7 @@
  *
  * WHERE FILES LAND IN A HOST (shadcn puts a target without "~/" under src/ when the host has one)
  *   components/matter/<stem>.tsx       the components
- *   lib/matter/motion/{index,spring,tokens,rules,device,drag,deal,hand,fun,sound}.ts(x), lib/matter/glide.tsx, lib/matter/shopify.ts, lib/matter/shopify-cart.tsx     the engines
+ *   lib/matter/motion/{index,spring,tokens,rules,device,drag,deal,hand,fun,sound,words}.ts(x), lib/matter/glide.tsx, lib/matter/shopify.ts, lib/matter/shopify-cart.tsx     the engines
  *   components/matter-blocks/<block>.tsx   the blocks: outside components/matter/, because a block is a starting point the host edits
  *   Every import between shipped files is relative, so no alias in the host matters, and none of
  *   it collides with the host's own components/ui/button.tsx. registryDependencies are absolute
@@ -271,8 +271,8 @@ function splitTop(str, sep) {
   return parts;
 }
 
-/** Nodes -> the shape shadcn's `css` field takes. A key can appear once, so a repeat is an error. */
-function toCssObject(nodes, where) {
+/** Nodes -> the shape shadcn's `css` field takes. A key can appear once, so a repeat is an error, and so is a block in a rule. */
+function toCssObject(nodes, where, inRule = false) {
   const obj = {};
   for (const n of nodes) {
     if (n.k === "decl") {
@@ -280,11 +280,72 @@ function toCssObject(nodes, where) {
       obj[n.prop] = n.value;
     } else {
       const key = n.k === "rule" ? n.selector : `@${n.name}${n.params ? " " + n.params : ""}`;
+      if (inRule && n.nodes) fail(`${where}: "${key}" sits inside a rule; shadcn's CLI would write it without its parent. Flatten it first (flattenNesting)`);
       if (key in obj) fail(`${where}: "${key}" appears twice at the same level; a registry css object holds it once. Merge them in tokens.css or teach gen-registry.mjs`);
-      obj[key] = n.nodes ? toCssObject(n.nodes, `${where} > ${key}`) : {};
+      obj[key] = n.nodes ? toCssObject(n.nodes, `${where} > ${key}`, n.k === "rule") : {};
     }
   }
   return obj;
+}
+
+/* shadcn's CLI writes a rule inside a rule beside its parent and drops the parent's selector, so "[data-depth-part] {
+   button { … } }" lands in the host as "button { … }". An at-rule inside a rule loses its parent the same way. So the depth
+   files, which nest, ship as whole selectors with their at-rules outside. */
+
+/** One selector inside another, as CSS nesting reads it: & is the parent, and a selector without one is a descendant. */
+function nestSelector(selector, parent) {
+  if (!parent) return selector;
+  const whole = splitTop(parent, ",").length > 1 ? `:is(${parent})` : parent;
+  const compound = !/[\s>+~]/.test(parent.replace(/"[^"]*"/g, "").replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, ""));
+  return splitTop(selector, ",").map((part) => part.trim()).map((part) =>
+    part.includes("&") ? part.replace(/&/g, (_, at) => (at === 0 || compound ? whole : `:is(${parent})`)) : `${whole} ${part}`,
+  ).join(", ");
+}
+
+/** Nested nodes -> [{ trail, node }] in source order: a rule that holds only declarations, and the at-rules around it. */
+function flattenNesting(nodes, parent = "", trail = []) {
+  const out = [];
+  let run = null;
+  for (const n of nodes) {
+    if (n.k === "decl") {
+      if (!parent) fail(`"${n.prop}" is declared outside a rule`);
+      if (!run) out.push({ trail, node: (run = { k: "rule", selector: parent, nodes: [] }) });
+      run.nodes.push(n);
+      continue;
+    }
+    run = null;
+    if (n.k === "rule") out.push(...flattenNesting(n.nodes, nestSelector(n.selector, parent), trail));
+    else if (n.name === "keyframes" || !n.nodes) out.push({ trail, node: n });
+    else out.push(...flattenNesting(n.nodes, parent, [...trail, n]));
+  }
+  return out;
+}
+
+/**
+ * Add flat rules to `target` in source order. A css object holds a key once a level, and the CLI adds to a block it finds, so
+ * a block that comes back after others would move up to where it first stood and lose to rules it should beat (a hover over
+ * a press). Such a block opens a new section, @supports (--matter-section: n), which every browser takes as true.
+ */
+function appendInOrder(target, flat) {
+  const same = (a, b) => a.k === b.k && (a.k === "rule" ? a.selector === b.selector : a.name === b.name && a.params === b.params);
+  let sections = 0;
+  let section = target;
+  const place = (nodes, trail, node) => {
+    const next = trail[0] ?? node;
+    const found = nodes.find((n) => same(n, next));
+    if (!found) {
+      nodes.push(trail.reduceRight((inner, at) => ({ ...at, nodes: [inner] }), node));
+      return true;
+    }
+    return trail.length > 0 && found === nodes.at(-1) && place(found.nodes, trail.slice(1), node);
+  };
+  for (const { trail, node } of flat) {
+    if (place(node.name === "keyframes" ? target : section, trail, node)) continue;
+    const wrap = { k: "at", name: "supports", params: `(--matter-section: ${++sections})`, nodes: [] };
+    target.push(wrap);
+    section = wrap.nodes;
+    place(section, trail, node);
+  }
 }
 
 /** The inverse, for compiling the shipped CSS with Tailwind in the cross-check. */
@@ -487,28 +548,15 @@ function splitTokens() {
     return out;
   };
   const isBase = (n) => n.k === "at" && n.name === "layer" && n.params === "base";
+  const renameSelectors = (n) => {
+    if (n.k === "rule") n.selector = n.selector.replace(/\.([a-z][\w-]*)/g, (_, cls) => "." + renameClass(cls));
+    n.nodes?.forEach(renameSelectors);
+    return n;
+  };
   // Ship the same component rules as the gallery. The registry renames both
   // token variables and utility classes, including classes used as selectors.
   const shared = rewrite(tokensCss.filter((n) => !isBase(n)), []);
-  // The shadcn CSS object can only hold one block per selector. Combine the
-  // material and media wrappers shared by otherwise independent families.
-  function appendRules(target, nodes) {
-    for (const n of nodes) {
-      if (n.k === "rule") n.selector = n.selector.replace(/\.([a-z][\w-]*)/g, (_, cls) => "." + renameClass(cls));
-      const prev = n.nodes && target.find(t => n.k === t.k && (n.k === "rule"
-        ? t.selector === n.selector : t.name === n.name && t.params === n.params));
-      if (prev) appendRules(prev.nodes, n.nodes);
-      else {
-        if (n.nodes) {
-          const children = n.nodes;
-          n.nodes = [];
-          appendRules(n.nodes, children);
-        }
-        target.push(n);
-      }
-    }
-  }
-  appendRules(shared, rewrite(depthCss, []));
+  appendInOrder(shared, flattenNesting(rewrite(depthCss, []).map(renameSelectors)));
   const base = tokensCss.filter(isBase);
   return { shared, scheme, base };
 }
@@ -1042,8 +1090,8 @@ const COPY = {
   },
   form: {
     title: "Form",
-    description: "The pieces that turn fields into a page: settings sections, fieldsets, an error summary that takes focus and links to each field, and the action row.",
-    docs: "Import FormSection, Fieldset, ErrorSummary and FormActions from components/matter/form. The fields themselves come from input, select, checkbox, switch and slider.",
+    description: "A form in one column with one accent, the submit. After a submit, a short list at the top says in words how many things to fix, links to each field and takes focus, or says that it worked. Sections are a heading under a hairline; fieldsets have a grey legend and no frame.",
+    docs: "Import Form, FormSection, Fieldset and FormActions from components/matter/form. Form's onSubmit gets the FormData and returns the problems ({ id, message }), the words that say it worked, or nothing, now or as a promise. Keep the problems in state and pass each field its error. The fields come from input, select, checkbox, switch and slider.",
   },
   checkbox: {
     title: "Checkbox and radio",
@@ -1057,8 +1105,8 @@ const COPY = {
   },
   "card-picker": {
     title: "Card picker",
-    description: "One choice shown as cards: tiles of a picture over a word in one tray, or cards with a title, a line and a detail such as a price, in a row when they fit and stacked when they do not. Native radios; the picked card is the raised block, gliding to the pick.",
-    docs: "Import CardPicker from components/matter/card-picker. Give it a legend, options ({ value, label, description, detail, picture, disabled }), and value with onValueChange. size=\"sm\" draws tiles; name and required make it a form field.",
+    description: "One choice shown as a column of cards, each with a picture or a detail such as a price. Native radios; the chosen card has a 2px ink ring where the others have a hairline, and nothing else.",
+    docs: "Import CardPicker from components/matter/card-picker. Give it a legend, options ({ value, label, description, detail, picture, disabled }), and value with onValueChange. name and required make it a form field. A choice with neither a picture nor a detail is a Segmented or a CheckboxGroup.",
   },
   tag: {
     title: "Tag",
@@ -1146,8 +1194,8 @@ const COPY = {
   },
   "token-input": {
     title: "Token input",
-    description: "A field that collects short values as removable tokens: recipients, sender domains, tags. Enter, a comma or blur adds what you typed, a pasted list is split, and Backspace or the x removes one. The Input's own size, edge, label and focus ring, with the Tag's look inside. A long list folds into a +N token until the field is focused.",
-    docs: "Import TokenInput from components/matter/token-input. Give it a label and hold the values in state with value and onValueChange, or pass a defaultValue. Add validate to reject a value with a message, max to cap the list, collapseAfter to fold it, and name to post every value with a form.",
+    description: "A field that collects short values as removable tokens: recipients, sender domains, tags. Enter, a comma, a paste or leaving the field makes a Tag, and Backspace takes the last one back into the text. Field's own label and recessed field with real Tags inside. A value that fails its check stays, marked, and past three the Tags fold into words.",
+    docs: "Import TokenInput from components/matter/token-input. Give it a label and hold the values in state with value and onValueChange, or pass a defaultValue. Add validate to mark a value that is wrong and say why (check with the same function before you send), max to cap the list, and name to post every value with a form.",
   },
   pad: {
     title: "Pad",
@@ -1241,8 +1289,8 @@ const COPY = {
   },
   "color-picker": {
     title: "Color picker",
-    description: "One color as a hex string: a saturation and brightness area, a hue rail, the hex in mono, an eyedropper where the browser has one, and optional swatches as radios. A field in the Select trigger's look opens it in a popover, a bottom sheet on a phone. The thumbs follow the pointer and the keys at once, and every input says the color in words.",
-    docs: "Import ColorPicker and ColorPanel from components/matter/color-picker, plus parseHex, describeColor, getContrastInk, hexToHsv and hsvToHex. Values are six-digit lowercase hex strings with the hash. ColorPicker needs a label; hold the value in state with value and onValueChange (null for none), pass name for a form, and swatches as { label, value }. Save with onValueCommit, which fires on release. Use getContrastInk for text drawn on the picked color.",
+    description: "One color as a hex string: a square of shade over a thin hue line, then the color and its hex in mono, then optional swatches as radios. A recessed field with a chip and the hex opens it in a popover, a bottom sheet on a phone. A drag changes it live, and every input says the color in words.",
+    docs: "Import ColorPicker and ColorPanel from components/matter/color-picker, plus describeColor and getContrastInk. Both take label, value, onValueChange and swatches ({ label, value }); values are six-digit lowercase hex strings with the hash. ColorPicker's value may be null for none, and name sends it with a form. Write an error yourself and link it with aria-invalid and aria-describedby. Use getContrastInk for text drawn on the picked color.",
   },
   "time-scrubber": {
     title: "Time scrubber",
@@ -1316,18 +1364,18 @@ const COPY = {
   },
   "code-input": {
     title: "Code input",
-    description: "A short one-time code drawn as one cell per character but built as one real field, so paste, one-time-code autofill and screen readers work as in any field. The last character runs onComplete once.",
-    docs: "Import CodeInput from components/matter/code-input. Give it a label and check the code in onComplete; show what was wrong in error.",
+    description: "A one-time code drawn as one cell per digit but built as one real field, so paste, one-time-code autofill and screen readers work as in any field. The last digit runs onComplete once, and the answer shows under the cells.",
+    docs: "Import CodeInput from components/matter/code-input. Give it a label that says where the code went, and check the code in onComplete: return or resolve to a string that says what is wrong, or true when it worked.",
   },
   "file-drop": {
     title: "File drop",
-    description: "An area to drop files on or choose them from, that turns away the wrong type or size and says why, and rows that show each file uploading on a Progress rail, with Retry for one that failed.",
-    docs: "Import FileDrop, FileList and FileRow from components/matter/file-drop. FileDrop hands the files that passed to onFiles; you upload them and render a FileRow for each.",
+    description: "A dashed well with one sentence that says what to do (\"Drop PDFs here, or choose files\"), written from the types it takes. A file it can't take says why on its own row, and the ones that got in are rows split by a hairline, with a thin line while they upload and Retry for one that failed.",
+    docs: "Import FileDrop, FileList and FileRow from components/matter/file-drop. Give FileDrop a label, accept and maxSize; it writes its own words and hands the files that passed to onFiles. You upload them and render a FileRow for each, with file ({ name, size }), progress and error.",
   },
   steps: {
     title: "Steps",
-    description: "Where someone is in a flow of a few steps, in the step marks: a check for done, a half-filled circle for now, an empty circle for what is left. A row, a column, or in a narrow box Step 2 of 4 with a rail per step.",
-    docs: "Import Steps from components/matter/steps. Pass the steps and the current index; onStepSelect lets done steps go back.",
+    description: "Where someone is in a flow of a few steps, in words: \"Step two of four\" over a row of names with a hairline between, done ones grey with a tick. In a narrow box it is one sentence.",
+    docs: "Import Steps from components/matter/steps. Pass a label, steps of { id, label } and the current index; onStepSelect lets done steps go back.",
   },
   media: {
     title: "Media",
@@ -1356,13 +1404,13 @@ const COPY = {
   },
   "action-bar": {
     title: "Action bar",
-    description: "A glass bar that floats at the bottom of the view while rows or cards are selected: the count in words, the actions as small buttons and Clear. A toolbar with one Tab stop and the arrow keys inside; Esc clears.",
-    docs: "Import ActionBar from components/matter/action-bar and place it after the list, inside the same scrolling area. Pass the count, a noun and onClear, and sm Buttons as children. Never an accent fill.",
+    description: "A bar that floats at the foot of a list while something in it is selected: the count in words, quiet actions and Clear. A toolbar with one Tab stop and the arrow keys inside; it takes no focus when it appears, says that it has, and Esc clears.",
+    docs: "Import ActionBar from components/matter/action-bar and place it after the list, inside the same scrolling area. Render it always and pass count, a plural noun and onClear, with ghost Buttons as children and a danger Button for one that destroys. Never an accent fill.",
   },
   tree: {
     title: "Tree",
-    description: "Things inside things, opened a level at a time: a project's files, a docs site's pages. Indented rows with a hairline guide down each level, the selected row in the selected segment's look, and the keys of a file tree.",
-    docs: "Import Tree and TreeNode from components/matter/tree. Pass a label and items as data ({ id, label, detail, children }); an item with children is a branch. Hold expanded and selected in state, or leave them to the tree.",
+    description: "Things inside things, opened a level at a time: a project's files, a docs site's pages. Rows set in by level with no guide lines, the selected row on a soft fill at weight, a row's detail when you reach for it, and the keys of a file tree.",
+    docs: "Import Tree and TreeNode from components/matter/tree. Pass a label and items as data ({ id, label, icon, detail, children }); an item with children is a branch, and icon: null draws none. Hold selected in state or leave it to the tree; defaultExpanded opens branches to start with.",
   },
   resizable: {
     title: "Resizable",
@@ -1442,7 +1490,7 @@ const COPY = {
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save puts a summary on top that takes focus, and a good one ends in a toast. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
   },
   team: {
@@ -1472,8 +1520,8 @@ const COPY = {
   },
   "option-picker": {
     title: "Option picker",
-    description: "One option of a product (a size, a frame, a color) as native radios with a visible legend that names the pick. Words take the segmented track, colors and images take chips with a check in black or white. A sold-out value stays pickable and says so in words.",
-    docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give values a swatch ({ color } or { image }) to show chips. optionsFor from product-card marks which values are sold out among the other picks.",
+    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
+    docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give every value a swatch ({ color } or { image }) to show circles. optionsFor from product-card marks which values are sold out among the other picks.",
   },
   "product-card": {
     title: "Product card",
@@ -1671,7 +1719,7 @@ function build(demos = []) {
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
     if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
-  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts"].map((f) => path.join(motionDir, f));
+  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);
   // A block is named after the page that shows it, so its name finds that page, and never after a component.
   const blockFiles = blockNames.map((b) => path.join(blocksDir, `${b}.tsx`));
@@ -2256,9 +2304,8 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
   for (const s of selectors) {
     if (s.selector !== undefined) {
       for (const part of splitTop(s.selector, ",").map((x) => x.trim())) {
-        // A nested element selector inherits its parent scope. Only global
-        // element rules (including those within media queries) style the host.
-        if (s.trail.every(parent => parent.startsWith("@")) && /^(html|body|h[1-6]|button|input|select|textarea|a|p|\*|b|strong|th)\b/.test(part)) bad("matter", `has an element selector "${part}"; element styles belong in base-styles`);
+        // An element rule, in a media query or not, styles the host.
+        if (/^(html|body|h[1-6]|button|input|select|textarea|a|p|\*|b|strong|th)\b/.test(part)) bad("matter", `has an element selector "${part}"; element styles belong in base-styles`);
       }
       if (s.selector.includes("data-theme")) {
         for (const part of splitTop(s.selector, ",").map((x) => x.trim())) {

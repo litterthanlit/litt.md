@@ -204,23 +204,23 @@
           backdrop-filter: none;
         }
       }
-      > span:first-child { color: var(--flat-study-ink); }
-      button {
-        background: transparent;
+      /* The count is the loud thing, a weight above the quiet actions beside it. */
+      [data-count] { font-weight: 600; }
+
+      /* Actions are quiet words on the tint: no glass of their own, so the bar is the one surface. */
+      button[data-depth-part="button"][data-variant]:enabled {
         box-shadow: none;
-        color: var(--flat-study-ink);
-        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); } }
-        &:focus-visible { outline-color: var(--flat-study-progress); }
+        &:is(:focus-visible, :active) { box-shadow: none; }
+        @media (hover: hover) { &:hover { box-shadow: none; } }
       }
-      button[data-variant="danger"] { background-color: var(--status-danger-fill); }
-      > div button[data-variant="secondary"] {
-        background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
-        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 12%, transparent); } }
+      button[data-depth-part="button"]:enabled { font-weight: 500; }
+      button[data-depth-part="button"][data-variant="ghost"]:enabled {
+        background: transparent;
+        color: var(--flat-study-muted);
+        &:is(:focus-visible, :active) { background: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); color: var(--flat-study-ink); }
+        @media (hover: hover) { &:hover { background: color-mix(in oklab, var(--flat-study-ink) 8%, transparent); color: var(--flat-study-ink); } }
       }
-      > button[aria-label="Clear selection"] {
-        background-color: color-mix(in oklab, var(--flat-study-ink) 8%, transparent);
-        @media (hover: hover) { &:hover { background-color: color-mix(in oklab, var(--flat-study-ink) 14%, transparent); } }
-      }
+      button:focus-visible { outline-color: var(--flat-study-progress); }
     }
 
     /* Lightbox: frosted scrim and floating controls only, never the picture. */

@@ -268,7 +268,8 @@ export type DialogSlotsProps = {
 
 /**
  * What a body draws the centered panel or the right-hand sheet from. Radix's Content wraps the body with asChild, so
- * the body spreads `...rest` (ref, id, aria, data-state, key handlers) on its one root, which carries data-body.
+ * the body spreads `...rest` (ref, id, aria, data-state, key handlers) on its one root, which carries data-body, and
+ * spreads `style` into its own: Radix puts pointer-events there, and without it every click falls through to the scrim.
  */
 export type DialogPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "className" | "children" | "initial" | "animate" | "exit"> & {
   /** The right-hand settings sheet. */
@@ -328,7 +329,7 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBod
 }
 
 /** The centered panel or the right-hand sheet of every world but Matte: glass in Press, a solid card in the flat worlds. */
-function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, ...rest }: DialogPanelBodyProps) {
+function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, style, ...rest }: DialogPanelBodyProps) {
   return (
     <motion.div
       {...rest}
@@ -344,7 +345,7 @@ function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, classNa
           : "max-h-full w-full max-w-[480px] rounded-surface ") +
         className
       }
-      style={{ gridTemplateAreas: '"head close" "body body" "foot foot"' }}
+      style={{ ...style, gridTemplateAreas: '"head close" "body body" "foot foot"' }}
       {...play}
     >
       {children}

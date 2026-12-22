@@ -15,7 +15,7 @@ const look = { track: "h-control-md", segment: "text-small" };
 
 /* Four corner marks, each two 1px bars 4px long, in the word's color. */
 const brackets =
-  "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat " +
+  "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat forced-colors:border forced-colors:border-[Highlight] " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";

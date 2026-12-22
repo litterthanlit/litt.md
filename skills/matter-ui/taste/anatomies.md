@@ -356,6 +356,73 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - No match says so in one line and offers the nearest thing ("Search the docs for teel").
 - Props: `groups`, `onSelect`, `open`, `onOpenChange`, `placeholder`.
 
+## Token input
+**Loud:** the tokens, as Tags.
+- Field's recessed field. Enter, a comma or a paste makes a Tag. Backspace in an empty field takes the last one back into the text.
+- A token that fails the check stays, with an error mark, and its reason takes the hint line.
+- Past three, it folds into words when you leave the field ("Four added").
+- Props: `label`, `value`, `onValueChange`, `validate`, `max`.
+
+## File drop
+**Loud:** the sentence that says what to do ("Drop PDFs here, or choose files").
+- The dashed well is the one box that carries: it turns to an ink outline while a file is over it.
+- Files land as rows: the name in ink, the size in grey, a thin line while it uploads, and a × when reached for.
+- A file it can't take says why on its own row, and is announced.
+- Props: `label`, `accept`, `maxSize`, `multiple`, `onFiles`. A row: `file`, `progress`, `error`, `onRetry`, `onRemove`.
+
+## Code input
+**Loud:** the digits.
+- One recessed cell per digit, with no dashes and no gap between. Typing moves on, Backspace moves back, and a paste fills every cell.
+- The last digit completes it; nothing waits for a button.
+- A wrong code says so, keeps the digits and selects them, so typing again replaces them.
+- Props: `label`, `length`, `value`, `onValueChange`, `onComplete`.
+
+## Option picker
+**Loud:** the chosen value, after its name ("Colour · Sand").
+- Values are quiet segments; colours are round swatches. The chosen one has an ink ring and nothing else.
+- Sold out stays in place and stays focusable, grey with a diagonal line, and a screen reader hears "sold out".
+- Props: `name`, `values`, `value`, `onValueChange`.
+
+## Card picker
+**Loud:** the chosen card's title.
+- Each card is a box because it carries a picture or a detail line. Without either, it is a Segmented or a Checkbox group.
+- Unchosen cards have a hairline. The chosen one has an ink ring, and no extra tick or badge.
+- Props: `legend`, `options`, `value`, `onValueChange`.
+
+## Color picker
+**Loud:** the colour itself.
+- A square of shade over a thin hue line, then the hex value in ink. No alpha unless the task asks for it.
+- Swatches, when given, sit in a row below; the chosen one is ringed.
+- Dragging changes it live. The arrow keys move the handle, and Shift moves it further.
+- Props: `label`, `value`, `onValueChange`, `swatches`.
+
+## Form
+**Loud:** the submit button, the one accent.
+- One column, labels above fields. A section is a heading with a hairline above it, never a card.
+- Errors show after a submit, not while typing: a short list at the top, each a link to its field, and focus moves there.
+- Props: `onSubmit`, `children`. `onSubmit` returns the problems, or the words that say it worked.
+
+## Steps
+**Loud:** the current step's name.
+- Said in words too ("Step two of four"), never in numbered circles. Steps are words with a hairline between.
+- Done steps are grey with a tick, and link back. Later steps are grey.
+- On a phone it becomes the one sentence ("Step two of four · Shipping").
+- Props: `steps`, `current`, `onStepSelect`, `label`.
+
+## Tree
+**Loud:** the selected row.
+- Rows in ink with a grey chevron. Depth is indent alone, with no guide lines, in every world.
+- Icons only when they tell kinds apart. A row's detail shows when the row is reached for.
+- The arrow keys move, open and close, as in any tree.
+- Props: `items`, `label`, `selected`, `onSelect`, `defaultExpanded`.
+
+## Action bar
+**Loud:** the count, in words ("Three photos selected").
+- It shows only while something is selected and floats at the foot. It is a box because it floats.
+- Actions are quiet; a destructive one has red words. The × or Escape clears it.
+- Announced when it appears; focus stays where it was.
+- Props: `count`, `noun`, `onClear`, `children`.
+
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
 - **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data.

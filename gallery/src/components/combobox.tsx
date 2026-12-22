@@ -59,6 +59,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type Transition, type Variants } from "motion/react";
 import { AT_ONCE, lastInput, useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
+import { inWords, sentence } from "@/motion/words";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { Tag, TagRemove } from "@/components/tag";
 import { GLIDE_ROW, useGlide, type GlideSource } from "@/components/glide";
@@ -136,10 +137,6 @@ const SHOWN_TAGS = 3;
 
 /** Lowercase, with accents taken off, so "zurich" finds "Zürich". */
 const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-const ONES = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
-/** A count in words up to twenty, digits above, at the start of a sentence: "Four", "37". */
-const count = (n: number) => ONES[n] ?? String(n);
 
 /**
  * The label split around the first place the query matches, ignoring case and accents, so the matched letters can
@@ -387,7 +384,7 @@ export function Combobox<Multiple extends boolean = false>({
   const matches = visible.length;
   useEffect(() => {
     if (!open || query === null) return;
-    const said = matches === 0 ? (filter ? `Nothing called ${filter}` : "No options") : matches === 1 ? "One option" : `${count(matches)} options`;
+    const said = matches === 0 ? (filter ? `Nothing called ${filter}` : "No options") : matches === 1 ? "One option" : `${sentence(inWords(matches))} options`;
     const timer = window.setTimeout(() => setSaid(said), SETTLE);
     return () => window.clearTimeout(timer);
   }, [open, query, matches, filter]);
@@ -549,7 +546,7 @@ export function Combobox<Multiple extends boolean = false>({
                 {folded ? (
                   /* Past three, the picks are said in words; a screen reader hears their names too. */
                   <span data-combobox-count="" className={"flex h-6 shrink-0 items-center pl-2 " + (disabled ? "text-fg-subtle" : "text-field-ink")}>
-                    {count(picked.length)} chosen
+                    {sentence(inWords(picked.length))} chosen
                     <span className="sr-only">: {names.join(", ")}</span>
                   </span>
                 ) : (

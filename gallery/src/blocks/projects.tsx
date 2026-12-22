@@ -6,7 +6,7 @@
  * A title with the count, then one toolbar: the status filters, a search field, a list or grid switch and New project,
  * the one accent fill. The rows are a List: a title, one grey line and one grey value, with no lines between them. Every empty case says
  * why and offers the way back: a search with no match clears the search, and an empty status shows everything.
- * Cards ticked in the grid bring up the action bar at the bottom of the view, with Archive for all of them at once.
+ * Cards ticked in the grid bring up the action bar at the bottom of the view, which says how many in words, with Archive for all of them at once.
  * Render it inside your app's shell (the dashboard block's AppShell, for one).
  */
 import { useState } from "react";
@@ -18,6 +18,7 @@ import { List, ProjectFilters, ProjectGrid, ProjectsEmpty, matchesFilter, projec
 import { Segmented } from "@/components/segmented";
 import { Empty } from "@/components/states";
 import { Heading } from "@/components/framed";
+import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
 
@@ -31,9 +32,8 @@ const PROJECTS: Project[] = [
   { id: "template", name: "Case study template", client: "Matter Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "A template for long case studies.", tags: ["Template"], cover: "template" },
 ];
 
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 /** "One project", "Six projects": the number in words, and the noun that goes with it. */
-const count = (n: number, one: string, many = `${one}s`) => `${WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
 
 /** Does a project match what was typed? Its name, its client or a tag. */
 const matchesQuery = (p: Project, query: string) => {
@@ -124,11 +124,13 @@ export function Projects() {
       )}
 
       {/* The grid's selection: what to do with the cards ticked. The list has no boxes, so the bar waits for the grid. */}
-      <ActionBar count={view === "grid" ? selected.length : 0} noun="projects" onClear={() => setSelected([])}>
-        <Button size="sm" icon={<ArchiveIcon />} onClick={archive}>
-          Archive
-        </Button>
-      </ActionBar>
+      {view === "grid" && (
+        <ActionBar count={selected.length} noun="projects" onClear={() => setSelected([])}>
+          <Button variant="ghost" icon={<ArchiveIcon />} onClick={archive}>
+            Archive
+          </Button>
+        </ActionBar>
+      )}
     </div>
   );
 }
