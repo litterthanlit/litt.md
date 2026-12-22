@@ -4,6 +4,15 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-22 · Anatomy: Tree and Action bar
+
+- **breaking** `tree`, `press-tree`, `flat-tree`, `device-tree`, `plain-tree`, `rack-tree`, `heat-tree`, `matte-tree`: `Tree` takes `items`, `label`, `selected`, `onSelect` and `defaultExpanded`, with `defaultSelected` and `className`. `expanded`, `onExpandedChange` and `on` are gone. Rows are 34px (44px on touch) with labels in ink, 18px of indent a level and no guide lines. The selected row is a soft fill at weight (Depth's pale blue tint; in Plain, corner brackets) with no raised block. A row's `detail` shows on hover or focus, and always on touch. `icon: null` draws no icon, and a key turns the chevron at once.
+  Migrate: Delete `on`. Replace `expanded` and `onExpandedChange` with `defaultExpanded`; to open a different set later, change the tree's `key`.
+- **breaking** `action-bar`, `press-action-bar`, `flat-action-bar`, `device-action-bar`, `plain-action-bar`, `rack-action-bar`, `heat-action-bar`, `matte-action-bar`: `ActionBar` takes `count`, `noun`, `onClear`, `children` and `className` as before, but says the count in words ("Three photos selected"), draws its actions as words and has no hairline. A danger Button is red words with no fill. Matte's ink pill is gone: every world uses its own floating surface. It announces that it has appeared and that the selection was cleared, Esc clears from anywhere in the area that holds it, and a key shows and removes it at once.
+  Migrate: Pass `<Button variant="ghost">` (and `variant="danger"` for one that destroys) with no `size`, and give `noun` in the plural.
+- **changed** `projects`: The grid's action bar has a ghost Archive and says how many in words. The bar is drawn only in the grid.
+- **changed** `matter`, `flat-matter`: The bundle carries the parts above.
+
 ## 2027-02-21 · Anatomy: Form and Steps
 
 - **breaking** `form`, `press-form`, `flat-form`, `device-form`, `plain-form`, `rack-form`, `heat-form`, `matte-form`: There is a new `Form`, a real `<form noValidate>` that takes `onSubmit` and `children` (plus `id`, `className`, `aria-label`, `aria-labelledby`). `onSubmit` gets the FormData and returns the problems, the words that say it worked, or nothing, now or as a promise. `ErrorSummary`, `ErrorSummaryProps` and `Optional` are gone: `Form` draws the list, with no panel or red edge, counted in words ("Three things to fix"), and it takes focus. `Fieldset` loses `help`, its legend is grey and its error has a mark; `rows` has hairlines between rows only, in every world. `FormSection` loses `className` and is one column everywhere, a heading under a hairline, the first one too. `FormActions` takes `children` only. Fields sit 16px apart.

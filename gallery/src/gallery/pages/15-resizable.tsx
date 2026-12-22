@@ -73,7 +73,7 @@ function SplitDemo() {
     <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
       <ResizablePanelGroup direction="horizontal" className="h-full">
         <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
-          <Tree label="Files" items={FILES} on="surface-1" defaultExpanded={["app"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
+          <Tree label="Files" items={FILES} defaultExpanded={["app"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
         </ResizablePanel>
         <ResizableHandle label="Resize the file tree" />
         <ResizablePanel minSize={40} className="grid content-start gap-3 p-4">
@@ -150,7 +150,7 @@ function CardFilesDemo() {
     <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
       <ResizablePanelGroup direction="horizontal" className="h-full">
         <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
-          <Tree label="Card A" items={CARD_FILES} on="surface-1" defaultExpanded={["scene-12"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
+          <Tree label="Card A" items={CARD_FILES} defaultExpanded={["scene-12"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
         </ResizablePanel>
         <ResizableHandle label="Resize the card's folders" />
         <ResizablePanel minSize={40} className="grid content-start gap-3 p-4">
@@ -211,7 +211,7 @@ function PostSplitDemo() {
     <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
       <ResizablePanelGroup direction="horizontal" className="h-full">
         <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
-          <Tree label="Your site" items={SITE_FILES} on="surface-1" defaultExpanded={["posts"]} selected={page} onSelect={(id, node) => !node.children && setPage(id)} />
+          <Tree label="Your site" items={SITE_FILES} defaultExpanded={["posts"]} selected={page} onSelect={(id, node) => !node.children && setPage(id)} />
         </ResizablePanel>
         <ResizableHandle label="Resize the list of pages" />
         <ResizablePanel minSize={40} className="grid content-start gap-3 p-4">

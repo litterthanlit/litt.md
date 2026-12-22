@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ActionBar } from "@/components/action-bar";
 import { Button } from "@/components/button";
-import { ArchiveIcon, ShareIcon } from "@/components/icons";
-import { ProjectGrid, type Project } from "@/components/list";
-import { DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SILK, SPRIG, type Plate } from "@/gallery/plates";
+import { CheckIcon } from "@/components/icons";
+import { SERIES } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -14,7 +13,7 @@ export const meta: PageMeta = {
   group: "Navigation",
   verbs: ["select", "press"],
   summary:
-    "A bar at the bottom of the view while something is selected: the count in words, the actions as small buttons, and Clear. It rises by the travel token on the responsive tier when the selection starts and drops away when it ends. It is a toolbar: one Tab stop, the arrow keys between its buttons, and Esc clears.",
+    "A bar at the foot of a list while something in it is selected. It says how many in words, offers a few quiet actions and a way to clear, and goes when nothing is selected. It takes no focus when it appears, and says that it has.",
   tiers: ["responsive"],
 };
 
@@ -25,162 +24,86 @@ export const docs: PageDocs = {
 
 const [selected, setSelected] = useState<string[]>([]);
 
-// After the list, inside the same scrolling area. It shows while something is selected.
-<ProjectGrid projects={projects} selectedIds={selected} onSelectedChange={…} />
-<ActionBar count={selected.length} noun="projects" onClear={() => setSelected([])}>
-  <Button size="sm" icon={<ArchiveIcon />} onClick={archive}>Archive</Button>
-  <Button size="sm" variant="ghost">Export</Button>
+// After the list, inside the same scrolling area. Render it always: it shows while something is selected.
+<PhotoGrid selected={selected} onSelectedChange={setSelected} />
+<ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
+  <Button variant="ghost" onClick={share}>Share</Button>
+  <Button variant="danger" onClick={remove}>Delete</Button>
 </ActionBar>`,
   use: [
-    "Rows or cards people select to act on together: archive projects, export invoices, move files.",
-    "Actions that only make sense with a selection, so they need not take room in the toolbar the rest of the time.",
+    "Photos, rows or cards people select to act on together: share photos, export invoices, move files.",
+    "Actions that only make sense with a selection, so they need not take room the rest of the time.",
   ],
   skip: [
     "Actions on one item. Put them on the item, in a Menu on its row.",
     "A page's own actions, such as New project. Those sit in the page's header.",
     "A message after the action. That is a Toast, with Undo.",
+    "More than three actions. Keep the usual ones and put the rest in a Menu.",
   ],
   keyboard: [
     [["Tab"], "Enters the bar once, on the action used last, and leaves it."],
     [["ArrowLeft", "ArrowRight"], "Move between the bar's buttons, wrapping at the ends."],
     [["Home", "End"], "The first or the last button."],
-    [["Escape"], "Clears the selection, and the bar goes."],
+    [["Escape"], "Clears the selection, from the bar or from the list beside it."],
   ],
   a11y: [
-    "role=\"toolbar\", named for what it acts on (\"Actions for the selected projects\"), with one Tab stop and the arrow keys inside.",
-    "The count is said once in a polite status as it changes (\"3 projects selected\"), so a screen reader hears each box it ticks.",
-    "Clear is a round ghost button named \"Clear selection\", 44px on a touch screen; so are the actions.",
-    "When the bar goes while focus is in it, focus goes back to where it came from, such as the last box ticked.",
-    "Under reduced motion it appears and goes without moving.",
+    "Appearing moves no focus. A polite status says \"Three photos selected. Actions below.\", then each new count, then \"Selection cleared.\".",
+    "role=\"toolbar\", named for what it acts on (\"Actions for the selected photos\"), with one Tab stop and the arrow keys inside.",
+    "Clear is a ghost icon button named \"Clear selection\". Every target is at least 44px on a touch screen.",
+    "After Clear or Escape with focus in the bar, focus goes back to where it came from.",
+    "Opened or closed by a key, or under reduced motion, it appears and goes without moving.",
   ],
 };
 
-const PROJECTS: Project[] = [
-  { id: "halo", name: "Halo site", client: "Halo Studio", deploy: "Deployed 2 hours ago", status: "live", updated: "2026-10-20", description: "The studio site, on Framer.", tags: ["Site"], cover: "landing" },
-  { id: "northwind", name: "Northwind rebrand", client: "Northwind", deploy: "Deployed 3 days ago", status: "live", updated: "2025-11-04", description: "A new identity and its site.", tags: ["Identity"], cover: "identity" },
-  { id: "atlas", name: "Atlas portfolio", client: "Ines Ortega", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "A photographer's portfolio.", tags: ["Site"], cover: "type" },
-  { id: "lumen", name: "Lumen docs", client: "Marlow Labs", deploy: "Preview ready", status: "review", updated: "2026-10-15", description: "Docs with search.", tags: ["Docs"], cover: "system" },
-  { id: "kassa", name: "Kassa pitch deck", client: "Kassa", deploy: "No deploy yet", status: "draft", updated: "2025-09-12", description: "A seed deck.", tags: ["Deck"], cover: "motion" },
-  { id: "template", name: "Case study template", client: "Matter Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "For long case studies.", tags: ["Template"], cover: "template" },
-];
-
-function SelectDemo() {
-  const [projects, setProjects] = useState(PROJECTS);
-  const [selected, setSelected] = useState<string[]>([]);
-  const archive = () => {
-    setProjects((all) => all.filter((p) => !selected.includes(p.id)));
+function PhotosDemo() {
+  const [photos, setPhotos] = useState(SERIES);
+  const [selected, setSelected] = useState<string[]>(["dusk-tide", "red-sun", "stem"]);
+  const grid = useRef<HTMLDivElement>(null);
+  const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const remove = () => {
+    setPhotos((all) => all.filter((p) => !selected.includes(p.id)));
     setSelected([]);
+    /* The photo the bar was reached from may be gone, so focus moves to one that is left. */
+    requestAnimationFrame(() => grid.current?.querySelector("button")?.focus({ preventScroll: true }));
   };
   return (
-    <div className="grid w-full gap-6">
-      <ProjectGrid
-        projects={projects}
-        filter="all"
-        selectedIds={selected}
-        onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
-        onClearFilter={() => {}}
-      />
-      <ActionBar count={selected.length} noun="projects" onClear={() => setSelected([])}>
-        <Button size="sm" icon={<ArchiveIcon />} onClick={archive}>
-          Archive
-        </Button>
-        <Button size="sm" variant="ghost" icon={<ShareIcon />}>
-          Share
-        </Button>
-      </ActionBar>
-      {projects.length < PROJECTS.length && (
-        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setProjects(PROJECTS)}>
-          Bring them back
-        </Button>
-      )}
-    </div>
-  );
-}
-
-/* ---------- Device's own (plans/024, phase 3): recording projects in the library ---------- */
-
-const RECORDINGS: Project[] = [
-  { id: "harbour", name: "Harbour at dawn", client: "Podcast · episode 12", deploy: "Exported 2 hours ago", status: "live", updated: "2026-10-20", description: "A walk along the harbour at 48 kHz · 24 bit.", tags: ["Mix"] },
-  { id: "scene-12", name: "Scene 12", client: "Short film · day 4", deploy: "Exported 3 days ago", status: "live", updated: "2025-11-04", description: "Kitchen dialogue, two lavaliers and a boom.", tags: ["Dialogue"] },
-  { id: "dawn", name: "Dawn chorus", client: "Field · Hana Ito", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "12M 40S at 96 kHz for the slowed passages.", tags: ["Field"] },
-  { id: "room-tone", name: "Room tone library", client: "Short film · every room", deploy: "Preview ready", status: "review", updated: "2026-10-15", description: "A minute of every room.", tags: ["Library"] },
-  { id: "foley", name: "Foley, Scene 9", client: "Short film · day 2", deploy: "Not exported yet", status: "draft", updated: "2025-09-12", description: "Footsteps on gravel and a door.", tags: ["Foley"] },
-  { id: "wind", name: "Wind test", client: "Field · Nick", deploy: "Not exported yet", status: "draft", updated: "2026-10-02", description: "Three windshields at 6 m/s.", tags: ["Test"] },
-];
-
-function SelectRecordingsDemo() {
-  const [projects, setProjects] = useState(RECORDINGS);
-  const [selected, setSelected] = useState<string[]>([]);
-  const archive = () => {
-    setProjects((all) => all.filter((p) => !selected.includes(p.id)));
-    setSelected([]);
-  };
-  return (
-    <div className="grid w-full gap-6">
-      <ProjectGrid
-        projects={projects}
-        filter="all"
-        selectedIds={selected}
-        onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
-        onClearFilter={() => {}}
-      />
-      <ActionBar count={selected.length} noun="projects" onClear={() => setSelected([])}>
-        <Button size="sm" icon={<ArchiveIcon />} onClick={archive}>
-          Archive
-        </Button>
-        <Button size="sm" variant="ghost" icon={<ShareIcon />}>
-          Export
+    <div className="grid w-full max-w-100 gap-4">
+      <div ref={grid} role="group" aria-label="Photos" className="grid grid-cols-3 gap-2">
+        {photos.map((p) => {
+          const on = selected.includes(p.id);
+          return (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={on}
+              aria-label={p.name}
+              onClick={() => toggle(p.id)}
+              className={
+                "group/media relative aspect-square cursor-pointer overflow-hidden rounded-well [-webkit-tap-highlight-color:transparent] " +
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              }
+            >
+              <img src={p.src} srcSet={p.srcSet} sizes="132px" alt="" width={p.width} height={p.height} className="size-full object-cover" />
+              {on && (
+                <>
+                  <span aria-hidden="true" className="absolute inset-0 rounded-well border-3 border-fg" />
+                  <span aria-hidden="true" className="absolute top-2 right-2 grid size-5 place-items-center rounded-pill bg-fg text-canvas [&>svg]:size-3">
+                    <CheckIcon />
+                  </span>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
+        <Button variant="ghost">Share</Button>
+        <Button variant="danger" onClick={remove}>
+          Delete
         </Button>
       </ActionBar>
-      {projects.length < RECORDINGS.length && (
-        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setProjects(RECORDINGS)}>
-          Bring them back
-        </Button>
-      )}
-    </div>
-  );
-}
-
-/* ---------- Flat's own (plans/024, phase 3): the posts of a small site ---------- */
-
-/** A post's picture as its card's cover: the gallery's plates, not drawn wireframes (Flat's call 3). */
-const cover = (p: Plate): Project["image"] => ({ src: p.src, srcSet: p.srcSet, alt: p.alt });
-
-const POSTS: Project[] = [
-  { id: "open-water", name: "Open water", client: "Spring series", deploy: "Published 2 days ago", status: "live", updated: "2026-11-16", description: "The first of the spring series. 4 min read.", tags: ["Coast"], image: cover(OPEN_WATER) },
-  { id: "dusk-tide", name: "Dusk tide", client: "Spring series", deploy: "Published last week", status: "live", updated: "2026-11-09", description: "Twenty minutes after sunset. 3 min read.", tags: ["Coast"], image: cover(DUSK_TIDE) },
-  { id: "garden", name: "What the garden did", client: "The garden", deploy: "Published in October", status: "live", updated: "2026-10-18", description: "Buds, rust and rain. 5 min read.", tags: ["Garden"], image: cover(SPRIG) },
-  { id: "tide-line", name: "Drawing the tide line", client: "Pencil studies", deploy: "Published in October", status: "live", updated: "2026-10-04", description: "Studies before the series. 4 min read.", tags: ["Drawing"], image: cover(GRAPHITE) },
-  { id: "silk", name: "Notes on a slow shutter", client: "No series yet", deploy: "Not published", status: "draft", updated: "2026-11-17", description: "How the water turns to silk. 6 min read.", tags: ["Notes"], image: cover(SILK) },
-  { id: "red-sun", name: "A red sun in March", client: "Spring series", deploy: "Not published", status: "draft", updated: "2026-11-12", description: "One picture and a short letter.", tags: ["Coast"], image: cover(RED_SUN) },
-];
-
-function SelectPostsDemo() {
-  const [posts, setPosts] = useState(POSTS);
-  const [selected, setSelected] = useState<string[]>([]);
-  const hide = () => {
-    setPosts((all) => all.filter((p) => !selected.includes(p.id)));
-    setSelected([]);
-  };
-  return (
-    <div className="grid w-full gap-6">
-      <ProjectGrid
-        projects={posts}
-        filter="all"
-        selectedIds={selected}
-        onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
-        onClearFilter={() => {}}
-      />
-      <ActionBar count={selected.length} noun="posts" onClear={() => setSelected([])}>
-        <Button size="sm" icon={<ArchiveIcon />} onClick={hide}>
-          Hide from the site
-        </Button>
-        <Button size="sm" variant="ghost" icon={<ShareIcon />}>
-          Share
-        </Button>
-      </ActionBar>
-      {posts.length < POSTS.length && (
-        <Button size="sm" variant="ghost" className="justify-self-start" onClick={() => setPosts(POSTS)}>
+      {photos.length < SERIES.length && (
+        <Button variant="ghost" className="justify-self-center" onClick={() => setPhotos(SERIES)}>
           Bring them back
         </Button>
       )}
@@ -192,24 +115,14 @@ export default function ActionBarPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="A selection of projects"
+        title="A selection of photos"
         tier="responsive"
         size="lg"
         align="start"
-        code="SelectDemo"
-        byWorld={{
-          flat: {
-            demo: <SelectPostsDemo />,
-            title: "A selection of posts",
-            code: "SelectPostsDemo",
-            caption:
-              "Check a post's box. The bar rises by the travel token on the responsive tier and sticks 16px above the bottom of the view while the grid scrolls; at the end of the grid it rests under it, so it never covers a post. Check more and the count changes in place. Hide from the site acts on all of them, then the selection ends and the bar drops away. Esc in the bar clears it too.",
-          },
-          device: { demo: <SelectRecordingsDemo />, title: "A selection of recordings", code: "SelectRecordingsDemo" },
-        }}
-        caption="Tick a card's box. The bar rises by the travel token on the responsive tier and sticks 16px above the bottom of the view while the grid scrolls; at the end of the grid it rests under it, so it never covers a card. Tick more and the count changes in place. Archive acts on all of them, then the selection ends and the bar drops away. Esc in the bar clears it too."
+        code="PhotosDemo"
+        caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them. The × or Escape clears."
       >
-        <SelectDemo />
+        <PhotosDemo />
       </Stage>
     </Page>
   );

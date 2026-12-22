@@ -1,7 +1,7 @@
 /** Short descriptions for the Depth catalog and its search index. */
 export const depthDescriptions: Record<string, string> = {
   accordion: "Expand and collapse related sections in place.",
-  "action-bar": "Act on a multi-row selection from a floating toolbar.",
+  "action-bar": "Act on a selection from a floating bar that says how many in words.",
   "agent-mark": "Follow each phase of a task through animated symbols.",
   "parallel-agents": "See where each agent of a crew is and answer the one that needs you.",
   "app-shell": "Frame an application with a sidebar, header and scrolling content.",

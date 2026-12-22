@@ -1356,13 +1356,13 @@ const COPY = {
   },
   "action-bar": {
     title: "Action bar",
-    description: "A glass bar that floats at the bottom of the view while rows or cards are selected: the count in words, the actions as small buttons and Clear. A toolbar with one Tab stop and the arrow keys inside; Esc clears.",
-    docs: "Import ActionBar from components/matter/action-bar and place it after the list, inside the same scrolling area. Pass the count, a noun and onClear, and sm Buttons as children. Never an accent fill.",
+    description: "A bar that floats at the foot of a list while something in it is selected: the count in words, quiet actions and Clear. A toolbar with one Tab stop and the arrow keys inside; it takes no focus when it appears, says that it has, and Esc clears.",
+    docs: "Import ActionBar from components/matter/action-bar and place it after the list, inside the same scrolling area. Render it always and pass count, a plural noun and onClear, with ghost Buttons as children and a danger Button for one that destroys. Never an accent fill.",
   },
   tree: {
     title: "Tree",
-    description: "Things inside things, opened a level at a time: a project's files, a docs site's pages. Indented rows with a hairline guide down each level, the selected row in the selected segment's look, and the keys of a file tree.",
-    docs: "Import Tree and TreeNode from components/matter/tree. Pass a label and items as data ({ id, label, detail, children }); an item with children is a branch. Hold expanded and selected in state, or leave them to the tree.",
+    description: "Things inside things, opened a level at a time: a project's files, a docs site's pages. Rows set in by level with no guide lines, the selected row on a soft fill at weight, a row's detail when you reach for it, and the keys of a file tree.",
+    docs: "Import Tree and TreeNode from components/matter/tree. Pass a label and items as data ({ id, label, icon, detail, children }); an item with children is a branch, and icon: null draws none. Hold selected in state or leave it to the tree; defaultExpanded opens branches to start with.",
   },
   resizable: {
     title: "Resizable",

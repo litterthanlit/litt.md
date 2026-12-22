@@ -712,7 +712,7 @@ const RECIPES = {
   "action-bar": {
     needs: ["ActionBar"],
     state: [`const [abCount, setAbCount] = useState(3);`],
-    jsx: `<div className="w-full" data-testid="matter-action-bar"><ActionBar count={abCount} noun="projects" onClear={() => setAbCount(0)}><@Btn type="button">Archive</@Btn></ActionBar></div>`,
+    jsx: `<div className="w-full" data-testid="matter-action-bar"><ActionBar count={abCount} noun="projects" onClear={() => setAbCount(0)}><@Btn type="button" variant="ghost">Archive</@Btn></ActionBar></div>`,
   },
   tree: {
     needs: ["Tree"],
