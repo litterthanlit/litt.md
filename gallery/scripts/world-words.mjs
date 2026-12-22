@@ -151,7 +151,6 @@ const KNOWN = [
     "plain/button": ["cast", "sinks", "fades", "another world"],
     "plain/carousel": ["slides"],
     "plain/case-study": ["expressive"],
-    "plain/code-input": ["fades"],
     "plain/date-picker": ["slides"],
     "plain/dialog": ["fades", "expressive", "rises", "settles"],
     "plain/file-changes": ["settles", "fades"],

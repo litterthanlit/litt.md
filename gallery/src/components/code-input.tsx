@@ -1,114 +1,82 @@
 /**
- * Code input: a short one-time code, such as the six digits from a sign-in email or an authenticator app
- * (components.md, "Code input"). It looks like one box per character and behaves like one text field.
+ * Code input (taste/anatomies.md, "Code input"): a one-time code, such as the six digits from a sign-in email. It looks
+ * like one cell per digit and behaves like one text field.
  *
- * - One real <input> lies over the cells, invisible, so everything a text field does still works: paste, the
- *   browser's one-time-code autofill from a text message, the password manager, undo, and a screen reader that hears
- *   one field with its label. The cells are drawn from its value and hidden from assistive tech.
- * - Anatomy: the Input's cut per cell (R3: the --cut floor, the --line-control line and the top wall's shade, at the
- *   control radius), square on
- *   the control scale (md 44, lg 56), narrowing to no less than 32px in a box too small for them, each character in the
- *   sans at the body size, in tabular figures. Six cells split three and three
- *   with a wider gap, so the code reads in halves. The label sits above at the title weight and a hint or an error
- *   below, as on a TextField.
- * - Press, the instrument: one raised plate (--block, --plate-lift) holds the cells, each a cut into it (--cut,
- *   --cut-shade); a typed character's cut catches the light on its lower wall (--highlight turned over).
- * - Flat, the page (proposals/flat-pill.md): one grey pill per character parted by space, the empty ones the lighter
- *   grey (--surface-2), a typed one --block with its character in ink at the title weight, the ink ring on the current
- *   one and the danger ring on every cell with an error.
- * - Focus: the cell the next character goes into takes the focus line and ring, and an empty one shows a still 1px
- *   caret. Nothing blinks.
- * - Typing: only what the code can hold gets in (digits, or letters and digits in capitals); the rest is dropped, so a
- *   pasted "123 456" or "123-456" lands as 123456. When the last cell fills, onComplete runs once with the code.
- *   Backspace clears from the end.
- * - Error: every cell takes the --danger line, and the message under them says what to do. Disabled lies flat:
- *   --surface-2, the plain --line hairline, no shade and --fg-disabled, as the Input.
- * - Motion: the lines fade on the instant tier, and the box never moves.
- * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the one real input
- *   over the cells, the label and the note, the typing and the completion. It resolves the code into CodeInputBodyProps
- *   and renders the body the material picks (byWorld). PressBody, above, is the default; worlds/flat/code-input.tsx and
- *   worlds/device/code-input.tsx draw the cells for the other two.
- * - Device, worlds/device/code-input.tsx: one pane of LCD glass per character, showing the dim ghost of an eight on a
- *   seven-segment display until its character is typed, then the character lit in segments (digits; a letter of an
- *   alphanumeric code is set in the mono). A character only lights when typed (R4), and a change switches in place in
- *   steps on the instant tier.
- * - Rack, worlds/rack/code-input.tsx: one square light box per character in a 1px control line, no shade and no plate,
- *   the current cell outlined in the ink.
+ * - Loud: the digits. One recessed cell each, 44 by 52, evenly spaced, the digit large and semibold. A box too narrow
+ *   for them shares its width between them.
+ * - One real <input> lies over the cells, invisible, so paste, the browser's one-time-code autofill, the password
+ *   manager and undo work, and a screen reader hears one field with its label. The cells are drawn from its value and
+ *   hidden from assistive tech. Only digits get in, so a pasted "246 810" lands as 246810. The caret stays at the end.
+ * - The label is Field's (FieldFrame). It says what the code is for and where it went.
+ * - The last digit runs onComplete once; nothing waits for a button. While its promise is pending the field is
+ *   read-only and busy. An answer for a code that has since changed is ignored.
+ * - Wrong: the words take the line under the cells with the danger mark, and the digits stay, selected, so typing
+ *   replaces them all and clears the error. Right: the digits take the success ink and the line says "Verified.".
+ *   The line's height is always reserved, and it is a polite status, so each answer is said once.
+ * - One contract, five bodies (byWorld): this file holds the typing, the check and the words, and PressBody below.
+ *   worlds/flat/code-input.tsx is Depth's (and Matte's), and Device, Rack and Heat draw their own.
  */
-import { useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
+import { FieldFrame } from "@/components/input";
 import { CodeInputDeviceBody } from "@/worlds/device/code-input";
 import { CodeInputFlatBody } from "@/worlds/flat/code-input";
 import { CodeInputHeatBody } from "@/worlds/heat/code-input";
 import { CodeInputRackBody } from "@/worlds/rack/code-input";
 
-export type CodeInputSize = "md" | "lg";
+/** What the check found: a string says what is wrong, true says it worked, and nothing says nothing. */
+export type CodeResult = string | true | void;
 
 export type CodeInputProps = {
-  /** The label above the cells. Required, because the cells say nothing about what the code is for. */
+  /** The label above the cells. Say what the code is for and where it went: "Enter the code we sent to ana@ink.studio". */
   label: ReactNode;
-  /** How many characters the code has. */
+  /** How many digits the code has. */
   length?: number;
-  /** "numeric" takes digits and brings up the number pad; "alphanumeric" also takes letters, in capitals. */
-  type?: "numeric" | "alphanumeric";
   /** The code so far, for a controlled field. */
   value?: string;
   /** The starting code, for an uncontrolled field. */
   defaultValue?: string;
-  /** Runs on every change with the cleaned code so far. */
+  /** Runs on every change with the digits so far. */
   onValueChange?: (value: string) => void;
-  /** Runs once when the last cell fills, with the whole code. Check it here. */
-  onComplete?: (code: string) => void;
-  /** A hint under the cells: where the code was sent, how long it lasts. An error replaces it. */
-  help?: ReactNode;
-  /** Draws the danger edge on every cell and shows this under them. Say what to do, such as "Check the code, or send a new one." */
-  error?: ReactNode;
-  /** Height on the control scale: md is 44, lg is 56. */
-  size?: CodeInputSize;
+  /** Runs once when the last cell fills, with the whole code. Check it here and return, or resolve to, what you found. */
+  onComplete?: (code: string) => CodeResult | Promise<CodeResult>;
+  /** Unavailable: muted, skipped by Tab, and left out of a form. */
   disabled?: boolean;
   /** The form field name, so a form submits the code. */
   name?: string;
+  /** The id of the input, for a link of your own. */
+  id?: string;
   /** Focus the field when it mounts, as on a page whose only job is this code. */
   autoFocus?: boolean;
+  /** Extra classes for the whole component. */
   className?: string;
+  /** Links help or an error you draw yourself, read before the line under the cells. */
+  "aria-describedby"?: string;
+  /** Draws the danger edge and marks the field invalid. Say what is wrong in text you link with aria-describedby. */
+  "aria-invalid"?: boolean | "true" | "false";
 };
 
-const cellHeights: Record<CodeInputSize, string> = {
-  md: "h-control-md",
-  lg: "h-control-lg",
-};
-/** What a body draws: the cells, from the code so far. The input, the label and the note are the contract's, above. */
+/** What a body draws: the cells, from the code so far. The input, the label and the line are the contract's. */
 export type CodeInputBodyProps = {
   length: number;
-  /** The cell's height class on the control scale. */
-  cellHeight: string;
-  /** The cleaned code so far. */
+  /** The digits so far. */
   code: string;
-  /** The cell the next character goes into. */
+  /** The cell the next digit goes into. */
   at: number;
   focused: boolean;
   disabled: boolean;
   error: boolean;
-  type: "numeric" | "alphanumeric";
+  /** Every digit is selected, so the next one typed replaces them all. */
+  selected: boolean;
+  /** The code was right: the digits take the success ink. */
+  verified: boolean;
 };
 
-const cellWidths: Record<CodeInputSize, string> = {
-  md: "var(--control-md)",
-  lg: "var(--control-lg)",
-};
-
-/** Press, the instrument: one raised plate (--block, --plate-lift) holds the cells, each a cut into it (--cut,
- *  --cut-shade). A typed character's cut catches the light on its lower wall: a lit top edge (--highlight) turned over. */
-function PressBody({ length, cellHeight, code, at, focused, disabled, error }: CodeInputBodyProps) {
+/** Press: each cell a cut, its line and shade, with no plate round them. */
+function PressBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div
-      aria-hidden="true"
-      data-body="press"
-      className={
-        "flex w-full gap-2 rounded-surface p-1 forced-colors:border " +
-        (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]" : "bg-block shadow-(--plate-lift)")
-      }
-    >
+    <div aria-hidden="true" data-body="press" className="flex w-full gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
@@ -116,30 +84,37 @@ function PressBody({ length, cellHeight, code, at, focused, disabled, error }: C
           <span
             key={i}
             className={
-              "relative grid min-w-7 flex-1 basis-0 place-items-center rounded-[calc(var(--radius-surface)-4px)] text-body tabular-nums font-normal " +
+              "grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 tabular-nums font-label " +
               "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border " +
-              cellHeight +
-              /* six cells read as two halves of three */
-              (length === 6 && i === 3 ? " ml-2" : "") +
               /* Forced colors drop the ring (a box-shadow), so the current cell takes an outline there. */
-              (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
+              (current ? "forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight] " : "") +
               (disabled
-                ? " bg-surface-3 text-fg-disabled"
-                : " bg-cut font-field text-field-ink " +
+                ? "bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
+                : "bg-field font-field text-field-ink " +
                   (current
                     ? error
-                      ? "shadow-[inset_0_0_0_1px_var(--danger),var(--cut-shade),var(--focus-ring)]"
-                      : "shadow-[inset_0_0_0_1px_var(--focus),var(--cut-shade),var(--focus-ring)]"
+                      ? "shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)]"
+                      : "shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)]"
                     : error
-                      ? "shadow-[inset_0_0_0_1px_var(--danger),var(--cut-shade)]"
-                      : "shadow-(--cut-shade)"))
+                      ? "shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)]"
+                      : "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)]"))
             }
           >
-            {char ||
-              (current ? <span className="h-5 w-px bg-field-ink forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none]" /> : null)}
-            {char && !disabled && (
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 rotate-180 rounded-[calc(var(--radius-surface)-4px)] shadow-(--highlight)" />
-            )}
+            {char ? (
+              <span
+                data-selected={selected || undefined}
+                className={
+                  "px-1 leading-7 " +
+                  /* status-ok: the field's verified state */
+                  (verified ? "text-success " : "") +
+                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
+                }
+              >
+                {char}
+              </span>
+            ) : current ? (
+              <span className="h-6 w-px bg-field-ink forced-colors:bg-[CanvasText] forced-colors:[forced-color-adjust:none]" />
+            ) : null}
           </span>
         );
       })}
@@ -147,91 +122,151 @@ function PressBody({ length, cellHeight, code, at, focused, disabled, error }: C
   );
 }
 
-/** One field for a short code, drawn as one cell per character. Paste and one-time-code autofill work as in any field. */
+/** One field for a short code, drawn as one cell per digit. Paste and one-time-code autofill work as in any field. */
 export function CodeInput({
   label,
   length = 6,
-  type = "numeric",
   value,
   defaultValue = "",
   onValueChange,
   onComplete,
-  help,
-  error,
-  size = "md",
   disabled = false,
   name,
+  id: idProp,
   autoFocus,
   className = "",
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
 }: CodeInputProps) {
   const Body = byWorld(useMaterial(), { press: PressBody, flat: CodeInputFlatBody, device: CodeInputDeviceBody, rack: CodeInputRackBody, heat: CodeInputHeatBody });
-  const id = useId();
-  const noteId = useId();
+  const uid = useId();
+  const id = idProp ?? `${uid}-input`;
+  const noteId = `${uid}-note`;
   const input = useRef<HTMLInputElement>(null);
-  const clean = (s: string) => (type === "numeric" ? s.replace(/\D/g, "") : s.replace(/[^a-z0-9]/gi, "").toUpperCase()).slice(0, length);
+  const clean = (s: string) => s.replace(/\D/g, "").slice(0, length);
   const [own, setOwn] = useState(() => clean(defaultValue));
   const [focused, setFocused] = useState(false);
+  const [all, setAll] = useState(false);
   const code = value !== undefined ? clean(value) : own;
-  const note = error || help;
-  const at = Math.min(code.length, length - 1); // the cell the next character goes into
-  /* The row is as wide as the box allows, up to square cells; a box too narrow shares its width between them (never
-     below 32px each). A max-width, not a width, so the page never counts the full size as its minimum. */
-  const gaps = length - 1 + (length === 6 ? 1 : 0);
-  const full = `calc(${length} * ${cellWidths[size]} + ${gaps} * var(--space-2))`;
+
+  /* The code being checked, or checked. It is dropped as soon as the code is another one, so a late answer finds
+     nothing to answer. */
+  const [asked, setAsked] = useState<{ ticket: number; code: string; busy: boolean; result?: CodeResult } | null>(null);
+  const tickets = useRef(0);
+  if (asked && asked.code !== code) setAsked(null);
+  const current = asked?.code === code ? asked : null;
+  const busy = current?.busy ?? false;
+  const problem = typeof current?.result === "string" ? current.result : undefined;
+  const wrong = problem !== undefined;
+  const verified = current?.result === true;
+  const invalid = wrong || ariaInvalid === true || ariaInvalid === "true";
+
+  /* A wrong code is selected where the hand already is; it never pulls focus back. */
+  useEffect(() => {
+    const el = input.current;
+    if (!wrong || !el || document.activeElement !== el) return;
+    el.select();
+    setAll(true);
+  }, [wrong]);
+
+  /* The caret sits at the end, so a click on any cell carries on from the last digit, unless everything is selected. */
+  const settle = () => {
+    const el = input.current;
+    if (!el) return;
+    if (wrong) el.select();
+    const every = el.value.length > 0 && el.selectionStart === 0 && el.selectionEnd === el.value.length;
+    if (!every) el.setSelectionRange(el.value.length, el.value.length);
+    setAll(every);
+  };
+
+  const complete = (next: string) => {
+    if (!onComplete) return;
+    const ticket = ++tickets.current;
+    const answer = onComplete(next);
+    const settleWith = (result: CodeResult) => setAsked((a) => (a?.ticket === ticket ? { ...a, busy: false, result } : a));
+    if (!(answer instanceof Promise)) return setAsked({ ticket, code: next, busy: false, result: answer });
+    setAsked({ ticket, code: next, busy: true });
+    answer.then(settleWith, (reason) => {
+      settleWith(undefined);
+      throw reason;
+    });
+  };
 
   const change = (e: ChangeEvent<HTMLInputElement>) => {
     const next = clean(e.target.value);
+    if (next === code) return;
     if (value === undefined) setOwn(next);
+    setAll(false);
     onValueChange?.(next);
-    if (next.length === length && code.length < length) onComplete?.(next);
-  };
-  /* The caret always sits at the end, so a click on any cell carries on from the last character. */
-  const toEnd = () => {
-    const el = input.current;
-    if (el) el.setSelectionRange(el.value.length, el.value.length);
+    if (next.length === length) complete(next);
   };
 
+  const selected = focused && !disabled && all && code.length > 0;
+  /* The row is as wide as the box allows, up to 44px cells. A max-width, not a width, so the page never counts the
+     full size as its minimum. */
+  const widest = `calc(${length} * 2.75rem + ${length - 1} * var(--space-2))`;
+
   return (
-    <div className={"grid justify-items-start gap-2 " + className}>
-      <label htmlFor={id} className={"text-small font-title " +
-        /* Under Device the label is lettering engraved on the plate, as the Input's is (plans/024): capitals by CSS, tracked, its 1px lip. */
-        "in-[[data-material=device]]:text-caption in-[[data-material=device]]:[text-transform:var(--label-case)] in-[[data-material=device]]:[letter-spacing:var(--label-tracking)] in-[[data-material=device]]:[text-shadow:var(--engrave)] " + (disabled ? "text-fg-disabled" : "text-fg")}>
-        {label}
-      </label>
-      <div className="relative w-full" style={{ maxWidth: full }}>
-        <Body length={length} cellHeight={cellHeights[size]} code={code} at={at} focused={focused} disabled={disabled} error={!!error} type={type} />
-        <input
-          ref={input}
-          id={id}
-          name={name}
-          value={code}
-          onChange={change}
-          onFocus={() => {
-            setFocused(true);
-            toEnd();
-          }}
-          onBlur={() => setFocused(false)}
-          onClick={toEnd}
-          onKeyUp={toEnd}
-          disabled={disabled}
-          autoFocus={autoFocus}
-          autoComplete="one-time-code"
-          inputMode={type === "numeric" ? "numeric" : "text"}
-          pattern={type === "numeric" ? "[0-9]*" : undefined}
-          autoCapitalize={type === "numeric" ? undefined : "characters"}
-          spellCheck={false}
-          /* No maxLength: a pasted "246 810" is seven characters until the space is dropped. clean() keeps the length. */
-          aria-invalid={error ? true : undefined}
-          aria-describedby={note ? noteId : undefined}
-          /* Over the cells and invisible: it takes the clicks, the typing and the autofill. 16px, so iOS never zooms. */
-          className="absolute inset-0 size-full cursor-text appearance-none bg-transparent text-(length:--control-text-lg) caret-transparent opacity-0 outline-none disabled:cursor-not-allowed"
-        />
-      </div>
-      {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
-      )}
+    <div className={"min-w-0 " + className}>
+      <FieldFrame id={id} labelId={`${uid}-label`} noteId={noteId} label={label} note={undefined} error={undefined} disabled={disabled}>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
+          <div className="relative w-full" style={{ maxWidth: widest }}>
+            <Body
+              length={length}
+              code={code}
+              at={selected ? 0 : Math.min(code.length, length - 1)}
+              focused={focused}
+              disabled={disabled}
+              error={invalid}
+              selected={selected}
+              verified={verified}
+            />
+            <input
+              ref={input}
+              id={id}
+              name={name}
+              value={code}
+              onChange={change}
+              onFocus={() => {
+                setFocused(true);
+                settle();
+              }}
+              onBlur={() => setFocused(false)}
+              /* A press on a selection drops it after the click, so a wrong code takes the press itself. */
+              onMouseDown={(e) => {
+                if (!wrong || e.button !== 0) return;
+                e.preventDefault();
+                e.currentTarget.focus();
+                settle();
+              }}
+              onClick={settle}
+              onKeyUp={settle}
+              onSelect={(e) => {
+                const el = e.currentTarget;
+                setAll(el.value.length > 0 && el.selectionStart === 0 && el.selectionEnd === el.value.length);
+              }}
+              disabled={disabled}
+              readOnly={busy}
+              autoFocus={autoFocus}
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              spellCheck={false}
+              /* No maxLength: a pasted "246 810" is seven characters until the space is dropped. clean() keeps the length. */
+              aria-busy={busy || undefined}
+              aria-invalid={invalid || undefined}
+              aria-describedby={[ariaDescribedBy, noteId].filter(Boolean).join(" ")}
+              /* Over the cells and invisible: it takes the clicks, the typing and the autofill. 16px, so iOS never zooms. */
+              className="absolute inset-0 size-full cursor-text appearance-none bg-transparent text-(length:--control-text-lg) caret-transparent opacity-0 outline-none disabled:cursor-not-allowed"
+            />
+          </div>
+          <p id={noteId} role="status" className={"flex min-h-5 items-center gap-2 text-small in-[[data-material=flat]]:px-0.5 " + (wrong ? "text-danger" : "text-fg-subtle")}>
+            {wrong && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
+            {verified && <CheckCircleIcon size={16} aria-hidden="true" className="shrink-0 text-success-mark" />}
+            {wrong ? <span className="min-w-0">{problem}</span> : verified ? <span>Verified.</span> : null}
+          </p>
+        </div>
+      </FieldFrame>
     </div>
   );
 }

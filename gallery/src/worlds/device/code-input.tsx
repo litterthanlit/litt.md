@@ -1,14 +1,13 @@
 /**
  * Code input, the Device body (proposals/worlds.md, Bodies; material.md, 8): a row of seven-segment glass.
  *
- * - One pane of LCD glass per character (--field, --field-shade, the --field-line edge) at the control radius. An empty
+ * - One pane of LCD glass per digit, 44 by 52 (--field, --field-shade, the --field-line edge) at the control radius. An empty
  *   pane shows the ghost of an eight: all seven segments dim, as an unlit display does. A typed digit lights its own
- *   segments in the glass's ink (--field-ink) and the rest stay dim. A letter of an alphanumeric code has no
- *   seven-segment shape, so it is set in the mono on the glass instead.
+ *   segments in the glass's ink (--field-ink) and the rest stay dim.
  * - The figure is the Seven-segment part's (components/seven-segment.tsx): the same polygons, 43 by 66 units, slanted
  *   0.09, an unlit segment the ink at 10%. It is drawn here and not imported, because that part is a whole readout
  *   (its own glass, a phosphor loop per instance) and a cell is already the glass.
- * - Only a typed character lights (R4). A change switches in place in three steps on the instant tier, as the Switch's
+ * - Only a typed digit lights (R4). A change switches in place in three steps on the instant tier, as the Switch's
  *   detent does, and nothing glides. Reduced motion zeroes the tier, so it switches at once. The next cell needs no
  *   caret: its pane takes the focus line and ring, and nothing blinks.
  * - Focus: the next cell takes the --focus line and ring. An error puts the --danger line on every pane. Disabled
@@ -71,11 +70,11 @@ function Figure({ char }: { char: string }) {
 }
 
 const pane =
-  "relative grid min-w-8 flex-1 basis-0 place-items-center rounded-control " +
+  "relative grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border";
 
-/** Device, the segments: a pane of LCD glass per character, an unlit eight until its character is typed. */
-export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, disabled, error }: CodeInputBodyProps) {
+/** Device, the segments: a pane of LCD glass per digit, an unlit eight until its digit is typed. */
+export function CodeInputDeviceBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   const { play } = useSound();
   const prev = useRef(code.length);
   useEffect(() => {
@@ -93,23 +92,19 @@ export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, dis
     prev.current = code.length;
   }, [code, disabled, play]);
 
-  if (useFinish() === "screen") return <WhiteCells length={length} cellHeight={cellHeight} code={code} at={at} focused={focused} disabled={disabled} error={error} />;
+  if (useFinish() === "screen") return <WhiteCells length={length} code={code} at={at} focused={focused} disabled={disabled} error={error} selected={selected} verified={verified} />;
 
   return (
     <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
-        const figure = char === "" || char in LIT;
         return (
           <span
             key={i}
             className={
               pane +
               " " +
-              cellHeight +
-              /* six cells read as two halves of three */
-              (length === 6 && i === 3 ? " ml-2" : "") +
               (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
               (disabled
                 ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
@@ -123,7 +118,10 @@ export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, dis
                       : "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)]"))
             }
           >
-            {figure ? <Figure char={char} /> : <span className="font-field text-body font-title">{char}</span>}
+            {/* status-ok: the field's verified state */}
+            <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 py-0.5 " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus)_40%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
+              <Figure char={char} />
+            </span>
           </span>
         );
       })}
@@ -131,8 +129,8 @@ export function CodeInputDeviceBody({ length, cellHeight, code, at, focused, dis
   );
 }
 
-/** The Screen finish: a white cell per character, the figure in the ink, the next one ringed in the focus blue. */
-function WhiteCells({ length, cellHeight, code, at, focused, disabled, error }: Omit<CodeInputBodyProps, "type">) {
+/** The Screen finish: a white cell per digit, the figure in the ink, the next one ringed in the focus blue. */
+function WhiteCells({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
     <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
       {Array.from({ length }, (_, i) => {
@@ -143,8 +141,6 @@ function WhiteCells({ length, cellHeight, code, at, focused, disabled, error }: 
             className={
               pane +
               " " +
-              cellHeight +
-              (length === 6 && i === 3 ? " ml-2" : "") +
               (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
               (disabled
                 ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
@@ -156,7 +152,12 @@ function WhiteCells({ length, cellHeight, code, at, focused, disabled, error }: 
                       : "shadow-[inset_0_0_0_1px_var(--line-strong)]"))
             }
           >
-            <span className="font-field text-h4 font-title tabular-nums">{code[i] ?? ""}</span>
+            {code[i] && (
+              /* status-ok: the field's verified state */
+              <span data-selected={selected || undefined} className={"px-1 leading-7 font-field text-h1 font-label tabular-nums " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
+                {code[i]}
+              </span>
+            )}
           </span>
         );
       })}

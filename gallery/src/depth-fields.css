@@ -28,15 +28,8 @@
   border-radius: 6px;
 }
 
-/* Six digits should still fit together inside a narrow form. */
-[data-material="flat"] [data-depth-part="code-input"] {
-  gap: 6px;
-}
-
 [data-material="flat"] [data-depth-part="code-input"] > span {
-  border-radius: 11px;
-  font-size: 22px;
-  font-weight: 600;
+  font-size: var(--flat-decision-size);
   letter-spacing: -.025em;
 }
 
