@@ -6,7 +6,9 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-02-23 · Review fixes for batch six
 
+- **fixed** `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`: A mouse click inside an open dialog works again in every world. In all but Matte the panel had lost the `pointer-events` Radix sets on it, so a click went through to the scrim. Update this one: on a desktop the dialog's buttons answered the keyboard only.
 - **fixed** `segmented`, `plain-segmented`, `rack-segmented`, `heat-segmented`: In forced colors the chosen word can be read in Rack and Heat, where the browser had painted it out, and has a box in Plain, where it had no mark at all.
+- **changed** `matter`, `flat-matter`: The bundle carries the fixes above.
 
 ## 2027-02-22 · Anatomy: Tree and Action bar
 
@@ -38,6 +40,16 @@ To update an item, read the entries since your version, then reinstall it with `
   Migrate: Delete `hint`; say anything else in your own words beside it. Replace `<FileRow name={n} size={s} />` with `<FileRow file={{ name: n, size: s }} />`. A turned-away file is shown by the part, so delete `onReject`.
 - **breaking** `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`: A 150px shade square, a thin hue line, a swatch and hex field, then round swatches with the chosen one ringed in ink (square in Rack, Heat and Plain). The handles are white rings filled with the color. The field is Field's recessed field with a chip and the hex, "No colour" when empty. Six typed digits apply at once. `ColorPanel` and `ColorPicker` take `label`, `value`, `onValueChange` and `swatches`; `hint`, `error`, `placeholder`, `size`, `onValueCommit`, `swatchesLabel`, `height`, the eyedropper and the `parseHex`, `hexToHsv`, `hsvToHex` and `ColorPickerSize` exports are gone. `describeColor` and `getContrastInk` stay.
   Migrate: Write `hint` and `error` yourself and link them with `aria-describedby`, adding `aria-invalid` for an error. Save from `onValueChange`, debounced if saving is costly.
+
+## 2027-02-18 · Anatomy: Token input and Code input
+
+- **breaking** `token-input`, `press-token-input`, `flat-token-input`, `device-token-input`, `plain-token-input`, `rack-token-input`, `heat-token-input`, `matte-token-input`: `TokenInput` takes `label`, `value`, `onValueChange`, `validate` and `max`, with `defaultValue`, `name`, `disabled`, `id`, `className` and the `aria-*` names; `hint`, `error`, `placeholder`, `size` and `collapseAfter` are gone. Its values are real Tags in Field's recessed field, under Field's label, with one reserved line of its own: "Press Enter or a comma after each one.", "Up to five" at the limit, or what `validate` said about the first value that fails. A value that fails is now a Tag with the danger mark and stays in `value`. A paste also splits on spaces between addresses, Backspace in an empty field takes the last value back into the text, and past three the Tags fold into words ("Four added") when focus leaves. The remove buttons are no longer Tab stops; ArrowLeft reaches them. It has no bodies of its own any more: the label comes from Field and the Tags from Tag.
+  Migrate: Delete `hint`, `placeholder`, `size` and `collapseAfter`. Draw your own `error` under the field, link it with `aria-describedby` and set `aria-invalid`. Check `value` with your `validate` function before you send it.
+- **breaking** `code-input`, `press-code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`, `matte-code-input`: `CodeInput` takes `label`, `length`, `value`, `onValueChange` and `onComplete`, with `defaultValue`, `name`, `disabled`, `id`, `autoFocus`, `className`, `aria-describedby` and `aria-invalid`; `type` (digits only now), `help`, `error` and `size` are gone. `onComplete` returns, or resolves to, a `CodeResult`: a string says what is wrong, `true` says it worked, nothing says nothing. The field is read-only and busy while it waits. A wrong code stays, selected, under its words; a right one takes the success ink and says "Verified.". The cells are 44 by 52 with one even gap, the digit large and semibold, and Press's plate round them is gone.
+  Migrate: Return the message from `onComplete` in place of `error`, and put what `help` said into `label`. For a code with letters, use `TextField`.
+- **changed** `team`: The invite dialog draws its own error under the field. Sending with an address that is not whole goes back to the field, which already says what is wrong with it.
+- **changed** `dashboard`: The mail rule's sender field drops its placeholder and its `+N` fold.
+- **changed** `matter`, `flat-matter`: The bundle carries the parts above.
 
 ## 2027-02-17 · One list of number words
 

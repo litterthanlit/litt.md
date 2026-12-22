@@ -161,8 +161,6 @@ function Invite() {
       </div>
       <TokenInput
         label="Emails"
-        hint="Press Enter or a comma after each address."
-        placeholder="name@company.com"
         value={people}
         onValueChange={(v) => {
           setPeople(v);

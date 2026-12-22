@@ -431,7 +431,7 @@ const RECIPES = {
     needs: ["TokenInput"],
     state: [`const [senders, setSenders] = useState<string[]>(["@stripe.com", "ramp.com", "brex.com"]);`],
     jsx: `<form className="grid w-full max-w-md gap-4" data-testid="matter-token-input" aria-label="Token input smoke" onSubmit={(e) => e.preventDefault()}>
-          <TokenInput label="Mail from" name="from" collapseAfter={1} placeholder="Add a sender" hint="Press Enter or a comma to add one." value={senders} onValueChange={setSenders} validate={(v) => /^[a-z0-9.@-]+$/.test(v) || \`\${v} has characters a domain cannot.\`} />
+          <TokenInput label="Mail from" name="from" value={senders} onValueChange={setSenders} validate={(v) => /^[a-z0-9.@-]+$/.test(v) || \`\${v} has characters a domain cannot.\`} />
         </form>`,
   },
   heatmap: {
@@ -673,7 +673,7 @@ const RECIPES = {
   },
   "code-input": {
     needs: ["CodeInput"],
-    jsx: `<div data-testid="matter-code-input"><CodeInput label="Sign-in code" defaultValue="246" help="We sent six digits to ines@halo.studio." /></div>`,
+    jsx: `<div data-testid="matter-code-input"><CodeInput label="Enter the code we sent to ines@halo.studio" defaultValue="246" /></div>`,
   },
   "file-drop": {
     needs: ["FileDrop", "FileList", "FileRow"],
@@ -2854,47 +2854,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("token-input")) {
-        await attempt("token input folds to +2, validates, adds on a comma, removes by key and posts its values", async () => {
+        await attempt("token input adds on a comma, marks a bad value, takes the last back into the text and posts its values", async () => {
           const form = item("token-input").locator("[data-testid=matter-token-input]");
           const input = form.getByRole("textbox", { name: "Mail from" });
           await input.waitFor({ state: "visible", timeout: 5000 });
           const field = input.locator("xpath=ancestor::div[contains(@class,'cursor-text')][1]");
-          const color = (name) =>
-            page.evaluate((n) => {
-              const probe = document.createElement("span");
-              probe.style.color = `var(${n})`;
-              document.body.append(probe);
-              const c = getComputedStyle(probe).color;
-              probe.remove();
-              return c;
-            }, name);
           const posted = () => page.evaluate(() => new FormData(document.querySelector("[data-item=token-input] [data-testid=matter-token-input]")).getAll("from").join("|"));
-          const note = () => input.evaluate((el) => document.getElementById(el.getAttribute("aria-describedby") ?? "")?.textContent ?? "");
+          const note = () => input.evaluate((el) => document.getElementById((el.getAttribute("aria-describedby") ?? "").split(" ").at(-1))?.textContent ?? "");
           await page.waitForTimeout(500);
-          const more = field.locator("li[aria-label='2 more']");
-          if ((await field.locator("li").count()) !== 2 || (await more.textContent()) !== "+2") throw new Error("an unfocused field with three values and collapseAfter 1 should show one token and +2");
           const box = await field.boundingBox();
-          const tokenH = await field.locator("li").first().evaluate((el) => Math.round(el.getBoundingClientRect().height));
-          const x = await form.getByRole("button", { name: "Remove @stripe.com" }).boundingBox();
-          // Press's remove button is a 20px block on the token (a 44px target on a finger, through its ::before).
-          if (Math.round(box.height) !== 44 || tokenH !== 24 || Math.round(x.width) !== 20) throw new Error(`field ${box.height}px, token ${tokenH}px, remove button ${x.width}px: expected 44, 24 and 20`);
-          // Its edge is the Input's cut: the slot's shaded top wall and the field's lit lower wall, no drawn line.
-          const edge = await field.evaluate((el) => getComputedStyle(el).boxShadow);
-          const cut = await page.evaluate(() => {
-            const probe = document.createElement("span");
-            probe.style.boxShadow = "var(--matter-slot-shade),var(--matter-field-shade)";
-            document.body.append(probe);
-            const c = getComputedStyle(probe).boxShadow;
-            probe.remove();
-            return c;
-          });
-          if (!edge.endsWith(cut)) throw new Error(`the field edge is "${edge}", not the cut of --matter-slot-shade and --matter-field-shade ("${cut}")`);
+          const tagH = await field.locator("li > span").first().evaluate((el) => Math.round(el.getBoundingClientRect().height));
+          if (Math.round(box.height) !== 44 || tagH !== 24) throw new Error(`field ${box.height}px, Tag ${tagH}px: expected 44 and 24`);
           await field.click({ position: { x: box.width - 20, y: box.height / 2 } });
-          await page.waitForTimeout(500);
-          if ((await field.locator("li").count()) !== 3) throw new Error("focusing the field should open it to all three tokens");
-          const ring = await field.evaluate((el) => getComputedStyle(el).boxShadow);
-          const focus = await color("--matter-focus");
-          if (!ring.includes(focus)) throw new Error(`the focused field has no --matter-focus ring: "${ring}"`);
           await page.keyboard.type("invoice.com,");
           await page.waitForTimeout(400);
           if ((await posted()) !== "@stripe.com|ramp.com|brex.com|invoice.com") throw new Error(`a comma should add invoice.com; the form posts "${await posted()}"`);
@@ -2902,24 +2873,27 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (said !== "Added invoice.com") throw new Error(`the live region says "${said}"`);
           await page.keyboard.type("bad value");
           await page.keyboard.press("Enter");
-          if ((await input.inputValue()) !== "bad value" || (await input.getAttribute("aria-invalid")) !== "true") throw new Error("a rejected value should stay in the input and mark it invalid");
-          if (!(await note()).includes("has characters a domain cannot")) throw new Error(`the message under the field reads "${await note()}"`);
-          await input.fill("");
-          if ((await input.getAttribute("aria-invalid")) !== null) throw new Error("changing the text should clear the rejection");
+          if ((await input.getAttribute("aria-invalid")) !== "true" || !(await posted()).endsWith("|bad value")) throw new Error("a value that fails should be a Tag, stay in the value and mark the field");
+          if (!(await note()).includes("has characters a domain cannot")) throw new Error(`the line under the field reads "${await note()}"`);
           await page.keyboard.press("Backspace");
           await page.waitForTimeout(300);
-          if ((await posted()) !== "@stripe.com|ramp.com|brex.com") throw new Error(`Backspace in an empty input should remove the last pick; the form posts "${await posted()}"`);
+          if ((await input.inputValue()) !== "bad value" || (await input.getAttribute("aria-invalid")) !== null) throw new Error("Backspace should take the last value back into the text and clear the mark");
+          await input.fill("");
           await page.keyboard.press("ArrowLeft");
           const onButton = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
-          if (onButton !== "Remove brex.com") throw new Error(`ArrowLeft focused "${onButton}", not "Remove brex.com"`);
+          if (onButton !== "Remove invoice.com") throw new Error(`ArrowLeft focused "${onButton}", not "Remove invoice.com"`);
           await page.keyboard.press("ArrowRight");
           if (!(await input.evaluate((el) => el === document.activeElement))) throw new Error("ArrowRight past the last remove button should return to the input");
           await form.getByRole("button", { name: "Remove @stripe.com" }).click();
           await page.waitForTimeout(300);
-          if ((await posted()) !== "ramp.com|brex.com") throw new Error(`the x should remove @stripe.com; the form posts "${await posted()}"`);
+          if ((await posted()) !== "ramp.com|brex.com|invoice.com") throw new Error(`the x should remove @stripe.com; the form posts "${await posted()}"`);
+          if (!(await input.evaluate((el) => el === document.activeElement))) throw new Error("removing with the mouse should return focus to the field");
+          await page.keyboard.type("acme.com,");
           await page.screenshot({ path: path.join(shotsDir, `${tag}-${theme}-token-input.png`) });
-          await page.evaluate(() => document.activeElement?.blur());
-          return "+2, 44/24/20px, the cut, comma, validate, keys, posted values";
+          await input.evaluate((el) => el.blur());
+          await page.waitForTimeout(300);
+          if (!(await field.textContent()).includes("Four added")) throw new Error("four values should fold into words when focus leaves");
+          return "44/24px, comma, a marked value, Backspace into the text, keys, posted values, the fold";
         });
       }
       if (has("heatmap")) {
