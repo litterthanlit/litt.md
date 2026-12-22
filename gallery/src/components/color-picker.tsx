@@ -1,77 +1,51 @@
 /**
- * Color picker: one color, picked by eye or typed as hex (components.md, "Color picker"). ColorPanel is the picker on
- * its own; ColorPicker is a field that opens it in a Popover.
+ * Color picker (taste/anatomies.md, Color picker): one colour, picked by eye or typed as hex. ColorPanel is the picker
+ * on its own; ColorPicker is a field that opens it in a Popover.
  *
- * - Values are six-digit hex strings, lowercase, with the hash. The panel keeps hue, saturation and brightness of its
- *   own, so dragging to black or grey never loses the hue, and it takes a new value from outside only when that value
- *   is a different color.
- * - The color is the user's data, never chrome. It only ever fills the area, the rails, the thumbs and the chips. No
- *   color is written in this file: the gradient stops are computed from the hue, so the lint's rule on raw colors
- *   holds.
- * - Area: saturation left to right, brightness bottom to top, at the control radius, cut into the panel (R3): an
- *   fg-14% edge, so a white corner still has one on any surface, and the cut's top-wall shade (--cut-shade). The thumb
- *   is a cap seen from above (material.md 6): a 20px circle of the color inside a 3px ring of --cap, with the cap's
- *   lift (--cap-lift), so it stands over any color in both themes. Its centre reaches the corners, because the
- *   corners are real colors (white, black, the pure hue). Keyboard focus adds a 2px --focus ring around the cap,
- *   which stays inside the popover's 12px padding.
- * - Hue: a 12px rail at the control radius with the six hue stops, cut like the area, and the same thumb filled with
- *   the pure hue.
- * - Flat (proposals/flat-pill.md): the trigger and the hex field are grey pills with no outline (ink ring on focus,
- *   danger ring on an error); the area loses its cut edge and rounds concentric with the panel. The hairline over
- *   the user's own color stays: it keeps white and black visible, it is not a frame.
- * - Keyboard (the React Aria ColorArea pattern, as the Pad): two visually hidden range inputs for the area, Saturation
- *   in the tab order and Brightness at tabindex -1, still reachable by a screen reader. ← → change saturation, ↑ ↓
- *   brightness, Shift makes it 10 steps, Page Up and Page Down move brightness by 10, Home and End take saturation to
- *   its ends. The hue is a native range input with the same Shift and Page steps. Each input's aria-valuetext says the
- *   color in words ("Dark blue, #1f3a8a").
- * - Pointer: pressing anywhere moves the thumb there and starts a drag; the area captures the pointer, so a drag may
- *   leave it. Both surfaces are data-no-drag and touch-action none.
- * - Hex: the Input at sm. It commits on Enter or when it loses focus, takes three or six digits with or
- *   without the hash, and puts the last good value back when what was typed is not a color. While it is not a color it
- *   is aria-invalid.
- * - Eyedropper: an icon-only ghost Button beside the hex, only where the browser has the EyeDropper API (Chromium on a
- *   desktop). It is read after hydration, so the server and the first render never show it.
- * - Swatches: optional, as native radios in a fieldset with a hidden legend, so the arrow keys move between them. Each
- *   chip is 24px (32 on a coarse pointer) at the control radius with an fg-12% hairline. The picked chip carries a
- *   16px check in black or white, whichever reads on that chip, because no token is sure to read on every color.
- * - Motion: none. The thumbs follow the pointer and the keys at once, and colors change at once: an eased color would
- *   lag the hand. The ColorPicker's popover carries the only motion, on the responsive tier.
- *
- * ColorPicker:
- * - Field: the Select's raised trigger, its look and sizes, as the Date picker's: a block you press (R3), held pressed
- *   while the panel is open, with a 16px chip of the color, the hex
- *   and a 16px chevron at the end, or a placeholder in --fg-subtle. A button with aria-haspopup="dialog", named by its
- *   label and the color in words. Label above, hint or error below.
- * - It opens the ColorPanel in a Popover (320px, so eight swatches fit a row), which is a bottom sheet on compact screens. Focus lands on
- *   the area (the first control in it). The value changes live while the panel is open; Esc or a click outside closes it.
- * - A form gets the value through a hidden field named `name`.
+ * - Loud: the colour itself. Top to bottom: a 150px shade square, a thin hue line, one row with a 40px swatch of the
+ *   colour and the hex field, then the swatches when given. There is no alpha.
+ * - The colour is the only colour. The handles are white rings filled with it, and the one edge drawn round the user's
+ *   colours is a hairline, which keeps white and black visible. No colour is written in this file: white, black and
+ *   the gradient stops are computed. Forced colors leaves these surfaces alone, because their colour is the content.
+ * - Rack, Heat and Plain draw the handles and swatches square. Everything else is one body for every world: the hex
+ *   field and the trigger take each world's field.
+ * - Values are six-digit lowercase hex strings with the hash. The panel keeps its own hue, saturation and brightness,
+ *   so black and grey never lose the hue.
+ * - Keyboard (the React Aria ColorArea pattern): two visually hidden range inputs for the square, Saturation in the tab
+ *   order and Brightness at tabindex -1. Arrows move the handle by 1%, Shift by 10%, Page Up and Page Down move
+ *   brightness by 10, Home and End take saturation to its ends. The hue is a native range input. Each input's
+ *   aria-valuetext says the colour in words.
+ * - Pointer: pressing moves the handle there and starts a drag that follows 1:1 and changes the value live.
+ * - Hex: a partly typed hex changes nothing; six digits apply at once; three apply on Enter or on leaving the field;
+ *   leaving it with anything else puts the last colour back.
+ * - ColorPicker is Field's recessed field: a chip of the colour and the hex in ink, or "No colour" in grey. The panel
+ *   opens in a Popover, a bottom sheet on a phone. A form gets the value through a hidden field named `name`.
+ * - Motion: none. Colours change at once, because an eased colour would lag the hand.
  */
 import {
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
+  type AriaAttributes,
   type ChangeEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { Button } from "@/components/button";
-import { Input } from "@/components/input";
-import { CheckIcon, ChevronDownIcon } from "@/components/icons";
+import { FieldFrame, Input } from "@/components/input";
 import { Popover } from "@/components/popover";
 
 /* ----------------------------------------------------------------- color math */
 
 /** Hue in degrees (0 to 360), saturation and brightness from 0 to 1. */
-export type Hsv = { h: number; s: number; v: number };
+type Hsv = { h: number; s: number; v: number };
 
-/** One chip in the swatches row. */
+/** One of the swatches. */
 export type ColorSwatch = {
   /** The color, as hex. */
   value: string;
-  /** Its name, such as "Atelier blue". It names the chip for screen readers and shows as its tooltip. */
+  /** Its name, such as "Atelier blue". It names the swatch for screen readers and shows as its tooltip. */
   label: string;
 };
 
@@ -80,7 +54,7 @@ const HEX_DIGITS = /^[0-9a-f]{6}$/;
 const SHORT_DIGITS = /^[0-9a-f]{3}$/;
 
 /** Reads "#2f6fe4", "2F6FE4", "#26e" or "26e" as a six-digit lowercase hex with the hash. Anything else is null. */
-export function parseHex(input: string): string | null {
+function parseHex(input: string): string | null {
   const raw = input.trim().replace(/^#/, "").toLowerCase();
   if (HEX_DIGITS.test(raw)) return "#" + raw;
   if (SHORT_DIGITS.test(raw)) return "#" + raw.split("").map((c) => c + c).join("");
@@ -94,7 +68,7 @@ const toRgb = (hex: string): [number, number, number] => {
 const byte = (n: number) => Math.round(clamp(n, 0, 1) * 255).toString(16).padStart(2, "0");
 
 /** Hue, saturation and brightness to hex. */
-export function hsvToHex({ h, s, v }: Hsv): string {
+function hsvToHex({ h, s, v }: Hsv): string {
   const f = (k: number) => {
     const t = (k + h / 60) % 6;
     return v - v * s * Math.max(0, Math.min(t, 4 - t, 1));
@@ -103,7 +77,7 @@ export function hsvToHex({ h, s, v }: Hsv): string {
 }
 
 /** Hex to hue, saturation and brightness. A grey has hue 0; the panel keeps its own hue, so it never jumps to red. */
-export function hexToHsv(hex: string): Hsv {
+function hexToHsv(hex: string): Hsv {
   const [r, g, b] = toRgb(hex).map((c) => c / 255) as [number, number, number];
   const max = Math.max(r, g, b);
   const d = max - Math.min(r, g, b);
@@ -173,145 +147,126 @@ const say = (hex: string) => `${describeColor(hex)}, ${hex}`;
 
 /* ----------------------------------------------------------------- styles */
 
-/* The thumb on the area and the hue, a cap seen from above: the color inside a ring of --cap, lit on top by the
-   cap's lift, which comes first so its highlight sits over the ring. Focus adds a 2px --focus ring around it. */
-const thumb =
-  "pointer-events-none absolute block size-5 -translate-x-1/2 -translate-y-1/2 rounded-pill " +
-  "forced-colors:border ";
-const thumbEdge = "shadow-[var(--cap-lift),inset_0_0_0_3px_var(--cap)]";
-const thumbFocus = "shadow-[0_0_0_2px_var(--focus),var(--cap-lift),inset_0_0_0_3px_var(--cap)]";
+/* Round, except where the world is square. */
+const ROUND =
+  "rounded-pill in-[[data-material=rack]]:rounded-control in-[[data-material=heat]]:rounded-none in-[[data-material=plain]]:rounded-none";
 
-/* A hairline over the user's color, so white still has an edge on a light surface and black on a dark one. */
-const hairline = "pointer-events-none absolute inset-0 rounded-control shadow-[inset_0_0_0_1px_var(--line)]";
+/* A handle: a white ring filled with the colour, with a hairline outside so it holds on a white corner. */
+const HANDLE =
+  "pointer-events-none absolute block size-5 -translate-x-1/2 -translate-y-1/2 border-[3px] forced-color-adjust-none " +
+  "shadow-[0_0_0_1px_color-mix(in_oklab,black_25%,transparent)] " +
+  ROUND +
+  " ";
+const HANDLE_FOCUS = "outline-2 outline-solid outline-focus";
 
-/* The area and the hue are cut into the panel: a translucent edge, which reads over any color, and the cut's shade. */
-const cutEdge =
-  "pointer-events-none absolute inset-0 rounded-control shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_14%,transparent),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:shadow-none";
+/* A hairline over the user's colour, so white still has an edge on a light surface and black on a dark one. It takes
+   the corner of what it lies on. */
+const HAIRLINE = "pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_14%,transparent)] ";
 
-/* The Select trigger's look and sizes (select.tsx), as the Date picker copies them. */
-const field =
-  "group/trigger flex w-full min-w-0 cursor-pointer items-center gap-control rounded-control bg-block text-left font-normal text-fg " +
-  "data-placeholder:text-fg-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) " +
-  "[-webkit-tap-highlight-color:transparent] " +
-  "shadow-(--block-lift) enabled:active:shadow-(--block-press) data-[state=open]:shadow-(--block-press) " +
-  "hover:bg-(--block-hover) enabled:pointer-coarse:active:bg-(--block-hover) " +
-  "transition-[background-color,color,translate] duration-(--dur-instant) ease-matter " +
-  "active:translate-y-(--press-depth) disabled:active:translate-y-0 data-[state=open]:translate-y-(--press-depth) " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus " +
-  "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--block-lift)] " +
-  "aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger),var(--block-press)] " +
-  "aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--block-press)] " +
-  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
-  "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  /* Flat (rule 4): a grey pill with no outline, the ink ring for focus, the danger ring for an error, disabled flat. */
-  "in-[[data-material=flat],[data-material=matte]]:focus-visible:outline-none in-[[data-material=flat],[data-material=matte]]:focus-visible:shadow-(--focus-ring) " +
+/* The shade square's corner; Depth and Matte round it with their panel. */
+const SQUARE = "rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)]";
+const SWATCH = "rounded-[min(var(--radius-control),calc(var(--control-sm)/2))]";
+
+/* Field's recessed look on a button (input.tsx), with each world's own field. */
+const FIELD =
+  "flex h-control-md w-full min-w-0 cursor-pointer items-center gap-2 rounded-control bg-field px-control-pad-md text-left font-field text-body font-normal text-field-ink " +
+  "pointer-coarse:text-(length:--control-text-lg) [-webkit-tap-highlight-color:transparent] " +
+  "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
+  "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
+  "focus-visible:outline-none focus-visible:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
+  "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
+  "aria-invalid:focus-visible:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
+  "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:focus-visible:shadow-(--focus-ring) " +
   "in-[[data-material=flat],[data-material=matte]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=matte]]:aria-invalid:enabled:active:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=matte]]:aria-invalid:data-[state=open]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  "in-[[data-material=flat],[data-material=matte]]:disabled:shadow-none " +
-  /* Device: clean surface trigger with a 1px hairline and cobalt focus ring. */
-  "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:hover:bg-surface-1 in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:enabled:active:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:data-[state=open]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] in-[[data-material=device]]:aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:enabled:active:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=device]]:aria-invalid:data-[state=open]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] in-[[data-material=device]]:active:translate-y-0 in-[[data-material=device]]:data-[state=open]:translate-y-0 in-[[data-material=device]]:disabled:bg-surface-2 in-[[data-material=device]]:disabled:text-fg-disabled in-[[data-material=device]]:disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "forced-colors:border";
+  /* Device's and Plain's text fields are not drawn from the field tokens, so the trigger follows them by name. */
+  "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:text-fg in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "in-[[data-material=device]]:focus-visible:shadow-[inset_0_0_0_1px_var(--line-strong),var(--focus-ring)] in-[[data-material=device]]:aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
+  "in-[[data-material=plain]]:border-b in-[[data-material=plain]]:border-line-control in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:px-0 in-[[data-material=plain]]:shadow-none " +
+  "in-[[data-material=plain]]:focus-visible:border-b-2 in-[[data-material=plain]]:focus-visible:border-focus in-[[data-material=plain]]:focus-visible:shadow-none " +
+  "in-[[data-material=plain]]:aria-invalid:border-b-2 in-[[data-material=plain]]:aria-invalid:border-danger in-[[data-material=plain]]:aria-invalid:shadow-none " +
+  "in-[[data-material=plain]]:disabled:border-b in-[[data-material=plain]]:disabled:border-line in-[[data-material=plain]]:disabled:bg-transparent in-[[data-material=plain]]:disabled:shadow-none " +
+  "forced-colors:border forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-2";
 
-export type ColorPickerSize = "sm" | "md" | "lg";
-
-const sizes: Record<ColorPickerSize, string> = {
-  sm: "h-control-sm px-control-pad-sm text-small pointer-coarse:h-control-md",
-  md: "h-control-md px-control-pad-md text-body",
-  lg: "h-control-lg px-control-pad-lg text-(length:--control-text-lg)",
-};
-
-/* ----------------------------------------------------------------- the eyedropper */
-
-type EyeDropperCtor = new () => { open: () => Promise<{ sRGBHex: string }> };
-
-/** The browser's EyeDropper, read after hydration so the server and the first render agree. Null where there is none. */
-function useEyeDropper(): EyeDropperCtor | null {
-  const [ctor, setCtor] = useState<EyeDropperCtor | null>(null);
-  useEffect(() => {
-    const found = (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper;
-    if (found) setCtor(() => found);
-  }, []);
-  return ctor;
-}
-
-const DropperIcon = () => (
-  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M8.75 3.75l1.4-1.4a1.77 1.77 0 0 1 2.5 2.5l-1.4 1.4z" fill="currentColor" strokeWidth={1} />
-    <path d="m8.25 3.25 4.5 4.5M10.5 5.5 2.75 13.25" />
-  </svg>
-);
-
-/* ----------------------------------------------------------------- ColorPanel */
+/* ----------------------------------------------------------------- the panel */
 
 export type ColorPanelProps = {
-  /** Names the panel for screen readers, such as "Brand color". It is not shown: put a visible label beside the panel, or use ColorPicker. */
+  /** Names the panel for screen readers, such as "Cover colour". It is not shown: put a visible label beside the panel, or use ColorPicker. */
   label: string;
-  /** The color as hex, when you control it. Pair it with onValueChange. */
+  /** The colour as hex, when you control it. Pair it with onValueChange. */
   value?: string;
-  /** The color it starts at when you do not control it. Defaults to a mid blue. */
+  /** The colour it starts at when you do not control it. Defaults to a mid blue. */
   defaultValue?: string;
-  /** Called with the new hex on every move, by pointer, key, hex, swatch or eyedropper. */
+  /** Called with the new hex on every change: a drag as it moves, a key, the hex field or a swatch. */
   onValueChange?: (value: string) => void;
-  /** Called with the final hex when a drag is released, a key moves a thumb, the hex is committed or a swatch is picked. Use it to save. */
-  onValueCommit?: (value: string) => void;
-  /** Colors to pick in one click, such as a brand's palette. Shown as a row of chips under the hex. */
+  /** Colours to pick in one press, such as a brand's palette. */
   swatches?: ColorSwatch[];
-  /** The legend of the swatches for screen readers. */
-  swatchesLabel?: string;
-  /** Height of the area in px. The width is the container's. */
-  height?: number;
   /** Extra classes for the wrapper, such as a width. */
   className?: string;
 };
 
 const START = hsvToHex({ h: 220, s: 0.8, v: 0.85 });
 
-/** The picker on its own: a saturation and brightness area, a hue rail, the hex, an eyedropper where the browser has one, and optional swatches. */
-export function ColorPanel({
-  label,
-  value: valueProp,
-  defaultValue,
-  onValueChange,
-  onValueCommit,
-  swatches,
-  swatchesLabel = "Swatches",
-  height = 160,
-  className = "",
-}: ColorPanelProps) {
-  const id = useId().replace(/[^\w-]/g, "");
-  const dropper = useEyeDropper();
-
+/** The picker on its own: a shade square, a hue line, the colour with its hex, and optional swatches. */
+export function ColorPanel({ label, value: valueProp, defaultValue, onValueChange, swatches, className }: ColorPanelProps) {
   const [inner, setInner] = useState(() => parseHex(defaultValue ?? "") ?? START);
   const value = parseHex(valueProp ?? "") ?? inner;
-  /* Hue, saturation and brightness are kept here, so black and grey keep their hue. A new value from outside replaces them only when it is another color. */
+  return (
+    <Panel
+      label={label}
+      value={value}
+      swatches={swatches}
+      className={className}
+      onPick={(hex) => {
+        if (valueProp === undefined) setInner(hex);
+        onValueChange?.(hex);
+      }}
+    />
+  );
+}
+
+type PanelProps = {
+  label: string;
+  /** Null when nothing is chosen yet: the handles start at the default, and any pick counts. */
+  value: string | null;
+  onPick: (hex: string) => void;
+  swatches?: ColorSwatch[];
+  className?: string;
+};
+
+function Panel({ label, value: chosen, onPick, swatches, className = "" }: PanelProps) {
+  const id = useId().replace(/[^\w-]/g, "");
+  const value = chosen ?? START;
+
+  /* Hue, saturation and brightness are kept here. A new colour from outside replaces them, but black and grey have no
+     hue of their own, so the panel's stays. */
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value));
-  const shown = hsvToHex(hsv) === value ? hsv : hexToHsv(value);
+  let shown = hsv;
+  if (hsvToHex(hsv) !== value) {
+    const next = hexToHsv(value);
+    shown = next.s === 0 || next.v === 0 ? { ...next, h: hsv.h } : next;
+  }
   if (shown !== hsv) setHsv(shown);
 
   const [draft, setDraft] = useState<string | null>(null); // the hex while it is being typed
   const sInput = useRef<HTMLInputElement>(null);
   const dragging = useRef<"area" | "hue" | null>(null);
-  const [ring, setRing] = useState<"area" | "hue" | null>(null); // which thumb has keyboard focus, so its ring shows
-  const last = useRef(value);
+  const [ring, setRing] = useState<"area" | "hue" | null>(null); // which handle has keyboard focus, so its ring shows
 
-  const set = (next: Hsv, commit = false) => {
+  const apply = (next: Hsv) => {
     const n = { h: clamp(next.h, 0, 360), s: clamp(next.s, 0, 1), v: clamp(next.v, 0, 1) };
     setHsv(n);
     const hex = hsvToHex(n);
-    last.current = hex;
-    if (hex !== value) {
-      if (valueProp === undefined) setInner(hex);
-      onValueChange?.(hex);
-    }
-    if (commit) onValueCommit?.(hex);
+    if (hex !== chosen) onPick(hex);
   };
-
-  const setHex = (hex: string) => {
+  /* A change from anywhere but the hex field replaces what was being typed there. */
+  const set = (next: Hsv) => {
+    setDraft(null);
+    apply(next);
+  };
+  const applyHex = (hex: string) => {
     const n = hexToHsv(hex);
-    /* A grey has no hue of its own, so it keeps the one the panel shows. */
-    set(n.s === 0 || n.v === 0 ? { ...n, h: hsv.h } : n, true);
+    apply(n.s === 0 || n.v === 0 ? { ...n, h: hsv.h } : n);
   };
 
   /* ---- pointer */
@@ -333,12 +288,10 @@ export function ColorPanel({
     focus();
   };
   const release = () => {
-    if (!dragging.current) return;
     dragging.current = null;
-    onValueCommit?.(last.current);
   };
 
-  /* ---- keyboard on the area */
+  /* ---- keyboard */
 
   const onAreaKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -357,16 +310,15 @@ export function ColorPanel({
     if (!move) return;
     e.preventDefault();
     setRing("area");
-    set({ ...hsv, ...move }, true);
+    set({ ...hsv, ...move });
   };
 
-  /* The hue input is native, so its own keys work; Shift adds ten-degree steps, as on the area. */
+  /* The hue input is native, so its own keys work; Shift adds ten-degree steps, as on the square. */
   const onHueKey = (e: KeyboardEvent<HTMLInputElement>) => {
     setRing("hue");
     if (!e.shiftKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
-    const dir = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 1;
-    set({ ...hsv, h: hsv.h + dir * 10 }, true);
+    set({ ...hsv, h: hsv.h + (e.key === "ArrowLeft" || e.key === "ArrowDown" ? -10 : 10) });
   };
 
   /* A press focuses the input for the keys that follow, and that is not keyboard focus, so only Tab shows the ring. */
@@ -379,21 +331,15 @@ export function ColorPanel({
 
   /* ---- hex */
 
-  const typed = draft === null ? null : parseHex(draft);
-  const commitDraft = () => {
-    if (draft === null) return;
-    if (typed && typed !== value) setHex(typed);
-    setDraft(null);
+  const type = (text: string) => {
+    const digits = text.replace(/^\s*#?/, "");
+    setDraft(digits);
+    if (HEX_DIGITS.test(digits.toLowerCase())) applyHex("#" + digits.toLowerCase());
   };
-
-  const pickWithDropper = async () => {
-    if (!dropper) return;
-    try {
-      const picked = parseHex((await new dropper().open()).sRGBHex);
-      if (picked) setHex(picked);
-    } catch {
-      /* Esc in the eyedropper rejects; the color stays as it was. */
-    }
+  /* Leaving the field: three digits become a colour; anything else unfinished is dropped. */
+  const commitDraft = () => {
+    if (draft !== null && SHORT_DIGITS.test(draft.toLowerCase())) applyHex(parseHex(draft)!);
+    setDraft(null);
   };
 
   /* ---- what is drawn */
@@ -412,11 +358,11 @@ export function ColorPanel({
     "aria-describedby": `${id}-area`,
     onKeyDown: onAreaKey,
     ...focusProps("area"),
-    onChange: (e: ChangeEvent<HTMLInputElement>) => set({ ...hsv, [axis]: Number(e.target.value) / 100 }, true),
+    onChange: (e: ChangeEvent<HTMLInputElement>) => set({ ...hsv, [axis]: Number(e.target.value) / 100 }),
   });
 
   return (
-    <div role="group" aria-label={label} className={"grid gap-3 " + className}>
+    <div role="group" aria-label={label} className={"grid grid-cols-[minmax(0,1fr)] " + className}>
       <span id={`${id}-area`} className="sr-only">
         {label}. Saturation left to right, brightness bottom to top.
       </span>
@@ -424,12 +370,7 @@ export function ColorPanel({
       {/* Saturation and brightness. */}
       <div
         data-no-drag=""
-        className="relative w-full cursor-crosshair touch-none select-none rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)]"
-        style={{
-          height,
-          backgroundColor: pure,
-          backgroundImage: `linear-gradient(to top, ${BLACK}, transparent), linear-gradient(to right, ${WHITE}, transparent)`,
-        }}
+        className="relative h-37.5 w-full cursor-crosshair touch-none select-none"
         onMouseDown={(e) => e.preventDefault() /* the press would blur the input it is about to focus */}
         onPointerDown={(e) => press("area", e, () => sInput.current?.focus({ preventScroll: true }))}
         onPointerMove={(e) => dragging.current === "area" && fromArea(e)}
@@ -437,21 +378,26 @@ export function ColorPanel({
         onPointerCancel={release}
         onLostPointerCapture={release}
       >
-        <span aria-hidden="true" className={cutEdge} />
+        <span
+          aria-hidden="true"
+          className={"absolute inset-0 forced-color-adjust-none " + SQUARE}
+          style={{ backgroundColor: pure, backgroundImage: `linear-gradient(to top, ${BLACK}, transparent), linear-gradient(to right, ${WHITE}, transparent)` }}
+        >
+          <span className={HAIRLINE + SQUARE} />
+        </span>
         <input ref={sInput} className="sr-only" {...areaInput("s")} />
         <input className="sr-only" tabIndex={-1} aria-orientation="vertical" {...areaInput("v")} />
         <span
           aria-hidden="true"
-          className={thumb + (ring === "area" ? thumbFocus : thumbEdge)}
-          style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, backgroundColor: value }}
+          className={HANDLE + (ring === "area" ? HANDLE_FOCUS : "")}
+          style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, backgroundColor: value, borderColor: WHITE }}
         />
       </div>
 
-      {/* Hue. */}
+      {/* Hue: a 6px line in a 20px row. */}
       <div
         data-no-drag=""
-        className="relative h-3 w-full cursor-pointer touch-none select-none rounded-control pointer-coarse:my-2"
-        style={{ backgroundImage: `linear-gradient(to right, ${hueStops})` }}
+        className="relative mt-0.5 h-5 w-full cursor-pointer touch-none select-none pointer-coarse:my-3"
         onMouseDown={(e) => e.preventDefault()}
         onPointerDown={(e) => press("hue", e, () => e.currentTarget.querySelector("input")?.focus({ preventScroll: true }))}
         onPointerMove={(e) => dragging.current === "hue" && fromHue(e)}
@@ -459,9 +405,13 @@ export function ColorPanel({
         onPointerCancel={release}
         onLostPointerCapture={release}
       >
-        <span aria-hidden="true" className={cutEdge} />
-        {/* The 12px rail is a 24px target, 6px above and below it, inside the 12px gaps; a finger's reaches 16px. */}
-        <span aria-hidden="true" className="absolute inset-x-0 -inset-y-1.5 pointer-coarse:-inset-y-4" />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-control forced-color-adjust-none"
+          style={{ backgroundImage: `linear-gradient(to right, ${hueStops})` }}
+        />
+        {/* A 24px target under a mouse and 44px for a finger. */}
+        <span aria-hidden="true" className="absolute inset-x-0 -inset-y-0.5 pointer-coarse:-inset-y-3" />
         <input
           type="range"
           className="sr-only"
@@ -473,74 +423,76 @@ export function ColorPanel({
           aria-valuetext={`Hue ${Math.round(hsv.h)} degrees, ${words}`}
           onKeyDown={onHueKey}
           {...focusProps("hue")}
-          onChange={(e) => set({ ...hsv, h: Number(e.target.value) }, true)}
+          onChange={(e) => set({ ...hsv, h: Number(e.target.value) })}
         />
-        <span aria-hidden="true" className={thumb + (ring === "hue" ? thumbFocus : thumbEdge) + " top-1/2"} style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: pure }} />
+        <span
+          aria-hidden="true"
+          className={HANDLE + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
+          style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: pure, borderColor: WHITE }}
+        />
       </div>
 
-      {/* The hex, and the eyedropper where there is one. */}
-      <div className="flex items-center gap-2">
-        <span aria-hidden="true" className="relative size-8 shrink-0 rounded-control pointer-coarse:size-11" style={{ backgroundColor: value }}>
-          <span className={hairline} />
+      {/* The colour and its hex. */}
+      <div className="mt-3 flex items-center gap-2.5">
+        <span aria-hidden="true" className={"relative size-10 shrink-0 forced-color-adjust-none " + SWATCH} style={{ backgroundColor: value }}>
+          <span className={HAIRLINE + SWATCH} />
         </span>
-        <Input
-          className="min-w-0 flex-1"
-          aria-label="Hex"
-          aria-invalid={draft !== null && !typed}
-          spellCheck={false}
-          autoComplete="off"
-          autoCapitalize="off"
-          maxLength={7}
-          value={draft ?? value}
-          onValueChange={setDraft}
-          onBlur={commitDraft}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              commitDraft();
-            }
-          }}
-        />
-        {dropper && (
-          <Button icon={<DropperIcon />}
-            variant="ghost"
-            size="sm"
-            aria-label="Pick a color from the screen"
-            title="Pick from the screen"
-            className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
-            onClick={pickWithDropper}
-           />
-        )}
+        <div className="relative min-w-0 flex-1 [&_input]:pl-7! [&_input]:font-mono [&_input]:uppercase in-[[data-material=plain]]:[&_input]:pl-4!">
+          <Input
+            aria-label="Hex"
+            aria-invalid={draft !== null && !/^[0-9a-f]{0,6}$/i.test(draft)}
+            spellCheck={false}
+            autoComplete="off"
+            autoCapitalize="off"
+            maxLength={7}
+            value={draft ?? value.slice(1).toUpperCase()}
+            onValueChange={type}
+            onBlur={commitDraft}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commitDraft();
+              }
+            }}
+          />
+          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-body text-field-ink-subtle in-[[data-material=plain]]:left-0">
+            #
+          </span>
+        </div>
       </div>
 
       {swatches && swatches.length > 0 && (
-        <fieldset className="m-0 min-w-0 border-0 p-0">
-          <legend className="sr-only">{swatchesLabel}</legend>
-          <div className="flex flex-wrap gap-2 pointer-coarse:gap-3">
+        <fieldset className="m-0 mt-3 min-w-0 border-0 p-0">
+          <legend className="sr-only">Swatches</legend>
+          {/* A finger's 44px targets must not overlap, so the rounds stand further apart under one. */}
+          <div className="flex flex-wrap gap-2 p-0.5 pointer-coarse:gap-5 pointer-coarse:py-2.5">
             {swatches.map((sw) => {
               const hex = parseHex(sw.value);
               if (!hex) return null;
-              const on = hex === value;
               return (
                 <label key={sw.value + sw.label} title={sw.label} className="matter-target relative block cursor-pointer [-webkit-tap-highlight-color:transparent]">
                   <input
                     type="radio"
                     name={`${id}-swatch`}
                     className="peer sr-only"
-                    checked={on}
+                    checked={hex === chosen}
                     aria-label={`${sw.label}, ${hex}`}
-                    onChange={() => setHex(hex)}
+                    onChange={() => {
+                      setDraft(null);
+                      applyHex(hex);
+                    }}
                   />
                   <span
                     aria-hidden="true"
                     className={
-                      "relative grid size-6 place-items-center rounded-control pointer-coarse:size-8 " +
-                      "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus"
+                      "relative block size-6 forced-color-adjust-none " +
+                      ROUND +
+                      " peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-solid peer-checked:outline-fg " +
+                      "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-solid peer-focus-visible:outline-focus!"
                     }
-                    style={{ backgroundColor: hex, color: getContrastInk(hex) }}
+                    style={{ backgroundColor: hex }}
                   >
-                    <span className="pointer-events-none absolute inset-0 rounded-control shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_12%,transparent)]" />
-                    {on && <CheckIcon className="relative" />}
+                    <span className={HAIRLINE + ROUND} />
                   </span>
                 </label>
               );
@@ -557,53 +509,41 @@ export function ColorPanel({
 export type ColorPickerProps = {
   /** The label above the field. It also names the popover, and the sheet's heading on a phone, so keep it short. */
   label: string;
-  /** Help under the field, linked with aria-describedby. An error replaces it. */
-  hint?: ReactNode;
-  /** An error under the field in --danger. It sets aria-invalid. */
-  error?: ReactNode;
-  /** What the field says when there is no color. */
-  placeholder?: string;
-  /** Height on the control scale: sm 32, md 44, lg 56. */
-  size?: ColorPickerSize;
+  /** The colour as hex, or null for none, when you control it. Pair it with onValueChange. */
+  value?: string | null;
+  /** The colour it starts at when you do not control it. */
+  defaultValue?: string | null;
+  /** Called with the new hex on every change while the panel is open. */
+  onValueChange?: (value: string) => void;
+  /** Colours to pick in one press, shown in the panel. */
+  swatches?: ColorSwatch[];
   /** The name a form sends the hex under, through a hidden field. */
   name?: string;
   /** Makes the field unavailable. */
   disabled?: boolean;
   /** The field's id. One is made if you leave it out. */
   id?: string;
+  /** Links help or an error you draw yourself, read after the field's name. */
+  "aria-describedby"?: string;
+  /** Draws the danger edge and marks the field invalid. Say what is wrong in text you link with aria-describedby. */
+  "aria-invalid"?: AriaAttributes["aria-invalid"];
   /** Extra classes for the wrapper, such as a width. */
   className?: string;
-  /** The color as hex, or null for none, when you control it. Pair it with onValueChange. */
-  value?: string | null;
-  /** The color it starts at when you do not control it. */
-  defaultValue?: string | null;
-  /** Called with the new hex on every change while the panel is open. */
-  onValueChange?: (value: string) => void;
-  /** Called with the hex when a drag is released, a key moves a thumb, the hex is committed or a swatch is picked. Use it to save. */
-  onValueCommit?: (value: string) => void;
-  /** Colors to pick in one click, shown under the hex in the panel. */
-  swatches?: ColorSwatch[];
 };
 
-/**
- * A form field that opens a ColorPanel: the Select trigger's look with a chip of the color and its hex, and the panel
- * in a popover (a bottom sheet on a phone). The color changes live while it is open. Pass name and a form gets the hex.
- */
+/** A form field that opens a ColorPanel: Field's recessed field with a chip of the colour and its hex. */
 export function ColorPicker({
   label,
-  hint,
-  error,
-  placeholder = "Choose a color",
-  size = "md",
-  name,
-  disabled = false,
-  id: idProp,
-  className = "",
   value: valueProp,
   defaultValue = null,
   onValueChange,
-  onValueCommit,
   swatches,
+  name,
+  disabled = false,
+  id: idProp,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
+  className = "",
 }: ColorPickerProps) {
   const [inner, setInner] = useState<string | null>(() => (defaultValue ? parseHex(defaultValue) : null));
   const value = valueProp === undefined ? inner : valueProp ? parseHex(valueProp) : null;
@@ -614,78 +554,67 @@ export function ColorPicker({
   const id = idProp ?? auto;
   const labelId = `${id}-label`;
   const valueId = `${id}-value`;
-  const noteId = `${id}-note`;
-  const note = error ?? hint;
-
-  const change = (next: string) => {
-    if (valueProp === undefined) setInner(next);
-    onValueChange?.(next);
-  };
 
   return (
-    <div className={"grid gap-2 " + className}>
-      {/* The label points at the field, but a click only moves focus: a label click would otherwise open the panel. */}
-      <label
-        id={labelId}
-        htmlFor={id}
-        onClick={(e) => {
-          e.preventDefault();
-          trigger.current?.focus();
-        }}
-        className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}
-      >
-        {label}
-      </label>
-      <Popover
-        open={open}
-        onOpenChange={setOpen}
-        trigger={
-          <button
-            ref={trigger}
-            id={id}
-            type="button"
-            disabled={disabled}
-            aria-labelledby={`${labelId} ${valueId}`}
-            aria-describedby={note ? noteId : undefined}
-            aria-invalid={error ? true : undefined}
-            data-placeholder={value ? undefined : ""}
-            className={field + " " + sizes[size]}
-          >
-            {value ? (
-              <>
-                <span aria-hidden="true" className="relative size-4 shrink-0 rounded-control" style={{ backgroundColor: value }}>
-                  <span className={hairline} />
+    /* The label points at the field, but a click only moves focus: a label click would otherwise open the panel. */
+    <div
+      className={className}
+      onClick={(e) => {
+        const at = (e.target as HTMLElement).closest("label");
+        if (at?.id !== labelId) return;
+        e.preventDefault();
+        trigger.current?.focus();
+      }}
+    >
+      <FieldFrame id={id} labelId={labelId} noteId="" label={label} note={undefined} error={undefined} disabled={disabled}>
+        <Popover
+          open={open}
+          onOpenChange={setOpen}
+          trigger={
+            <button
+              ref={trigger}
+              id={id}
+              type="button"
+              disabled={disabled}
+              aria-labelledby={`${labelId} ${valueId}`}
+              aria-describedby={describedBy}
+              aria-invalid={invalid || undefined}
+              className={FIELD}
+            >
+              {value ? (
+                <>
+                  <span aria-hidden="true" className={"relative size-5 shrink-0 forced-color-adjust-none " + ROUND} style={{ backgroundColor: value }}>
+                    <span className={HAIRLINE + ROUND} />
+                  </span>
+                  <span aria-hidden="true" className="min-w-0 flex-1 truncate font-mono tabular-nums">
+                    {value.toUpperCase()}
+                  </span>
+                  <span id={valueId} className="sr-only">
+                    {describeColor(value)}, {value.toUpperCase()}
+                  </span>
+                </>
+              ) : (
+                <span id={valueId} className={"min-w-0 flex-1 truncate " + (disabled ? "" : "text-field-ink-subtle")}>
+                  No colour
                 </span>
-                <span className="min-w-0 flex-1 truncate tabular-nums">{value}</span>
-                <span id={valueId} className="sr-only">
-                  {describeColor(value)}, {value}
-                </span>
-              </>
-            ) : (
-              <span id={valueId} className="min-w-0 flex-1 truncate">
-                {placeholder}
-              </span>
-            )}
-            <ChevronDownIcon className="shrink-0 text-fg-subtle group-disabled/trigger:text-fg-disabled" />
-          </button>
-        }
-      >
-        <ColorFloat>
-          <ColorPanel
-            label={label}
-            value={value ?? undefined}
-            onValueChange={change}
-            onValueCommit={onValueCommit}
-            swatches={swatches}
-          />
-        </ColorFloat>
-      </Popover>
-      {name && <input type="hidden" name={name} value={value ?? ""} />}
-      {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {note}
-        </p>
-      )}
+              )}
+            </button>
+          }
+        >
+          <ColorFloat>
+            <Panel
+              label={label}
+              value={value}
+              swatches={swatches}
+              onPick={(hex) => {
+                if (valueProp === undefined) setInner(hex);
+                onValueChange?.(hex);
+              }}
+            />
+          </ColorFloat>
+        </Popover>
+        {name && <input type="hidden" name={name} value={value ?? ""} />}
+      </FieldFrame>
     </div>
   );
 }
