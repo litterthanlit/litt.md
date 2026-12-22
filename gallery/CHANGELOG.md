@@ -4,6 +4,12 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-02-17 · One list of number words
+
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Ships `motion/words.ts`: `inWords(n)`, a count in words up to twenty and digits above, and `sentence(words)`, which starts it with a capital. Every part that says a count uses it, so they all stop at the same number. Nothing to change in your code.
+- **changed** `breadcrumb`, `press-breadcrumb`, `flat-breadcrumb`, `device-breadcrumb`, `plain-breadcrumb`, `rack-breadcrumb`, `heat-breadcrumb`, `matte-breadcrumb`, `checkpoints`, `flat-checkpoints`, `device-checkpoints`, `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`, `plan`, `press-plan`, `flat-plan`, `device-plan`, `plain-plan`, `rack-plan`, `heat-plan`, `matte-plan`, `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`, `parallel-agents`, `press-parallel-agents`, `flat-parallel-agents`, `device-parallel-agents`, `plain-parallel-agents`, `rack-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`: Counts come from `motion/words.ts` in place of a private list. Breadcrumb and Parallel agents now say thirteen to twenty in words too; they stopped at twelve.
+- **changed** `agent`, `projects`, `team`, `matter`, `flat-matter`: The same list.
+
 ## 2027-02-16 · Tag drops a Depth marker it no longer uses
 
 - **changed** `tag`, `flat-tag`: Depth's Tag no longer carries `data-depth-part="tag"`. Its tint and status mark are drawn by the body's own classes, so no Depth style reads the marker. Nothing to change in your code.

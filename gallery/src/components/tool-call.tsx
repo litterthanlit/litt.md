@@ -25,6 +25,7 @@ import { Children, createContext, isValidElement, useContext, useEffect, useId, 
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
 import { useExit, useTransition, useTravel } from "@/motion";
+import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- lookups */
 
@@ -44,10 +45,6 @@ const TONE: Record<ToolCallStatus, string> = {
 /** The visible word a status carries. Done and running have none: the mark and the hidden word say it. */
 const WORD: Partial<Record<ToolCallStatus, string>> = { failed: "Failed", waiting: "Waiting", denied: "Denied", stopped: "Stopped" };
 const HIDDEN_WORD: Partial<Record<ToolCallStatus, string>> = { running: "running", done: "done" };
-
-const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-/** A count in words up to twenty, digits above: "four", "37". */
-const inWords = (n: number) => (Number.isInteger(n) && n >= 0 && n <= 20 ? ONES[n]! : String(n));
 
 /** What a call is called when it is spoken: its action and its target, as far as they are text. */
 const callName = (action: ReactNode, target: ReactNode) => [action, target].filter((n) => typeof n === "string" && n).join(" ");
@@ -267,7 +264,7 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
     // The calls are read from this render; only the set of failed calls is a change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [failed.map((c) => String(c.key)).join("|")]);
-  const said = summary ?? (count === 1 ? "One tool call" : `${inWords(count)[0]!.toUpperCase()}${inWords(count).slice(1)} tool calls`);
+  const said = summary ?? (count === 1 ? "One tool call" : `${sentence(inWords(count))} tool calls`);
 
   return (
     <div data-tool-call="" className={"min-w-0 " + className}>

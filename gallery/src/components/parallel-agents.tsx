@@ -19,6 +19,7 @@
  */
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { inWords, sentence } from "@/motion/words";
 import { URGENCY, crewLabel, type AgentAnswer, type CrewRow, type CrewState } from "@/components/agent-crew";
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
@@ -75,18 +76,13 @@ export type ParallelAgentsBodyProps = {
   roster: CrewRoster;
 };
 
-const WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-/** A count in words, as far as twelve; past that, the digits. */
-export const inWords = (n: number) => WORDS[n] ?? String(n);
-const sentence = (n: number) => inWords(n).replace(/^./, (c) => c.toUpperCase());
-
 const STATE_PHRASE: Record<CrewState, string> = { queued: "queued", working: "working", waiting: "asking", done: "done", stopped: "stopped", failed: "didn't finish" };
 
 /** One line that says where a group of agents is, in words: "Three others working", "Four agents, two working, one didn't finish". */
 export function crewSummary(rows: CrewRow[], noun: "agents" | "others"): string {
   const n = rows.length;
   const one = noun === "agents" ? "agent" : "other";
-  const head = `${sentence(n)} ${n === 1 ? one : noun}`;
+  const head = `${sentence(inWords(n))} ${n === 1 ? one : noun}`;
   const count = (st: CrewState) => rows.filter((r) => r.state === st).length;
   const same = rows.every((r) => r.state === rows[0]?.state);
   if (n && same) return `${head} ${STATE_PHRASE[rows[0]!.state]}`;

@@ -16,6 +16,7 @@
  */
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useDevice } from "@/motion";
+import { inWords } from "@/motion/words";
 import { Button } from "./button";
 import { MoreIcon } from "./icons";
 
@@ -38,10 +39,6 @@ export type BreadcrumbProps = {
 
 /** Crumbs that show before the middle folds: the first and the last two. */
 const SHOWN = 4;
-
-const WORDS = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-/** A count in words, as far as twelve; past that, the digits. */
-const inWords = (n: number) => WORDS[n] ?? String(n);
 
 const link =
   "inline-flex h-control-sm min-w-6 shrink-0 items-center justify-center rounded-control whitespace-nowrap text-fg-muted " +

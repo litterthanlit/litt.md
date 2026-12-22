@@ -18,6 +18,7 @@ import { List, ProjectFilters, ProjectGrid, ProjectsEmpty, matchesFilter, projec
 import { Segmented } from "@/components/segmented";
 import { Empty } from "@/components/states";
 import { Heading } from "@/components/framed";
+import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
 
@@ -31,9 +32,8 @@ const PROJECTS: Project[] = [
   { id: "template", name: "Case study template", client: "Matter Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "A template for long case studies.", tags: ["Template"], cover: "template" },
 ];
 
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 /** "One project", "Six projects": the number in words, and the noun that goes with it. */
-const count = (n: number, one: string, many = `${one}s`) => `${WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
 
 /** Does a project match what was typed? Its name, its client or a tag. */
 const matchesQuery = (p: Project, query: string) => {

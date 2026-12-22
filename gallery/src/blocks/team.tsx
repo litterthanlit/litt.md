@@ -22,6 +22,7 @@ import { Table } from "@/components/table";
 import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
 import { Heading } from "@/components/framed";
+import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
 
@@ -46,9 +47,8 @@ const ROLES: { value: Exclude<Role, "owner">; label: string; can: string }[] = [
 ];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 /** "One person", "Four people": the number in words, and the noun that goes with it. */
-const count = (n: number, one: string, many = `${one}s`) => `${WORDS[n] ?? n} ${n === 1 ? one : many}`;
+const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
 
 /* ----------------------------------------------------------------- the invite dialog */
 

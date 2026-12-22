@@ -56,7 +56,7 @@
  *
  * WHERE FILES LAND IN A HOST (shadcn puts a target without "~/" under src/ when the host has one)
  *   components/matter/<stem>.tsx       the components
- *   lib/matter/motion/{index,spring,tokens,rules,device,drag,deal,hand,fun,sound}.ts(x), lib/matter/glide.tsx, lib/matter/shopify.ts, lib/matter/shopify-cart.tsx     the engines
+ *   lib/matter/motion/{index,spring,tokens,rules,device,drag,deal,hand,fun,sound,words}.ts(x), lib/matter/glide.tsx, lib/matter/shopify.ts, lib/matter/shopify-cart.tsx     the engines
  *   components/matter-blocks/<block>.tsx   the blocks: outside components/matter/, because a block is a starting point the host edits
  *   Every import between shipped files is relative, so no alias in the host matters, and none of
  *   it collides with the host's own components/ui/button.tsx. registryDependencies are absolute
@@ -1671,7 +1671,7 @@ function build(demos = []) {
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
     if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
-  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts"].map((f) => path.join(motionDir, f));
+  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);
   // A block is named after the page that shows it, so its name finds that page, and never after a component.
   const blockFiles = blockNames.map((b) => path.join(blocksDir, `${b}.tsx`));

@@ -23,6 +23,7 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
+import { inWords, sentence } from "@/motion/words";
 
 /** One step of a plan. */
 export type PlanStep = {
@@ -76,11 +77,6 @@ const SAID: Record<StepStatus, string> = {
 const SHOWN: Partial<Record<StepStatus, string>> = { failed: "Failed", skipped: "Skipped" };
 
 const FADE = "transition-[color] duration-(--dur-instant) ease-matter";
-
-const ONES = ["none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-/** A count in words up to twenty, digits above: "three", "37". Nought is "none". */
-const inWords = (n: number) => (Number.isInteger(n) && n >= 0 && n <= 20 ? ONES[n]! : String(n));
-const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /* ----------------------------------------------------------------- what to announce */
 
@@ -144,7 +140,7 @@ export function Plan({ label, steps, className = "" }: PlanProps) {
           <span id={id}>{label}</span>
           <span aria-hidden="true"> · </span>
           <span className="sr-only">, </span>
-          {sentence(inWords(done))} of {inWords(total)} done
+          {sentence(inWords(done, "none"))} of {inWords(total)} done
         </span>
         <span
           aria-hidden="true"
