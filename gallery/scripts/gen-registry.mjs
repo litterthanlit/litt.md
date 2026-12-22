@@ -271,8 +271,8 @@ function splitTop(str, sep) {
   return parts;
 }
 
-/** Nodes -> the shape shadcn's `css` field takes. A key can appear once, so a repeat is an error. */
-function toCssObject(nodes, where) {
+/** Nodes -> the shape shadcn's `css` field takes. A key can appear once, so a repeat is an error, and so is a block in a rule. */
+function toCssObject(nodes, where, inRule = false) {
   const obj = {};
   for (const n of nodes) {
     if (n.k === "decl") {
@@ -280,11 +280,72 @@ function toCssObject(nodes, where) {
       obj[n.prop] = n.value;
     } else {
       const key = n.k === "rule" ? n.selector : `@${n.name}${n.params ? " " + n.params : ""}`;
+      if (inRule && n.nodes) fail(`${where}: "${key}" sits inside a rule; shadcn's CLI would write it without its parent. Flatten it first (flattenNesting)`);
       if (key in obj) fail(`${where}: "${key}" appears twice at the same level; a registry css object holds it once. Merge them in tokens.css or teach gen-registry.mjs`);
-      obj[key] = n.nodes ? toCssObject(n.nodes, `${where} > ${key}`) : {};
+      obj[key] = n.nodes ? toCssObject(n.nodes, `${where} > ${key}`, n.k === "rule") : {};
     }
   }
   return obj;
+}
+
+/* shadcn's CLI writes a rule inside a rule beside its parent and drops the parent's selector, so "[data-depth-part] {
+   button { … } }" lands in the host as "button { … }". An at-rule inside a rule loses its parent the same way. So the depth
+   files, which nest, ship as whole selectors with their at-rules outside. */
+
+/** One selector inside another, as CSS nesting reads it: & is the parent, and a selector without one is a descendant. */
+function nestSelector(selector, parent) {
+  if (!parent) return selector;
+  const whole = splitTop(parent, ",").length > 1 ? `:is(${parent})` : parent;
+  const compound = !/[\s>+~]/.test(parent.replace(/"[^"]*"/g, "").replace(/\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, ""));
+  return splitTop(selector, ",").map((part) => part.trim()).map((part) =>
+    part.includes("&") ? part.replace(/&/g, (_, at) => (at === 0 || compound ? whole : `:is(${parent})`)) : `${whole} ${part}`,
+  ).join(", ");
+}
+
+/** Nested nodes -> [{ trail, node }] in source order: a rule that holds only declarations, and the at-rules around it. */
+function flattenNesting(nodes, parent = "", trail = []) {
+  const out = [];
+  let run = null;
+  for (const n of nodes) {
+    if (n.k === "decl") {
+      if (!parent) fail(`"${n.prop}" is declared outside a rule`);
+      if (!run) out.push({ trail, node: (run = { k: "rule", selector: parent, nodes: [] }) });
+      run.nodes.push(n);
+      continue;
+    }
+    run = null;
+    if (n.k === "rule") out.push(...flattenNesting(n.nodes, nestSelector(n.selector, parent), trail));
+    else if (n.name === "keyframes" || !n.nodes) out.push({ trail, node: n });
+    else out.push(...flattenNesting(n.nodes, parent, [...trail, n]));
+  }
+  return out;
+}
+
+/**
+ * Add flat rules to `target` in source order. A css object holds a key once a level, and the CLI adds to a block it finds, so
+ * a block that comes back after others would move up to where it first stood and lose to rules it should beat (a hover over
+ * a press). Such a block opens a new section, @supports (--matter-section: n), which every browser takes as true.
+ */
+function appendInOrder(target, flat) {
+  const same = (a, b) => a.k === b.k && (a.k === "rule" ? a.selector === b.selector : a.name === b.name && a.params === b.params);
+  let sections = 0;
+  let section = target;
+  const place = (nodes, trail, node) => {
+    const next = trail[0] ?? node;
+    const found = nodes.find((n) => same(n, next));
+    if (!found) {
+      nodes.push(trail.reduceRight((inner, at) => ({ ...at, nodes: [inner] }), node));
+      return true;
+    }
+    return trail.length > 0 && found === nodes.at(-1) && place(found.nodes, trail.slice(1), node);
+  };
+  for (const { trail, node } of flat) {
+    if (place(node.name === "keyframes" ? target : section, trail, node)) continue;
+    const wrap = { k: "at", name: "supports", params: `(--matter-section: ${++sections})`, nodes: [] };
+    target.push(wrap);
+    section = wrap.nodes;
+    place(section, trail, node);
+  }
 }
 
 /** The inverse, for compiling the shipped CSS with Tailwind in the cross-check. */
@@ -487,28 +548,15 @@ function splitTokens() {
     return out;
   };
   const isBase = (n) => n.k === "at" && n.name === "layer" && n.params === "base";
+  const renameSelectors = (n) => {
+    if (n.k === "rule") n.selector = n.selector.replace(/\.([a-z][\w-]*)/g, (_, cls) => "." + renameClass(cls));
+    n.nodes?.forEach(renameSelectors);
+    return n;
+  };
   // Ship the same component rules as the gallery. The registry renames both
   // token variables and utility classes, including classes used as selectors.
   const shared = rewrite(tokensCss.filter((n) => !isBase(n)), []);
-  // The shadcn CSS object can only hold one block per selector. Combine the
-  // material and media wrappers shared by otherwise independent families.
-  function appendRules(target, nodes) {
-    for (const n of nodes) {
-      if (n.k === "rule") n.selector = n.selector.replace(/\.([a-z][\w-]*)/g, (_, cls) => "." + renameClass(cls));
-      const prev = n.nodes && target.find(t => n.k === t.k && (n.k === "rule"
-        ? t.selector === n.selector : t.name === n.name && t.params === n.params));
-      if (prev) appendRules(prev.nodes, n.nodes);
-      else {
-        if (n.nodes) {
-          const children = n.nodes;
-          n.nodes = [];
-          appendRules(n.nodes, children);
-        }
-        target.push(n);
-      }
-    }
-  }
-  appendRules(shared, rewrite(depthCss, []));
+  appendInOrder(shared, flattenNesting(rewrite(depthCss, []).map(renameSelectors)));
   const base = tokensCss.filter(isBase);
   return { shared, scheme, base };
 }
@@ -1472,7 +1520,7 @@ const COPY = {
   },
   "option-picker": {
     title: "Option picker",
-    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. Words are the Segmented control, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
+    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
     docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give every value a swatch ({ color } or { image }) to show circles. optionsFor from product-card marks which values are sold out among the other picks.",
   },
   "product-card": {
@@ -2256,9 +2304,8 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
   for (const s of selectors) {
     if (s.selector !== undefined) {
       for (const part of splitTop(s.selector, ",").map((x) => x.trim())) {
-        // A nested element selector inherits its parent scope. Only global
-        // element rules (including those within media queries) style the host.
-        if (s.trail.every(parent => parent.startsWith("@")) && /^(html|body|h[1-6]|button|input|select|textarea|a|p|\*|b|strong|th)\b/.test(part)) bad("matter", `has an element selector "${part}"; element styles belong in base-styles`);
+        // An element rule, in a media query or not, styles the host.
+        if (/^(html|body|h[1-6]|button|input|select|textarea|a|p|\*|b|strong|th)\b/.test(part)) bad("matter", `has an element selector "${part}"; element styles belong in base-styles`);
       }
       if (s.selector.includes("data-theme")) {
         for (const part of splitTop(s.selector, ",").map((x) => x.trim())) {
