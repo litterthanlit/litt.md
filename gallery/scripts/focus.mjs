@@ -18,13 +18,15 @@
  * - grid-clip-launcher, grid-step-sequencer: Rack's two grids are one tab stop each (principle 5; plans/audits/rack.md,
  *   finding 5). From the control just before the lead's grid, one Tab lands in the grid, → moves focus to another cell
  *   in it, and one more Tab leaves it.
+ * - dialog-mouse: in every world, a mouse click on an open dialog's Cancel lands on Cancel, not on the scrim behind it,
+ *   and the click closes the dialog (the page behind takes no clicks, so a panel that loses its own takes none either).
  * And on a 412 by 823 phone with the CPU slowed 4x:
  * - cls-button, cls-table: the layout shift score of #button and #table over their first 5s, shifts after input
  *   left out, is at most 0.1, Google's good.
  *
  * The self-test breaks each one in the page, as it used to be or as a regression would: a blur after the route
  * focuses its h1, a submit that disables its button, a blur after Enter, a 300px block put on top of main
- * 800ms in, and every cell of a grid put back in the tab order. It fails if any scenario still passes.
+ * 800ms in, every cell of a grid put back in the tab order, and a dialog that takes no clicks. It fails if any scenario still passes.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -241,6 +243,34 @@ const SCENARIOS = {
     broken: () => document.addEventListener("pointerdown", (e) => {
       if (e.target.closest?.('button[aria-label^="Slide to"]')) e.stopImmediatePropagation();
     }, true),
+  },
+  "dialog-mouse": {
+    context: DESKTOP,
+    async run(pg) {
+      for (const world of ["press", "flat", "device", "plain", "rack", "heat", "matte"]) {
+        await open(pg, `${world}/dialog`);
+        await pg.locator("main button", { hasText: "Publish matterui.dev v3" }).first().click();
+        const dialog = pg.locator('[role="dialog"]').first();
+        const cancel = dialog.locator("button", { hasText: "Cancel" }).first();
+        await cancel.waitFor({ timeout: 5_000 });
+        await pg.waitForTimeout(400);
+        const box = await cancel.boundingBox();
+        const at = [box.x + box.width / 2, box.y + box.height / 2];
+        const under = await cancel.evaluate((el, [x, y]) => {
+          const hit = document.elementFromPoint(x, y);
+          return el.contains(hit) ? "" : hit?.getAttribute("data-depth-scrim") ? "the scrim" : (hit?.tagName ?? "nothing").toLowerCase();
+        }, at);
+        if (under) return `#${world}/dialog: a click on Cancel lands on ${under}`;
+        await pg.mouse.click(...at);
+        await dialog.waitFor({ state: "hidden", timeout: 3_000 });
+      }
+      return "";
+    },
+    broken: () => addEventListener("DOMContentLoaded", () => {
+      const style = document.createElement("style");
+      style.textContent = '[role="dialog"]{pointer-events:none!important}';
+      document.head.append(style);
+    }),
   },
   "grid-clip-launcher": grid("rack/clip-launcher"),
   "grid-step-sequencer": grid("rack/step-sequencer"),
