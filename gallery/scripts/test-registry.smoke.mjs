@@ -197,9 +197,6 @@ const RECIPES = {
               <CardPicker legend="Plan, wide" name="plan-wide" defaultValue="pro" options={CARD_PLANS} />
             </div>
           </div>
-          <div data-testid="card-picker-sm" style={{ width: 320 }}>
-            <CardPicker size="sm" legend="Layout" defaultValue="list" options={["List", "Grid", "Board"].map((l) => ({ value: l.toLowerCase(), label: l, picture: <span data-testid="card-picker-picture" style={{ display: "block", width: 16, height: 16, background: "currentColor" }} /> }))} />
-          </div>
         </div>`,
   },
   popover: {
@@ -1240,7 +1237,6 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
       if (has("card-picker")) {
         const narrow = item("card-picker").getByTestId("card-picker-form");
         const wide = item("card-picker").getByTestId("card-picker-wide");
-        const small = item("card-picker").getByTestId("card-picker-sm");
         /* The described-by text of a radio, as a screen reader reads it after the name. */
         const description = (radio) => radio.evaluate((el) => (el.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" "));
         const cards = (scope) => scope.locator("label").evaluateAll((ls) => ls.map((l) => { const r = l.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; }));
@@ -1251,39 +1247,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!said.includes("Unlimited projects and previews.") || !said.includes("$12 a month")) throw new Error(`Pro's description is "${said}"`);
           return said;
         });
-        /* Press's body (wave two): every card is a plate in the tray, filled --matter-block; the picked one alone is raised
-           (its own lift, the block's own fill), the rest seated a step darker. So: the picked card is the block, no card
-           is the accent, and one card wears a lift no other card shares. */
-        await attempt("card picker: one raised block per tray, filled --matter-block, never the accent", async () => {
+        /* The chosen card is told by its ring alone: 2px on it, a hairline on every other, and no fill of its own. */
+        await attempt("card picker: a 2px ring on the chosen card only, never a fill", async () => {
           await page.mouse.move(0, 0);
-          const fills = [], allFills = [];
-          for (const scope of [narrow, wide, small]) {
-            const cards = await scope.locator("label").evaluateAll((els) =>
-              els.map((el) => ({ fill: getComputedStyle(el).backgroundColor, shadow: getComputedStyle(el).boxShadow, picked: !!el.querySelector("input:checked") })),
+          for (const scope of [narrow, wide]) {
+            const cs = await scope.locator("label").evaluateAll((els) =>
+              els.map((el) => ({ fill: getComputedStyle(el).backgroundColor, ring: getComputedStyle(el.querySelector("[data-edge]")).borderTopWidth, picked: !!el.querySelector("input:checked") })),
             );
-            const filled = cards.map((c) => c.fill).filter((c) => c !== "rgba(0, 0, 0, 0)" && c !== "transparent");
-            if (!filled.length) throw new Error("a picker has no filled card");
-            const picked = cards.filter((c) => c.picked);
-            if (picked.length !== 1) throw new Error(`a picker has ${picked.length} picked cards`);
-            const raised = cards.filter((c) => c.shadow === picked[0].shadow).length;
-            if (raised !== 1) throw new Error(`${raised} cards wear the picked card's lift, expected the one raised block`);
-            fills.push(picked[0].fill);
-            allFills.push(...filled);
+            if (cs.filter((c) => c.picked).length !== 1) throw new Error("a picker should have one chosen card");
+            if (!cs.every((c) => c.ring === (c.picked ? "2px" : "1px"))) throw new Error(`rings: ${JSON.stringify(cs)}`);
+            if (new Set(cs.map((c) => c.fill)).size !== 1) throw new Error(`the chosen card has its own fill: ${JSON.stringify(cs)}`);
           }
-          const [block, accentFill] = await page.evaluate(() => {
-            const probe = document.createElement("div");
-            document.body.append(probe);
-            probe.style.background = "var(--matter-block)";
-            const b = getComputedStyle(probe).backgroundColor;
-            probe.style.background = "var(--matter-accent)";
-            const a = getComputedStyle(probe).backgroundColor;
-            probe.remove();
-            return [b, a];
-          });
-          if (fills.some((f) => f !== block)) throw new Error(`the block is ${fills.join(", ")}, --matter-block is ${block}`);
-          if (block === accentFill) throw new Error(`the block is the accent (${accentFill})`);
-          if (allFills.includes(accentFill)) throw new Error(`a card is filled with the accent (${accentFill})`);
-          return block;
+          return "2px on the chosen, 1px on the rest, one fill";
         });
         await attempt("card picker: a click picks, and the arrow keys skip a disabled card", async () => {
           const team = narrow.getByRole("radio", { name: "Team", exact: true });
@@ -1301,23 +1276,13 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (sent !== "team") throw new Error(`the form sends plan=${sent}`);
           return "plan=team";
         });
-        await attempt("card picker: stacked at 360px, one row at 720px, every card the same size", async () => {
-          const n = await cards(narrow), w = await cards(wide);
-          const same = (cs) => cs.every((c) => Math.abs(c.w - cs[0].w) <= 1 && Math.abs(c.h - cs[0].h) <= 1);
-          if (!(n.every((c) => c.x === n[0].x) && new Set(n.map((c) => c.y)).size === n.length)) throw new Error(`360px is not stacked: ${JSON.stringify(n)}`);
-          /* A seated Press card sits --press-depth lower than the raised one, so a row is one y within 2px. */
-          if (!(w.every((c) => Math.abs(c.y - w[0].y) <= 2) && new Set(w.map((c) => c.x)).size === w.length)) throw new Error(`720px is not one row: ${JSON.stringify(w)}`);
-          if (!same(n) || !same(w)) throw new Error(`cards differ in size: ${JSON.stringify({ n, w })}`);
-          return `rows ${n[0].w}x${n[0].h}, columns ${w[0].w}x${w[0].h}`;
-        });
-        await attempt("card picker: sm draws tiles, the word under the picture, under 72px tall", async () => {
-          const tiles = await cards(small);
-          if (tiles.some((t) => t.h >= 72) || !tiles.every((t) => Math.abs(t.y - tiles[0].y) <= 2)) throw new Error(`tiles: ${JSON.stringify(tiles)}`);
-          const tile = small.locator("label").first();
-          const pic = await tile.getByTestId("card-picker-picture").boundingBox();
-          const word = await tile.getByText("List", { exact: true }).boundingBox();
-          if (!pic || !word || word.y < pic.y + pic.height) throw new Error(`the word is not under the picture: ${JSON.stringify({ pic, word })}`);
-          return `${tiles.length} tiles, ${tiles[0].h}px tall`;
+        await attempt("card picker: one column at 360px and 720px, rows 8px apart", async () => {
+          for (const [scope, width] of [[narrow, 360], [wide, 720]]) {
+            const cs = await cards(scope);
+            if (!cs.every((c) => c.x === cs[0].x && Math.abs(c.w - width) <= 1)) throw new Error(`${width}px is not one column: ${JSON.stringify(cs)}`);
+            if (!cs.slice(1).every((c, i) => Math.abs(c.y - cs[i].y - cs[i].h - 8) <= 1)) throw new Error(`rows are not 8px apart: ${JSON.stringify(cs)}`);
+          }
+          return "one column at both widths";
         });
       }
       if (has("list")) {
