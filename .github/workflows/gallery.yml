@@ -286,18 +286,59 @@ jobs:
           retention-days: 1
           overwrite: true
 
+  # Every part, installed with one shadcn command into a fresh Vite app and a fresh Next app, then type-checked, built and
+  # used in Chromium. It runs for a change to one part too, because that is when its example in
+  # test-registry.smoke.mjs goes stale.
+  registry:
+    name: Registry install
+    needs: check
+    if: needs.check.outputs.mode != 'docs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/cache/restore@v5
+        with:
+          path: ~/.npm
+          key: gallery-npm-${{ runner.os }}-${{ hashFiles('gallery/package-lock.json') }}
+      - name: Install
+        run: npm ci --prefer-offline --no-audit --no-fund --prefix gallery
+      - name: Build the registry
+        run: npm run prebuild --prefix gallery
+      - uses: ./.github/actions/gallery-browser
+      - name: Registry install
+        run: npm run test:registry --prefix gallery -- --app both --scenarios all --work "$RUNNER_TEMP/registry" --report "$GITHUB_STEP_SUMMARY"
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/a11y/node_modules/playwright
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: registry-install
+          path: |
+            ${{ runner.temp }}/registry/shots
+            ${{ runner.temp }}/registry/run-*/logs
+          retention-days: 7
+          overwrite: true
+
   coverage:
     name: Gallery coverage
-    needs: [check, pages]
+    needs: [check, pages, registry]
     if: "!cancelled() && needs.check.outputs.mode == 'full'"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Require a successful build and all browser jobs
+      - name: Require a successful build, all browser jobs and the registry install
         env:
           CHECK: ${{ needs.check.result }}
           PAGES: ${{ needs.pages.result }}
-        run: test "$CHECK" = success && test "$PAGES" = success
+          REGISTRY: ${{ needs.registry.result }}
+        run: test "$CHECK" = success && test "$PAGES" = success && test "$REGISTRY" = success
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
