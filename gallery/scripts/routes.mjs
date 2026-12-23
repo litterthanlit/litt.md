@@ -1,6 +1,6 @@
 /**
  * Every address a page check should visit (plans/019): the gallery's own pages, then each world's player, its About
- * page, its gallery view and every component page in it (#device, #device/about, #device/components, #device/button
+ * page, its gallery view, its blocks and screens and every component page in it (#device, #device/about, #device/components, #device/button
  * …), read from each page's `export const meta` in src/gallery/pages, as wall.mjs reads it. Each world is closed, so a component's page is
  * checked once per world it belongs to (meta.worlds), in that world's own bodies.
  *
@@ -16,6 +16,9 @@ const PAGES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", 
 export const WORLD_IDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
 /** A world's pages of the gallery's own beside about and components (OWN_PAGES in world-site.tsx): Device's voices. */
 export const OWN_PAGES = { device: ["sound"] };
+
+/** The gallery's pages every world has its own view of (WORLD_INDEXES in src/gallery/route.ts). */
+const WORLD_INDEXES = ["blocks", "screens"];
 
 /** Route metadata in file order, with the source file and documented components for PR checks. */
 export function pageMetas() {
@@ -42,9 +45,9 @@ export function pageMetas() {
 
 export function routes({ only = [] } = {}) {
   const metas = pageMetas();
-  const site = metas.filter((p) => !p.group && !p.world).map((p) => p.id);
+  const site = metas.filter((p) => !p.group && !p.world && !WORLD_INDEXES.includes(p.id)).map((p) => p.id);
   const parts = metas.filter((p) => p.group && p.group !== "Worlds" && !p.world);
-  const inWorld = WORLD_IDS.flatMap((w) => [w, `${w}/about`, `${w}/components`, ...(OWN_PAGES[w] ?? []).map((p) => `${w}/${p}`), ...parts.filter((p) => !p.worlds || p.worlds.includes(w)).map((p) => `${w}/${p.id}`)]);
+  const inWorld = WORLD_IDS.flatMap((w) => [w, `${w}/about`, `${w}/components`, ...WORLD_INDEXES.map((p) => `${w}/${p}`), ...(OWN_PAGES[w] ?? []).map((p) => `${w}/${p}`), ...parts.filter((p) => !p.worlds || p.worlds.includes(w)).map((p) => `${w}/${p.id}`)]);
   const all = [...site, ...inWorld];
   if (!only.length) return all;
   return all.filter((r) => only.includes(r) || only.includes(r.split("/").pop()) || only.includes(r.split("/")[0]));

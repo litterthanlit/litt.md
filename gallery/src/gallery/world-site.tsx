@@ -8,6 +8,7 @@
  * - /<world>: renders the world's Button page directly inside the unified shell (keeping the URL clean).
  * - /<world>/about: the world's system overview (world.tsx): live hero scenes, Foundations, Only here, Install & Copy prompt.
  * - /<world>/components: the world's browsable component catalog (world-gallery.tsx).
+ * - /<world>/blocks and /<world>/screens: what is built from the parts, in this world (pages/00-blocks.tsx, 00-screens.tsx).
  * - /<world>/<component>: that component's page, drawn in the world.
  * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx).
  * - /<world>/take/<id>: fullscreen Showcase view (showcase.tsx).
@@ -30,6 +31,7 @@ import {
   takeOfRoute,
   useRoute,
   worldTitle,
+  WORLD_INDEXES,
 } from "./route";
 import { SearchProvider } from "./search";
 import { ShowcaseView } from "./showcase";
@@ -68,8 +70,8 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
 
 function sectionCrumbRoute(section: PartSectionId, material: Material): string {
   if (section === "docs") return `${material}/about`;
-  if (section === "components") return `${material}/components`;
-  return section;
+  if (section === "instruments") return section;
+  return `${material}/${section}`;
 }
 
 export function WorldSite({ material }: { material: Material }) {
@@ -87,10 +89,12 @@ export function WorldSite({ material }: { material: Material }) {
     () => pages.find((p) => p.id === "button" && inWorld(p, material)),
     [material],
   );
+  const index = WORLD_INDEXES.includes(sub) ? pages.find((p) => p.id === sub) : undefined;
   const subPage =
-    sub && !takeId && !studyId && !homeOpening && sub !== "about" && sub !== "components" && !own
+    index ??
+    (sub && !takeId && !studyId && !homeOpening && sub !== "about" && sub !== "components" && !own
       ? pages.find((p) => p.id === sub && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
-      : undefined;
+      : undefined);
   const page = homeOpening ? buttonPage : subPage;
   const here: WorldHere = homeOpening
     ? "home"
@@ -190,7 +194,9 @@ export function WorldSite({ material }: { material: Material }) {
         ? sub
         : studyEntry
           ? `depth-${studyEntry.id}`
-          : page?.id;
+          : index
+            ? undefined
+            : page?.id;
 
   const partEntry = useMemo(
     () => (partId ? partOrder(material).find((item) => item.id === partId) : undefined),
@@ -241,7 +247,7 @@ export function WorldSite({ material }: { material: Material }) {
           "min-h-dvh text-fg " +
           (material === "flat" && here === "components"
             ? "flat-home"
-            : material === "flat" && ((page && !page.block) || studyEntry)
+            : material === "flat" && ((page && !page.block && !index) || studyEntry)
               ? "flat-home depth-reader"
               : "bg-canvas")
         }
@@ -271,7 +277,7 @@ export function WorldSite({ material }: { material: Material }) {
             className={
               here === "about"
                 ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1180px]:grid-cols-[minmax(0,1fr)_196px]"
-                : "mx-auto grid grid-cols-[minmax(0,1fr)] " + (here === "components" || page?.block ? "max-w-310" : "max-w-208")
+                : "mx-auto grid grid-cols-[minmax(0,1fr)] " + (here === "components" || page?.block || index ? "max-w-310" : "max-w-208")
             }
           >
             <div className="min-w-0 pt-6">

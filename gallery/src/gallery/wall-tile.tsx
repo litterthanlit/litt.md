@@ -253,7 +253,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
-          data-flat-study={flat ? page.id : undefined}
+          /* The studies' own tokens are Depth's: in Matte they are undefined, and paper and lines drew as nothing. */
+          data-flat-study={world === "flat" ? page.id : undefined}
           data-open-zone={zone}
           className={"@container col-span-2 row-start-1 flex min-w-0 items-center justify-center " + stage}
         >

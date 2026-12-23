@@ -23,7 +23,7 @@ import { useCustomize, useDark } from "./customize-state";
 import { announcePolite } from "./live-announce";
 import { internalRoute, materialOf, MATERIALS, type Material } from "./look";
 import { inWorld, pages } from "./registry";
-import { routeHref } from "./route";
+import { routeHref, WORLD_INDEXES } from "./route";
 
 export type SpaceEntry = {
   id: string;
@@ -60,7 +60,7 @@ export function resolveWorldTarget(
     return { route: target, fallbackNotice: null };
   }
 
-  if (sub === "about" || sub === "components") {
+  if (sub === "about" || sub === "components" || WORLD_INDEXES.includes(sub)) {
     return { route: `${target}/${sub}`, fallbackNotice: null };
   }
 

@@ -1,12 +1,10 @@
 /**
- * Screens directory (/screens): the whole pages you start from (sections.ts).
- * Spacious 1-to-2 column showcase with live scaled inert previews rendered in each screen's authentic world tokens,
- * world tags, and direct links to open each full screen.
+ * Screens index (/<world>/screens): the whole pages you start from (sections.ts), one or two to a row, each a scaled,
+ * inert preview in the world you are in. A screen that world does not have shows in one that does, and a tag says which.
  */
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
-import { ArrowUpRightIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { Toaster } from "@/components/toast";
 import { MaterialProvider, StillMotion } from "@/motion";
@@ -14,8 +12,9 @@ import { catalogSectionGroups } from "../catalog";
 import { useDark } from "../customize-state";
 import { lineIn, PreviewContext, WorldContext, type PageMeta } from "../kit";
 import { lookAttributes, materialOf, type Material } from "../look";
-import { inWorld, prefetchPage, type PageEntry } from "../registry";
+import { prefetchPage, worldFor, type PageEntry } from "../registry";
 import { routeHref } from "../route";
+import { SCREEN_RULE } from "../sections";
 import { useNear } from "../wall-tile";
 
 export const meta: PageMeta = {
@@ -38,18 +37,8 @@ const PILL_IDLE =
 const PILL_ACTIVE =
   "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none forced-colors:border";
 
-const OPEN_LINK =
-  "matter-target relative inline-flex h-control-sm shrink-0 items-center gap-1.5 rounded-control bg-surface-2 px-3 text-small font-title text-fg select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-surface-3 " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
-  "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md";
-
 const STAGE_WIDTH = 1200;
 const STAGE_HEIGHT = 750;
-
-function targetWorldOf(page: Pick<PageEntry, "worlds">): Material {
-  return inWorld(page, "flat") ? "flat" : (page.worlds?.[0] ?? "press");
-}
 
 /** Scales a desktop-width (1200x750) screen smoothly to fit the preview frame with zero overflow or focus leakage. */
 function ScreenPreviewFrame({ page, world, dark }: { page: PageEntry; world: Material; dark: boolean }) {
@@ -78,7 +67,8 @@ function ScreenPreviewFrame({ page, world, dark }: { page: PageEntry; world: Mat
       ref={frameRef}
       aria-hidden="true"
       inert
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-surface bg-well outline-1 -outline-offset-1 outline-line"
+      /* The edge is drawn over the screen, as a white rail at the side would hide one under it. */
+      className="relative aspect-[16/10] w-full overflow-hidden rounded-surface bg-well after:absolute after:inset-0 after:rounded-surface after:border after:border-line in-[[data-material=matte]]:shadow-(--block-lift) in-[[data-material=matte]]:after:border-line-strong"
     >
       {near ? (
         <div
@@ -114,6 +104,7 @@ function ScreenPreviewFrame({ page, world, dark }: { page: PageEntry; world: Mat
 
 export default function ScreensPage() {
   const dark = useDark();
+  const here = useContext(WorldContext) ?? "matte";
   const [category, setCategory] = useState<string>("All");
 
   const allGroups = useMemo(() => catalogSectionGroups("screens"), []);
@@ -154,7 +145,7 @@ export default function ScreensPage() {
               <span className="sr-only"> {visibleCount === 1 ? "screen" : "screens"} shown</span>
             </span>
           </div>
-          <p className="max-w-(--measure) text-reading text-fg-muted">{meta.lede}</p>
+          <p className="max-w-(--measure) text-reading text-fg-muted">{SCREEN_RULE}</p>
         </div>
 
         <div role="group" aria-label="Filter screens by category" className="flex flex-wrap items-center gap-1.5">
@@ -208,8 +199,7 @@ export default function ScreensPage() {
 
                   <ul className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     {group.items.map((page) => {
-                      const world = targetWorldOf(page);
-                      const worldName = materialOf(world).name;
+                      const world = worldFor(page, here);
                       const href = routeHref(`${world}/${page.id}`);
                       const desc = lineIn(page, "lede", world);
 
@@ -218,35 +208,22 @@ export default function ScreensPage() {
                           key={page.id}
                           onPointerEnter={() => prefetchPage(page)}
                           onFocus={() => prefetchPage(page)}
-                          className="grid min-w-0 content-start gap-4 rounded-surface bg-surface-1 p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0 sm:p-5"
+                          className="relative grid min-w-0 content-start gap-4"
                         >
                           <ScreenPreviewFrame page={page} world={world} dark={dark} />
-
-                          <div className="grid gap-3">
-                            <div className="flex flex-wrap items-start justify-between gap-3">
-                              <div className="grid min-w-0 gap-1.5">
-                                <h3 className="text-h4 text-fg">
-                                  <a
-                                    href={href}
-                                    className="inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter hover:text-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-                                  >
-                                    {page.title}
-                                  </a>
-                                </h3>
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <Tag>{worldName}</Tag>
-                                </div>
-                              </div>
-
-                              <a href={href} className={OPEN_LINK}>
-                                <span>
-                                  Open screen
-                                  <span className="sr-only">: {page.title}</span>
-                                </span>
-                                <ArrowUpRightIcon size={14} aria-hidden="true" />
-                              </a>
+                          <div className="grid gap-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="text-h4 text-fg">
+                                {/* The link covers the preview too, so the whole tile opens the page. */}
+                                <a
+                                  href={href}
+                                  className="inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter after:absolute after:inset-0 hover:text-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                                >
+                                  {page.title}
+                                </a>
+                              </h3>
+                              {world !== here && <Tag>{materialOf(world).name}</Tag>}
                             </div>
-
                             <p className="text-small text-fg-muted">{desc}</p>
                           </div>
                         </li>
