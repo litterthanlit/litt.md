@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { Button } from "@/components/button";
 import { Fieldset, Form, FormActions, FormSection, type FormError } from "@/components/form";
 import { TextField } from "@/components/input";
 import { Switch } from "@/components/switch";
+import { useMaterial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -14,6 +15,9 @@ export const meta: PageMeta = {
   verbs: ["type"],
   summary:
     "How the fields make a page: one column with one accent, the submit. After a submit, a short list at the top says what to fix and takes focus, or words there say it worked. Nothing changes while someone types, and nothing animates.",
+  summaryByWorld: {
+    matte: "How the fields make a page. A form with something to save sits on one white sheet, with its buttons in a quiet footer under a hairline: Cancel, then the one ink key. A page with nothing to save stays on the plain ground. After a submit, a short list at the top says what to fix and takes focus, or words there say it worked.",
+  },
   tiers: ["instant"],
 };
 
@@ -94,6 +98,9 @@ const ADDRESS = [
 ];
 
 function ShippingDemo() {
+  /* Matte's sheet keeps its key in the footer, at its own width. */
+  const matte = useMaterial() === "matte";
+  const Actions = matte ? FormActions : Fragment;
   const uid = useId();
   const [errors, setErrors] = useState<FormError[]>([]);
   const [saving, setSaving] = useState(false);
@@ -125,9 +132,11 @@ function ShippingDemo() {
           />
         ))}
       </FormSection>
-      <Button type="submit" variant="primary" pending={saving} className="w-full">
-        Save address
-      </Button>
+      <Actions>
+        <Button type="submit" variant="primary" pending={saving} className={matte ? "" : "w-full"}>
+          Save address
+        </Button>
+      </Actions>
     </Form>
   );
 }

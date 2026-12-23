@@ -3,7 +3,7 @@
  * your own. Swap `signIn` for your auth call and the links for your routes; the layout and the words stay.
  *
  * The wordmark at the top, then one left-aligned column: a title in two inks, email and password, Sign in, and a
- * second way in under a hairline. From 1024 up a quiet column beside it says what is new. Every state is designed: an
+ * second way in under a hairline. In Matte the form sits on one white sheet. From 1024 up a quiet column beside it says what is new. Every state is designed: an
  * empty or wrong field says so under itself and takes focus, an answer from the server shows in a callout above the
  * fields, and Sign in shows its loading state while it waits. Sign in is the one accent fill.
  */
@@ -122,7 +122,7 @@ export function SignIn() {
           {signedIn ? (
             <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
           ) : (
-            <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="grid gap-6">
+            <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid gap-6">
               {refused && <Callout tone="danger" title="Could not sign in">{refused}</Callout>}
               <TextField
                 label="Email"

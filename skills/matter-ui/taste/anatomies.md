@@ -90,6 +90,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Field
 **Loud:** what you typed.
 - The label sits above in grey; no box around the pair. The recessed field is the only frame.
+- Matte by day: the field is white with a fine edge, not recessed. A disabled field is grey.
 - The hint appears on focus, in a line already reserved for it.
 - An error replaces the hint with a mark and words (the one place danger text is allowed).
 - Props: `label`, `hint`, `error`, `value`, `onValueChange`.
@@ -112,6 +113,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - A thin recessed track; the filled part is a data mark, never the accent.
 - In Depth the bead stretches the way a hand moves it, never past the track's end; a key moves it at once.
 - End labels are words, and only when the ends mean something.
+- Matte: a white slab in a tray is the handle and the reading, with a grip near its leading edge; no bead, line or end words (screen readers still hear them). A range is a slab between two grips.
 - Props: `label`, `value`, `onValueChange`, `range`, `format`.
 
 ## Switch
@@ -178,10 +180,17 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Rest: nothing.
 - Props: `value`, `max`, `label`, `format`.
 
+## Card progress
+**Loud:** the card's name. The words under it say how far.
+- For a card that is one job. In Matte a soft tint crosses the whole card from the start edge and clears when done; other worlds draw their Progress under the words. A table row, a dialog, a card with two jobs and anything that isn't a card keep a bar.
+- Waiting has no tint. A failure keeps its words and a mark, with no tint.
+- Props: `value`, `label`, `children`, `done`.
+
 ## Confirm
 **Loud:** what you're about to do, in the track's words, naming the thing.
 - Only for what can't be undone. Anything you can undo gets an Undo toast and no confirm.
 - Let go early and it slides back. At the end it fills in red and says it's done. The keyboard reaches the end with → or End.
+- Matte: the Slider's white slab in its tray, a fixed width, with the words beside it. No red fill: the check and Done say it.
 - Rest: the track and its words.
 - Props: `label`, `onConfirm`, `method`, `disabled`.
 
@@ -420,6 +429,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Form
 **Loud:** the submit button, the one accent.
 - One column, labels above fields. A section is a heading with a hairline above it, never a card.
+- Matte: a form with a submit sits on one white sheet, its buttons in a footer under a hairline, Cancel then the ink key.
 - Errors show after a submit, not while typing: a short list at the top, each a link to its field, and focus moves there.
 - Props: `onSubmit`, `children`. `onSubmit` returns the problems, or the words that say it worked.
 

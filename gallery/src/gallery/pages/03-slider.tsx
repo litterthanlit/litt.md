@@ -17,6 +17,7 @@ export const meta: PageMeta = {
     heat: "A value as a row of dashes, lit up to where you set it.",
     press: "A cap you hold, riding in a slot on a raised plate.",
     flat: "One value on a range: a thin recessed track, filled to a glass bead.",
+    matte: "One value on a range: a white slab in a tray, the handle and the reading in one.",
   },
   order: 3.03,
   group: "Selection",
@@ -24,7 +25,7 @@ export const meta: PageMeta = {
   summary:
     "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. Take the thumb and it follows your hand 1:1, or press the track and it goes there. The label row says the value.",
   summaryByWorld: {
-    matte: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. Take the thumb and it follows your hand 1:1, or press the track and it goes there. The label row says the value.",
+    matte: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. A white slab fills a tray up to the value: it is the handle and the reading in one, with a thin grip near its leading edge. Take it and it follows your hand 1:1, or press the tray and it goes there. A span is a slab between two grips. The label row says the value.",
     flat: "One value on a range, such as how large a post's words are, or a span. A thin recessed track fills with blue glass from its start to a glass bead riding at the fill's end: take the bead and it follows your hand 1:1, press the track and it goes there. The value is the loud thing: it sits in ink at the end of the label's line, with the label in grey, and the words for the two ends sit under the track only when they mean something.",
     device: "One value on a range, such as a level, or a span. A fader: a well cut into the body with engraved ticks under it, the pulled-out part lit in the ink like a meter, and a key for a cap with a line across its face. Take the key and it follows your hand 1:1, or press the well and it goes there. The value reads on an LCD in the label row.",
     rack: "One value on a range, such as a track's gain, or a span. A box set into the panel fills as a solid bar up to the value, with a 2px line in the ink at it: take the box anywhere and the line and the bar follow your hand 1:1. The value reads at the box's end in words with its unit.",
@@ -38,6 +39,7 @@ export const meta: PageMeta = {
     press: "Take the cap and it follows the hand one to one, with no easing, sinking half a pixel as its cast tightens. Press the slot, or use an arrow key, and the cap glides there on the responsive tier, 200ms with no bounce. Pushed fast it leans, at most 4 degrees, and rights itself when the hand slows. The cap rides a deep slot cut into a plate, and the value sits on a small raised face that rides over the cap and sinks with it. Moving parts are transforms only. Reduced motion stills the glide and the lean, and the cap jumps.",
     device: "Take the key and it follows the hand one to one, with no easing, sinking its whole 2px onto its skirt while held. Press the well, or use an arrow key, and the key moves there on the responsive tier, 200ms with no bounce. A fader is a mechanism, so it never tips into a fast push. Reduced motion sends the key straight to its value.",
     rack: "Take the box anywhere and the line and the bar follow the hand one to one, with no easing. Press the box, or use an arrow key, and the bar moves there on the responsive tier. There is no cap to grab, and nothing sinks or leans. Reduced motion sends the bar straight to its value.",
+    matte: "Take the slab and it follows the hand one to one, with no easing, and its shadow closes onto the tray while held. Press the tray and the slab's edge goes there at once, and an arrow key moves it at once too. Nothing eases, so reduced motion changes nothing here.",
     flat: "Take the bead and it follows the hand one to one, with no easing, squeezing a little under the finger. Move it fast and it lengthens the way it is going, then springs back round when you stop, never past the end of the track. Press the track and the bead and the blue fill go there together on the responsive spring, 200ms with no bounce; an arrow key moves them at once. Reduced motion keeps the bead round and sends it straight to its value.",
     heat: "Take the row and a thin marker follows the hand one to one, lighting each dash it passes on the instant tier, 100ms. Press the row, or use an arrow key, and the marker cuts there at once: nothing glides or leans. While it is held or has the keys, four brackets frame the row. Under reduced motion the dashes light at once.",
   },
@@ -107,6 +109,22 @@ export const docs: PageDocs = {
     "The shown span (\"20s to 80s\") is hidden from screen readers like the Slider's value, because each thumb already says its own. If the range filters something, say what it did in a polite live region and update it when the hand lets go or the key stops, so a screen reader hears one answer per key press or per released drag.",
     "The keys act on the focused thumb. The thumbs never cross and stay one step apart, so one can never sit on the other. A key that cannot move a thumb does nothing and saves nothing. Both thumbs report the whole rail as aria-valuemin and aria-valuemax.",
   ],
+  a11yByWorld: {
+    matte: [
+      "Radix Slider puts role=\"slider\" on the thumb, with aria-valuemin, aria-valuemax and aria-valuenow. The label names the thumb with aria-labelledby. The label is required.",
+      "format feeds aria-valuetext, so a screen reader says \"1.4x\" and not \"1.4\". Without it, the number is read as it is.",
+      "The value at the end of the label row is hidden from screen readers, because the thumb's aria-valuetext already says it. It is --fg-muted, and --fg while held, 4.5:1 and more in both themes. Words for the two ends are not drawn: a screen reader hears them as the thumb's description (From Slower to Faster), and the label should still say enough on its own.",
+      "The slider is 44px tall, so the whole of it is the hit area. A press on the grip holds the slab where it was taken; a press anywhere else sends its edge there. The grip is 3:1 or more against the slab.",
+      "The slab's edge and the words in the label row show the value, not color (R5). The focus ring is for keyboard focus only. A click or a tap does not show it. On a range the focused grip rings itself, so you can tell which one the keys move.",
+      "A drag on a slider never moves a sheet: the slider is marked data-no-drag. A vertical swipe that starts on it still scrolls the page or the sheet's body.",
+      "Under forced colors the tray and the slab get real borders, and the grip takes the system text color.",
+      "Nothing in it eases, so under reduced motion it goes to its value just the same.",
+      "A disabled slider is muted, skipped by Tab, marked aria-disabled and left out of a form. Say why it is locked in the words near it.",
+      "RangeSlider puts role=\"slider\" on both thumbs, inside a group named by the label. Each thumb is named by the label and its end (\"Build time, from\" and \"Build time, to\") through a hidden name, and gets its own aria-valuetext from format (\"20s\", then \"80s\").",
+      "The shown span (\"20s to 80s\") is hidden from screen readers like the Slider's value, because each thumb already says its own. If the range filters something, say what it did in a polite live region and update it when the hand lets go or the key stops, so a screen reader hears one answer per key press or per released drag.",
+      "The keys act on the focused thumb. The thumbs never cross and stay one step apart, so one can never sit on the other. A key that cannot move a thumb does nothing and saves nothing. Both thumbs report the whole rail as aria-valuemin and aria-valuemax.",
+    ],
+  },
 };
 
 const formatSpeed = (v: number) => `${v.toFixed(1)}x`;
@@ -155,6 +173,12 @@ export const study: PageStudy = {
     { name: "The end words", selector: ".text-caption" },
   ],
   partsByWorld: {
+    matte: [
+      { name: "The label", selector: "[id$=\"-label\"]" },
+      { name: "The value", selector: "[id$=\"-label\"] + span" },
+      { name: "The tray", selector: "[data-no-drag]" },
+      { name: "The slab and its grip", selector: "[data-slab]" },
+    ],
     device: [
       { name: "The label", selector: "[id$=\"-label\"]" },
       { name: "The readout", selector: "[id$=\"-label\"] + span" },
@@ -935,6 +959,11 @@ export default function SliderPage() {
         tier="responsive"
         code="SpeedDemo"
         byWorld={{
+          matte: {
+            demo: <SpeedDemo />,
+            caption:
+              "Take the slab and pull: it follows your hand 1:1 and grows with the value. Press the tray, or use an arrow key, and its edge moves at once. The label row says 1.0x, and a screen reader says the same. The note follows every move, from onValueChange.",
+          },
           press: {
             demo: <CanaryTrafficDemo />,
             title: "Canary traffic",
@@ -981,6 +1010,11 @@ export default function SliderPage() {
         tier="instant"
         code="QualityDemo"
         byWorld={{
+          matte: {
+            demo: <QualityDemo />,
+            caption:
+              "The slab steps in fives, snaps as you drag, and sends its name and value with the form, like a native field. Press Export to see what was sent.",
+          },
           device: {
             demo: <BitrateDemo />,
             code: "BitrateDemo",
@@ -1008,6 +1042,11 @@ export default function SliderPage() {
         size="lg"
         code="BuildsDemo"
         byWorld={{
+          matte: {
+            demo: <BuildsDemo />,
+            caption:
+              "A slab between two grips. Take either grip, or focus one and use the arrow keys. The count and the table follow at once. The ends never cross and stay one step apart. The value reads 20s to 80s, in words, and each end tells a screen reader its own value.",
+          },
           device: {
             demo: <TakeLengthDemo />,
             title: "Takes by length",
@@ -1044,6 +1083,11 @@ export default function SliderPage() {
         tier="instant"
         code="DisabledDemo"
         byWorld={{
+          matte: {
+            demo: <DisabledDemo />,
+            caption:
+              "A disabled slider lies flat: the slab takes the tray's quiet grey with a hairline and its grip fades, and the value stays readable. A range does the same. Tab skips it.",
+          },
           flat: {
             demo: <DisabledDemo />,
             code: "DisabledDemo",
@@ -1060,7 +1104,13 @@ export default function SliderPage() {
         title="In a phone sheet"
         tier="instant"
         code="PhoneDemo"
-        byWorld={{ device: { demo: <MonitorPhoneDemo />, code: "MonitorPhoneDemo" } }}
+        byWorld={{
+          matte: {
+            demo: <PhoneDemo />,
+            caption:
+              "Open the sheet and push a slab sideways: only the slab moves. A drag that starts on a slider never moves the sheet, and a vertical swipe on it still scrolls the sheet's body. The tray is 44px tall, so a finger finds it.",
+          },
+          device: { demo: <MonitorPhoneDemo />, code: "MonitorPhoneDemo" } }}
         size="lg"
         caption="Open the sheet and push a cap sideways: only the cap moves. A drag that starts on a slider never moves the sheet, and a vertical swipe on it still scrolls the sheet's body. The plate is 44px tall, so a finger finds it."
       >

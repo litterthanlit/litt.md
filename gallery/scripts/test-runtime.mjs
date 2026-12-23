@@ -16,6 +16,7 @@ const bundle = await build({
       export { createElement as h } from "react";
       export { createRoot } from "react-dom/client";
       export { flushSync } from "react-dom";
+      export { CardProgress } from "@/components/card";
       export { AddRow } from "@/components/add-row";
       export { Confirm } from "@/components/confirm";
       export { CHECKPOINTS, Checkpoints } from "@/components/checkpoints";
@@ -23,6 +24,7 @@ const bundle = await build({
       export { Popover } from "@/components/popover";
       export { ParallelAgents } from "@/components/parallel-agents";
       export { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
+      export { RollingNumber } from "@/components/stat";
     `,
   },
   bundle: true,
@@ -174,6 +176,29 @@ try {
   await page.getByRole("button", { name: "Allow" }).click();
   assert.deepEqual(await page.evaluate(() => answers), ["Agent1 allow"], "a press answers once");
 
+  /* A job's words may hold a RollingNumber, which keeps a hidden copy of its digits: the value is read once. */
+  await page.evaluate(() => {
+    const { h, CardProgress, RollingNumber } = parts;
+    window.job = (value, done) =>
+      show(CardProgress, { value, label: "Export", done, children: [done ? "Stopped at " : "Exporting, ", h(RollingNumber, { key: "n", value }), "%"] });
+    job(40, false);
+  });
+  const bar = page.getByRole("progressbar", { name: "Export" });
+  const status = page.locator('[data-card-progress] > [role="status"]');
+  assert.equal(await bar.getAttribute("aria-valuetext"), "Exporting, 40%");
+  await page.evaluate(() => job(90, false));
+  await page.clock.runFor(1000);
+  assert.equal(await bar.getAttribute("aria-valuetext"), "Exporting, 90%", "the hidden digits are not read");
+  await page.evaluate(() => {
+    window.said = [];
+    const el = document.querySelector('[data-card-progress] > [role="status"]');
+    new MutationObserver(() => el.textContent && said.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true });
+    job(90, true);
+  });
+  await page.clock.runFor(1000);
+  assert.equal(await status.textContent(), "Export: Stopped at 90%");
+  assert.deepEqual(await page.evaluate(() => said), ["Export: Stopped at 90%"], "only the final words are said");
+
   await page.clock.resume();
   const calls = await page.evaluate(async () => {
     const { ShopifyCart, useShopifyCart, h } = parts;
@@ -231,7 +256,7 @@ try {
     await host.close();
   }
   assert.deepEqual(errors, []);
-  console.log("Passed checkpoint rewind, merge cancellation, cart queue, add row and host radius checks.");
+  console.log("Passed checkpoint rewind, merge cancellation, card progress words, cart queue, add row and host radius checks.");
 } finally {
   await browser.close();
 }
