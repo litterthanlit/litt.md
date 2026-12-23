@@ -37,7 +37,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { animate, motion, useMotionValue } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
 import { Button, type ButtonProps } from "@/components/button";
 import { FileChanges, type FileChange, type FileDecision } from "@/components/file-changes";
 import type { StepStatus } from "@/components/icons";
@@ -994,6 +994,9 @@ function usePanel(up: boolean, setUp: (next: boolean) => void, present: boolean)
   const [size, setSize] = useState({ top: 0, closed: 0, tiny: false });
   const [dragging, setDragging] = useState(false);
   const y = useMotionValue(0);
+  /* The strip takes the work's place once the panel hides the rest of it, so no bare ground shows on the way. */
+  const [arrived, setArrived] = useState(true);
+  useMotionValueEvent(y, "change", (at) => setArrived(at < 8));
   const settle = useTransition("responsive");
   const drag = useRef<{ at: number; from: number; last: number; time: number; velocity: number; moved: boolean } | null>(null);
   const dragged = useRef(false);
@@ -1086,7 +1089,7 @@ function usePanel(up: boolean, setUp: (next: boolean) => void, present: boolean)
     },
   };
 
-  return { ground, strip, grip, y, top: size.top, tiny: size.tiny, dragging, press };
+  return { ground, strip, grip, y, top: size.top, tiny: size.tiny, dragging, arrived, press };
 }
 
 /** The phone: the work is the ground, and words come from the bottom. */
@@ -1098,7 +1101,7 @@ function Phone(screen: ScreenProps) {
   const id = useId();
 
   const panel = usePanel(ui.up, (up) => setUi(up ? { up, receipt: false } : { up }), stage !== "none");
-  const stripped = stage !== "none" && ui.up && !panel.dragging && panel.top > 0;
+  const stripped = stage !== "none" && ui.up && panel.arrived && !panel.dragging && panel.top > 0;
   const closeRuns = () => {
     next("title");
     setUi({ runs: false });
