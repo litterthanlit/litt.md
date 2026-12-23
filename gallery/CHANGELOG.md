@@ -14,6 +14,13 @@ Buttons and cards in Depth catch light that follows your pointer, and the slider
 - **changed** `slider`, `flat-slider`, `matte-slider`: In Depth the bead lengthens the way your hand moves it and springs back round, inside the track, and an arrow key moves it at once with no glide. Reduced motion keeps it round. Matte keeps its round bead and its glide.
 - **changed** `slider`, `press-slider`, `flat-slider`, `device-slider`, `plain-slider`, `rack-slider`, `heat-slider`, `matte-slider`: A drag by mouse or finger no longer draws the keyboard's focus ring. Focus still goes to the thumb, and the first arrow key shows the ring. Nothing to change in your code.
 
+## 2027-02-28 · One hairline when edges line up
+
+In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.
+
+- **added** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: `lineUp(moving, fixed)` in `hand.ts` returns the fixed edge that a moving edge lines up with, within half a px, or null. `HAIRLINE` is the look of the line: 1px of ink over the content, `CanvasText` in forced colors.
+- **changed** `resizable`, `press-resizable`, `flat-resizable`, `device-resizable`, `plain-resizable`, `rack-resizable`, `heat-resizable`, `matte-resizable`: In Rack, when the upright divider you move lines up with another one in the outermost group, an ink hairline runs the group's full height there and the handle's value says "lined up". The line goes when a divider that made it is removed. Nothing snaps. Nothing to change in your code.
+
 ## 2027-02-25 · Avatar's fallback on a server-rendered page
 
 - **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.
