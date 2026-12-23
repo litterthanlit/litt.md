@@ -26,10 +26,14 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
+import { TextField } from "@/components/input";
 
 const [open, setOpen] = useState(false);
 
-<Button onClick={() => setOpen(true)}>Delete checkout-service</Button>
+// A delete that can't be undone asks for the thing's name. typed is state; empty it as the dialog opens.
+const ready = typed.trim().toLowerCase() === "checkout-service";
+
+<Button variant="danger" onClick={() => setOpen(true)}>Delete checkout-service</Button>
 
 <Dialog
   open={open}
@@ -38,11 +42,16 @@ const [open, setOpen] = useState(false);
   actions={
     <>
       <Button onClick={() => setOpen(false)}>Cancel</Button>
-      <Button variant="danger" onClick={() => { remove(); setOpen(false); }}>Delete</Button>
+      <Button variant="danger" type="submit" form="delete-form" disabled={!ready} aria-describedby={ready ? undefined : "delete-name-label"}>
+        Delete service
+      </Button>
     </>
   }
 >
   This removes 3 deploys and their logs. You can't undo it.
+  <form id="delete-form" onSubmit={(e) => { e.preventDefault(); if (ready) { remove(); setOpen(false); } }}>
+    <TextField id="delete-name" label="Type checkout-service to delete it" data-autofocus="" autoComplete="off" autoCapitalize="none" spellCheck={false} value={typed} onChange={(e) => setTyped(e.target.value)} />
+  </form>
 </Dialog>
 
 // A form is the body as it is. Link the submit to it with form="…", because the actions sit outside the form.
@@ -56,12 +65,13 @@ const [open, setOpen] = useState(false);
 // On a phone (a screen narrower than 640px) both are the bottom sheet.`,
   use: [
     "A decision or a short task needs the person's full attention before anything else: confirm a publish, invite someone, rename a project.",
-    "A step that cannot be undone. Open it from a danger Button, a block with red words, and make the confirm a danger Button too: among the actions it is the one red fill. Keep it disabled until the person types the project name, so it lies flat until then.",
+    "A deletion that cannot be undone. Open it from a danger Button, a block with red words, and make the confirm a danger Button too: among the actions it is the one red fill. Keep it disabled until the person types the thing's name, ignoring case and outer spaces, so it lies flat until then.",
     "A short form that is the whole task. Put the buttons in actions and link the submit to the form with form=\"…\", because the actions sit outside the form.",
     "Settings for the thing on the page. Use DialogDrawer for a sheet from the right edge: the actions stay pinned while the body scrolls.",
     "A phone, with no change from you. Below 640px the dialog becomes a bottom sheet that can be dragged away, and DialogDrawer becomes the same sheet.",
   ],
   skip: [
+    "A small deletion that can be undone. Do it at once and offer Undo in a toast, with no question.",
     "The message needs no answer, like \"Saved\". Use Toast, because a dialog blocks the whole page.",
     "A short list of actions on one control. Use Menu.",
     "A hint for a button or an icon. Use Tooltip.",
@@ -79,6 +89,7 @@ const [open, setOpen] = useState(false);
   a11y: [
     "Radix Dialog does the hard parts: role=\"dialog\", the focus trap and Esc. While the dialog is open the rest of the page is hidden from screen readers, cannot be clicked and cannot scroll. That includes a Toast, so fire it when the dialog closes, not while it is open. If one fires anyway on a phone, it docks at the top edge, so it never covers the sheet's buttons.",
     "The title is required, because it names the dialog, and it asks a question. A string body is linked as the dialog's description. Make the buttons say what happens: Publish, not OK.",
+    "A key that waits for a typed name is disabled, so Tab skips it. The field's label says what to type, and the key is described by that label, so a screen reader that reaches it says why.",
     "With a mouse or keyboard, focus lands on the control marked data-autofocus, else the first control in the body, else the first one in the actions. On a touch screen it lands on the panel instead, so the keyboard does not open while the sheet is still moving. Mark a field with data-autofocus when typing is the point.",
     "Closing returns focus to what had it when the dialog opened, usually the button that opened it. If that element is gone, such as a menu item, move focus yourself.",
     "There is no close X. Esc and a click outside both cancel, and a Cancel among the actions closes it by calling onOpenChange(false), so touch users keep a visible way out.",
@@ -244,7 +255,7 @@ function DeleteDemo() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<string | null>(null);
-  const ready = typed.trim() === SLUG;
+  const ready = typed.trim().toLowerCase() === SLUG;
 
   const change3Open = (o: boolean) => {
           if (o) setTyped("");
@@ -259,32 +270,39 @@ function DeleteDemo() {
         title="Delete Halo site?"
         actions={<>
             <Button onClick={() => change3Open(false)}>Cancel</Button>
-            <Button
-              variant="danger"
-              disabled={!ready}
-              onClick={() => {
-                setOpen(false);
-                setStatus("Halo site was deleted.");
-              }}
-            >
+            <Button variant="danger" type="submit" form="delete-project-form" disabled={!ready} aria-describedby={ready ? undefined : "delete-project-name-label"}>
               Delete project
             </Button>
           </>}
       >
         This permanently deletes the project, its 14 pages and 6 published versions. It cannot be undone.
-        <TextField
-          label={
-            <>
-              Type <span className="font-mono text-caption font-normal text-fg">{SLUG}</span> to confirm
-            </>
-          }
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder={SLUG}
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-        />
+        <form
+          id="delete-project-form"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!ready) return;
+            setOpen(false);
+            setStatus("Halo site was deleted.");
+          }}
+        >
+          <TextField
+            id="delete-project-name"
+            label={
+              <>
+                Type <span className="font-mono text-caption font-normal text-fg">{SLUG}</span> to delete it
+              </>
+            }
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            data-autofocus=""
+            placeholder={SLUG}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+          />
+        </form>
       </Dialog>
     </Launcher>
   );
@@ -576,7 +594,7 @@ function DeleteTakeDemo() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [status, setStatus] = useState<string | null>(null);
-  const ready = typed.trim() === TAKE_NAME;
+  const ready = typed.trim().toLowerCase() === TAKE_NAME;
 
   const change6Open = (o: boolean) => {
           if (o) setTyped("");
@@ -591,32 +609,39 @@ function DeleteTakeDemo() {
         title="Delete take_04.wav?"
         actions={<>
             <Button onClick={() => change6Open(false)}>Cancel</Button>
-            <Button
-              variant="danger"
-              disabled={!ready}
-              onClick={() => {
-                setOpen(false);
-                setStatus("take_04.wav was deleted.");
-              }}
-            >
+            <Button variant="danger" type="submit" form="delete-take-form" disabled={!ready} aria-describedby={ready ? undefined : "delete-take-name-label"}>
               Delete take
             </Button>
           </>}
       >
         This permanently deletes the take, its safety track and its 3 markers. It cannot be undone.
-        <TextField
-          label={
-            <>
-              Type <span className="font-mono text-caption font-normal text-fg">{TAKE_NAME}</span> to confirm
-            </>
-          }
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          placeholder={TAKE_NAME}
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-        />
+        <form
+          id="delete-take-form"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!ready) return;
+            setOpen(false);
+            setStatus("take_04.wav was deleted.");
+          }}
+        >
+          <TextField
+            id="delete-take-name"
+            label={
+              <>
+                Type <span className="font-mono text-caption font-normal text-fg">{TAKE_NAME}</span> to delete it
+              </>
+            }
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            data-autofocus=""
+            placeholder={TAKE_NAME}
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+          />
+        </form>
       </Dialog>
     </Launcher>
   );
@@ -793,13 +818,13 @@ export default function DialogPage() {
         title="Destructive"
         tier="expressive"
         code="DeleteDemo"
-        caption="On the page, Delete project is a block with red words. In the dialog that asks, the same danger Button is the confirm, and the actions make it the one red fill. It stays disabled and lies flat until you type the project slug, then it lights. It has no glow: that is the primary's."
+        caption="On the page, Delete project is a block with red words. In the dialog that asks, the same danger Button is the confirm, and the actions make it the one red fill. Focus opens in the field. The key stays disabled and lies flat until you type the project slug, in any case, then it lights and Enter deletes. It has no glow: that is the primary's."
         byWorld={{
           device: {
             demo: <DeleteTakeDemo />,
             code: "DeleteTakeDemo",
             caption:
-              "On the page, Delete take is a grey key with red words. In the dialog that asks, the same danger Button is the confirm, and the actions make it the one red key. It stays disabled and lies flat until you type the take's name, then it lights.",
+              "On the page, Delete take is a grey key with red words. In the dialog that asks, the same danger Button is the confirm, and the actions make it the one red key. Focus opens in the field. The key stays disabled and lies flat until you type the take's name, in any case, then it lights and Enter deletes.",
           },
         }}
       >

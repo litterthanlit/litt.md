@@ -21,7 +21,8 @@
  *   2:1 off the ground, so the figure in the opening (and the meter's value text) says the value, not the color.
  * - Semantics: role="meter" with the label as its name, a min, a max, a now and the value text; the caption is its
  *   description. The ticks and the text over them are hidden from assistive tech, so nothing is read twice.
- * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
+ * - Motion: no entrance, no hover, no focus stop. A value that changes just changes, except where a world's figure is as
+ *   wide as its value : there a value that changes by itself eases to its width.
  * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the lit ticks sweep up to the value on arrival
  *   and to each new value, on the grow spring, so the marking tick runs a tick or two past and settles back like a
  *   needle with weight; the figure counts with the sweep and never shows more than the value. Still ticks lighting up:
@@ -30,6 +31,7 @@
 import { useId, useState } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
+import { GaugeFigureHeat } from "@/worlds/heat/gauge";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type GaugeHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -75,7 +77,9 @@ export type GaugeProps = {
   max?: number;
   /** The reading in words, which the meter announces: "20,830 credits" or "42 of 100 GB". It is also the figure unless you pass one. */
   valueText: string;
-  /** The big figure when it should read shorter than the value text, such as "42 GB" for "42 of 100 GB". */
+  /** The big figure when it should read shorter than the value text, such as "42 GB" for "42 of 100 GB". Where the figure
+      widens with its value, only a `figure` does, and room is kept for it with `min` or `max` written in place of `value`.
+      A figure that rounds or abbreviates ("2.1 GB", "1.0k") can take more room as it changes, and be set smaller. */
   figure?: string;
   /** A line under the figure in fg-subtle, such as "2k a day on average". It describes the meter. Leave it out under about 200px. */
   caption?: string;
@@ -91,9 +95,26 @@ export type GaugeProps = {
   className?: string;
 };
 
+/** What a world's figure gets from the contract. */
+export type GaugeFigureProps = {
+  /** The words drawn now. */
+  shown: string;
+  /** The `figure` as passed, for `value`; absent when the value text is the figure. */
+  figure: string | undefined;
+  value: number;
+  min: number;
+  max: number;
+  /** How far along the range the value is, 0 to 1. */
+  share: number;
+};
+
+function GaugeFigurePress({ shown }: GaugeFigureProps) {
+  return <span className="text-h2 tabular-nums text-fg">{shown}</span>;
+}
+
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** One semicircle of fine ticks with the figure in its opening. Static: it never animates. */
+/** One semicircle of fine ticks with the figure in its opening. No entrance or sweep; only a world's widening figure eases to a new value. */
 export function Gauge({ label, value, min = 0, max = 100, valueText, figure, caption, hue, ramp = false, size = 240, ticks = 48, className = "" }: GaugeProps) {
   const captionId = useId();
   const count = Math.max(2, Math.round(ticks));
@@ -129,8 +150,13 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   };
 
   const tone = hue ? HUE[hue] : QUIET;
-  const worldRamp = byWorld<Ramp | null>(useMaterial(), { press: null, flat: RAMP });
+  const material = useMaterial();
+  const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
+  const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
+  /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
+     gauge grows with it and it stays clear of what sits above. */
+  const grows = byWorld(material, { press: false, heat: figure !== undefined });
   /* The opening: the text keeps clear of the inner ends of the ticks. A share of the width, so it scales with the SVG. */
   const pad = `${round(((EDGE + length + OPENING_GAP) / size) * 100)}%`;
 
@@ -143,10 +169,10 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       aria-valuenow={now}
       aria-valuetext={valueText}
       aria-describedby={caption ? captionId : undefined}
-      className={"relative w-full " + className}
+      className={(grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
       style={{ maxWidth: size }}
     >
-      <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className="block h-auto w-full">
+      <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full"}>
         <g fill="none" strokeWidth={TICK} strokeLinecap="butt">
           <path d={run(lit, count)} className={REST} />
           {lit > 1 && !steps && <path d={run(0, lit - 1)} className={tone.mark} />}
@@ -159,9 +185,9 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
             ))}
         </g>
       </svg>
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-1 text-center" style={{ paddingInline: pad }}>
+      <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center"} style={{ paddingInline: pad }}>
         <span className="text-caption text-fg-subtle matter-legend">{label}</span>
-        <span className="text-h2 tabular-nums text-fg">{shownFigure}</span>
+        <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />
         {caption && (
           <span id={captionId} className="text-caption font-normal text-fg-subtle">
             {caption}

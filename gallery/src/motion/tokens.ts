@@ -81,8 +81,22 @@ function parseTime(name: string, v: string): number {
 
 function parsePx(name: string, v: string): number {
   const m = new RegExp(`^${NUMBER}px$`).exec(v);
-  if (!m) throw new Error(`tokens.css: ${name} should be a length such as 16px, found "${v}"`);
-  return Number(m[1]);
+  if (m) return Number(m[1]);
+  const px = measured(v);
+  if (px === undefined) throw new Error(`tokens.css: ${name} should be a length such as 16px, found "${v}"`);
+  return px;
+}
+
+/** A length the host app owns, such as shadcn's --radius: 0.625rem or a calc(), in the browser's own px. */
+function measured(v: string): number | undefined {
+  if (!CSS.supports("border-top-left-radius", v)) return undefined;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;width:0;height:0";
+  probe.style.borderTopLeftRadius = v;
+  document.documentElement.append(probe);
+  const px = Number.parseFloat(getComputedStyle(probe).borderTopLeftRadius);
+  probe.remove();
+  return Number.isFinite(px) ? px : undefined;
 }
 
 function parseNumber(name: string, v: string): number {

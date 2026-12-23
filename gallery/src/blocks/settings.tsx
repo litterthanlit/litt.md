@@ -4,13 +4,14 @@
  *
  * One left-aligned column of sections: the profile, what we email you about, and how the app looks to you, then Save
  * and Cancel. A failed save puts a list of what to fix on top, which takes focus, and each field says its own error; a
- * good one says "Settings saved." in the same place. Deleting the studio sits apart, after a hairline, behind a slide to confirm.
+ * good one says "Settings saved." in the same place. Deleting the studio sits apart, after a hairline, and asks you to type the
+ * studio's name, because it cannot be undone.
  * Save is the one accent fill. Render it inside your app's shell (the dashboard block's AppShell, for one), and mount
  * the Toaster once near your root so the toast after a delete shows.
  *
  * Under Depth it is the rows instead: no title and no boxes, grey section labels over rows whose names are the loud
  * thing, switches at the row's end, and Change and Delete waiting for the pointer or focus, then a dialog that says what
- * happens.
+ * happens. Delete asks for the studio's name too.
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
@@ -19,7 +20,6 @@ import { Fieldset, Form, FormActions, FormSection, type FormError } from "@/comp
 import { TextField } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
-import { Confirm } from "@/components/confirm";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { toast } from "@/components/toast";
@@ -86,6 +86,70 @@ function useSave() {
   return { saving, save };
 }
 
+/* ----------------------------------------------------------------- deleting the studio */
+
+/** The question before the studio goes. It cannot be undone, so the red key waits for the studio's name. */
+function DeleteStudioDialog({ open, onOpenChange, onDelete }: { open: boolean; onOpenChange: (open: boolean) => void; onDelete: () => void }) {
+  const uid = useId();
+  const field = `${uid}-name`;
+  const form = `${uid}-form`;
+  const [typed, setTyped] = useState("");
+  /* Emptied as it opens, not as it closes, so the field does not blank while the dialog leaves. */
+  const [was, setWas] = useState(open);
+  if (open !== was) {
+    setWas(open);
+    if (open) setTyped("");
+  }
+  const ready = typed.trim().toLowerCase() === STUDIO.toLowerCase();
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Delete ${STUDIO}?`}
+      actions={
+        <>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          {/* The field's label is why the key is unavailable, so the key is described by it until it lights. */}
+          <Button type="submit" form={form} variant="danger" disabled={!ready} aria-describedby={ready ? undefined : `${field}-label`}>
+            Delete studio
+          </Button>
+        </>
+      }
+    >
+      Removes {STUDIO}, its projects and every deploy. This cannot be undone.
+      <form
+        id={form}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!ready) return;
+          onOpenChange(false);
+          onDelete();
+        }}
+      >
+        <TextField
+          id={field}
+          label={
+            <>
+              Type <bdi>{STUDIO}</bdi> to delete it
+            </>
+          }
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          data-autofocus=""
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+        />
+      </form>
+    </Dialog>
+  );
+}
+
 /* ----------------------------------------------------------------- the screen */
 
 function SettingsForm() {
@@ -98,6 +162,8 @@ function SettingsForm() {
   const { saving, save } = useSave();
   /* The form's list of problems stays until the next submit, so Cancel starts the form afresh to clear it. */
   const [afresh, setAfresh] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (afresh) cancel.current?.focus();
@@ -197,15 +263,29 @@ function SettingsForm() {
         </FormActions>
       </Form>
 
-      {/* Apart from the form: it is not saved with it, and a slide is harder to do by accident than a press. */}
+      {/* Apart from the form: it is not saved with it. */}
       <div>
         <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy.`}>
-          <Confirm
-            label={`Slide to delete ${STUDIO}`}
-            onConfirm={() => toast({ message: `${STUDIO} deleted` })}
-          />
+          {/* Once deleted it stays in place and says so, so the focus the dialog hands back has somewhere to land. */}
+          <Button
+            variant={deleted ? "ghost" : "danger"}
+            aria-disabled={deleted || undefined}
+            onClick={() => !deleted && setAsking(true)}
+            className={"justify-self-start " + (deleted ? "cursor-default" : "")}
+          >
+            {deleted ? "Deleted" : "Delete studio"}
+          </Button>
         </FormSection>
       </div>
+
+      <DeleteStudioDialog
+        open={asking}
+        onOpenChange={setAsking}
+        onDelete={() => {
+          setDeleted(true);
+          toast({ message: `${STUDIO} deleted` });
+        }}
+      />
     </div>
   );
 }
@@ -304,14 +384,16 @@ function DepthSettings() {
 
       <Group title="Studio">
         <div className="group/row flex min-h-11 items-center gap-3">
-          <span className={"min-w-0 flex-1 text-body " + (deleted ? "text-fg-subtle" : "text-fg")}>{deleted ? `${STUDIO} is deleted` : "Delete studio"}</span>
+          <span className={"min-w-0 flex-1 text-body " + (deleted ? "text-fg-subtle" : "text-fg")}>{deleted ? STUDIO : "Delete studio"}</span>
+          {/* Once deleted it stays in place and says so, so the focus the dialog hands back has somewhere to land. */}
           <Button
             variant={deleted ? "ghost" : "danger"}
             size="sm"
-            onClick={() => (deleted ? setDeleted(false) : setAsking(true))}
-            className={deleted ? "" : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"}
+            aria-disabled={deleted || undefined}
+            onClick={() => !deleted && setAsking(true)}
+            className={deleted ? "cursor-default" : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"}
           >
-            {deleted ? "Undo" : "Delete"}
+            {deleted ? "Deleted" : "Delete"}
           </Button>
         </div>
       </Group>
@@ -346,29 +428,10 @@ function DepthSettings() {
         />
       </Dialog>
 
-      <Dialog
-        open={asking}
-        onOpenChange={setAsking}
-        title={`Delete ${STUDIO}?`}
-        actions={
-          <>
-            <Button variant="ghost" onClick={() => setAsking(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setAsking(false);
-                setDeleted(true);
-              }}
-            >
-              Delete studio
-            </Button>
-          </>
-        }
-      >
-        Removes {STUDIO}, its projects and every deploy.
-      </Dialog>
+      <DeleteStudioDialog open={asking} onOpenChange={setAsking} onDelete={() => {
+          setDeleted(true);
+          toast({ message: `${STUDIO} deleted` });
+        }} />
     </div>
   );
 }

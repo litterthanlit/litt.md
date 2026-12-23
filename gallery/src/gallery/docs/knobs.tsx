@@ -106,8 +106,7 @@ export function useKnobs(material: Material, part: string, host: RefObject<HTMLE
   }, [changed, css]);
 
   const style = { ...tokens(knobs.give, knobs.back), ...(give === "line" && knobs.give !== undefined ? { "--knob-line": `${knobs.give}px` } : {}) } as CSSProperties;
-  /* Matte's slider shows no value of its own, so a knob says it beside its label. */
-  return { give, back, value, style, css, changed, reduced, says: material === "matte", none: still || (!gives && !returns && !world.note), note: world.note, heights: base?.heights ?? [], line: give === "line" && knobs.give !== undefined };
+  return { give, back, value, style, css, changed, reduced, none: still || (!gives && !returns && !world.note), note: world.note, heights: base?.heights ?? [], line: give === "line" && knobs.give !== undefined };
 }
 
 /* A script cannot make an element :active, so each :active rule gets a twin that an attribute turns on. The twin sits
@@ -178,12 +177,9 @@ export function PressKnobs({
   onSize: (size: string) => void;
   stage: RefObject<HTMLElement | null>;
 }) {
-  const { give, back, value, note, reduced, heights, says, none } = model;
+  const { give, back, value, note, reduced, heights, none } = model;
   const knob = (name: "give" | "back", label: string, range: { min: number; max: number; step: number }, format: (v: number) => string) => (
-    <div className="relative">
-      <Slider label={label} value={value[name]} onValueChange={(v) => onChange({ [name]: v })} range={range} format={format} />
-      {says && <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 text-small tabular-nums text-fg">{format(value[name])}</span>}
-    </div>
+    <Slider label={label} value={value[name]} onValueChange={(v) => onChange({ [name]: v })} range={range} format={format} />
   );
   /* Letting go, of a finger or a key, is when the part answers. A frame later the new numbers are on the stage. */
   const letGo = () => {

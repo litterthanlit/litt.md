@@ -18,6 +18,8 @@
  *   0.5px ring and a soft ambient shadow, a dim scrim, the ink key last in the footer, and it opens from its opener on
  *   300ms of cubic-bezier(.23, 1, .32, 1). Every other world keeps the panel and slots below. The phone sheet (DialogSheet)
  *   is shared and keeps its shell in every world.
+ * - The panel is solid surface-1 in every world it draws, so nothing on the page shows through its words. Forced
+ *   colors gives it a border.
  * - Flat: a solid surface-1 card (no glass, no hairline), and the phone sheet loses its footer rule.
  * - Plain: the page inside one 1px --line-control ring (matter-glass draws it under Plain's tokens), square, no shadow
  *   or blur. The scrim is a flat 8% wash of --fg with no blur, the grabber is a 1px line, and the footer keeps its rule.
@@ -30,7 +32,7 @@
  *   description; pass elements (a form, a list) and they are the body as they are. There is no close X when there is
  *   a Cancel: Esc and a click outside both cancel, a phone sheet drags away, and a Cancel in `actions` closes it by
  *   calling onOpenChange(false). A destructive confirm is the only red fill.
- * - Slots: title, body (children), actions. The actions are right-aligned, 12px apart, primary last. They are marked
+ * - Slots: title, body (children), actions. The actions are right-aligned, 12px apart (20px in Plain), primary last. They are marked
  *   data-dialog-footer in all three forms (the panel, the side sheet and the phone sheet share one): focus looks for
  *   it, and Button's danger variant reads it, so a destructive dialog's confirm is the one red fill (R7). Keep the
  *   attribute on any actions row you write by hand.
@@ -117,8 +119,14 @@ function focusOnOpen(event: Event, panel: HTMLElement | null, coarse: boolean, f
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
-  "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
+  "in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] ";
+
+/** The panel hides the page: behind glass, a colored key under the title reads as a smudge on the words. */
+const SOLID_PANEL = "[--glass-bg:var(--surface-1)] ";
+
+/** Forced colors drops the ring the panel draws with a shadow, so it takes a real border. */
+const EDGE = "forced-colors:border ";
 
 /** Plain: the panel is square; its ring and lack of shadow or blur come from the tokens. */
 const PLAIN_PANEL = "in-[[data-material=plain]]:rounded-none ";
@@ -231,7 +239,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
           className={
             "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
             "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] rounded-t-surface rounded-b-none " +
-            FLAT_PANEL + PLAIN_PANEL + "[--glass-shadow:var(--shadow-modal)] [--sheet-foot:max(var(--space-6),env(safe-area-inset-bottom,0px))] " +
+            SOLID_PANEL + EDGE + FLAT_PANEL + PLAIN_PANEL + "[--glass-shadow:var(--shadow-modal)] [--sheet-foot:max(var(--space-6),env(safe-area-inset-bottom,0px))] " +
             "focus-visible:outline-none " +
             className
           }
@@ -311,7 +319,8 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBod
         <div
           data-dialog-footer
           className={
-            "flex flex-wrap justify-end gap-3 px-6 sm:px-8 " +
+            /* Plain's main key stands its corner marks 10px outside itself, so its pair needs more room. */
+            "flex flex-wrap justify-end gap-3 in-[[data-material=plain]]:gap-5 px-6 sm:px-8 " +
             (compact
               ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-transparent"
               : sheet
@@ -338,6 +347,8 @@ function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, classNa
       data-decision-panel={sheet ? undefined : ""}
       className={
         "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] [--glass-shadow:var(--shadow-modal)] " +
+        SOLID_PANEL +
+        EDGE +
         FLAT_PANEL +
         PLAIN_PANEL +
         (sheet

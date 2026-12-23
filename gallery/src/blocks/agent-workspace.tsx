@@ -2,10 +2,10 @@
 /**
  * AgentWorkspace, the Press body of the one agent workspace screen: Press's world-native full-bleed workspace (`#press/agent-workspace`).
  *
- * Built strictly from Press's warm-stone instrument grammar (taste/matter-principles.md, Press):
- * - Warm stone ground (`--canvas`), raised top-lit plates (`--surface-1`, `--highlight`, `--block-lift`),
+ * Built strictly from Press's instrument grammar (taste/matter-principles.md, Press):
+ * - Mist blue ground (`--canvas`), raised top-lit plates (`--surface-1`, `--highlight`, `--block-lift`),
  *   recessed trays (`--tray`, `--tray-shade`), carved slots (`--slot`, `--slot-shade`) and cut-in fields (`--cut`, `--cut-shade`).
- * - Zero button outlines: interactive keys are raised top-lit stone blocks or Press Blue 4 primary blocks (`bg-accent`)
+ * - Zero button outlines: interactive keys are raised top-lit white blocks or Press Blue 4 primary blocks (`bg-accent`)
  *   that sink `--press-depth` under the hand (`--block-press`), with a subtle shimmering sheen on primary hover.
  * - Four tactile Press-native agentic loaders (`PressLoader`: `keys`, `carriage`, `steps`, `draft`) driving live sweeps,
  *   end-to-end PR #194 shipping, inline diff patching, concurrent parallel workers, and chat runs.
@@ -13,6 +13,7 @@
  *   above wide scrollable review plates with scroll-spy, real company brand marks, `Approval`, `⌘K` quick dispatch,
  *   `?` keyboard shortcuts sheet, and a slide-in Context & Studio Memory panel.
  */
+import { Spinner } from "@/components/button";
 import { AgentWorkspaceFlatBody } from "@/worlds/flat/agent-workspace";
 import { AgentWorkspaceDeviceBody } from "@/worlds/device/agent-workspace";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -75,7 +76,7 @@ const PRESS_RAISED_PLATE =
 const PRESS_KEY_BASE =
   "matter-target relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-block font-title text-fg select-none " +
   "shadow-[var(--highlight),var(--block-lift)] matter-press " +
-  "hover:bg-surface-2 active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const PRESS_KEY_SECONDARY = PRESS_KEY_BASE + " h-8 justify-center px-3 text-caption";
@@ -85,16 +86,17 @@ const PRESS_KEY_START = PRESS_KEY_BASE + " h-8 min-w-0 flex-1 justify-start px-2
 const PRESS_KEY_ICON_BASE =
   "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-control bg-block text-fg-muted select-none " +
   "shadow-[var(--highlight),var(--block-lift)] matter-press " +
-  "hover:bg-surface-2 hover:text-fg active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "hover:bg-(--block-hover) hover:text-fg active:shadow-(--block-press) active:translate-y-(--press-sink) " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const PRESS_KEY_ICON = PRESS_KEY_ICON_BASE + " size-8";
 const PRESS_KEY_ICON_SM = PRESS_KEY_ICON_BASE + " size-7";
 
-/** Top-lit Press primary Blue 4 block (or raised stone secondary) with a tasteful satin light-sweep hover. */
+/** Top-lit Press primary Blue 4 block (or raised white secondary) with a tasteful satin light-sweep hover. */
 function PressActionKey({
   primary = true,
   disabled = false,
+  pending = false,
   onClick,
   children,
   className = "",
@@ -102,6 +104,8 @@ function PressActionKey({
 }: {
   primary?: boolean;
   disabled?: boolean;
+  /** Working: the key stays down, keeps focus and ignores presses. */
+  pending?: boolean;
   onClick?: () => void;
   children: ReactNode;
   className?: string;
@@ -111,32 +115,40 @@ function PressActionKey({
     <button
       type={type}
       disabled={disabled}
-      onClick={onClick}
+      aria-busy={pending || undefined}
+      aria-disabled={pending || undefined}
+      data-loading={pending || undefined}
+      data-body="press"
+      onClick={pending ? (e) => e.preventDefault() : onClick}
       className={
         "group matter-target relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control px-3.5 text-small font-title select-none " +
         "matter-press " +
         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
         (disabled
           ? "cursor-not-allowed bg-tray text-fg-subtle shadow-(--tray-shade) "
+          : pending
+            ? "cursor-wait shadow-[var(--slot-shade),var(--block-press)] translate-y-(--press-sink) " + (primary ? "bg-accent-hover text-accent-fg " : "bg-(--block-hover) text-fg ")
           : primary
             ? "cursor-pointer bg-accent text-accent-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-accent-hover active:shadow-(--block-press) active:translate-y-(--press-sink) "
-            : "cursor-pointer bg-block text-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-surface-2 active:shadow-(--block-press) active:translate-y-(--press-sink) ") +
+            : "cursor-pointer bg-block text-fg shadow-[var(--highlight),var(--block-lift)] hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) ") +
         className
       }
     >
-      {!disabled && primary && (
+      {!disabled && !pending && primary && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-[68%] -translate-x-[155%] bg-[linear-gradient(108deg,transparent_15%,color-mix(in_oklab,var(--accent-fg)_28%,transparent)_50%,transparent_85%)] motion-safe:transition-transform motion-safe:duration-(--dur-expressive) ease-expressive group-hover:translate-x-[235%]"
         />
       )}
-      {!disabled && !primary && (
+      {!disabled && !pending && !primary && (
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-0 w-[68%] -translate-x-[155%] bg-[linear-gradient(108deg,transparent_18%,color-mix(in_oklab,var(--accent)_14%,transparent)_50%,transparent_84%)] motion-safe:transition-transform motion-safe:duration-(--dur-expressive) ease-expressive group-hover:translate-x-[235%]"
         />
       )}
       <span className="relative z-10 inline-flex items-center gap-1.5">{children}</span>
+      {/* Forced colors can't draw a sunk key. */}
+      {pending && <span aria-hidden="true" className="hidden forced-colors:block"><Spinner size={12} /></span>}
     </button>
   );
 }
@@ -284,7 +296,7 @@ const INITIAL_PR_FILES: DiffFile[] = [
     lines: [
       { type: "ctx", text: 'const TRAY = "rounded-surface bg-tray shadow-(--tray-shade)";' },
       { type: "del", text: 'const OLD_LOADER = "inline-flex items-center text-fg-subtle";' },
-      { type: "add", text: 'const KEY = "bg-block shadow-[var(--highlight),var(--block-lift)]"; // weighted Press stone key' },
+      { type: "add", text: 'const KEY = "bg-block shadow-[var(--highlight),var(--block-lift)]"; // weighted Press key' },
     ],
   },
   {
@@ -364,7 +376,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     actionLabel: "Approve update",
     status: "pending",
     issueId: "LIN-438",
-    issueTitle: "Cool-gray ground with top-lit plates and recessed quick-links tray",
+    issueTitle: "Mist blue ground with top-lit plates and recessed quick-links tray",
     issueChanges: [
       { field: "Owner", from: "Unassigned", to: "Dana Kim" },
       { field: "Milestone", from: "Next", to: "Release 0.7" },
@@ -383,7 +395,7 @@ const INITIAL_REVIEWS: ReviewItem[] = [
     recipient: "mara@monograph.co",
     subject: "Re: Press loader feel and shadow weight",
     draftBody:
-      "Hi Mara,\n\nThe new PressLoader tray feels right at home on Press's cool gray. Weighted keys handle thinking, the carriage shuttle handles builds, and step detents track CI checks.\n\nEverything runs on a single rAF loop and pauses cleanly under reduced motion.\n\nBest,",
+      "Hi Mara,\n\nThe new PressLoader tray feels right at home on Press's mist blue. Weighted keys handle thinking, the carriage shuttle handles builds, and step detents track CI checks.\n\nEverything runs on a single rAF loop and pauses cleanly under reduced motion.\n\nBest,",
   },
   {
     id: "auto-depth-audit",
@@ -535,7 +547,7 @@ const INITIAL_AUTOMATIONS: StudioAutomation[] = [
 ];
 
 const CONNECTORS: { id: string; brand: ToolBrand; name: string; scope: string }[] = [
-  { id: "figma", brand: "figma", name: "Figma", scope: "Token frames and stone depth specs" },
+  { id: "figma", brand: "figma", name: "Figma", scope: "Token frames and depth specs" },
   { id: "github", brand: "github", name: "GitHub", scope: "litterthanlit/matter-ui · pull requests and checks" },
   { id: "linear", brand: "linear", name: "Linear", scope: "Release triage and milestones" },
   { id: "notion", brand: "notion", name: "Notion", scope: "Release notes and studio briefs" },
@@ -635,7 +647,7 @@ export type AgentWorkspaceProps = {
 };
 
 /**
- * The agent workspace: one full-bleed screen, carried into each world. Press draws cool-gray trays and raised plates,
+ * The agent workspace: one full-bleed screen, carried into each world. Press draws mist blue trays and raised plates,
  * Depth a pure-white canvas with hairline cards, Device a machined workstation with a screen, a tape and a click wheel.
  * The props, the heading level and the corner actions are the same in all three.
  */
@@ -1028,7 +1040,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   const sendPrompt = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || !activeThread) return;
+    if (!trimmed || !activeThread || threadRunning) return;
     const turn: ChatTurn = {
       id: `turn-${Date.now()}`,
       request: trimmed,
@@ -1038,7 +1050,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
         { id: "s3", loader: "draft", label: "Drafting response", title: "Write answer", time: "0.8s" },
       ],
       answer:
-        "Checked the active Press components and tokens. All raised plates use top-lit shadows without button outlines, and PressLoader handles thinking, execution, verification and drafting in cool-gray trays.",
+        "Checked the active Press components and tokens. All raised plates use top-lit shadows without button outlines, and PressLoader handles thinking, execution, verification and drafting in mist blue trays.",
       live: true,
     };
     setThreadRunning(true);
@@ -1219,7 +1231,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
       <PressShortcutsSheet open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
 
-      {/* Left Recessed Warm-Stone Sidebar */}
+      {/* Left Recessed sidebar */}
       {sidebarOpen && (
         <aside className="hidden min-w-0 border-r border-line bg-tray lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
           <div className="flex items-center justify-between gap-2 px-3 pt-3.5 pb-2.5">
@@ -1337,7 +1349,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
         </aside>
       )}
 
-      {/* Main Warm-Stone Right Pane */}
+      {/* Main right pane */}
       <div className="flex min-h-dvh min-w-0 flex-col bg-canvas">
         {/* Top Utility Bar */}
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 pt-3.5 pb-2 sm:px-8">
@@ -1583,7 +1595,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                   </div>
                 </div>
 
-                {/* Recessed Cool-Gray Quick-Links Tray: only the active item rises as a top-lit block */}
+                {/* Recessed quick-links tray: only the active item rises as a top-lit block */}
                 <nav
                   aria-label="Review queue"
                   className="mt-4 grid min-w-0 grid-cols-1 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-2 xl:grid-cols-4"
@@ -1660,7 +1672,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               </div>
             </header>
 
-            {/* Wide scrollable raised stone review plates */}
+            {/* Wide scrollable raised review plates */}
             <div className="mx-auto w-full max-w-[74rem] flex-1 px-5 pt-7 pb-24 sm:px-10 lg:px-12">
               <section aria-label="Items to review" className="grid min-w-0 content-start gap-6">
                 <AnimatePresence initial={false}>
@@ -1864,7 +1876,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                                     </>
                                   )
                                 ) : (
-                                  <PressActionKey primary={isActive} disabled={isBusy} onClick={() => completeReview(item)}>
+                                  <PressActionKey primary={isActive} pending={isBusy} onClick={() => completeReview(item)}>
                                     {isBusy ? "Applying…" : item.actionLabel}
                                   </PressActionKey>
                                 )}
@@ -1957,7 +1969,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <PressActionKey primary disabled={workersRunning} onClick={spawnParallelWorkers}>
+                <PressActionKey primary pending={workersRunning} onClick={spawnParallelWorkers}>
                   <PlayIcon size={12} />
                   <span>{workersRunning ? "Running 3 workers…" : "Run 3 workers"}</span>
                 </PressActionKey>
@@ -1978,7 +1990,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       : "Concurrent UI, QA, and Docs workers with live PressLoader instruments"}
                   </p>
                 </div>
-                <PressActionKey primary={!workersRunning} disabled={workersRunning} onClick={spawnParallelWorkers} className="px-3 text-caption">
+                <PressActionKey primary pending={workersRunning} onClick={spawnParallelWorkers} className="px-3 text-caption">
                   <PlayIcon size={11} />
                   <span>{workersRunning ? "Running…" : "Run 3 workers"}</span>
                 </PressActionKey>
@@ -2344,11 +2356,13 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               )}
             </div>
 
-            {/* Cut-in Warm-Stone Composer */}
+            {/* Cut-in composer */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 sendPrompt(prompt);
+                /* Send turns off once the box is empty, so focus goes back to the box before that drops it. */
+                document.getElementById(composerId)?.focus({ preventScroll: true });
               }}
               className={PRESS_RAISED_PLATE + " sticky bottom-4 grid gap-3 p-3.5"}
             >
@@ -2371,7 +2385,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               />
               <div className="flex items-center justify-between gap-2">
                 <span className="text-caption text-fg-subtle">Enter to send · Shift+Enter for newline</span>
-                <PressActionKey type="submit" primary disabled={threadRunning || !prompt.trim()}>
+                <PressActionKey type="submit" primary pending={threadRunning} disabled={!threadRunning && !prompt.trim()}>
                   <ArrowUpIcon size={13} />
                   <span>{threadRunning ? "Working…" : "Send"}</span>
                 </PressActionKey>
@@ -2511,14 +2525,11 @@ function PressSidebarRow({
       {meta && (
         <span
           className={
-            "shrink-0 text-caption tabular-nums " +
-            (metaTone === "amber"
-              ? "font-title text-data-amber-text"
-              : metaTone === "blue"
-                ? "font-title text-accent-text"
-                : "font-normal text-fg-subtle")
+            "inline-flex shrink-0 items-center gap-1.5 text-caption tabular-nums " +
+            (metaTone === "muted" ? "font-normal text-fg-subtle" : "font-title text-fg")
           }
         >
+          {metaTone !== "muted" && <StatusDot tone={metaTone === "amber" ? "warning" : "info"} />}
           {meta}
         </span>
       )}

@@ -17,7 +17,9 @@
 import { lazy, Suspense, use, useEffect, useMemo, useSyncExternalStore, type ComponentType, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
+import { Segmented } from "@/components/segmented";
 import { DeviceProvider } from "@/motion";
+import { useCustomize } from "./customize-state";
 import { AppFrame } from "./kit";
 import { lookSetup, materialOf, type Material } from "./look";
 import { onlyIn } from "./registry";
@@ -116,8 +118,10 @@ const LINK =
   "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
+const setupFor = (material: Material, blackByDay: boolean) => lookSetup({ accent: "world", material, fun: false }, ORIGIN, blackByDay);
+
 /** What a coding agent is handed for this system: the plugin, then the look's own setup (look.ts). */
-function promptFor(material: Material) {
+function promptFor(material: Material, blackByDay: boolean) {
   const world = materialOf(material);
   return [
     `Build this project in Matter UI's ${world.name} system: ${world.tagline} ${world.audience}`,
@@ -125,7 +129,7 @@ function promptFor(material: Material) {
     "claude plugin marketplace add litterthanlit/matter-ui",
     "claude plugin install matter-ui@matter",
     "",
-    lookSetup({ accent: "world", material, fun: false }, ORIGIN),
+    setupFor(material, blackByDay),
   ].join("\n");
 }
 
@@ -133,7 +137,8 @@ const RAIL_HEAD = "text-small font-title text-fg";
 
 /** The world-about actions placed below the shared PageToc in the right rail (>= 1180px): agent prompt and maker link. */
 export function WorldAboutRailExtra({ material }: { material: Material }) {
-  const prompt = useMemo(() => promptFor(material), [material]);
+  const { heatDay } = useCustomize();
+  const prompt = useMemo(() => promptFor(material, heatDay === "black"), [material, heatDay]);
   return (
     <div className="grid gap-6 pl-3">
       <div className="grid justify-items-start gap-2">
@@ -191,6 +196,31 @@ function OnlyHere({ material }: { material: Material }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/** Heat's one choice, where its look is set out: paper or black by day. It is kept, and the setup it copies carries it. */
+function ByDay({ material }: { material: Material }) {
+  const { heatDay, setHeatDay } = useCustomize();
+  return (
+    <div data-heat-day className="grid justify-items-start gap-2">
+      <p className="text-small font-title text-fg">By day</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Segmented
+          label="By day"
+          value={heatDay}
+          onValueChange={setHeatDay}
+          options={[
+            { value: "paper", label: "Paper" },
+            { value: "black", label: "Black" },
+          ]}
+        />
+        <CopyButton text={setupFor(material, heatDay === "black")} variant="ghost">
+          Copy setup
+        </CopyButton>
+      </div>
+      <p className="max-w-[56ch] text-small text-fg-subtle">Paper is Heat's own. Black keeps the amber a light all day. Heat is black at night either way.</p>
+    </div>
   );
 }
 
@@ -315,6 +345,7 @@ export function World({ material }: { material: Material }) {
           Browse components
         </a>
       </div>
+      {material === "heat" && <ByDay material={material} />}
     </header>
   );
   return (

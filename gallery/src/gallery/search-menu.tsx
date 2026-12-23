@@ -19,7 +19,7 @@ import type { Material } from "./look";
 type Action = { id: string; label: string; icon?: CommandItem["icon"]; run: () => void };
 
 export default function SearchMenu({ open, onOpenChange, world }: { open: boolean; onOpenChange: (open: boolean) => void; world?: Material }) {
-  const { theme, setTheme, look } = useCustomize();
+  const { shownTheme, setTheme, look } = useCustomize();
   /* Inside a world the menu finds that world's components and opens them there, and leaves the site's own pages out. */
   const material = world ?? look.material;
 
@@ -29,7 +29,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     ["system", "System theme", <MonitorIcon />],
   ];
   const actions: Action[] = [
-    ...themes.filter(([t]) => t !== theme).map(([t, label, icon]) => ({ id: `do:theme-${t}`, label, icon, run: () => setTheme(t) })),
+    ...themes.filter(([t]) => t !== shownTheme).map(([t, label, icon]) => ({ id: `do:theme-${t}`, label, icon, run: () => setTheme(t) })),
   ];
 
   const toItem = (p: (typeof pages)[number]): CommandItem => ({ id: p.id, label: p.title });

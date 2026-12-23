@@ -921,11 +921,11 @@ const COPY = {
     description: "A step sequencer: lanes of steps to toggle and a Play / Stop playhead. Under Rack a colorful 8-step drum and bass grid with pattern presets; under Flat a monochrome grid of soft squares on white paper with the tempo as its figure. A Rack and Flat part.",
     docs: "Needs data-material=\"rack\" or \"flat\" on <html>. Starts stopped; click any step to toggle it, or press Play to step the playhead across the pattern.",
   },
-  /* Press's own parts (plans/024, Press; taste/matter-principles.md, Press): tactile warm-stone product/deploy controls. */
+  /* Press's own parts (plans/024, Press; taste/matter-principles.md, Press): tactile product/deploy controls. */
   "env-switch": {
     title: "Environment switch",
-    description: "A tactile environment selector lifting Production, Preview or Development out of a recessed stone tray beside its host readout and cut-in load slot. A Press part.",
-    docs: "Uses Press's default warm-stone materials. Select an environment to update the host, region, latency and cut-in load slot.",
+    description: "A tactile environment selector lifting Production, Preview or Development out of a recessed tray beside its host readout and cut-in load slot. A Press part.",
+    docs: "Uses Press's default mist blue materials. Select an environment to update the host, region, latency and cut-in load slot.",
   },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
   "checkpoints": {
@@ -1066,7 +1066,7 @@ const COPY = {
   list: {
     title: "List",
     description: "One row per item: a title in ink, one grey line under it and one grey value at the end, with no lines between rows. A row's own action shows on hover or focus. Project cards and filters live in the same file.",
-    docs: "Import List and projectItem, and ProjectGrid, ProjectFilters and ProjectsEmpty for cards, from components/matter/list. List takes items, onOpen, label and empty.",
+    docs: "Import List and projectItem, and ProjectGrid, ProjectFilters and ProjectsEmpty for cards, from components/matter/list. List takes items, onOpen, label, empty and children, such as an AddRow.",
   },
   input: {
     title: "Input",
@@ -1215,7 +1215,7 @@ const COPY = {
   inspector: {
     title: "Inspector",
     description: "A floating glass panel for tuning one thing live, built from Matter UI's own controls: groups that fold, versions you save and go back to, a check against your rules with a Fits or Change row each, and Copy tokens.",
-    docs: "Import Inspector and InspectorGroup from components/matter/inspector. Hold every value in one object and pass it as value with onValueChange, then put a Slider, a Switch, a Spring editor or a Curve editor in each InspectorGroup. Add defaultValue for Reset, presets and storageKey for versions, checks for the rules and tokens for Copy tokens.",
+    docs: "Import Inspector and InspectorGroup from components/matter/inspector. Hold every value in one object and pass it as value with onValueChange, then put a Slider, a Switch, a Spring editor or a Curve editor in each InspectorGroup. Add defaultValue for Reset, presets and storageKey for versions, checks for the rules and tokens for Copy tokens. Mount the Toaster once near your root, so deleting a version offers Undo.",
   },
   tune: {
     title: "Tune",
@@ -1299,8 +1299,8 @@ const COPY = {
   },
   confirm: {
     title: "Confirm",
-    description: "A deliberate yes to something that cannot be undone, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end, filling in red and saying Done; the thumb is also a button, so the right arrow, End, Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
-    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to delete Atelier Nord\"), and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Remount it with a new key to ask again. Use it for what cannot be undone; anything that can be undone should just happen, with Undo in a toast.",
+    description: "A deliberate yes to a weighty action, by one of two gestures. Slide drags a thumb to the end of a track: it follows the finger one to one, springs back if let go early and confirms at the end and says Done; the thumb is also a button, so the right arrow, End, Enter, Space or a screen reader confirms. Hold fills a button while it is pressed and runs back if let go early.",
+    docs: "Import Confirm from components/matter/confirm. Give it a label that says what happens (\"Slide to publish Atelier Nord\"), and onConfirm, which runs once, and method=\"hold\" for a button held until it fills instead of a track to slide. Remount it with a new key to ask again. Use it for a weighty action such as publish, send, accept, cancel a plan or update firmware, never to delete: a permanent delete asks for the thing's name in a Dialog, and anything that can be undone should just happen, with Undo in a toast.",
   },
   "range-chart": {
     title: "Range chart",
@@ -1366,6 +1366,11 @@ const COPY = {
     title: "Code input",
     description: "A one-time code drawn as one cell per digit but built as one real field, so paste, one-time-code autofill and screen readers work as in any field. The last digit runs onComplete once, and the answer shows under the cells.",
     docs: "Import CodeInput from components/matter/code-input. Give it a label that says where the code went, and check the code in onComplete: return or resolve to a string that says what is wrong, or true when it worked.",
+  },
+  "add-row": {
+    title: "Add row",
+    description: "The last row of a list, and the only one while it is empty, for things a name is enough to make. It becomes a field in the same place, Enter adds and keeps it open, and Escape closes it.",
+    docs: "Import AddRow from components/matter/add-row. It is an <li>: put it in a <ul> or in List as its child. Pass label, first, empty, hint and onAdd(name); return a sentence from onAdd to refuse a name. Where a name is not enough, use Empty.",
   },
   "file-drop": {
     title: "File drop",
@@ -1485,12 +1490,12 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch and New project, then the rows or the cards. Every empty case says why and offers the way back.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back.",
     docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link.",
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
   },
   team: {
@@ -1719,7 +1724,7 @@ function build(demos = []) {
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
     if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
-  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts"].map((f) => path.join(motionDir, f));
+  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts", "light.tsx"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);
   // A block is named after the page that shows it, so its name finds that page, and never after a component.
   const blockFiles = blockNames.map((b) => path.join(blocksDir, `${b}.tsx`));

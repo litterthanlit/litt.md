@@ -73,6 +73,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   /* Pages that are not in a set. */
   combobox: [T, P, C],
   "date-picker": [P, T],
+  "add-row": [P, T],
   "file-drop": [D, P],
   "token-input": [T, P],
   "color-picker": [D, P],

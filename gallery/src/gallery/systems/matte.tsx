@@ -10,6 +10,7 @@ import { ArrowDownIcon, ArrowUpIcon, ClockIcon, FlagIcon, GridIcon, ListIcon, Pl
 import { Progress } from "@/components/progress";
 import { Steps } from "@/components/steps";
 import { Switch } from "@/components/switch";
+import { CaseStudyImagesDemo, DashboardJobsDemo } from "../pages/15-card";
 import type { Scene, SystemScenes } from "./scene";
 
 /* The card: white paper on the ground, 22px, with its rows running to the edges. */
@@ -146,6 +147,8 @@ function Activity() {
 const scenes: Scene[] = [
   { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
   { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the ink.", Render: BuyingPower },
+  { id: "adding-images", title: "Adding images", line: "Each card is one job, so the card is the progress: a soft tint crosses it while the upload runs, and clears when it is in.", Render: CaseStudyImagesDemo },
+  { id: "jobs", title: "Jobs today", line: "A dashboard's jobs, each filling its own card. One waits, one failed and keeps its words, and neither has a tint.", Render: DashboardJobsDemo },
   { id: "activity", title: "Activity", line: "A transfer's steps in a row of names, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
 ];
 
