@@ -26,9 +26,9 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 ## Each world's own grammar
 
 ### Press (product UI, settings, dashboards)
-- **Material & depth:** Cool white ground and slate greys, never the old warm brown-grey, subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
+- **Material & depth:** A mist blue body with white keys, so a key reads as something you push; never the old warm brown-grey. Subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
-- **Motion:** Weighted responsive settle (`bounce: 0`), a key sinks 3px at once and rises over 260ms. Travel over 8px needs a reason a user would state.
+- **Motion:** Weighted responsive settle (`bounce: 0`), a key sinks 3px at once and rises over 260ms. A key that is working stays down, with no spinner, until the work ends. Travel over 8px needs a reason a user would state.
 
 ### Flat, shown as Depth (apps and tools with agents)
 - **Identity:** glass you touch, paper you read. Glassy, colourful and friendly, for apps with agents in them.

@@ -107,7 +107,8 @@ async function checkPage(id) {
     }
     await link.tap({ timeout: 2000 });
     await pg.waitForFunction(() => document.activeElement?.id === "install", null, { timeout: 2000 }).catch(() => {});
-    await pg.waitForTimeout(50); // the scroll follows focus by a frame
+    /* The scroll follows focus by a frame (jump-row.tsx), and a frame can take longer than any fixed wait on a busy machine. */
+    await pg.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
     const r = await pg.evaluate(() => {
       const h = document.querySelector("main h2#install");
       if (!h) return { what: "no Install heading (main h2#install)" };

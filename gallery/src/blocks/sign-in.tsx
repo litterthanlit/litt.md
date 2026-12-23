@@ -55,7 +55,7 @@ function signIn(fields: Fields): Promise<{ ok: true } | { ok: false; message: st
 /* ----------------------------------------------------------------- the screen */
 
 const link =
-  "inline-flex min-h-6 items-center rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:underline " +
+  "inline-flex min-h-6 items-center rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:underline not-in-data-material:[text-decoration-line:var(--link-line)] not-in-data-material:hover:underline " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 /* A link inside a sentence is underlined, so it never depends on color alone to read as a link. */
 const inlineLink =
