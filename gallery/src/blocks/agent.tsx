@@ -673,7 +673,7 @@ function MatterTurn({ run, question, files }: { run: Chat; question: ReactNode; 
   const work = <Work key="work" view={view} stopped={stopped} />;
   const says = view.approval !== "none" && (
     <MessageText key="says">
-      <p>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
+      <p className={view.words ? "text-fg" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
     </MessageText>
   );
   return (
@@ -1281,8 +1281,12 @@ function useKeyboard(frame: RefObject<HTMLElement | null>) {
 }
 
 /** One screen for the live run and the finished one: it keeps what the person has done, moves focus and picks the layout. */
-function Screen({ run, label }: { run: Chat; label: string }) {
+function Screen({ run, label, again = false }: { run: Chat; label: string; again?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
+  /* Retry goes away with the run it was in, so focus lands on the chat that takes its place. */
+  useLayoutEffect(() => {
+    if (again) frame.current!.focus({ preventScroll: true });
+  }, [again]);
   const layout = useLayout(frame);
   const { covered, ...typing } = useKeyboard(frame);
   const [ui, set] = useState(UI);
@@ -1314,7 +1318,7 @@ function Screen({ run, label }: { run: Chat; label: string }) {
   const away = layout === "phone" && !ui.up && stage !== "none";
   const said = view.approval === "pending" ? `Matter asks: ${QUESTION}` : !away ? "" : view.done ? "Matter answered" : nowLine(view, stopped);
   return (
-    <div ref={frame} {...typing} style={{ paddingBottom: covered }} className="relative h-full min-h-0 w-full min-w-0 text-fg">
+    <div ref={frame} tabIndex={-1} {...typing} style={{ paddingBottom: covered }} className="relative outline-none h-full min-h-0 w-full min-w-0 text-fg">
       {layout === "phone" ? <Phone {...screen} /> : <Desk {...screen} wide={layout === "wide"} />}
       <p role="status" className="sr-only">
         {said}
@@ -1328,7 +1332,7 @@ export type AgentChatProps = {
   finished?: boolean;
   /** Names the conversation's landmark. Change it when two chats share a page. */
   label?: string;
-  /** Called by Retry on the answer. Remount the chat (a new key) to play the run again. */
+  /** Called when Retry on the answer plays the run again. */
   onRestart?: () => void;
   /** The picture on the site's preview. Without one the preview is its paper and words. */
   picture?: AgentPicture;
@@ -1339,19 +1343,24 @@ export type AgentChatProps = {
  * height (a full-height app pane, or a fixed-height frame); the conversation scrolls inside it.
  */
 export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart, picture }: AgentChatProps) {
+  const [take, setTake] = useState(0);
+  const restart = () => {
+    setTake((n) => n + 1);
+    onRestart?.();
+  };
   return (
     <PictureContext.Provider value={picture}>
-      {finished ? <FinishedChat label={label} /> : <LiveChat label={label} onRestart={onRestart} />}
+      {finished ? <FinishedChat label={label} /> : <LiveChat key={take} label={label} again={take > 0} restart={restart} />}
     </PictureContext.Provider>
   );
 }
 
-function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void }) {
+function LiveChat({ label, again, restart }: { label: string; again: boolean; restart: () => void }) {
   const { view, stopped, allow, deny, undo, stop } = useRun();
   const review = useReview();
   const [asked, setAsked] = useState<string[]>([]);
   const send = (text: string) => setAsked((all) => [...all, text]);
-  return <Screen label={label} run={{ view, stopped, frozen: false, review, asked, send, stop, allow, deny, undo, restart: onRestart }} />;
+  return <Screen label={label} again={again} run={{ view, stopped, frozen: false, review, asked, send, stop, allow, deny, undo, restart }} />;
 }
 
 const FINISHED_RUN: Chat = { view: FINISHED, stopped: false, frozen: true, review: KEPT, asked: [] };

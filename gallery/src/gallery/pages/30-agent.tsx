@@ -29,20 +29,20 @@ function Frame({ label, className = "", children }: { label: string; className?:
   );
 }
 
-function DesktopDemo({ onRestart }: { onRestart: () => void }) {
+function DesktopDemo() {
   return (
     <Frame label="Halo build chat" className="h-180">
-      <AgentChat onRestart={onRestart} picture={HALO_PICTURE} />
+      <AgentChat picture={HALO_PICTURE} />
     </Frame>
   );
 }
 
-function PhoneDemo({ onRestart }: { onRestart: () => void }) {
+function PhoneDemo() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[24.375rem]">
       <DeviceProvider mode="phone">
         <Frame label="Halo build chat on a phone" className="h-176">
-          <AgentChat onRestart={onRestart} label="Conversation with Matter on a phone" picture={HALO_PICTURE} />
+          <AgentChat label="Conversation with Matter on a phone" picture={HALO_PICTURE} />
         </Frame>
       </DeviceProvider>
     </div>
@@ -63,7 +63,7 @@ export default function AgentPage() {
         caption="The chat starts with the whole frame, because nothing is made yet. After the edit the changed files stand beside it, with Keep and Undo. Once the build passes the site takes their place, and the files are one press away. The thought, the plan and the calls are behind one grey line. The question names the command it will run, and its answer is the one accent fill."
       >
         <div className="w-full min-w-0">
-          <DesktopDemo key={run} onRestart={replayRun} />
+          <DesktopDemo key={run} />
         </div>
       </Stage>
 
@@ -75,7 +75,7 @@ export default function AgentPage() {
         onReplay={replayPhone}
         caption="The work is the ground. When Matter asks, the question and two buttons come up from the bottom, with the command it wants to run. Otherwise one message field waits there. Drag the handle up to read the conversation, or press it, and press the run's title to switch runs."
       >
-        <PhoneDemo key={phone} onRestart={replayPhone} />
+        <PhoneDemo key={phone} />
       </Stage>
     </Page>
   );
