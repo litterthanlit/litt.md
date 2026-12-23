@@ -4,6 +4,14 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-06 · A list that starts with its own first row
+
+- **added** `add-row`, `press-add-row`, `flat-add-row`, `device-add-row`, `plain-add-row`, `rack-add-row`, `heat-add-row`, `matte-add-row`: The last row of a list, and the only one while it is empty, for things a name is enough to make. Press it and it is a field in the same place: Enter adds and keeps it open, Escape closes it, and a refused name says why under the field. It can sit in a form, which it never submits, and in a dialog or popover, where the first Escape closes the field and the next one the overlay.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: `List` takes `children`, rows of your own after the items such as an `AddRow`. With one, an empty list shows it and no `empty` line.
+- **changed** `projects`: A project is made from its name in the last row, which replaces the New project button. Install it again to get `add-row`.
+- **fixed** `approval`, `press-approval`, `flat-approval`, `device-approval`, `plain-approval`, `rack-approval`, `heat-approval`, `matte-approval`: In Plain the corner brackets of Allow once no longer run into Deny or past the card.
+- **changed** `states`, `press-states`, `flat-states`, `device-states`, `plain-states`, `rack-states`, `heat-states`, `matte-states`: Words in a comment: where a name is enough, use `AddRow` instead of `Empty`. Nothing to change in your code.
+
 ## 2027-03-05 · Heat's figure widens, and black by day
 
 A Gauge's figure in Heat is as wide as its value, and an app can keep Heat black all day. Reinstall `matter` or `heat-matter` first, load Saira with its width axis (wdth 75 to 125), then reinstall the parts you use.

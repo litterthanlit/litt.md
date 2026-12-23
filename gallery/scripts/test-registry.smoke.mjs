@@ -678,6 +678,10 @@ const RECIPES = {
     needs: ["CodeInput"],
     jsx: `<div data-testid="matter-code-input"><CodeInput label="Enter the code we sent to ines@halo.studio" defaultValue="246" /></div>`,
   },
+  "add-row": {
+    needs: ["AddRow"],
+    jsx: `<ul className="w-full max-w-md" data-testid="matter-add-row"><AddRow label="New collection" first="Make your first collection" empty hint="A collection keeps projects together." onAdd={() => {}} /></ul>`,
+  },
   "file-drop": {
     needs: ["FileDrop", "FileList", "FileRow"],
     jsx: `<div className="grid w-full max-w-lg gap-4" data-testid="matter-file-drop"><FileDrop label="Project files" accept={[".pdf", "image/*"]} maxSize={10485760} onFiles={() => {}} /><FileList label="Project files"><FileRow file={{ name: "halo-brief.pdf", size: 2516582 }} /><FileRow file={{ name: "brand-fonts.zip", size: 6291456 }} progress={64} error="The connection dropped." onRetry={() => {}} onRemove={() => {}} /></FileList></div>`,

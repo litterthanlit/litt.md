@@ -1,5 +1,6 @@
 /** Short descriptions for the Depth catalog and its search index. */
 export const depthDescriptions: Record<string, string> = {
+  "add-row": "Add to a list by typing a name into its last row.",
   accordion: "Expand and collapse related sections in place.",
   "action-bar": "Act on a selection from a floating bar that says how many in words.",
   "agent-mark": "Follow each phase of a task through animated symbols.",
