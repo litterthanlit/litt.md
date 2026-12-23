@@ -1,35 +1,57 @@
 /**
- * Agent: a chat with an agent, from the first word to the deploy, beside the studio's other runs. A block: a whole
- * screen built from the Matter UI parts, to copy and make your own.
+ * Agent: a chat with an agent, from the first word to the deploy, and the work it makes. A block: a whole screen built
+ * from the Matter UI parts, to copy and make your own.
  *
- * Matter, a studio's agent, fixes a failing build while you watch: the conversation, the thinking, a plan, a run of tool
- * calls folded under one line, each opening to what it found (a build's log as it streams, the web search's sources, the edit's file), an
- * approval, the answer with its citations, the review of the files Matter changed, the sources it cites, and the
- * composer. On a wide frame the studio's runs sit beside the chat, and the Halo row is read from the same moment of the
- * chat, so it says Needs you while the approval waits. The one accent fill is Allow once while the approval waits, and Send
- * when there is something to send; Keep all is a raised block, because a review does not stop the agent.
+ * Matter, a studio's agent, fixes a failing build while you watch. At any moment the screen holds the work, one sentence
+ * and one thing to do. Everything behind the sentence (why it broke, the thought, the plan, the calls) folds into one grey
+ * line. The stage is the thing Matter made most recently: the changed files after the edit, with Keep and Undo, then a
+ * preview of the site once the build passes. Until something is made the chat has the frame to itself.
+ *
+ * The frame decides the layout, not the window. From 56rem (or a short, wide frame) the chat and the stage stand side by
+ * side; under that the stage is above the chat; on a phone, or under 40rem, the work is the ground and words come from
+ * the bottom, on a panel that drags. Every layout draws the same conversation, question and field.
+ *
+ * The one accent fill is the answer to the question while it waits; Send when there is something to send; and Keep all
+ * while the changed files are on the stage and nothing waits for you.
  *
  * The run is a script (below), so every state of a turn shows without a model. Keeping or undoing a file is the
- * person's, not the script's: one decision per file, held in React state beside the script and shared by the edit call
- * and the review. To wire in your own agent, keep MatterTurn and the layout, and replace useRun with your stream: a View
- * is what the chat shows at one moment.
+ * person's, not the script's: one decision per file, held in React state beside the script. To wire in your own agent,
+ * keep MatterTurn and Screen, and replace useRun with your stream: a View is what the screen shows at one moment. The
+ * preview's words are at SITE; its picture is the `picture` prop.
  */
-import { Fragment, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { Composer, FileChip } from "@/components/composer";
+import {
+  Fragment,
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
+import { Button, type ButtonProps } from "@/components/button";
 import { FileChanges, type FileChange, type FileDecision } from "@/components/file-changes";
 import type { StepStatus } from "@/components/icons";
+import { ArrowUpIcon, ChevronDownIcon, StopIcon, XIcon } from "@/components/icons";
+import { Textarea } from "@/components/input";
 import { LogView, type LogLine } from "@/components/log-view";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Plan } from "@/components/plan";
-import { RunList, type AgentRun } from "@/components/run-list";
-import { Select } from "@/components/select";
+import { Popover } from "@/components/popover";
 import { Citation, SourceList, Sources, unlinkCitations, type Source } from "@/components/sources";
 import { Thinking } from "@/components/thinking";
-import { Approval } from "@/components/approval";
-import type { CrewAgent } from "@/components/agent-crew";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
-import { useDevice } from "@/motion";
-import { inWords } from "@/motion/words";
+import { readDismiss, useDevice, useTransition, useVisibleScreen } from "@/motion";
+import { inWords, sentence } from "@/motion/words";
 
 /* ---------------------------------------------------------------- the script
 
@@ -54,10 +76,8 @@ type View = {
   lines: number;
   approval: "none" | "pending" | "allowed" | "denied";
   deploy: "none" | "running" | "done" | "stopped";
-  /** Words of the answer's two paragraphs, and whether the review of the changed files is in between them. */
-  words1: number;
-  review: boolean;
-  words2: number;
+  /** Words of the closing sentence. */
+  words: number;
   done: boolean;
 };
 
@@ -70,23 +90,8 @@ type Run = string | { code: string } | { cite: string };
 
 /** One token per word, one per code span and one per citation. A word keeps the space after it, so a join reads as the sentence. */
 const tokens = (runs: Run[]): Run[] => runs.flatMap((r): Run[] => (typeof r === "string" ? (r.match(/\s*\S+\s*/g) ?? []) : [r]));
-const total = (paragraphs: Run[][]) => paragraphs.reduce((n, p) => n + tokens(p).length, 0);
-
-/** The first `count` tokens of some paragraphs, as the paragraphs they fall in. */
-function reveal(paragraphs: Run[][], count: number): Run[][] {
-  let left = count;
-  const out: Run[][] = [];
-  for (const paragraph of paragraphs) {
-    if (left <= 0) break;
-    const part = tokens(paragraph).slice(0, left);
-    left -= part.length;
-    out.push(part);
-  }
-  return out;
-}
-
-/** The ids the paragraphs cite, in the order they first cite them: a source's number is its place here. */
-const citesIn = (paragraphs: Run[][]) => [...new Set(paragraphs.flat().flatMap((r) => (typeof r !== "string" && "cite" in r ? [r.cite] : [])))];
+const total = (runs: Run[]) => tokens(runs).length;
+const reveal = (runs: Run[], count: number) => tokens(runs).slice(0, Math.max(0, count));
 
 function Runs({ runs }: { runs: Run[] }) {
   return (
@@ -102,10 +107,10 @@ function Runs({ runs }: { runs: Run[] }) {
 
 const ASK = "The Halo site build is failing on main. Can you find out why and fix it?";
 
-const THOUGHT: Run[][] = [
-  ["The screenshot shows the deploy failing on main, but the error is cut off. I need the build output to see what it could not find."],
-  ["A missing font file is the likeliest cause. The studio dropped Inter for Geist, and a leftover import of the old package would break the build exactly this way."],
-  ["I will read the layout, search the repo for any other fontsource imports, then run the build to confirm the error before I change anything."],
+const THOUGHT = [
+  "The deploy fails on main. I need the build output to see what it could not find.",
+  "A missing font file is the likeliest cause. The studio dropped Inter for Geist, and a leftover import of the old package would break the build exactly this way.",
+  "I will read the layout, search the repo for any other fontsource imports, then run the build to confirm the error before I change anything.",
 ];
 
 const PLAN = [
@@ -147,7 +152,7 @@ const BUILD_PASSED: LogLine[] = [
   { time: "41.0s", level: "success", text: "✓ Finalizing page optimization" },
 ];
 
-/** What the web search found. The answer cites the first two; the list in the search call says the others are not cited. */
+/** What the answer cites, in the order it cites them. */
 const FOUND: Source[] = [
   {
     id: "next-font",
@@ -160,18 +165,6 @@ const FOUND: Source[] = [
     title: "geist",
     url: "https://www.npmjs.com/package/geist",
     passage: "Import GeistSans from geist/font/sans and add its className to the html element of your root layout.",
-  },
-  {
-    id: "vercel-font",
-    title: "Geist font",
-    url: "https://vercel.com/font",
-    passage: "Geist is a typeface made for developers and designers, embodying Vercel's design principles of simplicity, minimalism, and speed.",
-  },
-  {
-    id: "fontsource",
-    title: "Geist Sans",
-    url: "https://fontsource.org/fonts/geist-sans",
-    passage: "Self-host the Geist Sans font in a neatly bundled npm package.",
   },
 ];
 
@@ -198,19 +191,27 @@ const PACKAGE_DIFF = `@@ -11,6 +11,7 @@
 
 const LAYOUT = "src/app/layout.tsx";
 
+/** The preview on the stage: the site as it will be once it is live. */
+const SITE = {
+  name: "Halo",
+  nav: ["Work", "Studio", "Contact"],
+  line: "Light, made to measure.",
+};
+
+/** The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper joins it. */
+export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string };
+
+const PictureContext = createContext<AgentPicture | undefined>(undefined);
+
+/** What Matter is doing on each plan step, for the one line a phone has for it. */
+const DOING = ["reading the layout", "looking for the old font", "running the build", "fixing the font", "putting Halo live"];
+
 /** What Matter changed, in the order to review it. The lockfile's diff is long, so it comes as counts only. */
 const CHANGES: FileChange[] = [
   { id: LAYOUT, path: LAYOUT, kind: "modified", diff: LAYOUT_DIFF },
   { id: "package.json", path: "package.json", kind: "modified", diff: PACKAGE_DIFF },
   { id: "package-lock.json", path: "package-lock.json", kind: "modified", added: 11, removed: 0 },
 ];
-
-/** What opens under a call's row: text in the Output well, or a part with its own surface. */
-type Shows =
-  | { kind: "output"; text: string }
-  | { kind: "log"; lines: LogLine[] }
-  | { kind: "sources"; sources: Source[] }
-  | { kind: "edit"; file: string };
 
 type CallSpec = {
   action: string;
@@ -223,74 +224,59 @@ type CallSpec = {
   fail?: boolean;
   /** A few words on what it found or changed, once it has ended. */
   result?: string;
-  shows?: Shows;
+  /** What opens under the call's row: its output as text, or its log. */
+  shows?: string | LogLine[];
 };
 
 const CALLS: CallSpec[] = [
   { action: "Read", doing: "Reading", target: LAYOUT, runs: 900, step: 0 },
-  { action: "Searched", doing: "Searching", target: '"fontsource"', runs: 1000, step: 1, result: "one match", shows: { kind: "output", text: SEARCH_MATCHES } },
-  { action: "Ran", doing: "Running", target: "npm run build", runs: 1600, step: 2, fail: true, result: "Exit 1", shows: { kind: "log", lines: BUILD_FAILED } },
-  {
-    action: "Searched the web",
-    doing: "Searching the web",
-    target: '"next.js geist font"',
-   
-    runs: 1200,
-    step: 3,
-    result: `${inWords(FOUND.length)} sources`,
-    shows: { kind: "sources", sources: FOUND },
-  },
-  { action: "Edited", doing: "Editing", target: LAYOUT, runs: 900, step: 3, result: "+2 −2", shows: { kind: "edit", file: LAYOUT } },
-  { action: "Ran", doing: "Running", target: "npm install geist", runs: 1000, step: 3, result: "Exit 0", shows: { kind: "log", lines: INSTALLED } },
-  { action: "Ran", doing: "Running", target: "npm run build", runs: 1800, step: 3, result: "Exit 0", shows: { kind: "log", lines: BUILD_PASSED } },
+  { action: "Searched", doing: "Searching", target: '"fontsource"', runs: 1000, step: 1, result: "one match", shows: SEARCH_MATCHES },
+  { action: "Ran", doing: "Running", target: "npm run build", runs: 1600, step: 2, fail: true, result: "Exit 1", shows: BUILD_FAILED },
+  { action: "Searched the web", doing: "Searching the web", target: '"next.js geist font"', runs: 1200, step: 3, result: `${inWords(FOUND.length)} sources` },
+  { action: "Edited", doing: "Editing", target: LAYOUT, runs: 900, step: 3, result: "+2 −2" },
+  { action: "Ran", doing: "Running", target: "npm install geist", runs: 1000, step: 3, result: "Exit 0", shows: INSTALLED },
+  { action: "Ran", doing: "Running", target: "npm run build", runs: 1800, step: 3, result: "Exit 0", shows: BUILD_PASSED },
 ];
 
 const COMMAND = "npm run deploy -- --prod";
+const QUESTION = "Put Halo live?";
 
-/** The agent that asks, for the Approval. */
-const MATTER: CrewAgent = { name: "Matter", hue: "sky" };
+/** What Matter says when it asks, in the conversation and beside the question. */
+const FIXED = "I moved it to Geist. The build passes.";
 
-const WHAT_BROKE: Run[][] = [
-  [
-    "The build failed because ",
-    { code: LAYOUT },
-    " still imported Inter from ",
-    { code: "@fontsource/inter" },
-    ", a package the studio removed when it moved to Geist. Next.js loads a font through ",
-    { code: "next/font" },
-    ", which serves it from the site itself",
-    { cite: "next-font" },
-    ", and the ",
-    { code: "geist" },
-    " package ships Geist for it as ",
-    { code: "GeistSans" },
-    { cite: "geist" },
-    ". I installed ",
-    { code: "geist" },
-    ", pointed the layout at it and ran the build again.",
-  ],
+/** All the work in one line, once it is over. */
+const DID = "Found it, fixed the font, ran the build";
+
+const WHAT_BROKE: Run[] = [
+  "The build failed because ",
+  { code: LAYOUT },
+  " still imported Inter from ",
+  { code: "@fontsource/inter" },
+  ", a package the studio removed when it moved to Geist. Next.js loads a font through ",
+  { code: "next/font" },
+  ", which serves it from the site itself",
+  { cite: "next-font" },
+  ", and the ",
+  { code: "geist" },
+  " package ships Geist for it as ",
+  { code: "GeistSans" },
+  { cite: "geist" },
+  ". I installed ",
+  { code: "geist" },
+  ", pointed the layout at it and ran the build again.",
 ];
-const LIVE: Run[][] = [["The build passes and Halo is live again."]];
-const LEFT: Run[][] = [["The build passes. I left the deploy to you: run ", { code: COMMAND }, " when you are ready."]];
+const LIVE: Run[] = ["The build passes and Halo is live again."];
+const LEFT: Run[] = ["The build passes. I left the deploy to you: run ", { code: COMMAND }, " when you are ready."];
 
 const REPLY = "Understood. I will keep watching the Halo build on main and say here if it fails again.";
 
-/* ---- what the answer cites */
-
-const SOURCE = new Map(FOUND.map((s) => [s.id, s]));
-const CITED = citesIn([...WHAT_BROKE, ...LIVE, ...LEFT]).map((id) => SOURCE.get(id)!);
-/** The turn's sources once k of them are cited, one array per k, so the numbering never changes under a reader. */
-const CITED_SO_FAR = CITED.map((_, k) => CITED.slice(0, k)).concat([CITED]);
-
 /** The answer as markdown, the way a model writes it: a citation is a "#cite-" link. */
 const markdown = (runs: Run[]) =>
-  runs.map((r) => (typeof r === "string" ? r : "code" in r ? "`" + r.code + "`" : `[${CITED.findIndex((s) => s.id === r.cite) + 1}](#cite-${r.cite})`)).join("");
+  runs.map((r) => (typeof r === "string" ? r : "code" in r ? "`" + r.code + "`" : `[${FOUND.findIndex((s) => s.id === r.cite) + 1}](#cite-${r.cite})`)).join("");
 
 /** What Copy puts on the clipboard: the answer with its "#cite-" links undone, and the sources as reference links, so a "[1]" pasted into markdown still leads somewhere. */
-const copyText = (closing: Run[][]) =>
-  unlinkCitations([...WHAT_BROKE, ...closing].map(markdown).join("\n\n")) + "\n\n" + CITED.map((s, i) => `[${i + 1}]: ${s.url} "${s.title}"`).join("\n");
-const COPY_LIVE = copyText(LIVE);
-const COPY_LEFT = copyText(LEFT);
+const copyText = (closing: Run[]) =>
+  unlinkCitations([closing, WHAT_BROKE].map(markdown).join("\n\n")) + "\n\n" + FOUND.map((s, i) => `[${i + 1}]: ${s.url} "${s.title}"`).join("\n");
 
 /* ---- the beats */
 
@@ -306,18 +292,15 @@ const INITIAL: View = {
   lines: 0,
   approval: "none",
   deploy: "none",
-  words1: 0,
-  review: false,
-  words2: 0,
+  words: 0,
   done: false,
 };
 
-type Counter = "thought" | "lines" | "words1" | "words2";
+type Counter = "thought" | "lines" | "words";
 const bump = (key: Counter) => (view: View): View => ({ ...view, [key]: view[key] + 1 });
 const stream = (count: number, key: Counter, ms: number): Beat[] => Array.from({ length: count }, () => ({ ms, to: bump(key) }));
 const mark = (steps: StepStatus[], at: number, status: StepStatus) => steps.map((s, i) => (i === at ? status : s));
-const lastOfStep = (i: number) => !CALLS.slice(i + 1).some((c) => c.step === CALLS[i]!.step);
-const logOf = (call: CallSpec) => (call.shows?.kind === "log" ? call.shows.lines : []);
+const logOf = (call: CallSpec) => (Array.isArray(call.shows) ? call.shows : []);
 
 /** Call `i` ends and the next one starts in the same beat, so a group is never open with nothing running in it. */
 const advance = (i: number) => (view: View): View => {
@@ -325,10 +308,10 @@ const advance = (i: number) => (view: View): View => {
   if (i >= 0) {
     const spec = CALLS[i]!;
     calls = calls.map((c, j) => (j === i ? (spec.fail ? "failed" : "done") : c));
-    if (lastOfStep(i)) steps = mark(steps, spec.step, "done");
   }
   const next = CALLS[i + 1];
   if (next) {
+    if (i >= 0 && next.step !== CALLS[i]!.step) steps = mark(steps, CALLS[i]!.step, "done");
     calls = [...calls, "running"];
     steps = mark(steps, next.step, "running");
   }
@@ -341,32 +324,24 @@ const callBeats = (call: CallSpec, i: number): Beat[] => {
   return [...stream(logOf(call).length, "lines", gap), { ms: gap, to: advance(i) }];
 };
 
-/** The answer: the first paragraph word by word, the review, then the last paragraph word by word, then the end. */
-const answer = (words2: number): Beat[] => [
-  { ms: 600, to: bump("words1") },
-  ...stream(total(WHAT_BROKE) - 1, "words1", WORD_MS),
-  { ms: 350, to: (view) => ({ ...view, review: true }) },
-  { ms: 600, to: bump("words2") },
-  ...stream(words2 - 1, "words2", WORD_MS),
-  { ms: 400, to: (view) => ({ ...view, done: true }) },
-];
+/** The answer: one sentence word by word, then the end. */
+const answer = (words: Run[]): Beat[] => [...stream(total(words), "words", WORD_MS), { ms: 400, to: (view) => ({ ...view, done: true }) }];
 
 const RUN: Beat[] = [
   ...stream(total(THOUGHT), "thought", THOUGHT_MS),
   { ms: 300, to: (view) => ({ ...view, thinking: false }) },
-  { ms: 500, to: (view) => ({ ...view, plan: true }) },
-  { ms: 500, to: advance(-1) },
+  { ms: 500, to: (view) => advance(-1)({ ...view, plan: true }) },
   ...CALLS.flatMap(callBeats),
-  { ms: 800, to: (view) => ({ ...view, approval: "pending", steps: mark(view.steps, 4, "running") }) },
+  { ms: 800, to: (view) => ({ ...view, approval: "pending", steps: mark(mark(view.steps, 3, "done"), 4, "running") }) },
 ];
 
 const ALLOW: Beat[] = [
   { ms: 700, to: (view) => ({ ...view, deploy: "running" }) },
   { ms: 1800, to: (view) => ({ ...view, deploy: "done", steps: mark(view.steps, 4, "done") }) },
-  ...answer(total(LIVE)),
+  ...answer(LIVE),
 ];
 
-const DENY: Beat[] = [{ ms: 600, to: (view) => ({ ...view, steps: mark(view.steps, 4, "skipped") }) }, ...answer(total(LEFT))];
+const DENY: Beat[] = [{ ms: 600, to: (view) => ({ ...view, steps: mark(view.steps, 4, "skipped") }) }, ...answer(LEFT)];
 
 const fold = (start: View, beats: Beat[]): View[] => {
   const views = [start];
@@ -439,8 +414,7 @@ function useRun() {
 
 /* ---------------------------------------------------------------- the person's review
 
-   Keep and Undo are the person's, never the script's: one decision per file, beside the script. The edit call's row
-   and the review at the end read the same decisions, so keeping the layout in one shows it kept in the other. */
+   Keep and Undo are the person's, never the script's: one decision per file, beside the script. */
 
 type Review = { changes: FileChange[]; decide?: (ids: string[], decision: FileDecision) => void };
 
@@ -457,307 +431,940 @@ function useReview(): Review {
 
 /* ---------------------------------------------------------------- the studio's runs */
 
-/** The studio's other runs, newest change first. The Halo run joins them from the chat. */
-const STUDIO: AgentRun[] = [
-  { id: "case", title: "Write the Halo case study", status: "needs-you", detail: "Pick one of three intros" },
-  { id: "framer", title: "Compress the Framer site images", status: "running", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },
-  { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },
-  { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "Left partway" },
+/** One run as a row: its title, and one line on where it stands. */
+type StudioRun = { title: string; under: string; needs?: boolean };
+
+/** The studio's other runs, the one that needs you first. The Halo run joins them from the chat. */
+const STUDIO: StudioRun[] = [
+  { title: "Write the Halo case study", under: "Pick one of three intros", needs: true },
+  { title: "Compress the Framer site images", under: "Working" },
+  { title: "Move the Northwind site", under: "Failed: font file missing" },
+  { title: "Import the Cosmos catalog", under: "Done" },
+  { title: "Rename the Atelier Nord pages", under: "Stopped" },
 ];
 
-/** The Halo run as a Run list row, read from the moment the chat shows: no state of its own, so the two never disagree. */
-function haloRun(view: View, stopped: boolean): AgentRun {
-  const row = { id: "halo", title: "Fix the Halo build" };
-  if (stopped) return { ...row, status: "stopped" };
-  if (view.done) return { ...row, status: "done", detail: view.approval === "denied" ? "Deploy left to you" : "Live on halo.studio" };
-  if (view.approval === "pending") return { ...row, status: "needs-you", detail: "Approve npm run deploy" };
-  if (!view.plan) return { ...row, status: "running", detail: "Thinking" };
-  const at = view.steps.findIndex((s) => s === "running" || s === "pending");
-  const settled = view.steps.filter((s) => s === "done" || s === "skipped").length;
-  return { ...row, status: "running", detail: at < 0 ? "Writing the answer" : undefined, progress: settled / PLAN.length };
+const TITLE = "Fix the Halo build";
+
+/** The Halo run as a row, read from the moment the chat shows: no state of its own, so the two never disagree. */
+const haloRun = ({ view, stopped }: Chat): StudioRun =>
+  view.approval === "pending"
+    ? { title: TITLE, under: QUESTION, needs: true }
+    : { title: TITLE, under: stopped ? "Stopped" : view.done ? "Done" : "Working" };
+
+/** How many of some runs wait on the person, said as a sentence starts: "Two need you". */
+const needing = (runs: StudioRun[], other = "") => {
+  const n = runs.filter((r) => r.needs).length;
+  return `${sentence(inWords(n))}${other}${n > 1 && other ? "s" : ""} ${n > 1 ? "need" : "needs"} you`;
+};
+const OTHERS = needing(STUDIO, " other");
+
+/* ---------------------------------------------------------------- what is on the screen
+
+   The screen is read from the View and a little of the person's own state. The stage is derived here and nowhere else,
+   so the parts below cannot disagree about it. */
+
+/** The newest thing Matter has made. */
+type Stage = "none" | "changes" | "site";
+const EDIT = CALLS.findIndex((c) => c.action === "Edited");
+const made = (view: View): Stage => (view.calls[CALLS.length - 1] === "done" ? "site" : view.calls[EDIT] === "done" ? "changes" : "none");
+
+/** The files changed so far: before the install has run, only the layout. */
+const changedBy = (view: View) => (view.calls[EDIT + 1] === "done" ? CHANGES : CHANGES.slice(0, 1));
+
+/** How much room the frame has. */
+type Layout = "phone" | "column" | "wide";
+
+/** What the person has done to the screen. */
+type Ui = {
+  /** The phone's panel is up: the conversation is in front of the work. */
+  up: boolean;
+  /** The phone shows the runs. */
+  runs: boolean;
+  /** The changed files are on the stage in place of the newer preview. */
+  files: boolean;
+  /** An answer just given on the phone's panel, with its Undo still beside the field. */
+  receipt: boolean;
+  /** The message being written, kept when the frame changes its layout. */
+  draft: string;
+};
+const UI: Ui = { up: false, runs: false, files: false, receipt: false, draft: "" };
+
+/** What Matter is doing at this moment. */
+const doing = (view: View): string => (view.thinking || !view.plan ? "thinking" : (DOING[view.steps.indexOf("running")] ?? "writing the answer"));
+
+/** The one line under the phone's title: what Matter is doing, or who else is waiting. */
+function nowLine(view: View, stopped: boolean): string {
+  if (stopped) return "You stopped Matter";
+  if (view.done || view.approval === "pending") return OTHERS;
+  return "Matter is " + doing(view);
 }
 
-/** The runs, with the Halo row the open one until the person opens another. */
-function Rail({ halo }: { halo: AgentRun }) {
-  const [open, setOpen] = useState(halo.id);
-  return <RunList runs={[halo, ...STUDIO]} selectedId={open} onSelect={(run) => setOpen(run.id)} />;
+/** Everything a screen shows and can do, from the live script or from a finished chat. */
+type Chat = {
+  view: View;
+  stopped: boolean;
+  frozen: boolean;
+  review: Review;
+  /** What the person said after the first ask. */
+  asked: string[];
+  send?: (text: string) => void;
+  stop?: () => void;
+  allow?: () => void;
+  deny?: () => void;
+  undo?: () => void;
+  restart?: () => void;
+};
+
+/** Matter is doing something now. While it waits for an answer it is not, and the person can write. */
+const working = ({ view, stopped, frozen }: Chat) => !frozen && !stopped && !view.done && view.approval !== "pending";
+
+/** What a layout draws from. */
+type ScreenProps = {
+  run: Chat;
+  label: string;
+  ui: Ui;
+  setUi: (next: Partial<Ui>) => void;
+  /** The newest thing made, and the one in view: the files can stand in front of a newer preview. */
+  stage: Stage;
+  shown: Stage;
+  /** Names the element (its data-spot) that takes focus once the next screen is drawn. */
+  next: (spot: string) => void;
+};
+
+/* ---------------------------------------------------------------- shared looks */
+
+/** One margin for the title, the conversation and the field. Large text does not grow it. */
+const SIDE = "px-[min(1.25rem,20px)]";
+const COLUMN = "mx-auto w-full max-w-[48rem]";
+const FOCUS = "focus-visible:outline-(length:--focus-width) focus-visible:outline-focus ";
+const RING = FOCUS + "focus-visible:outline-offset-(--focus-gap) ";
+/** For an element a clipped edge would cut. */
+const INSET = FOCUS + "focus-visible:-outline-offset-(--focus-width) ";
+/** A held Enter must not press the button that takes this one's place. */
+const once = (e: KeyboardEvent) => e.repeat && e.key === "Enter" && e.preventDefault();
+
+/** A second thing to do: grey words that answer when reached for, the same in every world. */
+function Quiet({ className = "", ...rest }: ButtonProps) {
+  const { coarse } = useDevice();
+  return (
+    <Button
+      {...rest}
+      variant="ghost"
+      size="sm"
+      className={
+        "h-auto! bg-transparent! bg-none! px-0! py-1 font-normal! whitespace-normal! shadow-none! not-hover:text-fg-muted! " +
+        (coarse ? "min-h-control-md " : "min-h-control-sm ") + className
+      }
+    />
+  );
 }
+
+/* ---------------------------------------------------------------- the conversation */
 
 /**
- * The screen: the runs in a rail and the chat beside it. The rail shows only on a frame wide enough for both, read from
- * the frame (a container query) and never from the window alone, and never on a phone, whose frame can sit inside a
- * desktop page. It is 20rem, so the Halo row says "Needs you · Approve npm run deploy" without a cut.
+ * What opens under a call's row. `written` is how many lines a call that has not ended (running, or stopped) has
+ * written, and null once it ends: a log streams while the call runs, and text arrives when it ends.
  */
-function Studio({ halo, children }: { halo: AgentRun; children: ReactNode }) {
-  const { compact } = useDevice();
+function found({ shows, target }: CallSpec, written: number | null): ReactNode {
+  if (Array.isArray(shows)) return <LogView label={target} lines={shows.slice(0, written ?? undefined)} height="12rem" />;
+  return written === null ? shows : undefined;
+}
+
+/** Everything behind the answer in one grey line that opens: why it broke, the thought, the plan and the calls. */
+function Work({ view, stopped }: { view: View; stopped: boolean }) {
+  const { coarse } = useDevice();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const line = view.approval !== "none" ? DID : stopped ? "The work so far" : sentence(doing(view));
   return (
-    <div className="@container h-full min-h-0 w-full min-w-0">
-      <div className="flex h-full min-h-0 w-full min-w-0">
-        {!compact && (
-          <div className="hidden w-80 shrink-0 overflow-y-auto border-r border-line bg-surface-1 p-2 @3xl:block">
-            <Rail halo={halo} />
-          </div>
+    <div className="min-w-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className={
+          "matter-press flex max-w-full cursor-pointer items-center gap-2 rounded-control text-start text-small text-fg-muted hover:text-fg " +
+          RING + (coarse ? "min-h-11" : "min-h-8")
+        }
+      >
+        {line}
+        <ChevronDownIcon size={14} className={"shrink-0 transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-180" : "")} />
+      </button>
+      <div id={id} className={open ? "grid gap-3 pt-1" : "hidden"}>
+        {view.done && (
+          <Sources sources={FOUND}>
+            <MessageText>
+              <p>
+                <Runs runs={WHAT_BROKE} />
+              </p>
+            </MessageText>
+            <SourceList />
+          </Sources>
         )}
-        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+        <Thinking active={view.thinking}>
+          {THOUGHT.map((words, i) => (
+            <p key={i} className="empty:hidden">
+              <Runs runs={reveal([words], view.thought - total(THOUGHT.slice(0, i)))} />
+            </p>
+          ))}
+        </Thinking>
+        {view.plan && <Plan label="Plan" steps={PLAN.map((label, i) => ({ label, status: view.steps[i]! }))} />}
+        {view.calls.length > 0 && (
+          <ToolCallGroup>
+            {view.calls.map((state, i) => {
+              const call = CALLS[i]!;
+              const live = state === "running";
+              return (
+                <ToolCall key={i} status={state} action={live ? call.doing : call.action} target={call.target} result={live ? undefined : call.result}>
+                  {found(call, live || state === "stopped" ? view.lines : null)}
+                </ToolCall>
+              );
+            })}
+            {view.approval === "denied" && <ToolCall status="denied" action="Run" target={COMMAND} />}
+            {view.deploy !== "none" && <ToolCall status={view.deploy} action={view.deploy === "done" ? "Published" : "Publishing"} target="halo.studio" />}
+          </ToolCallGroup>
+        )}
       </div>
     </div>
   );
 }
 
-/* ---------------------------------------------------------------- the chat */
-
-const MODELS = [
-  { value: "fast", label: "Matter Fast" },
-  { value: "matter", label: "Matter" },
-  { value: "deep", label: "Matter Deep" },
-];
-
-/** The model picker in the composer's toolbar. */
-function ModelSelect() {
+/** The question: what it asks, one sentence, the command it will run, and two buttons. */
+function Question({ run, say }: { run: Chat; say: string }) {
+  const id = useId();
+  const button = "h-auto! min-h-control-lg w-full px-3! py-2 whitespace-normal! in-[[data-material=plain]]:px-0!";
   return (
-    <div className="w-36">
-      <Select aria-label="Model" options={MODELS} defaultValue="matter" />
+    <div role="group" aria-labelledby={id} tabIndex={-1} data-spot="ask" className="grid gap-5 pt-1 pb-2 outline-none">
+      <div className="grid gap-2 wrap-anywhere">
+        <h3 id={id} className="m-0 text-figure font-title! text-fg">
+          {QUESTION}
+        </h3>
+        <p className="m-0 text-body text-fg-muted">{say}</p>
+        <code id={id + "c"} className="font-mono text-small text-fg-muted">
+          {COMMAND}
+        </code>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <div className="min-w-28 flex-[1_1_0] in-[[data-material=plain]]:min-w-0 in-[[data-material=plain]]:flex-none">
+          <Button size="lg" className={button} aria-describedby={id + "c"} onKeyDown={once} onClick={run.deny}>
+            Not yet
+          </Button>
+        </div>
+        {/* Plain's brackets stand just outside the button. */}
+        <div className="min-w-36 flex-[1.6_1_0] in-[[data-material=plain]]:px-2.5">
+          <Button data-spot="live" size="lg" variant="primary" className={button} aria-describedby={id + "c"} onKeyDown={once} onClick={run.allow}>
+            Put it live
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
 
-const CALL_STATUS = { running: "running", done: "done", failed: "failed", stopped: "stopped" } as const;
-
-/**
- * What opens under a call's row. `written` is how many lines a call that has not ended (running, or stopped) has
- * written, and null once it ends: a log streams while the call runs, and everything else arrives when it ends.
- */
-function found(call: CallSpec, written: number | null, review: Review): ReactNode {
-  const shows = call.shows;
-  const ended = written === null;
-  if (!shows) return undefined;
-  switch (shows.kind) {
-    case "log":
-      return <LogView label={call.target} lines={ended ? shows.lines : shows.lines.slice(0, written)} height="12rem" />;
-    case "output":
-      return ended ? shows.text : undefined;
-    case "sources":
-      return ended ? <Sources sources={shows.sources}><SourceList label="Search results" /></Sources> : undefined;
-    case "edit":
-      return ended ? <FileChanges changes={review.changes.filter((c) => c.id === shows.file)} onDecide={review.decide} summary={false} /> : undefined;
-  }
-}
-
-/** What Matter did in this turn, from the plan to the answer. `frozen` is a chat that is already over. */
-function MatterTurn({
-  view,
-  stopped,
-  frozen,
-  review,
-  onAllow,
-  onDeny,
-  onUndo,
-  onRetry,
-}: {
-  view: View;
-  stopped: boolean;
-  frozen: boolean;
-  review: Review;
-  onAllow?: () => void;
-  onDeny?: () => void;
-  onUndo?: () => void;
-  onRetry?: () => void;
-}) {
-  const busy = !view.done && !stopped;
-  const running = view.calls.includes("running");
+/** What Matter did in this turn: the work in one line, one sentence, and the one thing to do. Once answered, the sentence leads. */
+function MatterTurn({ run, question, files }: { run: Chat; question: ReactNode; files?: ReactNode }) {
+  const { view, stopped, frozen } = run;
+  const { coarse } = useDevice();
+  const answered = view.approval === "allowed" || view.approval === "denied";
   const closing = view.approval === "denied" ? LEFT : LIVE;
-  const [p1] = reveal(WHAT_BROKE, view.words1);
-  const [p2] = reveal(closing, view.words2);
-  const cited = CITED_SO_FAR[citesIn([p1 ?? [], p2 ?? []]).length]!;
+  const undo = answered && !frozen && !stopped;
 
+  const work = <Work key="work" view={view} stopped={stopped} />;
+  const says = view.approval !== "none" && (
+    <MessageText key="says">
+      <p className={view.words ? "text-fg" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
+    </MessageText>
+  );
   return (
-    <Message
-      streaming={busy}
-      error={stopped ? "You stopped Matter before it finished." : undefined}
-      onRetry={onRetry}
-    >
-      {/* The sources the answer has cited so far, numbered in the order it cites them, for the marks, the search's results and the list. */}
-      <Sources sources={cited}>
-        {/* One measure for every part, the prose's, so the rows end where the words do. */}
-        <div className="grid min-w-0 max-w-(--measure) gap-3">
-          <Thinking active={view.thinking}>
-            {reveal(THOUGHT, view.thought).map((runs, i) => (
-              <p key={i}>
-                <Runs runs={runs} />
-              </p>
-            ))}
-          </Thinking>
-
-          {view.plan && (
-            <Plan
-              label="Fix the Halo build"
-              steps={PLAN.map((label, i) => ({
-                id: String(i),
-                label,
-                status: view.steps[i]!,
-                detail: i === 4 && view.steps[i] === "skipped" && !stopped ? "Left for you to run." : undefined,
-              }))}
-            />
+    <Message streaming={!view.done && !stopped} error={stopped ? "You stopped Matter before it finished." : undefined} onRetry={run.restart}>
+      {answered ? [says, work] : [work, says]}
+      {(files || undo) && (
+        <div className={"flex flex-wrap items-center justify-between gap-x-3 " + (answered ? "-mt-2" : "")}>
+          {files}
+          {undo && (
+            <Quiet data-spot="undo" onKeyDown={once} onClick={run.undo}>
+              Undo
+            </Quiet>
           )}
-
-          {view.calls.length > 0 && (
-            <ToolCallGroup summary={running ? "Working on the build" : "Looked up Geist, fixed the layout and ran the build twice"}>
-              {view.calls.map((state, i) => {
-                const call = CALLS[i]!;
-                const live = state === "running";
-                return (
-                  <ToolCall
-                    key={i}
-                    status={CALL_STATUS[state]}
-                    action={live ? call.doing : call.action}
-                    target={call.target}
-                    result={live ? undefined : call.result}
-                  >
-                    {found(call, live || state === "stopped" ? view.lines : null, review)}
-                  </ToolCall>
-                );
-              })}
-            </ToolCallGroup>
-          )}
-
-          {view.approval !== "none" && (
-            <div className="grid">
-              {view.approval === "pending" || !(frozen || stopped) ? (
-                <Approval
-                  request={{ command: COMMAND, risk: "Publishes the Halo site to halo.studio" }}
-                  agent={MATTER}
-                  answer={view.approval === "pending" ? null : view.approval === "allowed" ? "once" : "deny"}
-                  onAnswer={(answer) => (answer === null ? onUndo?.() : answer === "deny" ? onDeny?.() : onAllow?.())}
-                />
-              ) : (
-                view.approval === "denied" && <ToolCall status="denied" action="Run" target={COMMAND} />
-              )}
-              {view.deploy !== "none" && (
-                <ToolCall
-                  status={view.deploy === "running" ? "running" : view.deploy === "stopped" ? "stopped" : "done"}
-                  action={view.deploy === "done" ? "Published" : "Publishing"}
-                  target="halo.studio"
-                />
-              )}
-            </div>
-          )}
-
-          {p1 && (
-            <MessageText>
-              <p>
-                <Runs runs={p1} />
-              </p>
-            </MessageText>
-          )}
-          {view.review && <FileChanges changes={review.changes} onDecide={review.decide} />}
-          {p2 && (
-            <MessageText>
-              <p>
-                <Runs runs={p2} />
-              </p>
-            </MessageText>
-          )}
-          {view.done && <SourceList />}
         </div>
-      </Sources>
-      <MessageActions copyText={view.approval === "denied" ? COPY_LEFT : COPY_LIVE} onRetry={onRetry} />
+      )}
+      {view.approval === "pending" && question}
+      <MessageActions
+        copyText={copyText(closing)}
+        onRetry={run.restart}
+        className={"-mt-2 " + (coarse ? "" : "not-group-hover/turn:not-group-focus-within/turn:opacity-0!")}
+      />
     </Message>
   );
 }
 
-/** The composer at the foot, in the same centered column as the turns above it. */
-function Foot({ children }: { children: ReactNode }) {
+/** The whole conversation, the same in every layout: even gaps, on the screen's own margin. */
+function Turns({ run, label, question, files }: { run: Chat; label: string; question: ReactNode; files?: ReactNode }) {
+  const { coarse } = useDevice();
   return (
-    <div className="px-4 pb-4">
-      <div className="mx-auto w-full max-w-[48rem]">{children}</div>
+    <Conversation
+      label={label}
+      agentName="Matter"
+      busy={working(run)}
+      className={
+        "flex-1 [&>[role=region]]:px-[min(1.25rem,20px)] [&>[role=region]>div]:gap-5 [&>[role=region]>div]:pt-1 [&>[role=region]>div]:pb-4 " +
+        /* A finger scrolls without a scrollbar. */
+        (coarse ? "[&>[role=region]]:[scrollbar-width:none]" : "")
+      }
+    >
+      <Message from="user">{ASK}</Message>
+      <MatterTurn run={run} question={question} files={files} />
+      {run.asked.map((text, i) => (
+        <Fragment key={i}>
+          <Message from="user">{text}</Message>
+          <Message>
+            <MessageText>{REPLY}</MessageText>
+          </Message>
+        </Fragment>
+      ))}
+    </Conversation>
+  );
+}
+
+/** The message field: one line at rest, taller as the words wrap, with Send or Stop in its end corner. */
+function Field({ run, ui, setUi, quiet = false, onFocus }: Pick<ScreenProps, "run" | "ui" | "setUi"> & { quiet?: boolean; onFocus?: () => void }) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const streaming = working(run);
+  const text = ui.draft.trim();
+  const ready = !streaming && !run.frozen && text !== "";
+  const send = () => {
+    if (!ready) return;
+    run.send?.(text);
+    setUi({ draft: "", receipt: false });
+  };
+  return (
+    <div
+      className={
+        "relative min-w-0 [&_label]:sr-only [&_textarea]:field-sizing-content [&_textarea]:max-h-40 [&_textarea]:min-h-control-md " +
+        "[&_textarea]:resize-none! [&_textarea]:py-[max(0.25rem,(var(--control-md)-1lh)/2)]! [&_textarea]:pe-13!"
+      }
+    >
+      <Textarea
+        ref={field}
+        label="Message Matter"
+        placeholder="Message Matter"
+        rows={1}
+        autoComplete="off"
+        enterKeyHint="send"
+        disabled={run.frozen}
+        value={ui.draft}
+        onValueChange={(draft) => setUi({ draft })}
+        onFocus={onFocus}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && streaming) run.stop?.();
+          else if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) send();
+          else return;
+          e.preventDefault();
+        }}
+      />
+      <div className="absolute end-0 bottom-0">
+        <Button
+          type="button"
+          variant={streaming ? "secondary" : ready && !quiet ? "primary" : "ghost"}
+          icon={streaming ? <StopIcon /> : <ArrowUpIcon />}
+          aria-label={streaming ? "Stop" : "Send"}
+          disabled={!streaming && !ready}
+          className="disabled:border-transparent! disabled:bg-transparent! disabled:shadow-none!"
+          onClick={(e) => {
+            if (streaming) run.stop?.();
+            else send();
+            /* After a tap the field is left alone, so the keyboard does not open. */
+            if (e.detail === 0) field.current?.focus();
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- the stage */
+
+/** The site is a customer's, not the interface: its paper, its ink and its face are its own in every world and theme. */
+const PAPER = {
+  background: "rgb(237 233 228)", // matter-allow: color
+  color: "rgb(17 17 17)", // matter-allow: color
+  fontFamily: '"Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
+};
+
+function Picture({ className }: { className: string }) {
+  const picture = useContext(PictureContext);
+  if (!picture) return null;
+  return (
+    <img
+      {...picture}
+      sizes="(min-width: 56rem) 36rem, 100vw"
+      /* A picture that does not load leaves the paper and the words, not a broken frame. */
+      onError={(e) => (e.currentTarget.hidden = true)}
+      className={"absolute inset-0 size-full object-cover " + className}
+    />
+  );
+}
+
+/** The preview. The words and the picture each have their own cell, so nothing crosses the words at any size. */
+function Site() {
+  return (
+    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={PAPER}>
+      <figure
+        aria-label={`Preview of the ${SITE.name} site`}
+        className="m-0 grid min-h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-cols-[auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-rows-[auto_minmax(0,1fr)]"
+      >
+        <div aria-hidden="true" className="col-span-full flex flex-wrap justify-between gap-x-6 gap-y-1 px-[max(1.25rem,5cqi)] pt-[max(1rem,5cqmin)] text-small">
+          <span className="font-title">{SITE.name}</span>
+          <span className="flex flex-wrap gap-x-5">
+            {SITE.nav.map((word) => (
+              <span key={word}>{word}</span>
+            ))}
+          </span>
+        </div>
+        <figcaption
+          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(1rem,6cqmin)]"
+          style={{ fontSize: "clamp(1.5rem, min(10cqi, 14cqh), 3.5rem)", boxSizing: "content-box" }} // matter-allow: type, a picture's words are sized by the picture
+        >
+          {SITE.line}
+        </figcaption>
+        <div className="relative min-h-0">
+          <Picture className="object-[center_45%]" />
+        </div>
+      </figure>
+    </div>
+  );
+}
+
+const filesWords = (n: number) => `${sentence(inWords(n))} ${n === 1 ? "file" : "files"} changed`;
+
+/** The work when a phone's panel is up: the preview as a strip, or the files as one line. */
+function Strip({ stage, changed }: { stage: Stage; changed: number }) {
+  if (stage !== "site") return <p className="m-0 rounded-surface bg-surface-2 px-5 py-4 text-body text-fg-muted">{filesWords(changed)}</p>;
+  return (
+    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={PAPER}>
+      <figcaption className="min-w-0 flex-1 self-center px-5 py-3 text-h3 leading-tight!">
+        <span className="block max-w-[6em]">{SITE.line}</span>
+      </figcaption>
+      <div className="relative w-1/3 shrink-0">
+        <Picture className="object-[center_40%]" />
+      </div>
+    </figure>
+  );
+}
+
+/**
+ * The work on its ground: the site, or the changed files with nothing drawn around them. A decision on a file keeps the
+ * files in view when the preview arrives, and while the question waits there is no Keep all, so the answer stays the one accent.
+ */
+function Ground({ run, setUi, shown, className, children }: Pick<ScreenProps, "run" | "setUi" | "shown"> & { className: string; children?: ReactNode }) {
+  if (shown === "site") return <Site />;
+  const { decide, changes } = run.review;
+  return (
+    <div className={"h-full w-full overflow-y-auto bg-surface-2 " + className}>
+      <div className="mx-auto grid w-full max-w-[44rem] min-w-0 gap-3">
+        {children}
+        <FileChanges
+          /* Depth draws a paper with a margin of its own: here its rows start at the edge. */
+          className="max-w-none! bg-transparent! p-0! shadow-none! in-[[data-material=flat]]:-mx-3 in-[[data-material=flat]]:w-auto!"
+          changes={changes.slice(0, changedBy(run.view).length)}
+          onDecide={
+            decide &&
+            ((ids, decision) => {
+              setUi({ files: true });
+              decide(ids, decision);
+            })
+          }
+          summary={run.view.approval !== "pending"}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- the runs */
+
+/** The runs, the ones that need you first, with an amber dot and heavier words. The one on the screen takes focus as "run". */
+function RunRows({ run, onPick }: { run: Chat; onPick: () => void }) {
+  const halo = haloRun(run);
+  return (
+    <ul role="list" className="m-0 grid list-none p-0">
+      {[halo, ...STUDIO]
+        .sort((a, b) => Number(!!b.needs) - Number(!!a.needs))
+        .map((r) => (
+          <li key={r.title}>
+            <button
+              data-spot={r === halo ? "run" : undefined}
+              type="button"
+              aria-current={r === halo ? "true" : undefined}
+              onClick={onPick}
+              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + RING}
+            >
+              <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + (r.needs ? "bg-data-amber forced-colors:bg-[CanvasText]" : "")} />
+              <span className="grid min-w-0 wrap-anywhere">
+                <span className={"text-body " + (r.needs ? "font-title text-fg" : "text-fg-muted")}>
+                  {r.needs && <span className="sr-only">Needs you: </span>}
+                  {r.title}
+                </span>
+                <span className="text-small text-fg-muted">{r.under}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+/** The other runs, opened from the words that count them. */
+function Others({ run }: { run: Chat }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
+        <Quiet className="ms-auto">
+          {OTHERS} <ChevronDownIcon />
+        </Quiet>
+      }
+    >
+      <RunRows run={run} onPick={() => setOpen(false)} />
+    </Popover>
+  );
+}
+
+/* ---------------------------------------------------------------- the wide screen */
+
+/** Side by side, or stacked: the run's title and chat, and the stage once there is one. */
+function Desk({ wide, ...screen }: ScreenProps & { wide: boolean }) {
+  const { run, label, ui, setUi, stage } = screen;
+  const split = wide && stage !== "none";
+
+  const chat = (
+    <div key="chat" className={"flex min-h-0 min-w-0 flex-col " + (split ? "col-start-1 row-start-2" : stage === "none" ? "" : "pt-3")}>
+      <Turns run={run} label={label} question={<div className="pt-3"><Question run={run} say="This publishes to halo.studio." /></div>} />
+      <div className={SIDE + " pb-4"}>
+        <div className={COLUMN}>
+          <Field run={run} ui={ui} setUi={setUi} quiet={run.view.approval === "pending"} />
+        </div>
+      </div>
+    </div>
+  );
+  const work = stage !== "none" && (
+    <div key="work" className={"flex min-h-0 min-w-0 flex-col gap-2 " + (split ? "col-start-2 row-span-2 row-start-1 p-4 ps-0" : SIDE)}>
+      <div className="min-h-0 flex-1 overflow-hidden rounded-surface">
+        <Ground {...screen} className="p-[max(1rem,4%)]" />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        {stage === "site" && <Quiet onClick={() => setUi({ files: !ui.files })}>{ui.files ? "Back to the site" : filesWords(CHANGES.length)}</Quiet>}
+        <Others run={run} />
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      className={
+        "grid h-full min-h-0 w-full min-w-0 " +
+        (split
+          ? "grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]"
+          : "grid-cols-[minmax(0,1fr)] " + (stage === "none" ? "grid-rows-[auto_minmax(0,1fr)]" : "grid-rows-[auto_minmax(10rem,2fr)_minmax(0,3fr)]"))
+      }
+    >
+      <div key="title" className={SIDE + (split ? " col-start-1 row-start-1" : "")}>
+        <p className={COLUMN + " my-0 py-4 text-body font-title"}>{TITLE}</p>
+      </div>
+      {/* The reading order is the order on screen: across when the two stand side by side, down when stacked. */}
+      {split ? [chat, work] : [work, chat]}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- the phone */
+
+/**
+ * The phone's panel over the ground: down it shows its handle, up it covers all but a strip of the work. It follows the
+ * finger and settles on the responsive tier with the finger's speed; a tap settles the same way, a key at once, and so
+ * does a change the person did not make. Only transform moves.
+ */
+function usePanel(up: boolean, setUp: (next: boolean) => void, present: boolean) {
+  const ground = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const handle = useRef<HTMLButtonElement>(null);
+  const [size, setSize] = useState({ top: 0, closed: 0, tiny: false });
+  const [dragging, setDragging] = useState(false);
+  const y = useMotionValue(0);
+  /* The strip takes the work's place once the panel hides the rest of it, so no bare ground shows on the way. */
+  const [arrived, setArrived] = useState(true);
+  useMotionValueEvent(y, "change", (at) => setArrived(at < 8));
+  const settle = useTransition("responsive");
+  const drag = useRef<{ at: number; from: number; last: number; time: number; velocity: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
+
+  useLayoutEffect(() => {
+    const el = ground.current;
+    if (!el) return;
+    const read = () => {
+      const all = el.clientHeight;
+      const tall = strip.current?.offsetHeight ?? 0;
+      const grip = handle.current?.offsetHeight ?? 0;
+      /* In a short frame the strip gives its room to the words. */
+      const top = all >= tall * 4 ? tall : 0;
+      const closed = grip ? Math.max(0, all - top - grip) : 0;
+      /* Too little ground to show the work whole, as with very large text: none of it shows, so no words are cut. */
+      const tiny = grip > 0 && all < grip * 4;
+      setSize((s) => (s.top === top && s.closed === closed && s.tiny === tiny ? s : { top, closed, tiny }));
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    for (const part of [el, strip.current, handle.current]) if (part) watch.observe(part);
+    return () => watch.disconnect();
+  }, [present]);
+
+  const target = up ? 0 : size.closed;
+  const heading = useRef(0);
+  const go = (to: number, velocity = 0) => {
+    heading.current = to;
+    animate(y, to, { ...settle, velocity });
+  };
+  /* A panel on its way keeps going; one at rest is put there. */
+  useLayoutEffect(() => {
+    if (drag.current?.moved) return;
+    if (!y.isAnimating()) y.jump(target);
+    else if (heading.current !== target) go(target, y.getVelocity());
+  }, [target]);
+
+  /** Opens or closes by a press: a pointer's settles, a key's is at once. */
+  const press = (next: boolean, e: { detail: number }) => {
+    const to = next ? 0 : size.closed;
+    if (e.detail === 0) y.jump(to);
+    else go(to);
+    setUp(next);
+  };
+
+  const release = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    /* A press can stop a panel on its way: it goes on, and the click that follows turns it around. */
+    if (!d.moved) return y.get() === target ? undefined : go(target);
+    dragged.current = true;
+    const velocity = performance.now() - d.time > 80 ? 0 : d.velocity;
+    const next = Math.abs(velocity) > readDismiss().velocity ? velocity < 0 : y.get() < size.closed / 2;
+    go(next ? 0 : size.closed, velocity * 1000);
+    setDragging(false);
+    setUp(next);
+  };
+
+  const grip = {
+    ref: handle,
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+      dragged.current = false;
+      if (e.button !== 0) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      y.stop();
+      drag.current = { at: e.clientY, from: y.get(), last: e.clientY, time: performance.now(), velocity: 0, moved: false };
+    },
+    onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
+      const d = drag.current;
+      if (!d) return;
+      const by = e.clientY - d.at;
+      if (!d.moved && Math.abs(by) < 6) return;
+      if (!d.moved) setDragging(true);
+      d.moved = true;
+      const to = d.from + by;
+      /* Past either end it gives a quarter as much. */
+      y.set(to < 0 ? to / 4 : to > size.closed ? size.closed + (to - size.closed) / 4 : to);
+      const now = performance.now();
+      if (now > d.time) d.velocity = (e.clientY - d.last) / (now - d.time);
+      d.last = e.clientY;
+      d.time = now;
+    },
+    onPointerUp: release,
+    onPointerCancel: release,
+    onClick: (e: MouseEvent<HTMLButtonElement>) => {
+      /* The click that ends a drag is not a press; a key's click always is. */
+      if (dragged.current && e.detail !== 0) dragged.current = false;
+      else press(!up, e);
+    },
+  };
+
+  return { ground, strip, grip, y, top: size.top, tiny: size.tiny, dragging, arrived, press };
+}
+
+/** The phone: the work is the ground, and words come from the bottom. */
+function Phone(screen: ScreenProps) {
+  const { run, label, ui, setUi, stage, shown, next } = screen;
+  const { view, stopped } = run;
+  /* One of four: you switch runs, you talk, Matter asks, or you look. */
+  const now = ui.runs ? "runs" : ui.up || stage === "none" ? "talk" : view.approval === "pending" ? "ask" : "rest";
+  const id = useId();
+
+  const panel = usePanel(ui.up, (up) => setUi(up ? { up, receipt: false } : { up }), stage !== "none");
+  const stripped = stage !== "none" && ui.up && panel.arrived && !panel.dragging && panel.top > 0;
+  const closeRuns = () => {
+    next("title");
+    setUi({ runs: false });
+  };
+
+  const question = (
+    <div className="-mt-2 flex flex-wrap items-center justify-between gap-3">
+      <span className="text-body font-title text-fg">{QUESTION}</span>
+      <Button
+        data-spot="live"
+        size="md"
+        onClick={(e) => {
+          next("ask");
+          panel.press(false, e);
+        }}
+      >
+        Answer
+      </Button>
+    </div>
+  );
+  const files = stage === "site" && (
+    <Quiet
+      onClick={(e) => {
+        next("files");
+        setUi({ files: true });
+        panel.press(false, e);
+      }}
+    >
+      {filesWords(CHANGES.length)}
+    </Quiet>
+  );
+
+  return (
+    <div
+      className="flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !ui.runs) return;
+        e.preventDefault();
+        closeRuns();
+      }}
+    >
+      {ui.runs && (
+        <div className={"min-h-0 flex-1 overflow-y-auto bg-canvas pb-4 in-[[data-material=device]]:bg-surface-1 " + SIDE}>
+          <div className="flex items-start justify-between gap-3 pt-[max(1.5rem,env(safe-area-inset-top))] pb-3">
+            <h3 className="m-0 min-w-0 pt-1 text-figure font-title! text-fg">{needing([haloRun(run), ...STUDIO])}</h3>
+            <Button variant="ghost" icon={<XIcon />} aria-label="Close runs" className="-me-[min(0.75rem,12px)]" onClick={closeRuns} />
+          </div>
+          <RunRows run={run} onPick={closeRuns} />
+        </div>
+      )}
+      <div className={ui.runs ? "hidden" : "contents"}>
+        <header className={SIDE + " shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3"}>
+          <button
+            data-spot="title"
+            type="button"
+            aria-expanded={ui.runs}
+            onClick={() => {
+              next("run");
+              setUi({ runs: true, receipt: false });
+            }}
+            className={"matter-press flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-control text-start text-body font-title wrap-anywhere " + RING}
+          >
+            {TITLE}
+            <ChevronDownIcon className="shrink-0" />
+          </button>
+          {/* The conversation says it itself, so the line is for the work alone. Its room stays, so the panel moves over still ground. */}
+          {stage !== "none" && <p className="-mt-2 mb-0 min-h-[1lh] text-small text-fg-muted">{now !== "talk" && nowLine(view, stopped)}</p>}
+        </header>
+
+        <div ref={panel.ground} className="relative min-h-11 flex-1 overflow-clip">
+          {stage !== "none" && (
+            <>
+              <div className={"absolute inset-x-0 top-0 bottom-6 " + (stripped || panel.tiny ? "invisible" : "")} inert={stripped || (ui.up && !panel.dragging)}>
+                <Ground {...screen} className={SIDE + " py-3"}>
+                  {stage === "site" && (
+                    <Quiet
+                      data-spot="files"
+                      className="justify-self-start"
+                      onClick={() => {
+                        next("handle");
+                        setUi({ files: false });
+                      }}
+                    >
+                      Back to the site
+                    </Quiet>
+                  )}
+                </Ground>
+              </div>
+              <div ref={panel.strip} className={SIDE + " absolute inset-x-0 top-0 pb-3 " + (stripped ? "" : "invisible")}>
+                <Strip stage={shown} changed={changedBy(view).length} />
+              </div>
+            </>
+          )}
+          <motion.div
+            className={"absolute inset-x-0 bottom-0 flex min-h-0 flex-col bg-surface-1 " + (stage === "none" ? "" : "rounded-t-panel shadow-float in-[[data-material=rack]]:rounded-t-none")}
+            style={{ y: stage === "none" ? 0 : panel.y, top: stage === "none" ? 0 : panel.top }}
+          >
+            {stage !== "none" && (
+              <button
+                {...panel.grip}
+                data-spot="handle"
+                type="button"
+                aria-expanded={ui.up}
+                aria-controls={id}
+                aria-label={ui.up ? "Hide conversation" : "Show conversation"}
+                className={"grid min-h-11 w-full shrink-0 cursor-grab touch-none place-items-center rounded-t-panel select-none " + INSET}
+              >
+                <span aria-hidden="true" className="h-1 w-9 rounded-pill bg-line-control forced-colors:bg-[ButtonText]" />
+              </button>
+            )}
+            {/* Focus inside the conversation holds it up, so the first thing made never takes it away. */}
+            <div
+              id={id}
+              inert={stage !== "none" && !ui.up && !panel.dragging}
+              className="flex min-h-0 flex-1 flex-col"
+              onFocus={() => !ui.up && setUi({ up: true })}
+            >
+              <Turns run={run} label={label} question={question} files={files} />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Its own element for the question, so it starts at its top. */}
+        <div key={now === "ask" ? "ask" : "field"} className={"max-h-[75%] min-h-0 shrink-0 overflow-y-auto bg-surface-1 pb-[max(1rem,env(safe-area-inset-bottom))] [overflow-anchor:none] " + SIDE}>
+          {now === "ask" ? (
+            <Question run={run} say={FIXED} />
+          ) : (
+            <div className="grid gap-3 pt-1">
+              {ui.receipt && now === "rest" && (
+                <div className="flex flex-wrap items-center justify-between gap-x-3">
+                  <span className="text-body text-fg">{view.approval === "allowed" ? "Put live" : "Not put live"}</span>
+                  <Quiet data-spot="undo" onKeyDown={once} onClick={run.undo}>
+                    Undo
+                  </Quiet>
+                </div>
+              )}
+              <Field run={run} ui={ui} setUi={setUi} onFocus={() => !ui.up && setUi({ up: true, receipt: false })} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- the screen */
+
+/** The layout the frame has room for, read from the frame and never from the window alone. */
+function useLayout(frame: RefObject<HTMLElement | null>): Layout {
+  const { compact } = useDevice();
+  const [room, setRoom] = useState<Layout>("column");
+  useLayoutEffect(() => {
+    const el = frame.current!;
+    const read = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const { clientWidth: w, clientHeight: h } = el;
+      if (!w) return;
+      /* A short frame, such as a phone on its side, has no room to stack the work over the chat. */
+      setRoom(w < 40 * rem ? "phone" : w >= 56 * rem || h < 30 * rem ? "wide" : "column");
+    };
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return compact ? "phone" : room;
+}
+
+/** How much of the frame an on-screen keyboard covers while the person types, in px, so the field can stand above it. */
+function useKeyboard(frame: RefObject<HTMLElement | null>) {
+  const [typing, setTyping] = useState(false);
+  const seen = useVisibleScreen(typing);
+  /* A keyboard takes more than 100px; a browser's bars take less. */
+  const open = seen && window.innerHeight - seen.height > 100;
+  const covered = open && frame.current ? Math.max(0, frame.current.getBoundingClientRect().bottom - seen.top - seen.height) : 0;
+  return { covered, onFocus: (e: FocusEvent) => setTyping((e.target as HTMLElement).matches("textarea")), onBlur: () => setTyping(false) };
+}
+
+/** One screen for the live run and the finished one: it keeps what the person has done, moves focus and picks the layout. */
+function Screen({ run, label, again = false }: { run: Chat; label: string; again?: boolean }) {
+  const frame = useRef<HTMLDivElement>(null);
+  /* Retry goes away with the run it was in, so focus lands on the chat that takes its place. */
+  useLayoutEffect(() => {
+    if (again) frame.current!.focus({ preventScroll: true });
+  }, [again]);
+  const layout = useLayout(frame);
+  const { covered, ...typing } = useKeyboard(frame);
+  const [ui, set] = useState(UI);
+  const setUi = (next: Partial<Ui>) => set((all) => ({ ...all, ...next }));
+
+  const spot = useRef("");
+  const next = (name: string) => void (spot.current = name);
+  useLayoutEffect(() => {
+    if (!spot.current) return;
+    const at = [...frame.current!.querySelectorAll<HTMLElement>(`[data-spot="${spot.current}"]`)].find((el) => !el.closest("[inert]"));
+    if (!at) return;
+    spot.current = "";
+    at.focus({ preventScroll: true });
+  });
+
+  const act = (to: string, receipt: boolean, does?: () => void) => () => {
+    next(to);
+    setUi({ receipt });
+    does?.();
+  };
+  const { view, stopped } = run;
+  const stage = made(view);
+  const screen: ScreenProps = {
+    run: { ...run, allow: act("undo", true, run.allow), deny: act("undo", true, run.deny), undo: act("live", false, run.undo) },
+    label, ui, setUi, stage, next,
+    shown: stage === "site" && ui.files ? "changes" : stage,
+  };
+  /* The conversation says when Matter starts and ends. This says the question, and what Matter does while a phone's conversation is away. */
+  const away = layout === "phone" && !ui.up && stage !== "none";
+  const said = view.approval === "pending" ? `Matter asks: ${QUESTION}` : !away ? "" : view.done ? "Matter answered" : nowLine(view, stopped);
+  return (
+    <div ref={frame} tabIndex={-1} {...typing} style={{ paddingBottom: covered }} className="relative outline-none h-full min-h-0 w-full min-w-0 text-fg">
+      {layout === "phone" ? <Phone {...screen} /> : <Desk {...screen} wide={layout === "wide"} />}
+      <p role="status" className="sr-only">
+        {said}
+      </p>
     </div>
   );
 }
 
 export type AgentChatProps = {
-  /** Show the chat already over, at the end of the run with Allow pressed and every file kept, with Send off. Nothing plays and nothing is left to decide. */
+  /** Show the chat already over, at the end of the run with Halo live and every file kept, with Send off. Nothing plays and nothing is left to decide. */
   finished?: boolean;
   /** Names the conversation's landmark. Change it when two chats share a page. */
   label?: string;
-  /** Called by Retry on the answer. Remount the chat (a new key) to play the run again. */
+  /** Called when Retry on the answer plays the run again. */
   onRestart?: () => void;
+  /** The picture on the site's preview. Without one the preview is its paper and words. */
+  picture?: AgentPicture;
 };
 
 /**
- * The whole screen: on a wide frame the studio's runs in a rail, then the chat, the turns in a centered column and the
- * composer at the foot. It fills its box, so give that box a height (a full-height app pane, or a fixed-height frame);
- * the conversation scrolls inside it.
+ * The whole screen: the chat, and beside it what Matter made. It fills its box, so give that box a
+ * height (a full-height app pane, or a fixed-height frame); the conversation scrolls inside it.
  */
-export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart }: AgentChatProps) {
-  return finished ? <FinishedChat label={label} /> : <LiveChat label={label} onRestart={onRestart} />;
+export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart, picture }: AgentChatProps) {
+  const [take, setTake] = useState(0);
+  const restart = () => {
+    setTake((n) => n + 1);
+    onRestart?.();
+  };
+  return (
+    <PictureContext.Provider value={picture}>
+      {finished ? <FinishedChat label={label} /> : <LiveChat key={take} label={label} again={take > 0} restart={restart} />}
+    </PictureContext.Provider>
+  );
 }
 
-/** Touch screens hide the conversation's scrollbar; a pointer keeps a stable gutter on both edges, so the column stays centered. */
-const scrollbar = (coarse: boolean) => (coarse ? "[&>[role=region]]:[scrollbar-width:none]" : "[&>[role=region]]:[scrollbar-gutter:stable_both-edges]");
-
-function LiveChat({ label, onRestart }: { label: string; onRestart?: () => void }) {
+function LiveChat({ label, again, restart }: { label: string; again: boolean; restart: () => void }) {
   const { view, stopped, allow, deny, undo, stop } = useRun();
   const review = useReview();
-  const { coarse } = useDevice();
   const [asked, setAsked] = useState<string[]>([]);
-  const busy = !view.done && !stopped;
-
-  return (
-    <Studio halo={haloRun(view, stopped)}>
-      <Conversation label={label} agentName="Matter" busy={busy} className={"flex-1 " + scrollbar(coarse)}>
-        <Message from="user">
-          <FileChip name="halo-deploy-error.png" size={217088} />
-          {ASK}
-        </Message>
-        <MatterTurn
-          view={view}
-          stopped={stopped}
-          frozen={false}
-          review={review}
-          onAllow={allow}
-          onDeny={deny}
-          onUndo={undo}
-          onRetry={onRestart}
-        />
-        {asked.map((text, i) => (
-          <Fragment key={i}>
-            <Message from="user">{text}</Message>
-            <Message>
-              <MessageText>{REPLY}</MessageText>
-              <MessageActions copyText={REPLY} />
-            </Message>
-          </Fragment>
-        ))}
-      </Conversation>
-      <Foot>
-        <Composer
-          aria-label="Message Matter"
-          placeholder="Message Matter"
-          streaming={busy}
-          onStop={stop}
-          onSend={(text) => setAsked((all) => [...all, text])}
-          tools={<ModelSelect />}
-        />
-      </Foot>
-    </Studio>
-  );
+  const send = (text: string) => setAsked((all) => [...all, text]);
+  return <Screen label={label} again={again} run={{ view, stopped, frozen: false, review, asked, send, stop, allow, deny, undo, restart }} />;
 }
 
+const FINISHED_RUN: Chat = { view: FINISHED, stopped: false, frozen: true, review: KEPT, asked: [] };
+
 function FinishedChat({ label }: { label: string }) {
-  const { coarse } = useDevice();
-  return (
-    <Studio halo={haloRun(FINISHED, false)}>
-      <Conversation label={label} agentName="Matter" className={"flex-1 " + scrollbar(coarse)}>
-        <Message from="user">
-          <FileChip name="halo-deploy-error.png" size={217088} />
-          {ASK}
-        </Message>
-        <MatterTurn view={FINISHED} stopped={false} frozen review={KEPT} />
-      </Conversation>
-      <Foot>
-        <Composer aria-label="Message Matter" placeholder="Message Matter" disabled tools={<ModelSelect />} />
-      </Foot>
-    </Studio>
-  );
+  return <Screen label={label} run={FINISHED_RUN} />;
 }

@@ -4,6 +4,13 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-13 · The agent screen
+
+The agent block is now a chat beside the work it makes, and a phone screen of its own. Its name and its scripted run are the same, and `AgentChat` takes one new optional prop, `picture`.
+
+- **changed** `agent`: At any moment the screen holds the work, one sentence and one thing to do. The thought, the plan, the calls and, once it is done, the explanation with its sources fold into one grey line. Beside the chat stands the thing Matter made most recently: the changed files with Keep and Undo after the edit, then a preview of the site once the build passes. The question shows its command and two buttons, Not yet and Put it live, the same in every layout, in place of the Approval card. The message field is one line that grows, and the model picker and the attachment are gone. The other runs open from "One other needs you" and no longer stand in a rail. On a phone, and in any frame under 40rem, the work fills the screen and words come from the bottom, on a panel you drag up to read the conversation; the runs open from the title. The preview's words are at `SITE` at the top of the file, and its picture is yours to pass as `picture`; without one the preview is words alone. Retry plays the run again by itself and keeps keyboard focus in the chat, so you no longer remount it from `onRestart`. Reinstall with `--overwrite`; nothing to change in your code.
+- **fixed** `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: A folded group's "one failed" is part of the line's words, so it wraps with them. It used to leave a dot hanging beside a wrapped line and squeeze the words into a thin column in large text.
+
 ## 2027-03-12 · Right to left, shaped presence and key hints
 
 - **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: A button's key hint is not drawn for a coarse pointer, because a finger has no keys. `aria-keyshortcuts` still names the key.

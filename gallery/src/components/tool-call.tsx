@@ -269,17 +269,22 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
   return (
     <div data-tool-call="" className={"min-w-0 " + className}>
       <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className={ROW + " " + ROW_BUTTON}>
-        <span id={summaryId} className={"min-w-0 py-1 text-small text-fg-muted " + BRIGHTEN}>
-          {said}
-        </span>
-        {failed.length > 0 && (
-          <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-small text-fg-muted">
-            <span aria-hidden="true">·</span>
-            <StatusIcon status="failed" aria-hidden="true" className="text-danger-mark" />
-            <span className="sr-only">, </span>
-            {inWords(failed.length)} failed
+        {/* One run of text, so a failure wraps with the words it follows. The dot holds to the word before it. */}
+        <span className="min-w-0 py-1 text-small text-fg-muted">
+          <span id={summaryId} className={BRIGHTEN}>
+            {said}
           </span>
-        )}
+          {failed.length > 0 && (
+            <>
+              <span aria-hidden="true">{"\u00a0· "}</span>
+              <span className="whitespace-nowrap">
+                <StatusIcon status="failed" aria-hidden="true" className="me-1.5 inline-block align-text-bottom text-danger-mark" />
+                <span className="sr-only">, </span>
+                {inWords(failed.length)} failed
+              </span>
+            </>
+          )}
+        </span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <Chevron open={open} />
         </span>
