@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   id: "popover",
   title: "Popover",
   lede: "A floating panel for one small task.",
-  ledeByWorld: { flat: "A floating panel for one small task." },
+  ledeByWorld: { rack: "A panel for one small task, opened where you pressed." },
   order: 5.02, group: "Overlays",
   verbs: ["open"],
   summary:

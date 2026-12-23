@@ -17,7 +17,7 @@ export const meta: PageMeta = {
     heat: "A value as a row of dashes, lit up to where you set it.",
     press: "A cap you hold, riding in a slot on a raised plate.",
     flat: "One value on a range: a thin recessed track, filled to a glass bead.",
-    matte: "One value on a range: a white slab in a tray, the handle and the reading in one.",
+    matte: "A white slab in a tray: the slab is the handle and the reading.",
   },
   order: 3.03,
   group: "Selection",

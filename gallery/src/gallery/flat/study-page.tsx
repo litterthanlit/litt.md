@@ -14,9 +14,8 @@ import { PreviewContext } from "../kit";
 import { routeHref } from "../route";
 import { SelfRunProvider } from "../self-run";
 import { flatCollection } from "./collection";
-import "../depth-doc.css";
-import "../docs/depth-install.css";
-import "../docs/depth-reference.css";
+import "../part-doc.css";
+import "../docs/part-docs.css";
 
 type StudySource = {
   meta: { component: string };
@@ -116,7 +115,7 @@ export function DepthStudyPage({ id }: { id: string }) {
     fileTab === "tsx" ? "TSX code" : fileTab === "css" ? "CSS code" : "Usage code";
 
   return (
-    <article aria-labelledby={titleId} className="depth-doc min-w-0">
+    <article aria-labelledby={titleId} className="part-doc min-w-0">
       <header className="grid gap-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <h1 id={titleId} tabIndex={-1} className="text-h1 text-fg outline-none">
@@ -129,13 +128,13 @@ export function DepthStudyPage({ id }: { id: string }) {
           >
             <span className="matter-trim">Markdown</span>
           </a>
-          <div className="depth-doc-install-action">
+          <div className="doc-install-action">
             <CopyButton key={entry.id} text={shortCmd}>
               Copy install
             </CopyButton>
           </div>
         </div>
-        <p className="depth-lede">{entry.lede}</p>
+        <p className="doc-lede">{entry.lede}</p>
       </header>
 
       <section aria-labelledby="study-stage" className="grid min-w-0 gap-4">
@@ -189,7 +188,7 @@ export function DepthStudyPage({ id }: { id: string }) {
         </div>
 
         {view === "code" && (
-          <div className="depth-doc-sections">
+          <div className="part-doc-sections">
             <div className="grid min-w-0 gap-3">
               {error ? (
                 <p role="alert" className="text-small text-fg-muted">
@@ -239,7 +238,7 @@ export function DepthStudyPage({ id }: { id: string }) {
                     code={activeCode}
                     lang={fileTab === "css" ? "shell" : "tsx"}
                     label={activeLabel}
-                    className="depth-example"
+                    className="doc-example"
                   />
                 </>
               )}
@@ -248,19 +247,19 @@ export function DepthStudyPage({ id }: { id: string }) {
         )}
       </section>
 
-      <div className="depth-doc-sections">
+      <div className="part-doc-sections">
         <section aria-labelledby="install" className="grid min-w-0 content-start gap-4">
           <h2 id="install" tabIndex={-1} className="outline-none">
             Install
           </h2>
-          <CodeBlock code={shortCmd} lang="shell" label="Install command" className="depth-example" />
-          <div className="depth-setup grid gap-3">
+          <CodeBlock code={shortCmd} lang="shell" label="Install command" className="doc-example" />
+          <div className="doc-setup grid gap-3">
             <p>Or install directly from the registry URL:</p>
             <CodeBlock
               code={directCmd}
               lang="shell"
               label="Direct URL install command"
-              className="depth-example"
+              className="doc-example"
             />
             <p>
               Installs a self-contained TSX and CSS pair with local state and no external component

@@ -9,7 +9,7 @@ import { Toaster } from "@/components/toast";
 import { MaterialProvider } from "@/motion";
 import { catalogSectionGroups, itemMeta } from "../catalog";
 import { useDark } from "../customize-state";
-import { openViewer, ViewerHost } from "../flat-viewer";
+import { openViewer, ViewerHost } from "../viewer";
 import { lineIn, WorldContext, type PageMeta } from "../kit";
 import { lookAttributes, materialOf, type Material } from "../look";
 import { inWorld, prefetchPage, type PageEntry, type WallEntry } from "../registry";

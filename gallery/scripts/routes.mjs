@@ -51,7 +51,7 @@ export function routes({ only = [] } = {}) {
 }
 
 /**
- * A component page holds its other stages and Try it under one disclosure, Variants (kit.tsx, plans/024 phase 0). A
+ * A component page holds its other stages under Variants, and Try it under its own button (kit.tsx). A
  * check that reads a page's main opens it first, so what it holds is checked as it was when it lay open, and waits for
  * what it loads (Try it reads the docs layer).
  */
@@ -65,7 +65,7 @@ export async function openVariants(pg) {
     await pg.waitForLoadState("networkidle");
     await pg.waitForTimeout(100);
   }
-  // Depth gives Try it its own control. Include it in the same page audits.
+  // Try it has its own control. Include it in the same page audits.
   const controls = pg.locator('main button[data-try-toggle][aria-expanded="false"]');
   if (await controls.count()) {
     await controls.first().evaluate((b) => b.click());

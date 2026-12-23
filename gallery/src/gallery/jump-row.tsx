@@ -6,7 +6,7 @@
  * page's On this page does (world.tsx). The scroll is instant, so nothing moves under reduced motion. Focus on Props'
  * title opens Props, which starts closed on a phone (docs/sections.tsx).
  */
-import type { MouseEvent } from "react";
+import { useEffect, type MouseEvent } from "react";
 import type { PageDocs } from "./kit";
 
 /** The section ids docs/sections.tsx gives its h2s. */
@@ -40,6 +40,11 @@ const LINK =
 export function JumpRow({ docs }: { docs: PageDocs }) {
   /* The page's own clean address, so the link names where it is without a #; the click scrolls and focuses. */
   const here = location.pathname + location.search;
+  /* An old link that names a section (/press/button#props) lands there too: the browser looks before the docs load. */
+  useEffect(() => {
+    const id = location.hash.slice(1);
+    if (jumpsOf(docs).some((j) => j.id === id)) jump(id);
+  }, []);
   return (
     <nav aria-label="Jump to section" data-jump="" className="-mt-6 min-w-0">
       <ul className="-ml-2 flex overflow-x-auto overscroll-x-contain">

@@ -35,7 +35,12 @@ export const meta: PageMeta = {
   id: "menu",
   title: "Menu",
   lede: "A dropdown of actions with one gliding highlight, from a button or where you clicked.",
-  ledeByWorld: { heat: "A slab of actions, with brackets on the row under the keys or the pointer." },
+  ledeByWorld: {
+    heat: "A slab of actions, with brackets on the row under the keys or the pointer.",
+    device: "A dropdown of actions with one highlight that keeps up with you, from a button or where you clicked.",
+    rack: "A dropdown of actions with one highlight on the row in hand, from a button or where you clicked.",
+    plain: "A dropdown of actions, from a button or where you clicked.",
+  },
   order: 5.04, group: "Overlays",
   verbs: ["open", "select"],
   summary:

@@ -1,0 +1,163 @@
+/* One docs page for every part and every world: name, live part, Install, when to use it, props, then the rest. Layout
+   is shared. Ink, paper and edges come from the world; the Depth block under it only changes colour and face. */
+.part-doc {
+  --doc-ink: var(--fg);
+  --doc-muted: var(--fg-muted);
+  --doc-paper: var(--surface-1);
+  --doc-edge: var(--line);
+  --doc-lift: 0 0 0 1px var(--line);
+  --doc-chip: var(--surface-3);
+  --doc-accent: var(--accent-text);
+  --doc-head: 1.3125rem;
+  --doc-weight: var(--weight-title);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  max-width: 64rem;
+  padding: 4px 0 48px;
+  color: var(--doc-ink);
+
+  > header {
+    display: grid;
+    gap: 10px;
+    > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    h1 { margin-inline-end: auto; }
+  }
+  .doc-install-placeholder { width: 140px; height: var(--control-md); }
+  .doc-lede { color: var(--doc-muted); line-height: 1.5; max-width: 62ch; font-size: 16px; }
+  [data-jump] {
+    margin: -20px 0 -18px;
+    ul { margin: 0; gap: 6px; }
+    a {
+      min-height: 36px;
+      padding-inline: 14px;
+      background: var(--doc-chip);
+      color: var(--doc-ink);
+      @media (pointer: coarse) { min-height: 44px; }
+      @media (hover: hover) { &:hover { background: var(--doc-paper); } }
+    }
+  }
+
+  /* Keep the live component separate from the toolbar without adding a frame to the component. */
+  [data-arrive="stage"] { min-width: 0; align-items: center; row-gap: 16px; }
+  [data-demo-box] { min-width: 0; }
+  [data-demo-tools] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    > button {
+      min-height: 40px;
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-inline: 8px;
+      border-radius: var(--radius-control);
+      font-size: 14px;
+      font-weight: var(--weight-title);
+      color: var(--doc-ink);
+      cursor: pointer;
+      @media (pointer: coarse) { min-height: 44px; }
+      &:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
+      @media (hover: hover) { &:hover { color: var(--doc-accent); } }
+    }
+    [data-try-toggle] svg { transition: rotate var(--dur-responsive) var(--ease-responsive); }
+    [data-try-toggle][aria-expanded=true] svg { rotate: 180deg; }
+  }
+
+  > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"], [aria-labelledby="try-it"] {
+    h2 { margin: 0; color: var(--doc-ink); font-size: var(--doc-head); font-weight: var(--doc-weight); line-height: 1.25; }
+    p:not(.matter-raised *) { color: var(--doc-muted); font-size: 16px; line-height: 1.5; }
+  }
+
+  @media (width < 44rem) {
+    > header {
+      grid-template-columns: auto 1fr;
+      /* Fullscreen is taller than Copy install under a finger, so their words line up by the middle. */
+      align-items: center;
+      > div { display: contents; }
+      h1, .doc-lede, [data-fun-cue] { grid-column: 1 / -1; }
+      h1 { width: 100%; }
+      .doc-lede { grid-row: 2; }
+      a { justify-self: start; padding-inline: 12px; }
+    }
+    [data-jump] {
+      ul { flex-wrap: wrap; gap: 0 4px; }
+      a { background: transparent; padding-inline: 6px; font-size: 14px; }
+      li:first-child a { padding-inline-start: 0; }
+    }
+    [data-demo-tools] { gap: 0; }
+    [data-demo-tools] > button { padding-inline: 4px; }
+    [data-arrive="stage"] { column-gap: 4px; }
+    [data-arrive="stage"]:has([data-demo-tools]) {
+      row-gap: 8px;
+      @media (width < 24rem) {
+        [data-demo-tools] { grid-column: 1 / -1; grid-row: 3; gap: 12px; }
+        > p { grid-row: 4; }
+      }
+    }
+  }
+}
+
+/* Depth's dress: its paper, ink and glass. Colour and face only. */
+[data-material="flat"] .part-doc {
+  --doc-ink: var(--flat-study-ink);
+  --doc-muted: var(--flat-study-muted);
+  --doc-paper: var(--flat-study-paper);
+  --doc-edge: var(--flat-edge);
+  --doc-lift: var(--flat-panel-lift);
+  --doc-chip: var(--flat-study-filters);
+  --doc-accent: var(--flat-study-progress);
+  --doc-head: var(--flat-decision-size);
+  --doc-weight: 600;
+
+  h1 { letter-spacing: -.045em; }
+  h2 { letter-spacing: -.03em; }
+  > header a {
+    height: 40px;
+    padding-inline: 16px;
+    margin: 0;
+    color: var(--doc-ink);
+    background-color: var(--doc-paper);
+    background-image: var(--flat-glass);
+    box-shadow: var(--flat-glass-lift);
+    border-radius: 999px;
+    @media (pointer: coarse) { height: 44px; }
+    @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); color: var(--doc-accent); } }
+    &:active { box-shadow: var(--flat-glass-press); }
+  }
+  [data-jump] a, [data-demo-tools] > button { border-radius: 999px; }
+  [data-demo-box] .matter-paper:not([data-depth-part]):not([data-depth-surface="paper"]) { box-shadow: var(--flat-panel-lift); }
+  [aria-labelledby="try-it"] .matter-raised { background: var(--doc-paper); box-shadow: var(--flat-panel-lift); }
+}
+
+/* Plain's press is a line under the words, 3px in tokens.css. Try it's Give (docs/knobs.tsx) changes it on its stage
+   alone: an earlier layer is the one whose !important wins. */
+@layer base {
+  [data-knob-line] :is(.matter-press, .matter-target):is(:active, [data-knob-active]) {
+    text-decoration-thickness: var(--knob-line) !important;
+  }
+}
+
+/* Gallery demo card wrappers in Depth share the same paper surface as the components beside them:
+   --flat-study-paper with --flat-card-lift standalone, or a 1px --flat-edge hairline when nested. */
+@media (forced-colors: none) {
+  [data-material="flat"] [data-depth-surface="paper"]:is(.matter-raised, .matter-paper, [data-depth-surface="paper"]) {
+    --surface-1: var(--flat-study-paper);
+    --surface-3: var(--flat-study-well);
+    --fg: var(--flat-study-ink);
+    --fg-muted: var(--flat-study-muted);
+    --fg-subtle: var(--fg-muted);
+    background-color: var(--flat-study-paper);
+    box-shadow: var(--flat-card-lift);
+  }
+
+  [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper, [data-depth-surface="paper"]) [data-depth-surface="paper"]:is(.matter-raised, .matter-paper, [data-depth-surface="paper"]) {
+    box-shadow: inset 0 0 0 1px var(--flat-edge);
+  }
+
+  [data-material="flat"] [data-depth-surface="paper"] [data-depth-divider] {
+    border-color: var(--flat-edge);
+  }
+}
+

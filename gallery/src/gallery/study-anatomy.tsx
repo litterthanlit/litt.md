@@ -70,7 +70,8 @@ function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[
     } catch {
       el = null;
     }
-    if (!el) {
+    /* A part a world hides (display: none) has no place to point at. */
+    if (!el?.getClientRects().length) {
       if (import.meta.env.DEV) console.warn(`Anatomy: "${part.name}" has no match for "${part.selector}".`);
       return;
     }

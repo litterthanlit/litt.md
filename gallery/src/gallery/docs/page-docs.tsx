@@ -8,13 +8,12 @@ import { ArrowUpRightIcon, StatusDot } from "@/components/icons";
 import type { PageDocs, PageMeta } from "../kit";
 import { useCustomize } from "../customize-state";
 import { componentDoc } from "../docs-data";
-import { lookStep, materialOf, worldPageOf } from "../look";
-import { pages } from "../registry";
-import { useRoute } from "../route";
+import { lookStep, worldPageOf } from "../look";
 import { CopyButton, ghostSm } from "./copy";
+import { useTunedCss } from "./knobs";
 import { buildPrompt, installCommands, installStems, markdownUrl, SITE, sourceUrl } from "./copy-prompt";
 import { DocsSections as Sections } from "./sections";
-import "./depth-reference.css";
+import "./part-docs.css";
 
 /** A wrong stem in `docs.components` should say so on the page, not blank the whole gallery. */
 export class DocsBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -40,8 +39,9 @@ export class DocsBoundary extends Component<{ children: ReactNode }, { error: Er
 function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summary">; docs: PageDocs }) {
   const components = useMemo(() => docs.components.map(componentDoc), [docs]);
   const { look } = useCustomize();
+  const tuned = useTunedCss();
   /* Built during render, so the click handler already holds the text. It must not await. */
-  const prompt = useMemo(
+  const built = useMemo(
     () => buildPrompt({
       meta, docs, components,
       sources: installStems(components, docs).map(componentDoc),
@@ -50,6 +50,8 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
     }),
     [meta, docs, components, look],
   );
+  /* What Try it's knobs were set to goes with the prompt. */
+  const prompt = tuned ? `${built}\n\nPress feel\nAdd this CSS after Matter UI's tokens:\n${tuned}` : built;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -72,11 +74,11 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
   );
 }
 
-/** The Depth header copies the same complete command as the install section. */
+/** The header copies the same complete command as the Install section. */
 function InstallAction({ docs }: { docs: PageDocs }) {
-  const commands = installCommands(docs.components.map(componentDoc), "flat", docs);
+  const commands = installCommands(docs.components.map(componentDoc), worldPageOf(location.pathname, location.hash)?.id, docs);
   return (
-    <div className="depth-doc-install-action">
+    <div className="doc-install-action">
       <CopyButton text={commands}>Copy install</CopyButton>
     </div>
   );
@@ -90,20 +92,10 @@ export function DocsActions(props: { meta: Pick<PageMeta, "id" | "title" | "summ
   );
 }
 
-/** A part that belongs to one world says what it needs; a part in every world (or in two) says nothing. */
-function useNeeds(): string | undefined {
-  const route = useRoute();
-  const worlds = pages.find((p) => p.id === route)?.worlds;
-  if (worlds?.length !== 1) return undefined;
-  const attribute = materialOf(worlds[0]!).attribute;
-  return attribute ? `Needs data-material="${attribute}" on <html>.` : "Needs no data-material attribute: Press is the default.";
-}
-
 export function DocsSections({ docs }: { docs: PageDocs }) {
-  const needs = useNeeds();
   return (
     <DocsBoundary>
-      <Sections docs={docs} needs={needs} />
+      <Sections docs={docs} />
     </DocsBoundary>
   );
 }

@@ -14,7 +14,6 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { depthStudyOf } from "./catalog";
-import { Related } from "./discovery";
 import { useFinishSync } from "./finish";
 import { WorldContext } from "./kit";
 import { materialOf, type Material } from "./look";
@@ -161,7 +160,6 @@ export function WorldSite({ material }: { material: Material }) {
           <page.Component key={page.id} />
           <FocusPageTitle key={`focus-${page.id}`} main={main} />
         </Suspense>
-        {material !== "flat" && <Related key={`related-${page.id}`} page={page} material={material} />}
       </>
     );
   else

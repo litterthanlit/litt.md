@@ -6,7 +6,7 @@ export const meta: PageMeta = {
   id: "settings",
   title: "Settings",
   lede: "An account's settings, as one page.",
-  ledeByWorld: { flat: "Each setting's name, on rows with switches." },
+  ledeByWorld: { flat: "Each setting's name, on rows with switches.", matte: "An account's settings, as one page." },
   order: 30.7,
   group: "Blocks",
   verbs: ["type", "select", "drag", "press"],

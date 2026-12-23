@@ -199,12 +199,17 @@ function collectHeadings(main: HTMLElement): TocHeading[] {
   return out;
 }
 
+/* The current row is told by ink and weight, never a bar down its side. The label keeps the heavier weight's width in
+   both states, so nothing moves or wraps anew, and forced colors, which may flatten the weight, rule it off. */
+const HOLD_WIDTH = "after:invisible after:block after:h-0 after:overflow-hidden after:font-title after:content-[attr(data-label)]";
+const CURRENT_EDGE = "forced-colors:outline-1 forced-colors:outline-solid forced-colors:-outline-offset-1 forced-colors:outline-[CanvasText]";
+
 const TOC_LINK_BASE =
   "relative block rounded-control py-1 pl-3 pr-2 text-caption transition-colors duration-(--dur-instant) ease-matter " +
   "select-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus ";
 const TOC_LINK_IDLE = "text-fg-muted hover:text-fg";
 const TOC_LINK_ACTIVE =
-  "font-title text-fg before:content-[''] before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-pill before:bg-(--focus-blue) forced-colors:before:bg-[Highlight]";
+  "font-title text-fg " + CURRENT_EDGE;
 
 /**
  * Right-hand "On this page" table of contents, mounted only at >= 1180px.
@@ -308,7 +313,7 @@ export function PageToc({
         {headings.length > 0 && (
           <nav aria-label="On this page" className="grid gap-2">
             <p className="pl-3 text-caption font-title text-fg">On this page</p>
-              <ul className="grid gap-0.5 border-l border-line in-[[data-material=flat],[data-material=matte]]:border-l-0">
+              <ul className="grid gap-0.5">
                 {headings.map((h) => {
                   const active = h.id === activeId;
                   return (
@@ -319,7 +324,7 @@ export function PageToc({
                         onClick={(e) => jumpTo(e, h.id)}
                         className={TOC_LINK_BASE + (active ? TOC_LINK_ACTIVE : TOC_LINK_IDLE)}
                       >
-                        {h.label}
+                        <span data-label={h.label} className={"block " + HOLD_WIDTH}>{h.label}</span>
                       </a>
                     </li>
                   );
