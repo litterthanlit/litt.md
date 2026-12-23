@@ -1,6 +1,6 @@
 /**
- * Blocks directory (/blocks): composed multi-component product and AI sections ready to install with the shadcn CLI.
- * Full-width wall layout with category filters, grouped 2-column live WallTile previews, and full viewer expansion.
+ * Blocks directory (/blocks): the pieces you drop into your own page (sections.ts), ready to install with the shadcn CLI.
+ * Full-width wall layout with category filters (only when there is more than one), grouped 2-column live WallTile previews, and full viewer expansion.
  */
 import { useMemo, useState } from "react";
 import { Button } from "@/components/button";
@@ -19,11 +19,11 @@ import { WallTile } from "../wall-tile";
 export const meta: PageMeta = {
   id: "blocks",
   title: "Blocks",
-  lede: "Composed product and AI sections ready to install with the shadcn CLI.",
+  lede: "A block is a piece you drop into your own page.",
   order: 0.81,
   wall: true,
   summary:
-    "Composed product, analytics, authentication, and AI sections built from Matter UI components and ready to install with the shadcn CLI.",
+    "A block is a piece you drop into your own page: usage, a deploy and an activity feed, built from Matter UI components and ready to install with the shadcn CLI.",
   tiers: ["instant"],
 };
 
@@ -91,6 +91,7 @@ export default function BlocksPage() {
           <p className="max-w-(--measure) text-reading text-fg-muted">{meta.lede}</p>
         </div>
 
+        {allGroups.length > 1 && (
         <div role="group" aria-label="Filter blocks by category" className="flex flex-wrap items-center gap-1.5">
           {categories.map((cat) => {
             const active = category === cat;
@@ -107,6 +108,7 @@ export default function BlocksPage() {
             );
           })}
         </div>
+        )}
       </header>
 
       <WorldContext.Provider value="flat">
@@ -132,7 +134,8 @@ export default function BlocksPage() {
                 const headingId = `blocks-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
                 return (
                   <section key={group.category} aria-labelledby={headingId} className="grid gap-5">
-                    <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat],[data-material=matte]]:border-b-0 in-[[data-material=flat],[data-material=matte]]:pb-0">
+                    {/* One group needs no line of its own on screen; it stays in the outline. */}
+                    <div className={allGroups.length > 1 ? "flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat],[data-material=matte]]:border-b-0 in-[[data-material=flat],[data-material=matte]]:pb-0" : "sr-only"}>
                       <h2 id={headingId} className="text-h3 text-fg">
                         {group.category}
                       </h2>
@@ -186,7 +189,7 @@ export default function BlocksPage() {
 
                             <div className="grid gap-1.5 px-1">
                               <div className="flex flex-wrap items-center gap-2">
-                                <Tag>{info.category}</Tag>
+                                {allGroups.length > 1 && <Tag>{info.category}</Tag>}
                                 {needsWorldScope && (
                                   <span className="text-caption font-normal text-fg-subtle">
                                     {materialOf(world).name}

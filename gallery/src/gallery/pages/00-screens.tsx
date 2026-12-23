@@ -1,5 +1,5 @@
 /**
- * Screens directory (/screens): complete desktop-scale app views and workspaces built from Matter components.
+ * Screens directory (/screens): the whole pages you start from (sections.ts).
  * Spacious 1-to-2 column showcase with live scaled inert previews rendered in each screen's authentic world tokens,
  * world tags, and direct links to open each full screen.
  */
@@ -21,11 +21,11 @@ import { useNear } from "../wall-tile";
 export const meta: PageMeta = {
   id: "screens",
   title: "Screens",
-  lede: "Complete desktop-scale app views and workspaces built from Matter components.",
+  lede: "A screen is a whole page you start from.",
   order: 0.82,
   wall: true,
   summary:
-    "Desktop-scale app workspaces, dashboards, settings consoles, and commerce views composed from Matter UI components across Depth, Press, and Device.",
+    "A screen is a whole page you start from: an agent, a dashboard, projects, a team, settings, sign-in, a store and a case study, built from Matter UI components.",
   tiers: ["instant"],
 };
 
@@ -83,7 +83,8 @@ function ScreenPreviewFrame({ page, world, dark }: { page: PageEntry; world: Mat
       {near ? (
         <div
           {...lookAttributes({ accent: "world", material: world }, dark)}
-          className={"pointer-events-none absolute top-0 left-0 origin-top-left overflow-hidden bg-canvas font-sans text-fg" + resetRadii}
+          /* The preview is the screen's one frame: a window inside it fills the stage and draws no edge of its own. */
+          className={"pointer-events-none absolute top-0 left-0 origin-top-left overflow-hidden bg-canvas font-sans text-fg [&_[data-screen-frame]]:h-[750px] [&_[data-screen-frame]]:rounded-none [&_[data-screen-frame]]:shadow-none [&_[data-screen-frame]]:outline-0" + resetRadii}
           style={{
             width: STAGE_WIDTH,
             height: STAGE_HEIGHT,
@@ -183,7 +184,7 @@ export default function ScreensPage() {
             <div className="grid gap-1">
               <h2 className="text-h3 text-fg">No screens match this filter</h2>
               <p className="text-body text-fg-muted">
-                Clear the active filter to browse all desktop workspaces and app views.
+                Clear the active filter to browse all screens.
               </p>
             </div>
             <Button size="sm" variant="secondary" onClick={resetFilters}>

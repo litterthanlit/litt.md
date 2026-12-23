@@ -11,6 +11,7 @@ import { CommandMenu, type CommandGroup, type CommandItem } from "@/components/c
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 import { PAGE_GROUPS } from "./kit";
 import { pages } from "./registry";
+import { isScreen } from "./sections";
 import { useCustomize, type ThemeChoice } from "./customize-state";
 import { inWorld } from "./registry";
 import { navigate, routeFromHref } from "./route";
@@ -40,12 +41,17 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     ...PAGE_GROUPS.filter((g) => g !== "Worlds" && (!world || g !== "Blocks") && !explicitCategories.includes(g)),
   ];
   /* Components first, since they are what people come to find; the site's own pages and the actions after them. */
+  const listed = (g: string) => pages.filter((p) => (p.category ?? p.group) === g && !(world && p.world) && inWorld(p, material));
   const groups: CommandGroup[] = [
-    ...groupNames.map((g) => ({
-      id: g,
-      heading: g,
-      items: pages.filter((p) => (p.category ?? p.group) === g && !(world && p.world) && inWorld(p, material)).map(toItem),
-    })),
+    /* The "Blocks" page group holds both sides of the rule (sections.ts); search names them apart. */
+    ...groupNames.flatMap((g) =>
+      g === "Blocks"
+        ? [
+            { id: "Screens", heading: "Screens", items: listed(g).filter((p) => isScreen(p.id)).map(toItem) },
+            { id: "Blocks", heading: "Blocks", items: listed(g).filter((p) => !isScreen(p.id)).map(toItem) },
+          ]
+        : [{ id: g, heading: g, items: listed(g).map(toItem) }],
+    ),
     ...(world ? [] : [{ id: "site", heading: "Pages", items: pages.filter((p) => !p.group).map(toItem) }]),
     { id: "actions", heading: "Customize", items: actions.map(({ id, label, icon }) => ({ id, label, icon })) },
   ];
