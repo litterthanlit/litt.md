@@ -290,8 +290,8 @@ function Automation() {
 
 export const rack: SystemScenes = {
   scenes: [
-    { id: "clips", title: "Clips", line: "Clips on tracks. Drag one, or use the arrow keys. An ink hairline shows while its start or end lines up with another.", Render: Clips },
     { id: "takes", title: "Takes", line: "What was just made, each take a clip: a block in its colour with its waveform in it.", Render: Takes },
+    { id: "clips", title: "Clips", line: "Clips on tracks. Drag one, or use the arrow keys. An ink hairline shows while its start or end lines up with another.", Render: Clips },
     { id: "tracks", title: "Tracks", line: "Each track named in its clip colour with its clip beside it, its level in tabular figures, its state as a tag.", Render: Tracks },
     { id: "arrangement", title: "Arrangement", line: "The song as sections, each in the colour of the track that leads it, and the playhead that settles on them.", Render: Arrangement },
     { id: "levels", title: "Levels", line: "Every track's peak as a bar in the track's own colour.", Render: Levels },
