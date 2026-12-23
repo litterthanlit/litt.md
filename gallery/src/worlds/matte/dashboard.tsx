@@ -29,7 +29,7 @@ const WEEK = [
 const LAST_WEEK = 34;
 
 /** The build that failed, and the line of its log that says why. */
-const FAILED = { project: "Lumen docs", reason: "A page links to a file that's gone.", log: "docs/setup.md:14 not found: ./install.png" };
+const FAILED = { project: "Lumen docs", reason: "The image host didn't answer.", log: "install.png timed out after 10s" };
 
 const LATEST = [
   { project: "Halo site", state: "Live", when: "2 minutes ago" },
@@ -109,7 +109,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
         </SidebarNav>
       }
     >
-      <div data-body="matte" className="grid w-full max-w-[62rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+      <div data-body="matte" className="@container grid w-full max-w-[62rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
         <Heading level={1} className="sr-only">
           Overview
         </Heading>
@@ -118,10 +118,10 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
         </p>
 
         {fix !== "live" && (
-          <div ref={card} className="matter-paper @container rounded-surface">
+          <div ref={card} className="matter-paper rounded-surface">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-6 @min-[36rem]:px-8">
               <div className="grid min-w-0 flex-[1_1_12rem] gap-1">
-                <Heading level={2} className="text-body font-title text-fg">
+                <Heading level={2} className="text-body font-title text-fg [overflow-wrap:anywhere]">
                   {FAILED.project} didn't go live
                 </Heading>
                 <p className="text-small text-fg-muted">{FAILED.reason}</p>
@@ -134,7 +134,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
                   if (e.detail <= 1) press();
                 }}
                 onKeyDown={(e) => {
-                  if (e.repeat) e.preventDefault();
+                  if (e.repeat && e.key === "Enter") e.preventDefault();
                 }}
               >
                 {fix === "wrong" ? "See why" : "Try again"}
@@ -150,7 +150,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
 
         <Week label={label} week={week} />
 
-        <div className="min-w-0 px-2 pt-2 sm:px-8 sm:pt-4">
+        <div className="min-w-0 px-2 pt-2 @min-[28rem]:px-6 @min-[28rem]:pt-4 @min-[36rem]:px-8">
           <Heading level={2} className="pb-2 text-small font-normal text-fg-muted">
             <span ref={latest} tabIndex={-1} className="rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
               Latest
@@ -185,7 +185,13 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
 
   const when = (i: number) => (i === today ? "today" : `on ${week[i]!.day}`);
   const count = day === null ? total : week[day]!.deploys;
-  const words = day === null ? "deploys this week" : `${deploys(count)} ${when(day)}`;
+  const words = `${deploys(count)} ${day === null ? "this week" : when(day)}`;
+
+  /* The day wearing the keyboard's ring keeps its count when a pointer passes over the others. */
+  const ringed = () => {
+    const i = buttons.current.findIndex((b) => b?.matches(":focus-visible"));
+    return i < 0 ? null : i;
+  };
 
   /* A finger leaves its day up until it touches somewhere else. */
   useEffect(() => {
@@ -205,6 +211,7 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === "Escape") return setDay(null);
     const at = buttons.current.findIndex((b) => b === document.activeElement);
     const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
@@ -216,8 +223,8 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
   };
 
   return (
-    <div className="matter-paper @container rounded-surface">
-      <div className="grid grid-cols-1 gap-8 p-6 @min-[48rem]:grid-cols-[17rem_minmax(0,1fr)] @min-[48rem]:gap-12 @min-[48rem]:p-8">
+    <div className="matter-paper rounded-surface">
+      <div className="grid grid-cols-1 gap-8 p-6 @min-[36rem]:p-8 @min-[48rem]:grid-cols-[17rem_minmax(0,1fr)] @min-[48rem]:gap-12">
         <p className="flex min-w-0 flex-col justify-between gap-3">
           <span className="text-figure-lg text-[length:min(5rem,40cqi)]! leading-none! tracking-[-0.04em]! tabular-nums text-fg @min-[48rem]:text-[length:6.5rem]!">{count}</span>
           <span className="grid gap-1">
@@ -236,9 +243,13 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
             role="group"
             aria-label={`${label} deploys by day`}
             onKeyDown={onKeyDown}
+            /* Pressing another day moves focus there: that day is already up. */
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setDay(null);
+            }}
             onPointerMove={scrub}
             onPointerLeave={(e) => {
-              if (e.pointerType !== "touch") setDay(null);
+              if (e.pointerType !== "touch") setDay(ringed());
             }}
             className="-mx-1.5 flex h-[9.5rem] @max-[18rem]:-mx-0.5 touch-pan-y select-none @max-[14rem]:h-auto @max-[14rem]:flex-col @min-[28rem]:h-[17.5rem]"
           >
@@ -262,7 +273,6 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
                   setStop(i);
                   if (e.currentTarget.matches(":focus-visible")) setDay(i);
                 }}
-                onBlur={() => setDay(null)}
                 className="group flex min-w-0 flex-1 flex-col items-center gap-3 rounded-control px-1.5 @max-[18rem]:px-0.5 [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus @max-[14rem]:flex-row @max-[14rem]:py-1 @max-[14rem]:pointer-coarse:min-h-control-md"
               >
                 <span aria-hidden="true" className="flex w-full flex-1 items-end justify-center @max-[14rem]:order-2 @max-[14rem]:justify-start">

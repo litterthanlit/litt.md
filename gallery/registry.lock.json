@@ -36,7 +36,7 @@
     },
     "app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "approval": {
       "version": "2027.03.12",
@@ -164,7 +164,7 @@
     },
     "dashboard": {
       "version": "2027.03.14",
-      "hash": "a1e9bf9f39a00483"
+      "hash": "6b584329255d9e7a"
     },
     "date-picker": {
       "version": "2027.03.08",
@@ -236,7 +236,7 @@
     },
     "device-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "device-approval": {
       "version": "2027.03.11",
@@ -696,7 +696,7 @@
     },
     "flat-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "flat-approval": {
       "version": "2027.03.12",
@@ -1160,7 +1160,7 @@
     },
     "heat-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "heat-approval": {
       "version": "2027.03.11",
@@ -1608,7 +1608,7 @@
     },
     "matte-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "matte-approval": {
       "version": "2027.03.12",
@@ -1796,7 +1796,7 @@
     },
     "matte-matter": {
       "version": "2027.03.14",
-      "hash": "fe1f3cf1814c9ce5"
+      "hash": "b4950681d5acd11a"
     },
     "matte-media": {
       "version": "2027.02.24",
@@ -1976,7 +1976,7 @@
     },
     "matter": {
       "version": "2027.03.14",
-      "hash": "a9f8ab1be1354775"
+      "hash": "d5d3e98d9e267a81"
     },
     "media": {
       "version": "2027.02.24",
@@ -2036,7 +2036,7 @@
     },
     "plain-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "plain-approval": {
       "version": "2027.03.11",
@@ -2428,7 +2428,7 @@
     },
     "press-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "press-approval": {
       "version": "2027.03.11",
@@ -2840,7 +2840,7 @@
     },
     "rack-app-shell": {
       "version": "2027.03.14",
-      "hash": "4e9e6c06f496252b"
+      "hash": "8aea8719a1cfe72e"
     },
     "rack-approval": {
       "version": "2027.03.11",

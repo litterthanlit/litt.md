@@ -22,11 +22,12 @@
  * Esc, a tap on the scrim. Picking a link closes it. The sheet never uses up the view's expressive moment.
  * Before the page has hydrated a phone shows the top bar and no sidebar, by CSS (max-sm), so there is no flash.
  *
- * Motion: none of its own. The sheet's is the Dialog's.
  * - Flat: no sidebar or footer rule; the current row is a grey bubble and other rows take one on hover.
- * - `ground`: the nav lies on the page's own ground. The sidebar has no panel or rule, the current page is ink at the
- *   title weight with no raised row, the column is 208px, and the phone's top bar is the ground too, with no glass or shadow. The sheet is
- *   as ever.
+ * - `ground`: the nav lies on the page's own ground. The sidebar is 208px with no panel or rule, the current page is ink
+ *   at the title weight with no raised row, and the phone's top bar is the ground too, with no glass or shadow. The
+ *   sheet is the same.
+ *
+ * Motion: none of its own. The sheet's is the Dialog's.
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
@@ -58,7 +59,7 @@ export type AppShellProps = {
    * by default inside a Framed, and true otherwise.
    */
   mainLandmark?: boolean;
-  /** Lays the nav on the page's ground: no sidebar panel, no raised current row, and a plain top bar on a phone. */
+  /** Lays the nav on the page's ground: no sidebar panel or rules, no raised current row, and a plain top bar on a phone. */
   ground?: boolean;
   /** Extra classes for the shell, such as a background. */
   className?: string;
@@ -103,7 +104,7 @@ export function AppShell({
               <div className={"grid min-h-0 flex-1 content-start gap-6 overflow-y-auto pb-6 " + (ground ? "px-5" : "px-3")}>
                 <ShellContext value={inBar}>{nav}</ShellContext>
               </div>
-              {footer && <div className="shrink-0 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 p-3">{footer}</div>}
+              {footer && <div className={"shrink-0 " + (ground ? "px-5 py-3" : "border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 p-3")}>{footer}</div>}
             </div>
           </div>
         )}
@@ -120,7 +121,7 @@ export function AppShell({
           </header>
         </div>
 
-        <PageArea className={"min-w-0 flex-1 px-gutter py-8 " + (ground && compact ? "pt-2!" : "")}>{children}</PageArea>
+        <PageArea className={"min-w-0 flex-1 px-gutter py-8 " + (ground ? (compact ? "pt-2!" : "max-sm:pt-2!") : "")}>{children}</PageArea>
       </div>
 
       {compact && (
