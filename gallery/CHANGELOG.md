@@ -9,6 +9,13 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `switch`, `matte-switch`: In Matte the switch's thumb stays inside its track at large text. It grew with the reader's text size and the track did not.
 - **fixed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: A label too long for its row now shortens with an ellipsis. It used to push the bar and the number past the edge.
 
+## 2027-02-28 · One hairline when edges line up
+
+In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.
+
+- **added** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: `lineUp(moving, fixed)` in `hand.ts` returns the fixed edge that a moving edge lines up with, within half a px, or null. `HAIRLINE` is the look of the line: 1px of ink over the content, `CanvasText` in forced colors.
+- **changed** `resizable`, `press-resizable`, `flat-resizable`, `device-resizable`, `plain-resizable`, `rack-resizable`, `heat-resizable`, `matte-resizable`: In Rack, when the upright divider you move lines up with another one in the outermost group, an ink hairline runs the group's full height there and the handle's value says "lined up". The line goes when a divider that made it is removed. Nothing snaps. Nothing to change in your code.
+
 ## 2027-02-25 · Avatar's fallback on a server-rendered page
 
 - **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.
