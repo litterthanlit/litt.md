@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.15",
+  "latest": "2027.03.17",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -11,8 +11,8 @@
       "hash": "f530e1f23529824e"
     },
     "activity": {
-      "version": "2027.03.15",
-      "hash": "d543ffd96198eb1b"
+      "version": "2027.03.17",
+      "hash": "4e5f8d6348113abf"
     },
     "add-row": {
       "version": "2027.03.06",

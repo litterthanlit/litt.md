@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-17 · Matte's activity
+
+- **changed** `activity`: Matte draws its own: Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, a comment's words in quotes, See why on a failed deploy, and each time shown on the row you point at or focus, and always on touch. The sample events gain `plain` and `why`, and each day a `date`. Other worlds look as before.
+
 ## 2027-03-15 · Readable roles in Device, and charts in a scaled preview
 
 - **fixed** `team`: In Device the role pickers are wide enough for their words. The two step keys used to leave room for one letter. Nothing to change in your code.

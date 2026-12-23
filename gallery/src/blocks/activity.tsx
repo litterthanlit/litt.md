@@ -8,6 +8,9 @@
  * it ended in a tag, in words. Show earlier adds the next day below without moving what you were reading, and a kind
  * with nothing in it says so. Nothing in the view is accent filled, and nothing moves on its own. Render it inside
  * your app's shell (the dashboard block's AppShell, for one).
+ *
+ * Matte draws it another way from the same feed (worlds/matte/activity.tsx): Today as the heading, a quiet menu for the
+ * filter, each day a white card of plain sentences, and the time on the row in hand.
  */
 import { useId, useState } from "react";
 import { Avatar } from "@/components/avatar";
@@ -16,11 +19,14 @@ import { Segmented } from "@/components/segmented";
 import { Empty } from "@/components/states";
 import { Tag, type TagStatus } from "@/components/tag";
 import { Heading } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
+import { ActivityMatteBody } from "@/worlds/matte/activity";
 
 /* ----------------------------------------------------------------- data */
 
 type Kind = "deploy" | "comment" | "people";
-type Event = {
+export type ActivityKind = "all" | Kind;
+export type ActivityEvent = {
   id: string;
   kind: Kind;
   who: string;
@@ -28,44 +34,56 @@ type Event = {
   did: string;
   /** What they did it to, in the foreground. */
   what: string;
+  /** The same news as the rest of one plain sentence after a first name, as Matte says it: "put Halo site live". */
+  plain: string;
+  /** Why a deploy failed, in a sentence, and the line of its log that shows it. Matte opens them under See why. */
+  why?: { reason: string; log: string };
   /** More about it, on a second line: a comment's words, a branch. */
   detail?: string;
   /** How a deploy ended, as a tag. */
   outcome?: { status: TagStatus; label: string };
   time: string;
 };
-type Day = { label: string; events: Event[] };
+export type ActivityDay = {
+  label: string;
+  /** The day itself, "2026-10-21", so each time can be read by a machine. */
+  date: string;
+  events: ActivityEvent[];
+};
 
 /** The feed, a day at a time. Load yours; the newest day comes first. */
-const DAYS: Day[] = [
+const DAYS: ActivityDay[] = [
   {
     label: "Today",
+    date: "2026-10-21",
     events: [
-      { id: "1", kind: "deploy", who: "Ines Ortega", did: "deployed", what: "Halo site", detail: "main · 7be04d1", outcome: { status: "success", label: "Live" }, time: "14:02" },
-      { id: "2", kind: "comment", who: "Tomás Vega", did: "commented on", what: "Northwind rebrand", detail: "The new wordmark reads well small. Can we try it on the invoice?", time: "11:47" },
-      { id: "3", kind: "deploy", who: "Rui Santos", did: "deployed", what: "Lumen docs", detail: "fix/search · 2c91fd9", outcome: { status: "danger", label: "Failed" }, time: "10:15" },
+      { id: "1", kind: "deploy", who: "Ines Ortega", did: "deployed", what: "Halo site", plain: "put Halo site live", detail: "main · 7be04d1", outcome: { status: "success", label: "Live" }, time: "14:02" },
+      { id: "2", kind: "comment", who: "Tomás Vega", did: "commented on", what: "Northwind rebrand", plain: "commented on Northwind rebrand", detail: "The new wordmark reads well small. Can we try it on the invoice?", time: "11:47" },
+      { id: "3", kind: "deploy", who: "Rui Santos", did: "deployed", what: "Lumen docs", plain: "couldn't put Lumen docs live", why: { reason: "The image host didn't answer.", log: "install.png timed out after 10s" }, detail: "fix/search · 2c91fd9", outcome: { status: "danger", label: "Failed" }, time: "10:15" },
     ],
   },
   {
     label: "Yesterday",
+    date: "2026-10-20",
     events: [
-      { id: "4", kind: "people", who: "Ines Ortega", did: "invited", what: "ada@marlowlabs.com", detail: "As an editor", time: "17:30" },
-      { id: "5", kind: "deploy", who: "Maya Lind", did: "deployed a preview of", what: "Atlas portfolio", detail: "redesign/grid · 4f02a1c", outcome: { status: "neutral", label: "Preview" }, time: "15:08" },
-      { id: "6", kind: "comment", who: "Maya Lind", did: "replied on", what: "Atlas portfolio", detail: "Moved the captions under the photos, as asked.", time: "09:22" },
+      { id: "4", kind: "people", who: "Ines Ortega", did: "invited", what: "ada@marlowlabs.com", plain: "invited Ada as an editor", detail: "As an editor", time: "17:30" },
+      { id: "5", kind: "deploy", who: "Maya Lind", did: "deployed a preview of", what: "Atlas portfolio", plain: "shared a preview of Atlas portfolio", detail: "redesign/grid · 4f02a1c", outcome: { status: "neutral", label: "Preview" }, time: "15:08" },
+      { id: "6", kind: "comment", who: "Maya Lind", did: "replied on", what: "Atlas portfolio", plain: "replied on Atlas portfolio", detail: "Moved the captions under the photos, as asked.", time: "09:22" },
     ],
   },
 ];
 
 /** The next day back, for Show earlier. A real feed fetches it. */
-const EARLIER: Day = {
+const EARLIER: ActivityDay = {
   label: "19 Oct",
+  date: "2026-10-19",
   events: [
-    { id: "7", kind: "people", who: "Rui Santos", did: "changed the role of", what: "Tomás Vega", detail: "From editor to viewer", time: "16:40" },
-    { id: "8", kind: "deploy", who: "Rui Santos", did: "deployed", what: "Northwind rebrand", detail: "main · e23f792", outcome: { status: "success", label: "Live" }, time: "12:05" },
+    { id: "7", kind: "people", who: "Rui Santos", did: "changed the role of", what: "Tomás Vega", plain: "made Tomás a viewer", detail: "From editor to viewer", time: "16:40" },
+    { id: "8", kind: "deploy", who: "Rui Santos", did: "deployed", what: "Northwind rebrand", plain: "put Northwind rebrand live", detail: "main · e23f792", outcome: { status: "success", label: "Live" }, time: "12:05" },
   ],
 };
 
-const KINDS = [
+const KINDS: { value: ActivityKind; label: string }[] = [
   { value: "all", label: "All" },
   { value: "deploy", label: "Deploys" },
   { value: "comment", label: "Comments" },
@@ -79,7 +97,7 @@ const NONE: Record<string, string> = {
 
 /* ----------------------------------------------------------------- the feed */
 
-function EventRow({ event }: { event: Event }) {
+function EventRow({ event }: { event: ActivityEvent }) {
   return (
     <li className="flex gap-3 border-t border-line py-4 first:border-t-0">
       <Avatar name={event.who} size="sm" aria-hidden />
@@ -102,7 +120,7 @@ function EventRow({ event }: { event: Event }) {
   );
 }
 
-function DayGroup({ day }: { day: Day }) {
+function DayGroup({ day }: { day: ActivityDay }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="grid gap-2">
@@ -118,13 +136,40 @@ function DayGroup({ day }: { day: Day }) {
   );
 }
 
+/** What a world's body draws from: the days with the chosen kind's events, and the two things a hand can do. */
+export type ActivityFeed = {
+  /** Every day loaded, newest first, each with only the chosen kind's events. A day can be left with none. */
+  days: ActivityDay[];
+  kind: ActivityKind;
+  setKind: (kind: ActivityKind) => void;
+  /** Whether there is an earlier day still to show. */
+  more: boolean;
+  /** Adds the day before, and hands it back as the chosen kind shows it. */
+  showEarlier: () => ActivityDay;
+};
+
+const only = (day: ActivityDay, kind: ActivityKind) => ({ ...day, events: day.events.filter((e) => kind === "all" || e.kind === kind) });
+
 export function Activity() {
-  const [kind, setKind] = useState("all");
+  const [kind, setKind] = useState<ActivityKind>("all");
   const [days, setDays] = useState(DAYS);
-  const more = !days.includes(EARLIER);
+  const Body = byWorld(useMaterial(), { press: PressActivity, matte: ActivityMatteBody });
+  return (
+    <Body
+      days={days.map((d) => only(d, kind))}
+      kind={kind}
+      setKind={setKind}
+      more={!days.includes(EARLIER)}
+      showEarlier={() => {
+        setDays([...days, EARLIER]);
+        return only(EARLIER, kind);
+      }}
+    />
+  );
+}
 
-  const shown = days.map((d) => ({ ...d, events: d.events.filter((e) => kind === "all" || e.kind === kind) })).filter((d) => d.events.length);
-
+function PressActivity({ days, kind, setKind, more, showEarlier }: ActivityFeed) {
+  const shown = days.filter((d) => d.events.length);
   return (
     <div className="@container grid w-full max-w-3xl grid-cols-1 gap-8">
       <header className="grid gap-1">
@@ -132,7 +177,7 @@ export function Activity() {
         <p className="text-body text-fg-muted">Deploys, comments and people across the studio, newest first.</p>
       </header>
 
-      <Segmented label="Show" value={kind} onValueChange={setKind} options={KINDS} />
+      <Segmented label="Show" value={kind} onValueChange={(v) => setKind(v as ActivityKind)} options={KINDS} />
 
       {shown.length ? (
         <div className="grid gap-8">
@@ -147,7 +192,7 @@ export function Activity() {
       )}
 
       {more && (
-        <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => setDays([...days, EARLIER])}>
+        <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => showEarlier()}>
           Show earlier
         </Button>
       )}
