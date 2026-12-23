@@ -7,7 +7,8 @@
  * - Shape: a circle (rounded-pill, which is round in Depth and Matte and the world's own pill elsewhere). Three sizes: sm 24,
  *   md 32 (default) and lg 44. A photo gets an inset hairline so a white one keeps its edge.
  * - `status` ("online", "away", "busy" or "offline") draws a small dot at the lower right, and only then. The word is part of
- *   the accessible name ("Ines Duarte, online"), and the dot is never colour alone: offline is hollow.
+ *   the accessible name ("Ines Duarte, online"), and the dot is never colour alone: online is a disc, away a crescent,
+ *   busy a disc with a bar through it and offline a ring.
  * - Semantics: the avatar is one image named by the name (plus the status). Where the name is written beside it, set
  *   `aria-hidden` on the avatar like on any other element; it passes through with the other HTML attributes.
  * - AvatarGroup shows the first three and then a "+N" circle. It is one image whose label has every name: "Ines Duarte,
@@ -88,17 +89,20 @@ const CUT_DOT: Record<Size, string> = {
   lg: "[mask-image:radial-gradient(circle_at_39px_39px,transparent_6.5px,#000_7px)]",
 };
 
-/* The presence dot: 8, 8 and 10px, on the circle's edge with the surface's ring around it. Offline is hollow, so the
-   state is not colour alone. */
+/* The presence dot: 8, 8 and 10px, on the circle's edge with the surface's ring around it. Each state has its own
+   shape, so none is colour alone: online a disc, away a crescent, busy a disc cut by a bar, offline a ring. The cuts
+   are masks, so the surface shows through, in forced colors too. */
 const DOT: Record<Size, string> = {
   sm: "size-2",
   md: "size-2",
   lg: "size-2.5",
 };
 const DOT_FILL: Record<AvatarStatus, string> = {
-  online: "bg-[var(--status-success-mark)]",
-  away: "bg-[var(--status-warning-mark)]",
-  busy: "bg-[var(--status-danger-mark)]",
+  online: "bg-[var(--status-success-mark)] forced-colors:bg-[Highlight]",
+  away: "bg-[var(--status-warning-mark)] forced-colors:bg-[Highlight] [mask-image:radial-gradient(55%_55%_at_20%_20%,transparent_95%,#000_100%)]",
+  busy:
+    "bg-[var(--status-danger-mark)] forced-colors:bg-[Highlight] [mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000)] " +
+    "[mask-size:calc(100%-3px)_2px,100%_100%] [mask-position:center] [mask-repeat:no-repeat] [mask-composite:exclude]",
   offline: "border-[1.5px] border-solid border-fg-subtle",
 };
 
@@ -215,7 +219,7 @@ export function Avatar({
         <span
           aria-hidden="true"
           data-avatar-dot={status}
-          className={`absolute right-0 bottom-0 rounded-pill forced-colors:bg-[Highlight] ${DOT[size]} ${DOT_FILL[status]}`}
+          className={`absolute right-0 bottom-0 rounded-pill ${DOT[size]} ${DOT_FILL[status]}`}
         />
       )}
     </span>

@@ -15,8 +15,6 @@ export function ConfirmMatteBody({ label, confirmedLabel, done, disabled, track,
       data-body="matte"
       data-no-drag=""
       data-disabled={disabled || undefined}
-      /* The slab starts at the left and travels right in every writing direction, as the contract's drag does. */
-      dir="ltr"
       className={
         "matter-tray relative isolate grid w-full rounded-control p-[3px] select-none forced-colors:border " +
         track +
@@ -29,7 +27,7 @@ export function ConfirmMatteBody({ label, confirmedLabel, done, disabled, track,
         aria-hidden="true"
         className={
           "pointer-events-none grid min-w-0 place-items-center py-1 text-center text-small font-title text-balance [grid-area:1/1] " +
-          (done ? "pr-[88px] pl-2 " : "pr-2 pl-[96px] ") +
+          (done ? "pe-[88px] ps-2 " : "pe-2 ps-[96px] ") +
           (disabled ? "text-fg-subtle" : "text-fg")
         }
         style={{ opacity: done ? 1 : words }}
@@ -42,6 +40,8 @@ export function ConfirmMatteBody({ label, confirmedLabel, done, disabled, track,
         {...thumb}
         className={
           "matter-slab relative grid w-[88px] touch-none place-items-center justify-self-start self-stretch [grid-area:1/1] [-webkit-tap-highlight-color:transparent] " +
+          /* The grip line sits on the side the slab is pushed toward. */
+          "rtl:after:right-auto! rtl:after:left-[11px]! " +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed text-fg-disabled" : done ? "cursor-default text-fg after:hidden" : "cursor-grab text-fg active:cursor-grabbing")
         }

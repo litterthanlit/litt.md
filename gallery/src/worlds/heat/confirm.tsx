@@ -52,7 +52,7 @@ export function ConfirmHeatBody({ label, confirmedLabel, done, disabled, track, 
         <motion.span
           aria-hidden="true"
           className={
-            "pointer-events-none absolute inset-y-0 left-1 w-[calc(100%-0.5rem)] origin-left " +
+            "pointer-events-none absolute inset-y-0 left-1 w-[calc(100%-0.5rem)] origin-left rtl:origin-right " +
             (disabled ? "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]" : "bg-[color-mix(in_oklab,var(--accent-text)_22%,transparent)] forced-colors:bg-[Highlight]")
           }
           style={{ scaleX: band }}

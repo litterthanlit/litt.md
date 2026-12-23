@@ -82,14 +82,15 @@ export function Projects() {
 
       <div className="flex flex-wrap items-center gap-4">
         <ProjectFilters value={filter} onChange={setFilter} />
-        <div className="flex flex-1 flex-wrap items-center justify-end gap-3">
+        {/* Beside the filters while the search keeps 160px; narrower, on a row of its own. */}
+        <div className="flex flex-1 basis-74 flex-wrap items-center justify-end gap-3">
           <Input
             type="search"
             aria-label="Search projects"
             placeholder="Search projects"
             value={query}
             onValueChange={setQuery}
-            className="w-full @min-[40rem]:w-56"
+            className="flex-1 basis-40 @min-[40rem]:w-56 @min-[40rem]:flex-none"
           />
           <Segmented
             label="View"
