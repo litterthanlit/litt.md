@@ -99,6 +99,28 @@
   }
 }
 
+/* A screen is a whole page, so its preview takes the page's full width, with the title's row over it, while the running text stays in its column. A window
+   (AppFrame, or a page's own marked data-screen-frame) is then the one frame: the stage's tray and padding go, it is
+   tall enough to read as a page, and a scroll that reaches its end, in it or in anything inside it, carries on to the
+   page. Device's plate is that frame itself, so it stays. */
+.part-doc[data-screen] {
+  max-width: none;
+  > :is([data-jump], section:not([data-arrive="stage"]), .part-doc-sections) { max-width: 64rem; }
+  [data-demo-box]:has([data-screen-frame]) { padding: 0; min-height: 0; }
+  [data-demo-box]:has([data-screen-frame]):not([data-part="plate"]) { background: none; box-shadow: none; border-radius: 0; }
+  [data-demo-box] [data-stage-panel]:has([data-screen-frame]) { padding: 0; }
+  [data-screen-frame]:not([data-screen-frame="phone"]) { height: min(56rem, 85svh); }
+  [data-screen-frame], [data-screen-frame] * { overscroll-behavior-y: auto; }
+  /* A page's column that is narrower than the window sits in its middle, as it would in an app. */
+  [data-screen-frame] > * { margin-inline: auto; }
+}
+
+/* Matte's ground is the screen's own, so a hairline alone barely shows the frame: it lifts as Matte's other blocks do. */
+[data-material="matte"] .part-doc[data-screen] [data-screen-frame] { box-shadow: var(--block-lift); outline-color: var(--line-strong); }
+
+/* A block keeps its tray and its natural size: a window round it is only as tall as what it holds. */
+.part-doc[data-block] [data-screen-frame] { height: auto; max-height: 44rem; }
+
 /* Depth's dress: its paper, ink and glass. Colour and face only. */
 [data-material="flat"] .part-doc {
   --doc-ink: var(--flat-study-ink);

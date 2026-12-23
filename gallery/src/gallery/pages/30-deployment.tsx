@@ -15,11 +15,7 @@ export const meta: PageMeta = {
 };
 
 function DesktopDemo() {
-  return (
-    <AppFrame label="Deployment, desktop">
-      <Deployment />
-    </AppFrame>
-  );
+  return <Deployment />;
 }
 
 function PhoneDemo() {

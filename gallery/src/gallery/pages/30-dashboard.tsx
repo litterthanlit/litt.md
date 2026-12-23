@@ -26,7 +26,7 @@ export const meta: PageMeta = {
 function DesktopDemo() {
   return (
     <AppFrame label="Studio dashboard, desktop" bare className="[--gutter:var(--space-8)]">
-      <Dashboard label="Desktop" viewportHeight="44rem" />
+      <Dashboard label="Desktop" viewportHeight="min(56rem, 85svh)" />
     </AppFrame>
   );
 }
@@ -40,7 +40,11 @@ function PhoneDemo() {
 }
 
 function GrowthDemo() {
-  return <Growth />;
+  return (
+    <AppFrame label="Growth, desktop">
+      <Growth />
+    </AppFrame>
+  );
 }
 
 function GrowthPhoneDemo() {
@@ -51,7 +55,11 @@ function GrowthPhoneDemo() {
   );
 }
 function InsightsDemo() {
-  return <Insights />;
+  return (
+    <AppFrame label="Insights, desktop">
+      <Insights />
+    </AppFrame>
+  );
 }
 
 function InsightsPhoneDemo() {

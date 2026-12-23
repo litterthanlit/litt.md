@@ -12,12 +12,13 @@ import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
 import { takeAddress } from "./route";
+import { isScreen } from "./sections";
 import { Segmented } from "@/components/segmented";
 import "./part-doc.css";
 import { JumpRow } from "./jump-row";
 
 /** The names list's groups, in the order they appear. */
-/** Blocks come last: whole screens built from the components in the groups above them. */
+/** Blocks come last: the screens and blocks built from the components in the groups above them (sections.ts). */
 /** Worlds first: the materials as pages you arrive on (proposals/worlds.md). The nav and the menu draw that group as the way in, not as a group of components. */
 /* Finer groups, about four to eleven parts each, after design.how's systems (Nick, 2026-11-15): a person chooses a
    group, then a part, instead of passing ninety in a row. */
@@ -446,7 +447,7 @@ export function Page({
   return (
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
-        <article aria-labelledby={`page-${meta.id}`} className="part-doc">
+        <article aria-labelledby={`page-${meta.id}`} className="part-doc" data-screen={isScreen(meta.id) || undefined} data-block={(meta.block && !isScreen(meta.id)) || undefined}>
           <header data-arrive="head">
             <div>
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
@@ -517,8 +518,9 @@ const stayPut = (e: MouseEvent) => {
 };
 
 /**
- * A window onto an app, for a block: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
- * stage stays one size. `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
+ * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
+ * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
+ * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
  * page keeps its one main and h1.
  */
@@ -528,11 +530,12 @@ export function AppFrame({ label, phone = false, bare = false, className = "", c
       role="region"
       aria-label={label}
       tabIndex={0}
+      data-screen-frame={phone ? "phone" : ""}
       onClickCapture={stayPut}
       className={
         "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
-        (bare ? "" : phone ? "p-4 " : "p-8 ") +
+        (bare ? "" : phone ? "p-4 " : "p-4 sm:p-8 ") +
         className
       }
     >

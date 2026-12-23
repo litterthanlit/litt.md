@@ -1,4 +1,5 @@
 import { Activity } from "@/blocks/activity";
+import { Framed } from "@/components/framed";
 import { AppFrame, Page, Stage, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -9,18 +10,26 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["select", "press"],
   summary:
-    "A studio's activity as one screen: a filter by kind, then the events grouped by day, each one sentence in two inks with its time in tabular figures. A deploy says how it ended in a tag, in words. Show earlier adds the next day below, and a kind with nothing in it says so. Nothing is accent filled, and nothing moves on its own.",
+    "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence in two inks with its time in tabular figures. A deploy says how it ended in a tag, in words. Show earlier adds the next day below, and a kind with nothing in it says so. Nothing is accent filled, and nothing moves on its own.",
   tiers: ["instant"],
   block: "activity",
 };
 
+/* No window round it: a block sits on the tray at its own size. Framed keeps the page's one h1. */
 function DesktopDemo() {
   return (
-    <AppFrame label="Activity, desktop">
+    <Framed>
       <Activity />
-    </AppFrame>
+    </Framed>
   );
 }
+
+/* The wall's tile is a window onto the feed: the whole feed is taller than a tile holds. */
+const TILE = (
+  <AppFrame label="Activity, desktop">
+    <Activity />
+  </AppFrame>
+);
 
 function PhoneDemo() {
   return (
@@ -32,7 +41,7 @@ function PhoneDemo() {
 
 export default function ActivityPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} tile={TILE}>
       <Stage
         title="Desktop"
         tier="instant"
