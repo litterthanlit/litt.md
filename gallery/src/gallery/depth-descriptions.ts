@@ -72,7 +72,7 @@ export const depthDescriptions: Record<string, string> = {
   segmented: "Choose one of a few options shown side by side.",
   select: "Pick a single value from a dropdown list.",
   shopify: "Connect commerce components directly to a Shopify storefront.",
-  "confirm": "Slide a thumb along a track, or hold a button until it fills, to confirm an irreversible action.",
+  "confirm": "Slide a thumb along a track, or hold a button until it fills, to confirm a weighty action.",
   slider: "Set a single value or span along a continuous range.",
   sources: "Cite where an answer came from inline and in a source strip.",
   sparkline: "Summarize a trend in a compact inline line chart.",

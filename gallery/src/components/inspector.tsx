@@ -12,7 +12,8 @@
  * - Versions: a Select (sm) of the presets and the versions you saved, with Save beside it (a secondary sm button).
  *   Save keeps the current value as "Version 1", "Version 2" and so on; picking one puts its value back. While the
  *   value matches none of them, the Select says "Unsaved changes". A saved version that is picked can be deleted with
- *   the trash button. With storageKey, saved versions live in localStorage under it; up to twelve, the oldest goes
+ *   the trash button, at once: a toast offers Undo (⌘Z), which puts it back in its place, and focus moves to the list.
+ *   Mount the Toaster once near your root; without one the panel only says what it deleted. With storageKey, saved versions live in localStorage under it; up to twelve, the oldest goes
  *   first. A polite status says "Saved as Version 3".
  * - Groups: InspectorGroup is one fold: a full-width row (32px, 44px on a coarse pointer) with the title at the small
  *   size and --weight-title, an optional summary in --fg-subtle and a chevron, over its controls. Groups are split by
@@ -35,6 +36,7 @@ import { Button } from "@/components/button";
 import { CheckIcon, ChevronDownIcon, CopyIcon, SlidersIcon, TrashIcon } from "@/components/icons";
 import { Select } from "@/components/select";
 import { Tag } from "@/components/tag";
+import { toast } from "@/components/toast";
 
 /** One saved value with its name, such as a preset or a version you kept. */
 export type InspectorVersion<T> = {
@@ -197,6 +199,9 @@ export function Inspector<T>({
   }, [saved, storageKey]);
 
   const [status, setStatus] = useState("");
+  const versionRow = useRef<HTMLDivElement>(null);
+  /* Labels removed this visit stay spoken for, so Undo never brings back a second "Version 2". */
+  const removed = useRef(new Set<string>());
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(copiedTimer.current), []);
@@ -210,7 +215,7 @@ export function Inspector<T>({
   const differs = defaultValue !== undefined && !same(value, defaultValue);
 
   const save = () => {
-    const taken = new Set(saved.map((s) => s.label));
+    const taken = new Set([...saved.map((s) => s.label), ...removed.current]);
     let n = saved.length + 1;
     while (taken.has(`Version ${n}`)) n++;
     const label = `Version ${n}`;
@@ -218,9 +223,19 @@ export function Inspector<T>({
     setStatus(`Saved as ${label}.`);
   };
   const remove = (i: number) => {
-    const label = saved[i]?.label;
-    setSaved((list) => list.filter((_, j) => j !== i));
-    if (label) setStatus(`Deleted ${label}.`);
+    const version = saved[i];
+    if (!version) return;
+    removed.current.add(version.label);
+    setSaved((list) => list.filter((v) => v !== version));
+    setStatus("");
+    const back = () => setSaved((list) => (list.includes(version) ? list : [...list.slice(0, i), version, ...list.slice(i)]));
+    const shown = toast({ message: `${version.label} deleted`, action: { label: "Undo", keys: "⌘Z", onClick: back } });
+    if (!shown) setStatus(`Deleted ${version.label}.`);
+    /* The trash key leaves with the version, so focus moves to the list, or to Save once the list is empty. */
+    requestAnimationFrame(() => {
+      const row = versionRow.current;
+      (row?.querySelector<HTMLElement>('[role="combobox"]:enabled') ?? row?.querySelector<HTMLElement>("button:last-of-type:enabled"))?.focus({ preventScroll: true });
+    });
   };
 
   const rows = checks ? checks(value) : [];
@@ -274,7 +289,7 @@ export function Inspector<T>({
 
       {open && (
         <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
+          <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select
                 aria-label="Version"

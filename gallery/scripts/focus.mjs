@@ -20,6 +20,10 @@
  *   in it, and one more Tab leaves it.
  * - dialog-mouse: in every world, a mouse click on an open dialog's Cancel lands on Cancel, not on the scrim behind it,
  *   and the click closes the dialog (the page behind takes no clicks, so a panel that loses its own takes none either).
+ * - delete-said: in Depth and Press, typing the name and pressing Enter deletes the studio, and the words for it are
+ *   written into a live region that is not hidden behind the closing dialog (WCAG 4.1.3).
+ * - inspector-undo: in Press, Depth and Plain, deleting a saved version moves focus to the version list, and the
+ *   toast's Undo puts it back in its place, still chosen.
  * - form-late: Settings saves over 1.2s. Someone who goes on typing in Name while it saves keeps the field and every
  *   letter, and the answer is said in a status. Someone who waits has focus moved to the answer.
  * And on a 412 by 823 phone with the CPU slowed 4x:
@@ -274,6 +278,77 @@ const SCENARIOS = {
       style.textContent = '[role="dialog"]{pointer-events:none!important}';
       document.head.append(style);
     }),
+  },
+  "delete-said": {
+    context: DESKTOP,
+    async run(pg) {
+      for (const world of ["flat", "press"]) {
+        await open(pg, `${world}/settings`);
+        await pg.evaluate(() => {
+          window.__said = [];
+          new MutationObserver((changes) => {
+            for (const { target } of changes) {
+              const live = (target instanceof Element ? target : target.parentElement)?.closest('[aria-live], [role="status"]');
+              if (live?.textContent.includes("deleted")) window.__said.push(!live.closest('[aria-hidden="true"], [inert]'));
+            }
+          }).observe(document.body, { subtree: true, childList: true, characterData: true });
+        });
+        await pg.locator("main button", { hasText: /^Delete( studio)?$/ }).first().click();
+        const name = pg.locator('[role="dialog"] input').first();
+        await name.fill("Halo Studio");
+        await name.press("Enter");
+        await pg.waitForTimeout(900);
+        const said = await pg.evaluate(() => window.__said);
+        if (!said.includes(true)) return `#${world}/settings: the delete is ${said.length ? "said only while hidden" : "not said"}`;
+      }
+      return "";
+    },
+    broken: () => new MutationObserver(() => document.querySelectorAll('[aria-live], [role="status"]').forEach((el) => el.setAttribute("aria-hidden", "true")))
+      .observe(document, { subtree: true, childList: true }),
+  },
+  "inspector-undo": {
+    context: DESKTOP,
+    async run(pg) {
+      for (const world of ["press", "flat", "plain"]) {
+        await open(pg, `${world}/inspector`);
+        await pg.evaluate(() => localStorage.clear());
+        await open(pg, `${world}/inspector`);
+        await pg.locator("main button", { hasText: /^Variants/ }).first().click();
+        const panel = pg.getByRole("region", { name: "Project card" }).first();
+        const list = panel.getByRole("combobox", { name: "Version" });
+        const save = panel.getByRole("button", { name: "Save", exact: true });
+        const versions = async () => {
+          await list.click();
+          const names = (await pg.getByRole("option").allInnerTexts()).map((t) => t.trim());
+          await pg.keyboard.press("Escape");
+          await pg.waitForTimeout(300);
+          return names.join(", ");
+        };
+        await save.click();
+        await panel.getByRole("button", { name: "Reset" }).click();
+        await save.click();
+        await list.click();
+        await pg.getByRole("option", { name: "Version 1" }).click();
+        await pg.waitForTimeout(300);
+        await panel.getByRole("button", { name: "Delete Version 1" }).press("Enter");
+        await pg.waitForTimeout(400);
+        const at = `#${world}/inspector`;
+        if (!(await list.evaluate((el) => el === document.activeElement))) return `${at}: after the delete, focus is on ${await active(pg)}`;
+        if ((await versions()) !== "Version 2") return `${at}: the delete left "${await versions()}"`;
+        const undo = pg.locator("[data-toast-id]", { hasText: "Version 1 deleted" }).getByRole("button", { name: /Undo/ });
+        if (!(await undo.count())) return `${at}: no toast with Undo`;
+        await undo.click();
+        await pg.waitForTimeout(500);
+        const back = await versions();
+        if (back !== "Version 1, Version 2") return `${at}: Undo left "${back}"`;
+        const chosen = (await list.innerText()).trim();
+        if (chosen !== "Version 1") return `${at}: after Undo the list says "${chosen}"`;
+      }
+      return "";
+    },
+    broken: () => document.addEventListener("click", (e) => {
+      if (e.target.closest?.("[data-toast-id] button")) e.stopImmediatePropagation();
+    }, true),
   },
   "form-late": {
     context: DESKTOP,

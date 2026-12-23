@@ -11,9 +11,9 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["type", "select", "drag", "press"],
   summary:
-    "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart behind a slide to confirm. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one accent fill.",
+    "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one accent fill.",
   summaryByWorld: {
-    flat: "An account's settings as rows, with no title and no boxes: grey section labels over rows whose names are the loud thing, switches at the row's end, and Change and Delete that wait for the pointer or focus. Change opens a dialog with one field; Delete asks first and says what it removes.",
+    flat: "An account's settings as rows, with no title and no boxes: grey section labels over rows whose names are the loud thing, switches at the row's end, and Change and Delete that wait for the pointer or focus. Change opens a dialog with one field; Delete says what it removes and asks for the studio's name.",
   },
   tiers: ["instant", "expressive"],
   block: "settings",
@@ -36,9 +36,9 @@ function PhoneDemo() {
 }
 
 const DESKTOP_CAPTION =
-  "One column, each section a heading under a hairline. Clear the name and press Save: the list on top says one thing to fix and takes focus, its link moves to the field, and the field says it too. Fix it and save: the button shows its loading state, then the words say it is saved. Cancel puts back every saved value. Deleting the studio is apart from the form and is never saved with it: slide the thumb to the end, or press it and confirm with the keys.";
+  "One column, each section a heading under a hairline. Clear the name and press Save: the list on top says one thing to fix and takes focus, its link moves to the field, and the field says it too. Fix it and save: the button shows its loading state, then the words say it is saved. Cancel puts back every saved value. Deleting the studio is apart from the form and is never saved with it: press Delete studio and type the studio's name, and the red key lights.";
 const PHONE_CAPTION =
-  "One column. The fields and the controls grow to 44px for a finger, Save and Cancel go full width with Save on top, and the slide to confirm spans the column.";
+  "One column. The fields and the controls grow to 44px for a finger, Save and Cancel go full width with Save on top, and Delete studio sits at the start of its section.";
 
 export default function SettingsPage() {
   return (
@@ -57,7 +57,7 @@ export default function SettingsPage() {
               title: "Rows",
               code: "Settings",
               caption:
-                "The name of each setting is the loud thing; sections are grey labels and nothing is boxed. A switch takes effect at once. Rest the pointer on Name or Email, or tab to it, and Change appears; it opens a dialog with one field, and Esc cancels. Delete asks before it removes anything and can be undone.",
+                "The name of each setting is the loud thing; sections are grey labels and nothing is boxed. A switch takes effect at once. Rest the pointer on Name or Email, or tab to it, and Change appears; it opens a dialog with one field, and Esc cancels. Delete says what goes and waits for the studio's name, because it cannot be undone.",
             },
             matte: { demo: <DesktopDemo />, caption: DESKTOP_CAPTION },
           }}

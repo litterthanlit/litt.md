@@ -1,12 +1,14 @@
 /**
- * Confirm: a deliberate yes to something that cannot be undone, such as deleting a project, made by sliding a thumb
- * to the end of its track or by holding a button until it fills (taste/anatomies.md, "Confirm"). It asks for more than a
- * tap, so a stray press on a phone does nothing. Anything that can be undone gets an Undo toast and no confirm.
+ * Confirm: a deliberate yes to a weighty action, such as publishing, sending, accepting, cancelling a plan or updating
+ * firmware, made by sliding a thumb to the end of its track or by holding a button until it fills (taste/anatomies.md,
+ * "Confirm"). It asks for more than a tap, so a stray press on a phone does nothing. It is never for deleting: a
+ * deletion that cannot be undone asks you to type the thing's name in a Dialog, and a small one that can be undone just
+ * happens, with Undo in a toast.
  *
- * - Anatomy: the loud thing is the track's words, which name the thing ("Slide to delete Atelier Nord"). At rest it is
+ * - Anatomy: the loud thing is the track's words, which name the thing ("Slide to publish Atelier Nord"). At rest it is
  *   the track and its words, nothing else. Let go before the end and the thumb slides back to the start on the responsive
- *   tier (bounce 0). Reach the end and it confirms: the thumb stays there with a check, the track fills in red under
- *   Depth and says Done, and onConfirm runs once.
+ *   tier (bounce 0). Reach the end and it confirms: the thumb stays there with a check, the track says Done, and
+ *   onConfirm runs once.
  * - Keyboard and assistive tech: the thumb is a real button named by the label. → or End takes it to the end and
  *   confirms, and Enter, Space or a screen reader's activate does too, because a key press is already deliberate; a
  *   mouse click on the thumb does not, or the slide would be pointless. Esc while dragging sends it back. Focus is the
@@ -48,7 +50,7 @@ import { ConfirmHeatBody } from "@/worlds/heat/confirm";
 type ConfirmSize = "md" | "lg";
 
 export type ConfirmProps = {
-  /** What the gesture does, naming the thing: in the track and as the thumb's name ("Slide to delete Atelier Nord"), or on the held button ("Hold to delete Atelier Nord"). */
+  /** What the gesture does, naming the thing: in the track and as the thumb's name ("Slide to publish Atelier Nord"), or on the held button ("Hold to cancel the Studio plan"). */
   label: string;
   /** Runs once, when the thumb reaches the end, the button fills, or a key or a screen reader's activate confirms. */
   onConfirm?: () => void;
@@ -503,7 +505,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omi
 }
 
 /**
- * A deliberate yes to something that cannot be undone. `method` picks the gesture: slide a thumb to the end of a
+ * A deliberate yes to a weighty action, never a deletion. `method` picks the gesture: slide a thumb to the end of a
  * track, or hold a button until it fills.
  */
 export function Confirm({ method = "slide", ...rest }: ConfirmProps) {

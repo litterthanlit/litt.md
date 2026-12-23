@@ -2,7 +2,7 @@
 [data-material="flat"] [data-depth-part="input"] > label,
 [data-material="flat"] [data-depth-part="input"] > p {
   padding-inline: 2px;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 
@@ -72,7 +72,7 @@
 
 [data-material="flat"] [data-depth-part="dialog"] [data-decision-title] + p {
   margin-top: 4px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
 }
 
