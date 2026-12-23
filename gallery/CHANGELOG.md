@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-14 · Matte's figure at 380
+
+- **changed** `matter`, `matte-matter`: In Matte the one big figure is set at 380, the body's weight, not 300 (`--matte-w-figure`).
+
 ## 2027-03-12 · Right to left, shaped presence and key hints
 
 - **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: A button's key hint is not drawn for a coarse pointer, because a finger has no keys. `aria-keyshortcuts` still names the key.

@@ -1,6 +1,6 @@
 /**
  * Matte's scenes (scene.ts): money on paper. A limit order, the buying power behind it and the activity after it,
- * each a white card on the pale ground, held by a 0.5px ring and no border. The figure is big and light (300), rows run
+ * each a white card on the pale ground, held by a 0.5px ring and no border. The figure is big, at the body's weight (380), rows run
  * full-bleed between hairlines with a quiet icon beside the label, a gain is green and a loss is ink, and the one thing
  * to do is a lit ink key.
  */
@@ -145,7 +145,7 @@ function Activity() {
 }
 
 const scenes: Scene[] = [
-  { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
+  { id: "limit-order", title: "A limit order", line: "A large figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
   { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the ink.", Render: BuyingPower },
   { id: "adding-images", title: "Adding images", line: "Each card is one job, so the card is the progress: a soft tint crosses it while the upload runs, and clears when it is in.", Render: CaseStudyImagesDemo },
   { id: "jobs", title: "Jobs today", line: "A dashboard's jobs, each filling its own card. One waits, one failed and keeps its words, and neither has a tint.", Render: DashboardJobsDemo },

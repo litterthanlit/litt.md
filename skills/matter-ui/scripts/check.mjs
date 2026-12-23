@@ -1334,7 +1334,7 @@ console.log('Matte (data-material="matte")');
     }
     for (const n of ["spring-expressive", "dur-expressive", "ease-expressive"]) if (q.get(`--${n}`) ?.replace(/\s+/g, "") !== tok(`--${n}`)?.replace(/\s+/g, "")) matteFails.push(`matte: --${n} is ${q.get(`--${n}`) ?? "unset"}, not :root's (calm lands without Flat's extra bounce)`);
     if (tok("--ease-out")?.replace(/\s+/g, "") !== "cubic-bezier(0.23,1,0.32,1)") matteFails.push("tokens.css: --ease-out is not cubic-bezier(.23, 1, .32, 1), the calm ease");
-    for (const [n, want] of [["--matte-w-body", "380"], ["--matte-w-title", "450"], ["--matte-w-figure", "300"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
+    for (const [n, want] of [["--matte-w-body", "380"], ["--matte-w-title", "450"], ["--matte-w-figure", "380"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
     if (!/#[0-9a-f]{3,8}\b/i.test(strip(block(MATTE_RE) ?? "")) === false) matteFails.push("the calm block holds a hex value; hexes live in the --matte-* tokens above it");
     /* The bridge lives in the calm block alone. */
     const bridgeRe = /var\(--(?:background|foreground|card|muted-foreground|border|primary|primary-foreground|ring|radius)(?![\w-])/g;

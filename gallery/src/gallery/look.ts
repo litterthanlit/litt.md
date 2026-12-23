@@ -260,7 +260,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
     hero: "case-study",
     foundations: {
       color: "Neutral and matte: a pale ground (#f2f2f2, #0b0b0b at night), white paper (#171717), ink for the primary key and blue only for focus and links. Agents are four hues (sky, violet, gum, amber), as a 22% tint or a 6px dot, never a fill.",
-      type: "Geist at 380 for body, 450 for titles and 300 for the one big figure. Rows are 42px, controls 40px.",
+      type: "Geist at 380 for body and the one big figure, 450 for titles. Rows are 42px, controls 40px.",
       light: "No borders: a 0.5px ring of shadow and a glow along the top edge. The ink key and the white key are lit from above in two stops, with a hairline ring and a highlight on top.",
       shape: "Corners of 22 on cards, 18 on popovers, 14 on controls, 10 on chips, 7 on checkboxes. Pills only where something is round.",
       motion: "Flat's, kept calm: one ease (.23, 1, .32, 1), 160ms for a press or a toggle, 180ms for a menu, 300ms for a panel, and a press at 0.97.",
