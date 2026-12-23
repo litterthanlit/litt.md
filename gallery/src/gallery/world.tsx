@@ -25,6 +25,7 @@ import { lookSetup, materialOf, type Material } from "./look";
 import { onlyIn } from "./registry";
 import { CopyButton } from "./docs/copy";
 import { routeHref } from "./route";
+import { HALO_PICTURE } from "./halo-picture";
 import { ORIGIN, Start, toStart } from "./steps";
 import { scenesOf, type Scene } from "./systems";
 
@@ -75,13 +76,13 @@ const HEROES: Record<string, ComponentType<{ phone: boolean; world: string }>> =
       <div className="mx-auto w-full min-w-0 max-w-[24.375rem]">
         <DeviceProvider mode="phone">
           <AgentFrame label={`${world} in use: the Halo build chat, phone`} className="h-176">
-            <AgentChat finished label="Conversation with Matter on a phone" />
+            <AgentChat finished label="Conversation with Matter on a phone" picture={HALO_PICTURE} />
           </AgentFrame>
         </DeviceProvider>
       </div>
     ) : (
       <AgentFrame label={`${world} in use: the Halo build chat`} className="h-180">
-        <AgentChat />
+        <AgentChat picture={HALO_PICTURE} />
       </AgentFrame>
     ),
 };
