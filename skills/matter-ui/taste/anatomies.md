@@ -434,6 +434,6 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
-- **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data.
+- **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data. When an edge you move lines up with another (a clip's start or end, two stacked dividers), one ink hairline (1px `--fg`, `CanvasText` in forced colors) runs the panel's height there, starting under a ruler so it cuts no words, and the value says "lined up". It is there or it is not, never fades, and never shows before you move something.
 - **Matte:** ink primary, corners 22 (panel), 14 (well), 10 (controls), held by a 0.5px ring.
 - **Heat:** black slab, cream words, amber, square corners.

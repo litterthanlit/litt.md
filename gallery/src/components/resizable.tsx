@@ -19,6 +19,9 @@
  * - Accessibility: each handle is a separator with aria-valuenow (the size of the panel before it), aria-valuemin,
  *   aria-valuemax and aria-controls pointing at that panel, named by `label` ("Resize the file tree").
  * - Flat: no hairline; the handle is a small grey grip pill that darkens on hover and drag.
+ * - Rack: when the side-by-side divider you move lines up with another one in the outermost group (two splits stacked
+ *   one above the other), an ink hairline runs the group's full height there, and the handle's value says "lined up".
+ *   It is there or it is not, stays while they meet, and never shows before you move a divider. Nothing snaps.
  */
 import {
   Children,
@@ -35,6 +38,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { useMaterial } from "@/motion";
+import { HAIRLINE, lineUp } from "@/motion/hand";
 
 type Direction = "horizontal" | "vertical";
 
@@ -55,6 +60,24 @@ type GroupCtx = {
 };
 
 const GroupContext = createContext<GroupCtx | null>(null);
+
+/** Rack's lined-up dividers, held by the outermost group so that a nested group's handle can meet another's. */
+type LineCtx = {
+  root: RefObject<HTMLDivElement | null>;
+  /** The handle the person moved last. Only it draws the line. */
+  moved: string | null;
+  /** Where the line stands, in px from the group's left edge. */
+  at: number | null;
+  /** The group's size, so the moved handle measures again when the window changes it. */
+  size: string;
+  take: (handle: string) => void;
+  show: (at: number | null) => void;
+  /** A divider has come: measure again. */
+  join: () => void;
+  /** A divider has gone: its line goes with it, and the one that stays measures again. */
+  leave: (handle: string) => void;
+};
+const LineContext = createContext<LineCtx | null>(null);
 const SlotContext = createContext<number>(0);
 
 /** Starting sizes: each panel's defaultSize, the rest shared evenly among the panels without one, scaled to 100. */
@@ -94,6 +117,28 @@ export function ResizablePanelGroup({ direction = "horizontal", autoSaveId, onLa
   const latest = useRef(sizes);
   latest.current = sizes;
   const group = useRef<HTMLDivElement>(null);
+
+  const rack = useMaterial() === "rack";
+  const outer = useContext(LineContext);
+  const draws = rack && !outer;
+  const [moved, take] = useState<string | null>(null);
+  const [at, show] = useState<number | null>(null);
+  /* Only there to render again, so the moved handle measures: a divider that comes or goes renders no other. */
+  const [, setDividers] = useState(0);
+  const join = () => setDividers((n) => n + 1);
+  const leave = (handle: string) => {
+    take((m) => (m === handle ? null : m));
+    show(null);
+    join();
+  };
+  const [size, setSize] = useState("");
+  useLayoutEffect(() => {
+    const el = group.current;
+    if (!draws || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setSize(`${el.clientWidth}x${el.clientHeight}`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [draws]);
 
   /* A saved layout comes back after the first render, so the server and the browser agree on the first one. */
   useLayoutEffect(() => {
@@ -148,12 +193,13 @@ export function ResizablePanelGroup({ direction = "horizontal", autoSaveId, onLa
   };
 
   let panelIndex = -1;
-  return (
+  const view = (
     <GroupContext value={{ direction, sizes, specs, ids, group, resize, reset, settle }}>
       <div
         ref={group}
         data-direction={direction}
-        className={"flex min-h-0 min-w-0 " + (direction === "horizontal" ? "flex-row" : "flex-col") + " " + className}
+        /* Positioned for Rack's line, at no weight, so a caller's `absolute` or `fixed` still wins. */
+        className={"flex min-h-0 min-w-0 " + (direction === "horizontal" ? "flex-row " : "flex-col ") + (draws ? "[:where(&)]:relative " : "") + className}
       >
         {parts.map((part, i) => {
           if (part.type === ResizablePanel) panelIndex++;
@@ -164,9 +210,12 @@ export function ResizablePanelGroup({ direction = "horizontal", autoSaveId, onLa
             </SlotContext>
           );
         })}
+        {draws && at !== null && <span aria-hidden="true" data-lineup="" className={HAIRLINE} style={{ left: at }} />}
       </div>
     </GroupContext>
   );
+  /* Always the same tree, so a material that changes after hydration remounts no panel. */
+  return <LineContext value={draws ? { root: group, moved, at, size, take, show, join, leave } : outer}>{view}</LineContext>;
 }
 
 export type ResizablePanelProps = {
@@ -217,6 +266,27 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
   const { direction, sizes, specs, ids, group, resize, reset, settle } = ctx;
   const [dragging, setDragging] = useState(false);
   const horizontal = direction === "horizontal";
+  const line = useContext(LineContext);
+  const self = useId();
+  const own = useRef<HTMLDivElement>(null);
+  const mine = horizontal && line?.moved === self;
+  /* Measured after every render, since a move renders this handle's group. */
+  useLayoutEffect(() => {
+    const root = line?.root.current;
+    const el = own.current;
+    if (!mine || !root || !el) return;
+    const origin = root.getBoundingClientRect().left + root.clientLeft;
+    const left = (h: Element) => h.getBoundingClientRect().left - origin;
+    const others = Array.from(root.querySelectorAll("[data-divider]")).filter((h) => h !== el && h.getClientRects().length > 0);
+    line.show(lineUp([left(el)], others.map(left)));
+  });
+  const latest = useRef(line);
+  latest.current = line;
+  useLayoutEffect(() => {
+    latest.current?.join();
+    return () => latest.current?.leave(self);
+  }, [self]);
+  const lined = mine && line?.at !== null;
   const spec = specs[before];
   if (!spec || !specs[before + 1]) return null;
 
@@ -237,6 +307,7 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
 
     const move = (ev: PointerEvent) => {
       const moved = ((horizontal ? ev.clientX : ev.clientY) - from) * (rtl ? -1 : 1);
+      if (moved && horizontal) line?.take(self);
       resize(before, start[before]! + (moved / room) * 100, start);
     };
     const up = () => {
@@ -261,14 +332,18 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
     const to = e.key === grow ? now + by : e.key === shrink ? now - by : e.key === "Home" ? spec.minSize : e.key === "End" ? spec.maxSize : null;
     if (to === null) return;
     e.preventDefault();
+    if (horizontal) line?.take(self);
     resize(before, to);
     settle();
   };
 
   return (
     <div
+      ref={own}
       role="separator"
       tabIndex={0}
+      data-divider={horizontal ? "" : undefined}
+      aria-valuetext={lined ? `${Math.round(sizes[before] ?? 0)}%, lined up` : undefined}
       aria-label={label}
       aria-orientation={horizontal ? "vertical" : "horizontal"}
       aria-controls={ids[before]}
@@ -278,7 +353,10 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
       data-dragging={dragging ? "" : undefined}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
-      onDoubleClick={() => reset(before)}
+      onDoubleClick={() => {
+        if (horizontal) line?.take(self);
+        reset(before);
+      }}
       className={[
         "relative z-10 shrink-0 touch-none bg-line [-webkit-tap-highlight-color:transparent]",
         /* Flat: no line; a small grey grip pill stands at the middle of the handle. */
