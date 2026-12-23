@@ -19,6 +19,13 @@ Reinstall `matter` first: the new field, slab, sheet and card looks live in it. 
 - **fixed** `button`, `matte-button`: In Matte a disabled button can be read. Its words are darker, and a hairline ring holds a key's shape. A ghost stays words alone.
 - **changed** `matter`, `matte-matter`, `button`, `input`, `select`, `matte-button`, `matte-input`, `matte-select`: Matte's controls are 32, 44 and 56px tall, the same as every other world. The other worlds are unchanged. They were 32, 40 and 48. A medium button or field is 4px taller and a large button 8px, so check a layout that was set to the old heights. To keep them, set `--control-md: 40px` and `--control-lg: 48px` after the tokens.
 
+## 2027-02-28 · One hairline when edges line up
+
+In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.
+
+- **added** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: `lineUp(moving, fixed)` in `hand.ts` returns the fixed edge that a moving edge lines up with, within half a px, or null. `HAIRLINE` is the look of the line: 1px of ink over the content, `CanvasText` in forced colors.
+- **changed** `resizable`, `press-resizable`, `flat-resizable`, `device-resizable`, `plain-resizable`, `rack-resizable`, `heat-resizable`, `matte-resizable`: In Rack, when the upright divider you move lines up with another one in the outermost group, an ink hairline runs the group's full height there and the handle's value says "lined up". The line goes when a divider that made it is removed. Nothing snaps. Nothing to change in your code.
+
 ## 2027-02-25 · Avatar's fallback on a server-rendered page
 
 - **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.
