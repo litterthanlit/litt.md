@@ -1,28 +1,19 @@
 /**
- * Depth pairs Install with Usage, followed by Use when and Skip when. Other worlds
- * put those choices before Usage. Each section is an h2 with an id, so it can be
- * linked. (The gallery routes by hash, so a bare #props would open a page called
- * "props". The ids are there for in-page use until the router learns sections.)
- *
- * Weight by role (R8): section titles at 500, small and muted (quiet, plans/024 phase 0), text at 400, table headers at the label weight.
- * Hierarchy comes from weight and ink, and spacing follows foundations.md (Text spacing):
- * sections 48px apart, blocks 16px apart, and a section's title 4px above its first content.
+ * The docs under a part's stages, in one order for every world: Install, Usage, Use when and Skip when, Props, Keyboard,
+ * Accessibility. Each section is an h2 with an id, so it can be linked (jump-row.tsx). Looks are part-docs.css.
  */
 import { useContext, useId, useState, type ReactNode } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { listIn, WorldContext, type PageDocs } from "../kit";
-import { useCustomize } from "../customize-state";
 import { componentDoc } from "../docs-data";
-import { lookNote, lookSetup, worldPageOf } from "../look";
+import { worldPageOf } from "../look";
 import { CodeBlock } from "./code-block";
-import { CopyButton } from "./copy";
-import { documentedExports, installCommands, REGISTRIES_ENTRY, shortInstallCommand, SITE, usageSnippet, worldInstallWords } from "./copy-prompt";
+import { documentedExports, installCommands, REGISTRIES_ENTRY, shortInstallCommand, usageSnippet } from "./copy-prompt";
 import { PropsTable } from "./props-table";
-import "./depth-install.css";
 
 /* A title takes focus after a jump from the row under the h1 (jump-row.tsx), so it has tabindex -1, as the h1 does. */
-const HEADING = "-mb-3 scroll-mt-24 text-small font-title text-fg-muted text-balance outline-none";
+const HEADING = "scroll-mt-24 text-balance outline-none";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -74,13 +65,9 @@ function PropsSection({ children }: { children: ReactNode }) {
   );
 }
 
-/* Under Flat, which draws no lines between things, space alone holds the docs apart (plans/audits/flat.md, finding 9). */
-const FLAT_ROWS = "in-[[data-material=flat],[data-material=matte]]:divide-y-0 in-[[data-material=flat],[data-material=matte]]:border-y-0";
-
-/** Hairline rows, like every other list in the gallery; under Flat, rows held apart by space. */
-function Rows({ items, label }: { items: string[]; label?: string }) {
+function Rows({ items }: { items: string[] }) {
   return (
-    <ul aria-label={label} className={"max-w-[65ch] divide-y divide-line border-y border-line " + FLAT_ROWS}>
+    <ul className="max-w-[65ch]">
       {items.map((item) => (
         <li key={item} className="py-3 text-small text-fg-muted">
           {item}
@@ -92,16 +79,16 @@ function Rows({ items, label }: { items: string[]; label?: string }) {
 
 function Keyboard({ rows }: { rows: NonNullable<PageDocs["keyboard"]> }) {
   return (
-    <table className="w-full max-w-[65ch] border-collapse text-left">
+    <table className="w-full max-w-[65ch] text-left">
       <thead>
-        <tr className="border-b border-line text-caption text-fg-subtle in-[[data-material=flat],[data-material=matte]]:border-b-0">
+        <tr className="text-caption text-fg-subtle">
           <th scope="col" className="w-2/5 py-3 pr-6">Keys</th>
           <th scope="col" className="py-3">What it does</th>
         </tr>
       </thead>
       <tbody>
         {rows.map(([keys, does]) => (
-          <tr key={keys.join("+") + does} className="border-b border-line align-top in-[[data-material=flat],[data-material=matte]]:border-b-0">
+          <tr key={keys.join("+") + does} className="align-top">
             <th scope="row" className="py-3 pr-6 text-left">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {keys.map((k, i) => (
@@ -120,81 +107,48 @@ function Keyboard({ rows }: { rows: NonNullable<PageDocs["keyboard"]> }) {
   );
 }
 
-const mono = "font-mono text-fg-muted";
-
-export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }) {
+export function DocsSections({ docs }: { docs: PageDocs }) {
   const components = docs.components.map(componentDoc);
   const exportDocs = documentedExports(docs, components);
-  const { look } = useCustomize();
   /* Use when, Skip when and Accessibility in this world's own words (listIn), or the shared lists. */
   const own = useContext(WorldContext);
   /* A page in a world installs that world's own items, which draw what the page shows. */
   const world = worldPageOf(location.pathname, location.hash);
-  const note = world ? null : lookNote(look);
-  const depth = world?.id === "flat";
-  const usage = (
-    <Section id="usage" title="Usage">
-      <CodeBlock code={usageSnippet(docs, components)} label="Usage code" className={depth ? "depth-example" : ""} />
-    </Section>
-  );
 
   return (
-    <div className={depth ? "depth-doc-sections" : "grid gap-12 border-t border-line pt-12 in-[[data-material=flat],[data-material=matte]]:border-t-0"}>
+    <div className="part-doc-sections">
       <Section id="install" title="Install">
-        <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" className={depth ? "depth-example" : ""} />
-        {depth ? (
-          <div className="depth-setup">
-            <p>
-              Run in a shadcn project with Tailwind CSS v4. Set <code>data-material="{world.attribute}"</code> on <code>&lt;html&gt;</code> to enable Depth.
-            </p>
-            <details>
-              <summary>Other install options <ChevronDownIcon /></summary>
-              <div>
-                <p>To include every world, use this command instead.</p>
-                <CodeBlock code={installCommands(components, undefined, docs)} lang="shell" label="All worlds install command" className="depth-example" />
-                <p>For short names, add this entry to <code>components.json</code>.</p>
-                <CodeBlock code={REGISTRIES_ENTRY} lang="shell" label="Registry entry" className="depth-example" />
-                <p>Then install with the <code>@matter</code> prefix.</p>
-                <CodeBlock code={shortInstallCommand(components, docs)} lang="shell" label="Short install command" className="depth-example" />
-              </div>
-            </details>
-          </div>
-        ) : (
-          <>
-            {needs && <p className="max-w-[65ch] text-small text-fg-subtle">{needs}</p>}
-            {world && <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">{worldInstallWords(world)}</p>}
-            {/* The gallery can show a look the registry does not install, so the command alone would not give you this page. */}
-            {note && (
-              <div data-fun-cue="" className="flex max-w-[65ch] flex-wrap items-center gap-x-3 gap-y-1">
-                <p className="text-small text-fg-subtle">{note}</p>
-                <CopyButton text={lookSetup(look, SITE)} variant="ghost">
-                  Copy setup
-                </CopyButton>
-              </div>
+        <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" className="doc-example" />
+        <div className="doc-setup">
+          <p>
+            Run in a shadcn project with Tailwind CSS v4.{" "}
+            {world?.attribute ? (
+              <>
+                Set <code>data-material="{world.attribute}"</code> on <code>&lt;html&gt;</code> to enable {world.name}.
+              </>
+            ) : (
+              world && `${world.name} is the default, so nothing goes on <html>.`
             )}
-            <p className="max-w-[65ch] text-small text-fg-subtle [overflow-wrap:anywhere]">
-              {world ? (
-                <>
-                  Every world's body in one install instead: <span className="whitespace-pre-line font-mono text-fg-muted">{installCommands(components, undefined, docs)}</span>, or{" "}
-                  <span className={mono}>{shortInstallCommand(components, docs)}</span> with <span className={mono}>{REGISTRIES_ENTRY}</span> in
-                  components.json.
-                </>
-              ) : (
-                <>
-                  Prefer short names? Put <span className={mono}>{REGISTRIES_ENTRY}</span> in components.json, then run{" "}
-                  <span className={mono}>{shortInstallCommand(components, docs)}</span>.
-                </>
-              )}{" "}
-              Installed tokens carry a matter prefix, like <span className={mono}>--matter-accent</span> and{" "}
-              <span className={mono}>bg-matter-surface-1</span>, so they never collide with yours.
-            </p>
-          </>
-        )}
+          </p>
+          <details>
+            <summary>Other install options <ChevronDownIcon /></summary>
+            <div>
+              <p>To include every world, use this command instead.</p>
+              <CodeBlock code={installCommands(components, undefined, docs)} lang="shell" label="All worlds install command" className="doc-example" />
+              <p>For short names, add this entry to <code>components.json</code>.</p>
+              <CodeBlock code={REGISTRIES_ENTRY} lang="shell" label="Registry entry" className="doc-example" />
+              <p>Then install with the <code>@matter</code> prefix. Installed tokens carry it too, like <code>--matter-accent</code>.</p>
+              <CodeBlock code={shortInstallCommand(components, docs)} lang="shell" label="Short install command" className="doc-example" />
+            </div>
+          </details>
+        </div>
       </Section>
 
-      {depth && usage}
+      <Section id="usage" title="Usage">
+        <CodeBlock code={usageSnippet(docs, components)} label="Usage code" className="doc-example" />
+      </Section>
 
-      <div className={depth ? "depth-guidance" : "grid gap-12 sm:grid-cols-2 sm:gap-x-12"}>
+      <div className="doc-guidance">
         <Section id="use-when" title="Use when">
           <Rows items={listIn(docs, "use", own)} />
         </Section>
@@ -202,8 +156,6 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
           <Rows items={listIn(docs, "skip", own)} />
         </Section>
       </div>
-
-      {!depth && usage}
 
       <PropsSection>
         {exportDocs.map((e) => (

@@ -8,16 +8,13 @@ export const meta: PageMeta = {
   id: "heatmap",
   title: "Heatmap",
   lede: "How much, in four steps of one hue.",
-  ledeByWorld: {
-    flat: "How much, in four steps of the ink.",
-  },
   order: 1.0008,
   group: "Charts",
   verbs: ["hover"],
   summary:
     "A dot matrix whose depth says how much: usage per day, deploys per week, mail per hour. One data hue in four steps over an empty dot, labels in tabular figures, a tooltip on hover, touch and focus, and a legend from less to more.",
   summaryByWorld: {
-    flat: "A grid of small rounded squares on white paper whose depth says how much: reads by hour, posts per week, replies per day. With no hue the four steps are the ink, from a light grey to the full ink, over an empty square; hover pops a square and floats an ink pill tooltip with its count.",
+    flat: "A grid of small rounded squares on white paper whose depth says how much: reads by hour, posts per week, replies per day. One hue in four steps over an empty square; hover pops a square and floats an ink pill tooltip with its count.",
   },
   fun: "The grid arrives in two waves, the peaks last; move over it and a lens follows the pointer.",
   tiers: ["instant", "responsive"],
@@ -339,7 +336,7 @@ function MinutesTile() {
   );
 }
 
-/* ---------- Flat's own (v1.22): reads by hour on one white paper, four steps of the ink ---------- */
+/* ---------- Flat's own (v1.22): reads by hour on one white paper, four steps of one hue ---------- */
 
 const FLAT_SLOTS = ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"];
 const FLAT_TICKS = [
@@ -400,7 +397,7 @@ function ReadsWeekDemo() {
   );
 }
 
-/** Flat's wider variant: a full year of notes on one white paper, still in the four steps of the ink. */
+/** Flat's wider variant: a full year of notes on one white paper, still in the four steps of one hue. */
 function NotesYearDemo() {
   return (
     <div data-part="paper" className="matter-paper grid w-full max-w-3xl min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
@@ -534,7 +531,7 @@ export default function HeatmapPage() {
             title: "A year of notes",
             code: "NotesYearDemo",
             caption:
-              "Seven weekday rows by fifty-three weeks on one white paper, in the four steps of the ink. The squares keep their size and scroll sideways inside their box on a narrow screen while the weekday labels stay put.",
+              "Seven weekday rows by fifty-three weeks on one white paper, in the four steps of one hue. The squares keep their size and scroll sideways inside their box on a narrow screen while the weekday labels stay put.",
           },
           device: { demo: <TakesYearDemo />, title: "A year of takes", code: "TakesYearDemo" },
         }}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowUpIcon, CheckCircleIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CodeIcon, DownloadIcon, FolderIcon, LockIcon, PauseIcon, PlayIcon, UndoIcon } from "@/components/icons";
 import { useMotionDial } from "@/motion";
-import { useViewerOpen } from "../flat-viewer";
+import { useViewerOpen } from "../viewer";
 import { useSelfRun } from "../self-run";
 import alpine from "./alpine.svg?raw";
 import folder from "./folder.svg";
