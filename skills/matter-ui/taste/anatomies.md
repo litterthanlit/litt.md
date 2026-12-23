@@ -74,7 +74,13 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - One primary per view; its key hint sits inside it, in grey.
 - Pending keeps the width and the words; a spinner takes the key hint's place, so nothing moves.
 - Danger is red words until a dialog makes it the confirm, the only red fill in the system.
+- In Depth the rim of a primary or secondary button catches light that follows the finger; it says nothing, so it is not drawn on touch or with reduced motion.
 - Props: `variant`, `icon`, `keys`, `pending`, `size`.
+
+## Card
+**Loud:** its title.
+- One object on a surface of its own; a linked card is one real link over the whole of it.
+- In Depth its rim catches the light that follows the finger, unless a button inside it is nearer.
 
 ## Field
 **Loud:** what you typed.
@@ -99,6 +105,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Slider
 **Loud:** the value, in ink at weight on the label's line, tabular.
 - A thin recessed track; the filled part is a data mark, never the accent.
+- In Depth the bead stretches the way a hand moves it, never past the track's end; a key moves it at once.
 - End labels are words, and only when the ends mean something.
 - Props: `label`, `value`, `onValueChange`, `range`, `format`.
 
