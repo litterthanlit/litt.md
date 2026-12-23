@@ -2,7 +2,7 @@
  * The gallery's search menu (search.tsx opens it): Matter UI's Command menu over every component in the names list's groups,
  * then the site's own pages and a few of the Customize choices as actions. It loads the first time someone searches.
  *
- * - With a `world`, it lists only that world's components and opens each in that world (the discovery toolbar's search).
+ * - With a `world`, it lists only that world's components, screens and blocks and opens each in that world.
  * - A page's row is its title, so it matches what people call a component; picking it opens the page by its hash.
  * - The actions say what they will do from where you are ("Turn fun mode on", "Dark theme"), so the list only offers
  *   a change, never the current state.
@@ -21,7 +21,7 @@ type Action = { id: string; label: string; icon?: CommandItem["icon"]; run: () =
 
 export default function SearchMenu({ open, onOpenChange, world }: { open: boolean; onOpenChange: (open: boolean) => void; world?: Material }) {
   const { shownTheme, setTheme, look } = useCustomize();
-  /* Inside a world the menu finds that world's components and opens them there, and leaves the site's own pages out. */
+  /* Inside a world the menu finds that world's components, screens and blocks and opens them there, and leaves the site's own pages out. */
   const material = world ?? look.material;
 
   const themes: [ThemeChoice, string, CommandItem["icon"]][] = [
@@ -38,7 +38,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
   const groupNames = [
     ...(!world ? ["Worlds"] : []),
     ...explicitCategories,
-    ...PAGE_GROUPS.filter((g) => g !== "Worlds" && (!world || g !== "Blocks") && !explicitCategories.includes(g)),
+    ...PAGE_GROUPS.filter((g) => g !== "Worlds" && !explicitCategories.includes(g)),
   ];
   /* Components first, since they are what people come to find; the site's own pages and the actions after them. */
   const listed = (g: string) => pages.filter((p) => (p.category ?? p.group) === g && !(world && p.world) && inWorld(p, material));
@@ -67,5 +67,5 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     }
   };
 
-  return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} placeholder={world ? "Search components" : "Search pages and actions"} />;
+  return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} placeholder={world ? "Search components, screens and blocks" : "Search pages and actions"} />;
 }
