@@ -4,6 +4,19 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-09 · Deleting asks you to type
+
+A deletion that cannot be undone now asks you to type the thing's name, in every world. Slide and hold to confirm are for other weighty actions: publish, send, accept, cancel a plan, update firmware.
+
+- **changed** `settings`: Delete studio is a danger button that opens a dialog, in place of the slide. The dialog says what goes and keeps its red key unavailable until you type the studio's name, ignoring case and outer spaces. In Depth the same question replaces the one-press confirm, and the Undo after it is gone, because the delete is for good. Nothing to change in your code.
+- **changed** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: Its guidance and examples are about weighty actions, never deleting. If you use Confirm to delete something, move that to a Dialog that asks for the name.
+- **changed** `matter`, `flat-matter`: Depth's confirmed track keeps its grey pill and says Done, and its hold button rests and fills like any other, with no red: nothing was deleted, so there is nothing to warn about. Reinstall `matter` to get it.
+- **fixed** `button`, `matte-button`: In Matte, a dialog's red confirm can be seen. The white key's light was drawn over the red fill, so the words were white on white by day.
+- **fixed** `settings`: In Depth the delete is said by a toast, as in the other worlds. The line that said it was written while the page was still hidden behind the closing dialog, so a screen reader could miss it.
+- **changed** `inspector`, `press-inspector`, `flat-inspector`, `device-inspector`, `plain-inspector`, `rack-inspector`, `heat-inspector`, `matte-inspector`: Deleting a saved version shows a toast with Undo (⌘Z), which puts it back in its place, and focus moves to the version list. Mount the Toaster once near your root; without one the panel only says what it deleted. It now installs `toast`.
+- **changed** `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`: The panel is solid in every world, so nothing on the page shows through behind the title, and in forced colors it has a border. In Plain the two keys stand 20px apart, clear of the corner marks.
+- **changed** `matter`, `flat-matter`: In Depth a disabled button lies flat, with a faint tint and paler words, and no longer looks like a white key waiting to be pressed. A dialog's description and a field's label grow with the reader's text size. Reinstall `matter` to get both.
+
 ## 2027-03-08 · Matte: white fields, a slab slider, forms on paper, and a card that fills
 
 Reinstall `matter` first: the new field, slab, sheet and card looks live in it. Then reinstall the parts you use. The other worlds get `CardProgress` and calmer sliders, and look the same otherwise.

@@ -12,6 +12,7 @@ import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
 import { SpringEditor } from "@/components/spring-editor";
 import { Switch } from "@/components/switch";
+import { Toaster } from "@/components/toast";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -648,50 +649,52 @@ function AutoFilterInspectorDemo() {
 export default function InspectorPage() {
   return (
     <Page meta={meta} docs={docs} tile={<InspectorTile />} tileByWorld={{ device: <TakeCardInspectorTile />, flat: <PostCardInspectorTile />, rack: <TrackInspectorTile /> }}>
-      <Stage
-        title="Tune a toast"
-        tier="responsive"
-        code="ToastInspectorDemo"
-        size="lg"
-        align="start"
-        caption="Every value of the toast in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the toast leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's toast from the version list and every row fits. Copy tokens hands over CSS custom properties, and the Tokens group shows them. The chevrons turn on the responsive tier; a group snaps open and fades in, and nothing animates its height."
-        byWorld={{
-          flat: {
-            demo: <SentNoteInspectorDemo />,
-            title: "Tune a sent note",
-            code: "SentNoteInspectorDemo",
-            caption:
-              "Every value of the note a small site shows when an issue goes out, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the note leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's note from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
-          },
-          device: {
-            demo: <NoticeInspectorDemo />,
-            title: "Tune an export notice",
-            code: "NoticeInspectorDemo",
-            caption:
-              "Every value of the notice a recorder's app shows when a take is exported, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the notice leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's notice from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
-          },
-          rack: {
-            demo: <AutoFilterInspectorDemo />,
-            title: "Set a device",
-            code: "AutoFilterInspectorDemo",
-            caption:
-              "Every parameter of the Auto filter on the synth track in one panel: its type on a Segmented control, its frequency and resonance on Sliders, the LFO's amount, and Dry/Wet and the device's power under Output, which starts folded. The device beside it shows each value in words as you set it. Init and Sweep into the drop are its presets, Save keeps a version of your own, and Reset goes back to Init. The Rules group says Fits or Change for each rule: push Resonance past 90% and the filter rings. A group cuts open, and nothing animates its height.",
-          },
-        }}
-      >
-        <ToastInspectorDemo />
-      </Stage>
+      <Toaster>
+        <Stage
+          title="Tune a toast"
+          tier="responsive"
+          code="ToastInspectorDemo"
+          size="lg"
+          align="start"
+          caption="Every value of the toast in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the toast leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's toast from the version list and every row fits. Copy tokens hands over CSS custom properties, and the Tokens group shows them. The chevrons turn on the responsive tier; a group snaps open and fades in, and nothing animates its height."
+          byWorld={{
+            flat: {
+              demo: <SentNoteInspectorDemo />,
+              title: "Tune a sent note",
+              code: "SentNoteInspectorDemo",
+              caption:
+                "Every value of the note a small site shows when an issue goes out, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the note leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's note from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
+            },
+            device: {
+              demo: <NoticeInspectorDemo />,
+              title: "Tune an export notice",
+              code: "NoticeInspectorDemo",
+              caption:
+                "Every value of the notice a recorder's app shows when a take is exported, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the notice leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's notice from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
+            },
+            rack: {
+              demo: <AutoFilterInspectorDemo />,
+              title: "Set a device",
+              code: "AutoFilterInspectorDemo",
+              caption:
+                "Every parameter of the Auto filter on the synth track in one panel: its type on a Segmented control, its frequency and resonance on Sliders, the LFO's amount, and Dry/Wet and the device's power under Output, which starts folded. The device beside it shows each value in words as you set it. Init and Sweep into the drop are its presets, Save keeps a version of your own, and Reset goes back to Init. The Rules group says Fits or Change for each rule: push Resonance past 90% and the filter rings. A group cuts open, and nothing animates its height.",
+            },
+          }}
+        >
+          <ToastInspectorDemo />
+        </Stage>
 
-      <Stage
-        title="Versions you keep"
-        tier="responsive"
-        code="CardVersionsDemo"
-        align="start"
-        caption="Save keeps the current value as Version 1, Version 2 and so on, and the version list puts any of them back; while the value matches none, it says Unsaved changes. This panel passes a storageKey, so its versions are still here after a reload. A picked version can be deleted with the trash button. The groups start folded, with their summaries in the rows, and the chevron in the header folds the whole panel to its title."
-        byWorld={{ device: { demo: <TakeCardVersionsDemo />, code: "TakeCardVersionsDemo" } }}
-      >
-        <CardVersionsDemo />
-      </Stage>
+        <Stage
+          title="Versions you keep"
+          tier="responsive"
+          code="CardVersionsDemo"
+          align="start"
+          caption="Save keeps the current value as Version 1, Version 2 and so on, and the version list puts any of them back; while the value matches none, it says Unsaved changes. This panel passes a storageKey, so its versions are still here after a reload. A picked version can be deleted with the trash button, and a toast offers Undo. The groups start folded, with their summaries in the rows, and the chevron in the header folds the whole panel to its title."
+          byWorld={{ device: { demo: <TakeCardVersionsDemo />, code: "TakeCardVersionsDemo" } }}
+        >
+          <CardVersionsDemo />
+        </Stage>
+      </Toaster>
     </Page>
   );
 }

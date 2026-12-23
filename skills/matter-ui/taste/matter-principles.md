@@ -14,6 +14,7 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 8. **Legible first (R11, R12).** One `text-figure` anchor per part, 13–14px rows, before → after wording, and dimmed text in `--fg-muted` (never opacity), struck through when superseded.
 9. **One answer, one well (R13).** A single quiet tint marks the answer row, never an error; a single borderless well may hold the result. No nested bordered boxes in any world.
 10. **Calm at rest, alive in the hand (R14).** Structural motion (FLIP, disclosure morphs outside held elements, blur on swaps, cascades within 180ms total) and live time motion that stops with its data. Zero flourishes by default; add one only when a state change has no other cue.
+11. **Deleting.** A permanent delete asks for the name; a small one happens at once and offers Undo.
 
 ## Single contract & body architecture
 

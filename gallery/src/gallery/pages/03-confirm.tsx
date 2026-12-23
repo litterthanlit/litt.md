@@ -7,12 +7,12 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from
 export const meta: PageMeta = {
   id: "confirm",
   title: "Confirm",
-  lede: "A deliberate yes to something that cannot be undone, by sliding or by holding.",
+  lede: "A deliberate yes to a weighty action, by sliding or by holding.",
   order: 0.41,
   group: "Selection",
   verbs: ["drag", "press"],
   summary:
-    "A deliberate yes for an action that cannot be undone, such as deleting a project. The track's words name the thing, and that is all it shows. By default a thumb to slide to the end, made for a phone; with method=\"hold\" a button that fills while it is pressed, made for a mouse. Let go early and it slides back; reach the end and it fills in red and says Done. The keyboard reaches the end with the right arrow or End, and Enter, Space or a screen reader's activate confirms too.",
+    "A deliberate yes for a weighty action, such as publishing a site or sending a letter. The track's words name the thing, and that is all it shows. By default a thumb to slide to the end, made for a phone; with method=\"hold\" a button that fills while it is pressed, made for a mouse. Let go early and it slides back; reach the end and it says Done. The keyboard reaches the end with the right arrow or End, and Enter, Space or a screen reader's activate confirms too.",
   ledeByWorld: { matte: "A deliberate yes: slide the white slab to the end, or hold a button until it fills." },
   summaryByWorld: {
     matte: "A deliberate yes for an action that is hard to take back, such as publishing to a client's live domain. The Slider's white slab sits in its tray with the words beside it, and they name the thing. Slide it to the end and it rests there with a check and the words say Done. With method=\"hold\" a button fills while it is pressed. Let go early and it goes back. The keyboard reaches the end with the right arrow or End, and Enter, Space or a screen reader's activate confirms too.",
@@ -31,19 +31,20 @@ export const docs: PageDocs = {
   exports: ["Confirm"],
   usage: `import { Confirm } from "@/components/confirm";
 
-<Confirm label="Slide to delete Atelier Nord" onConfirm={() => deleteProject("atelier-nord")} />
+<Confirm label="Slide to publish Atelier Nord" onConfirm={() => publish("atelier-nord")} />
 
 // Hold the button until it fills, on a desktop.
-<Confirm method="hold" label="Hold to delete Atelier Nord" onConfirm={…} />`,
+<Confirm method="hold" label="Hold to cancel the Studio plan" onConfirm={…} />`,
   use: [
-    "An action that cannot be undone, on a screen people use with a finger: deleting a project, cancelling a plan, publishing to a client's live domain.",
+    "A weighty action, on a screen people use with a finger: publishing to a client's live domain, sending a letter, accepting a quote, cancelling a plan, updating firmware.",
     "A confirmation inside a sheet or a card, where a second dialog would stack one surface on another.",
     "A place where a stray tap is likely, such as a phone in a pocket or a crowded toolbar.",
     "A desktop, where a held button is easier than a drag: method=\"hold\".",
   ],
   skip: [
-    "Anything that can be undone. Do it at once and offer Undo in a toast.",
-    "Something that needs a typed name or a reason. Use a Dialog.",
+    "Deleting something for good. Use a Dialog that asks the person to type the thing's name.",
+    "Anything that can be undone, a small deletion included. Do it at once and offer Undo in a toast.",
+    "Something that needs a reason typed. Use a Dialog.",
     "The primary action of a view. It is a safeguard, not a call to action, so it never takes the accent.",
   ],
   keyboard: [
@@ -86,7 +87,7 @@ export const docs: PageDocs = {
 
 const PUBLISH = "Slide to publish to marlowlabs.com";
 
-function ReplayConfirm({ label = "Slide to delete Atelier Nord" }: { label?: string }) {
+function ReplayConfirm({ label = "Slide to publish Atelier Nord" }: { label?: string }) {
   const { reduced } = useMotionDial();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -108,7 +109,7 @@ function ReplayConfirm({ label = "Slide to delete Atelier Nord" }: { label?: str
 export const study: PageStudy = {
   object: (
     <div className="w-full max-w-sm">
-      <Confirm label="Slide to delete Atelier Nord" />
+      <Confirm label="Slide to publish Atelier Nord" />
     </div>
   ),
   parts: [
@@ -121,12 +122,12 @@ export const study: PageStudy = {
   states: {
     default: (
       <div className="w-full max-w-sm">
-        <Confirm label="Slide to delete Atelier Nord" />
+        <Confirm label="Slide to publish Atelier Nord" />
       </div>
     ),
     disabled: (
       <div className="w-full max-w-sm">
-        <Confirm label="Slide to delete Atelier Nord" disabled />
+        <Confirm label="Slide to publish Atelier Nord" disabled />
       </div>
     ),
   },
@@ -179,19 +180,19 @@ function Status({ children }: { children: string }) {
   );
 }
 
-function DeleteProjectDemo() {
+function PublishProjectDemo() {
   const [round, setRound] = useState(0);
   const [said, setSaid] = useState("");
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="grid gap-1">
-        <p className="text-body font-title text-fg">Delete Atelier Nord</p>
-        <p className="text-small text-fg-muted">The site, its 41 deploys and the atelier-nord.com domain go for good.</p>
+        <p className="text-body font-title text-fg">Publish Atelier Nord</p>
+        <p className="text-small text-fg-muted">All 41 pages go live on atelier-nord.com for everyone to see.</p>
       </div>
       <Confirm
         key={round}
-        label="Slide to delete Atelier Nord"
-        onConfirm={() => setSaid("onConfirm ran: deleting atelier-nord")}
+        label="Slide to publish Atelier Nord"
+        onConfirm={() => setSaid("onConfirm ran: publishing atelier-nord")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -220,7 +221,7 @@ function PublishDemo() {
   );
 }
 
-/* ---------- Matte's: publishing, a yes that deletes nothing ---------- */
+/* ---------- Matte's: publishing, a site going live ---------- */
 
 function PublishSiteDemo({ method = "slide" }: { method?: "slide" | "hold" }) {
   const [round, setRound] = useState(0);
@@ -259,21 +260,21 @@ function HoldPublishDemo() {
   return <PublishSiteDemo method="hold" />;
 }
 
-/* ---------- Device's own (plans/024, phase 3): erasing a card, deleting a scene, updating the firmware ---------- */
+/* ---------- Device's own (plans/024, phase 3): updating the firmware, sending takes ---------- */
 
-function EraseCardDemo() {
+function FirmwareDemo() {
   const [round, setRound] = useState(0);
   const [said, setSaid] = useState("");
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="grid gap-1">
-        <p className="text-body font-title text-fg">Erase card A</p>
-        <p className="text-small text-fg-muted">All 38 takes on the card, 41.2 GB, go for good.</p>
+        <p className="text-body font-title text-fg">Update the firmware</p>
+        <p className="text-small text-fg-muted">The recorder restarts on 2.4.1 and is away for about two minutes.</p>
       </div>
       <Confirm
         key={round}
-        label="Slide to erase card A"
-        onConfirm={() => setSaid("onConfirm ran: erasing card A")}
+        label="Slide to update the firmware to 2.4.1"
+        onConfirm={() => setSaid("onConfirm ran: updating to 2.4.1")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -293,30 +294,30 @@ function EraseCardDemo() {
   );
 }
 
-function FirmwareDemo() {
+function SendTakesDemo() {
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <Confirm label="Slide to update the firmware to 2.4.1" />
-      <Confirm label="Slide to erase card B" disabled />
+      <Confirm label="Slide to send take 04 to Nina" />
+      <Confirm label="Slide to accept the house scene" disabled />
     </div>
   );
 }
 
-/* ---------- Flat's own (plans/024, phase 3): delete a series from the site ---------- */
+/* ---------- Flat's own (plans/024, phase 3): send this week's letter ---------- */
 
-function DeleteSeriesDemo() {
+function SendLetterDemo() {
   const [round, setRound] = useState(0);
   const [said, setSaid] = useState("");
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="grid gap-1">
-        <p className="text-body font-title text-fg">Delete the spring series</p>
-        <p className="text-small text-fg-muted">Its 6 posts, their 214 replies and the series page go for good. Past letters keep their copy.</p>
+        <p className="text-body font-title text-fg">Send issue 14</p>
+        <p className="text-small text-fg-muted">It goes to 412 subscribers. A sent letter cannot be called back.</p>
       </div>
       <Confirm
         key={round}
-        label="Slide to delete the spring series"
-        onConfirm={() => setSaid("onConfirm ran: deleting spring-series")}
+        label="Slide to send issue 14"
+        onConfirm={() => setSaid("onConfirm ran: sending issue-14")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -342,14 +343,14 @@ function HoldDemo() {
   return (
     <div className="grid w-full max-w-sm gap-4">
       <div className="grid gap-1">
-        <p className="text-body font-title text-fg">Delete the draft</p>
-        <p className="text-small text-fg-muted">Spring issue, 412 words, edited Tuesday.</p>
+        <p className="text-body font-title text-fg">Accept the quote</p>
+        <p className="text-small text-fg-muted">Marlow Labs, $4,800 for the spring site, good until Friday.</p>
       </div>
       <Confirm
         key={round}
         method="hold"
-        label="Hold to delete the draft"
-        onConfirm={() => setSaid("onConfirm ran: deleting spring-issue")}
+        label="Hold to accept the quote"
+        onConfirm={() => setSaid("onConfirm ran: accepting the quote")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -370,15 +371,15 @@ function HoldDemo() {
 }
 
 export default function ConfirmPage() {
-  const tried = useMaterial() === "matte" ? PUBLISH : "Slide to delete Atelier Nord";
+  const tried = useMaterial() === "matte" ? PUBLISH : "Slide to publish Atelier Nord";
   return (
     <Page meta={meta} docs={docs} study={study}>
       <Stage
-        title="Delete a project"
+        title="Publish a site"
         tier="responsive"
         align="start"
-        code="DeleteProjectDemo"
-        caption="Drag the thumb. It follows the pointer one to one and the words fade as it goes; the part it has passed is not drawn, the thumb says it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the track fills in red and says Done, and onConfirm runs once. Tab to the thumb and press the right arrow or End to confirm by key; a mouse click alone does nothing."
+        code="PublishProjectDemo"
+        caption="Drag the thumb. It follows the pointer one to one and the words fade as it goes; the part it has passed is not drawn, the thumb says it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the thumb stays there with a check, the track says Done, and onConfirm runs once. Tab to the thumb and press the right arrow or End to confirm by key; a mouse click alone does nothing."
         byWorld={{
           matte: {
             demo: <PublishSiteDemo />,
@@ -387,17 +388,17 @@ export default function ConfirmPage() {
             caption:
               "Drag the slab. It follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it rests there with a check, the words say Done, and onConfirm runs once. Tab to the slab and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
           },
-          flat: { demo: <DeleteSeriesDemo />, title: "Delete a series", code: "DeleteSeriesDemo" },
+          flat: { demo: <SendLetterDemo />, title: "Send a letter", code: "SendLetterDemo" },
           device: {
-            demo: <EraseCardDemo />,
-            title: "Erase a card",
-            code: "EraseCardDemo",
+            demo: <FirmwareDemo />,
+            title: "Update the firmware",
+            code: "FirmwareDemo",
             caption:
-              "Erasing a recorder's card takes a slide, not a press. Drag the cap: it follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it stays there with a check, and onConfirm runs once. Tab to the cap and press Enter to confirm by key; a mouse click alone does nothing.",
+              "Updating a recorder's firmware takes a slide, not a press. Drag the cap: it follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it stays there with a check, and onConfirm runs once. Tab to the cap and press Enter to confirm by key; a mouse click alone does nothing.",
           },
         }}
       >
-        <DeleteProjectDemo />
+        <PublishProjectDemo />
       </Stage>
 
 
@@ -407,7 +408,7 @@ export default function ConfirmPage() {
         align="start"
         code="PublishDemo"
         caption="It is 44 tall, and grows to 56 on a coarse pointer, because a finger does the sliding. Disabled is flat, skipped by Tab and ignores the pointer; its words stay readable, because they still say what it would do."
-        byWorld={{ device: { demo: <FirmwareDemo />, code: "FirmwareDemo" } }}
+        byWorld={{ device: { demo: <SendTakesDemo />, code: "SendTakesDemo" } }}
       >
         <PublishDemo />
       </Stage>

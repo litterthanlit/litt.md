@@ -65,7 +65,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 **Loud:** each setting's name.
 - Grey section labels. Rows with switches. No boxes.
 - Secondary actions appear on demand.
-- **Props:** none. The saved values sit at the top of the file; Change and Delete wait for hover or focus and open a dialog.
+- **Props:** none. The saved values sit at the top of the file; Change and Delete wait for hover or focus and open a dialog. Deleting the studio asks you to type its name.
 
 ## Deploy block
 **Loud:** where the deploy is.
@@ -134,6 +134,8 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - The body says what happens, grey, one or two lines.
 - No close X when there is a Cancel. Esc and a click outside both cancel.
 - A destructive confirm is the only red fill.
+- A deletion that can't be undone asks you to type the thing's name: one field, one red key. The match ignores case and outer spaces, pasting works, and Enter deletes only when it matches. Focus opens in the field, and the field's label says why the key is unavailable.
+- A small deletion that can be undone asks nothing and offers Undo in a toast.
 - Props: `open`, `onOpenChange`, `title`, `children`, `actions`.
 
 ## Table
@@ -188,8 +190,9 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Confirm
 **Loud:** what you're about to do, in the track's words, naming the thing.
-- Only for what can't be undone. Anything you can undo gets an Undo toast and no confirm.
-- Let go early and it slides back. At the end it fills in red and says it's done. The keyboard reaches the end with → or End.
+- For weighty actions: publish, send, accept, cancel a plan, update firmware.
+- Never for deleting. A deletion that can't be undone asks you to type the thing's name (see Dialog). Anything you can undo gets an Undo toast and no confirm.
+- Let go early and it slides back. At the end it says it's done, with no red. The keyboard reaches the end with → or End.
 - Matte: the Slider's white slab in its tray, a fixed width, with the words beside it. No red fill: the check and Done say it.
 - Rest: the track and its words.
 - Props: `label`, `onConfirm`, `method`, `disabled`.
