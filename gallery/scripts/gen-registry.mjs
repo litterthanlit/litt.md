@@ -921,11 +921,11 @@ const COPY = {
     description: "A step sequencer: lanes of steps to toggle and a Play / Stop playhead. Under Rack a colorful 8-step drum and bass grid with pattern presets; under Flat a monochrome grid of soft squares on white paper with the tempo as its figure. A Rack and Flat part.",
     docs: "Needs data-material=\"rack\" or \"flat\" on <html>. Starts stopped; click any step to toggle it, or press Play to step the playhead across the pattern.",
   },
-  /* Press's own parts (plans/024, Press; taste/matter-principles.md, Press): tactile warm-stone product/deploy controls. */
+  /* Press's own parts (plans/024, Press; taste/matter-principles.md, Press): tactile product/deploy controls. */
   "env-switch": {
     title: "Environment switch",
-    description: "A tactile environment selector lifting Production, Preview or Development out of a recessed stone tray beside its host readout and cut-in load slot. A Press part.",
-    docs: "Uses Press's default warm-stone materials. Select an environment to update the host, region, latency and cut-in load slot.",
+    description: "A tactile environment selector lifting Production, Preview or Development out of a recessed tray beside its host readout and cut-in load slot. A Press part.",
+    docs: "Uses Press's default mist blue materials. Select an environment to update the host, region, latency and cut-in load slot.",
   },
   /* World-native agentic parts (2026-11-22): one signature agentic component built in each world's own materials. */
   "checkpoints": {

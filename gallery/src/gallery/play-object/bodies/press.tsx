@@ -1,5 +1,5 @@
 /**
- * Press's object, a bench instrument (plans/018, Press's row; taste/matter-principles.md, Press): a warm stone plate that
+ * Press's object, a bench instrument (plans/018, Press's row; taste/matter-principles.md, Press): a mist blue plate that
  * stands on the page and casts, lit along its top edge, holding the screen as a window cut into the casing.
  *
  * - The plate (`bg-surface-1`, lit top edge `--highlight` + `--plate-lift`, `rounded-surface`) holds the screen inside

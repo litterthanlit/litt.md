@@ -2,8 +2,8 @@
  * EnvSwitch, a Press part (plans/024, Press; taste/matter-principles.md, Press): a minimal tactile environment and
  * region selector built from Press's recessed tray, raised block, and cut-in slot meter.
  *
- * - Sits directly on Press's warm stone ground with no outer card wrapper.
- * - Choosing an environment (`Production`, `Preview`, `Development`) raises its stone block cleanly out of the
+ * - Sits directly on Press's painted ground with no outer card wrapper.
+ * - Choosing an environment (`Production`, `Preview`, `Development`) raises its block cleanly out of the
  *   recessed tray (`--highlight, --block-lift`), updates the tabular host/region readout, and adjusts the cut-in slot
  *   meter (`--slot`, `--slot-shade`, `--slot-fill`).
  * - Zero button outlines, zero decorative color pills, zero `--accent` fills (R6), and zero auto-animation on mount.
@@ -49,7 +49,7 @@ export const DEFAULT_ENVIRONMENTS: EnvTarget[] = [
   { id: "dev", label: "Development", host: "localhost:3000", region: "local", latency: "4 ms", load: 12 },
 ];
 
-/** Press's tactile environment switcher: raised stone block in a recessed tray paired with a cut-in load slot. */
+/** Press's tactile environment switcher: raised block in a recessed tray paired with a cut-in load slot. */
 export function EnvSwitch({
   label = "Environment",
   environments = DEFAULT_ENVIRONMENTS,

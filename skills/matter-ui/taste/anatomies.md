@@ -39,6 +39,11 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Model picker is a ghost button. Send is the primary with ⌘↵.
 - Props: `onSend`, `files`, `tools`, `streaming`, `onStop`, plus the textarea's own (`value`, `onChange`, `placeholder`, `disabled`).
 
+## Gauge
+**Loud:** the figure, in the opening of one arc of fine ticks. No needle, no glow.
+- The label sits over the figure and one line may sit under it. In Heat the figure is the big one and widens as it climbs.
+- Props: `label`, `value`, `min`, `max`, `valueText`, `figure`, `caption`, `hue`, `ramp`, `size`, `ticks`.
+
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
@@ -72,7 +77,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Button
 **Loud:** the label.
 - One primary per view; its key hint sits inside it, in grey.
-- Pending keeps the width and the words; a spinner takes the key hint's place, so nothing moves.
+- Pending keeps the width and the words, and nothing moves. In Press the key stays down, with no spinner, until the work ends (forced colors can't draw a sunk key, so there a spinner shows). Elsewhere a spinner takes the key hint's place.
 - Danger is red words until a dialog makes it the confirm, the only red fill in the system.
 - Props: `variant`, `icon`, `keys`, `pending`, `size`.
 

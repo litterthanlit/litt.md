@@ -17,6 +17,7 @@ const bundle = await build({
       export { createRoot } from "react-dom/client";
       export { flushSync } from "react-dom";
       export { AddRow } from "@/components/add-row";
+      export { Confirm } from "@/components/confirm";
       export { CHECKPOINTS, Checkpoints } from "@/components/checkpoints";
       export { Dialog, DialogDrawer } from "@/components/dialog";
       export { Popover } from "@/components/popover";
@@ -211,7 +212,26 @@ try {
   assert.deepEqual(calls, [["one", "restore", "one"], ["one", "cartLinesAdd", "one"], ["two", "cartCreate", null], ["two", "cartLinesAdd", "two"]]);
   assert.deepEqual(errors, []);
   await addRow();
-  console.log("Passed checkpoint rewind, merge cancellation, cart queue and add row checks.");
+
+  // Matte's corner is the host's --radius, and a stock shadcn app writes it in rem.
+  for (const radius of ["0.625rem", "calc(0.5rem + 2px)", "10px"]) {
+    const host = await browser.newPage();
+    host.on("pageerror", (e) => errors.push(`--radius: ${radius}: ${e.message}`));
+    await host.route("**/*", (route) => route.fulfill({ contentType: "text/html", body: '<html data-material="matte"><body><div id="root"></div></body></html>' }));
+    await host.goto("http://localhost/");
+    await host.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
+    await host.addStyleTag({ content: `:root { --radius: ${radius}; }` });
+    await host.addScriptTag({ content: bundle.outputFiles[0].text });
+    await host.evaluate(() => {
+      const { createRoot, flushSync, h, Confirm } = parts;
+      flushSync(() => createRoot(document.getElementById("root")).render(h(Confirm, { label: "Slide to publish", onConfirm: () => {} })));
+    });
+    assert.ok(await host.getByRole("button").count(), `Confirm draws with --radius: ${radius}`);
+    assert.equal(await host.locator("html > div").count(), 0, "nothing is left behind by the measuring");
+    await host.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log("Passed checkpoint rewind, merge cancellation, cart queue, add row and host radius checks.");
 } finally {
   await browser.close();
 }

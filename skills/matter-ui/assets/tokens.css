@@ -262,31 +262,32 @@
 
 /* --------------------------------------------------------------------------
    Light theme (default)
-   Neutrals sit on one OKLCH hue (about 60, a warm stone), so "warm" is checkable.
+   Press's body is painted mist blue (OKLCH hue 238, its words toward 256): the ground takes the most of it and the keys
+   the least, so a key reads as something you push. Its data and status inks are deep enough for that ground.
    -------------------------------------------------------------------------- */
 :root,
 [data-theme="light"] {
   color-scheme: light;
 
-  --canvas: #ffffff;           /* the page: pure white (v1.5) */
-  --well: #fafbfd;             /* the ground a part sits on when it is shown on its own, a step off the page */
-  --surface-1: #ffffff;
-  --surface-2: #f3f5f8;
-  --surface-3: #eaeef2;
+  --canvas: #dceaf4;           /* the page: the painted body, mist blue */
+  --well: #e5f0f8;             /* the ground a part sits on when it is shown on its own, a step off the page */
+  --surface-1: #f0f7fb;
+  --surface-2: #dae9f3;
+  --surface-3: #cddde9;
 
-  --line: #e2e6eb;             /* decorative hairline */
-  --line-strong: #ced3da;
-  --line-control: #808690;     /* input/checkbox outlines, at least 3:1 */
+  --line: #c4d4df;             /* decorative hairline */
+  --line-strong: #a9bac6;
+  --line-control: #6b7584;     /* input/checkbox outlines, at least 3:1 */
 
   /* Two inks (v0.12): fg for titles and key values, the grey for all other text.
      --fg-muted (body) carries the same grey as --fg-subtle (metadata) in every theme;
      the two names stay, so a later split is one edit. */
-  --fg: #0d1014;               /* titles, key values */
-  --fg-muted: #636871;         /* body */
-  --fg-subtle: #636871;        /* supporting, metadata */
-  --fg-disabled: #999fa9;      /* disabled only, exempt from contrast */
+  --fg: #0e1217;               /* titles, key values */
+  --fg-muted: #48505b;         /* body */
+  --fg-subtle: #48505b;        /* supporting, metadata */
+  --fg-disabled: #87949e;      /* disabled only, exempt from contrast */
 
-  /* Flat's neutrals (data-material="flat", below): each the stone value above at its OKLCH lightness and
+  /* Flat's neutrals (data-material="flat", below): a grey ladder of its own, at
      chroma 0 (proposals/flat.md). Check 11 holds them there. */
   --flat-canvas: #ffffff;
   --flat-well: #fbfbfb;
@@ -392,7 +393,7 @@
   --flat-lift-3: 0 2px 8px rgba(0, 0, 0, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.28);
   /* Flat's material (v1.24): frosted white over whatever sits under a bar, a sheet or a player. */
   --flat-material: rgba(255, 255, 255, 0.62);
-  /* Flat's data hues (v1.17): a step deeper than the stone ones in light, so a mark keeps 3:1 and its words 4.5:1 on
+  /* Flat's data hues (v1.17): deepened for its grey grounds in light, so a mark keeps 3:1 and its words 4.5:1 on
      the grey ground. */
   --flat-data-blue: #3688f0;
   --flat-data-blue-text: #266bbb;
@@ -783,7 +784,7 @@
   --heat-warning: #0d0c0a;
   --heat-danger: #a60e1d;
   --heat-info: #005592;
-  --heat-status-warning-mark: #E4A230;
+  --heat-status-warning-mark: #C05A00;
   --heat-status-warning-fill: #EAD6AD;
   --heat-status-success-mark: #1E8E4E;
   --heat-status-success-fill: #CFE4D2;
@@ -873,13 +874,13 @@
   --matte-backdrop: rgba(0, 0, 0, 0.28);
 
   /* Accent: Blue 4, Matter's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
-     warm stone neutrals. Nick's swatch is P3 #2656f4, the same color as this sRGB value. Swap per project, or run
+     mist blue body. Nick's swatch is P3 #2656f4, the same color as this sRGB value. Swap per project, or run
      monochrome ([data-accent="mono"], below). The hover is a step darker here and lighter in dark. The text tone
      sits a hair toward indigo so a link stays 0.12 (OKLab) from every data hue's text (R6); the check measures it. */
   --accent-blue: #0957fd;
   --accent-blue-hover: #0e4ada;
   --accent-blue-fg: #ffffff;   /* text on Blue 4, at least 4.5:1, so it stays white where a material darkens --accent-fg */
-  --accent-blue-text: #104dfd; /* Blue 4 as text (links), at least 4.5:1 on canvas and on its tint */
+  --accent-blue-text: #0d49f9; /* Blue 4 as text (links), at least 4.5:1 on canvas and on its tint */
   --accent-blue-tint: #e7f0ff;
   --focus-blue: #0957fd;       /* focus ring, at least 3:1 on canvas and surfaces */
   /* The accent is Blue 4 here, Press's own (proposals/worlds.md, decision 14). Flat answers it with the ink and Device
@@ -900,11 +901,11 @@
   --accent-pink-tint: #feeaf2;
   --focus-pink: #c0007e;
 
-  --success: #007c3b;
-  --warning: #0d1014;
+  --success: #007838;
+  --warning: #0e1217;
   --danger: #be2e31;
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
-  --info: #006ebe;
+  --info: #0069b9;
   --status-warning-mark: #FFB224;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #1FA55B;
@@ -919,16 +920,16 @@
      Each mark tone reaches 3:1 on canvas and surfaces; each -text tone reaches 4.5:1 on
      canvas, surfaces and its own tint. Fitted to these surfaces and checked for
      color-blind separation between neighbors. */
-  --data-blue: #2d90e9;
-  --data-blue-text: #006ebe;
-  --data-amber: #c47d04;
-  --data-amber-text: #986002;
-  --data-teal: #099d95;
-  --data-teal-text: #027972;
-  --data-violet: #9579ef;
-  --data-violet-text: #7658ca;
-  --data-rose: #e25f93;
-  --data-rose-text: #bb3c72;
+  --data-blue: #2187e0;
+  --data-blue-text: #0069b9;
+  --data-amber: #bb7400;
+  --data-amber-text: #935b00;
+  --data-teal: #00948d;
+  --data-teal-text: #00746d;
+  --data-violet: #8d70e5;
+  --data-violet-text: #7153c4;
+  --data-rose: #d45a86;
+  --data-rose-text: #c6196a;
   --tint-strength: 12%;        /* how much of a hue its tint carries (tags, avatars) */
 
   /* Material, tuned for light (R2) */
@@ -950,21 +951,23 @@
      a step darker. Raised: a block sits low
      in its tray, with a contact line under its edge and a soft cast, which tightens while it is pressed; a cap and
      the plate it rides on stand taller and cast up to 3px down. Only raised things cast, never sideways. */
-  --tray: #f2f4f7;
+  --tray: #bed3e1;
   --tray-shade: inset 0 0 0 1px rgba(13, 16, 20, 0.14), inset 0 1px 2px rgba(13, 16, 20, 0.16);
-  --cut: #ffffff;
+  --cut: #f8fafc;
   --cut-shade: inset 0 1px 2px rgba(13, 16, 20, 0.11);
-  --block: #ffffff;
+  --block: #fdfdfe;
   --block-lift: 0 0.5px 1px rgba(13, 16, 20, 0.2), 0 0.5px 3px rgba(13, 16, 20, 0.14);
   --block-press: 0 0.5px 1px rgba(13, 16, 20, 0.2), 0 0 1.5px rgba(13, 16, 20, 0.11);
+  --plot: var(--surface-2);    /* a chart's floor in Press: lighter than a tray by day, so a mark keeps 3:1 */
+  --link-line: none;           /* a link that stands alone in Press: the accent says it by day */
   --key-lift: 0 0.5px 1px rgba(13, 16, 20, 0.2), 0 0.5px 3px rgba(13, 16, 20, 0.14), inset 0 -1px 0 rgba(13, 16, 20, 0.11); /* a key cap: the block's lift and a darker lower edge */
-  --slot: #e9ecf0;
+  --slot: #b2c8d6;
   --slot-shade: inset 0 1px 2px rgba(13, 16, 20, 0.24), inset 0 0 0 1px rgba(13, 16, 20, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.85);
-  --slot-fill: #c7cdd6;
+  --slot-fill: #819daf;
   --slot-fill-shade: inset 0 1px 1.5px rgba(13, 16, 20, 0.2);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(13, 16, 20, 0.07), 0 1px 1px rgba(13, 16, 20, 0.08), 0 3px 6px -2px rgba(13, 16, 20, 0.15);
   --cap: #ffffff;
-  --cap-held: #eef1f5;
+  --cap-held: #e8f0f5;
   --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(13, 16, 20, 0.08), 0 0 0 0.5px rgba(13, 16, 20, 0.22), 0 1px 1px rgba(13, 16, 20, 0.18), 0 3px 5px -1px rgba(13, 16, 20, 0.22);
   --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(13, 16, 20, 0.06), 0 0 0 0.5px rgba(13, 16, 20, 0.26), 0 0.5px 1px rgba(13, 16, 20, 0.22), 0 1px 2px rgba(13, 16, 20, 0.13);
   --cap-grip: rgba(13, 16, 20, 0.24); /* the line down a cap's face */
@@ -1002,22 +1005,22 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #08090b;
-  --well: #0e1013;             /* a step off the page: lighter, as dark surfaces rise */
-  --surface-1: #0e1013;
-  --surface-2: #14171b;
-  --surface-3: #1a1e24;
+  --canvas: #11161e;
+  --well: #161b24;             /* a step off the page: lighter, as dark surfaces rise */
+  --surface-1: #181e26;       /* a touch under the study's #1b2129, so Blue 4 keeps 3:1 against a panel */
+  --surface-2: #232932;
+  --surface-3: #2d333c;
 
-  --line: #21252c;
-  --line-strong: #2f343d;
-  --line-control: #626872;
+  --line: #323841;
+  --line-strong: #474e57;
+  --line-control: #7c8890;
 
-  --fg: #f7f8fa;
-  --fg-muted: #c2c7d0;
-  --fg-subtle: #c2c7d0;
-  --fg-disabled: #5f656f;
+  --fg: #f2f6f8;
+  --fg-muted: #b6bfc5;
+  --fg-subtle: #b6bfc5;
+  --fg-disabled: #626a74;
 
-  /* Flat's neutrals (data-material="flat", below): each the stone value above at its OKLCH lightness and
+  /* Flat's neutrals (data-material="flat", below): a grey ladder of its own, at
      chroma 0 (proposals/flat.md). Check 11 holds them there. */
   --flat-canvas: #090909;
   --flat-well: #101010;
@@ -1111,7 +1114,7 @@
   --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
   --flat-lift-3: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
   --flat-material: rgba(23, 23, 23, 0.62);
-  /* Flat's data hues (v1.17): in dark, the stone ones, which already keep 3:1 and 4.5:1 on the grey ground. */
+  /* Flat's data hues (v1.17): in dark, its own set, which keeps 3:1 and 4.5:1 on the grey ground. */
   --flat-data-blue: #4792fe;
   --flat-data-blue-text: #74acfe;
   --flat-data-amber: #e86904;
@@ -1569,16 +1572,16 @@
   --accent-blue: #0957fd;
   --accent-blue-hover: #1e64fe; /* a step lighter in dark */
   --accent-blue-fg: #ffffff;
-  --accent-blue-text: #6579fd; /* lifted to pass 4.5:1 on the canvas, every surface and its tint, and toward indigo, apart from the chart blue */
+  --accent-blue-text: #bed2ff; /* lifted to pass 4.5:1 on the canvas, every surface and its tint, and toward indigo, apart from the chart blue */
   --accent-blue-tint: #0e1a31;
-  --focus-blue: #5e78fe;
+  --focus-blue: #6d89ff;
   --accent: var(--accent-blue);
   --accent-hover: var(--accent-blue-hover);
   --accent-fg: var(--accent-blue-fg);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
   --focus: var(--focus-blue);
-  --accent-pink: #c0007e;
+  --accent-pink: #bd1d98;
   --accent-pink-hover: #cd1c89; /* a step lighter in dark */
   --accent-pink-fg: #ffffff;  /* text on the pink fill, so it stays white where a material darkens --accent-fg */
   --accent-pink-text: #feb9db;
@@ -1586,8 +1589,8 @@
   --focus-pink: #feb9db;
 
   --success: #4bc680;
-  --warning: #f7f8fa;
-  --danger: #ff756f;
+  --warning: #f2f6f8;
+  --danger: #ff978f;
   --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #5aa8f4;
   --status-warning-mark: #FFB224;
@@ -1611,8 +1614,8 @@
   --data-rose-text: #eb81a7;
   --tint-strength: 18%;        /* a dark tint needs more of the hue to read as a color */
 
-  --glass-bg: rgba(17, 16, 15, 0.72);
-  --glass-bg-solid: rgba(17, 16, 15, 0.94);
+  --glass-bg: rgba(24, 30, 38, 0.72);
+  --glass-bg-solid: rgba(24, 30, 38, 0.94);
   --glass-border: rgba(255, 255, 255, 0.08);
   --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow-tooltip: 0 0 2px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line-strong); /* a dark ring vanishes on a dark page */
@@ -1621,21 +1624,23 @@
   --light-strength: 22%;
   --glow-strength: 40%;
   --grain-opacity: 0.04;
-  --tray: #060709;
+  --tray: #070d14;
   --tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.8);
-  --cut: #0c0e11;
+  --cut: #0b1016;
   --cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
-  --block: #242830;
+  --block: #39404b;
   --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
   --block-press: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0 1.5px rgba(0, 0, 0, 0.5);
+  --plot: var(--tray);
+  --link-line: underline;      /* by night the link tone sits close to the ink, so the line says it */
   --key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35); /* a key cap: the block's lift and a darker lower edge */
-  --slot: #0a0c0f;
+  --slot: #050911;
   --slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
-  --slot-fill: #323842;
+  --slot-fill: #495361;
   --slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
-  --cap: #3d434e;
-  --cap-held: #333942;
+  --cap: #515964;
+  --cap-held: #434b56;
   --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.7), 0 3px 5px -1px rgba(0, 0, 0, 0.7);
   --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.75), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
   --cap-grip: rgba(0, 0, 0, 0.5);
@@ -1651,22 +1656,22 @@
 :root[data-finish="silver"]:not([data-theme]) {
     color-scheme: dark;
 
-    --canvas: #08090b;
-    --well: #0e1013;             /* a step off the page: lighter, as dark surfaces rise */
-    --surface-1: #0e1013;
-    --surface-2: #14171b;
-    --surface-3: #1a1e24;
+    --canvas: #11161e;
+    --well: #161b24;             /* a step off the page: lighter, as dark surfaces rise */
+    --surface-1: #181e26;       /* a touch under the study's #1b2129, so Blue 4 keeps 3:1 against a panel */
+    --surface-2: #232932;
+    --surface-3: #2d333c;
 
-    --line: #21252c;
-    --line-strong: #2f343d;
-    --line-control: #626872;
+    --line: #323841;
+    --line-strong: #474e57;
+    --line-control: #7c8890;
 
-    --fg: #f7f8fa;
-    --fg-muted: #c2c7d0;
-    --fg-subtle: #c2c7d0;
-    --fg-disabled: #5f656f;
+    --fg: #f2f6f8;
+    --fg-muted: #b6bfc5;
+    --fg-subtle: #b6bfc5;
+    --fg-disabled: #626a74;
 
-    /* Flat's neutrals (data-material="flat", below): each the stone value above at its OKLCH lightness and
+    /* Flat's neutrals (data-material="flat", below): a grey ladder of its own, at
        chroma 0 (proposals/flat.md). Check 11 holds them there. */
     --flat-canvas: #090909;
     --flat-well: #101010;
@@ -1760,7 +1765,7 @@
     --flat-lift-2: 0 1px 3px rgba(0, 0, 0, 0.45), 0 12px 32px -10px rgba(0, 0, 0, 0.6);
     --flat-lift-3: 0 2px 8px rgba(0, 0, 0, 0.5), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
     --flat-material: rgba(23, 23, 23, 0.62);
-    /* Flat's data hues (v1.17): in dark, the stone ones, which already keep 3:1 and 4.5:1 on the grey ground. */
+    /* Flat's data hues (v1.17): in dark, its own set, which keeps 3:1 and 4.5:1 on the grey ground. */
     --flat-data-blue: #4792fe;
     --flat-data-blue-text: #74acfe;
     --flat-data-amber: #e86904;
@@ -2218,16 +2223,16 @@
     --accent-blue: #0957fd;
     --accent-blue-hover: #1e64fe;
     --accent-blue-fg: #ffffff;
-    --accent-blue-text: #6579fd;
+    --accent-blue-text: #bed2ff;
     --accent-blue-tint: #0e1a31;
-    --focus-blue: #5e78fe;
+    --focus-blue: #6d89ff;
     --accent: var(--accent-blue);
     --accent-hover: var(--accent-blue-hover);
     --accent-fg: var(--accent-blue-fg);
     --accent-text: var(--accent-blue-text);
     --accent-tint: var(--accent-blue-tint);
     --focus: var(--focus-blue);
-    --accent-pink: #c0007e;
+    --accent-pink: #bd1d98;
     --accent-pink-hover: #cd1c89;
     --accent-pink-fg: #ffffff;  /* text on the pink fill, so it stays white where a material darkens --accent-fg */
     --accent-pink-text: #feb9db;
@@ -2235,8 +2240,8 @@
     --focus-pink: #feb9db;
 
     --success: #4bc680;
-    --warning: #f7f8fa;
-    --danger: #ff756f;
+    --warning: #f2f6f8;
+    --danger: #ff978f;
     --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
     --info: #5aa8f4;
     --status-warning-mark: #FFB224;
@@ -2260,8 +2265,8 @@
     --data-rose-text: #eb81a7;
     --tint-strength: 18%;
 
-    --glass-bg: rgba(17, 16, 15, 0.72);
-    --glass-bg-solid: rgba(17, 16, 15, 0.94);
+    --glass-bg: rgba(24, 30, 38, 0.72);
+    --glass-bg-solid: rgba(24, 30, 38, 0.94);
     --glass-border: rgba(255, 255, 255, 0.08);
     --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --shadow-tooltip: 0 0 2px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--line-strong);
@@ -2270,21 +2275,23 @@
     --light-strength: 22%;
     --glow-strength: 40%;
     --grain-opacity: 0.04;
-    --tray: #060709;
+    --tray: #070d14;
     --tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 2px rgba(0, 0, 0, 0.8);
-    --cut: #0c0e11;
+    --cut: #0b1016;
     --cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
-    --block: #242830;
+    --block: #39404b;
     --block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55);
     --block-press: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0 1.5px rgba(0, 0, 0, 0.5);
+    --plot: var(--tray);
+    --link-line: underline;      /* by night the link tone sits close to the ink, so the line says it */
     --key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 0.5px 3px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(0, 0, 0, 0.35); /* a key cap: the block's lift and a darker lower edge */
-    --slot: #0a0c0f;
+    --slot: #050911;
     --slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
-    --slot-fill: #323842;
+    --slot-fill: #495361;
     --slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.55);
     --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
-    --cap: #3d434e;
-    --cap-held: #333942;
+    --cap: #515964;
+    --cap-held: #434b56;
     --cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 0.5px rgba(0, 0, 0, 0.7), 0 1px 1px rgba(0, 0, 0, 0.7), 0 3px 5px -1px rgba(0, 0, 0, 0.7);
     --cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.75), 0 0.5px 1px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.5);
     --cap-grip: rgba(0, 0, 0, 0.5);
@@ -4270,6 +4277,12 @@ textarea { border-radius: var(--radius-control); }
     transition-duration: var(--dur-down);
     transition-timing-function: var(--ease-down);
   }
+  /* Press's key that is working goes down as a finger would take it, however it was set off, and rises at the press's
+     own pace when the work ends. */
+  :where(.matter-press[data-body="press"][data-loading]) {
+    transition-duration: var(--dur-down);
+    transition-timing-function: var(--ease-down);
+  }
   :where(:is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"])):active {
     scale: var(--press-scale);
     translate: 0 var(--press-depth);
@@ -4328,6 +4341,36 @@ textarea { border-radius: var(--radius-control); }
 
   /* On a thing already filled with the amber the slab is cream. */
   :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
+
+  /* Heat: the one big figure of a part is as wide as its value, from 75% of Saira's width at the start of the range to 125%
+     at the end. --climb is that share, 0 to 1. The widest figure (data-widest) is laid out unseen in the same cell, so
+     nothing beside it moves. --climb-em is the widest figure's width in ems: in an inline-size container the figure is set
+     small enough to fit: one line, inside the opening, whatever the text size. A face with no width axis keeps one width. */
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    display: inline-grid;
+    --climb: 0.5;
+    --climb-em: 1;
+  }
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) > *,
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *))::after {
+    grid-area: 1 / 1;
+    font-size: min(1em, calc(100cqi / var(--climb-em)));
+    /* In ems, or the letter spacing stays the pixels of the size asked for, not of the size drawn. */
+    letter-spacing: var(--type-figure-tracking);
+  }
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) > * {
+    font-stretch: calc(75% + 50% * var(--climb));
+    transition: font-stretch var(--dur-responsive) var(--ease-responsive);
+  }
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *))::after {
+    content: attr(data-widest);
+    font-stretch: 125%;
+    visibility: hidden;
+  }
+  /* A hand is followed with no delay: a held pointer, or keys on a slider. */
+  :where(:root:is(:active, :has([role="slider"]:focus-visible, input[type="range"]:focus-visible)) [data-material="heat"] .matter-climb, :root[data-material="heat"]:is(:active, :has([role="slider"]:focus-visible, input[type="range"]:focus-visible)) .matter-climb) > * {
+    transition: none;
+  }
 
   /* Matte: a lit key closes onto the paper, and does not shrink. */
   [data-material="matte"] :is(.matter-lit, .matter-lit-soft):not(:disabled, [data-loading]):active {

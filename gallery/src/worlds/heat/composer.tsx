@@ -99,14 +99,14 @@ const REMOVE =
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "matter-target";
 
-/** Heat, the chip: a sharp square telemetry cell with a 2px amber left rail while removable. */
+/** Heat, the chip: a sharp square telemetry cell. The remove button alone marks a removable one. */
 export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
   return (
     <span
       data-body="heat"
       className={[
         "inline-flex h-6 max-w-full min-w-0 items-center gap-2 rounded-none border pl-2 font-normal text-fg forced-colors:border",
-        onRemove ? "border-line-strong border-l-2 border-l-accent-text bg-block pr-0" : "border-line bg-surface-2 pr-2",
+        onRemove ? "border-line-strong bg-block pr-0" : "border-line bg-surface-2 pr-2",
         className,
       ].join(" ")}
     >
