@@ -36,13 +36,20 @@
   /* Each world is closed (plans/019): a page in a world, /device or /device/button (or legacy #device/button, or under
      /systems/device/button), opens in that world alone, in its own accent, face, shape and motion, whatever was once
      saved or linked; every other page in the gallery's, Flat. The rule is worldOfPath in src/gallery/look.ts, and
-     scripts/test-look.mjs runs this copy against it. */
+     scripts/test-look.mjs runs this copy against it. The home page alone opens in the last world visited
+     (customize-state.tsx). */
   (function () {
     var r = /^(press|flat|depth|device|plain|rack|heat|matte|calm|quiet)(?:\/|$)/;
     var p = (location.pathname || "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
     var h = (location.hash || "").replace(/^#/, "").replace(/^\/+/, "").replace(/^systems(?:\/|$)/, "");
     var w = r.exec(p) || r.exec(h);
     var m = w ? (w[1] === "depth" ? "flat" : w[1] === "calm" || w[1] === "quiet" ? "matte" : w[1]) : "matte";
+    if (!w && (p === "" || p === "index.html") && h === "") {
+      try {
+        var last = /^(press|flat|device|plain|rack|heat|matte)$/.exec(localStorage.getItem("matter-gallery:world"));
+        if (last) m = last[1];
+      } catch (e) {}
+    }
     delete document.body.dataset.accent;
     if (m === "press") delete document.documentElement.dataset.material;
     else document.documentElement.dataset.material = m;

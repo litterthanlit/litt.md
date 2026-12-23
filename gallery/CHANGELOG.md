@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-08 · Matte's switch at large text
+
+- **fixed** `switch`, `matte-switch`: In Matte the switch's thumb stays inside its track at large text. It grew with the reader's text size and the track did not.
+
 ## 2027-02-25 · Avatar's fallback on a server-rendered page
 
 - **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.

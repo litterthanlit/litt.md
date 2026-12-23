@@ -1,17 +1,18 @@
 /**
- * Compare worlds: Matter UI's signature piece, eight worlds and one interaction. One small interface (a slider, a switch, a
+ * Compare worlds: Matter UI's signature piece, every world and one interaction. One small interface (a slider, a switch, a
  * segmented choice, a primary button and the value they make) drawn by the same shared components in whichever world you
  * pick. The state lives here, above every world, so a swap changes the typography, geometry, material, feedback and
  * motion around your hand and keeps what your hand set.
  *
  * - Stage: one world at a time, crossfading in place (instant under reduced motion). Keys 1 to 7 pick the world.
- * - Side by side: all eight at once, each live and sharing the one state, so moving one moves all.
+ * - Side by side: every world at once, each live and sharing the one state, so moving one moves all.
  * - The address carries the world, the view and the values (?world=heat&value=72&live=off&detail=high&view=all), written
  *   with replaceState as the hand moves and read on load, so a link reopens the same state. Any other parameter stays.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { MaterialProvider, useTransition } from "@/motion";
+import { inWords } from "@/motion/words";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
@@ -23,7 +24,7 @@ import { lookAttributes, materialOf, MATERIALS, type Material } from "../look";
 export const meta: PageMeta = {
   id: "compare-worlds",
   title: "Compare worlds",
-  lede: "Eight worlds, one interaction.",
+  lede: "Every world, one interaction.",
   order: 0.6,
   summary:
     "One small interface in Press, Flat, Device, Plain, Rack, Heat and Matte. Drag the slider, flip the switch, pick an option, then change the world: the value stays, and the type, shape, material, feedback and motion change around your hand.",
@@ -164,7 +165,7 @@ function Stage({ world, state, patch }: { world: Material; state: Shared; patch:
 
 /** Sentence for assistive tech when the world or view changes: the value it kept is the point. */
 function announce(state: Comparison): string {
-  return state.view === "all" ? `Showing all eight worlds at ${state.value} percent.` : `Showing ${materialOf(state.world).name} at ${state.value} percent.`;
+  return state.view === "all" ? `Showing all ${inWords(MATERIALS.length)} worlds at ${state.value} percent.` : `Showing ${materialOf(state.world).name} at ${state.value} percent.`;
 }
 
 export default function CompareWorldsPage() {
@@ -229,7 +230,8 @@ export default function CompareWorldsPage() {
     <article aria-labelledby="page-compare-worlds" className="grid gap-8 pb-24">
       <PageTitle id="page-compare-worlds" title={meta.title} lede={meta.lede} />
 
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      {/* The controls end where the stage under them does. */}
+      <div className={"flex flex-wrap items-end justify-between gap-x-6 gap-y-4" + (state.view === "one" ? " max-w-160" : "")}>
         <div className="grid min-w-0 gap-2">
           <div className="max-w-full overflow-x-auto">
             <Segmented
@@ -240,7 +242,7 @@ export default function CompareWorldsPage() {
             />
           </div>
           <p className="text-caption font-normal text-fg-muted">
-            {state.view === "all" ? "Side by side shows all eight. Pick a world for the stage." : `${materialOf(state.world).tagline} Keys 1 to 7 switch the world.`}
+            {state.view === "all" ? `Side by side shows all ${inWords(MATERIALS.length)}. Pick a world for the stage.` : `${materialOf(state.world).tagline} Keys 1 to ${MATERIALS.length} switch the world.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -260,9 +262,12 @@ export default function CompareWorldsPage() {
       </div>
 
       {state.view === "one" ? (
-        <Stage world={state.world} state={shared} patch={patch} />
+        /* A measure for the stage: across a whole wide column its parts stretch past what a press can answer. */
+        <div className="w-full max-w-160">
+          <Stage world={state.world} state={shared} patch={patch} />
+        </div>
       ) : (
-        <ul aria-label="All eight worlds" className="grid list-none gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul aria-label="All worlds" className="grid list-none gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {MATERIALS.map((m) => (
             <li key={m.id} className="grid min-w-0">
               <Specimen world={m.id} state={shared} patch={patch} />

@@ -93,7 +93,7 @@ async function loadModule(...file) {
   }
 }
 
-/** The sidebar's groups, in order, read from kit.tsx so the two never drift. */
+/** The parts' groups, in the order the site lists them, read from kit.tsx so the two never drift. */
 const GROUPS = JSON.parse(/export const PAGE_GROUPS = (\[[^\]]*\])/.exec(read(path.join(root, "src", "gallery", "kit.tsx")))?.[1] ?? fail("kit.tsx: PAGE_GROUPS not found"));
 
 function readPages() {

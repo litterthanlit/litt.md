@@ -1,5 +1,5 @@
 /**
- * The gallery's search menu (search.tsx opens it): Matter UI's Command menu over every component in the sidebar's groups,
+ * The gallery's search menu (search.tsx opens it): Matter UI's Command menu over every component in the names list's groups,
  * then the site's own pages and a few of the Customize choices as actions. It loads the first time someone searches.
  *
  * - With a `world`, it lists only that world's components and opens each in that world (the discovery toolbar's search).
@@ -13,7 +13,7 @@ import { PAGE_GROUPS } from "./kit";
 import { pages } from "./registry";
 import { useCustomize, type ThemeChoice } from "./customize-state";
 import { inWorld } from "./registry";
-import { navigate } from "./route";
+import { navigate, routeFromHref } from "./route";
 import type { Material } from "./look";
 
 type Action = { id: string; label: string; icon?: CommandItem["icon"]; run: () => void };
@@ -53,7 +53,12 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
   const select = (item: CommandItem) => {
     const action = actions.find((a) => a.id === item.id);
     if (action) action.run();
-    else navigate(world ? `${world}/${item.id}` : item.id);
+    else if (world) navigate(`${world}/${item.id}`);
+    else {
+      /* From the home page a part opens in the world the wall is drawn in. */
+      const part = pages.find((p) => p.id === item.id && p.group && !p.world && inWorld(p, material));
+      navigate(part && routeFromHref(location.pathname) === pages[0]?.id ? `${material}/${part.id}` : item.id);
+    }
   };
 
   return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} placeholder={world ? "Search components" : "Search pages and actions"} />;

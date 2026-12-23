@@ -1,7 +1,7 @@
 /**
- * The gallery shell: sticky top header, unified library sidebar (for non-wall pages), page
- * content, right-hand TOC (>= 1180px), and app-level polite live announcer. Each world shows its
- * own look, and every other page shows the gallery's.
+ * The gallery shell: sticky top header, page content in one column with a right-hand TOC (>= 1180px) on long pages,
+ * and the app-level polite live announcer. Each world shows its own look, the home page the last world visited, and
+ * every other page the gallery's.
  */
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MotionDialProvider } from "@/motion";
@@ -13,7 +13,6 @@ import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
-import { LibrarySidebar } from "./library-sidebar";
 import { LiveAnnouncer } from "./live-announce";
 import { PageToc } from "./page-frame";
 import { SearchProvider } from "./search";
@@ -106,7 +105,7 @@ function GitHubMark({ className = "" }: { className?: string }) {
  * A route change that took the focused element with it (a tile on the overview, say) hands focus to the new page's
  * title, so the keyboard and a screen reader start there, not at the top of the document. It mounts beside the page,
  * inside its Suspense boundary, so it runs once the page's chunk has landed: a route change can commit the fallback
- * first. A sidebar link keeps its focus.
+ * first. A link that stays on screen keeps its focus.
  */
 function FocusOnArrival({ main }: { main: RefObject<HTMLElement | null> }) {
   useEffect(() => {
@@ -121,6 +120,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   const mainRef = useRef<HTMLElement>(null);
   useLinkOrigins();
   const { look } = useCustomize();
+  const home = page?.id === pages[0]?.id;
 
   /* The page the gallery opened on keeps the document's focus; every page after it may take it (FocusOnArrival). */
   const [firstPage] = useState(page?.id);
@@ -132,10 +132,10 @@ function Shell({ page }: { page: PageEntry | undefined }) {
     document.title = !page || page.id === pages[0]?.id ? "Matter UI Gallery" : `${page.title} · Matter UI Gallery`;
   }, [page]);
 
-  const showSidebar = Boolean(page && !page.wall);
+  const railed = Boolean(page && !page.wall);
 
   return (
-    <div className={"relative min-h-svh text-fg " + (page?.id === "systems" ? "bg-(--flat-paper)" : "bg-canvas")}>
+    <div className="relative min-h-svh bg-canvas text-fg">
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
@@ -144,13 +144,17 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         Skip to content
       </button>
 
-      <SiteHeader activeRoute={page?.id} pageTitle={page?.title} sidebarCurrentId={page?.id} />
+      <SiteHeader
+        activeRoute={page?.id}
+        pageTitle={home ? undefined : page?.title}
+        currentId={page?.id}
+        material={home ? look.material : undefined}
+        noWorlds={home}
+      />
 
-      <div className={"mx-auto w-full max-w-wide px-gutter " + (showSidebar ? "pb-6" : "py-6")}>
-        <div className={showSidebar ? "relative gallery-shell-grid" : "relative grid min-w-0 gap-y-6"}>
-          {showSidebar && <LibrarySidebar currentId={page?.id} material={look.material} />}
-
-          <main id="main" ref={mainRef} tabIndex={-1} className={"min-w-0 outline-none" + (showSidebar ? " pt-6" : "")}>
+      <div className="mx-auto w-full max-w-wide px-gutter py-6">
+        <div className={railed ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1180px]:grid-cols-[minmax(0,1fr)_196px]" : "grid min-w-0"}>
+          <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 outline-none">
             {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
             <PageErrorBoundary resetKey={page?.id ?? ""}>
               <Suspense fallback={<div aria-hidden="true" className="min-h-svh" />}>
@@ -167,7 +171,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
             </PageErrorBoundary>
           </main>
 
-          {showSidebar && <PageToc mainRef={mainRef} routeKey={page?.id ?? ""} />}
+          {railed && <PageToc mainRef={mainRef} routeKey={page?.id ?? ""} />}
         </div>
       </div>
 
