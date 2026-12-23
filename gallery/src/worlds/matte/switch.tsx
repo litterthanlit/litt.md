@@ -17,7 +17,7 @@ const off = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]";
 const on = "bg-fg forced-colors:bg-[Highlight]";
 
 const thumb =
-  "pointer-events-none absolute top-[3px] left-[3px] size-5 rounded-pill " +
+  "pointer-events-none absolute top-[3px] left-[3px] size-[20px] rounded-pill " +
   "shadow-[0_0_3px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.1)] " +
   "transition-[translate,background-color] duration-(--dur-instant) ease-matter motion-reduce:transition-none forced-colors:border";
 

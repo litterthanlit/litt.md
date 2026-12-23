@@ -25,8 +25,7 @@ export const pages: PageEntry[] = Object.entries(metas)
   .sort((a, b) => a.order - b.order);
 
 /**
- * The worlds that have a page, in the materials' order (proposals/worlds.md): the way in, drawn by the sidebar and the
- * phone menu above the component groups. Empty until the world pages exist.
+ * The worlds that have a page, in the materials' order (proposals/worlds.md): the way in, in the order the header and the foot offer them. Empty until the world pages exist.
  */
 export const worlds: (MaterialInfo & { page: PageEntry })[] = MATERIALS.flatMap((m) => {
   const page = pages.find((p) => p.world === m.id);
@@ -35,11 +34,8 @@ export const worlds: (MaterialInfo & { page: PageEntry })[] = MATERIALS.flatMap(
 
 /** Whether a page belongs in a world: every page does unless its meta.worlds leaves that world out. */
 export const inWorld = (page: Pick<PageMeta, "worlds">, material: Material): boolean => !page.worlds || page.worlds.includes(material);
-/** The parts that exist in one world alone, in sidebar order, for its Only here section. */
+/** The parts that exist in one world alone, in names-list order, for its Only here section. */
 export const onlyIn = (material: Material): PageEntry[] => pages.filter((p) => p.worlds?.length === 1 && p.worlds[0] === material);
-
-/** The pages whose component moves differently in fun mode (meta.fun), in sidebar order. */
-export const funPages = pages.filter((p) => p.fun);
 
 let settling: Promise<void> | undefined;
 
@@ -77,7 +73,7 @@ export function prefetchPage(page: Pick<PageEntry, "id" | "preload">): void {
   });
 }
 
-/** Pages in sidebar order, split into runs that share a group. A run with no group has no heading. */
+/** Pages in names-list order, split into runs that share a group. A run with no group has no heading. */
 export function pageRuns(list: PageEntry[] = pages): { group?: PageGroup; pages: PageEntry[] }[] {
   const runs: { group?: PageGroup; pages: PageEntry[] }[] = [];
   for (const p of list) {

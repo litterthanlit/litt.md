@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.09",
+  "latest": "2027.03.10",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -503,7 +503,7 @@
       "hash": "7d7d391ed10df43d"
     },
     "device-progress": {
-      "version": "2027.02.05",
+      "version": "2027.03.10",
       "hash": "e58794b2c3aa4d40"
     },
     "device-rack": {
@@ -967,8 +967,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "flat-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.10",
+      "hash": "d6bc2aa1986cdd91"
     },
     "flat-range-chart": {
       "version": "2027.02.24",
@@ -1407,8 +1407,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "heat-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.10",
+      "hash": "d6bc2aa1986cdd91"
     },
     "heat-pursuit-meter": {
       "version": "2026.12.18.2",
@@ -1851,8 +1851,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "matte-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.10",
+      "hash": "d6bc2aa1986cdd91"
     },
     "matte-range-chart": {
       "version": "2027.02.24",
@@ -1895,8 +1895,8 @@
       "hash": "eff6f201ac8371a5"
     },
     "matte-slider": {
-      "version": "2027.03.08",
-      "hash": "4049483acc0d8c74"
+      "version": "2027.03.10",
+      "hash": "264b2849a1a0b677"
     },
     "matte-sources": {
       "version": "2027.02.24",
@@ -1923,8 +1923,8 @@
       "hash": "f4a993e9e36533c8"
     },
     "matte-switch": {
-      "version": "2027.02.24",
-      "hash": "14b26ed8c3c24dd3"
+      "version": "2027.03.10",
+      "hash": "26b89d026fee1ab5"
     },
     "matte-table": {
       "version": "2027.02.24",
@@ -2279,8 +2279,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "plain-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.10",
+      "hash": "d6bc2aa1986cdd91"
     },
     "plain-range-chart": {
       "version": "2027.02.24",
@@ -2675,8 +2675,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "press-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.10",
+      "hash": "d6bc2aa1986cdd91"
     },
     "press-range-chart": {
       "version": "2027.02.24",
@@ -2811,8 +2811,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "progress": {
-      "version": "2027.02.05",
-      "hash": "5262df0328380677"
+      "version": "2027.03.10",
+      "hash": "747ca67c72756555"
     },
     "projects": {
       "version": "2027.03.06",
@@ -3091,8 +3091,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "rack-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.10",
+      "hash": "d6bc2aa1986cdd91"
     },
     "rack-range-chart": {
       "version": "2027.02.24",
@@ -3279,8 +3279,8 @@
       "hash": "c876db0d37c2e7d6"
     },
     "slider": {
-      "version": "2027.03.08",
-      "hash": "6b451dc6396bef27"
+      "version": "2027.03.10",
+      "hash": "3613e747118a89a7"
     },
     "sources": {
       "version": "2027.02.24",
@@ -3315,8 +3315,8 @@
       "hash": "f4a993e9e36533c8"
     },
     "switch": {
-      "version": "2027.02.24",
-      "hash": "1a61e8eebdf46655"
+      "version": "2027.03.10",
+      "hash": "724635fb2da3687d"
     },
     "table": {
       "version": "2027.02.24",

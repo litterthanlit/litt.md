@@ -323,7 +323,7 @@ function SystemBody({ material, header }: { material: Material; header: ReactNod
 /**
  * A system: one world's overview page at /<world>/about. Opens on the name and tagline, runs the
  * system's scenes, then its foundations, what only it has, and how to install it. The unified
- * shell provides the sidebar on the left and the "On this page" TOC + Copy prompt on the right.
+ * shell provides the "On this page" TOC and Copy prompt on the right.
  */
 export function World({ material }: { material: Material }) {
   const world = materialOf(material);

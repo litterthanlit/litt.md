@@ -3,7 +3,8 @@
  * - Breadcrumb (World / Section / Page) rendered above the page h1.
  * - PageToc ("On this page") rendered on the right rail at >= 1180px only, built live from
  *   visible main h2 headings with scroll-tracked active highlighting.
- * - PrevNextNav (Previous / Next cards) rendered at the bottom of main in exact sidebar order.
+ * - PrevNextNav at the foot of main: Previous and Next inside the part's group, then the ways out, All parts and the
+ *   other worlds, one quiet row.
  */
 import {
   useEffect,
@@ -15,9 +16,12 @@ import {
   type RefObject,
 } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@/components/icons";
-import { sidebarOrder, type SidebarItem } from "./library-sidebar";
-import type { Material } from "./look";
+import { Button } from "@/components/button";
+import { type Material } from "./look";
+import { neighbours } from "./part-index";
 import { routeHref } from "./route";
+import { openAllParts } from "./site-header";
+import { WorldSwitcher } from "./world-switcher";
 
 export type Crumb = {
   label: string;
@@ -69,27 +73,29 @@ const PREV_NEXT_CARD =
   "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:outline-0 in-[[data-material=plain]]:border-y in-[[data-material=plain]]:border-line in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
-/** Previous and Next page cards at the bottom of main, strictly following sidebar order. */
+/** The foot of a part: Previous and Next inside its group, All parts, and the other worlds (in a popover, so a world's
+    page still links to no other world at rest, plans/019). */
 export function PrevNextNav({
   material,
   currentId,
+  activeRoute,
+  pageTitle,
 }: {
   material: Material;
   currentId?: string;
+  activeRoute?: string;
+  pageTitle?: string;
 }): ReactElement | null {
   if (!currentId) return null;
-  const items = sidebarOrder(material);
-  const idx = items.findIndex((item) => item.id === currentId);
-  if (idx < 0) return null;
-  const prev: SidebarItem | undefined = items[idx - 1];
-  const next: SidebarItem | undefined = items[idx + 1];
-  if (!prev && !next) return null;
+  const { prev, next } = neighbours(material, currentId);
 
   return (
+    <div className="mt-12 grid gap-6 border-t border-line pt-8 pb-8 in-[[data-material=flat],[data-material=matte]]:border-t-0">
+      {(prev || next) && (
     <nav
       aria-label="Pagination"
       data-prev-next=""
-      className="mt-12 grid grid-cols-1 gap-3 border-t border-line pt-8 pb-8 sm:grid-cols-2 in-[[data-material=flat],[data-material=matte]]:border-t-0"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
     >
       {prev ? (
         <a
@@ -122,6 +128,14 @@ export function PrevNextNav({
         </a>
       )}
     </nav>
+      )}
+      <div data-foot-ways="" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Button size="sm" variant="ghost" aria-haspopup="dialog" onClick={(e) => openAllParts(e.currentTarget)}>
+          All parts
+        </Button>
+        <WorldSwitcher current={material} activeRoute={activeRoute} pageTitle={pageTitle} label="Other worlds" asButton />
+      </div>
+    </div>
   );
 }
 
@@ -290,29 +304,29 @@ export function PageToc({
 
   return (
     <aside aria-label="Page rail" className="min-w-0">
-      <div className="library-sidebar-scroll sticky top-14 grid max-h-[calc(100dvh-3.5rem)] content-start gap-8 overflow-y-auto overscroll-contain pt-6 pb-12">
-        <nav aria-label="On this page" className="grid gap-2">
-          <p className="pl-3 text-caption font-title text-fg">On this page</p>
-          {headings.length > 0 && (
-            <ul className="grid gap-0.5 border-l border-line in-[[data-material=flat],[data-material=matte]]:border-l-0">
-              {headings.map((h) => {
-                const active = h.id === activeId;
-                return (
-                  <li key={h.id}>
-                    <a
-                      href={here}
-                      aria-current={active ? "location" : undefined}
-                      onClick={(e) => jumpTo(e, h.id)}
-                      className={TOC_LINK_BASE + (active ? TOC_LINK_ACTIVE : TOC_LINK_IDLE)}
-                    >
-                      {h.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </nav>
+      <div className="sticky top-14 [scrollbar-width:thin] grid max-h-[calc(100dvh-3.5rem)] content-start gap-8 overflow-y-auto overscroll-contain pt-6 pb-12">
+        {headings.length > 0 && (
+          <nav aria-label="On this page" className="grid gap-2">
+            <p className="pl-3 text-caption font-title text-fg">On this page</p>
+              <ul className="grid gap-0.5 border-l border-line in-[[data-material=flat],[data-material=matte]]:border-l-0">
+                {headings.map((h) => {
+                  const active = h.id === activeId;
+                  return (
+                    <li key={h.id}>
+                      <a
+                        href={here}
+                        aria-current={active ? "location" : undefined}
+                        onClick={(e) => jumpTo(e, h.id)}
+                        className={TOC_LINK_BASE + (active ? TOC_LINK_ACTIVE : TOC_LINK_IDLE)}
+                      >
+                        {h.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+          </nav>
+        )}
         {footer}
       </div>
     </aside>

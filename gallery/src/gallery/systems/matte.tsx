@@ -30,7 +30,7 @@ const Status = ({ children }: { children: string }) => (
 
 /* A key and its value: the label muted on the left with a line icon in the same grey, the value in ink on the right. */
 const Row = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
-  <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-4 first:border-t-0">
+  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-[min(1.5rem,6vw)] py-4 first:border-t-0">
     <dt className="flex items-center gap-3 text-body text-fg-muted [&>svg]:size-5 [&>svg]:shrink-0">
       {icon}
       {label}
@@ -44,12 +44,12 @@ const Row = ({ icon, label, children }: { icon: ReactNode; label: string; childr
 function LimitOrder() {
   return (
     <Card label="Limit order">
-      <header className="grid gap-5 px-6 pt-6 pb-5">
-        <div className="flex items-center justify-between gap-3">
+      <header className="grid gap-5 px-[min(1.5rem,6vw)] pt-6 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-h3 text-fg">Limit order</h3>
           <Status>Open</Status>
         </div>
-        <p className="text-figure text-fg tabular-nums">
+        <p className="text-figure text-[length:min(var(--text-figure),16vw)] text-fg tabular-nums">
           $350.00<span className="sr-only"> estimated total</span>
         </p>
       </header>
@@ -59,7 +59,7 @@ function LimitOrder() {
         <Row icon={<FlagIcon aria-hidden="true" />} label="Limit price">$87.50</Row>
         <Row icon={<ClockIcon aria-hidden="true" />} label="Good for">Until cancelled</Row>
       </dl>
-      <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-3 border-t border-line px-[min(1.5rem,6vw)] py-6">
         <Button className="w-full" variant="secondary">
           Edit
         </Button>

@@ -4,6 +4,12 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-10 · Large text in Switch and Progress
+
+- **fixed** `slider`, `matte-slider`: In Matte with very round corners, the slab at its lowest value is as wide as its own round ends, so it no longer rubs the curve of the tray. At Matte's own corners nothing changes.
+- **fixed** `switch`, `matte-switch`: In Matte the switch's thumb stays inside its track at large text. It grew with the reader's text size and the track did not.
+- **fixed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: A label too long for its row now shortens with an ellipsis. It used to push the bar and the number past the edge.
+
 ## 2027-03-09 · Deleting asks you to type
 
 A deletion that cannot be undone now asks you to type the thing's name, in every world. Slide and hold to confirm are for other weighty actions: publish, send, accept, cancel a plan, update firmware.

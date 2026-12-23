@@ -1,36 +1,28 @@
 #!/usr/bin/env node
 /**
- * The overview's wall and each world's gallery view (#<world>/components), checked from a build: every tile mounted, on
- * the desktop and a phone, in light and dark.
+ * Each world's gallery view (/<world>/components), checked from a build in the world's own look: every tile mounted, on
+ * the desktop and a phone, in light and dark. (The home page's wall is home.mjs's.)
  *
  *   npm run build && npm run test:wall
  *   node scripts/wall.mjs --dist dist
  *   node scripts/wall.mjs --shard 1/2    every other run (CI runs two shards at once)
+ *   node scripts/wall.mjs --self-test    empties a tile in Press and in Matte and requires the check to report both
  *
- * The wall is the gallery's own, Flat (plans/019: each world shows only itself, on its own pages). Flat's own accent is
- * the ink that checkboxes and switches fill with too, so it runs in Blue 4 and then pink, written on <body> after the
+ * It waits for every tile to fill, however long a loaded machine takes, and reports one that never does. Flat's own
+ * accent is the ink that checkboxes and switches fill with too, so its view runs in Blue 4, written on <body> after the
  * page loads, so only a colored accent can tell an accent fill apart.
  *
  * It fails when:
- * - the wall shows more than one accent fill (R6: one per view). Each tile is its page's `tile`, one object with no
- *   accent fill, and the Button tile carries the one. A page whose first demo ends in a primary button needs a tile.
- * - two accent fills anywhere on the page sit within one screen of each other, so a screen could show both. The hero's
- *   Get started is the first screen's one, and the Button tile has to sit at least a screen below it.
- * - under a material, a tile belongs to a page that meta.worlds leaves out of it, or a component page that is in the
- *   material has no tile (proposals/worlds.md, Depth: a world-only part shows in its world alone). The pages' ids,
- *   groups and meta.worlds are read from src/gallery/pages, so the list is never written down here,
- * - the wall holds a world's tile (a tile named Press, Flat or Device: a world is a page you arrive on, not a component),
+ * - the view's tiles are not exactly the component pages in the world (meta.worlds; the pages' ids, groups and
+ *   meta.worlds are read from src/gallery/pages, so the list is never written down here),
  * - the page's material is not the one set (data-material on <html> is the material's attribute, none for Press),
+ * - the view shows more than one accent fill (R6), or two accent fills within one screen of each other,
  * - the page or a tile scrolls sideways,
  * - a tile draws nothing,
- * - the wall or a view shows more than one ink card (Flat's call 4, `.matter-ink`: at most one per view),
- * - the page has more than one main or h1, two landmarks share a name, or a tile's name is not its h2 (so the headings
- *   inside a component sit under it),
+ * - the view shows more than one ink card (Flat's call 4, `.matter-ink`: at most one per view),
+ * - the page has more than one main or h1, two landmarks share a name, or a tile's name is not its h3 (under its
+ *   group's h2),
  * - the page throws.
- *
- * Each world's gallery view (in the world's own look) fails on the same claims, but for the wall's world tiles: its
- * tiles are exactly the component pages in the world, each tile's name is its h3 (under its group's h2), no more than one
- * accent fill, none within a screen of another, nothing sideways or empty, one main and one h1.
  *
  * Needs Playwright, which is not a dependency of the gallery: it looks in A11Y_TOOLS (as CI sets up), then here, then
  * in the global Playwright of Claude's cloud container, as a11y.mjs does.
@@ -46,6 +38,7 @@ const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));
 const [shard, shards] = get("shard", "1/1").split("/").map(Number);
+const selfTest = args.includes("--self-test");
 
 const roots = [process.env.A11Y_TOOLS, path.join(here, ".."), "/opt/node22/lib"].filter(Boolean);
 function resolveTool(id) {
@@ -87,6 +80,15 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const port = server.address().port;
 
+/* Read in the page: a tile's stage, which holds the part. Depth and Matte put the tile's name before it in the DOM. */
+const stageOf = (t) => [...t.children].find((c) => !c.matches("[data-tile-foot]"));
+
+/* Read in the page: the names of the tiles that have drawn nothing yet. */
+function emptyTiles() {
+  const nothing = (el) => el.getBoundingClientRect().height < 8 || (!el.textContent && !el.querySelector("svg,img,canvas,[role=img],input,button"));
+  return [...document.querySelectorAll("[data-tile]")].filter((t) => nothing(stageOf(t))).map((t) => t.dataset.tile);
+}
+
 /* Read in the page: the accent fills, sideways scroll and empty tiles across every tile. `heading` is a tile name's tag. */
 function inspect(heading) {
   const probe = document.createElement("div");
@@ -99,8 +101,7 @@ function inspect(heading) {
   const fills = [];
   const marks = [];
   for (const el of document.querySelectorAll("main *")) {
-    /* A block's picture (Miniature) is a whole screen drawn small and out of reach: its fills are part of the picture.
-       A skip link is out of sight until it has focus. A switch that is on is a state, not the view's action: Rack lights
+    /* What is hidden from a screen reader is a picture, so its fills are part of the picture. A skip link is out of sight until it has focus. A switch that is on is a state, not the view's action: Rack lights
        it in its yellow (SKILL.md, Rack yellow), so it does not spend the one accent fill. */
     if (el.closest("[aria-hidden=true], .sr-only, [role=switch][aria-checked=true]") || getComputedStyle(el).backgroundColor !== accent) continue;
     const box = el.getBoundingClientRect();
@@ -111,8 +112,7 @@ function inspect(heading) {
   }
   marks.sort((a, b) => a.y - b.y);
   const close = marks.slice(1).flatMap((m, i) => (m.y - marks[i].y < innerHeight ? [`${marks[i].what} and ${m.what}, ${Math.round(m.y - marks[i].y)}px apart`] : []));
-  const sideways = tiles.filter((t) => t.firstElementChild.scrollWidth > t.firstElementChild.clientWidth + 1).map((t) => name(t));
-  const empty = tiles.filter((t) => t.firstElementChild.getBoundingClientRect().height < 8 || !t.firstElementChild.textContent && !t.firstElementChild.querySelector("svg,img,canvas,[role=img]")).map((t) => name(t));
+  const sideways = tiles.filter((t) => stageOf(t).scrollWidth > stageOf(t).clientWidth + 1).map((t) => name(t));
   /* What a screen reader lists: one main and one h1, landmarks with names of their own, and each tile's name one
      level under the page title, so a component's own headings sit under its name. */
   const shown = (el) => !el.closest("[aria-hidden=true],[inert]") && el.getClientRects().length > 0;
@@ -124,7 +124,7 @@ function inspect(heading) {
   const names = tiles.filter((t) => t.querySelector(`:scope > ${heading}`) === null).map((t) => name(t));
   /* Flat's ink card (v1.17, call 4) is at most one per view. */
   const inks = [...document.querySelectorAll("main .matter-ink")].filter((el) => !el.closest("[aria-hidden=true]")).map((el) => name(el));
-  return { material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, empty, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
+  return { material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
 }
 
 const browser = await chromium.launch();
@@ -134,13 +134,15 @@ const ATTRIBUTE = { press: undefined, flat: "flat", device: "device", plain: "pl
 const SIZES = [[1440, 900, "desktop"], [390, 844, "phone"]];
 /* Every world's gallery view (/<world>/components), dealt round-robin across --shard. */
 const ALL = Object.keys(ATTRIBUTE).flatMap((world) => SIZES.flatMap(([width, height, label]) => ["light", "dark"].map((theme) => ({ world, width, height, label, theme }))));
-const COMBOS = ALL.filter((_, i) => i % shards === shard - 1);
+/* The self-test empties a tile in a world that puts the stage first and in one that puts the name first. */
+const COMBOS = selfTest ? ["press", "matte"].map((w) => ALL.find((c) => c.world === w)) : ALL.filter((_, i) => i % shards === shard - 1);
 // Each combination has a private browser context. Run two at a time so one can
 // load while the other scrolls, keeping at most two large walls mounted.
 async function checkWall({ world, width, height, label, theme }) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: label === "phone", isMobile: label === "phone" });
   try {
     const pg = await ctx.newPage();
+    await pg.addInitScript(`globalThis.stageOf = ${stageOf}`);
     const errors = [];
     pg.on("pageerror", (e) => errors.push(String(e)));
     await pg.goto(`http://localhost:${port}/index.html#${world}/components`, { waitUntil: "networkidle" });
@@ -155,8 +157,12 @@ async function checkWall({ world, width, height, label, theme }) {
     }
     await pg.waitForLoadState("networkidle");
     await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
-    await pg.waitForTimeout(800);
+    /* The self-test's tile is emptied before the wait, so it is one that really stays empty. */
+    if (selfTest) await pg.evaluate(() => stageOf(document.querySelector("[data-tile]")).replaceChildren());
+    await pg.waitForFunction(`(${emptyTiles})().length === 0`, null, { timeout: selfTest ? 5_000 : 60_000 }).catch(() => {});
+    await pg.waitForTimeout(300);
     const r = await pg.evaluate(inspect, "h3");
+    r.empty = await pg.evaluate(emptyTiles);
     const where = `#${world}/components · ${theme} · ${label}`;
     if (r.material !== ATTRIBUTE[world]) problems.push(`${where}: data-material on <html> is ${r.material ?? "absent"}, expected ${ATTRIBUTE[world] ?? "absent"}`);
     const outside = r.tileNames.filter((n) => !WALL_PAGES.some((p) => p.id === n && onWall(p, world)));
@@ -192,6 +198,11 @@ count = counts.at(-1) ?? 0;
 await browser.close();
 server.close();
 
+if (selfTest) {
+  const caught = COMBOS.every((c) => problems.some((p) => p.startsWith(`#${c.world}/`) && p.includes("tiles draw nothing")));
+  console.log(caught ? "wall --self-test: a tile that stays empty is caught." : "wall --self-test: a tile that stays empty is MISSED.");
+  process.exit(caught ? 0 : 1);
+}
 if (problems.length) {
   for (const p of problems) console.error(`✗ ${p}`);
   console.error(`\nwall: ${problems.length} problem${problems.length === 1 ? "" : "s"}.`);

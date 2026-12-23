@@ -48,6 +48,12 @@
   /* The glass header is sticky, so whatever the browser scrolls to (a Tab or Shift+Tab, a skip link) lands below it
      with the 16px of a lockup gap to spare, never under it (WCAG 2.4.11). */
   html { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + var(--space-4)); }
+  /* The home page's world row sticks too, under the header from 760px and at the top on a phone. Its own buttons take
+     the room back with a negative scroll margin, so tabbing along the row does not move the page. */
+  html:has([data-world-row]) { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 5rem); }
+  @media (min-width: 760px) {
+    html:has([data-world-row]) { scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 4.5rem); }
+  }
 }
 
 /* Syntax colors for the docs code blocks (sugar-high sets color: var(--sh-*) on each token).
@@ -80,6 +86,19 @@
     background-color: color-mix(in oklab, var(--well), var(--fg) 3%);
   }
 }
+
+/* The ground under a shown part (stageGround in kit.tsx). A step off the page in most worlds. Depth's page is white and
+   its well is too, so its ground is one soft grey its glass and its tracks both show on, no darker, or a Tag's words fall under 4.5:1; Matte's parts are drawn for
+   paper, so theirs is a lifted sheet, or the darker grey under a part that is paper itself; Plain has lines, not fills. */
+.stage-ground { background-color: var(--well); }
+[data-material="flat"] .stage-ground { background-color: color-mix(in oklab, var(--canvas), var(--fg) 4%); }
+[data-material="matte"] .stage-ground { background-color: var(--surface-1); box-shadow: var(--block-lift); }
+[data-material="matte"] .stage-ground-paper { background-color: color-mix(in oklab, var(--canvas), var(--fg) 5%); box-shadow: none; }
+[data-material="plain"] .stage-ground { background-color: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+@media (forced-colors: active) { .stage-ground { border: 1px solid; } }
+
+/* The home page's one headline: the same size in every world, in the world's own face and weight. */
+.home-headline { font-size: clamp(1.875rem, 4.4vw, 3rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: var(--font-weight-title, 500); }
 
 /* Depth scenes keep paper white and recess fields and tracks. Dark scenes retain
    their lifted sheet and the existing reversed surfaces inside cards. */

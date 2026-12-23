@@ -18,7 +18,7 @@ import type { Scene, SystemScenes } from "./scene";
 function Plate({ children }: { children: ReactNode }) {
   return (
     <Card as="div">
-      <div className="grid gap-6">{children}</div>
+      <div className="grid grid-cols-1 gap-6">{children}</div>
     </Card>
   );
 }
@@ -43,7 +43,7 @@ function Deploy() {
       ) : (
         <Progress label="Optimising 212 of 312 files" value={68} />
       )}
-      <dl className="m-0 grid grid-cols-3 gap-2 rounded-control bg-tray p-3 shadow-(--tray-shade)">
+      <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))] gap-2 rounded-control bg-tray p-3 shadow-(--tray-shade)">
         {[
           ["Duration", "1m 42s"],
           ["Files", "312"],

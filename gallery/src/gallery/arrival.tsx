@@ -3,7 +3,7 @@
  *
  * - An overview tile's name opens its page out of the tile: the page's stages fan out of a deck on it, the nearest
  *   first, as its mosaic does. The mosaic's Open page opens it out of the mosaic: each stage grows out of its own
- *   piece. Any other link (the sidebar, the header) brings the page in with a nudge from the link's side.
+ *   piece. Any other link (the names list, the header) brings the page in with a nudge from the link's side.
  * - The click says where the next page comes from (arriveFrom, or any same-page link through useLinkOrigins), and
  *   Arrival deals that page once it is on screen. Only what is on screen moves; everything below it is already in
  *   its place when you scroll to it.

@@ -1,6 +1,6 @@
 # <img src="gallery/public/matter-ui-mark.svg" width="32" height="32" alt=""> Matter UI
 
-**Technical precision, lit from above.** A design language and shadcn component registry for React and Tailwind CSS v4 across eight worlds: **Press**, **Flat**, **Device**, **Plain**, **Rack**, **Heat**, **Quiet**, and **Matte** (the default).
+**Technical precision, lit from above.** A design language and shadcn component registry for React and Tailwind CSS v4 across seven worlds: **Press**, **Flat**, **Device**, **Plain**, **Rack**, **Heat**, and **Matte** (the default).
 
 - **Live gallery:** https://matterui.dev
 - **Registry index:** https://matterui.dev/r/registry.json
@@ -100,7 +100,7 @@ Add `--items button,form` to install only those parts, and `--help` for the othe
 
 Code PRs generate the gallery once, then run registry checks, source verification and the production build in parallel on a single runner. Every code run checks runtime regressions and the homepage.
 
-- **Focused changes** get accessibility, reduced motion, phone reflow and touch checks across all eight worlds and on affected pages. Selection follows TypeScript imports back to consuming components, blocks and pages. It also reads the components documented on each page.
+- **Focused changes** get accessibility, reduced motion, phone reflow and touch checks across all seven worlds and on affected pages. Selection follows TypeScript imports back to consuming components, blocks and pages. It also reads the components documented on each page.
 - **Shared or uncertain changes** get the full suite. This includes tokens, CSS, routing, scripts, dependencies, workflow changes, deleted or unmapped sources, unavailable diffs and selections over 48 routes. The changelog and registry lock can accompany a focused change.
 - **Documentation only** runs skill checks and repository invariants on PRs. Changes confined to the root README, LICENSE, proposals, evals or the skill’s taste directory skip the push workflow.
 

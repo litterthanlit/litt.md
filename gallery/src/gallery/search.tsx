@@ -58,7 +58,7 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
     if (pageId === "command-menu") return;
     const onKey = (e: KeyboardEvent) => {
       if (!nested && innerMounted > 0) return;
-      /* "/" focuses the visible sidebar filter when one is on screen (desktop rail or open mobile sheet),
+      /* "/" focuses the names list's search when one is drawn (under the home wall, or in the All parts sheet),
          otherwise opens global search — never stealing "/" from a text field. */
       if (e.key === "/" && !e.isComposing && !e.metaKey && !e.ctrlKey && !e.altKey && !isTextInput(e.target)) {
         const filters = [...document.querySelectorAll<HTMLInputElement>("input[data-sidebar-filter]")].filter(

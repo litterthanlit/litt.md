@@ -18,7 +18,7 @@ import { Segmented } from "@/components/segmented";
 import "./depth-doc.css";
 import { JumpRow } from "./jump-row";
 
-/** The sidebar's groups, in the order they appear. */
+/** The names list's groups, in the order they appear. */
 /** Blocks come last: whole screens built from the components in the groups above them. */
 /** Worlds first: the materials as pages you arrive on (proposals/worlds.md). The nav and the menu draw that group as the way in, not as a group of components. */
 /* Finer groups, about four to eleven parts each, after design.how's systems (Nick, 2026-11-15): a person chooses a
@@ -51,7 +51,7 @@ export type PageMeta = {
   ledeByWorld?: Partial<Record<Material, string>>;
   /** Sidebar order. 0 is the overview. */
   order: number;
-  /** The sidebar group. Overview and Playground have none, so they sit above and below the groups. */
+  /** The group in the names list. Overview and Playground have none. */
   group?: PageGroup;
   /** Optional explicit catalog subcategory (e.g. "Foundations"), preferred over GROUP_TO_COMPONENT_CATEGORY in catalog.ts. */
   category?: string;
@@ -74,7 +74,7 @@ export type PageMeta = {
    */
   block?: string;
   /**
-   * The page runs the whole width with no sidebar, because it is its own way in: the overview, whose tiles are the
+   * The page runs the whole width with nothing beside it, because it is its own way in: the overview, whose tiles are the
    * components and link to their pages. It links the site's own pages (the ones with no group) itself.
    */
   wall?: boolean;
@@ -86,7 +86,7 @@ export type PageMeta = {
   /**
    * The worlds this part belongs to (proposals/worlds.md, Depth, decision 12). Leave it out for a part that makes sense
    * in every world, which is nearly all of them. A world-only part names its worlds (`["device"]`): the wall, the
-   * sidebar, the phone menu and the other world pages hide it, and its world page lists it under Only here. A shared
+   * names list, the phone menu and the other world pages hide it, and its world page lists it under Only here. A shared
    * part never forks per world; a world goes deeper by parts and abilities that exist in it alone.
    */
   worlds?: Material[];
@@ -240,6 +240,14 @@ export const DEVICE_PLATE =
   "matter-grain isolate after:-z-10 [--grain-opacity:var(--plate-grain)] in-[[data-material=device]]:rounded-plate [background:var(--plate-face)] shadow-(--plate-edge)";
 
 /**
+ * The ground a part is shown on, one for the home page's tiles and a part's own page, so the box you press at home is
+ * the box that opens. Each world's fill is in app.css (.stage-ground). `paper` is for what is white paper itself in
+ * Matte (a card, a form): it stands on the darker grey, because a white sheet would swallow it.
+ */
+export const stageGround = (world: Material | null, paper = false) =>
+  world === "device" ? DEVICE_PLATE : "rounded-surface " + (paper ? "stage-ground stage-ground-paper" : "stage-ground");
+
+/**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
  * words. `title` and `caption` replace the stage's where the demo says something else, and `code` names its function
  * in the page file for the Code view, as Stage's `code` does. Whatever is left out is the shared stage's.
@@ -264,7 +272,7 @@ const BlockActions = lazy(() => import("./docs/block-actions"));
 const StudySections = lazy(() => import("./study").then((m) => ({ default: m.StudySections })));
 
 /**
- * Set by the sidebar's hover preview (nav-preview.tsx) and the overview's blocks. A page then draws only its first
+ * True, a page draws only its first
  * stage's demo, with no title, caption or docs, so every page has a preview without a line of its own. The overview's
  * wall sets "tile": a page that has a `tile` draws that instead, and any other page its first demo. The overview's
  * mosaic (mosaic.tsx) sets "mosaic": the page draws every stage as a piece, its demo and its title, and nothing else.

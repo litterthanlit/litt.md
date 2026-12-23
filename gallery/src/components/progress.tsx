@@ -131,7 +131,7 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
   const fill = material === "rack" ? "bg-fg" : "bg-data-blue";
 
   return (
-    <div data-body={material} className="grid min-w-0 gap-2 pt-px pb-px">
+    <div data-body={material} className="grid min-w-0 grid-cols-1 gap-2 pt-px pb-px">
       <div className="flex items-baseline justify-between gap-4">
         <span id={labelId} className="min-w-0 truncate text-small text-fg-subtle">
           {label}

@@ -1,21 +1,25 @@
 /**
  * Unified sticky top navigation header shared by Shell (app.tsx) and WorldSite (world-site.tsx).
  *
- * - >= 760px: single-line bar with Logo / World picker ▾ · Components · Blocks · Screens · Showcase · Search ⌘K · Theme.
- * - < 760px: collapses to Logo / World picker ▾ · Search · Menu. Opening Menu presents the native bottom
- *   DialogSheet containing the exact same filterable LibrarySidebar plus primary links and Theme toggle.
- * - Picking an item in the phone sheet closes the sheet and moves focus to the page h1.
+ * - >= 1024px: single-line bar with Logo / World picker ▾ · Components · Blocks · Screens · Showcase · All parts ·
+ *   Search ⌘K · Theme.
+ * - < 1024px: collapses to Logo / World picker ▾ · Search · Menu.
+ * - All parts and Menu open one sheet: every part's name with its search (parts-list.tsx), and below 1024px the primary
+ *   links and the theme too.
+ * - The home page has no world picker here (noWorlds): its own row is the picker.
+ * - Picking a name closes the sheet and moves focus to the page h1; closing it any other way returns focus to whichever
+ *   control opened it.
  */
 import { useCallback, useEffect, useRef, useState, type ReactElement } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
-import { MenuIcon, XIcon } from "@/components/icons";
+import { ListIcon, MenuIcon, XIcon } from "@/components/icons";
 import { itemMeta } from "./catalog";
 import { FinishKey } from "./finish";
-import { SidebarContent } from "./library-sidebar";
 import { materialOf, type Material } from "./look";
 import { MuteKey } from "./mute";
+import { PartsList } from "./parts-list";
 import { pages } from "./registry";
 import { routeHref } from "./route";
 import { SearchButton } from "./search";
@@ -29,6 +33,10 @@ const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
   { key: "screens", label: "Screens", route: "screens" },
   { key: "showcase", label: "Showcase", route: "showcase" },
 ];
+
+const ALL_PARTS = "matter:all-parts";
+/** Opens the header's All parts sheet from elsewhere on the page, and returns focus to `from` when it closes. */
+export const openAllParts = (from: HTMLElement) => window.dispatchEvent(new CustomEvent(ALL_PARTS, { detail: from }));
 
 const WORDMARK_LINK =
   "matter-target relative inline-flex h-control-sm shrink-0 items-center rounded-control px-2 text-small font-title text-fg whitespace-nowrap sm:min-w-26 " +
@@ -115,7 +123,8 @@ export function SiteHeader({
   activeRoute,
   pageTitle,
   ownLabel,
-  sidebarCurrentId,
+  currentId,
+  noWorlds = false,
   muted = false,
   onToggleMute,
   showMute = false,
@@ -125,34 +134,39 @@ export function SiteHeader({
   activeRoute?: string;
   pageTitle?: string;
   ownLabel?: string;
-  /** Active item id inside the sidebar (used inside the phone navigation sheet). */
-  sidebarCurrentId?: string;
+  /** The part on screen, marked in the All parts sheet. */
+  currentId?: string;
+  /** The page offers the worlds itself (the home page's row), so the header does not. */
+  noWorlds?: boolean;
   muted?: boolean;
   onToggleMute?: () => void;
   showMute?: boolean;
 }): ReactElement {
   const [menuOpen, setMenuOpen] = useState(false);
-  const sheetBodyRef = useRef<HTMLDivElement>(null);
+  /* Where focus goes when the sheet closes: the control that opened it, or nowhere once a pick has moved on. */
+  const opener = useRef<HTMLElement | null>(null);
+  const open = useCallback((from: HTMLElement) => {
+    opener.current = from;
+    setMenuOpen(true);
+  }, []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const pickFromSheet = useCallback(() => {
+    opener.current = null;
     setMenuOpen(false);
     focusMainHeading();
   }, []);
 
-  /* Close the phone sheet automatically if the viewport widens to >= 760px where the sidebar is shown. */
   useEffect(() => {
-    if (!menuOpen) return;
-    const mq = window.matchMedia("(min-width: 760px)");
-    const onWide = () => {
-      if (mq.matches) setMenuOpen(false);
-    };
-    mq.addEventListener("change", onWide);
-    return () => mq.removeEventListener("change", onWide);
-  }, [menuOpen]);
+    const on = (e: Event) => open((e as CustomEvent<HTMLElement>).detail);
+    window.addEventListener(ALL_PARTS, on);
+    return () => window.removeEventListener(ALL_PARTS, on);
+  }, [open]);
 
   const activeKey = resolveActiveKey(activeRoute, here);
   const sheetContext = ownLabel ?? pageTitle;
-  const effectiveMaterial: Material = material ?? "flat";
+  const effectiveMaterial: Material = material ?? "matte";
+  /* A part's own page is under Components or a sibling section, so the link to that section is where you are, not the page. */
+  const exact = (route: string) => (activeRoute ?? "") === route;
   const navRoute = (item: (typeof PRIMARY_NAV)[number]) =>
     item.key === "components" ? `${material ?? "matte"}/components` : item.route;
 
@@ -160,7 +174,7 @@ export function SiteHeader({
     <header
       className={
         "relative z-30 h-14 w-full border-b border-line min-[760px]:sticky min-[760px]:top-0 " +
-        (activeRoute === "systems" ? "bg-[light-dark(var(--flat-paper),var(--canvas))] " : "bg-canvas ") +
+        "bg-canvas " +
         "in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:bg-(--flat-study-ground) " +
         "in-[[data-material=matte]]:border-b-0"
       }
@@ -171,29 +185,33 @@ export function SiteHeader({
           <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
             <span className="matter-wordmark">Matter UI</span>
           </a>
-          <span aria-hidden="true" className="select-none text-small text-fg-subtle sm:w-2 sm:text-center">
-            /
-          </span>
-          <WorldSwitcher
-            current={material ?? "matte"}
-            activeRoute={activeRoute}
-            pageTitle={pageTitle}
-            label={material ? materialOf(material).name : "Matte"}
-            here={here}
-            activeHere={here === "home"}
-            align="start"
-          />
+          {!noWorlds && (
+            <>
+              <span aria-hidden="true" className="select-none text-small text-fg-subtle sm:w-2 sm:text-center">
+                /
+              </span>
+              <WorldSwitcher
+                current={material ?? "matte"}
+                activeRoute={activeRoute}
+                pageTitle={pageTitle}
+                label={material ? materialOf(material).name : "Matte"}
+                here={here}
+                activeHere={here === "home"}
+                align="start"
+              />
+            </>
+          )}
         </div>
 
-        {/* Center: Primary navigation (>= 760px, single line) */}
-        <nav aria-label="Primary" className="hidden min-w-0 shrink items-center gap-0.5 min-[760px]:flex">
+        {/* Center: Primary navigation (>= 1024px, single line) */}
+        <nav aria-label="Primary" className="hidden min-w-0 shrink items-center gap-0.5 lg:flex">
           {PRIMARY_NAV.map((item) => {
             const active = activeKey === item.key;
             return (
               <a
                 key={item.key}
                 href={routeHref(navRoute(item))}
-                aria-current={active ? "page" : undefined}
+                aria-current={active ? (exact(navRoute(item)) ? "page" : "true") : undefined}
                 className={NAV_LINK_BASE + (active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE)}
               >
                 {item.label}
@@ -202,88 +220,91 @@ export function SiteHeader({
           })}
         </nav>
 
-        {/* Right: Search ⌘K, Device tools (>= 760px), Theme toggle (>= 760px), Menu (< 760px) */}
-        <div className="flex shrink-0 flex-nowrap items-center gap-1">
+        {/* Right: Search ⌘K, Device tools (>= 1024px), Theme toggle (>= 1024px), Menu (< 1024px) */}
+        <div className="flex shrink-0 flex-nowrap items-center gap-1 in-[[data-material=plain]]:gap-5">
+          <div className="hidden items-center lg:flex">
+            {/* An icon on a small laptop, where the words would run into the section links. */}
+            <Button size="sm" variant="ghost" aria-haspopup="dialog" icon={<ListIcon aria-hidden="true" />} aria-label="All parts" title="All parts" onClick={(e) => open(e.currentTarget)}>
+              <span className="max-xl:sr-only">All parts</span>
+            </Button>
+          </div>
           <SearchButton place="header" />
           {showMute && material === "device" && (
-            <div className="hidden items-center min-[760px]:flex">
+            <div className="hidden items-center lg:flex">
               <FinishKey />
             </div>
           )}
           {showMute && onToggleMute && (
-            <div className="hidden items-center min-[760px]:flex">
+            <div className="hidden items-center lg:flex">
               <MuteKey muted={muted} setMuted={() => onToggleMute()} />
             </div>
           )}
-          <div className="hidden items-center min-[760px]:flex">
+          <div className="hidden items-center lg:flex">
             <ThemeToggle />
           </div>
 
-          <div className="flex items-center min-[760px]:hidden">
-            <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
-              <RadixDialog.Trigger asChild>
-                <Button icon={<MenuIcon />} size="sm" variant="ghost" aria-label="Open navigation menu" />
-              </RadixDialog.Trigger>
-              <DialogSheet open={menuOpen} onDismiss={closeMenu} described={false} className={FLAT_SHEET}>
-                <div style={{ gridArea: "head" }} className="grid gap-0.5 px-4 pt-5 pb-2">
-                  <RadixDialog.Title className="text-body font-title text-fg">
-                    {material ? materialOf(material).name : "Navigation"}
-                  </RadixDialog.Title>
-                  {sheetContext && <p className="truncate text-caption font-normal text-fg-muted">{sheetContext}</p>}
-                </div>
-                <div style={{ gridArea: "close" }} className="px-3 pt-4 pb-2">
-                  <RadixDialog.Close asChild>
-                    <Button icon={<XIcon />} size="sm" variant="ghost" aria-label="Close" />
-                  </RadixDialog.Close>
-                </div>
-                <div
-                  ref={sheetBodyRef}
-                  style={{ gridArea: "body" }}
-                  className="library-sidebar-scroll grid content-start gap-3 overflow-y-auto overscroll-contain px-4 pt-1 pb-4"
-                >
-                  <nav aria-label="Mobile sections" className="flex flex-wrap gap-1 border-b border-line pb-3 in-[[data-material=flat],[data-material=matte]]:border-b-0">
-                    {PRIMARY_NAV.map((item) => {
-                      const active = activeKey === item.key;
-                      return (
-                        <a
-                          key={item.key}
-                          href={routeHref(navRoute(item))}
-                          aria-current={active ? "page" : undefined}
-                          onClick={pickFromSheet}
-                          className={MOBILE_PILL_BASE + (active ? MOBILE_PILL_ACTIVE : MOBILE_PILL_IDLE)}
-                        >
-                          {item.label}
-                        </a>
-                      );
-                    })}
-                  </nav>
-
-                  <nav aria-label="Components">
-                    <SidebarContent
-                      currentId={sidebarCurrentId}
-                      material={effectiveMaterial}
-                      touch
-                      onPick={pickFromSheet}
-                      scrollContainerRef={sheetBodyRef}
-                    />
-                  </nav>
-                </div>
-                <div
-                  style={{ gridArea: "foot" }}
-                  className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-t-0"
-                >
-                  <div className="flex flex-wrap items-center gap-1">
-                    <a href={routeHref("systems")} onClick={pickFromSheet} className={SHEET_FOOT_LINK}>
-                      Home
-                    </a>
-                    {showMute && material === "device" && <FinishKey />}
-                    {showMute && onToggleMute && <MuteKey muted={muted} setMuted={() => onToggleMute()} />}
-                  </div>
-                  <ThemeToggle />
-                </div>
-              </DialogSheet>
-            </RadixDialog.Root>
+          <div className="flex items-center lg:hidden">
+            <Button icon={<MenuIcon />} size="sm" variant="ghost" aria-haspopup="dialog" aria-expanded={menuOpen} aria-label="Open navigation menu" onClick={(e) => open(e.currentTarget)} />
           </div>
+          <RadixDialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+            <DialogSheet
+              open={menuOpen}
+              onDismiss={closeMenu}
+              described={false}
+              className={FLAT_SHEET}
+              onCloseAutoFocus={(e) => {
+                e.preventDefault();
+                opener.current?.focus({ preventScroll: true });
+              }}
+            >
+              <div style={{ gridArea: "head" }} className="grid gap-0.5 px-4 pt-5 pb-2">
+                <RadixDialog.Title className="text-body font-title text-fg">All parts</RadixDialog.Title>
+                <p className="truncate text-caption font-normal text-fg-muted">
+                  {materialOf(effectiveMaterial).name}
+                  {sheetContext ? `, on ${sheetContext}` : ""}
+                </p>
+              </div>
+              <div style={{ gridArea: "close" }} className="px-3 pt-4 pb-2">
+                <RadixDialog.Close asChild>
+                  <Button icon={<XIcon />} size="sm" variant="ghost" aria-label="Close" />
+                </RadixDialog.Close>
+              </div>
+              <div style={{ gridArea: "body" }} className="grid content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-4">
+                <nav aria-label="Sections" className="flex flex-wrap gap-1 lg:hidden">
+                  {PRIMARY_NAV.map((item) => {
+                    const active = activeKey === item.key;
+                    return (
+                      <a
+                        key={item.key}
+                        href={routeHref(navRoute(item))}
+                        aria-current={active ? (exact(navRoute(item)) ? "page" : "true") : undefined}
+                        onClick={pickFromSheet}
+                        className={MOBILE_PILL_BASE + (active ? MOBILE_PILL_ACTIVE : MOBILE_PILL_IDLE)}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  })}
+                </nav>
+                <nav aria-label="All parts">
+                  <PartsList material={effectiveMaterial} currentId={currentId} onPick={pickFromSheet} />
+                </nav>
+              </div>
+              <div
+                style={{ gridArea: "foot" }}
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 pt-3 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-t-0"
+              >
+                <div className="flex flex-wrap items-center gap-1">
+                  <a href={routeHref("systems")} onClick={pickFromSheet} className={SHEET_FOOT_LINK}>
+                    Home
+                  </a>
+                  {showMute && material === "device" && <FinishKey />}
+                  {showMute && onToggleMute && <MuteKey muted={muted} setMuted={() => onToggleMute()} />}
+                </div>
+                <ThemeToggle />
+              </div>
+            </DialogSheet>
+          </RadixDialog.Root>
         </div>
       </div>
     </header>

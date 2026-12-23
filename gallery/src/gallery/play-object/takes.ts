@@ -40,7 +40,7 @@ const SET: Record<Material, string[]> = {
   heat: ["add-row", "agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress"],
 };
 
-/** Every component page in the world, in the sidebar's order. */
+/** Every component page in the world, in the names list's order. */
 const partsOf = (material: Material) =>
   pages.filter((p) => p.group && p.group !== "Blocks" && p.group !== "Worlds" && !p.world && inWorld(p, material));
 
