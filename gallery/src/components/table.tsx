@@ -175,6 +175,8 @@ export function Table<R extends TableRowData = TableRowData>({
   const captionId = useId();
   const region = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState<boolean>();
+  /* Rows are under the header only while the region is scrolled down, so only then must a see-through header cover them. */
+  const [scrolled, setScrolled] = useState(false);
   const material = useMaterial();
   const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress });
 
@@ -184,7 +186,9 @@ export function Table<R extends TableRowData = TableRowData>({
      not draw: a resize, a font that loads. */
   const measure = useCallback(() => {
     const el = region.current;
-    if (el) setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+    if (!el) return;
+    setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
+    setScrolled(el.scrollTop > 0);
   }, []);
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -207,6 +211,8 @@ export function Table<R extends TableRowData = TableRowData>({
       ref={region}
       data-body={material}
       data-depth-part="table"
+      data-scrolled={scrolled ? "" : undefined}
+      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
       className={"relative w-full " + (scrolls === false ? "overflow-hidden " : "overflow-auto ") + dress.region + " focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + className}
     >
@@ -238,7 +244,9 @@ export function Table<R extends TableRowData = TableRowData>({
                   type="button"
                   onClick={() => onSortChange?.(nextSort(sort, column.id))}
                   className={[
-                    "group/sort flex h-control-md w-full cursor-pointer matter-press items-center gap-1 px-4 text-caption matter-legend",
+                    "group/sort flex h-control-md w-full cursor-pointer matter-press items-center gap-1 px-4",
+                    /* Device writes every column name alike, sorted or not. */
+                    material === "device" ? "font-title" : "text-caption matter-legend",
                     /* Numbers sit flush right, so the icon goes to the left of the label to keep the label above the figures. */
                     column.numeric ? "flex-row-reverse" : "",
                     "[-webkit-tap-highlight-color:transparent]",

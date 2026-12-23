@@ -10,7 +10,7 @@
  * - Compact appears on demand: pass `onCompact` and a ghost Compact shows on hover or focus (always on touch). The caller
  *   owns the sources, so Compact only says it was pressed.
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
- *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a smoked-LCD bar of 24
+ *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a bar of 24
  *   segments with the sources as a listbox that lights each one's share, and one Compact key.
  * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
  *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Rack, Heat and Plain draw

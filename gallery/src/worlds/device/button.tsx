@@ -14,7 +14,7 @@
  *   one red key. Ghost is a flat label with no key; pressed, it sinks into a well (--tray with --tray-shade), the
  *   label a half step down.
  * - A disabled button lies flat: no skirt, a hairline, --fg-disabled words. Loading keeps the label mounted at
- *   opacity 0 and puts the spinner behind a small well of LCD glass (--field, --field-ink), so the width holds.
+ *   opacity 0 with the spinner over it, so the width holds.
  * - Corners: the key's own em radius, --radius-key (0.7em of its label's size, R9's exception for Device). The face is `data-part="key"`.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
@@ -129,9 +129,9 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, ch
 
  * Copy button, the Device body: two faces, one per finish (Nick, 2026-12-07: "I love both").
  *
- * - Silver (data-finish="silver" on <html>): the player's own, the contract's default body. A key beside a line of LCD
- *   glass; a copy runs the glitch wave through the command and the key's glyph turns to a check.
- * - Screen (the default finish), after the Device studies: the command on a white field after a quiet prompt, and one
+ * - Silver (data-finish="silver" on <html>): the player's own, the contract's default body. A key beside the command in
+ *   a well; a copy runs the glitch wave through it and the key's glyph turns to a check.
+ * - The default finish: the command in plain words on the body after a quiet prompt, and one
  *   key in the selection blue (--select, its ink --select-ink) that reads Copy with its glyph. A copy turns the glyph to
  *   a check (opacity and scale on the responsive tier) and the word to Copied for the hold, then both go back by
  *   themselves. The key sinks its 2px onto its skirt when pressed.
@@ -140,7 +140,7 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, ch
 
 const glyph = "col-start-1 row-start-1 size-4 transition-[opacity,scale] duration-(--dur-responsive) ease-responsive motion-reduce:transition-none";
 
-function ScreenFace({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
+function PlainFace({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
   const line = useRef<HTMLElement>(null);
   useEffect(() => {
     if (state === "failed" && line.current) window.getSelection()?.selectAllChildren(line.current);
@@ -148,7 +148,7 @@ function ScreenFace({ label, shown, state, onPress, className }: CopyButtonBodyP
   const done = state === "copied";
   return (
     <span data-body="device" className={"inline-flex w-full max-w-lg items-center gap-2 text-body " + className}>
-      <span data-part="screen" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-well bg-block px-3 py-2.5 shadow-[var(--window-rim),inset_0_0_0_1px_var(--line-strong)]">
+      <span className="flex min-h-11 min-w-0 flex-1 items-center gap-2">
         <span aria-hidden="true" className="font-mono text-small text-fg-muted select-none">
           $
         </span>
@@ -183,7 +183,7 @@ function ScreenFace({ label, shown, state, onPress, className }: CopyButtonBodyP
   );
 }
 
-/** Device's copy button: the LCD glitch wave on Silver, a white field and a blue key on Screen. */
+/** Device's copy button: the glitch wave in a well on Silver, plain words and a blue key otherwise. */
 export function CopyButtonDeviceBody(props: CopyButtonBodyProps) {
-  return useFinish() === "silver" ? <CopyButtonPressBody {...props} /> : <ScreenFace {...props} />;
+  return useFinish() === "silver" ? <CopyButtonPressBody {...props} /> : <PlainFace {...props} />;
 }

@@ -5,7 +5,7 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "click-wheel",
   title: "Click wheel",
-  lede: "A matte-black circular D-pad and rotary jog dial with angular drag detents and a printed-on-glass readout.",
+  lede: "A matte-black circular D-pad and rotary jog dial with angular drag detents and a plain readout.",
   order: 1.03,
   group: "Agents",
   worlds: ["device"],

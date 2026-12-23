@@ -40,7 +40,7 @@ const SHOWCASE_WORLDS: readonly { id: ShowcaseWorld; label: string; note: string
   {
     id: "device",
     label: "Device",
-    note: "Tactile 2px keys, recessed wells, and smoked LCD instruments.",
+    note: "Tactile 2px keys, recessed wells, and figures straight on the body.",
   },
 ];
 

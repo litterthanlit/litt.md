@@ -179,9 +179,7 @@ const FIELD =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:focus-visible:shadow-(--focus-ring) " +
   "in-[[data-material=flat],[data-material=matte]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
-  /* Device's and Plain's text fields are not drawn from the field tokens, so the trigger follows them by name. */
-  "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:text-fg in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "in-[[data-material=device]]:focus-visible:shadow-[inset_0_0_0_1px_var(--line-strong),var(--focus-ring)] in-[[data-material=device]]:aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
+  /* Plain's text field is not drawn from the field tokens, so the trigger follows it by name. */
   "in-[[data-material=plain]]:border-b in-[[data-material=plain]]:border-line-control in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:px-0 in-[[data-material=plain]]:shadow-none " +
   "in-[[data-material=plain]]:focus-visible:border-b-2 in-[[data-material=plain]]:focus-visible:border-focus in-[[data-material=plain]]:focus-visible:shadow-none " +
   "in-[[data-material=plain]]:aria-invalid:border-b-2 in-[[data-material=plain]]:aria-invalid:border-danger in-[[data-material=plain]]:aria-invalid:shadow-none " +

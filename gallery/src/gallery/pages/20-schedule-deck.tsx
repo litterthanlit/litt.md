@@ -4,16 +4,16 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "schedule-deck",
   title: "Schedule deck",
-  lede: "A frameless Device 7-column calendar and recurring agent cron deck with cobalt active day, job lamps, and smoked-LCD countdown.",
+  lede: "A frameless Device 7-column calendar and recurring agent cron deck with cobalt active day, job lamps, and a countdown.",
   order: 0.93,
   group: "Agents",
   worlds: ["device"],
   verbs: ["select", "press", "watch"],
   summary:
-    "Browse a month of recurring agent runs on a clean 7-column frameless calendar grid parted by 1px hairlines. Scheduled days carry tiny recessed lamps (orange strictly when an approval-gated run is scheduled, monochrome for automated runs); selecting a day fills it in cobalt and lists its jobs below with tactile Run and Pause keys beside a smoked-LCD countdown. Built for Device.",
+    "Browse a month of recurring agent runs on a clean 7-column frameless calendar grid parted by 1px hairlines. Scheduled days carry tiny recessed lamps (orange strictly when an approval-gated run is scheduled, monochrome for automated runs); selecting a day fills it in cobalt and lists its jobs below with tactile Run and Pause keys beside a countdown. Built for Device.",
   tiers: ["instant"],
   mechanism:
-    "Calendar cells touch cleanly with zero dead space and step months via sculpted micro-keycaps. Pressing Run or Pause on any job updates its lamp, explicit status word, and the smoked-LCD countdown immediately with Device's tactile voices and zero load-time motion.",
+    "Calendar cells touch cleanly with zero dead space and step months via sculpted micro-keycaps. Pressing Run or Pause on any job updates its lamp, explicit status word, and the countdown immediately with Device's tactile voices and zero load-time motion.",
 };
 
 export const docs: PageDocs = {

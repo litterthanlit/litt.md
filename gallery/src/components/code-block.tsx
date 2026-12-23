@@ -64,8 +64,9 @@ const SYNTAX =
   "[--sh-string:color-mix(in_oklab,var(--accent-text)_90%,var(--fg))] [--sh-jsxliterals:var(--sh-string)] " +
   "[--sh-space:currentColor] [--sh-break:currentColor]";
 
-/* The band behind an added or removed line: the foreground at 4%, so it follows both themes. */
-const BAND = "bg-[color-mix(in_oklab,var(--fg)_4%,transparent)]";
+/* The band behind an added or removed line: the foreground at 4%, so it follows both themes. Device draws none: the sign
+   in its column says it, on the body. */
+const BAND = "bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=device]]:bg-transparent";
 
 const HIGHLIGHT: Partial<Record<Lang, "typescript" | "javascript">> = {
   tsx: "typescript",
@@ -188,7 +189,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div className="relative rounded-surface bg-surface-2 forced-colors:border">
+      <div className={"relative rounded-surface bg-surface-2 forced-colors:border" + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}

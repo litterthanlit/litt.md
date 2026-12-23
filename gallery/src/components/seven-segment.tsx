@@ -1,14 +1,13 @@
 /**
- * Seven-segment: a figure or a count on seven-segment digits behind LCD glass (proposals/device-studies.md, Agent
- * indicators, Segments). A Device part: the glass is --field with --field-ink for lit segments, so it is only at home
- * under data-material="device" (components.md, "Seven-segment").
+ * Seven-segment: a figure or a count on seven-segment digits (proposals/device-studies.md, Agent indicators,
+ * Segments). A Device part, only at home under data-material="device" (components.md, "Seven-segment").
  *
- * - Anatomy: a pane of glass (--field, --field-shade) holding one figure per character. A figure is an SVG of 43 by 66
+ * - Anatomy: one figure per character, straight on the body in the ink, with no pane behind them. A figure is an SVG of 43 by 66
  *   units with seven polygons, a to g, 6.6 thick with a gap of 1 between them, slanted 0.09 about its middle row.
  *   An unlit segment is the ink at 10% and a lit one the ink. A dot belongs to the figure before it and lights a
  *   small round point at the figure's foot.
  * - What it takes: the digits 0 to 9, a minus, a dot and a space. `digits` figures wide (default: as many as the value has);
- *   the value is right-aligned, and one too long for the glass shows a bar on every figure, never a wrong number.
+ *   the value is right-aligned, and one too long for its figures shows a bar on every figure, never a wrong number.
  * - Motion: a change lights the new segments at once, and the ones that went out fade like phosphor: brightness times
  *   exp(-dt / 0.11) each frame, under 0.02 written as 0. One small loop per readout writes the segments' opacity
  *   attributes, never React state, and stops when every segment has settled. Nothing moves on its own (R4).
@@ -22,7 +21,7 @@ import { useMotionDial } from "@/motion";
 export type SevenSegmentProps = {
   /** What to show: the digits 0 to 9, a minus, a dot and a space. A number is shown as it prints. */
   value: number | string;
-  /** How many figures wide the glass is. Default: as many as the value has (a dot shares the figure before it). */
+  /** How many figures wide the readout is. Default: as many as the value has (a dot shares the figure before it). */
   digits?: number;
   /** What the readout is, said before the value to a screen reader: "Temperature". */
   label?: string;
@@ -95,7 +94,7 @@ function Digit({ lit }: { lit: boolean[] }) {
   );
 }
 
-/** A readout of digits behind LCD glass: new segments light at once and the old ones fade like phosphor. */
+/** A readout of digits: new segments light at once and the old ones fade like phosphor. */
 export function SevenSegment({ value, digits, label, className = "" }: SevenSegmentProps) {
   const text = typeof value === "number" ? String(value) : value;
   const figs = figuresOf(text);
@@ -118,7 +117,7 @@ export function SevenSegment({ value, digits, label, className = "" }: SevenSegm
         s.written[i] = op;
       }
     };
-    /* A different number of figures is a new glass, not a change: it starts as it is. */
+    /* A different number of figures is a new readout, not a change: it starts as it is. */
     if (s.level.length !== lit.length) {
       s.level = lit.map((on) => (on ? 1 : 0));
       s.written = lit.map((on) => (on ? "1.000" : UNLIT.toFixed(3)));
@@ -165,7 +164,7 @@ export function SevenSegment({ value, digits, label, className = "" }: SevenSegm
     <span
       ref={root}
       className={
-        "inline-flex w-fit items-center gap-[0.35em] rounded-control bg-field px-3 py-2 text-body text-field-ink shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " + className
+        "inline-flex w-fit items-center gap-[0.35em] text-body text-fg " + className
       }
     >
       <span className="sr-only">

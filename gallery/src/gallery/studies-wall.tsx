@@ -101,7 +101,7 @@ const SPACE_LINK =
 
 const WORLD_LEDES: Record<Exclude<Material, "flat">, string> = {
   press: "Lit from above, objects you can hold. Open any piece to try it larger, or browse every component.",
-  device: "Keys, wells and LCD glass in monochrome and orange lamps. Open any piece to test it larger.",
+  device: "Keys and wells in monochrome, with orange lamps. Open any piece to test it larger.",
   plain: "Paper, ink and native controls with zero decoration. Open any piece to inspect it larger.",
   rack: "Dense instrument modules, clips and values in reach. Open any piece to dial it larger.",
   heat: "Night menus in dark slabs, cream type and amber brackets. Open any piece to run it larger.",

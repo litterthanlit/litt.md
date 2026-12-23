@@ -3,27 +3,24 @@
  * src/components/device/), landscape as the player is, drawn only from Device's materials (taste/matter-principles.md,
  * Device's materials; plans/018 and plans/024, Device, phase 4). Every part carries its data-part kind.
  *
- * - The frame (`frame`: --frame, lit by --frame-edge, cast by --object-cast) holds the body, the aluminium plate
- *   (`plate`: --canvas with its grain and --plate-edge).
- * - The screen sits across the top in a black, polished bezel (`bezel`: --bezel, --bezel-edge), with glass over it
- *   (`glass`: --glass-sheen, the light catching it). The screen holds the take alone: no rail. The set is on Home, behind
- *   Index and on the dial (body.rail is false).
+ * - One body (`plate`: --plate-face lit by --plate-edge, cast by --object-cast) with everything set straight into it.
+ *   The take stands at the top with no screen round it: no rail. The set is on Home, behind Index and on the dial
+ *   (body.rail is false).
  * - Under it, the tape (`tape`): the set laid end to end, one tick each (its height seeded from its id, so a take always
  *   prints the same), the current one strong with the red playhead on it. Press or drag along it to scrub.
- * - The deck: the readout, an LCD (`lcd`: --lcd, --lcd-edge, --field-ink) in a well (`well`: --tray, --tray-shade) that
- *   reads as a CD player's display: the chip (`chip`: a red lamp and PLAY while the set plays, the stop's square and STOP
- *   when not), the take's name, and the take as a track number, 05 / 12. And the dial: a cap (`cap`) in a collar
+ * - The deck: the readout, plain words on the body: the take's name, a red lamp while the set plays, and the take as a
+ *   track number, 05 / 12. And the dial: a cap (`cap`) in a collar
  *   (`collar`) that turns in 15° detents under the hand, a take a detent, with Previous and Next on its sides, Index on
  *   top (Index, as an iPod's Menu), Every component below (the world's gallery view) and Play at its centre, a key (`key`)
  *   in a well cut through the cap, that latches down while it plays. Keys, a pick and Play turn it too, so it always
- *   stands at the take showing. Radii nest: the well at --radius-well, the glass 4px in, the chip at --radius-chip.
+ *   stands at the take showing. The well is --radius-well, a chip --radius-chip.
  * - The dial says what its edges do (plans/audits/device.md, finding 6): under the pointer, an edge's word shows in the
  *   readout's own chip (`chip`), set under the collar on the plate, PREVIOUS, NEXT, INDEX or EVERY COMPONENT. It
  *   switches on and off where it stands, as the chip does, and is hidden from screen readers. The edges take no Tab
  *   stop (the contract gives them tabIndex -1), so the keyboard never shows a legend: keyboard and screen reader users
  *   get the same names from the contract, on the edges' labels and the selector's keys. A chip, not the Tooltip part:
  *   a tooltip is a panel that floats over the page, and Device's words for a state are the chip's.
- * - Index, on the glass, is the recorder's file list (`DeviceHome`, plans/audits/device-fixes.md, The front door): each
+ * - Index, on the body, is the recorder's file list (`DeviceHome`, plans/audits/device-fixes.md, The front door): each
  *   take's number, name and its tape level in the mono, the row under the keys or the pointer lit by the selection blue
  *   (--select), and that take's part live in a window (`window`) beside the list, under a chip with its number and name,
  *   as a recorder labels the file selected. Not a cue or a play glyph: from Index, Play starts at take 01 and the dial
@@ -121,7 +118,7 @@ function Tape({ takes, at, selector, pick, className }: Pick<PlayObjectBodyProps
         className
       }
     >
-      {/* The full-width hairline printed straight into the glass. */}
+      {/* The full-width hairline. */}
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-line" />
       <svg aria-hidden="true" viewBox={`0 0 ${totalBars} 20`} preserveAspectRatio="none" className="pointer-events-none absolute inset-x-6 inset-y-2.5 h-[calc(100%-1.25rem)] w-[calc(100%-3rem)] overflow-visible">
         {takes.map((t, i) =>
@@ -162,7 +159,7 @@ function Tape({ takes, at, selector, pick, className }: Pick<PlayObjectBodyProps
   );
 }
 
-/* ---------- the readout: printed straight into the glass ---------- */
+/* ---------- the readout: plain words on the body ---------- */
 
 function Readout({ readout, playing, compact = false, className }: Pick<PlayObjectBodyProps, "readout"> & { playing: boolean; compact?: boolean; className: string }) {
   const [now, of] = readout.count.split(" / ");
@@ -451,7 +448,7 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
       <div className={COMPACT_BOX}>
         <div
           data-part="plate"
-          className="grid shrink-0 gap-2 border-b border-line px-gutter py-3 [background:var(--slab-glass)]"
+          className="grid shrink-0 gap-2 border-b border-line px-gutter py-3 [background:var(--plate-face)]"
         >
           <div className="flex items-center gap-2">
             <Readout readout={readout} playing={playing} compact className="min-w-0 flex-1" />
@@ -466,24 +463,13 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
       </div>
     );
   }
-  /* The Slab: a single brushed-metal rim wrapping one continuous sheet of pale glass. The screen dissolves straight
-     into the glass with no black bezel; under it sit the hairline tape, the printed-on-glass readout, Mute, and the
-     opposite-finish dial. DOM order puts Tape, Dial (Play) and screen first, then Mute, so Tab reaches slider -> play
-     -> screen in that order while grid placement lays out screen on row 1, tape on row 2, and deck across row 3. */
+  /* One body. DOM order puts Tape, Dial (Play) and screen first, then Mute, so Tab reaches slider -> play -> screen in
+     that order while grid placement lays out screen on row 1, tape on row 2, and deck across row 3. */
   return (
     <div
-      data-part="frame"
-      className="mx-auto flex w-full max-w-6xl min-w-0 flex-col rounded-[var(--object-radius)] p-2 [background:var(--frame)] shadow-[var(--frame-edge),var(--object-cast)] forced-colors:border"
+      data-part="plate"
+      className="relative isolate mx-auto grid w-full max-w-6xl min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-6 overflow-hidden rounded-[var(--object-radius)] [background:var(--plate-face)] shadow-[var(--plate-edge),var(--object-cast)] forced-colors:border"
     >
-      <div
-        data-part="plate"
-        className="relative isolate grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-6 overflow-hidden rounded-[calc(var(--object-radius)-8px)] [background:var(--slab-glass)] shadow-(--cut-shade)"
-      >
-        <span
-          aria-hidden="true"
-          data-part="glass"
-          className="pointer-events-none absolute inset-0 [background:var(--glass-sheen)]"
-        />
         <Tape
           takes={takes}
           at={at}
@@ -506,11 +492,10 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
           play={play}
           className="relative z-1 col-start-3 row-start-3 mt-3 mr-8 mb-5 [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:mb-3"
         />
-        <div data-slab-screen="" className="relative z-1 col-span-full row-start-1 flex">
+        <div data-slab-screen="" className="relative z-1 col-span-full row-start-1 flex [&_[data-play-frame=screen]]:bg-transparent">
           {screen}
         </div>
         <RecorderMute className="relative z-1 col-start-2 row-start-3 mt-3 mb-5 justify-self-end [@media(max-height:52rem)]:mt-1 [@media(max-height:52rem)]:mb-3" />
-      </div>
     </div>
   );
 }
@@ -518,7 +503,7 @@ function DeviceBody({ takes, at, selector, pick, step, index, everything, turn, 
 /* ---------- Index: the recorder's file list ---------- */
 
 /* A row of the list: its number, its name and its level in Geist, touching the next. The current row (under the keys
-   or the pointer) is the one blue on the glass, the selection bar (--select, its words --select-ink), switched where it
+   or the pointer) is the one blue on the body, the selection bar (--select, its words --select-ink), switched where it
    stands on the instant tier; under forced colors it is Highlight. A short window (the laptop's 30rem screen) sets the
    rows closer, so all twelve fit beside the window. */
 const FILE_ROW =
@@ -530,7 +515,7 @@ const FILE_ROW_ON =
 const FILE_ROW_OFF = "text-fg-muted data-pointer:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] data-pointer:text-fg";
 
 /** How large the cued part stands in its window: as large as the window holds it at 1440 by 1000, so it is the main
-    thing on the glass. A small part (a key, a figure, a gauge) stands half again its size; a conversation, which runs
+    thing on the body. A small part (a key, a figure, a gauge) stands half again its size; a conversation, which runs
     tall, a little under its own; the rest a quarter over. Where a short window cannot hold a part, its window scrolls.
     The command menu's tile is a key, its Search trigger (126px tall at 1.5); the panel it opens goes to the screen's
     OverlayRoot, outside the zoom, at its own size. */
@@ -578,7 +563,7 @@ function DeviceHome({ world, takes, current, list, row, everything, part, compac
               return (
                 <li key={t.id} className="grid min-w-0">
                   <button {...row(i)} style={STEP} className={FILE_ROW + " " + (on ? FILE_ROW_ON : FILE_ROW_OFF)}>
-                    {/* The name first in the source, so it is the row's name; the number sits before it on the glass. */}
+                    {/* The name first in the source, so it is the row's name; the number sits before it. */}
                     <span className="col-start-2 row-start-1 min-w-0 truncate">{t.title}</span>
                     <span aria-hidden="true" className={"col-start-1 row-start-1 text-caption tabular-nums " + (on ? "" : "text-fg-subtle")}>
                       {pad(i + 1)}
@@ -601,7 +586,7 @@ function DeviceHome({ world, takes, current, list, row, everything, part, compac
         </a>
       </div>
       {!compact && cued && (
-        /* Frameless on the Slab glass: parted from the index list by a single 1px vertical hairline. */
+        /* Frameless: parted from the index list by a single 1px vertical hairline. */
         <div data-part="window" className="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] border-l border-line pl-7">
           <p className="flex min-w-0 items-baseline gap-2.5 pb-3 text-caption text-fg-subtle">
             <span className="shrink-0 font-title tabular-nums text-fg">{pad(current + 1)}</span>

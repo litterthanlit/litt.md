@@ -225,10 +225,15 @@ const row =
   "[-webkit-tap-highlight-color:transparent] " +
   "matter-press data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] in-[[data-material=plain]]:pointer-coarse:active:bg-transparent forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]";
+/* Under Device the highlight is the selection blue, so the lit row's words and marks take its ink, the red row's too. */
+const ON_SELECT =
+  "in-[[data-material=device]]:in-[.matter-glass]:data-[highlighted]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[highlighted]:**:text-select-ink " +
+  "in-[[data-material=device]]:in-[.matter-glass]:data-[state=open]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[state=open]:**:text-select-ink";
 const tone =
-  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text";
+  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text " +
+  ON_SELECT;
 /* status-ok: destructive action. Its red word names what it does, not a state. */
-const toneDanger = "text-danger";
+const toneDanger = "text-danger " + ON_SELECT;
 /** The group label row, and the caption that names a submenu's list. */
 const labelRow = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 

@@ -31,7 +31,7 @@
  *   beside the field when onCancel is given; CommandMenu always gives it. The field keeps the focus, because typing
  *   is the point. Both signals come from useDevice, so <DeviceProvider mode="phone"> previews them.
  * - Device: under data-material="device" the search and the results set in the mono (font-field), the group labels
- *   are engraved (matter-legend), and its own footer of keys and an LCD readout stays until the world pass.
+ *   are engraved (matter-legend), and its own footer holds keys and the count in plain words.
  * - Plain: the panel is the page inside its line (matter-glass). The search has one 1px --line-control rule under the
  *   words, drawn as a background so the text never moves. Rows are grey words; the row under the keys is --fg with
  *   four corner brackets round its label, and the glide's wash and ring are removed.
@@ -149,7 +149,7 @@ export type CommandPanelProps = {
   autoFocus?: boolean;
   /** Called by the Cancel button beside the field, which shows on touch screens only. CommandMenu closes with it. Leave it out and no button shows. */
   onCancel?: () => void;
-  /** Optional status readout for Device's footer LCD pill (e.g. `{ text: "Exported", detail: "take_04.wav" }`). */
+  /** Optional status readout for Device's footer line (e.g. `{ text: "Exported", detail: "take_04.wav" }`). */
   status?: { text: string; detail?: string } | null;
 };
 
@@ -317,7 +317,7 @@ function CommandPanelDefaultBody({
           data-command-search=""
           className={
             isDevice
-              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-surface-1 px-3 shadow-[inset_0_0_0_1px_var(--line)] focus-within:shadow-[inset_0_0_0_1px_var(--line-strong)]"
+              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-field px-3 shadow-(--field-shade) focus-within:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
                 " in-[[data-material=flat],[data-material=matte]]:m-1 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:bg-surface-3" +
@@ -461,7 +461,7 @@ function CommandPanelDefaultBody({
         </div>
       )}
 
-      {/* Device's keys and LCD readout, its own until the world pass. On a touch screen they are keyboard keys, so they go. */}
+      {/* Device's keys and count. On a touch screen they are keyboard keys, so they go. */}
       {!coarse && isDevice && (
         <div
           onMouseDown={(e) => e.preventDefault()}
@@ -501,11 +501,7 @@ function CommandPanelDefaultBody({
             </button>
           </div>
 
-          <span
-            data-part="lcd"
-            className="ml-auto flex h-7 min-w-0 max-w-full items-center gap-2 rounded-control in-[[data-material=device]]:rounded-key bg-field pl-1 pr-2.5 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
-            style={{ backgroundImage: "var(--lcd)" }}
-          >
+          <span className="ml-auto flex h-7 min-w-0 max-w-full items-center gap-2 text-caption tabular-nums text-fg">
             <span data-part="chip" className="grid size-5 shrink-0 place-items-center rounded-control in-[[data-material=device]]:rounded-[calc(var(--radius-key)-4px)] bg-chip text-chip-ink">
               {status ? (
                 <span data-part="light" className="size-2 rounded-pill bg-signal" />
@@ -518,7 +514,7 @@ function CommandPanelDefaultBody({
             </span>
             <span className="min-w-0 truncate">
               <span className="font-title">{status ? status.text : countLabel}</span>
-              {status?.detail && <span className="text-field-ink-subtle"> {status.detail}</span>}
+              {status?.detail && <span className="text-fg-muted"> {status.detail}</span>}
             </span>
           </span>
         </div>
@@ -639,12 +635,11 @@ function Body({
             ref={grow.ref}
             data-depth-part="command-menu"
             data-depth-float="command-menu"
-            data-part={material === "device" ? "screen" : undefined}
             className={
               matte
                 ? shellClass + (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
                 : material === "device"
-                ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-modal outline-none forced-colors:border " +
+                ? "pointer-events-auto flex w-full max-w-140 origin-top flex-col overflow-hidden rounded-surface text-fg [background:var(--plate-face)] shadow-[var(--plate-edge),var(--shadow-modal)] outline-none forced-colors:border " +
                   (compact ? "max-h-full [--cmd-list-max:none]" : "")
                 : "matter-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +

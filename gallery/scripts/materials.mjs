@@ -7,7 +7,7 @@
  *
  *   npm run build && npm run test:materials
  *   node scripts/materials.mjs --pages device/button,device/tag
- *   node scripts/materials.mjs --self-test     injects 12 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
+ *   node scripts/materials.mjs --self-test     injects 14 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
  *
  * It fails when, anywhere on a Device page:
  * - an element carries a data-part kind that is not one of Device's (KINDS, after matter-principles.md, Device's materials,
@@ -15,6 +15,14 @@
  * - the accent (orange) shows as a fill, a text colour, an SVG fill or stroke, or a border, except in a lamp (an element
  *   in data-part="light"); a hand on it and the focus ring are never at rest, and the ring is an outline or a shadow,
  *   which this does not read,
+ * - a dark panel stands in the body: an opaque fill at least 80 by 32px that is near black (in light, OKLab lightness
+ *   under 0.45; in dark, under 0.15, below the cut wells), outside keys, caps, buttons and lamps. Device is one body
+ *   and draws no inner screen,
+ *   The page's own --canvas, off any plate, is not a panel: at night the page is near black,
+ * - a box outlined all the way round and filled with a body tone stands on a plate: a screen or a card sits straight on it,
+ * - a pane stands on a plate: an opaque fill that size which is lighter than every tone of the body or darker than the
+ *   well's, outside keys, caps, buttons, lamps, tape, fields, the current item
+ *   and Progress's tape window. A part that needs a ground takes one well,
  * - any other colour shows: a data hue, green or amber. The body's greys and the ink are fine; so are red (REC, the
  *   playhead, a fault) and the one blue on the screen (selection on glass, --select), within 0.03 in OKLab,
  * - a stage's ground is not the plate: every component stage (section[data-arrive=stage] > its box), every study stage
@@ -72,8 +80,8 @@ if (!fs.existsSync(path.join(dist, "index.html"))) {
 }
 
 /** Device's data-part kinds (plans/024, Device, phase 1; taste/matter-principles.md, Device's materials). */
-export const KINDS = ["frame", "plate", "well", "slot", "collar", "key", "cap", "lcd", "chip", "bezel", "glass", "window", "light",
-  "lettering", "screen", "matrix", "reel", "tape", "face"];
+export const KINDS = ["plate", "well", "slot", "collar", "key", "cap", "chip", "window", "light",
+  "lettering", "matrix", "reel", "tape", "face"];
 
 /** Flat's data-part kinds (plans/024, Flat, phase 1; taste/matter-principles.md, Flat's materials). */
 export const FLAT_KINDS = ["ground", "paper", "pill", "circle", "bubble", "ink", "ink-card", "outline", "float", "mark", "figure", "lettering"];
@@ -115,7 +123,7 @@ const server = http.createServer((req, res) => {
 const base = `http://localhost:${server.address().port}/index.html`;
 
 /** Runs in the page: every break of the rule, as [rule, what] pairs. */
-function read([KINDS, world, route]) {
+function read([KINDS, world, route, theme]) {
   /* sRGB to OKLab/OKLCH, through a canvas so any CSS colour (oklch, color-mix results, named) parses. */
   const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const cache = new Map();
@@ -269,6 +277,41 @@ function read([KINDS, world, route]) {
     return out;
   }
 
+  /* The body's lightest tone and the well's tone, as this page paints them. */
+  const swatch = (value) => {
+    const d = document.createElement("div");
+    d.style.background = value;
+    document.body.append(d);
+    const cs = getComputedStyle(d);
+    const all = [cs.backgroundColor, ...colours(cs.backgroundImage)].map(rgba).filter((v) => v[3] > 0.6);
+    d.remove();
+    return all;
+  };
+  /* The body's tones are its gradient and the raised steps a plate takes; the steps are read where a plate sets them. */
+  const plateProbe = document.createElement("div");
+  plateProbe.setAttribute("data-part", "plate");
+  document.body.append(plateProbe);
+  const steps = [1, 2, 3].map((n) => rgba(getComputedStyle(plateProbe).getPropertyValue(`--surface-${n}`).trim() || "transparent")).filter((v) => v[3] > 0.6);
+  plateProbe.remove();
+  const body = Math.max(...[...swatch("var(--plate-face)"), ...steps].map((v) => lab(v)[0]));
+  const page = swatch("var(--canvas)")[0];
+  const well = Math.min(...swatch("var(--tray)").map((v) => lab(v)[0]));
+  const field = swatch("var(--field)")[0];
+  const CONTROL = "input, textarea, select, [role=combobox], [role=spinbutton]";
+  const sameColour = (a, b) => b && a.every((x, i) => Math.abs(x - b[i]) < 0.01);
+  const tones = (() => {
+    const d = document.createElement("div");
+    d.setAttribute("data-part", "plate");
+    document.body.append(d);
+    const vars = ["--canvas", "--surface-1", "--surface-2", "--surface-3"].map((n) => rgba(getComputedStyle(d).getPropertyValue(n).trim() || "transparent"));
+    d.remove();
+    return [...swatch("var(--plate-face)"), ...vars].filter((v) => v[3] > 0.6);
+  })();
+  /** A line all the way round: an outline, or a border on all four sides, that shows. */
+  const boxed = (cs) =>
+    (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 && rgba(cs.outlineColor)[3] > 0.15) ||
+    ["Top", "Right", "Bottom", "Left"].every((s) => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none" && rgba(cs[`border${s}Color`])[3] > 0.15);
+
   for (const el of document.body.querySelectorAll("*")) {
     if (el.closest("img, video, canvas, picture, pre, code, [data-artwork], [aria-hidden=true][data-fun-cue]")) continue;
     /* A colour given by the data, inline (a product's swatch, a colour picker's colour), is content, not material. */
@@ -292,6 +335,34 @@ function read([KINDS, world, route]) {
     if (ownText) found.push(["text", cs.color]);
     for (const side of ["Top", "Right", "Bottom", "Left"])
       if (parseFloat(cs[`border${side}Width`]) > 0 && cs[`border${side}Style`] !== "none") found.push(["border", cs[`border${side}Color`]]);
+    /* A dark panel: a screen set into the body. A key, a cap, a button and a lamp may be ink. */
+    if (!svg && r.width >= 80 && r.height >= 32 && !el.closest('button, [role=button], [data-part=key], [data-part=cap], [data-part=light]')) {
+      const ceiling = theme === "dark" ? 0.15 : 0.45;
+      for (const [what, c] of found) {
+        if (what !== "fill") continue;
+        const v = rgba(c);
+        const isPage = sameColour(v, page) && !el.closest("[data-part=plate], .matter-raised, .matter-glass");
+        if (v[3] >= 0.6 && lab(v)[0] < ceiling && !isPage) add("screen", `a dark panel (${c}) in the body: ${name(el)}`);
+      }
+    }
+    /* A pane: a second ground on the body. Only what a hand works, a lamp or a field may be lighter or darker. */
+    const plateUnder = el.parentElement?.closest("[data-part=plate], .matter-raised, .matter-glass");
+    if (!svg && plateUnder && r.width >= 80 && r.height >= 32 && !el.closest(`button, [role=button], [role=switch], [role=slider], [role=radio], [role=tab], label:has(input[type=radio], input[type=checkbox]), [data-part=key], [data-part=cap], [data-part=light], [data-part=tape], [aria-current], ${CONTROL}`)) {
+      const v = rgba(cs.backgroundColor);
+      const L = lab(v)[0];
+      const isField = sameColour(v, field) && el.querySelector(CONTROL);
+      /* Progress's tape window keeps the field's tone until Nick rules on it. */
+      const tapeWindow = el.matches("[data-part=window]") && el.closest("[data-body=device]")?.querySelector("[role=progressbar]");
+      /* The lift behind the current row is drawn beside the control that says it is current. */
+      const currentLift = el.matches("[aria-hidden=true]") && el.parentElement?.querySelector(":scope > [aria-current]");
+      if (v[3] >= 0.6 && !isField && !tapeWindow && !currentLift && kind(cs.backgroundColor) !== "select" && (L > body + 0.01 || L < well - 0.01))
+        add("pane", `a pane ${L > body ? "lighter than the body" : "darker than the well"} (${cs.backgroundColor}) on a plate: ${name(el)}`);
+    }
+    /* A box drawn on the body in the body's own tone is a second body. */
+    if (!svg && plateUnder && r.width >= 80 && r.height >= 32 && !el.matches("[data-part=plate], .matter-raised, .matter-glass, pre, table") && !el.closest(`button, [role=button], [data-part=key], [data-part=cap], label:has(input[type=radio], input[type=checkbox]), ${CONTROL}`)) {
+      const v = rgba(cs.backgroundColor);
+      if (v[3] >= 0.6 && boxed(cs) && tones.some((t) => sameColour(v, t))) add("box", `an outlined box in a body tone (${cs.backgroundColor}) on a plate: ${name(el)}`);
+    }
     for (const [what, c] of found) {
       const k = kind(c);
       if (k === "orange" && !lamp) add("orange", `the accent as ${what} (${c}) on ${name(el)}`);
@@ -311,6 +382,8 @@ function read([KINDS, world, route]) {
     ...document.querySelectorAll("main [data-tile]"),
     /* The study's stages under the lead (Anatomy, States, Replay): plates too, never a dark slab. */
     ...document.querySelectorAll("main [data-stage=study]"),
+    /* The scenes on a world's About page. */
+    ...document.querySelectorAll('main [role=group][aria-label*=" in use: "]'),
   ];
   for (const g of grounds) {
     const cs = getComputedStyle(g);
@@ -343,7 +416,7 @@ async function check(route, theme, mutate) {
     await pg.waitForTimeout(150);
     if (mutate) await pg.evaluate(mutate);
     const w = worldOf(route);
-    const rules = [w === "flat" ? FLAT_KINDS : w === "press" ? PRESS_KINDS : KINDS, w, route];
+    const rules = [w === "flat" ? FLAT_KINDS : w === "press" ? PRESS_KINDS : KINDS, w, route, theme];
     const found = (await pg.evaluate(read, rules)).map(([rule, what]) => `${route} · ${theme} · ${rule} · ${what}`);
     /* The player: Home, then every take on its screen, stepped with the tape's keys as a person would. */
     const slider = pg.locator("[data-play-object] [role=slider][aria-label=Take]");
@@ -366,7 +439,7 @@ async function check(route, theme, mutate) {
 }
 
 if (selfTest) {
-  /* Twelve breaks: Device's 5 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
+  /* Fourteen breaks: Device's 8 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
      on #heat, Rack's cast-shadow check on #rack, and Press's 2 checks (outline & kind) on #press. */
   const [DEVICE, FLAT, HEAT, RACK, PRESS] = PAGES;
   const breaks = [
@@ -391,6 +464,30 @@ if (selfTest) {
       p.setAttribute("data-part", "raised-block");
       p.style.cssText = "width: 40px; height: 40px";
       document.querySelector("main").prepend(p);
+    }],
+    ["a dark panel inside the body", "screen", () => {
+      const d = document.createElement("div");
+      d.setAttribute("data-part", "well");
+      d.style.cssText = "width: 200px; height: 80px";
+      const css = document.createElement("style");
+      css.textContent = ".materials-self-test-screen { background: #1b1b1c; }";
+      document.head.append(css);
+      d.className = "materials-self-test-screen";
+      document.querySelector("main").prepend(d);
+    }],
+    ["a white pane on a plate", "pane", () => {
+      const d = document.createElement("div");
+      d.style.cssText = "width: 200px; height: 80px";
+      d.className = "materials-self-test-pane";
+      const css = document.createElement("style");
+      css.textContent = ".materials-self-test-pane { background: #ffffff; }";
+      document.head.append(css);
+      document.querySelector("main [data-part=plate]").append(d);
+    }],
+    ["an outlined box in the body's tone", "box", () => {
+      const d = document.createElement("div");
+      d.style.cssText = "width: 200px; height: 80px; background: var(--canvas); outline: 1px solid var(--line)";
+      document.querySelector("main [data-part=plate]").append(d);
     }],
     ["a stage on a dark screen", "ground", () => {
       const box = document.querySelector("main section[data-arrive=stage] .row-start-1.col-span-2");

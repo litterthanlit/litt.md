@@ -4,8 +4,8 @@
  *
  * - Loud: what you typed, then the first match. The field is Field's recessed field (the Input's cut, 44px, 16px text
  *   on coarse pointers) with the label above it in grey. The text is the query. A 16px chevron button in
- *   --fg-subtle sits at the end and opens and closes the list; it never turns. Under Device the field is LCD glass in
- *   the mono, through the --field tokens.
+ *   --fg-subtle sits at the end and opens and closes the list; it never turns. Under Device the field is an outlined box, through
+ *   the --field tokens.
  * - The list: typing filters it in the original order, ignoring case and accents, and lights the first match. Each
  *   option is grey with the letters you typed in ink at the title weight, so the eye goes from the query to the
  *   match. The lit option is a soft fill; the picked one carries a check. Group labels are grey. No match says so in
@@ -202,15 +202,11 @@ const FIELD =
   "in-[[data-material=flat],[data-material=matte]]:data-[invalid]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
   "in-[[data-material=flat],[data-material=matte]]:data-[invalid]:has-[input:focus-visible]:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
   "in-[[data-material=flat],[data-material=matte]]:data-[disabled]:shadow-none " +
-  /* Device (plans/024): the glass under its sheen, set 4px into a well drawn round it (--tray, a dark rim); focus rings
-     the well. On one line the glass takes Device's well radius less 4px; one that holds Tags keeps the control
-     radius, so the Tags inside stay concentric. */
-  "in-[[data-material=device]]:[background-image:var(--lcd)] in-[[data-material=device]]:shadow-[var(--field-shade),0_0_0_4px_var(--tray),0_0_0_5px_color-mix(in_oklab,black_10%,transparent)] in-[[data-material=device]]:has-[input:focus-visible]:shadow-[var(--field-shade),0_0_0_4px_var(--tray),0_0_0_6px_var(--canvas),0_0_0_8px_var(--focus)] in-[[data-material=device]]:data-[invalid]:shadow-[var(--field-shade),0_0_0_4px_var(--tray),0_0_0_6px_var(--danger)] in-[[data-material=device]]:data-[disabled]:[background-image:none] " +
   /* Forced colors drops box-shadow, so the edge becomes a real border and focus gets an outline. */
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
 
 /* One value: a fixed height, and the text field fills it, so a click anywhere places the caret. */
-const ONE_FIELD = "h-control-md in-[[data-material=device]]:rounded-[calc(var(--radius-well)-4px)]";
+const ONE_FIELD = "h-control-md";
 /* Several values: the Tags sit as far in from the side as a 24px Tag sits from the top of a 44px field (10px), so a
    Tag's corner nests in the field's at any radius, and the field grows by whole rows of Tags. The chevron cancels the
    padding to fill the field's height and keeps the control padding from the right edge. */
@@ -687,6 +683,7 @@ const ROW =
   "relative flex h-control-md w-full cursor-pointer select-none items-center gap-3 rounded-control in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] px-3 text-small outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press " +
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
+  "in-[[data-material=device]]:in-[.matter-glass]:data-[active]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[active]:**:text-select-ink " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
 const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";
 /** The group label row: the Menu's. */

@@ -1,12 +1,12 @@
 /**
- * Run, the Device body: one agent's run as an instrument. The steps are rows on a glass screen, the answer is printed
- * under them, and an LCD beside a key keeps the state, the steps' count and Stop.
+ * Run, the Device body: one agent's run as an instrument. The steps are rows on the body, the answer is printed under
+ * them, and one line beside a key keeps the state, the steps' count and Stop.
  *
- * - The screen (`data-part="screen"`): a row per step with its check, its words and, quiet, its detail. While the run works
- *   the last row wears the selection (--select, its ink --select-ink). Once there is an answer the rows fold away behind the
- *   key that says how many steps there were, and the answer is printed on the glass.
- * - The LCD (`data-part="lcd"`): a chip with the state and the fold's words. The key (`data-part="key"`) reads Stop while the
- *   run works, and Escape presses it.
+ * - A row per step with its check, its words and, quiet, its detail. While the run works the last row wears the selection
+ *   (--select, its ink --select-ink). Once there is an answer the rows fold away behind the key that says how many steps
+ *   there were.
+ * - The state is a chip (`data-part="chip"`) with the fold's words beside it. The key (`data-part="key"`) reads Stop while
+ *   the run works, and Escape presses it.
  * - Still at rest (R4): nothing moves but the real state.
  */
 import type { RunBodyProps } from "@/components/run";
@@ -22,14 +22,14 @@ function Check() {
   );
 }
 
-/** Device: steps on a screen, the answer on the glass, an LCD with the state and a Stop key. */
+/** Device: steps and the answer on the body, then the state and a Stop key. */
 export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
   const working = state === "working";
   const shown = open || !answer;
   return (
     <div role="group" aria-label="Run" data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
       <p className="m-0 text-small font-title text-fg [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)]">Run</p>
-      <div data-part="screen" className="relative min-w-0 overflow-hidden rounded-well [background:var(--slab-glass)] p-1.5 shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)]">
+      <div className="relative min-w-0">
         {shown && steps.length > 0 && (
           <ol id={listId} aria-label="Steps" className="m-0 grid list-none p-0">
             {steps.map((s, i) => {
@@ -50,7 +50,7 @@ export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, 
         {answer ? <p className="m-0 px-2.5 py-2 font-mono text-small text-fg">{answer}</p> : steps.length === 0 ? <p className="m-0 px-2.5 py-2 text-small text-fg-muted">{word}</p> : null}
       </div>
       <div className="flex min-w-0 items-stretch gap-2">
-        <div data-part="lcd" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-control [background:var(--lcd)] px-3 py-2 font-field text-small text-field-ink shadow-(--lcd-edge) forced-colors:border">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-small text-fg">
           <span data-part="chip" className="shrink-0 rounded-control bg-chip px-1.5 py-0.5 font-sans text-caption font-title text-chip-ink [text-transform:var(--label-case)]">
             {word}
           </span>

@@ -1,13 +1,11 @@
 /**
  * AgentWorkspace, the Device body: a full-bleed Device hardware agent workstation modeled on litterthanlit/components.
  *
- * - Bright light-glass screen (`bg-cut`) inside a machined aluminium frame (`data-part="frame"`), parted by 1px
- *   hairlines: FileBrowser with cobalt screen-blue selection & Quick Look split pane, components-style CommandMenu
- *   (`⌘K`) with tactile micro-keycaps & tiny smoked-black LCD status pill, recessed AgentIndicators well plate,
- *   compact smoked-LCD agent gate readout, hairline tape timeline with thin red playhead, and a circular matte-black
- *   click-wheel D-pad in an aluminium collar.
- * - Strict Device material contract: monochrome aluminium greys & crisp glass, red (`bg-signal`) for playhead/REC/fault,
- *   orange (`bg-accent`) strictly inside `data-part="light"` when waiting on operator approval, and screen blue
+ * - One body: the workstation is a single panel with its parts set straight into it, parted by 1px hairlines:
+ *   FileBrowser with cobalt selection and a Quick Look pane, the CommandMenu (`⌘K`), the agent indicators, the gate as
+ *   plain words and keys, a hairline tape timeline with a thin red playhead, and a matte-black click wheel in a collar.
+ * - Strict Device material contract: monochrome greys, red (`bg-signal`) for playhead/REC/fault,
+ *   orange (`bg-accent`) strictly inside `data-part="light"` when waiting on operator approval, and cobalt
  *   (`bg-select text-select-ink`) on active rows. Zero data hues, zero green, zero orange fills/borders/text.
  * - R4: silent and still at rest. Web Audio voices and indicator mechanisms run only in response to a hand.
  */
@@ -80,7 +78,7 @@ const INITIAL_FILES: SessionFile[] = [
     kind: "code",
     folder: "gallery/src/worlds/device",
     meta: "+38 -11",
-    spec: "TypeScript · 2px key skirt · awaiting approval",
+    spec: "TypeScript · 2px key skirt",
     phase: "writing",
     seed: 101,
     gatePending: true,
@@ -97,13 +95,13 @@ const INITIAL_FILES: SessionFile[] = [
     kind: "code",
     folder: "gallery/src/components",
     meta: "+94 -18",
-    spec: "TypeScript · hairline screen · cobalt bar · LCD footer",
+    spec: "TypeScript · hairlines · cobalt bar · footer readout",
     phase: "running",
     seed: 204,
     diff: [
       { kind: "ctx", text: "const isDevice = material === \"device\";" },
       { kind: "add", text: "+ \"[&>[data-ring]]:bg-select\"" },
-      { kind: "add", text: "+ <span data-part=\"lcd\" className=\"bg-field text-field-ink\">" },
+      { kind: "add", text: "+ <span className=\"tabular-nums text-fg\">" },
     ],
   },
   {
@@ -118,7 +116,7 @@ const INITIAL_FILES: SessionFile[] = [
     diff: [
       { kind: "add", text: "+ export function FileBrowser<T extends FileItem>(props) {" },
       { kind: "add", text: "+   clipPath: `inset(${y}px 6px ... round var(--radius-control))`" },
-      { kind: "ctx", text: "  /* Parted by 1px hairlines on light glass */" },
+      { kind: "ctx", text: "  /* Parted by 1px hairlines on the body */" },
     ],
   },
   {
@@ -205,7 +203,7 @@ function SignalLamp({ status }: { status: GateStatus }) {
   );
 }
 
-/** Full-bleed Device hardware agent workstation built directly from components-repo patterns: light-glass FileBrowser, CommandMenu (⌘K), recessed AgentIndicators, and bottom tape + click-wheel deck. */
+/** Full-bleed Device hardware agent workstation built directly from components-repo patterns: FileBrowser, CommandMenu (⌘K), recessed AgentIndicators, and bottom tape + click-wheel deck. */
 function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: AgentWorkspaceProps) {
   const uid = useId();
   const { reduced } = useMotionDial();
@@ -499,7 +497,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                   play("key-down");
                   setCmdOpen(true);
                 }}
-                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg matter-press hover:bg-surface-1 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
+                className="matter-target relative inline-flex h-8 cursor-pointer items-center gap-2 rounded-control border border-line bg-cut px-2.5 text-caption font-title text-fg matter-press hover:bg-surface-1 in-[[data-material=device]]:border-0 in-[[data-material=device]]:bg-block in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:hover:bg-(--block-hover) in-[[data-material=device]]:active:translate-y-(--press-sink) in-[[data-material=device]]:active:shadow-(--block-press) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
               >
                 <SearchIcon size={13} className="text-fg-subtle" />
                 <span>Command</span>
@@ -510,31 +508,15 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
           </div>
         </header>
 
-        {/* Main Slab chassis: brushed-metal rim wrapping one continuous sheet of pale glass */}
+        {/* The workstation: one panel of the body. */}
         <div className="mx-auto grid w-full max-w-wide grid-cols-1 min-w-0 flex-1 content-start px-3 py-4 sm:px-6 sm:py-6">
-          <div
-            data-part="frame"
-            className="grid grid-cols-1 min-w-0 rounded-surface in-[[data-material=device]]:rounded-plate p-2 shadow-(--frame-edge) forced-colors:border"
-            style={{ background: "var(--frame)" }}
-          >
-            <div
-              data-part="screen"
-              data-slab-screen=""
-              className="relative grid grid-cols-1 min-w-0 overflow-hidden rounded-surface in-[[data-material=device]]:rounded-[calc(var(--radius-plate)-8px)] text-fg shadow-(--cut-shade)"
-              style={{ background: "var(--slab-glass)" }}
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{ background: "var(--glass-sheen)" }}
-              />
-
+          <div data-part="plate" data-slab-screen="" className="matter-raised relative grid grid-cols-1 min-w-0 overflow-hidden rounded-plate text-fg forced-colors:border">
               {/* ======================== STAGE BODY ======================== */}
               <div className="relative z-1 grid grid-cols-1 min-w-0 p-5 sm:p-7">
                 {/* ---------- FILES VIEW (Default: FileBrowser + AgentIndicators + Gate) ---------- */}
                 {view === "files" && (
                   <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.95fr)]">
-                    {/* Left primary: frameless FileBrowser right on the Slab glass */}
+                    {/* Left primary: frameless FileBrowser on the body */}
                     <section aria-labelledby={`${uid}-files-hd`} className="grid grid-cols-1 min-w-0 gap-3">
                       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
                         <span id={`${uid}-files-hd`} className="text-small font-title text-fg">
@@ -558,7 +540,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         }}
                         status={fileStatus}
                         noun="file"
-                        bezel={false}
                         renderPreview={(item) => {
                           if (item.kind === "audio") {
                             return (
@@ -579,27 +560,26 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                                 </div>
                                 <span className="truncate text-caption text-fg-subtle">{item.spec}</span>
 
+                                {/* The sign has its own column, so a wrapped line hangs under its code. */}
                                 <div className="mt-1 grid grid-cols-1 min-w-0 gap-1 border-t border-line pt-2.5 font-mono text-caption">
                                   {(item.diff ?? []).map((row, idx) => (
-                                    <div
-                                      key={idx}
-                                      className={
-                                        "min-w-0 rounded-control px-2 py-1 [overflow-wrap:anywhere] " +
-                                        (row.kind === "add"
-                                          ? "border-l-2 border-fg bg-surface-1 text-fg"
-                                          : row.kind === "rem"
-                                            ? "border-l-2 border-signal bg-surface-1/60 text-fg-subtle"
-                                            : "text-fg-subtle")
-                                      }
-                                    >
-                                      {row.text}
+                                    <div key={idx} className={"grid min-w-0 grid-cols-[2ch_minmax(0,1fr)] " + (row.kind === "add" ? "text-fg" : "text-fg-muted")}>
+                                      {row.kind === "ctx" ? (
+                                        <span aria-hidden="true" />
+                                      ) : (
+                                        <span /* status-ok: a diff sign */ className={"font-title " + (row.kind === "rem" ? "text-danger" : "text-fg")}>
+                                          <span aria-hidden="true">{row.kind === "rem" ? "-" : "+"}</span>
+                                          <span className="sr-only">{row.kind === "rem" ? "removed " : "added "}</span>
+                                        </span>
+                                      )}
+                                      <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{row.kind === "ctx" ? row.text : row.text.slice(2)}</span>
                                     </div>
                                   ))}
                                 </div>
                               </div>
 
                               <div className="flex items-center justify-between gap-2 border-t border-line pt-2.5 text-caption text-fg-subtle">
-                                <span>{item.gatePending ? "Gate · awaiting approval on CH 02" : "Clean · synced to workspace"}</span>
+                                <span>{item.gatePending ? "" : "Clean · synced to workspace"}</span>
                                 <span className="shrink-0 tabular-nums">{item.folder.split("/").pop()}</span>
                               </div>
                             </div>
@@ -608,9 +588,9 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                       />
                     </section>
 
-                    {/* Right companion column: AgentIndicators recessed wells + compact LCD gate directly on Slab glass */}
+                    {/* Right companion column: AgentIndicators and the gate, on the body */}
                     <div className="grid grid-cols-1 min-w-0 gap-6 lg:border-l lg:border-line lg:pl-7">
-                      {/* AgentIndicators (recessed aluminium wells sitting cleanly on the glass, after image_2.png) */}
+                      {/* AgentIndicators */}
                       <section aria-labelledby={`${uid}-indicators-hd`} className="grid grid-cols-1 min-w-0 gap-3.5">
                         <div className="flex min-w-0 items-center justify-between gap-2">
                           <span id={`${uid}-indicators-hd`} className="text-small font-title text-fg">
@@ -621,27 +601,13 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                           </span>
                         </div>
 
-                        {/* Active mechanism beside horizontal smoked-glass LCD readout */}
-                        <div
-                          data-part="well"
-                          className="flex min-w-0 items-stretch gap-2 rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-small shadow-(--tray-shade) forced-colors:border"
-                        >
-                          <div
-                            data-part="lcd"
-                            className="flex min-w-0 flex-1 flex-col justify-between rounded-control in-[[data-material=device]]:rounded-key bg-field px-3 py-1.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
-                            style={{ backgroundImage: "var(--lcd)" }}
-                          >
-                            <span className="flex items-center justify-between gap-2 text-caption tabular-nums text-field-ink-subtle">
-                              <span className="truncate">{phaseInfo.deviceName}</span>
-                              <span className="shrink-0">
-                                {phaseIdx + 1}/{AGENT_PHASES.length}
-                              </span>
-                            </span>
-                            <span className="truncate text-small font-title text-field-ink">{phaseInfo.line}</span>
-                          </div>
+                        {/* The phase in words. */}
+                        <div className="grid min-w-0 gap-0.5">
+                          <span className="truncate text-caption text-fg-subtle">{phaseInfo.deviceName}</span>
+                          <span className="truncate text-small font-title text-fg">{phaseInfo.line}</span>
                         </div>
 
-                        {/* 3x2 recessed mechanism wells */}
+                        {/* 3x2 recessed mechanism wells. The chosen one says so by its lamp, its weight and an ink outline. */}
                         <div role="radiogroup" aria-label="Agent indicator phase" className="grid grid-cols-2 gap-x-2.5 gap-y-3 sm:grid-cols-3">
                           {AGENT_PHASES.map(({ phase: p, words }) => {
                             const on = p === phase;
@@ -656,32 +622,21 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                                   play("notch");
                                   pulseMechanism(950);
                                 }}
-                                className="matter-target relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                                className="matter-target relative flex min-w-0 cursor-pointer rounded-surface in-[[data-material=device]]:rounded-well focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                               >
                                 <span
                                   data-part="well"
-                                  className="grid w-full place-items-center rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1 text-caption shadow-(--tray-shade) forced-colors:border"
+                                  className={
+                                    "flex w-full min-w-0 items-center justify-center gap-1.5 rounded-surface in-[[data-material=device]]:rounded-well bg-tray px-2 py-3 text-caption shadow-(--tray-shade) forced-colors:border " +
+                                    (on ? "font-title text-fg outline-2 -outline-offset-2 outline-fg" : "text-fg-muted")
+                                  }
                                 >
-                                  <span className={"py-2 text-caption " + (on && streaming ? "text-fg" : "text-fg-muted")}>{words}</span>
-                                </span>
-                                <span className="flex max-w-full items-center gap-1.5">
                                   <span
                                     aria-hidden="true"
                                     data-part="light"
-                                    className={
-                                      "inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " +
-                                      (on ? "bg-lamp-on" : "bg-lamp-off")
-                                    }
+                                    className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + (on ? "bg-lamp-on" : "bg-lamp-off") + (on && streaming ? " text-lamp-on shadow-(--lamp-glow)" : "")}
                                   />
-                                  <span
-                                    data-part="lettering"
-                                    className={
-                                      "matter-legend truncate text-caption " +
-                                      (on ? "text-fg" : "text-legend-quiet")
-                                    }
-                                  >
-                                    {words}
-                                  </span>
+                                  <span className="truncate">{words}</span>
                                 </span>
                               </button>
                             );
@@ -696,7 +651,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                             <SignalLamp status={gateStatus} />
                             <span>
                               {gateStatus === "waiting"
-                                ? "Write gate · CH 02"
+                                ? "Awaiting approval · CH 02"
                                 : gateStatus === "running"
                                   ? "Running verification"
                                   : "Synced · CH 02"}
@@ -737,10 +692,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                       </span>
                     </div>
 
-                    <div
-                      data-part="screen"
-                      className="w-full max-w-xl min-w-0 overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-float forced-colors:border"
-                    >
+                    <div className="w-full max-w-xl min-w-0 overflow-hidden rounded-surface text-fg [background:var(--plate-face)] shadow-[var(--plate-edge),var(--shadow-float)] forced-colors:border">
                       <CommandPanel
                         groups={commandGroups}
                         query={cmdQuery}
@@ -756,41 +708,35 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                   </div>
                 )}
 
-                {/* ---------- AGENTS VIEW (ParallelAgents + Smoked LCD Telemetry + Reels + Voice Audition + Limits) ---------- */}
+                {/* ---------- AGENTS VIEW (ParallelAgents + Telemetry + Reels + Voice Audition + Limits) ---------- */}
                 {view === "agents" && (
                   <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-2">
                     <div className="grid grid-cols-1 min-w-0 gap-6">
                       <ParallelAgents agents={DISPATCH_AGENTS} className="max-w-none" />
 
-                      <section aria-labelledby={`${uid}-lcd-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
+                      <section aria-labelledby={`${uid}-telemetry-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
                         <div className="flex min-w-0 items-center justify-between gap-2">
-                          <span id={`${uid}-lcd-hd`} className="text-small font-title text-fg">
+                          <span id={`${uid}-telemetry-hd`} className="text-small font-title text-fg">
                             Session telemetry · CH 02
                           </span>
                           <span className="text-caption tabular-nums text-fg-subtle">
                             {progress}% · {ctxLimit}k cap
                           </span>
                         </div>
-                        <div data-part="well" className="rounded-surface in-[[data-material=device]]:rounded-well bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border">
-                          <div
-                            data-part="lcd"
-                            className="flex min-w-0 flex-wrap items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key bg-field px-3 py-2.5 text-field-ink shadow-(--lcd-edge) forced-colors:border"
-                            style={{ backgroundImage: "var(--lcd)" }}
-                          >
-                            <div className="flex min-w-0 items-center gap-2.5">
-                              <span
-                                data-part="chip"
-                                className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption tabular-nums text-chip-ink"
-                              >
-                                <SignalLamp status={gateStatus} />
-                                <span>{gateWord}</span>
-                              </span>
-                              <span className="truncate text-caption tabular-nums text-field-ink-subtle">00M 19S 04F</span>
-                            </div>
-                            <div className="flex items-baseline gap-1">
-                              <SevenSegment value={tokensK} digits={4} label="Session kilotokens" className="text-caption" />
-                              <span className="text-caption tabular-nums text-field-ink-subtle">k</span>
-                            </div>
+                        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              data-part="chip"
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-control bg-chip px-2 py-0.5 text-caption tabular-nums text-chip-ink"
+                            >
+                              <SignalLamp status={gateStatus} />
+                              <span>{gateWord}</span>
+                            </span>
+                            <span className="truncate text-caption tabular-nums text-fg-subtle">00M 19S 04F</span>
+                          </div>
+                          <div className="flex items-baseline gap-1">
+                            <SevenSegment value={tokensK} digits={4} label="Session kilotokens" className="text-caption" />
+                            <span className="text-caption tabular-nums text-fg-subtle">k</span>
                           </div>
                         </div>
                       </section>
@@ -938,7 +884,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                 </div>
               </div>
 
-              {/* ======================== PRINTED-ON-GLASS BOTTOM READOUT & CLICK WHEEL ======================== */}
+              {/* ======================== BOTTOM READOUT & CLICK WHEEL ======================== */}
               <div className="relative z-1 flex min-w-0 flex-wrap items-center justify-between gap-4 px-6 pt-3 pb-6 sm:px-8">
                 <div className="grid min-w-0 gap-0.5">
                   <span className="truncate text-h1 font-title text-fg">{VIEW_TITLES[view]}</span>
@@ -948,7 +894,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                 </div>
 
                 <div className="flex shrink-0 items-center gap-7">
-                  {/* Printed-on-glass tabular readout: status lamp + 32px Geist numeral + muted total */}
+                  {/* Status lamp, the count and its total. */}
                   <div className="flex items-center gap-3 tabular-nums">
                     <SignalLamp status={gateStatus} />
                     <span className="flex items-baseline gap-1.5">
@@ -957,7 +903,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                     </span>
                   </div>
 
-                  {/* Circular tactile click-wheel D-pad in machined aluminium collar */}
+                  {/* The click wheel in its collar */}
                   <div
                     data-part="collar"
                     className="grid size-24 shrink-0 place-items-center rounded-pill bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
@@ -1026,7 +972,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                   </div>
                 </div>
               </div>
-            </div>
           </div>
         </div>
 

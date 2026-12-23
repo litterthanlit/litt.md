@@ -100,10 +100,6 @@ const FIELD =
   "in-[[data-material=matte]]:bg-surface-2 in-[[data-material=matte]]:shadow-[inset_0_0_0_1px_var(--line)] " +
   "in-[[data-material=matte]]:has-[input:focus-visible]:bg-surface-1 in-[[data-material=matte]]:has-[input:focus-visible]:shadow-[0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
   "in-[[data-material=matte]]:data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=matte]]:data-[disabled]:shadow-none " +
-  /* Device: a clean surface in a hairline. */
-  "in-[[data-material=device]]:bg-cut in-[[data-material=device]]:text-fg in-[[data-material=device]]:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "in-[[data-material=device]]:has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--line-strong),var(--focus-ring)] " +
-  "in-[[data-material=device]]:data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] " +
   /* Forced colors drops box-shadow, so the edge becomes a real border and focus gets an outline. */
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
 

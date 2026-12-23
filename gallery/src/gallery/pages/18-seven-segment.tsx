@@ -7,13 +7,13 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from
 export const meta: PageMeta = {
   id: "seven-segment",
   title: "Seven-segment",
-  lede: "A figure on seven-segment digits behind glass.",
+  lede: "A figure on seven-segment digits on the body.",
   order: 8.05,
   group: "Feedback",
   verbs: ["watch"],
   worlds: ["device"],
   summary:
-    "A count or a reading drawn the way a meter draws it: one figure per character, each seven slanted segments behind LCD glass, the unlit ones the ink at a tenth and the lit ones the ink. A change lights the new segments at once and lets the old ones fade like phosphor on the instant tier. It takes digits, a minus, a dot and a space. It belongs to Device.",
+    "A count or a reading drawn the way a meter draws it: one figure per character, each seven slanted segments, the unlit ones the ink at a tenth and the lit ones the ink. A change lights the new segments at once and lets the old ones fade like phosphor on the instant tier. It takes digits, a minus, a dot and a space. It belongs to Device.",
   tiers: ["instant"],
   mechanism:
     "A new value lights its segments at once. The ones that go out do not switch off: their brightness is multiplied by exp(-dt / 0.11) each frame, like phosphor, and a segment under 0.02 is written as out. One small loop per readout writes the segments' opacity attributes, never React state, and stops when every segment has settled. Unlit segments rest at the ink's 10%, so the whole figure is always legible. Nothing moves on its own: the readout only changes when its value does. Reduced motion switches the segments at once.",
@@ -30,7 +30,7 @@ export const docs: PageDocs = {
 <SevenSegment value="-12.5" label="Studio temperature" />`,
   use: [
     "A count or a reading that changes while someone watches, under Device: deploys today, credits left, a temperature, a timer set by hand.",
-    "A fixed width that the value fills from the right, as a meter does: pass digits so the glass does not change size when the count gains a figure.",
+    "A fixed width that the value fills from the right, as a meter does: pass digits so the figure does not change size when the count gains a figure.",
   ],
   skip: [
     "Another material's page. Use Rolling number, which rolls the changed digits; this needs data-material=\"device\" on <html> to look like itself.",
@@ -99,7 +99,7 @@ function ReplaySegments() {
 export const study: PageStudy = {
   object: <SevenSegment value="88.8" label="Studio temperature" />,
   parts: [
-    { name: "The glass", selector: "span" },
+    { name: "The figure", selector: "span" },
     { name: "A figure", selector: "svg" },
     { name: "A lit segment", selector: "svg polygon" },
     { name: "The point", selector: "svg circle" },
@@ -115,7 +115,7 @@ export const study: PageStudy = {
   },
 };
 
-/* ---------- Device's own (plans/024, phase 3): takes counted and a level read on the recorder's glass ---------- */
+/* ---------- Device's own (plans/024, phase 3): takes counted and a level read on the recorder's body ---------- */
 
 function TakeCounterDemo() {
   const [takes, setTakes] = useState(38);
@@ -170,10 +170,10 @@ export default function SevenSegmentPage() {
             title: "Takes today",
             code: "TakeCounterDemo",
             caption:
-              "Press Slate a take. The new segments light at once and the ones that went out fade behind them, so a figure that changes leaves a short trace. The count is right-aligned in four figures and the glass never changes size. Nothing moves until the value does.",
+              "Press Slate a take. The new segments light at once and the ones that went out fade behind them, so a figure that changes leaves a short trace. The count is right-aligned in four figures and the figure never changes size. Nothing moves until the value does.",
           },
         }}
-        caption="Press Deploy. The new segments light at once and the ones that went out fade behind them, so a figure that changes leaves a short trace. The count is right-aligned in four figures and the glass never changes size. Nothing moves until the value does."
+        caption="Press Deploy. The new segments light at once and the ones that went out fade behind them, so a figure that changes leaves a short trace. The count is right-aligned in four figures and the figure never changes size. Nothing moves until the value does."
       >
         <CounterDemo />
       </Stage>

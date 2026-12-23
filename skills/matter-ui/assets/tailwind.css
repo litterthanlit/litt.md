@@ -39,19 +39,17 @@
   --color-surface-3: var(--surface-3);
   --color-tray: var(--tray);           /* a control's sunken tray, and the block raised in it (material.md, 6) */
   --color-cut: var(--cut);             /* a field's floor, cut a hair into the page (material.md, 6) */
-  --color-field: var(--field);         /* what you type sits on: the cut, or Device's LCD glass */
+  --color-field: var(--field);         /* what you type sits on: the cut, or Device's well */
   --color-field-ink: var(--field-ink);
   --color-field-ink-subtle: var(--field-ink-subtle);
   --color-field-line: var(--field-line);
   --color-dial: var(--dial);           /* a world object's dial (plans/018): Device's in the body's opposite finish */
   --color-dial-ink: var(--dial-ink);
   --color-signal: var(--signal);       /* a light that fires, never a fill: Device's red */
-  /* Device's materials (plans/024, phase 2): the chip on the LCD, its dim units, the bezel, a lamp lit with no signal
-     and one that is off, a quiet legend and the one blue on the glass. Set under Device only. */
+  /* Device's materials (plans/024, phase 2): a chip, a lamp lit with no signal
+     and one that is off, a quiet legend and the one blue for selection. Set under Device only. */
   --color-chip: var(--chip);
   --color-chip-ink: var(--chip-ink);
-  --color-lcd-dim: var(--lcd-dim);
-  --color-bezel: var(--bezel);
   --color-lamp-on: var(--lamp-on);
   --color-lamp-off: var(--lamp-off);
   --color-legend-quiet: var(--legend-quiet);
@@ -254,8 +252,8 @@
   [data-material] {
     font-family: var(--font-sans);
   }
-  /* Device Slab: inside the continuous glass face, the player's screen frame dissolves so parts sit straight on the glass. */
-  [data-slab-screen] > [data-play-frame="screen"] {
+  /* Device Slab: the player's screen frame dissolves so parts sit straight on the body. */
+  [data-slab-screen] [data-play-frame="screen"] {
     background: transparent;
   }
 }

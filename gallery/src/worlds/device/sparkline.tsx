@@ -1,31 +1,31 @@
 /**
- * Sparkline, the Device body (proposals/worlds.md, Bodies): a row of lit dots on LCD glass.
+ * Sparkline, the Device body (proposals/worlds.md, Bodies): a row of lit dots in a well.
  *
- * - The ground is LCD glass the size of the box (--field, its line and shade). A matrix of unlit dots covers it, one dot
- *   every 4px, the glass's ink at 10%, 2px in from the top and bottom and 10px in from each end, where round corners curve
+ * - The ground is a well the size of the box (--field, its line and shade). A matrix of unlit dots covers it, one dot
+ *   every 4px, the well's ink at 10%, 2px in from the top and bottom and 10px in from each end, where round corners curve
  *   away. At that pitch a 32px box has seven rows and a 24px box five, enough to keep the
  *   line's shape (the Chart's 6px loses it).
  * - The trend is one lit dot in every column, at the line's height there, and the dots between two columns where the
- *   line climbs or falls more than a dot, so the trace never breaks. It is the glass's ink at 60%, with a `hue` or not:
- *   under Device's color rule (plans/024) a chart is the ink, never a hue. The glass is `data-part="lcd"`, the dots
+ *   line climbs or falls more than a dot, so the trace never breaks. It is the well's ink at 60%, with a `hue` or not:
+ *   under Device's color rule (plans/024) a chart is the ink, never a hue. The dots are
  *   `data-part="matrix"`.
  * - Today is the strongest mark: the latest column's dot is full strength, with the dot above and the dot below it lit
  *   too, as the Chart's marker is stronger than its trace.
  * - A baseline is its row lit at 30% in every other column, in the ink whatever the hue. The trace wins where they meet.
  * - Nothing draws itself or fades in: the dots are lit where they stand (R4, Device switches where it stands), so
- *   there is no fun path. An empty or unmeasured box is the glass alone at its final height.
+ *   there is no fun path. An empty or unmeasured box is the well alone at its final height.
  */
 import { useId, type ReactNode } from "react";
 import type { SparklineBodyProps } from "@/components/sparkline";
 
 const PITCH = 4; // a dot and the gap after it
 const DOT = 1.25; // a dot's radius
-const PAD_X = 10; // between the glass's end and the matrix, which round corners curve away from
-const PAD_Y = 2; // between the glass's top or bottom and the matrix
+const PAD_X = 10; // between the well's end and the matrix, which round corners curve away from
+const PAD_Y = 2; // between the well's top or bottom and the matrix
 const TRACE = 0.6;
 const BASELINE = 0.3;
 
-/** Device: a row of lit dots on glass. */
+/** Device: a row of lit dots in a well. */
 export function SparklineDeviceBody({ boxRef, width, height, text, data, at, goal, className }: SparklineBodyProps) {
   const id = "dots" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const n = data.length;
@@ -65,7 +65,6 @@ export function SparklineDeviceBody({ boxRef, width, height, text, data, at, goa
 
   return (
     <div ref={boxRef} data-body="device" className={"relative w-full min-w-0 " + className} style={{ height }}>
-      <div aria-hidden="true" data-part="lcd" className="absolute inset-0 rounded-control bg-field [background-image:var(--lcd)] shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] forced-colors:border" />
       {width > 0 && (
         <svg width={width} height={height} role="img" aria-label={text} data-part="matrix" className="absolute top-0 left-0 block overflow-visible">
           <defs>

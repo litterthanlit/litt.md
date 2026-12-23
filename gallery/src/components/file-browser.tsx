@@ -63,8 +63,6 @@ export type FileBrowserProps<T extends FileItem> = {
   label?: string;
   /** Singular noun used for the count readout ("take" -> "6 takes"). */
   noun?: string;
-  /** Sit on the screen's glass in its window (`true`): a hairline on Screen, the black bezel on Silver. `false` sits frameless on a host's own screen. */
-  bezel?: boolean;
   className?: string;
 };
 
@@ -259,7 +257,6 @@ export function FileBrowser<T extends FileItem>({
   status,
   label = "Files",
   noun = "file",
-  bezel = true,
   className = "",
 }: FileBrowserProps<T>) {
   const uid = useId();
@@ -350,11 +347,8 @@ export function FileBrowser<T extends FileItem>({
   const countText = `${total} ${total === 1 ? noun : `${noun}s`}`;
   const isPlayingTake = previewing && !!selected?.lengthSec;
 
-  const screenContent = (
-    <div
-      data-part="screen"
-      className="relative grid grid-cols-1 min-w-0 bg-transparent text-fg"
-    >
+  const content = (
+    <div className="relative grid grid-cols-1 min-w-0 bg-transparent text-fg">
       {/* Breadcrumb path bar */}
       {path.length > 0 && (
         <nav aria-label="Path" className="flex h-10 min-w-0 items-center gap-2 border-b border-line px-2 text-caption text-fg-subtle">
@@ -512,15 +506,5 @@ export function FileBrowser<T extends FileItem>({
     </div>
   );
 
-  return (
-    <div
-      className={
-        "w-full min-w-0 " +
-        (bezel ? "overflow-hidden rounded-surface in-[[data-material=device]]:rounded-well [background:var(--slab-glass)] shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)] forced-colors:border " : "") +
-        className
-      }
-    >
-      {screenContent}
-    </div>
-  );
+  return <div className={"w-full min-w-0 " + className}>{content}</div>;
 }

@@ -109,7 +109,7 @@ export type GaugeFigureProps = {
 };
 
 function GaugeFigurePress({ shown }: GaugeFigureProps) {
-  return <span className="text-h2 tabular-nums text-fg">{shown}</span>;
+  return <span className="text-h2 tabular-nums text-fg in-[[data-material=device]]:text-figure">{shown}</span>;
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;

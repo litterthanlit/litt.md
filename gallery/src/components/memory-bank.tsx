@@ -25,7 +25,7 @@ export type MemoryEntry = {
 export type MemoryBankProps = {
   /** Header title printed in All Geist. Defaults to "Memory bank". */
   title?: string;
-  /** Total capacity shown on the smoked-LCD readout. Defaults to 12. */
+  /** Total capacity shown on the readout. Defaults to 12. */
   capacity?: number;
   /** Initial persistent memories and rules. */
   entries?: MemoryEntry[];

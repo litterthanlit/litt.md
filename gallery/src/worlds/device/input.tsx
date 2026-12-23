@@ -1,41 +1,33 @@
 /**
- * Input, the Device body (proposals/worlds.md, Bodies; material.md, 8): LCD glass set in a bezel well.
+ * Input, the Device body (material.md, 8): an outlined field on the body, lighter than it by day.
  *
- * - The well is pressed into the plate around the glass (`data-part="well"`): --tray with --tray-shade, 4px of it
- *   between the glass and the wall, at the control height (32, 44, 56), so the field takes the room it takes in Press.
- *   Its corner is Device's well radius (--radius-well, 1.05em, R9's exception) and the glass's the well's less those
- *   4px, at the same size, so the two stay concentric. The glass (`data-part="lcd"`) is --field under the LCD's sheen
- *   (--lcd) with --field-shade, in the mono (font-field). Typed text is --field-ink, the placeholder --field-ink-subtle.
- * - Focus and an error are said on the bezel, not the glass: focus-visible draws --focus-ring around the well, an error
- *   rings it in --danger (and keeps the focus ring on focus). They switch in three steps on the instant tier, never a
- *   fade, and the box never moves. Disabled lies flat: a surface-2 well with a hairline and dimmed glass.
- * - A textarea is the same well and glass with a taller pane; its height comes from rows and it resizes vertically.
- * - The label is engraved on the body above the well (matter-legend: capitals, tracked, --engrave). The hint is a dim
- *   LCD line under it (--field, --field-ink-subtle). An error replaces it on the same glass, its words in --field-ink
- *   beside a lamp in --danger. The lamp never says the error alone: the words do, and aria-invalid and
- *   aria-describedby on the control say it to a screen reader.
- * - Forced colors drops shadows and fills, so the well and the glass get real borders, focus an outline, and the lamp
- *   is a system highlight.
+ * - One well at the control height (32, 44, 56), the typed text straight in it: --field, --field-shade (a 1px
+ *   --field-line edge at 3:1 and the shade under its top wall). No frame or pane inside it.
+ * - Hover darkens the edge. Focus draws --focus-ring round the well and an error edges it in --danger.
+ * - Disabled lies flat: no fill, a hairline, dimmed words.
+ * - The label sits on the body above the well, the hint or the error under it. An error has a lamp beside its words,
+ *   and aria-invalid and aria-describedby on the control say it to a screen reader.
+ * - Forced colors drops shadows and fills, so the well gets a real border and focus an outline.
  * - The contract (the real input or textarea, its label, aria-invalid, aria-describedby) is input.tsx's.
  */
 import type { CSSProperties } from "react";
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
-/* Clean recessed hairline frame around crisp cut glass; carries focus & error states via :has. */
+/* The well carries focus and error through :has. */
 const well =
-  "min-w-0 rounded-control bg-cut shadow-[inset_0_0_0_1px_var(--line)] " +
-  "hover:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
-  "has-focus-visible:shadow-[inset_0_0_0_1px_var(--line-strong),var(--focus-ring)] " +
-  "has-[[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--danger)] " +
-  "has-[[aria-invalid=true]:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--focus-ring)] " +
-  "has-disabled:cursor-not-allowed has-disabled:bg-surface-2 has-disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "min-w-0 rounded-control bg-field shadow-(--field-shade) " +
+  "hover:shadow-[inset_0_0_0_1px_var(--fg-muted),var(--field-shade)] " +
+  "has-focus-visible:shadow-[var(--field-shade),var(--focus-ring)] " +
+  "has-[[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
+  "has-[[aria-invalid=true]:focus-visible]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)] " +
+  "has-disabled:cursor-not-allowed has-disabled:bg-transparent has-disabled:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
   "forced-colors:border forced-colors:has-focus-visible:outline-(length:--focus-width) forced-colors:has-focus-visible:outline-solid forced-colors:has-focus-visible:outline-offset-(--focus-gap)";
 
 const STEPS = "steps(3, end)";
 const steps: CSSProperties = { transitionProperty: "box-shadow", transitionDuration: "var(--dur-instant)", transitionTimingFunction: `${STEPS}` };
 
-const glass =
-  "w-full min-w-0 rounded-control bg-transparent font-field text-fg placeholder:text-fg-subtle " +
+const typed =
+  "w-full min-w-0 rounded-control bg-transparent font-field text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) outline-none " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
@@ -44,25 +36,25 @@ const wellText = "text-body";
 const inputLook = "px-control-pad-md text-body";
 const textareaLook = "px-control-pad-md py-2.5 text-body";
 
-/** Device, the bare input: crisp surface + 1px hairline in Geist. */
+/** Device, the bare input: a well. */
 export function InputDeviceBody({ className, control }: InputBodyProps) {
   return (
     <span data-body="device" className={["flex w-full", wellLook, well, className].join(" ")} style={steps}>
-      <input className={[glass, "h-full", inputLook, ""].join(" ")} {...control} />
+      <input className={[typed, "h-full", inputLook, ""].join(" ")} {...control} />
     </span>
   );
 }
 
-/** Device, the textarea: crisp surface + 1px hairline, resizable vertically. */
+/** Device, the textarea: the same well, resizable vertically. */
 export function TextareaDeviceBody({ className, control }: TextareaBodyProps) {
   return (
     <span data-body="device" className={["block w-full", wellText, well, className].join(" ")} style={steps}>
-      <textarea className={[glass, "block resize-y", textareaLook, ""].join(" ")} {...control} />
+      <textarea className={[typed, "block resize-y", textareaLook, ""].join(" ")} {...control} />
     </span>
   );
 }
 
-/** Device, clean sentence-case Geist label above the field, and crisp caption hint/error below. */
+/** Device, the label above the well and the hint or error under it. */
 export function FieldDeviceBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
     <div data-body="device" className="grid gap-1.5">

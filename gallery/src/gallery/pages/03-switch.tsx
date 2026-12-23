@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   lede: "A setting that is on or off, with the word to say which.",
   ledeByWorld: {
     heat: "Off and On as two square cells, the live one in brackets.",
-    device: "A toggle key that flips in a well, its word on the glass beside it.",
+    device: "A toggle key that flips in a well, its word on the body beside it.",
     rack: "A key that reads On or Off, lit when on.",
     press: "A block thrown along a tray, uncovering On or Off.",
     flat: "A setting that is on or off: a pill you can tap, drag or flick.",
@@ -25,18 +25,18 @@ export const meta: PageMeta = {
   summaryByWorld: {
     flat: "An on or off setting in a list, its label saying what it does and its description what that means. The switch is a pill, an outline when off and the ink when on, with a circle you can tap, drag or flick over its centre: under a finger it lags toward the middle, snaps through and lands while you still hold it. Where the circle stands and whether the pill is filled say the state, never colour alone. The name is the loud thing, in ink, and the switch sits at the end of its row.",
     heat: "An on or off setting as two flat square cells in a black slab, Off and On, the live one filled and framed by four corner brackets: ink brackets for Off, amber for On. Click, tap or drag it, and it cuts to the other side at once. The name is the loud thing, and the switch sits at the end of its row.",
-    device: "An on or off setting you can feel: a toggle key in a well that flips with a detent, and its word on a small LCD beside it, with a lamp that lights when on. Press it and the key sinks its 2px; click, tap or drag it across. The name is the loud thing, and the switch sits at the end of its row.",
+    device: "An on or off setting you can feel: a toggle key in a well that flips with a detent, and its word on the body beside it, with a lamp that lights when on. Press it and the key sinks its 2px; click, tap or drag it across. The name is the loud thing, and the switch sits at the end of its row.",
     rack: "An on or off setting as a toggle key, its word on its face. Off is a key in the panel's grey; on, it lights yellow. Click or tap it, or drag across it and it flips by the side you end on. The key never moves or changes width. The name is the loud thing, and the switch sits at the end of its row.",
     press: "An on or off setting you can feel. A raised block rides a sunken tray with On and Off set in its floor, and the block's travel uncovers the one that is true. Press it and it presses down; click, tap or drag it across. The block crosses on the responsive tier, and the tray never moves. The name is the loud thing, and the switch sits at the end of its row.",
   },
   fun: "Flip a switch: the block springs across and meets the far wall with a little life.",
   tiers: ["responsive", "instant"],
   mechanism:
-    "Press the row and the block presses down, its cast tightening at once. A click, a tap or Space sends it across the tray on the responsive tier, 200ms with no bounce. Or take the block and drag it: it follows the finger one to one and lands on the nearer side. Its fill and cast change on the instant tier, 100ms, and the tray never moves. Under Press the block is weight: it presses down and is thrown along the tray, uncovering the word set in the floor. Under Depth it is a small ink pill with a canvas knob when on and an outline when off, the word in type beside it. Under Device it is a toggle key: it sinks its 2px under the finger and flips across its well in three steps with a detent, and its word lights on an LCD beside it with a lamp. Reduced motion drops the crossing.",
+    "Press the row and the block presses down, its cast tightening at once. A click, a tap or Space sends it across the tray on the responsive tier, 200ms with no bounce. Or take the block and drag it: it follows the finger one to one and lands on the nearer side. Its fill and cast change on the instant tier, 100ms, and the tray never moves. Under Press the block is weight: it presses down and is thrown along the tray, uncovering the word set in the floor. Under Depth it is a small ink pill with a canvas knob when on and an outline when off, the word in type beside it. Under Device it is a toggle key: it sinks its 2px under the finger and flips across its well in three steps with a detent, and its word stands beside it with a lamp. Reduced motion drops the crossing.",
   movesByWorld: {
     heat: "A click, a tap or Space cuts the fill and the brackets to the other cell at once, on the frame, and nothing slides or sinks. A drag across it lands on the side it ends on, as in every world. Reduced motion changes nothing, since the cut is already instant.",
     press: "Press the row and the block presses down, its cast tightening at once. A click, a tap or Space throws it along the tray on the responsive tier, 200ms with no bounce, uncovering the word set in the floor. Or take the block and drag it: it follows the finger one to one and lands on the nearer side. Its fill and cast change on the instant tier, 100ms, and the tray never moves. Reduced motion drops the crossing.",
-    device: "Press and the key sinks the whole 2px into its well. A click, a tap or Space flips it across in three even steps on the instant tier, 100ms, a detent and never a spring, and with sound on it clicks. Or take the key and drag it: it follows the finger one to one and lands on the nearer side. The word changes on the glass and the lamp lights when on. Reduced motion flips it at once.",
+    device: "Press and the key sinks the whole 2px into its well. A click, a tap or Space flips it across in three even steps on the instant tier, 100ms, a detent and never a spring, and with sound on it clicks. Or take the key and drag it: it follows the finger one to one and lands on the nearer side. The word changes on the body and the lamp lights when on. Reduced motion flips it at once.",
     rack: "A press darkens the key's outline and fill on the frame, and the key stays where it is. A click, a tap or Space flips it: the word and the fill change at once on the instant tier, and nothing slides across. A drag over it flips it by the side it ends on. Reduced motion changes nothing, since nothing travels.",
     flat: "A click, a tap, Space or Enter throws the circle over on an over-centre spring: it speeds up through the middle and lands against its stop, and the ink grows behind it as it goes on, or drains back to the outline as it goes off. Take the circle and drag it, and it lags toward the middle, snaps through and changes the switch while you still hold it; let go short and it falls back, unless you flicked it, and the flick carries it over. Only transforms and the ink's opacity move, and nothing sinks or casts. Reduced motion puts it on its side at once.",
   },
@@ -128,7 +128,7 @@ export const study: PageStudy = {
     device: [
       { name: "The well", selector: "[data-part=well]" },
       { name: "The key", selector: "[data-part=key]" },
-      { name: "The glass", selector: "[data-part=lcd]" },
+      { name: "The word", selector: "[role=switch] > span:last-of-type" },
       { name: "The lamp", selector: "[data-part=light]" },
       { name: "The label", selector: "label" },
     ],
@@ -161,7 +161,7 @@ export const study: PageStudy = {
       },
       replay: {
         label: "Replay the flip",
-        caption: "Watch the key cross its well in three steps, the lamp light, and the word on the glass turn to On.",
+        caption: "Watch the key cross its well in three steps, the lamp light, and the word beside it turn to On.",
         run: () => <ReplayFlip label={SAFETY} />,
       },
     },

@@ -16,12 +16,12 @@
  *   which reads as disabled. The line is its own layer, so focus and an error swap only its color: focus turns
  *   it --focus and adds --focus-ring (:focus-visible only), an error turns it --danger and keeps the ring on
  *   focus. Disabled lies flat on surface-2 with the plain --line hairline and no shade: nothing to type.
- *   Under Device (data-material="device") the field is LCD glass in the mono, through the --field tokens.
+ *   Under Device (data-material="device") the field is an outlined box, lighter than the body by day, through the
+ *   --field tokens.
  * - Bodies (proposals/worlds.md): the contract below (the input, its label, aria-invalid, aria-describedby) resolves once
  *   into InputBodyProps, TextareaBodyProps and FieldBodyProps, and the body the material picks (byWorld) draws them.
- *   Press is the cut, here. Flat is the grey pill (worlds/flat/input.tsx). Device is LCD glass set in a bezel
- *   well, the label engraved on the body above it, the hint and the error dim LCD lines, an error with a lamp in
- *   --danger (worlds/device/input.tsx).
+ *   Press is the cut, here. Flat is the grey pill (worlds/flat/input.tsx). Device is an outlined box on the body, the label
+ *   above it, the hint and the error under it, an error with a lamp beside its words (worlds/device/input.tsx).
  * - Rack, the value box: a light box in a 1px control line, square, no shade; focus and an error change only the line
  *   (worlds/rack/input.tsx).
  * - Press, the instrument (the boards of 26 October 2026): the field is the cut above, sunk a hair into the surface it

@@ -530,7 +530,7 @@ const stayPut = (e: MouseEvent) => {
 };
 
 /**
- * A window onto an app, for a block: the canvas with a hairline, scrolling inside itself, at a fixed height so a
+ * A window onto an app, for a block: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
  * stage stays one size. `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
  * page keeps its one main and h1.
@@ -543,7 +543,7 @@ export function AppFrame({ label, phone = false, bare = false, className = "", c
       tabIndex={0}
       onClickCapture={stayPut}
       className={
-        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line " +
+        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         (bare ? "" : phone ? "p-4 " : "p-8 ") +
         className

@@ -1,12 +1,12 @@
 /**
- * ContextMeter, the Device body: a frameless context-window instrument. A recessed smoked-LCD bar of 24 monochrome
- * segments in a concentric 4px-inset aluminium well shows the live total fill, an 85% high-water mark and the
- * selected source highlighted in cobalt (`bg-select`) right on the glass.
+ * ContextMeter, the Device body: a frameless context-window instrument. A bar of 24 monochrome segments in one well
+ * shows the live total fill, an 85% high-water mark and the selected source in cobalt (`bg-select`). The percent and the
+ * free room are plain words above it.
  *
  * - The sources are a keyboard-navigable listbox (one tab stop): choosing one lights its share of the meter and says
  *   its tokens (`notch` detent). The percent is the standing tabular figure in the header.
  * - Compact is one hardware key (`key-down` detent) in the footer, shown when `onCompact` is passed.
- * - Colour rule: monochrome glass and hairlines, cobalt strictly on the selected source, signal red strictly in the
+ * - Colour rule: monochrome ink and hairlines, cobalt strictly on the selected source, signal red strictly in the
  *   ceiling lamp and the segments past 85%. Zero data hues, zero motion on load (R4).
  */
 import { useId, useState, type KeyboardEvent } from "react";
@@ -23,7 +23,7 @@ const MICRO_KEY =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-none " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
-/** Device: the smoked-LCD instrument with a listbox of its sources and one Compact key. */
+/** Device: the segmented instrument with a listbox of its sources and one Compact key. */
 export function ContextMeterDeviceBody({ title, sources, limit, used, share, nearly, onCompact, className }: ContextMeterBodyProps) {
   const uid = useId();
   const { play } = useSound();
@@ -39,7 +39,7 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
   const activeIdx = Math.max(0, sources.findIndex((b) => b.name === selected));
   const active = sources[activeIdx] ?? sources[0];
 
-  /* Compute start/end segment indices for the active source so it highlights directly on the LCD meter. */
+  /* Compute start/end segment indices for the active source so it highlights directly on the meter. */
   let beforeActiveK = 0;
   for (let i = 0; i < activeIdx; i++) beforeActiveK += sources[i]!.tokens / 1000;
   const activeK = (active?.tokens ?? 0) / 1000;
@@ -105,23 +105,16 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
         </div>
       </div>
 
-      {/* Recessed 4px-inset well holding 24-segment smoked-LCD meter */}
-      <div
-        data-part="well"
-        className="rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
-      >
-        <div
-          data-part="lcd"
-          className="grid gap-2 rounded-control bg-field p-2.5 text-field-ink shadow-(--lcd-edge)"
-          style={{ backgroundImage: "var(--lcd)" }}
-        >
-          <div className="flex items-center justify-between gap-2 text-caption tabular-nums">
-            <span className="truncate font-title text-field-ink">
-              {pct}% used{high ? " · High" : ""}
-            </span>
-            <span className="shrink-0 font-mono text-lcd-dim">{freeK.toFixed(1)}k free</span>
-          </div>
+      <div className="grid gap-2">
+        <div className="flex items-center justify-between gap-2 text-caption tabular-nums">
+          <span className="truncate font-title text-fg">
+            {pct}% used{high ? " · High" : ""}
+          </span>
+          <span className="shrink-0 font-mono text-fg-muted">{freeK.toFixed(1)}k free</span>
+        </div>
 
+        {/* The meter's own well. */}
+        <div data-part="well" className="rounded-control bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border">
           <div
             role="meter"
             aria-label={title}

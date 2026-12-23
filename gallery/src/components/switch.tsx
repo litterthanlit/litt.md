@@ -39,7 +39,7 @@
  *   The word sits in type beside it in the text weight, both words in one cell so the row never reflows. The pill is
  *   44 by 26 and the knob 20, so the crossing is 18px.
  * - Device, worlds/device/switch.tsx: a toggle key in a well that flips with a detent (three steps on the instant
- *   tier, never a spring), and its word on a small LCD beside it in the mono, with a lamp that lights when on.
+ *   tier, never a spring), and its word beside it in the mono, with a lamp that lights when on.
  * - Heat, worlds/heat/switch.tsx: the thick block with its lit edge thrown along a deep slot tray, as Press drew it until
  *   2026-11-16.
  * - Rack, worlds/rack/switch.tsx: a toggle key with its word on its face that lights when on; nothing slides, and it changes on the frame.

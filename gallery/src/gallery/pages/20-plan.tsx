@@ -194,7 +194,7 @@ function PanelDemo() {
 function PhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
             <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Move the Northwind site to the new grid.</p>
@@ -358,7 +358,7 @@ function MixPanelDemo() {
 function CardPhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
             <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Clean up the takes on Card A.</p>

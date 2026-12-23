@@ -30,9 +30,9 @@
  * its end, where only the slider's own parts are judged (a tuning slider at its end restyles a demo past any real use).
  *
  * Under Device (plans/024; R9's exception) a part nests the components repo's radii in em of its own size: a plate at
- * 1.25em, a well 1.05em, a key or LCD 0.7em, a chip 0.4em (DEVICE_RADII_EM in rules.ts). The concentric rules above
+ * 1.25em, a well 1.05em, a key 0.7em, a chip 0.4em (DEVICE_RADII_EM in rules.ts). The concentric rules above
  * hold them as they hold any corner; on top, on every Device page, each element marked data-part="plate", "well", "key",
- * "lcd" or "chip" must draw one of Matter UI's corners (0, the control, the surface, round by its size) or one of the four em
+ * or "chip" must draw one of Matter UI's corners (0, the control, the surface, round by its size) or one of the four em
  * radii at its own font size, or one of them less the 2, 4 or 8px it is set into another, within half a pixel. Any
  * other corner on a Device part fails. `--self-test` also puts a key at 0.85em on Device's Button page.
  *
@@ -257,7 +257,7 @@ function deviceCorners(EM) {
   const out = [];
   const control = parseFloat(getComputedStyle(document.body).getPropertyValue("--radius-control")) || 0;
   const surface = parseFloat(getComputedStyle(document.body).getPropertyValue("--radius-surface")) || 0;
-  for (const el of document.querySelectorAll('main :is([data-part="plate"], [data-part="well"], [data-part="key"], [data-part="lcd"], [data-part="chip"])')) {
+  for (const el of document.querySelectorAll('main :is([data-part="plate"], [data-part="well"], [data-part="key"], [data-part="chip"])')) {
     const r = el.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) continue;
     const s = getComputedStyle(el);

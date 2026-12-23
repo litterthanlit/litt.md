@@ -17,7 +17,7 @@
  *   Progress is what is still going.
  * - Rest: nothing, until work starts.
  * - Forced colors drops the walls and the floor, so the slot gets a real border and the fill takes CanvasText.
- * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window of LCD glass. It takes the
+ * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window. It takes the
  *   same props and leaves the same way.
  * - Accessibility: role="progressbar", named by the label, with aria-valuenow while the value is known and the reading
  *   as aria-valuetext. The end is said once in a polite status ("Importing pages: done."), so a long wait need not be

@@ -183,9 +183,9 @@ function averageRow(cohorts: Cohort[], periods: number, valueType: "percent" | "
 
 const headCell = "h-control-md border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3 align-middle text-caption whitespace-nowrap text-fg-subtle matter-legend";
 const bodyCell = "h-control-md px-3 py-3 align-middle whitespace-nowrap";
-/** The sticky cohort column: the box's own surface under it, and a hairline at its end once the periods scroll under it. */
+/** The sticky cohort column: the box's own surface under it (under Device only once the periods scroll under it), and a hairline at its end once the periods scroll under it. */
 const sticky =
-  "sticky left-0 z-10 bg-surface-1 pl-4 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100";
+  "sticky left-0 z-10 bg-surface-1 pl-4 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100 in-[[data-material=device]]:group-data-[scrolled=false]:bg-transparent";
 const figures = "text-caption font-normal tabular-nums";
 
 function ValueCell({ value, fill, text, line, chars }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number }) {
@@ -287,7 +287,7 @@ export function CohortGrid({
         {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
         data-scrolled={scrolled}
         className={
-          "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 " +
+          "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
           "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         }

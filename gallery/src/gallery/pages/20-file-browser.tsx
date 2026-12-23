@@ -6,13 +6,13 @@ import { useSelfRun } from "../self-run";
 export const meta: PageMeta = {
   id: "file-browser",
   title: "File browser",
-  lede: "A session file list with Quick Look preview, cobalt screen selection, and micro-keycap transport.",
+  lede: "A session file list with Quick Look preview, cobalt selection, and micro-keycap transport.",
   order: 1.05,
   group: "Agents",
   worlds: ["device"],
   verbs: ["select", "press"],
   summary:
-    "Browse session takes or workspace files on a clean light screen parted by 1px hairlines. Arrow keys or pointer move the cobalt selection bar; Space opens the Quick Look split preview pane beside the list with a monochrome waveform and red playhead. Built for Device.",
+    "Browse session takes or workspace files straight on the body, parted by 1px hairlines. Arrow keys or pointer move the cobalt selection bar; Space opens the Quick Look split preview pane beside the list with a monochrome waveform and red playhead. Built for Device.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Focus stays on the listbox. Arrow keys move the cobalt selection bar cleanly between rows and play Device's detent voice; Space, ArrowRight, or the space keycap opens the Quick Look preview pane beside the list, drawing the rows in from the right so names stay clear. Nothing moves or sounds on load.",
@@ -47,7 +47,7 @@ export function SessionFiles() {
 }`,
   use: [
     "Browsing session recordings, diffs, or workspace files where an inline Quick Look preview beats opening a separate dialog.",
-    "Hardware-styled Device workspaces that keep path, list, preview, and footer micro-keycaps on one clean screen parted by hairlines.",
+    "Hardware-styled Device workspaces that keep path, list, preview, and footer micro-keycaps straight on the body, parted by hairlines.",
   ],
   skip: [
     "Deep nested directory trees with multi-level expand/collapse. Use Tree.",
@@ -127,7 +127,6 @@ function ListOnlyDemo() {
         previewing={previewing}
         onPreviewChange={setPreviewing}
         noun="take"
-        bezel={false}
         renderPreview={(item) => (
           <WaveformPreview seed={item.seed} name={item.name} spec={item.spec} playhead={item.playhead} />
         )}
@@ -150,11 +149,11 @@ export default function FileBrowserPage() {
       </Stage>
 
       <Stage
-        title="Frameless on the faceplate"
+        title="List first"
         tier="responsive"
         size="lg"
         code="ListOnlyDemo"
-        caption="Pass bezel={false} when the browser sits directly on an existing hardware screen. Right-aligned durations stay visible until Space opens Quick Look."
+        caption="The list on its own. Right-aligned durations stay visible until Space opens Quick Look."
       >
         <ListOnlyDemo />
       </Stage>

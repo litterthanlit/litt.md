@@ -1,6 +1,6 @@
 /**
- * Toast, Device's body (skills/matter-ui/taste/anatomies.md, Toast): one strip of smoked glass, the way a recorder's screen
- * says what just happened. The words sit on the LCD in the field's ink at the reading size, one line. One key at the right
+ * Toast, Device's body (skills/matter-ui/taste/anatomies.md, Toast): a small plate of the body with a lift, the way a
+ * recorder says what just happened. The words sit straight on it at the reading size. One key at the right
  * runs the action (its key hint inside it) and goes down 1px as every Device key does. No title, no close key and no timer.
  * The stack, the clock, the drag and the announcing are toast.tsx's.
  */
@@ -8,7 +8,7 @@ import { motion } from "motion/react";
 import { Button } from "@/components/button";
 import type { ToastBodyProps } from "@/components/toast";
 
-/** Device's toast: an LCD strip with one line of words and an action key. */
+/** Device's toast: a plate with its words and an action key. */
 export function ToastDeviceBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
   const { style, ...root } = rootProps;
   return (
@@ -21,9 +21,9 @@ export function ToastDeviceBody({ rootProps, place, fit, contentRef, wordsRef, s
     >
       <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
         <motion.div ref={contentRef} className="flex min-h-12 items-center gap-2" initial={false} animate={{ opacity: showContent ? 1 : 0, transition: move }}>
-          <div data-part="lcd" className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-control [background:var(--lcd)] px-3 py-1.5 text-field-ink shadow-(--lcd-edge)">
+          <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 overflow-hidden px-2 py-1.5">
             <div ref={wordsRef} className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-small font-title text-field-ink">{message}</p>
+              <p className="line-clamp-2 text-small font-title text-fg">{message}</p>
             </div>
           </div>
           {action && (

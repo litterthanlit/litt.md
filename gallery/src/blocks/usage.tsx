@@ -58,7 +58,7 @@ export function Usage() {
   const material = useMaterial();
   return (
     <section aria-labelledby={id} className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
+      <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
         <p id={id} className="text-small text-fg-subtle">
           Spend this month
         </p>
@@ -160,7 +160,7 @@ export function Allowance({
         data-depth-part="allowance"
         data-part={depth ? "paper" : undefined}
         className={
-          "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
+          "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
         }
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">

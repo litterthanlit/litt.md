@@ -185,7 +185,7 @@ const PEAK = [-4, -5, -4, -6, -5, -6, -5, -6, -7, -6, -7, -8, -7, -7];
 /** Card A used at the end of each day, in percent. Offloaded and formatted on day 9. */
 const CARD = [12, 21, 30, 41, 48, 51, 58, 66, 4, 15, 27, 38, 52, 62];
 
-/** A true minus, as the LCD writes it. */
+/** A true minus, as the recorder writes it. */
 const signed = (v: number) => (v < 0 ? "−" + Math.abs(v) : String(v));
 const dbfs = (v: number) => signed(v) + " dBFS";
 

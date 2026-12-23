@@ -11,7 +11,7 @@
     orange only in a lamp on Device (plans/024), yellow on Rack, amber on Heat, tokens.css with no data-accent. The others ask for one accent in any world. */
 export type Accent = "world" | "blue4" | "mono" | "pink";
 /** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (Depth: glass you touch, paper you read, frosted floats, and a colourful agent team), device
-    (keys, wells and LCD glass on an aluminium body, proposals/device.md), plain (1px lines on white paper, the way HTML
+    (keys and wells in one body, proposals/device.md), plain (1px lines on white paper, the way HTML
     draws a page, proposals/plain.md) or rack (grey panels in 1px outlines and bright clip colours, what is on lit
     yellow, after Ableton Live, proposals/rack.md) or heat (black slabs and cream words, what is selected lit amber inside corner
     brackets, after a street-racing front end, proposals/heat.md) or matte (Matte: ink, white paper and hairline shadows, the gallery's default). */
@@ -140,7 +140,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "device",
     name: "Device",
-    note: "Crisp light and dark grounds with quiet panels, tactile 2px keys, recessed hardware wells, smoked mini-LCD instruments, and All Geist typography (Geist Mono for code)",
+    note: "Crisp light and dark grounds with quiet panels, tactile 2px keys, recessed hardware wells, figures on the body, and All Geist typography (Geist Mono for code)",
     attribute: "device",
     ownAccent: null,
     accentName: "Monochrome with orange lamps",
@@ -148,19 +148,19 @@ export const MATERIALS: readonly MaterialInfo[] = [
     tagline: "Hardware. Clean surfaces, All Geist, tactile keys, and the Slab.",
     audience: "Agents, terminals and tools.",
     object: "slab",
-    line: "Keys, wells and pale glass, for agents, terminals and tools",
+    line: "Keys and wells in one body, for agents, terminals and tools",
     hero: "agent",
     foundations: {
-      color: "Monochrome: crisp #fafafa and #0a0a0a grounds with clean #ffffff / #171717 everyday surfaces, quiet #f5f5f5 / #111111 panels, 1px hairlines, and ink primary keys. Three disciplined signals: cobalt blue for screen selection bars and focus rings; red for REC, playhead and danger; orange strictly for small hardware hold lamps, never a key's fill, a link or any text. No data hues: a chart is the ink at three levels.",
+      color: "Monochrome: a #fafafa page by day and #0a0a0a at night, one metal body on it (#eceef1 to #dadde2 by day, #36383d to #282a2e at night), 1px hairlines and ink primary keys. Three disciplined signals: cobalt blue for selection bars and focus rings; red for REC, playhead and danger; orange strictly for small hardware hold lamps, never a key's fill, a link or any text. No data hues: a chart is the ink at three levels.",
       type: "All Geist across headings, copy, controls, shortcuts and hardware readouts, with Geist Mono reserved strictly for code blocks and diffs, in the three role weights. Engraved uppercase legends appear only under hardware wells.",
-      light: "Tactile contrast on quiet surfaces: everyday controls and overlays sit clean on 1px hairlines with zero black screen bezels, while 2px-skirt keys, recessed aluminium wells, smoked mini-LCD instruments, and the Slab's brushed-metal rim and continuous pale glass carry the physical weight.",
+      light: "One body of material, lit from the top: light by day and dark at night. Keys stand on 2px skirts and wells are cut into it. What floats is a plate of the same body with a lift. There is no inner screen.",
       shape: "Concentric radii: controls 4px, surfaces 8px, wells and plates nested cleanly so rims and keys stay aligned. Lamps, caps and the click-wheel dial are round.",
       motion: "Things are mechanisms. A set switches on in place in steps, as a display's segments light; an overlay switches on where it stands. Nothing fades or travels.",
     },
     abilities: [
-      "The Slab: one brushed-metal rim wrapping a continuous sheet of pale glass with printed-on-glass readouts, hairline tape, and an opposite-finish click wheel.",
+      "The Slab: one body with plain readouts, a hairline tape, and an opposite-finish click wheel.",
       "Keys on a skirt: tactile hardware keys that sink their whole 2px on press with Web Audio detents.",
-      "Smoked mini-LCD instruments: recessed wells for seven-segment counts, tape reels, and agent mechanisms, leaving everyday UI clean and readable.",
+      "Instruments on the body: seven-segment counts, tape reels and agent mechanisms, each as large as its job needs.",
       "Mechanisms for an agent at work: segments, a tuner, meters, a dot matrix, step lights and tape reels, moving only while tokens arrive.",
     ],
   },
@@ -430,7 +430,7 @@ function edits(look: Look, blackByDay = false): string[] {
           ? `   ${materialOf(look.material).name} says the depth ladder in ink and white: the ground #f2f2f2 (#0b0b0b at night), paper white (#171717), a 0.5px shadow ring and a top glow where Depth has borders, ink as the primary key and blue only for focus and links, Geist at 380, 450 and 300, corners of 14 (controls) and 22 (cards), a press at 0.97. It lays --matte-accent over the primary key: asking for blue or pink recolours that one key and nothing else. A shadcn project's own --background, --foreground, --card, --muted-foreground, --border, --primary, --primary-foreground, --ring and --radius win when they are set. Load Geist as a variable font.`
           : material === "heat"
           ? `   Heat says the depth ladder as a street-racing front end: black slabs at night and bleached sepia paper by day, keys as flat dark cells in 1px outlines, nothing cast or sunk, square corners, amber as its own accent (the light of what is selected: its words at night, only a fill by day with links in the ink), motion that whips in from the side, and Saira (load it with its width axis, wdth 75 to 125, at 400, 500 and 600: https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400;75..125,500;75..125,600&display=swap). A Gauge's figure is as wide as its value; without the axis it keeps one width. Never set it from an effect.`
-          : `   Device says the depth ladder in hardware on crisp light and dark grounds: brushed-aluminium plates, recessed wells, keys on a 2px skirt that sink the whole 2px, smoked LCD glass behind a bezel, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), Geist for copy and controls, and Geist Mono for LCD glass and figures (load both at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection on the glass; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,
+          : `   Device says the depth ladder in hardware on crisp light and dark grounds: brushed-aluminium plates, recessed wells, keys on a 2px skirt that sink the whole 2px, fields as wells you type in, what floats as a lifted plate of the same body, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), Geist for copy and controls, and Geist Mono for fields and figures (load both at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,
         `   An element that sets its own theme (class="dark", class="light" or data-theme) needs ${attr} too.`,
       ].join("\n"),
     );
