@@ -9,7 +9,7 @@
  *   (--tray, --tray-shade) with the line along its floor, 4px in from the edge (8px at the two ends, where a round well
  *   curves in), and the latest value a raised bead
  *   (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
- *   Device (worlds/device/sparkline.tsx) is a row of lit dots on LCD glass, the latest column the strongest. Rack
+ *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
  *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it.
  * - Marks (Flat): a 2px line with round joins and caps, and a dot on the latest point so today is the strongest mark, as
  *   in the Chart. The dot is 4px in radius (8px across) on a 2px ring in the surface color, so it reads on a busy row and

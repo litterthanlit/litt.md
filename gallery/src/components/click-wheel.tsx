@@ -6,7 +6,7 @@
  *   a concentric center latch/select button.
  * - Angular jog scrubbing: dragging a pointer around the black ring measures angular travel from the wheel center
  *   and steps one detent every 24 degrees with Device's `notch` Web Audio click, following the hand 1:1.
- * - Printed-on-glass readout: optional All Geist title, subtitle, signal lamp, and large tabular index (`02 / 06`)
+ * - Printed readout: optional All Geist title, subtitle, signal lamp, and large tabular index (`02 / 06`)
  *   printed cleanly beside the wheel with zero outer card chrome.
  * - Sound & R4: completely silent and still at rest. Every step, jog detent, and center press sounds only in answer
  *   to a hand and announces politely for assistive tech.
@@ -17,7 +17,7 @@ import { useSound } from "@/motion/sound";
 export type ClickWheelItem = {
   /** Stable identifier. */
   id: string;
-  /** Primary title printed on the glass (e.g. "File Browser", "Gain"). */
+  /** Primary title printed above the wheel (e.g. "File Browser", "Gain"). */
   title: string;
   /** Quiet detail printed under the title (e.g. "button.tsx · +38 -11"). */
   detail?: string;
@@ -40,7 +40,7 @@ export type ClickWheelProps = {
   onCenterPress?: (active: boolean, item: ClickWheelItem) => void;
   /** Label for the center button (for screen readers). Defaults to "Select". */
   centerLabel?: string;
-  /** Hide the printed-on-glass readout when embedding the wheel inside a custom instrument. */
+  /** Hide the printed readout when embedding the wheel inside a custom instrument. */
   hideReadout?: boolean;
   /** Accessible name for the click-wheel group. Defaults to "Click wheel". */
   label?: string;
@@ -65,7 +65,7 @@ const CARDINAL_BTN =
   "hover:text-dial-ink motion-safe:active:scale-90 " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-dial-ink";
 
-/** Matte-black circular click-wheel D-pad with angular drag detents, center latch key, and printed-on-glass readout. */
+/** Matte-black circular click-wheel D-pad with angular drag detents, center latch key, and printed readout. */
 export function ClickWheel({
   items = DEFAULT_WHEEL_ITEMS,
   index: controlledIdx,
@@ -235,6 +235,7 @@ export function ClickWheel({
         className="shrink-0 rounded-pill bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border"
       >
         <div
+          data-part="cap"
           ref={ringRef}
           onPointerDown={onRingPointerDown}
           onPointerMove={onRingPointerMove}

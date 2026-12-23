@@ -7,7 +7,7 @@
  *   quiet subtitle inline, and the time left on the right ("−0:28"). As it plays a faint blue fill sweeps across the card
  *   from the left and a 2px line runs along its bottom edge to the same width. Nothing else shows progress.
  * - Device's body (worlds/device/audio-player.tsx): the waveform is the scrubber. A hairline deck: the title and spec on
- *   top, a monochrome waveform with a signal-red playhead, a Play key and a smoked-LCD timecode.
+ *   top, a monochrome waveform with a signal-red playhead, a Play key and a timecode.
  * - Plays a real `src` audio file when given, or runs a built-in clock with a soft Web Audio motif that sounds only after
  *   a hand presses Play, never on load.
  * - Progress follows the clock with no easing, so reduced motion changes nothing about it. Forced colors keeps a border.

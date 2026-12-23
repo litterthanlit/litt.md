@@ -1,21 +1,18 @@
 /**
- * Code input, the Device body (proposals/worlds.md, Bodies; material.md, 8): a row of seven-segment glass.
+ * Code input, the Device body (material.md, 8): a row of wells, one per digit.
  *
- * - One pane of LCD glass per digit, 44 by 52 (--field, --field-shade, the --field-line edge) at the control radius. An empty
- *   pane shows the ghost of an eight: all seven segments dim, as an unlit display does. A typed digit lights its own
- *   segments in the glass's ink (--field-ink) and the rest stay dim.
+ * - One well per digit, 44 by 52 (--field, --field-shade with its --field-line edge) at the control radius. On the
+ *   Silver finish the figure is seven segments (an empty well shows the ghost of an eight); on the default finish it is
+ *   the digit in the field's face, and an empty well is blank.
  * - The figure is the Seven-segment part's (components/seven-segment.tsx): the same polygons, 43 by 66 units, slanted
  *   0.09, an unlit segment the ink at 10%. It is drawn here and not imported, because that part is a whole readout
- *   (its own glass, a phosphor loop per instance) and a cell is already the glass.
+ *   (with its own phosphor loop per instance) and a cell is already the well.
  * - Only a typed digit lights (R4). A change switches in place in three steps on the instant tier, as the Switch's
  *   detent does, and nothing glides. Reduced motion zeroes the tier, so it switches at once. The next cell needs no
- *   caret: its pane takes the focus line and ring, and nothing blinks.
- * - Focus: the next cell takes the --focus line and ring. An error puts the --danger line on every pane. Disabled
- *   lies flat: --surface-2, the --line hairline, the segments in --fg-disabled.
- * - On the Screen finish (no data-finish on <html>) the panes are white cells instead (the Device studies): a figure is
- *   set in the field font in the ink, an empty cell is blank, and the next cell takes the --focus ring. The seven
- *   segments are Silver's, the player's own glass.
- * - Forced colors drops shadows, so each pane gets a real border, the current one an outline, and the segments follow
+ *   caret: its well takes the focus line and ring, and nothing blinks.
+ * - Focus: the next well takes the --focus line and ring. An error puts the --danger line on every well. Disabled
+ *   lies flat: no fill, the --line-strong hairline, the figures in --fg-disabled.
+ * - Forced colors drops shadows, so each well gets a real border, the current one an outline, and the segments follow
  *   the system text color with their dim ones still at 10%.
  */
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -73,7 +70,7 @@ const pane =
   "relative grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border";
 
-/** Device, the segments: a pane of LCD glass per digit, an unlit eight until its digit is typed. */
+/** Device, the segments: a well per digit, an unlit eight until its digit is typed. */
 export function CodeInputDeviceBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   const { play } = useSound();
   const prev = useRef(code.length);
@@ -92,7 +89,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
     prev.current = code.length;
   }, [code, disabled, play]);
 
-  if (useFinish() === "screen") return <WhiteCells length={length} code={code} at={at} focused={focused} disabled={disabled} error={error} selected={selected} verified={verified} />;
+  if (useFinish() === "screen") return <Digits length={length} code={code} at={at} focused={focused} disabled={disabled} error={error} selected={selected} verified={verified} />;
 
   return (
     <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
@@ -107,7 +104,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
               " " +
               (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
               (disabled
-                ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
+                ? " text-fg-disabled shadow-[inset_0_0_0_1px_var(--line-strong)]"
                 : " bg-field text-field-ink " +
                   (current
                     ? error
@@ -129,8 +126,8 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
   );
 }
 
-/** The Screen finish: a white cell per digit, the figure in the ink, the next one ringed in the focus blue. */
-function WhiteCells({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
+/** The default finish: a well per digit, the figure as text, the next one ringed in the focus blue. */
+function Digits({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
     <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
       {Array.from({ length }, (_, i) => {
@@ -143,13 +140,13 @@ function WhiteCells({ length, code, at, focused, disabled, error, selected, veri
               " " +
               (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
               (disabled
-                ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
-                : " bg-block text-fg " +
+                ? " text-fg-disabled shadow-[inset_0_0_0_1px_var(--line-strong)]"
+                : " bg-field text-field-ink " +
                   (error
-                    ? "shadow-[inset_0_0_0_2px_var(--danger)]"
+                    ? "shadow-[inset_0_0_0_2px_var(--danger),var(--field-shade)]"
                     : current
-                      ? "shadow-[inset_0_0_0_2px_var(--focus)]"
-                      : "shadow-[inset_0_0_0_1px_var(--line-strong)]"))
+                      ? "shadow-[inset_0_0_0_2px_var(--focus),var(--field-shade)]"
+                      : "shadow-(--field-shade)"))
             }
           >
             {code[i] && (

@@ -691,7 +691,7 @@ export default function SelectPage() {
             title: "A sample rate in the recorder's settings",
             code: "RecorderSettingsDemo",
             caption:
-              "The sample rate sits in the settings like any other field: its label engraved above, at the inputs' height. The select is a readout in a well, the value on LCD glass, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a screen of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue. Save sends the value through the field's name.",
+              "The sample rate sits in the settings like any other field: its label engraved above, at the inputs' height. The select is one well, the value plain in it, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a plate of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue. Save sends the value through the field's name.",
           },
           heat: {
             demo: <RaceEventFormDemo />,

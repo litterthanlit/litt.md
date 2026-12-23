@@ -18,7 +18,7 @@ import { lazy, Suspense, use, useEffect, useMemo, useSyncExternalStore, type Com
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { Segmented } from "@/components/segmented";
-import { DeviceProvider } from "@/motion";
+import { DeviceProvider, useMaterial } from "@/motion";
 import { useCustomize } from "./customize-state";
 import { AppFrame } from "./kit";
 import { lookSetup, materialOf, type Material } from "./look";
@@ -37,7 +37,7 @@ const Settings = lazy(() => import("@/blocks/settings").then((m) => ({ default: 
 /** A window onto the app, as the Agent page draws it: the page's canvas with a hairline. */
 function AgentFrame({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line " + className}>
+    <div role="group" aria-label={label} className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}>
       {children}
     </div>
   );
@@ -240,14 +240,17 @@ function SectionHead({ id, title, line }: { id: string; title: string; line?: st
  * One scene on its stage: the page's ground with a hairline, the scene centred in it at most 28rem wide. The stage is
  * a labelled group, so a screen reader hears which scene it is in. Under Flat, which draws no lines between things, the
  * stage is the sheet a wall tile is (.flat-sheet in app.css), held by its fill alone (plans/audits/flat.md, finding 9).
+ * Under Device the page is never metal, so the stage is a plate of the body standing on it.
  */
 export function SceneStage({ world, scene }: { world: string; scene: Scene }) {
   const { Render } = scene;
+  const device = useMaterial() === "device";
   return (
     <div
       role="group"
+      data-part={device ? "plate" : undefined}
       aria-label={`${world} in use: ${scene.title}`}
-      className="flat-sheet grid min-w-0 justify-items-center rounded-surface bg-canvas px-4 py-10 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0 sm:px-10 sm:py-14"
+      className="flat-sheet grid min-w-0 justify-items-center rounded-surface bg-canvas px-4 py-10 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=device]]:rounded-plate in-[[data-material=device]]:[background:var(--plate-face)] in-[[data-material=device]]:shadow-(--plate-edge) in-[[data-material=device]]:outline-0 sm:px-10 sm:py-14"
     >
       <div className="grid w-full max-w-md min-w-0">
         <Render />

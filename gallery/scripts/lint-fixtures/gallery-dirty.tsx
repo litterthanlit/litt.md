@@ -18,6 +18,17 @@ export function ProjectCard({ open }: { open: boolean }) {
         className="text-h4 font-bold text-fg" // expect: weight
       />
       <span className="text-warning" /> {/* expect: color */}
+      <span className="border-l-2 border-fg" /> {/* expect: other */}
+      <span className="border-s-[3px] border-line" /> {/* expect: other */}
+      <span className="border-l border-line" />
+      <span className="border-l-[1px] border-line" />
+      <span className="border-l-[length:3px] border-fg" /> {/* expect: other */}
+      <span className="border-r-2 border-fg" /> {/* expect: other */}
+      <span className="border-e-4 border-fg" /> {/* expect: other */}
+      <span className="relative before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-fg" /> {/* expect: other */}
+      <span className="relative before:absolute before:size-1 before:w-1 before:rounded-pill" />
+      <span data-rail="inset 3px 0 0 var(--fg)" /> {/* expect: other */}
+      <span style={{ borderLeft: "3px solid var(--fg)" }} /> {/* expect: other */}
       <span className="hover:text-warning" /> {/* expect: color */}
       <span className="text-success" /> {/* expect: color */}
       <span className="text-danger" /> {/* expect: color */}

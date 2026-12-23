@@ -4,7 +4,7 @@
  * - One well (--tray, --tray-shade) holds the keys, wrapping as a row of keys does. A key is --block on --key-lift,
  *   its corners the well's less its 2px inset, with 2px of the well left under it for its skirt. Its legend is the
  *   series' name, engraved (matter-legend, --engrave) in the mono (font-field) at the title weight, then the optional
- *   reading in the glass's ink.
+ *   reading in the field's ink.
  * - Latching: a shown series is a key down: sunk the whole --press-depth (2px) onto its skirt, its face a step darker
  *   (--block mixed 55% toward --tray) and inset-shaded with --tray-shade, its lamp lit. A hidden series is a key
  *   standing up, its lamp a dim ring and its word a step down. The word never changes, so the state is said by

@@ -202,7 +202,7 @@ function LongDemo() {
 function PhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-sm">
-      <div role="group" aria-label="Chat, phone" className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div role="group" aria-label="Chat, phone" className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <LiveTurn />
         </DeviceProvider>
@@ -387,7 +387,7 @@ function SceneThoughtDemo() {
 function ExportPhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-sm">
-      <div role="group" aria-label="Chat, phone" className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div role="group" aria-label="Chat, phone" className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <ExportTurn />
         </DeviceProvider>

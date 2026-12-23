@@ -7,7 +7,7 @@
  *
  * It reads skills/matter-ui/assets/tokens.css and tailwind.css, with no build. Components and world bodies reach a token
  * two ways, `var(--x)` and a Tailwind utility mapped through tailwind.css (`text-warning-mark` -> --status-warning-mark),
- * and it lists both. Then, for each of the seven worlds (and Device's screens, for colour), it fails when a token in
+ * and it lists both. Then, for each of the seven worlds, it fails when a token in
  * CONTRACT is not set in the world's block, or the block points at a --<world>-* value that is missing from the light
  * block, the dark block or the prefers-color-scheme block, or at a token that belongs to Press or to another world.
  * Press is the three theme blocks themselves. It also fails when a component consumes a token that is defined nowhere.
@@ -32,7 +32,6 @@ const WORLDS = [
   { id: "plain", prefix: "--plain-", sel: /^:root\[data-material="plain"\],\s*\[data-material="plain"\]$/ },
   { id: "rack", prefix: "--rack-", sel: /^:root\[data-material="rack"\],\s*\[data-material="rack"\]$/ },
   { id: "heat", prefix: "--heat-", sel: /^:root\[data-material="heat"\],\s*\[data-material="heat"\]$/ },
-  { id: "device screen", prefix: "--device-screen-", sel: /^\[data-material="device"\] :is\(\.matter-raised,\s*\.matter-glass\)$/, colourOnly: true },
 ];
 
 /* What a world must set for itself. Colour tokens are resolved in light, dark and the prefers-color-scheme block. */
@@ -146,7 +145,7 @@ function problemsFor(tokens, world, token, seen = new Set()) {
   for (const ref of varsIn(value)) {
     if (seen.has(ref)) continue;
     seen.add(ref);
-    if (ref.startsWith(world.prefix) && !(world.id === "device" && ref.startsWith("--device-screen-"))) {
+    if (ref.startsWith(world.prefix)) {
       const miss = [["light", light], ["dark", dark], ["prefers-color-scheme", media]].filter(([, m]) => empty(m.get(ref))).map(([n]) => n);
       if (miss.length) found.push(`${where}: ${token} reads ${ref}, which is missing from the ${miss.join(", ")} block${miss.length > 1 ? "s" : ""}`);
     } else if (block.has(ref)) found.push(...problemsFor(tokens, world, ref, seen));
@@ -159,7 +158,7 @@ function problemsFor(tokens, world, token, seen = new Set()) {
 function contractProblems(tokens) {
   const problems = [];
   for (const world of WORLDS)
-    for (const token of world.colourOnly ? COLOUR : CONTRACT) problems.push(...problemsFor(tokens, world, token));
+    for (const token of CONTRACT) problems.push(...problemsFor(tokens, world, token));
   return problems;
 }
 

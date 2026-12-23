@@ -6,7 +6,7 @@
  * --engrave) at the marks, or at every tenth of the track when there are none, and a longer one at home. The cap is a
  * key (--key-lift) with a line across its face, standing a little proud of the well. Held, it sinks the whole
  * --press-depth, 2px, onto its skirt, and the key's shade steps down (--block-press). The value is not here: the Slider's
- * label row sets it on an LCD well in the mono when the body is Device.
+ * label row says it, plain words beside the control.
  *
  * It takes the contract the Slider and the RangeSlider resolve (SliderBodyProps): the props, the keys and the hand are
  * theirs. A mechanism does not lean, so the lean is ignored. The cap glides on the responsive tier and, under reduced

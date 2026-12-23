@@ -2,7 +2,7 @@
  * AudioPlayer, the Device body (after the old waveform player): a frameless deck. The waveform is the scrubber.
  *
  * - Hairlines, not frames: the title and its spec along the top, a monochrome waveform with a knife-thin signal-red
- *   playhead, and at the foot a Play key beside a smoked-LCD timecode ("0:06 / 0:24"), parted by 1px hairlines.
+ *   playhead, and at the foot a Play key beside a timecode ("0:06 / 0:24"), parted by 1px hairlines.
  * - The waveform is the one slider the engine drives (audio-player.tsx): drag anywhere along it, or use the keys. It is
  *   drawn from the title, so the same clip is always the same shape. The playhead moves by transform only.
  * - Still and silent at rest. A scrub ticks one notch per twelfth, never on load.
@@ -40,7 +40,7 @@ const KEY =
   "aria-pressed:shadow-(--block-press) aria-pressed:translate-y-(--press-depth) " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
-/** Device's audio player: title and spec, a waveform that is the scrubber, a Play key and an LCD timecode. */
+/** Device's audio player: title and spec, a waveform that is the scrubber, a Play key and a timecode. */
 export function AudioPlayerDeviceBody({ title, subtitle, playing, time, total, live, titleId, trackRef, slider, toggle, className }: AudioPlayerBodyProps) {
   const { reduced } = useMotionDial();
   const { play } = useSound();
@@ -137,8 +137,8 @@ export function AudioPlayerDeviceBody({ title, subtitle, playing, time, total, l
           </svg>
           <span>{playing ? "Pause" : "Play"}</span>
         </button>
-        <span data-part="lcd" className="inline-flex shrink-0 items-center gap-2 rounded-control bg-field px-2.5 py-1 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border" style={{ backgroundImage: "var(--lcd)" }}>
-          <span aria-hidden="true" data-part="light" className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + (playing ? "bg-signal" : "bg-field-ink/25")} />
+        <span className="inline-flex shrink-0 items-center gap-2 text-caption tabular-nums text-fg">
+          <span aria-hidden="true" data-part="light" className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + (playing ? "bg-signal" : "bg-lamp-off")} />
           <span>
             {fmtTime(time)} / {fmtTime(total)}
           </span>

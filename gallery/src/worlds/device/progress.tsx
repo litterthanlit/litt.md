@@ -1,8 +1,8 @@
 /**
- * Progress, the Device body (after the old tape progress): Progress said as two tape reels in a window of LCD glass
- * (--field, --field-ink, --field-shade). The tape between the reels is Device's way of showing how far along the work is.
+ * Progress, the Device body (after the old tape progress): Progress said as two tape reels in one well cut into the
+ * body (--field, --field-ink, --field-shade). The tape between the reels is Device's way of showing how far along the work is.
  *
- * - Anatomy: the label and the reading above, as Progress has them, then a smoked window (200 by 110 in its own units, at
+ * - Anatomy: the label and the reading above, as Progress has them, then a well (200 by 110 in its own units, at
  *   most 440px wide): the supply reel on the left emptying, the take-up on the right filling, the tape between them over two
  *   guides and across a head, and a record light that is lit while the work runs (red, --signal), `data-part="light"` and
  *   `data-part="window"`.

@@ -1,9 +1,9 @@
 /**
  * ScheduleDeck: a frameless Device calendar and recurring agent cron scheduler.
  *
- * - 7-column frameless calendar grid: month title with sculpted prev/next micro-keycaps and a compact smoked-LCD
+ * - 7-column frameless calendar grid: month title with sculpted prev/next micro-keycaps and a compact 
  *   next-run countdown along the top; zero-gap 7-column day cells (`gap-0` so no dead space between cells) where
- *   the selected day fills in Device's cobalt screen-blue (`bg-select text-select-ink`) and days carrying scheduled
+ *   the selected day fills in Device's cobalt (`bg-select text-select-ink`) and days carrying scheduled
  *   agent runs show a tiny recessed lamp (orange strictly for gated/approval jobs, monochrome for automated runs).
  * - Selected day's run list: below a single 1px hairline sits every job scheduled for the chosen date with tabular
  *   24-hour clock times, All Geist job names, explicit mode words (`Auto` / `Ask` / `Paused`), and tactile `Run` /
@@ -42,7 +42,7 @@ export type ScheduleDeckProps = {
   today?: number;
   /** Scheduled agent runs mapped to days of the month. */
   jobs?: ScheduledAgentJob[];
-  /** Next-run countdown printed on the smoked-LCD readout. Defaults to "NEXT · 02H 14M". */
+  /** Next-run countdown printed on the readout. Defaults to "NEXT · 02H 14M". */
   countdown?: string;
   /** Called when the operator runs or pauses a scheduled job. */
   onJobsChange?: (jobs: ScheduledAgentJob[]) => void;
@@ -99,7 +99,7 @@ function JobLamp({ mode, selected = false }: { mode: ScheduledJobMode; selected?
   );
 }
 
-/** Frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day and smoked-LCD countdown. */
+/** Frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day and countdown. */
 export function ScheduleDeck({
   year: initialYear = 2026,
   month: initialMonth = 11,
@@ -177,7 +177,7 @@ export function ScheduleDeck({
 
   return (
     <div data-body="device" className={"grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
-      {/* Top hairline bar: month heading, step keycaps, and smoked-LCD countdown */}
+      {/* Top hairline bar: month heading, step keycaps, and countdown */}
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-line pb-2.5">
         <div className="flex items-center gap-2">
           <span id={`${uid}-title`} className="text-small font-title text-fg">
@@ -209,11 +209,7 @@ export function ScheduleDeck({
           </div>
         </div>
 
-        <span
-          data-part="lcd"
-          className="inline-flex shrink-0 items-center gap-2 rounded-control bg-field px-2.5 py-1 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
-          style={{ backgroundImage: "var(--lcd)" }}
-        >
+        <span className="inline-flex shrink-0 items-center gap-2 text-caption tabular-nums text-fg">
           <span
             aria-hidden="true"
             data-part="light"
@@ -222,7 +218,7 @@ export function ScheduleDeck({
               (hasRunning ? "bg-signal" : "bg-accent")
             }
           />
-          <span>{hasRunning ? "RUNNING" : countdown}</span>
+          <span>{hasRunning ? "Running" : countdown}</span>
         </span>
       </div>
 

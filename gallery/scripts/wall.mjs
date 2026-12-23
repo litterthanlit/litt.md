@@ -138,30 +138,44 @@ const ALL = Object.keys(ATTRIBUTE).flatMap((world) => SIZES.flatMap(([width, hei
 const COMBOS = selfTest ? ["press", "matte"].map((w) => ALL.find((c) => c.world === w)) : ALL.filter((_, i) => i % shards === shard - 1);
 // Each combination has a private browser context. Run two at a time so one can
 // load while the other scrolls, keeping at most two large walls mounted.
+// A page whose script never comes back holds an evaluate open for good, since evaluate has no timeout of its own. So a
+// view that takes over a minute (one takes under 20 seconds) ends the run and says what it was doing.
+const VIEW_LIMIT = 60_000;
 async function checkWall({ world, width, height, label, theme }) {
+  let doing = "opening a page";
+  const stuck = setTimeout(() => {
+    console.error(`✗ #${world}/components · ${theme} · ${label}: stuck for a minute while ${doing}`);
+    process.exit(1);
+  }, VIEW_LIMIT);
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: label === "phone", isMobile: label === "phone" });
   try {
     const pg = await ctx.newPage();
     await pg.addInitScript(`globalThis.stageOf = ${stageOf}`);
     const errors = [];
     pg.on("pageerror", (e) => errors.push(String(e)));
+    doing = "loading";
     await pg.goto(`http://localhost:${port}/index.html#${world}/components`, { waitUntil: "networkidle" });
     /* Flat's own accent is the ink that checkboxes and switches fill with too, so its view is counted in Blue 4. */
     if (world === "flat") await pg.evaluate(() => (document.body.dataset.accent = "blue"));
+    doing = "waiting for its fonts";
     await pg.evaluate(() => document.fonts.ready);
     let end = await pg.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < end; y += Math.round(height * 0.8)) {
+      doing = `scrolling to ${y}px of ${end}px`;
       await pg.evaluate((y) => scrollTo(0, y), y);
       await pg.waitForTimeout(120);
       end = await pg.evaluate(() => document.documentElement.scrollHeight);
     }
+    doing = "settling at the end";
     await pg.waitForLoadState("networkidle");
     await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
     /* The self-test's tile is emptied before the wait, so it is one that really stays empty. */
     if (selfTest) await pg.evaluate(() => stageOf(document.querySelector("[data-tile]")).replaceChildren());
     await pg.waitForFunction(`(${emptyTiles})().length === 0`, null, { timeout: selfTest ? 5_000 : 60_000 }).catch(() => {});
     await pg.waitForTimeout(300);
+    doing = "counting its tiles";
     const r = await pg.evaluate(inspect, "h3");
+    doing = "closing";
     r.empty = await pg.evaluate(emptyTiles);
     const where = `#${world}/components · ${theme} · ${label}`;
     if (r.material !== ATTRIBUTE[world]) problems.push(`${where}: data-material on <html> is ${r.material ?? "absent"}, expected ${ATTRIBUTE[world] ?? "absent"}`);
@@ -183,6 +197,7 @@ async function checkWall({ world, width, height, label, theme }) {
     return r.count;
   } finally {
     await ctx.close();
+    clearTimeout(stuck);
   }
 }
 const counts = new Array(COMBOS.length);

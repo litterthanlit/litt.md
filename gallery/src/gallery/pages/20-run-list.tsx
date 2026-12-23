@@ -191,7 +191,7 @@ function PhoneDemo() {
   const [runId, setRunId] = useState("halo");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
         </DeviceProvider>
@@ -302,7 +302,7 @@ function ShootPhoneDemo() {
   const [runId, setRunId] = useState("lavs");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
         </DeviceProvider>

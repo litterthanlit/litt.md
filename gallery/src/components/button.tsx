@@ -309,7 +309,7 @@ export function Spinner({
  *   pill and an ink circle that copies it, the line swapping to "Copied to clipboard" (byWorld). Device's,
  *   the Device body (worlds/device/button.tsx) draws this body on its Silver finish and a white field with a blue key on Screen.
  *
- * - Anatomy: a key (2.9em square: its face --block, its skirt and rim --key-lift) beside a line of LCD glass (--field,
+ * - Anatomy: a key (2.9em square: its face --block, its skirt and rim --key-lift) beside a well (--field,
  *   --field-ink, --field-shade) that shows the command in the mono, after a prompt in --field-ink-subtle. The key is
  *   the only control; the line is only a picture of what it copies.
  * - Press: the key sinks the whole --press-depth (2px under Device) onto its skirt, and --block-press replaces its lift,
@@ -489,7 +489,7 @@ function copyBySelection(text: string): boolean {
 
 const glyph = "col-start-1 row-start-1 size-4 transition-[opacity,scale] duration-(--dur-responsive) ease-responsive";
 
-/** The default body, Device's: a key beside an LCD line that shows the command and decodes it back in after the copy. */
+/** The default body, Device's: a key beside a line in a well that shows the command and decodes it back in after the copy. */
 export function CopyButtonPressBody({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
   const { reduced } = useMotionDial();
   const move = useTransition("responsive");

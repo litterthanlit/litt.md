@@ -15,6 +15,7 @@ Design judgment in two layers: a shared floor every world keeps, and each world'
 9. **One answer, one well (R13).** A single quiet tint marks the answer row, never an error; a single borderless well may hold the result. No nested bordered boxes in any world.
 10. **Calm at rest, alive in the hand (R14).** Structural motion (FLIP, disclosure morphs outside held elements, blur on swaps, cascades within 180ms total) and live time motion that stops with its data. Zero flourishes by default; add one only when a state change has no other cue.
 11. **Deleting.** A permanent delete asks for the name; a small one happens at once and offers Undo.
+12. **No side stripes.** Never a coloured stripe down the side of a row or card. Say it with the sign, the word or the ink. `lint:matter` fails a side border over 1px (left, right, start or end), a thin `::before` bar, a sideways inset shadow and an inline side border, in parts, bodies and blocks.
 
 ## Single contract & body architecture
 
@@ -42,11 +43,14 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Voice:** Apps and tools where people work alongside agents.
 
 ### Device (agents, terminals, hardware tools)
-- **Order of parts:** Machined aluminium `plate` (`--plate-face`, `--canvas`), recessed dark `well` (`--tray`/`--tray-shade`), tactile `key` on a 2px `--key-lift` skirt (drops `--press-depth`, 2px, in one step; `--fg` ink key for primary confirm, never orange), black smoked `lcd` glass (`--field`, `--field-ink`, `--lcd` sheen, `--chip`), round `cap`/`collar`, `bezel`, and tiny recessed `light` lamps (`data-part="light"`). Always tag structural sub-elements with valid `data-part` kinds (`frame`, `plate`, `well`, `slot`, `collar`, `key`, `cap`, `lcd`, `chip`, `bezel`, `glass`, `window`, `light`, `lettering`, `screen`, `matrix`, `reel`, `tape`, `face`) and the component root with `data-body="device"`.
-- **Strict color discipline:** Monochrome metal and smoked glass.
+- **One body:** Only the body is metal, never the page. Device is one material, light by day and dark at night, lit from the top (`--plate-face`, `--plate-edge`), standing on a near-white or near-black page (`--canvas`). By day the body is a light silver (Nick, 2026-12: a light page, a silver body and white keys are three clear steps). The Silver finish is one step darker. A panel is a plate of the body. What floats (menus, dialogs, popovers, toasts) is a plate of the same body with a lift. Wells are cut into it (`--tray`/`--tray-shade`), a field is an outlined box you type in (`--field`, `--field-shade`), lighter than the body by day and cut into it at night, and keys stand on a 2px `--key-lift` skirt (they drop `--press-depth`, 2px, in one step; an `--fg` ink key confirms, never orange).
+- **No inner screens:** never a dark panel inside the body, and never a box inside a box. A value is plain text on the body at the size its job needs. A chip, lamp or key sits straight on the body or in one well. `test:materials` fails a dark panel in a Device body.
+- **One display:** only a part with one number shows one large figure, on the body. If a control on the part sets that number, the figure reads the control while it is held. A part with several values keeps each value beside its control. A screen reader hears each control's own name and value, and the figure is not announced on every tick.
+- **Part kinds:** always tag structural sub-elements with a valid `data-part` (`plate`, `well`, `slot`, `collar`, `key`, `cap`, `chip`, `window`, `light`, `lettering`, `matrix`, `reel`, `tape`, `face`) and the component root with `data-body="device"`.
+- **Strict color discipline:** monochrome body.
   - **Orange (`--accent`):** Strictly hardware waiting/hold lamps inside `data-part="light"` and keyboard `--focus` rings. **Never** on buttons, fills, links, or prose text.
   - **Red (`--signal` / `--danger`):** REC/tripped lamps and fault text/indicators.
-  - **Cobalt (`--select` / `--select-ink`):** Active selection highlight inside screen/listbox rows. It is also the one answer row's tint (R13); the ink confirm key is not an accent fill, so the two coexist under R6.
+  - **Cobalt (`--select` / `--select-ink`):** Active selection highlight inside listbox rows. It is also the one answer row's tint (R13); the ink confirm key is not an accent fill, so the two coexist under R6.
   - **Zero data hues** (no green/teal/violet/amber bars outside standard lamp red/orange).
 - **Typography & sound:** All Geist (`--font-sans`) across UI, labels, and readouts; `--font-mono` reserved strictly for code/diffs/paths. `.matter-legend` sets engraved tracked capitals via CSS while keeping sentence-case DOM strings. `useSound()` fires synthesized key/notch/switch clicks only inside Device and strictly within 300ms of a trusted pointer/key event.
 - **Voice:** Concise desk-level precision; avoid Press/Flat hardware buzzwords (`cast`, `raised`, `tray`, `pill`, `stone`, `thrown`, `glide`, `lean`, `half a pixel`, or naming other worlds).

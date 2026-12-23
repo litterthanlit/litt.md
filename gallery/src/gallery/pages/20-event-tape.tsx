@@ -63,7 +63,7 @@ const BUILD_FEED: EventTapeEntry[] = [
     status: "done",
     duration: "0.4s",
     timecode: "01M 06S 21F",
-    output: ["+ AudioPlayer with 1:1 pointer scrubbing", "+ smoked-LCD timecode pill"],
+    output: ["+ AudioPlayer with 1:1 pointer scrubbing", "+ timecode readout"],
   },
   {
     id: "b3",

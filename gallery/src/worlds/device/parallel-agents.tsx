@@ -1,9 +1,9 @@
 /**
  * ParallelAgents, the Device body: a frameless multi-agent console. Hairlines, a listbox of the agents wearing Device's
- * cobalt selection bar, and a smoked-LCD readout with the tasks done.
+ * cobalt selection bar, and a readout with the tasks done.
  *
  * - Frameless hairlines: the swarm's name and its state along the top; a single-tab-stop listbox (`gap-0`) with a lamp, the
- *   agent's name, what it is doing and how far along; the LCD and keys at the foot.
+ *   agent's name, what it is doing and how far along; the readout and keys at the foot.
  * - Colour rule: monochrome surfaces and hairlines, cobalt strictly on the selected row, orange strictly in the lamp of an agent
  *   waiting on you, red strictly in a running lamp. Every state is also spoken in words.
  * - Sound and R4: still and silent at rest. Stepping (`notch`) answers a real hand and says it once in a polite status.
@@ -17,7 +17,7 @@ const WORD: Record<CrewState, string> = { queued: "Queued", working: "Working", 
 const CHIP: Record<CrewState, string> = { queued: "WAIT", working: "RUN", waiting: "ASK", done: "DONE", stopped: "HOLD", failed: "FAULT" };
 const LAMP: Record<CrewState, string> = { queued: "bg-lamp-off", working: "bg-signal", waiting: "bg-accent", done: "bg-lamp-on", stopped: "bg-lamp-off", failed: "bg-signal" };
 
-/** Device: a listbox of agents under hairlines, and an LCD with the tasks done. */
+/** Device: a listbox of agents under hairlines, and a readout with the tasks done. */
 export function ParallelAgentsDeviceBody({ agents, done, total, head, said, className = "" }: ParallelAgentsBodyProps) {
   const uid = useId();
   const { play } = useSound();
@@ -83,11 +83,7 @@ export function ParallelAgentsDeviceBody({ agents, done, total, head, said, clas
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
-        <span
-          data-part="lcd"
-          className="inline-flex shrink-0 items-center gap-2 rounded-control bg-field px-2.5 py-1 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
-          style={{ backgroundImage: "var(--lcd)" }}
-        >
+        <span className="shrink-0 text-caption tabular-nums text-fg-muted">
           {done} / {total} · {CHIP[head]}
         </span>
       </div>

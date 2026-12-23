@@ -1,54 +1,51 @@
 /**
- * Select, the Device body (proposals/worlds.md, Bodies; material.md, 8): an LCD readout with step keys, and a list drawn
- * as a screen.
+ * Select, the Device body (material.md, 8): a field with the value and its step keys, and a list on a plate of the body.
  *
- * - The trigger is a readout in a well (`data-part="well"`: --tray, --tray-shade, Device's well radius, 4px of it
- *   round what it holds): the value in the mono on LCD glass (--field under the LCD's sheen, --field-ink), at the
- *   Input's sizes, its corners the well's less those 4px. Pressing the readout opens the list, as Radix's trigger does. Its end carries a pair of small keys
- *   (--block, --key-lift) that step to the previous and the next option without opening the list. They sit side by side, each
- *   a real key the full height of the glass (40px wide, 28px tall at sm and 40px at md), and 44px wide with a 44px
- *   target on a coarse pointer. They sink the whole
- *   --press-depth (2px) under the hand, and one lies flat when there is nowhere left to step.
- * - The keys are a pointer extra. They are out of the tab order (tabIndex -1) and out of the accessibility tree
- *   (aria-hidden), and a press on them never moves focus, so the keyboard is Radix's alone: Space, Enter or an arrow
- *   opens the list, typing on the closed trigger picks, and Tab never lands on a key.
- * - The list is a screen: LCD glass at the control radius with the float shadow under it, rows in the mono. The current
- *   row is marked by a lamp at its start, lit in the glass's ink (the accent is the view's one fill, R6), an unlit lamp
- *   a dim dot on the other rows, so the lamp never says the state alone: the word stays, and aria-selected says it.
- * - The highlight is not a glide. It switches from row to row in place, the one blue on the screen behind the row
- *   (--select, its words --select-ink: Device's color rule, plans/024), in steps on the instant tier. The readout and the
- *   list are `data-part="lcd"`, a step key `data-part="key"`, a row's lamp `data-part="light"`. The list itself switches on and off in steps where it stands (useOverlayMotion), with no slide.
- * - Forced colors drops shadows and fills, so the readout, the keys and the screen get real borders, a lit lamp is a
- *   system highlight and an unlit one an outline, and the highlighted row is Highlight with HighlightText.
+ * - The trigger is one well (--field, --field-shade, `data-part="well"`) at the control height, the value plain text in
+ *   it. Pressing the value opens the list, as Radix's trigger does. Its end carries two small keys (--block, --key-lift,
+ *   `data-part="key"`) that step to the previous and the next option without opening the list, 44px wide with a 44px
+ *   target on a coarse pointer. They sink the whole --press-depth (2px), and one lies flat at the end of the list.
+ * - Inside another well, such as a composer, it is a plain trigger with a chevron: a well in a well reads as a hole.
+ * - The keys are a pointer extra: out of the tab order and the accessibility tree, and a press on one never moves focus,
+ *   so the keyboard is Radix's alone.
+ * - The list floats: a plate of the body with a lift. The current row is marked by a lamp lit at its start, never the
+ *   lamp alone: the word stays and aria-selected says it.
+ * - The highlight switches from row to row in place, in the selection blue (--select, --select-ink), in steps on the
+ *   instant tier. The list switches on and off where it stands, with no slide.
+ * - Forced colors drops shadows and fills, so the well, the keys and the list get real borders, a lit lamp is a system
+ *   highlight and an unlit one an outline, and the highlighted row is Highlight with HighlightText.
  * - The contract (props, roles, keys, the exit) is select.tsx's.
  */
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
 import type { CSSProperties } from "react";
+import { ChevronDownIcon } from "@/components/icons";
 import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 
-/* The well holds the readout's glass and the keys, 4px in, so their corners are the well's less 4px. */
-/* Device changes in place, in three steps on the instant tier: the class names the tier, this is the step. */
+/* Device changes in place, in three steps on the instant tier. */
 const STEPS = "steps(3, end)";
 const stepped: CSSProperties = { transitionTimingFunction: `${STEPS}` };
 
-const glass =
-  "group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-surface-1 p-1 text-fg " +
-  "shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border " +
+/* The well holds the value and the keys, 4px in, so their corners are the well's less 4px. */
+const wellLook =
+  "group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-field p-1 text-field-ink " +
+  "shadow-(--field-shade) forced-colors:border " +
   "has-[:focus-visible]:outline-(length:--focus-width) has-[:focus-visible]:outline-offset-(--focus-gap) has-[:focus-visible]:outline-focus " +
-  "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] " +
-  "data-[disabled]:bg-surface-2 data-[disabled]:text-fg-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--line)]";
+  "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
+  "data-[disabled]:bg-transparent data-[disabled]:text-fg-disabled data-[disabled]:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
+  "in-data-[part=well]:bg-transparent in-data-[part=well]:p-0 in-data-[part=well]:text-fg in-data-[part=well]:shadow-none";
 
 const sizeMd = "h-control-md text-body";
-const padMd = "pl-control-pad-md";
+/* The well's own 4px counts, so the value starts where an Input's does. */
+const padMd = "pl-[calc(var(--control-pad-md)-4px)] in-[[data-part=well]_[data-part=well]]:pl-control-pad-md";
 
 const readout =
-  "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-[calc(var(--radius-control)-2px)] bg-cut text-left font-normal text-fg outline-none " +
-  "data-placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
+  "flex h-full min-w-0 flex-1 cursor-pointer items-center rounded-[calc(var(--radius-control)-2px)] text-left font-normal text-field-ink outline-none " +
+  "data-placeholder:text-field-ink-subtle pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
   "matter-press matter-press-wide " +
-  "hover:bg-surface-2 data-[state=open]:bg-surface-2 " +
+  "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] data-[state=open]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent";
 
 const keys = "flex shrink-0 gap-0.5";
@@ -89,21 +86,24 @@ function Key({ up, onPress, disabled }: { up?: boolean; onPress: () => void; dis
   );
 }
 
-/** Device, the trigger: crisp Geist field with tactile step keys at its end. */
+/** Device, the trigger: the value in a well, with its step keys at the end. The trigger is a well itself, so what changes
+    inside another well (a composer) asks for two. There it is the value and a chevron. */
 export function SelectDeviceTrigger({ root, className, invalid, disabled, selected, placeholder, step }: SelectTriggerBodyProps) {
   return (
     <div
       data-body="device"
+      data-part="well"
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
-      className={[glass, sizeMd, className].join(" ")}
+      className={[wellLook, sizeMd, className].join(" ")}
     >
       <SelectPrimitive.Trigger {...root} className={[readout, padMd].join(" ")} style={stepped}>
         <span className="min-w-0 flex-1 truncate">
           <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
         </span>
+        <ChevronDownIcon className="ml-1 hidden shrink-0 text-fg-subtle in-[[data-part=well]_[data-part=well]]:block" />
       </SelectPrimitive.Trigger>
-      <span className={keys}>
+      <span className={keys + " in-[[data-part=well]_[data-part=well]]:hidden"}>
         <Key up onPress={step.prev} disabled={disabled || !step.canPrev} />
         <Key onPress={step.next} disabled={disabled || !step.canNext} />
       </span>
@@ -111,7 +111,7 @@ export function SelectDeviceTrigger({ root, className, invalid, disabled, select
   );
 }
 
-/** Device, the list: crisp surface + 1px hairline + float shadow with cobalt selection bar. */
+/** Device, the list: a plate of the body with a lift, and the selection bar in blue. */
 export function SelectDeviceList({ root, glide, children }: SelectListBodyProps) {
   return (
     <motion.div
@@ -119,8 +119,8 @@ export function SelectDeviceList({ root, glide, children }: SelectListBodyProps)
       data-body="device"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-surface bg-cut text-fg outline-none " +
-        "border border-line shadow-float forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-surface text-fg outline-none " +
+        "[background:var(--plate-face)] shadow-[var(--plate-edge),var(--shadow-float)] forced-colors:border"
       }
     >
       <SelectPrimitive.Viewport
@@ -146,7 +146,7 @@ const row =
 const unlit = "size-1.5 rounded-pill bg-line-strong forced-colors:border forced-colors:bg-transparent";
 const lit = "size-1.5 rounded-pill bg-current forced-colors:bg-[Highlight]";
 
-/** Device, a row: a lamp at its start, lit on the current option, and the word in the mono. */
+/** Device, a row: a lamp at its start, lit on the current option, and the word. */
 export function SelectDeviceRow({ item, option }: SelectRowBodyProps) {
   return (
     <SelectPrimitive.Item {...item} className={row} style={stepped}>

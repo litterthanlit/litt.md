@@ -454,7 +454,7 @@ export default function InputPage() {
             title: "A take's fields",
             code: "TakeFieldsDemo",
             caption:
-              "The fields a recorder asks for when you name a take. The label is engraved on the plate above, and each field is LCD glass in a well pressed into it, the take's name in the glass's mono. The hint is a dim line on the glass. Focus rings the well, and an error rings it in red, lights a lamp and says how to fix it in words. The recorder's serial is read from the hardware, so the field lies flat and Tab skips it. Each change steps on the instant tier, and the box never moves.",
+              "The fields a recorder asks for when you name a take. The label is engraved on the plate above, and each field is an outlined box that you type in, the take's name in the mono. The hint is a dim line under it. Focus rings the well, and an error rings it in red, lights a lamp and says how to fix it in words. The recorder's serial is read from the hardware, so the field lies flat and Tab skips it. Each change steps on the instant tier, and the box never moves.",
           },
         }}
       >

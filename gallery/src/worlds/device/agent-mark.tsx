@@ -1,11 +1,10 @@
 /**
  * AgentMark, the Device body (after the components repo's Visualizer, Nick, 2026-12-07: "post them on a screen like the
- * visualizer"): the agent's mark drawn as a halftone form on a small dot-matrix screen.
+ * visualizer"): the agent's mark drawn as a halftone form of dots.
  *
- * - The screen (`data-part="screen"`): a pale glass, square, with a faint grid of unlit dots over its whole face. The state
- *   lights dots in the ink, each dot's size the form's density there, so a ring, a sweep or a stack reads as halftone. On
- *   the Silver finish the glass sits in a black bezel (--window-rim). The agent is named by the accessible label, not
- *   by colour: Device has no agent hues.
+ * - The dots (`data-part="matrix"`): square, straight on the body, a faint grid of unlit dots over the whole face. The
+ *   state lights dots in the ink, each dot's size the form's density there, so a ring, a sweep or a stack reads as
+ *   halftone. The agent is named by the accessible label, not by colour: Device has no agent hues.
  * - Eight forms: thinking a ring that breathes, searching a band that sweeps a faint field, organizing four tiles that
  *   step round, reasoning two masses in orbit, planning a form that keeps changing its outline, building three bars that
  *   stack, running a wave that travels, writing lines that fill from the left. `working` draws the running wave. Idle,
@@ -164,7 +163,7 @@ const FORM: Record<AgentMarkState, AgentShapePhase> = {
 };
 const STILL = new Set<AgentMarkState>(["idle", "waiting", "done", "sorry"]);
 
-/** Device's agent mark: the state as a halftone form on a small dot-matrix screen. */
+/** Device's agent mark: the state as a halftone form on a small dot matrix. */
 export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorative = false, className = "" }: AgentMarkProps) {
   const { reduced } = useMotionDial();
   const root = useRef<HTMLSpanElement>(null);
@@ -249,11 +248,11 @@ export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorati
       aria-label={decorative ? undefined : name}
       aria-hidden={decorative ? "true" : undefined}
       data-body="device"
-      data-part="screen"
+      data-part="matrix"
       data-agent={info.id}
       data-state={state}
       style={{ width: px, height: px }}
-      className={"relative inline-grid shrink-0 overflow-hidden rounded-key [background:var(--slab-glass)] shadow-[var(--window-rim),inset_0_0_0_1px_var(--line)] select-none " + className}
+      className={"relative inline-grid shrink-0 select-none " + className}
     >
       <canvas ref={canvas} aria-hidden="true" className="size-full text-fg" />
     </span>

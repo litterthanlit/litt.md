@@ -91,7 +91,7 @@ export default function AudioPlayerPage() {
             demo: <TakeDemo />,
             title: "Scrub the waveform",
             code: "TakeDemo",
-            caption: "Drag anywhere along the waveform to move the red playhead, or press Play. The waveform is the scrubber; the LCD reads the time.",
+            caption: "Drag anywhere along the waveform to move the red playhead, or press Play. The waveform is the scrubber; the time reads beside it.",
           },
         }}
       >

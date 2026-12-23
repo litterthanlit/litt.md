@@ -234,22 +234,14 @@
   --dial-press: var(--cap-press);
   --dial-recess: var(--tray-shade);
   --signal: var(--danger);
-  /* Device's materials (plans/024, phase 2): a frame, a part's plate, the LCD's sheen, its chip and dim units, a bezel,
-     the lamps, a quiet legend, the one blue for selection, and Device's em radii. Outside Device each is the material
+  /* Device's materials (plans/024, phase 2): a part's plate, its chip, the lamps, a quiet legend, the one blue for selection, and Device's em radii. Outside Device each is the material
      it stands for in Matter UI's own terms (a surface, the field, the ink, the accent, Matter UI's radii), so nothing changes
      there; Device's block below gives them its own. */
-  --frame: var(--surface-3);
-  --frame-edge: var(--highlight);
   --plate-face: var(--surface-1);
   --plate-edge: var(--highlight);
   --plate-grain: 0;
-  --lcd: none;
-  --lcd-edge: var(--field-shade);
-  --lcd-dim: var(--field-ink-subtle);
   --chip: var(--field-ink);
   --chip-ink: var(--field);
-  --bezel: var(--field);
-  --bezel-edge: var(--field-shade);
   --lamp-on: var(--fg);
   --lamp-off: var(--line);
   --lamp-recess: var(--cut-shade);
@@ -257,7 +249,6 @@
   --legend-quiet: var(--fg-subtle);
   --select: var(--accent);
   --select-ink: var(--accent-fg);
-  --glass-sheen: none;
   --radius-plate: var(--radius-surface);
   /* Radius roles. A control (button, input, tab, kbd, menu row, tooltip, chip) takes --radius-control. A panel is the
      world's surface. A well sits inside a panel and is the panel less 8px (never under 2px), so its corner shares the
@@ -442,72 +433,74 @@
   --flat-mono-seq-3: #4d4d4d;
   --flat-mono-seq-4: #0f0f0f;
 
-  /* Device's values (data-material="device", below; proposals/device.md): litterthanlit/components — crisp neutral
-     grounds (#fafafa canvas, #f5f5f5 panels, #ffffff surfaces/keys), all Geist typography, cobalt blue (#384ecb)
-     selection & focus, red signal, orange strictly for hardware hold/wait lamps, tactile 2px keys, recessed wells,
-     and smoked LCD glass strictly for hardware instruments. */
+  /* Device's values (data-material="device", below; proposals/device.md). Only the body is metal, never the page: the
+     page is near white by day and near black at night, and a panel or an overlay is a plate of the body standing on it.
+     Wells and fields are cut into the body and white keys stand on it. There is no screen inside it. The body-* values
+     are what the page's tones become on a plate. All Geist, cobalt selection and focus, red signal, orange only for hardware hold and wait lamps.
+     Field outlines, marks and rings hold 3:1 and words 4.5:1 against the darkest day tone and the lightest night one. */
   --device-canvas: #fafafa;
-  --device-well: #f5f5f5;
+  --device-well: #d3d6dc;
   --device-surface-1: #f5f5f5;
   --device-surface-2: #ededf0;
   --device-surface-3: #e3e5e9;
   --device-line: #e6e7ea;
   --device-line-strong: #d4d6dc;
-  --device-line-control: #757982;
-  --device-fg: #0a0a0a;
-  --device-fg-muted: #555860;
-  --device-fg-subtle: #555860;
-  --device-fg-disabled: #8f939b;
-  --device-tray: #cfd2d8;
-  --device-cut: #ffffff;
+  --device-line-control: #747881;
+  --device-fg: #15171a;
+  --device-fg-muted: #454a52;
+  --device-fg-subtle: #454a52;
+  --device-fg-disabled: #7b808a;
+  --device-tray: #d3d6dc;
+  --device-cut: #d3d6dc;
   --device-block: #ffffff;
-  --device-slot: #cfd2d8;
-  --device-slot-fill: #a3a7ae;
+  --device-slot: #d3d6dc;
+  --device-slot-fill: #5b5f68;
   --device-cap: #ffffff;
   --device-cap-held: #f1f2f4;
-  --device-field: #1c1d1f;
-  --device-field-ink: #f5f5f5;
-  --device-field-ink-subtle: #a5a7ad;
-  --device-field-line: #313338;
+  --device-field: #f3f4f6;
+  --device-field-ink: #15171a;
+  --device-field-ink-subtle: #454a52;
+  --device-field-line: #747881;
   /* Hardware hold/wait lamp orange (components --device-hold); links are the ink and focus is cobalt blue (#384ecb). */
   --device-accent: #ff7a1a;
   --device-accent-hover: #ff9038;
   --device-accent-fg: #111214;
   --device-accent-tint: #f6e4d8;
-  --device-accent-text: #0a0a0a;
+  --device-accent-text: #15171a;
   --device-accent-pink: #c0007e;
   --device-accent-pink-text: #90005d;
   --device-accent-blue: #0957fd;
   --device-accent-blue-hover: #0e4ada;
-  --device-accent-blue-text: #0541ea;
+  --device-accent-blue-text: #0038d8;
   --device-focus-blue: #0957fd;
   --device-focus: #384ecb;
-  --device-success: #3f434a;
-  --device-warning: #0a0a0a;
-  --device-danger: #b42329;
+  --device-focus-pink: #c0007e;
+  --device-success: #3a3e45;
+  --device-warning: #15171a;
+  --device-danger: #981a20;
   --device-info: #2e3238;
   --device-status-warning-mark: #121418;
   --device-status-warning-fill: #e4e5e8;
   --device-status-success-mark: #3f434a;
   --device-status-success-fill: #ececef;
-  --device-status-danger-mark: #b42329;
+  --device-status-danger-mark: #981a20;
   --device-status-danger-fill: #f4e1e2;
   --device-status-info-mark: #555860;
   --device-status-info-fill: #e8e9ec;
   --device-data-blue: #121418;
-  --device-data-blue-text: #2e3238;
-  --device-data-amber: #71757c;
-  --device-data-amber-text: #575b62;
+  --device-data-blue-text: #34383e;
+  --device-data-amber: #676b73;
+  --device-data-amber-text: #53575e;
   --device-data-teal: #4f535a;
   --device-data-teal-text: #4f535a;
   --device-data-violet: #2e3238;
   --device-data-violet-text: #3f434a;
-  --device-data-rose: #5c6067;
+  --device-data-rose: #585c63;
   --device-data-rose-text: #4f535a;
   --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --device-tray-shade: inset 0 1px 2px rgba(0, 0, 0, 0.11), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.7);
-  --device-cut-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-  --device-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  --device-cut-shade: inset 0 1px 2px rgba(0, 0, 0, 0.11), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.7);
+  --device-field-shade: inset 0 0 0 1px var(--device-field-line), inset 0 1px 2px rgba(0, 0, 0, 0.1), 0 1px 0 rgba(255, 255, 255, 0.55);
   --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 0 0 rgba(0, 0, 0, 0.12), 0 3px 6px -2px rgba(0, 0, 0, 0.14);
   --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.15), 0 0 0 0 transparent;
   --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 0 0 rgba(0, 0, 0, 0.12), 0 3px 6px -2px rgba(0, 0, 0, 0.14);
@@ -528,109 +521,24 @@
   --device-object-cast: 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 36px -18px rgba(0, 0, 0, 0.18), 0 50px 90px -45px rgba(0, 0, 0, 0.22);
   --device-object-radius: 28px;
   --device-object-grain: 0;
-  /* Device's materials: pale brushed silver Slab rim, clean quiet #f5f5f5 stage panels with 1px hairline, smoked LCDs
-     strictly for hardware instruments, and royal cobalt (#4b5fd6) selection on glass. */
-  --device-frame: linear-gradient(180deg, #edeff2 0%, #e1e4e9 52%, #d4d7dd 100%);
-  --device-frame-edge: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
-  --device-slab-glass: linear-gradient(180deg, #ffffff 0%, #fbfcfd 55%, #f4f5f7 100%);
-  --device-plate-face: linear-gradient(180deg, #f5f5f5 0%, #f5f5f5 100%);
-  --device-plate-edge: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  /* Device's body (--device-plate-face) and the light on its edges; the player's brushed rim. */
+  --device-plate-face: linear-gradient(180deg, #eceef1 0%, #e3e6ea 55%, #dadde2 100%);
+  --device-plate-edge: inset 0 1px 0 #ffffff, inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
   --device-plate-grain: 0;
-  --device-lcd: linear-gradient(112deg, #2d2d2e 0%, #252526 47%, #1b1b1c 47.2%, #151516 100%);
-  --device-lcd-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.22);
-  --device-lcd-dim: rgba(255, 255, 255, 0.64);
   --device-chip: #ffffff;
   --device-chip-ink: #111214;
-  --device-bezel: #0d0d0e;
-  --device-bezel-edge: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.6);
   --device-lamp-on: #25272b;
   --device-lamp-off: rgba(0, 0, 0, 0.15);
   --device-lamp-recess: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.55);
-  --device-legend-quiet: #5c6068;
+  --device-legend-quiet: #454a52;
   --device-select: #3c50cf;
   --device-select-ink: #ffffff;
-  /* A screen's bezel: none on the Screen finish, a black rim round the glass on Silver (below). */
-  --device-window-rim: 0 0 0 0 transparent;
-  --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 38%, transparent 38.2%);
-  /* Device's raised surfaces (.matter-raised) and overlays (.matter-glass): theme-native clean white surfaces with 1px
-     hairlines in light mode (and #171717 in dark mode), matching litterthanlit/components. */
-  --device-screen-canvas: #ffffff;
-  --device-screen-well: #f5f5f5;
-  --device-screen-surface-1: #ffffff;
-  --device-screen-surface-2: #f5f5f5;
-  --device-screen-surface-3: #eceef0;
-  --device-screen-line: #e6e7ea;
-  --device-screen-line-strong: #d4d6dc;
-  --device-screen-line-control: #757982;
-  --device-screen-fg: #0a0a0a;
-  --device-screen-fg-muted: #555860;
-  --device-screen-fg-subtle: #555860;
-  --device-screen-fg-disabled: #8f939b;
-  --device-screen-tray: #d4d7dc;
-  --device-screen-cut: #ffffff;
-  --device-screen-block: #ffffff;
-  --device-screen-slot: #d4d7dc;
-  --device-screen-slot-fill: #a3a7ae;
-  --device-screen-cap: #ffffff;
-  --device-screen-cap-held: #f1f2f4;
-  --device-screen-cap-grip: rgba(0, 0, 0, 0.24);
-  --device-screen-field: #1c1d1f;
-  --device-screen-field-ink: #f5f5f5;
-  --device-screen-field-ink-subtle: #a5a7ad;
-  --device-screen-field-line: #313338;
-  --device-screen-accent: #ff7a1a;
-  --device-screen-accent-hover: #ff9038;
-  --device-screen-accent-text: #0a0a0a;
-  --device-screen-accent-fg: #111214;
-  --device-screen-accent-tint: #f6e4d8;
-  --device-screen-accent-pink: #c0007e;
-  --device-screen-accent-pink-text: #90005d;
-  --device-screen-focus: #384ecb;
-  --device-screen-focus-pink: #c0007e;
-  --device-screen-accent-pink-tint: #f7e6f0;
-  --device-screen-accent-blue: #0957fd;
-  --device-screen-accent-blue-text: #0541ea;
-  --device-screen-accent-blue-tint: #e8efff;
-  --device-screen-focus-blue: #0957fd;
-  --device-screen-danger-fg: #ffffff;
-  --device-screen-success: #3f434a;
-  --device-screen-warning: #0a0a0a;
-  --device-screen-danger: #b42329;
-  --device-screen-info: #2e3238;
-  --device-screen-status-warning-mark: #121418;
-  --device-screen-status-warning-fill: #e4e5e8;
-  --device-screen-status-success-mark: #3f434a;
-  --device-screen-status-success-fill: #ececef;
-  --device-screen-status-danger-mark: #b42329;
-  --device-screen-status-danger-fill: #f4e1e2;
-  --device-screen-status-info-mark: #555860;
-  --device-screen-status-info-fill: #e8e9ec;
-  --device-screen-data-blue: #121418;
-  --device-screen-data-blue-text: #2e3238;
-  --device-screen-data-amber: #71757c;
-  --device-screen-data-amber-text: #575b62;
-  --device-screen-data-teal: #4f535a;
-  --device-screen-data-teal-text: #4f535a;
-  --device-screen-data-violet: #2e3238;
-  --device-screen-data-violet-text: #3f434a;
-  --device-screen-data-rose: #5c6067;
-  --device-screen-data-rose-text: #4f535a;
-  --device-screen-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --device-screen-tray-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 1px 2px rgba(0, 0, 0, 0.14);
-  --device-screen-cut-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-  --device-screen-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.5);
-  --device-screen-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 0 0 rgba(0, 0, 0, 0.12), 0 3px 6px -2px rgba(0, 0, 0, 0.14);
-  --device-screen-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.15), 0 0 0 0 transparent;
-  --device-screen-key-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.12), 0 2px 0 0 rgba(0, 0, 0, 0.12), 0 3px 6px -2px rgba(0, 0, 0, 0.14);
-  --device-screen-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.22), inset 0 0 0 1px rgba(0, 0, 0, 0.08), inset 0 -1px 0 rgba(255, 255, 255, 0.7);
-  --device-screen-slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.16);
-  --device-screen-plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --device-screen-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.24), 0 1px 1px rgba(0, 0, 0, 0.16), 0 3px 5px -1px rgba(0, 0, 0, 0.2);
-  --device-screen-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.26), 0 0.5px 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.12);
-  --device-screen-engrave: 0 1px 0 rgba(255, 255, 255, 0.75);
-  --device-screen-glass-bg: rgba(255, 255, 255, 0.92);
-  --device-screen-glass-bg-solid: #ffffff;
-  --device-screen-glass-border: rgba(0, 0, 0, 0.08);
+  --device-body-canvas: #e3e6ea;
+  --device-body-surface-1: #e3e6ea;
+  --device-body-surface-2: #dcdfe5;
+  --device-body-surface-3: #d8dbe1;
+  --device-body-line: #cacdd4;
+  --device-body-line-strong: #b9bdc4;
 
   /* Plain's values (data-material="plain", below; proposals/plain.md): a page the way HTML draws one. White paper, black
      words, link blue, 1px lines and no fills, nothing raised, nothing lit, nothing moving. */
@@ -1005,28 +913,40 @@
   --notch-home: rgba(13, 16, 20, 0.6); /* the default's mark, longer and darker */
 }
 
-/* Device's Silver finish (Nick, 2026-12-07: "split them in themes"): data-finish="silver" on <html> sets Device's parts
-   in the components repo's player body. The plate is bead-blasted aluminium with its grain, a well is cut into it, a key
-   stands on a 2px skirt of the darker metal, and a screen sits in a black bezel (--window-rim). Without the attribute
-   Device wears its Screen finish, the white face above. Light only: under a dark theme both finishes are the dark
+/* Device's Silver finish (Nick, 2026-12-07: "split them in themes"): data-finish="silver" on <html> keeps Device's page,
+   darkens the body one step, gives it its bead-blasted grain, and its keys a solid skirt of darker metal. Light only: under a dark theme both finishes are the dark
    values, so the prefers-color-scheme block below names this selector again to win it back. */
-:root[data-finish="silver"]:not([data-theme="dark"]) {
-  --device-fg-muted: #45484e;
-  --device-fg-subtle: #45484e;
-  --device-legend-quiet: #45484e;
-  --device-tray: #c2c5cb;
-  --device-tray-shade: inset 0 1px 2px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 0 rgba(255, 255, 255, 0.55);
-  --device-slot: #b9bcc2;
-  --device-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(0, 0, 0, 0.07), 0 1px 0 rgba(255, 255, 255, 0.55);
+:root:where([data-finish="silver"]):not([data-theme="dark"]) {
+  --device-fg-muted: #3f4248;
+  --device-fg-subtle: #3f4248;
+  --device-legend-quiet: #3f4248;
   --device-block: #f7f8f9;
   --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 3px 6px -2px rgba(0, 0, 0, 0.18);
   --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 1), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 2px 0 0 #a3a7ae, 0 3px 6px -2px rgba(0, 0, 0, 0.18);
   --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.16), 0 0 0 0 #a3a7ae, 0 1px 2px -1px rgba(0, 0, 0, 0.14);
-  --device-plate-face: linear-gradient(180deg, #d9dce0 0%, #cdd0d5 55%, #c0c3c9 100%);
-  --device-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
   --device-plate-grain: 1;
   --device-engrave: 0 1px 0 rgba(255, 255, 255, 0.55);
-  --device-window-rim: 0 0 0 0.32em #0d0d0e;
+  /* One step darker than the day body, which tells the two finishes apart. */
+  --device-well: #c2c5cb;
+  --device-tray: #c2c5cb;
+  --device-slot: #c2c5cb;
+  --device-cut: #c2c5cb;
+  --device-plate-face: linear-gradient(180deg, #d9dce0 0%, #cdd0d5 55%, #c0c3c9 100%);
+  --device-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
+  --device-body-canvas: #cdd0d5;
+  --device-body-surface-1: #cdd0d5;
+  --device-body-surface-2: #c6c9cf;
+  --device-body-surface-3: #c2c5cb;
+  --device-body-line: #b4b8bf;
+  --device-body-line-strong: #a3a7ae;
+  --device-line-control: #62666f;
+  --device-field-line: #62666f;
+  --device-accent-blue-text: #0034cc;
+  --device-danger: #93191f;
+  --device-status-danger-mark: #93191f;
+  --device-focus-blue: #0850ee;
+  /* The darkest the grain paints the foot of the body, read off the screen: outlines are measured on this. */
+  --device-plate-painted: #bcbdbf;
 }
 
 /* --------------------------------------------------------------------------
@@ -1177,33 +1097,33 @@
 
   /* Device's values (data-material="device", below; proposals/device.md). */
   --device-canvas: #0a0a0a;
-  --device-well: #111111;
+  --device-well: #121315;
   --device-surface-1: #111111;
   --device-surface-2: #171717;
   --device-surface-3: #222428;
   --device-line: #232428;
   --device-line-strong: #34363c;
-  --device-line-control: #747880;
-  --device-fg: #ededed;
-  --device-fg-muted: #b6b9c0;
-  --device-fg-subtle: #b6b9c0;
-  --device-fg-disabled: #5e6168;
-  --device-tray: #1e2024;
-  --device-cut: #171717;
+  --device-line-control: #888c95;
+  --device-fg: #f4f5f6;
+  --device-fg-muted: #c6cad0;
+  --device-fg-subtle: #c6cad0;
+  --device-fg-disabled: #6d717a;
+  --device-tray: #121315;
+  --device-cut: #121315;
   --device-block: #282a2e;
-  --device-slot: #121316;
-  --device-slot-fill: #5a5e66;
+  --device-slot: #121315;
+  --device-slot-fill: #8b8f97;
   --device-cap: #3a3c41;
   --device-cap-held: #47494f;
-  --device-field: #080809;
-  --device-field-ink: #f2f2f2;
-  --device-field-ink-subtle: #9e9fa5;
-  --device-field-line: #747880;
+  --device-field: #121315;
+  --device-field-ink: #f4f5f6;
+  --device-field-ink-subtle: #c6cad0;
+  --device-field-line: #888c95;
   --device-accent: #ff8a33;
   --device-accent-hover: #ff9f54;
   --device-accent-fg: #111214;
   --device-accent-tint: #2b1a0e;
-  --device-accent-text: #ededed;
+  --device-accent-text: #f4f5f6;
   --device-accent-pink: #d3268e;
   --device-accent-pink-text: #feb9db;
   --device-accent-blue: #2166fd;
@@ -1211,18 +1131,19 @@
   --device-accent-blue-text: #bcd3fe; /* a pale blue, as pink's text is a pale pink: a link at the sky hue's lightness would read as a series */
   --device-focus-blue: #7084fd;
   --device-focus: #8a9af2;
+  --device-focus-pink: #e8509f;
   --device-success: #c9ccd2;
-  --device-warning: #ededed;
-  --device-danger: #ff756f;
+  --device-warning: #f4f5f6;
+  --device-danger: #ff8a84;
   --device-info: #a3a7ae;
-  --device-status-warning-mark: #ededed;
-  --device-status-warning-fill: #1f2125;
+  --device-status-warning-mark: #f4f5f6;
+  --device-status-warning-fill: #383b41;
   --device-status-success-mark: #c9ccd2;
-  --device-status-success-fill: #191b1e;
-  --device-status-danger-mark: #ff756f;
-  --device-status-danger-fill: #2e1618;
+  --device-status-success-fill: #2e3136;
+  --device-status-danger-mark: #ff8a84;
+  --device-status-danger-fill: #3d1d20;
   --device-status-info-mark: #b6b9c0;
-  --device-status-info-fill: #1c1e22;
+  --device-status-info-fill: #31343a;
   --device-data-blue: #9a9ea5;
   --device-data-blue-text: #a3a7ae;
   --device-data-amber: #7d828a;
@@ -1235,8 +1156,8 @@
   --device-data-rose-text: #a3a7ae;
   --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --device-tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
-  --device-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --device-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  --device-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
+  --device-field-shade: inset 0 0 0 1px var(--device-field-line), inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
   --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
   --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 0 transparent;
   --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
@@ -1257,105 +1178,23 @@
   --device-object-radius: 28px;
   --device-object-grain: 0;
   /* Device's materials: brushed graphite Slab rim, clean #111111 dark panels with 1px hairline. */
-  --device-frame: linear-gradient(180deg, #484a4f 0%, #3d3f44 55%, #34363a 100%);
-  --device-frame-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.8);
-  --device-slab-glass: linear-gradient(180deg, #141518 0%, #0f1012 58%, #090a0c 100%);
-  --device-plate-face: linear-gradient(180deg, #111111 0%, #111111 100%);
-  --device-plate-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --device-plate-face: linear-gradient(180deg, #36383d 0%, #2f3135 55%, #282a2e 100%);
+  --device-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
   --device-plate-grain: 0;
-  --device-lcd: linear-gradient(112deg, #151516 0%, #111112 47%, #0b0b0c 47.2%, #080809 100%);
-  --device-lcd-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.04);
-  --device-lcd-dim: rgba(255, 255, 255, 0.62);
   --device-chip: #ffffff;
   --device-chip-ink: #111214;
-  --device-bezel: #000000;
-  --device-bezel-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.05);
   --device-lamp-on: #e6e8ec;
   --device-lamp-off: rgba(255, 255, 255, 0.13);
   --device-lamp-recess: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.05);
-  --device-legend-quiet: #9a9ea6;
+  --device-legend-quiet: #babec5;
   --device-select: #384ecb;
   --device-select-ink: #ffffff;
-  --device-window-rim: 0 0 0 0 transparent;
-  --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
-  /* Device's raised surfaces (.matter-raised) and overlays (.matter-glass) in dark mode: crisp #171717 surface + 1px hairline. */
-  --device-screen-canvas: #171717;
-  --device-screen-well: #111111;
-  --device-screen-surface-1: #171717;
-  --device-screen-surface-2: #1f2024;
-  --device-screen-surface-3: #26282d;
-  --device-screen-line: #2a2c30;
-  --device-screen-line-strong: #36393e;
-  --device-screen-line-control: #7d828a;
-  --device-screen-fg: #ededed;
-  --device-screen-fg-muted: #b6b9c0;
-  --device-screen-fg-subtle: #b6b9c0;
-  --device-screen-fg-disabled: #5c6067;
-  --device-screen-tray: #1e2024;
-  --device-screen-cut: #171717;
-  --device-screen-block: #282a2e;
-  --device-screen-slot: #121316;
-  --device-screen-slot-fill: #5a5e66;
-  --device-screen-cap: #3a3c41;
-  --device-screen-cap-held: #47494f;
-  --device-screen-cap-grip: rgba(255, 255, 255, 0.18);
-  --device-screen-field: #080809;
-  --device-screen-field-ink: #f2f2f2;
-  --device-screen-field-ink-subtle: #9e9fa5;
-  --device-screen-field-line: #7d828a;
-  --device-screen-accent: #ff8a33;
-  --device-screen-accent-hover: #ff9f54;
-  --device-screen-accent-text: #ededed;
-  --device-screen-accent-fg: #111214;
-  --device-screen-accent-tint: #2b1a0e;
-  --device-screen-accent-pink: #d3268e;
-  --device-screen-accent-pink-text: #feb9db;
-  --device-screen-focus: #8a9af2;
-  --device-screen-focus-pink: #e8489f;
-  --device-screen-accent-pink-tint: #2b0d1d;
-  --device-screen-accent-blue: #0957fd;
-  --device-screen-accent-blue-text: #7084fd;
-  --device-screen-accent-blue-tint: #0e1a31;
-  --device-screen-focus-blue: #5e78fe;
-  --device-screen-danger-fg: #111214;
-  --device-screen-success: #c9ccd2;
-  --device-screen-warning: #ededed;
-  --device-screen-danger: #ff756f;
-  --device-screen-info: #a3a7ae;
-  --device-screen-status-warning-mark: #ededed;
-  --device-screen-status-warning-fill: #1f2125;
-  --device-screen-status-success-mark: #c9ccd2;
-  --device-screen-status-success-fill: #191b1e;
-  --device-screen-status-danger-mark: #ff756f;
-  --device-screen-status-danger-fill: #2e1618;
-  --device-screen-status-info-mark: #b6b9c0;
-  --device-screen-status-info-fill: #1c1e22;
-  --device-screen-data-blue: #9a9ea5;
-  --device-screen-data-blue-text: #a3a7ae;
-  --device-screen-data-amber: #7d828a;
-  --device-screen-data-amber-text: #a3a7ae;
-  --device-screen-data-teal: #868a91;
-  --device-screen-data-teal-text: #a3a7ae;
-  --device-screen-data-violet: #8e9299;
-  --device-screen-data-violet-text: #a3a7ae;
-  --device-screen-data-rose: #7d828a;
-  --device-screen-data-rose-text: #a3a7ae;
-  --device-screen-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --device-screen-tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
-  --device-screen-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --device-screen-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
-  --device-screen-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
-  --device-screen-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 0 transparent;
-  --device-screen-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
-  --device-screen-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-  --device-screen-slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.5);
-  --device-screen-plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --device-screen-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
-  --device-screen-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --device-screen-engrave: 0 -1px 0 rgba(0, 0, 0, 0.6);
-  --device-screen-glass-bg: rgba(23, 23, 23, 0.92);
-  --device-screen-glass-bg-solid: #171717;
-  --device-screen-glass-border: rgba(255, 255, 255, 0.09);
+  --device-body-canvas: #2f3135;
+  --device-body-surface-1: #2f3135;
+  --device-body-surface-2: #393b41;
+  --device-body-surface-3: #3b3d43;
+  --device-body-line: #45484f;
+  --device-body-line-strong: #565a62;
 
   /* Plain's values (data-material="plain", below; proposals/plain.md). */
   --plain-canvas: #0b0b0b;
@@ -1697,7 +1536,7 @@
    -------------------------------------------------------------------------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]),
-:root[data-finish="silver"]:not([data-theme]) {
+:root:where([data-finish="silver"]):not([data-theme]) {
     color-scheme: dark;
 
     --canvas: #11161e;
@@ -1842,33 +1681,33 @@
 
     /* Device's values (data-material="device", below; proposals/device.md). */
     --device-canvas: #0a0a0a;
-    --device-well: #111111;
+    --device-well: #121315;
     --device-surface-1: #111111;
     --device-surface-2: #171717;
     --device-surface-3: #222428;
     --device-line: #232428;
     --device-line-strong: #34363c;
-    --device-line-control: #747880;
-    --device-fg: #ededed;
-    --device-fg-muted: #b6b9c0;
-    --device-fg-subtle: #b6b9c0;
-    --device-fg-disabled: #5e6168;
-    --device-tray: #1e2024;
-    --device-cut: #171717;
+    --device-line-control: #888c95;
+    --device-fg: #f4f5f6;
+    --device-fg-muted: #c6cad0;
+    --device-fg-subtle: #c6cad0;
+    --device-fg-disabled: #6d717a;
+    --device-tray: #121315;
+    --device-cut: #121315;
     --device-block: #282a2e;
-    --device-slot: #121316;
-    --device-slot-fill: #5a5e66;
+    --device-slot: #121315;
+    --device-slot-fill: #8b8f97;
     --device-cap: #3a3c41;
     --device-cap-held: #47494f;
-    --device-field: #080809;
-    --device-field-ink: #f2f2f2;
-    --device-field-ink-subtle: #9e9fa5;
-    --device-field-line: #747880;
+    --device-field: #121315;
+    --device-field-ink: #f4f5f6;
+    --device-field-ink-subtle: #c6cad0;
+    --device-field-line: #888c95;
     --device-accent: #ff8a33;
     --device-accent-hover: #ff9f54;
     --device-accent-fg: #111214;
     --device-accent-tint: #2b1a0e;
-    --device-accent-text: #ededed;
+    --device-accent-text: #f4f5f6;
     --device-accent-pink: #d3268e;
     --device-accent-pink-text: #feb9db;
     --device-accent-blue: #2166fd;
@@ -1876,18 +1715,19 @@
     --device-accent-blue-text: #bcd3fe;
     --device-focus-blue: #7084fd;
     --device-focus: #8a9af2;
+    --device-focus-pink: #e8509f;
     --device-success: #c9ccd2;
-    --device-warning: #ededed;
-    --device-danger: #ff756f;
+    --device-warning: #f4f5f6;
+    --device-danger: #ff8a84;
     --device-info: #a3a7ae;
-    --device-status-warning-mark: #ededed;
-    --device-status-warning-fill: #1f2125;
+    --device-status-warning-mark: #f4f5f6;
+    --device-status-warning-fill: #383b41;
     --device-status-success-mark: #c9ccd2;
-    --device-status-success-fill: #191b1e;
-    --device-status-danger-mark: #ff756f;
-    --device-status-danger-fill: #2e1618;
+    --device-status-success-fill: #2e3136;
+    --device-status-danger-mark: #ff8a84;
+    --device-status-danger-fill: #3d1d20;
     --device-status-info-mark: #b6b9c0;
-    --device-status-info-fill: #1c1e22;
+    --device-status-info-fill: #31343a;
     --device-data-blue: #9a9ea5;
     --device-data-blue-text: #a3a7ae;
     --device-data-amber: #7d828a;
@@ -1900,8 +1740,8 @@
     --device-data-rose-text: #a3a7ae;
     --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     --device-tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
-    --device-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --device-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+    --device-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
+    --device-field-shade: inset 0 0 0 1px var(--device-field-line), inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
     --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
     --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 0 transparent;
     --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
@@ -1922,105 +1762,23 @@
     --device-object-radius: 28px;
     --device-object-grain: 0;
     /* Device's materials: brushed graphite Slab rim, clean #111111 dark panels with 1px hairline. */
-    --device-frame: linear-gradient(180deg, #484a4f 0%, #3d3f44 55%, #34363a 100%);
-    --device-frame-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(0, 0, 0, 0.8);
-    --device-slab-glass: linear-gradient(180deg, #141518 0%, #0f1012 58%, #090a0c 100%);
-    --device-plate-face: linear-gradient(180deg, #111111 0%, #111111 100%);
-    --device-plate-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    --device-plate-face: linear-gradient(180deg, #36383d 0%, #2f3135 55%, #282a2e 100%);
+    --device-plate-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 1px 2px rgba(0, 0, 0, 0.06), 0 18px 36px -18px rgba(0, 0, 0, 0.3);
     --device-plate-grain: 0;
-    --device-lcd: linear-gradient(112deg, #151516 0%, #111112 47%, #0b0b0c 47.2%, #080809 100%);
-    --device-lcd-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 0 rgba(255, 255, 255, 0.04);
-    --device-lcd-dim: rgba(255, 255, 255, 0.62);
     --device-chip: #ffffff;
     --device-chip-ink: #111214;
-    --device-bezel: #000000;
-    --device-bezel-edge: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 0 0 1px rgba(255, 255, 255, 0.05);
     --device-lamp-on: #e6e8ec;
     --device-lamp-off: rgba(255, 255, 255, 0.13);
     --device-lamp-recess: inset 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.05);
-    --device-legend-quiet: #9a9ea6;
+    --device-legend-quiet: #babec5;
     --device-select: #384ecb;
     --device-select-ink: #ffffff;
-    --device-window-rim: 0 0 0 0 transparent;
-    --device-glass-sheen: linear-gradient(158deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 38%, transparent 38.2%);
-    /* Device's raised surfaces (.matter-raised) and overlays (.matter-glass) in dark mode: crisp #171717 surface + 1px hairline. */
-    --device-screen-canvas: #171717;
-    --device-screen-well: #111111;
-    --device-screen-surface-1: #171717;
-    --device-screen-surface-2: #1f2024;
-    --device-screen-surface-3: #26282d;
-    --device-screen-line: #2a2c30;
-    --device-screen-line-strong: #36393e;
-    --device-screen-line-control: #7d828a;
-    --device-screen-fg: #ededed;
-    --device-screen-fg-muted: #b6b9c0;
-    --device-screen-fg-subtle: #b6b9c0;
-    --device-screen-fg-disabled: #5c6067;
-    --device-screen-tray: #1e2024;
-    --device-screen-cut: #171717;
-    --device-screen-block: #282a2e;
-    --device-screen-slot: #121316;
-    --device-screen-slot-fill: #5a5e66;
-    --device-screen-cap: #3a3c41;
-    --device-screen-cap-held: #47494f;
-    --device-screen-cap-grip: rgba(255, 255, 255, 0.18);
-    --device-screen-field: #080809;
-    --device-screen-field-ink: #f2f2f2;
-    --device-screen-field-ink-subtle: #9e9fa5;
-    --device-screen-field-line: #7d828a;
-    --device-screen-accent: #ff8a33;
-    --device-screen-accent-hover: #ff9f54;
-    --device-screen-accent-text: #ededed;
-    --device-screen-accent-fg: #111214;
-    --device-screen-accent-tint: #2b1a0e;
-    --device-screen-accent-pink: #d3268e;
-    --device-screen-accent-pink-text: #feb9db;
-    --device-screen-focus: #8a9af2;
-    --device-screen-focus-pink: #e8489f;
-    --device-screen-accent-pink-tint: #2b0d1d;
-    --device-screen-accent-blue: #0957fd;
-    --device-screen-accent-blue-text: #7084fd;
-    --device-screen-accent-blue-tint: #0e1a31;
-    --device-screen-focus-blue: #5e78fe;
-    --device-screen-danger-fg: #111214;
-    --device-screen-success: #c9ccd2;
-    --device-screen-warning: #ededed;
-    --device-screen-danger: #ff756f;
-    --device-screen-info: #a3a7ae;
-    --device-screen-status-warning-mark: #ededed;
-    --device-screen-status-warning-fill: #1f2125;
-    --device-screen-status-success-mark: #c9ccd2;
-    --device-screen-status-success-fill: #191b1e;
-    --device-screen-status-danger-mark: #ff756f;
-    --device-screen-status-danger-fill: #2e1618;
-    --device-screen-status-info-mark: #b6b9c0;
-    --device-screen-status-info-fill: #1c1e22;
-    --device-screen-data-blue: #9a9ea5;
-    --device-screen-data-blue-text: #a3a7ae;
-    --device-screen-data-amber: #7d828a;
-    --device-screen-data-amber-text: #a3a7ae;
-    --device-screen-data-teal: #868a91;
-    --device-screen-data-teal-text: #a3a7ae;
-    --device-screen-data-violet: #8e9299;
-    --device-screen-data-violet-text: #a3a7ae;
-    --device-screen-data-rose: #7d828a;
-    --device-screen-data-rose-text: #a3a7ae;
-    --device-screen-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    --device-screen-tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
-    --device-screen-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --device-screen-field-shade: inset 0 1px 2px rgba(0, 0, 0, 0.8);
-    --device-screen-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
-    --device-screen-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 0 transparent;
-    --device-screen-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
-    --device-screen-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
-    --device-screen-slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.5);
-    --device-screen-plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
-    --device-screen-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
-    --device-screen-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
-    --device-screen-engrave: 0 -1px 0 rgba(0, 0, 0, 0.6);
-    --device-screen-glass-bg: rgba(23, 23, 23, 0.92);
-    --device-screen-glass-bg-solid: #171717;
-    --device-screen-glass-border: rgba(255, 255, 255, 0.09);
+    --device-body-canvas: #2f3135;
+    --device-body-surface-1: #2f3135;
+    --device-body-surface-2: #393b41;
+    --device-body-surface-3: #3b3d43;
+    --device-body-line: #45484f;
+    --device-body-line-strong: #565a62;
 
     /* Plain's values (data-material="plain", below; proposals/plain.md). */
     --plain-canvas: #0b0b0b;
@@ -2397,7 +2155,7 @@
   --data-sun-text: var(--data-amber-text);
   --data-sun-tint: var(--data-amber-tint);
   /* What you type into (R3's cut, the field). Press and Flat draw it as the cut in the page's inks and the sans;
-     Device sets it behind LCD glass, in the mono (--field-font, which only Device sets: font-field falls back to
+     Device draws it as an outlined box, lighter than the body by day (--field-font, which only Device sets: font-field falls back to
      the sans where the field is drawn, so a face picked on <body> still reaches it). Checkboxes, radios and wells keep --cut. */
   --field: var(--cut);
   --field-ink: var(--fg);
@@ -3186,16 +2944,15 @@
 
 /* --------------------------------------------------------------------------
    Device (R3, proposals/device.md): data-material="device" on <html> says the
-   depth ladder in hardware. The canvas is an aluminium body, surfaces are plates
-   on it, a tray is a well cut into it, a block is a key that stands 2px on its
-   skirt and sinks the whole 2px when pressed, and what you type sits behind LCD
-   glass in the mono. 12px labels are engraved capitals. Nothing moves on its own
+   depth ladder in hardware. The canvas, a panel and a dialog are one body, a tray
+   is a well cut into it, a field is an outlined box, and a block is a key that stands 2px on its
+   skirt and sinks the whole 2px when pressed. 12px labels are engraved capitals. Nothing moves on its own
    (R4). Last in the file, after Flat; the two never share an element.
    -------------------------------------------------------------------------- */
 :root[data-material="device"],
 [data-material="device"] {
   --canvas: var(--device-canvas);
-  --well: var(--device-well);          /* a part shown on its own sits on a plate of the body */
+  --well: var(--device-well);          /* cut into the body */
   --surface-1: var(--device-surface-1);
   --surface-2: var(--device-surface-2);
   --surface-3: var(--device-surface-3);
@@ -3220,7 +2977,7 @@
   --accent-blue-text: var(--device-accent-blue-text);
   --focus-blue: var(--device-focus-blue);
   --focus: var(--device-focus);
-  --focus-pink: var(--device-accent-pink);
+  --focus-pink: var(--device-focus-pink);
   --success: var(--device-success);
   --warning: var(--device-warning);
   --danger: var(--device-danger);
@@ -3304,19 +3061,17 @@
   --object-cast: var(--device-object-cast);
   --object-radius: var(--device-object-radius);
   --object-grain: var(--device-object-grain);
-  --frame: var(--device-frame);
-  --frame-edge: var(--device-frame-edge);
-  --slab-glass: var(--device-slab-glass);
   --plate-face: var(--device-plate-face);
   --plate-edge: var(--device-plate-edge);
   --plate-grain: var(--device-plate-grain);
-  --lcd: var(--device-lcd);
-  --lcd-edge: var(--device-lcd-edge);
-  --lcd-dim: var(--device-lcd-dim);
+  /* What floats is another plate of the same body: solid, with a lift. */
+  --glass-bg: var(--device-body-canvas);
+  --glass-bg-solid: var(--device-body-canvas);
+  --glass-border: transparent;
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
   --chip: var(--device-chip);
   --chip-ink: var(--device-chip-ink);
-  --bezel: var(--device-bezel);
-  --bezel-edge: var(--device-bezel-edge);
   --lamp-on: var(--device-lamp-on);
   --lamp-off: var(--device-lamp-off);
   --lamp-recess: var(--device-lamp-recess);
@@ -3325,11 +3080,8 @@
   --legend-quiet: var(--device-legend-quiet);
   --select: var(--device-select);
   --select-ink: var(--device-select-ink);
-  --window-rim: var(--device-window-rim);
-  /* The glass over a screen (plans/024, phase 4): a sheen where the light catches it. */
-  --glass-sheen: var(--device-glass-sheen);
   /* Device's em radii (R9's exception, Nick, 2026-11-17: "all yes"): the reference's nesting, in em of the part's own
-     size, so a part scales as one piece. Plate 1.25, well 1.05, key or LCD 0.7, chip 0.4. */
+     size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. */
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
   --radius-panel: var(--radius-plate);
@@ -3413,151 +3165,6 @@
 
 :root[data-material="device"][data-accent="mono"],
 [data-material="device"][data-accent="mono"] {
-  --accent: var(--fg);
-  --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
-  --accent-fg: var(--canvas);
-  --accent-text: var(--fg);
-  --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
-  --focus: var(--fg);
-  --light: none;
-  --glow: var(--block-lift);
-  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
-}
-
-/* Device's screens: every panel (.matter-raised) and overlay (.matter-glass) on a Device is a dark LCD screen set into the
-   light body, after the components studies, with its own inks, keys and hues, so a component inside one needs nothing.
-   Pink and monochrome are restated inside, since the accent resolves where it is declared. */
-[data-material="device"] :is(.matter-raised, .matter-glass) {
-  --canvas: var(--device-screen-canvas);
-  --well: var(--device-screen-well);
-  --surface-1: var(--device-screen-surface-1);
-  --surface-2: var(--device-screen-surface-2);
-  --surface-3: var(--device-screen-surface-3);
-  --line: var(--device-screen-line);
-  --line-strong: var(--device-screen-line-strong);
-  --line-control: var(--device-screen-line-control);
-  --fg: var(--device-screen-fg);
-  --fg-muted: var(--device-screen-fg-muted);
-  --fg-subtle: var(--device-screen-fg-subtle);
-  --fg-disabled: var(--device-screen-fg-disabled);
-  --tray: var(--device-screen-tray);
-  --cut: var(--device-screen-cut);
-  --block: var(--device-screen-block);
-  --slot: var(--device-screen-slot);
-  --slot-fill: var(--device-screen-slot-fill);
-  --cap: var(--device-screen-cap);
-  --cap-held: var(--device-screen-cap-held);
-  --cap-grip: var(--device-screen-cap-grip);
-  --field: var(--device-screen-field);
-  --field-ink: var(--device-screen-field-ink);
-  --field-ink-subtle: var(--device-screen-field-ink-subtle);
-  --field-line: var(--device-screen-field-line);
-  --accent: var(--device-screen-accent);
-  --accent-hover: var(--device-screen-accent-hover);
-  --accent-text: var(--device-screen-accent-text);
-  --accent-fg: var(--device-screen-accent-fg);
-  --accent-tint: var(--device-screen-accent-tint);
-  --accent-pink: var(--device-screen-accent-pink);
-  --accent-pink-text: var(--device-screen-accent-pink-text);
-  --accent-blue: var(--device-screen-accent-blue);
-  --accent-blue-text: var(--device-screen-accent-blue-text);
-  --accent-blue-tint: var(--device-screen-accent-blue-tint);
-  --focus-blue: var(--device-screen-focus-blue);
-  --focus: var(--device-screen-focus);
-  --focus-pink: var(--device-screen-focus-pink);
-  --accent-pink-tint: var(--device-screen-accent-pink-tint);
-  --danger-fg: var(--device-screen-danger-fg);
-  --success: var(--device-screen-success);
-  --warning: var(--device-screen-warning);
-  --danger: var(--device-screen-danger);
-  --info: var(--device-screen-info);
-  --status-warning-mark: var(--device-screen-status-warning-mark);
-  --status-warning-fill: var(--device-screen-status-warning-fill);
-  --status-success-mark: var(--device-screen-status-success-mark);
-  --status-success-fill: var(--device-screen-status-success-fill);
-  --status-danger-mark: var(--device-screen-status-danger-mark);
-  --status-danger-fill: var(--device-screen-status-danger-fill);
-  --status-info-mark: var(--device-screen-status-info-mark);
-  --status-info-fill: var(--device-screen-status-info-fill);
-  --data-blue: var(--device-screen-data-blue);
-  --data-blue-text: var(--device-screen-data-blue-text);
-  --data-amber: var(--device-screen-data-amber);
-  --data-amber-text: var(--device-screen-data-amber-text);
-  --data-teal: var(--device-screen-data-teal);
-  --data-teal-text: var(--device-screen-data-teal-text);
-  --data-violet: var(--device-screen-data-violet);
-  --data-violet-text: var(--device-screen-data-violet-text);
-  --data-rose: var(--device-screen-data-rose);
-  --data-rose-text: var(--device-screen-data-rose-text);
-  --highlight: var(--device-screen-highlight);
-  --tray-shade: var(--device-screen-tray-shade);
-  --cut-shade: var(--device-screen-cut-shade);
-  --field-shade: var(--device-screen-field-shade);
-  --block-lift: var(--device-screen-block-lift);
-  --block-press: var(--device-screen-block-press);
-  --key-lift: var(--device-screen-key-lift);
-  --slot-shade: var(--device-screen-slot-shade);
-  --slot-fill-shade: var(--device-screen-slot-fill-shade);
-  --plate-lift: var(--device-screen-plate-lift);
-  --cap-lift: var(--device-screen-cap-lift);
-  --cap-press: var(--device-screen-cap-press);
-  --engrave: var(--device-screen-engrave);
-  --glass-bg: var(--device-screen-glass-bg);
-  --glass-bg-solid: var(--device-screen-glass-bg-solid);
-  --glass-border: var(--device-screen-glass-border);
-  --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
-  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
-  --light: radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--accent) var(--light-strength), transparent) 0%, transparent 65%);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 24px color-mix(in oklab, var(--accent) var(--glow-strength), transparent);
-  --data-blue-tint: color-mix(in oklab, var(--data-blue) var(--tint-strength), var(--surface-1));
-  --data-amber-tint: color-mix(in oklab, var(--data-amber) var(--tint-strength), var(--surface-1));
-  --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
-  --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
-  --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
-  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. No ramp is set (--data-seq-1
-     to 4 are Flat's alone), so a part mixes its one hue as it always has. */
-  --data-sky: var(--data-teal);
-  --data-sky-text: var(--data-teal-text);
-  --data-sky-tint: var(--data-teal-tint);
-  --data-bubblegum: var(--data-rose);
-  --data-bubblegum-text: var(--data-rose-text);
-  --data-bubblegum-tint: var(--data-rose-tint);
-  --data-sun: var(--data-amber);
-  --data-sun-text: var(--data-amber-text);
-  --data-sun-tint: var(--data-amber-tint);
-}
-
-:is([data-material="device"][data-accent="blue"], [data-material="device"] [data-accent="blue"], [data-accent="blue"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
-  --accent: var(--accent-blue);
-  --accent-fg: var(--accent-blue-fg);
-  --accent-hover: var(--accent-blue-hover);
-  --accent-text: var(--accent-blue-text);
-  --accent-tint: var(--accent-blue-tint);
-  --focus: var(--focus-blue);
-  --light: radial-gradient(120% 70% at 50% -10%,
-           color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
-           transparent 65%);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent-blue) 55%, transparent),
-          0 0 24px color-mix(in oklab, var(--accent-blue) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
-}
-
-:is([data-material="device"][data-accent="pink"], [data-material="device"] [data-accent="pink"], [data-accent="pink"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
-  --accent: var(--accent-pink);
-  --accent-fg: var(--accent-pink-fg);
-  --accent-hover: var(--accent-pink-hover);
-  --accent-text: var(--accent-pink-text);
-  --accent-tint: var(--accent-pink-tint);
-  --focus: var(--focus-pink);
-  --light: radial-gradient(120% 70% at 50% -10%,
-           color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
-           transparent 65%);
-  --glow: 0 0 0 1px color-mix(in oklab, var(--accent-pink) 55%, transparent),
-          0 0 24px color-mix(in oklab, var(--accent-pink) var(--glow-strength), transparent);
-  --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
-}
-
-:is([data-material="device"][data-accent="mono"], [data-material="device"] [data-accent="mono"], [data-accent="mono"] [data-material="device"]) :is(.matter-raised, .matter-glass) {
   --accent: var(--fg);
   --accent-hover: color-mix(in oklab, var(--fg), var(--canvas) 18%);
   --accent-fg: var(--canvas);
@@ -4331,6 +3938,26 @@ textarea { border-radius: var(--radius-control); }
     background: var(--surface-1);
     border-radius: var(--radius-surface);
     box-shadow: inset 0 0 0 1px var(--raised-line, var(--line)), var(--highlight);
+  }
+
+  /* Device: a panel is the body itself and what floats is a plate of it: the same light down its face and the same
+     lit edges, never a screen set into it. */
+  /* On a plate the page's tones are the body's: its ground, its raised steps and its lines. The inks stay the same. */
+  [data-material="device"] :is([data-part="plate"], .matter-raised, .matter-glass, [data-slab-screen] [data-play-frame]) {
+    --canvas: var(--device-body-canvas);
+    --surface-1: var(--device-body-surface-1);
+    --surface-2: var(--device-body-surface-2);
+    --surface-3: var(--device-body-surface-3);
+    --line: var(--device-body-line);
+    --line-strong: var(--device-body-line-strong);
+  }
+  [data-material="device"] .matter-raised {
+    background: var(--plate-face);
+    box-shadow: var(--plate-edge);
+  }
+  [data-material="device"] .matter-glass::before {
+    background: var(--plate-face);
+    box-shadow: var(--plate-edge), var(--glass-shadow, var(--shadow-float));
   }
 
   /* Inset controls on paper keep their own fill. Matte uses surface-3.

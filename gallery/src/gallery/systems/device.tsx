@@ -1,6 +1,6 @@
 /**
  * Device's scenes (scene.ts): an agent at work. A run you can watch and stop, a table of runs, a change waiting for
- * your word, the agent's settings and a question to ask it. Keys, wells, LCD glass and mono; no accent fill anywhere,
+ * your word, the agent's settings and a question to ask it. Keys, wells and one body; no accent fill anywhere,
  * so no sliders (they light in the accent) and no primary keys (R6).
  */
 import { useState } from "react";
@@ -36,7 +36,7 @@ function AgentRun() {
         <SevenSegment value="241" digits={4} label="Elapsed seconds" />
         <span className="font-mono text-caption text-fg-muted">s elapsed · 6 calls</span>
       </div>
-      <Run steps={RUN_STEPS} state={stopped ? "stopped" : "working"} elapsed={241} onStop={() => setStopped(true)} />
+      <Run steps={RUN_STEPS} state={stopped ? "stopped" : "working"} onStop={() => setStopped(true)} />
       <ToolCallGroup summary={stopped ? "Read two files, edited one" : "Read two files, editing one"}>
         <ToolCall status="done" action="Read" target="package.json" />
         <ToolCall status="done" action="Ran" target="npm run build" result="Exit 1" />
@@ -193,7 +193,7 @@ function Ask() {
 
 export const device: SystemScenes = {
   scenes: [
-    { id: "run", title: "An agent run", line: "A run you can read at a glance: steps, calls, an LCD clock and Stop as a plain key.", Render: AgentRun },
+    { id: "run", title: "An agent run", line: "A run you can read at a glance: steps, calls, a clock and Stop as a plain key.", Render: AgentRun },
     { id: "runs", title: "Runs", line: "Statuses as tags and times in mono, with a legend that decides which rows show.", Render: Runs },
     { id: "approve", title: "Approve", line: "A diff on a code window and a slide that holds the deploy until you mean it.", Render: Approve },
     { id: "controls", title: "Controls", line: "Settings as keys and wells: a model switch, numbers to dial in and a lamp for web access.", Render: Controls },

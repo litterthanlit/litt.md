@@ -14,12 +14,12 @@ export const meta: PageMeta = {
   worlds: ["flat", "device"],
   ledeByWorld: {
     flat: "Eight agents, each with its own glyph and traditional Japanese colour.",
-    device: "An agent's state drawn as a halftone form on a small dot-matrix screen.",
+    device: "An agent's state drawn as a halftone form on a small dot matrix.",
   },
   summary:
     "Depth's eight agent marks (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn and Equinox), each drawn in a three-stop gradient from a traditional Japanese palette, with a top sheen from 24px up, a 16% tinted wash below 24px, and six states (idle, thinking, working, waiting, done and sorry). What an agent is doing (searching, organizing, reasoning, planning, building, running or writing) is a state of the same mark. An agent's colour only ever marks that agent; Beni is reserved for sorry. It belongs to Depth.",
   summaryByWorld: {
-    device: "An agent's mark on a small dot-matrix screen: its state drawn as a halftone form, a ring that breathes while it thinks, a wave that travels while it runs, lines that fill while it writes. Idle, waiting, done and sorry hold one still frame. Device has no agent colours, so the agent is named in words beside the mark.",
+    device: "An agent's mark on a small dot matrix: its state drawn as a halftone form, a ring that breathes while it thinks, a wave that travels while it runs, lines that fill while it writes. Idle, waiting, done and sorry hold one still frame. Device has no agent colours, so the agent is named in words beside the mark.",
   },
   tiers: ["expressive"],
   mechanism:
@@ -42,7 +42,7 @@ export const docs: PageDocs = {
   ],
   useByWorld: {
     device: [
-      "Marking an agent's status row with a screen that shows what it is doing.",
+      "Marking an agent's status row with a dot matrix that shows what it is doing.",
       "Showing a phase (searching, building, writing) as its own form, so a glance tells which one the agent is in.",
     ],
   },

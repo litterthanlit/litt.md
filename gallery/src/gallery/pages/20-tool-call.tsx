@@ -180,7 +180,7 @@ function GroupDemo() {
 function PhoneDemo() {
   return (
     <div className="w-full min-w-0 max-w-[22.375rem]">
-      <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <ToolCallGroup summary="Read a file and ran the tests">
           <ToolCall status="done" action="Read" target="src/styles/fonts.css" />
           <ToolCall status="done" action="Ran" target="npm test" result="Exit 0">
@@ -288,7 +288,7 @@ function TakesGroupDemo() {
 function TakesPhoneDemo() {
   return (
     <div className="w-full min-w-0 max-w-[22.375rem]">
-      <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line">
+      <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <ToolCallGroup summary="Read a take and normalized the card">
           <ToolCall status="done" action="Read" target="take_04.wav" />
           <ToolCall status="done" action="Ran" target="rec normalize --card A" result="Exit 0">

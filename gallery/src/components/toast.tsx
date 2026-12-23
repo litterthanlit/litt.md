@@ -15,8 +15,8 @@
  *   there (F8 reaches it). So an error is loud on screen, in being the toast that stays, and spoken in the same calm voice.
  * - Bodies: the card (its surface, one line and the action) is drawn by the body the material picks (byWorld); the stack, the
  *   clock, the drag, the announcing and the keys stay here. Depth is worlds/flat/toast.tsx: frosted glass with the words in
- *   ink and a ghost action. Matte is worlds/matte/toast.tsx: a white paper card. Device is worlds/device/toast.tsx: an LCD
- *   strip. Press, Plain, Rack and Heat draw the default body below in their own tokens.
+ *   ink and a ghost action. Matte is worlds/matte/toast.tsx: a white paper card. Device is worlds/device/toast.tsx: a plate
+ *   of the body. Press, Plain, Rack and Heat draw the default body below in their own tokens.
  * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and taller when its words wrap (WCAG 1.4.10
  *   and 1.4.12).
  * - Stack (the Toaster takes no props, only the app as children): the newest is in front. Older toasts sit behind, 8px and 16px up,

@@ -145,9 +145,9 @@ function ApprovalPressBody({
       data-body="press"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
-      className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border " + className}
+      className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:p-0 in-[[data-material=device]]:shadow-none " + className}
     >
-      <div className="min-w-0 rounded-control bg-cut px-3 py-2.5 shadow-(--cut-shade) forced-colors:border">
+      <div className="min-w-0 rounded-control bg-cut px-3 py-2.5 shadow-(--cut-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:px-0 in-[[data-material=device]]:shadow-none">
         <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-instant) ease-matter " + (answer ? "text-fg-muted" : "")}>
           {before}<code className="font-mono">{command}</code>{after}
         </h3>

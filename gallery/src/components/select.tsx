@@ -36,9 +36,9 @@
  * - One contract, four bodies (proposals/worlds.md, Bodies). This file is the contract: the props, Radix's roles and keys,
  *   the value, the open state, the exit and the highlight's focus. It resolves them into SelectTriggerBodyProps,
  *   SelectListBodyProps and SelectRowBodyProps and renders the body the material picks (byWorld). The Press bodies are
- *   below, the default. worlds/flat/select.tsx is the grey pill and the solid card. worlds/device/select.tsx is an LCD
- *   readout with a pair of step keys at its end (a pointer extra: they are out of the tab order and out of the
- *   accessibility tree, and the keyboard stays Radix's) and a list drawn as a screen, its current row a lit lamp and its
+ *   below, the default. worlds/flat/select.tsx is the grey pill and the solid card. worlds/device/select.tsx is a
+ *   well with a pair of step keys at its end (a pointer extra: they are out of the tab order and out of the
+ *   accessibility tree, and the keyboard stays Radix's) and a list on a plate of the body, its current row a lit lamp and its
  *   highlight switching row to row with no glide. worlds/rack/select.tsx is a value box in a 1px outline with a square chevron key,
  *   and a list drawn as an opaque outlined panel, its current row filled and its highlight switching in place.
  */

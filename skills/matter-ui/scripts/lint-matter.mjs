@@ -24,7 +24,7 @@
  * that pair by tier, no literal timings or easings, no raw or quoted colors, no outline-none beside a focus-visible:
  * outline (it hides the ring), and no touch target (matter-target)
  * without relative, absolute, fixed or sticky in its class list (rule `other`; test:targets sees the same in a build),
- * and no dot in a Flat part (rule `other`: a 4 to 12px box with rounded-pill as a status dot, bullet or dot tag; see
+ * no side stripe (a thick side border, a thin ::before bar, a sideways inset shadow or an inline side border) in a part, body or block, and no dot in a Flat part (rule `other`: a 4 to 12px box with rounded-pill as a status dot, bullet or dot tag; see
  * "Flat's dots" below, and KNOWN_DOTS for the ones not taken out yet, which warn).
  *
  *   node lint-matter.mjs [files...]                         gallery mode, text output (needs the Matter UI repo)
@@ -157,6 +157,16 @@ const WELL_FACE = /(?<![\w-])bg-(?:well|surface-[12])(?![\w-])/;
 const CONTROL_SIGNAL = /(?<![\w-])(?:matter-target|cursor-(?:pointer|text|grab)|h-(?:\d|control)|min-h-control|size-\d|py-0\.5|inline-grid|focus-within:|outline-line-control|group\/readout|has-\[:focus|whitespace-nowrap|shadow-tooltip|shadow-\(--(?:key|plate)-lift\))/;
 
 /** Lint the gallery's own source. Returns { fails, warns } of { file, line, rule, message }. */
+/** A bar down the side of a row or card, however it is drawn: a thick side border, a thin pseudo-element with no height of
+    its own, an inset shadow pushed to one side, or an inline style. A 1px side hairline is a divider and passes. */
+const STRIPES = [
+  /(?<![\w-])border-[lrse]-(?:(?:[2-9]|\d\d)(?![\w.])|\[(?:length:)?(?!(?:0|1px)\])\d)/,
+  /inset[_ ]-?(?:[2-9]|\d\d)px[_ ]0(?:px)?[_ ]0(?:px)?(?=[_ ,\])"'])/,
+  /\bborder(?:Left|Right|InlineStart|InlineEnd)(?:Width)?\s*:\s*(?!\s*["'`]?(?:0|none|1px)\b)/,
+];
+const BAR = /(?<![\w-])(?:before|after):w-(?:0\.5|1|1\.5|\[[2-6]px\])(?![\w./])/;
+const sideStripe = (line) => STRIPES.some((re) => re.test(line)) || (BAR.test(line) && !/(?:before|after):(?:h|size)-/.test(line));
+
 function lintGallery(files, root, full = false) {
   const fails = [], warns = [];
   const dotsSeen = new Set();
@@ -197,6 +207,9 @@ function lintGallery(files, root, full = false) {
         else if (!["glow", "float", "modal", "tooltip", "none"].includes(v) && !/^\(/.test(v)) fail("shadow", `shadow-${v}: use shadow-float, shadow-modal, shadow-tooltip or shadow-glow`);
       }
       if (/\btransition-all\b|transition:\s*['"]?all\b|transitionProperty:\s*['"]all/.test(line)) fail("motion", "transition-all: name the properties (transform, opacity, color, background-color)");
+      /* The library's own parts and bodies, and the fixtures that prove the rule. */
+      if (!/(^|\/)src\/(?!components\/|worlds\/|blocks\/)/.test(rel(f)) && sideStripe(line))
+        fail("other", "a coloured stripe down the side of a row or card: say it with the sign, the word or the ink");
       if (!f.endsWith(".css") && !isCommentLine(line) && ungatedHoverClass(line)) fail("other", HOVER_CLASS_MESSAGE);
       if (/\b(duration|delay)-(\d+|\[\d)/.test(line)) fail("motion", "literal duration/delay class: use duration-(--dur-instant) or the motion hooks");
       if (/(?:^|[{,]\s*)(visualDuration|stiffness|damping|mass|bounce|duration|delay|staggerChildren|delayChildren)\s*:\s*[\d.]/.test(line)) fail("motion", "literal motion timing: use useTransition/useExit/useStagger from @/motion");

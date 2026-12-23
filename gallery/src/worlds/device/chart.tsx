@@ -1,22 +1,22 @@
 /**
- * Chart, the Device body (proposals/worlds.md, Bodies): a dot-matrix screen, the reading in seven segments.
+ * Chart, the Device body (proposals/worlds.md, Bodies): dots on the body, the reading in seven segments.
  *
- * - The ground is LCD glass at the plot (--field, its line and shade). A matrix of unlit dots covers it, one dot every
- *   6px, the ink at 10%. Every mark is dots of that matrix lit, so a value is a whole number of dots.
- * - A bar is the dots of its columns lit up to its height. A single series is the glass's ink, the emphasised bar
+ * - The plot is the body itself, with no screen set into it. A matrix of unlit dots covers it, one dot every 6px, the ink
+ *   at 10%. Every mark is dots of that matrix lit, so a value is a whole number of dots.
+ * - A bar is the dots of its columns lit up to its height. A single series is the ink, the emphasised bar
  *   full and the others at 55%; several series step down (100%, 55%, 30%). A hue is never lit: under Device's color
- *   rule (plans/024) a chart is the glass's ink at three levels, and the series' words name each one (R7).
+ *   rule (plans/024) a chart is the ink at three levels, and the series' words name each one (R7).
  * - A line is a trace: one dot in every column between its first and last point, at the line's height there, and the
  *   dots between two columns where the line is steep, so the trace never breaks. The emphasised category is a plus of
  *   five dots at full strength. A series the chart dashes (never color alone, WCAG 1.4.1) skips every third column.
  * - A stack is one column of dots per category, each part lit at its series' level from the baseline up, one unlit dot
  *   between parts. While a category is active the others dim to 55% of that.
- * - The glass is `data-part="lcd"`, the dots on it `data-part="matrix"`.
- * - No value axis and no gridlines. The readout above the screen shows, in seven segments (the Seven-segment part), a
+ * - The dots are `data-part="matrix"`.
+ * - No value axis and no gridlines. The readout above the plot shows, in seven segments (the Seven-segment part), a
  *   single series' emphasised value or the active stack's total: the number the formatted value starts with, without
  *   its unit ("41 s" shows 41). A value that does not start with a number shows no readout. The tooltip and the hidden
  *   table say every value, with its unit.
- * - The first and last category labels are engraved under the screen (matter-legend), at its two ends. Nothing grows or fades in: the dots are lit (R4,
+ * - The first and last category labels are engraved under the plot (matter-legend), at its two ends. Nothing grows or fades in: the dots are lit (R4,
  *   Device switches where it stands).
  */
 import { useId, type ReactNode } from "react";
@@ -31,7 +31,7 @@ const PLUS: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
 /** The number a formatted value starts with ("41 s", "2.5 GB", "1204"): what seven segments can show. */
 const NUMBER = /^-?[0-9]+(?:\.[0-9]+)?/;
 
-/** Device: a dot-matrix screen. */
+/** Device: a dot matrix on the body. */
 export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, reading, emphasis, active }: ChartBodyProps) {
   const id = "dots" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const n = labels.length;
@@ -42,7 +42,7 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
   const single = !bars.some((b) => b.series > 0);
   const figure = reading === null ? null : (NUMBER.exec(reading.replace(/,/g, ""))?.[0] ?? null);
 
-  /** The matrix column under an x and the row at a y, kept on the screen. */
+  /** The matrix column under an x and the row at a y, kept on the matrix. */
   const colOf = (x: number) => Math.max(0, Math.min(cols - 1, Math.round((x - x0) / PITCH - 0.5)));
   const rowOf = (y: number) => Math.max(0, Math.min(rows - 1, Math.round((g.base - y) / PITCH - 0.5)));
   const dot = (key: string, c: number, r: number, fill: string, opacity: number) => (
@@ -112,15 +112,9 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        data-part="lcd"
-        className="absolute -z-10 rounded-control bg-field [background-image:var(--lcd)] shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)]"
-        style={{ left: g.left, top: g.top - 4, width: g.plotW, height: g.plotH + 8 }}
-      />
       {figure !== null && (
         <div aria-hidden="true" className="absolute top-0 right-0">
-          <SevenSegment value={figure} className="px-1.5! py-1! [font-size:var(--type-caption-size)]" />
+          <SevenSegment value={figure} className="[font-size:var(--type-caption-size)]" />
         </div>
       )}
       <svg width={width} height={height} role="img" aria-label={text} data-part="matrix" className="block overflow-visible">

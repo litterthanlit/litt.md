@@ -8,11 +8,10 @@
  *   a spring. Reduced motion zeroes the tier, so it flips at once. A drag follows the finger 1:1 and lands on the
  *   nearer side, like the other bodies.
  * - The hand: press and the key sinks the whole --press-depth (2px) onto its well and its skirt goes with it.
- * - Its word ("Off", "On") sits on a small LCD beside the key, in the mono at the caption size (--field, --field-ink,
- *   --field-shade). A lamp on the glass lights orange when on (Device's color rule, plans/024: a
- *   switch that is on is a hand on it, and its lamp is the one place the orange shows); it is a light, never a fill.
- *   The well is `data-part="well"`, the key `"key"`, the glass `"lcd"` and the lamp `"light"`.
- * - Forced colors drops shadows and fills, so the well, the key and the glass get real borders, the lamp is a system
+ * - Its word ("Off", "On") is plain text on the body beside the key, at the caption size, after a lamp that lights
+ *   orange when on (Device's color rule, plans/024: a switch that is on is a hand on it, and its lamp is the one place
+ *   the orange shows); it is a light, never a fill. The well is `data-part="well"`, the key `"key"` and the lamp `"light"`.
+ * - Forced colors drops shadows and fills, so the well and the key get real borders, the lamp is a system
  *   highlight when lit and an outline when not, and the key's side says the rest.
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
@@ -22,7 +21,7 @@ import { useSound } from "@/motion/sound";
 
 const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-/* The button holds the well and the glass side by side; its label is the row's, stretched over the whole row. */
+/* The button holds the track's well and its words side by side; its label is the row's, stretched over the whole row. */
 const housing =
   "[--sw-travel:20px] " +
   "peer relative z-1 inline-flex h-8 shrink-0 cursor-pointer matter-press touch-pan-y items-center gap-2 self-start rounded-control " +
@@ -46,10 +45,8 @@ const keyDisabled = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 
 const grip = "h-3 w-px bg-[color-mix(in_oklab,var(--fg)_28%,transparent)] forced-colors:bg-[CanvasText]";
 
-/* LCD glass beside the key: the word in the mono at the caption size, and the lamp. */
-const glass =
-  "inline-flex h-6 min-w-14 shrink-0 items-center gap-1.5 rounded-control bg-field px-2.5 font-field text-caption font-title " +
-  "shadow-(--field-shade) forced-colors:border";
+/* The word beside the key, and its lamp, straight on the body. */
+const readoutLook = "inline-flex h-6 min-w-14 shrink-0 items-center gap-1.5 text-caption font-title";
 const lamp = "size-1.5 shrink-0 rounded-pill forced-colors:border";
 
 /* The detent: the key crosses in three steps on the instant tier; the press, the colors and the cast fade on the
@@ -66,7 +63,7 @@ const follow: CSSProperties = {
   transitionTimingFunction: "var(--ease-out)",
 };
 
-/** Device, the toggle key: a key that flips in a well with a detent, its word and a lamp on LCD glass beside it. */
+/** Device, the toggle key: a key that flips in a well with a detent, its lamp and word beside it. */
 export function SwitchDeviceBody({ shown, disabled, dragging, x, words, root, className }: SwitchBodyProps) {
   const { play } = useSound();
   const prev = useRef(shown);
@@ -92,7 +89,7 @@ export function SwitchDeviceBody({ shown, disabled, dragging, x, words, root, cl
           <span className={grip} />
         </SwitchPrimitive.Thumb>
       </span>
-      <span aria-hidden="true" data-part="lcd" className={glass + (disabled ? " opacity-50" : "")}>
+      <span aria-hidden="true" className={readoutLook + (disabled ? " opacity-50" : "")}>
         <span
           data-part="light"
           className={
@@ -102,7 +99,7 @@ export function SwitchDeviceBody({ shown, disabled, dragging, x, words, root, cl
               : " bg-field-line forced-colors:bg-transparent")
           }
         />
-        <span className={lit ? "text-field-ink" : "text-field-ink-subtle"}>{shown ? words[1] : words[0]}</span>
+        <span className={lit ? "text-fg" : "text-fg-subtle"}>{shown ? words[1] : words[0]}</span>
       </span>
     </SwitchPrimitive.Root>
   );

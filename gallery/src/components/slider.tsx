@@ -34,7 +34,7 @@
  * - Bodies (proposals/worlds.md, Bodies): this file is the contract (the props, the Radix root and thumbs, the label and
  *   value words, the hand, the keys, the range form) and the Press body, which is the default: a deep slot, and the value on a raised face that rides over the cap (a single slider with a value stands 68px tall for it). Flat
  *   (Depth: a thin recessed track, a blue glass fill, a glass bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
- *   fader: a well, engraved ticks, a key for a cap, the value on an LCD) in worlds/device/slider.tsx, and Rack (a value bar in a box, a 2px ink line at the value) in worlds/rack/slider.tsx. Each takes
+ *   fader: a well, engraved ticks, a key for a cap, the value in words at the end of the label row) in worlds/device/slider.tsx, and Rack (a value bar in a box, a 2px ink line at the value) in worlds/rack/slider.tsx. Each takes
  *   SliderBodyProps and carries data-body on its root. Matte (worlds/matte/slider.tsx) is a white slab in a tray, the handle and the reading in one:
  *   no bead, line or end words (a screen reader still hears them), and the value at the end of the label row. The travel's inset is --sl-pad: the body's root sets it, and
  *   padOf reads it back as the root's left padding.
@@ -336,8 +336,6 @@ type FieldProps = {
   className: string;
   /** Marks the field as a group named by its label, for a control with more than one thumb. */
   group?: boolean;
-  /** Sets the value on an LCD well in the mono (the Device body). */
-  lcd?: boolean;
   /** The value is the loud thing of the row: ink at weight, with the label in grey (the Depth body). */
   loud?: boolean;
   /** Keeps the end words for screen readers only, under this id (the Matte body). */
@@ -376,7 +374,7 @@ function useByHand() {
 const SLIDER_KEYS = /^(Arrow|Home|End|Page)/;
 
 /** What the Slider and the RangeSlider share around the plate: the label row (the label and the value) and the end words. */
-function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabled, className, group = false, lcd = false, loud = false, quietId, children }: FieldProps) {
+function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabled, className, group = false, loud = false, quietId, children }: FieldProps) {
   return (
     <div
       role={group ? "group" : undefined}
@@ -395,9 +393,7 @@ function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabl
             aria-hidden="true"
             className={
               "text-small tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
-              (lcd
-                ? "rounded-control bg-field px-2.5 py-0.5 font-field shadow-(--field-shade) " + (disabled ? "text-field-ink-subtle" : held ? "text-field-ink" : "text-field-ink-subtle")
-                : loud ? "font-title " + (disabled ? "text-fg-subtle" : "text-fg")
+              (loud ? "font-title " + (disabled ? "text-fg-subtle" : "text-fg")
                 : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted")
             }
           >
@@ -553,12 +549,11 @@ export function Slider({
   };
 
   const { Body, material } = useBody();
-  /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth and Matte say it at the end of the label row; Device's label row sets it on an LCD. */
+  /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth, Matte and Device say it at the end of the label row. */
   const inBody = material !== "device" && material !== "flat" && material !== "matte";
 
   return (
     <Field
-      lcd={material === "device"}
       loud={material === "flat"}
       labelId={labelId}
       label={label}
@@ -751,7 +746,6 @@ export function RangeSlider({
 
   return (
     <Field
-      lcd={material === "device"}
       loud={material === "flat"}
       labelId={labelId}
       label={label}

@@ -517,7 +517,7 @@ function aliasSelector(selector) {
     if (part === ':root:not([data-theme="light"])') return ':root:not([data-theme="light"], .light)';
     if (!part.includes("data-theme")) return part;
     /* Device's Silver finish: light only, so it names the dark theme it steps aside for. */
-    const not = /^(:root\[data-finish="silver"\]):not\((\[data-theme(?:="dark")?\])\)$/.exec(part);
+    const not = /^(:root:where\(\[data-finish="silver"\]\)):not\((\[data-theme(?:="dark")?\])\)$/.exec(part);
     if (not) return `${not[1]}:not(${not[2]}, .dark${not[2] === "[data-theme]" ? ", .light" : ""})`;
     return fail(`tokens.css: the selector "${part}" mentions data-theme in a form gen-registry.mjs does not alias to .dark/.light; teach aliasSelector()`);
   }).join(", ");
@@ -870,7 +870,7 @@ const COPY = {
   /* Device's own parts (proposals/worlds.md, Depth): each needs data-material="device" on <html>; its page says so. */
   "seven-segment": {
     title: "Seven-segment readout",
-    description: "A figure or a count on seven-segment digits behind LCD glass, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",
+    description: "A figure or a count on seven-segment digits straight on the body, each digit's segments lit from the ink and fading like phosphor when they change. A Device part.",
     docs: "Needs data-material=\"device\" on <html>. Pass a value and the digits; a change rolls the segments on the instant tier. Under reduced motion they switch at once.",
   },
   /* Flat's own parts (skills/matter-ui/taste/matter-principles.md, Flat): each needs data-material="flat" on <html>; its page says so. */
@@ -975,8 +975,8 @@ const COPY = {
   },
   "agent-mark": {
     title: "Agent mark",
-    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot-matrix screen.",
-    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws the halftone screen.",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
+    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws a halftone dot matrix.",
   },
   "spotlight-card": {
     title: "Spotlight card",
@@ -1324,7 +1324,7 @@ const COPY = {
   },
   "run": {
     title: "Run",
-    description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument with a screen and an LCD, and Plain a numbered ledger.",
+    description: "One agent's run: the answer in ink, and the steps it took folded into one line (\"4 steps · 1m 12s\") that opens on demand, with Stop while it works. Depth draws a paper, Press a raised card, Device an instrument on the body, and Plain a numbered ledger.",
     docs: "Import Run from components/matter/run. Pass state, steps ({ id, text, detail? }), answer once there is one, elapsed in seconds and onStop.",
   },
   "parallel-agents": {
@@ -1470,7 +1470,7 @@ const COPY = {
   },
   "event-tape": {
     title: "Event tape",
-    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a smoked-LCD status readout.",
+    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a status readout.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/matter/event-tape.",
   },
   "context-meter": {
@@ -1480,12 +1480,12 @@ const COPY = {
   },
   "schedule-deck": {
     title: "Schedule deck",
-    description: "A frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day, recessed job lamps, sculpted month-step and Run/Pause keys, and a smoked-LCD next-run countdown.",
+    description: "A frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day, recessed job lamps, sculpted month-step and Run/Pause keys, and a next-run countdown.",
     docs: "Needs data-material=\"device\" on <html>. Import ScheduleDeck from components/matter/schedule-deck.",
   },
   "memory-bank": {
     title: "Memory bank",
-    description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a smoked-LCD slot count.",
+    description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a slot count.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/matter/memory-bank.",
   },
   projects: {

@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   title: "Slider",
   lede: "One value on a range, set by hand or by key.",
   ledeByWorld: {
-    device: "A fader: a key you slide along a well, its value on the glass.",
+    device: "A fader: a key you slide along a well, its value beside it on the body.",
     rack: "A value in a box you drag, filled up to where you set it.",
     heat: "A value as a row of dashes, lit up to where you set it.",
     press: "A cap you hold, riding in a slot on a raised plate.",
@@ -27,14 +27,14 @@ export const meta: PageMeta = {
   summaryByWorld: {
     matte: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. A white slab fills a tray up to the value: it is the handle and the reading in one, with a thin grip near its leading edge. Take it and it follows your hand 1:1, or press the tray and it goes there. A span is a slab between two grips. The label row says the value.",
     flat: "One value on a range, such as how large a post's words are, or a span. A thin recessed track fills with blue glass from its start to a glass bead riding at the fill's end: take the bead and it follows your hand 1:1, press the track and it goes there. The value is the loud thing: it sits in ink at the end of the label's line, with the label in grey, and the words for the two ends sit under the track only when they mean something.",
-    device: "One value on a range, such as a level, or a span. A fader: a well cut into the body with engraved ticks under it, the pulled-out part lit in the ink like a meter, and a key for a cap with a line across its face. Take the key and it follows your hand 1:1, or press the well and it goes there. The value reads on an LCD in the label row.",
+    device: "One value on a range, such as a level, or a span. A fader: a well cut into the body with engraved ticks under it, the pulled-out part lit in the ink like a meter, and a key for a cap with a line across its face. Take the key and it follows your hand 1:1, or press the well and it goes there. The value reads as plain figures in the label row.",
     rack: "One value on a range, such as a track's gain, or a span. A box set into the panel fills as a solid bar up to the value, with a 2px line in the ink at it: take the box anywhere and the line and the bar follow your hand 1:1. The value reads at the box's end in words with its unit.",
     press: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. A raised plate holds a slot, and a cap rides in it: take the cap and it follows your hand 1:1, press the slot and it goes there on the spring. The label row says the value.",
     heat: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. The value is a row of dashes in a flat channel, lit up to where you set it: take the row and a thin marker follows your hand 1:1, press it and the marker cuts there. The value reads beside the row.",
   },
   tiers: ["instant", "responsive"],
   mechanism:
-    "Take the cap and it follows the hand one to one, with no easing, sinking half a pixel as its cast tightens. Press the slot, or use an arrow key, and the cap glides there on the responsive tier, 200ms with no bounce. Pushed fast it leans, at most 4 degrees, and rights itself when the hand slows. Moving parts are transforms only. Reduced motion stills the glide and the lean. Each world has its own body. Press is a cap riding a deep slot cut into a plate, and the value on a small raised face that rides over the cap and sinks with it; the cap casts and leans into a fast push. Under Depth there is no plate: a thin recessed track, a blue fill and a round bead that squeezes a little under your finger and lengthens the way you move it, with the value in ink at the end of the label's line. Under Device it is a fader: a well cut into the aluminium with engraved ticks beneath it, a key for a cap that sinks its whole 2px under your finger, the fill lit like a meter, and the value on an LCD in the mono. The cap jumps under reduced motion in every body.",
+    "Take the cap and it follows the hand one to one, with no easing, sinking half a pixel as its cast tightens. Press the slot, or use an arrow key, and the cap glides there on the responsive tier, 200ms with no bounce. Pushed fast it leans, at most 4 degrees, and rights itself when the hand slows. Moving parts are transforms only. Reduced motion stills the glide and the lean. Each world has its own body. Press is a cap riding a deep slot cut into a plate, and the value on a small raised face that rides over the cap and sinks with it; the cap casts and leans into a fast push. Under Depth there is no plate: a thin recessed track, a blue fill and a round bead that squeezes a little under your finger and lengthens the way you move it, with the value in ink at the end of the label's line. Under Device it is a fader: a well cut into the aluminium with engraved ticks beneath it, a key for a cap that sinks its whole 2px under your finger, the fill lit like a meter, and the value in plain figures in the mono. The cap jumps under reduced motion in every body.",
   movesByWorld: {
     press: "Take the cap and it follows the hand one to one, with no easing, sinking half a pixel as its cast tightens. Press the slot, or use an arrow key, and the cap glides there on the responsive tier, 200ms with no bounce. Pushed fast it leans, at most 4 degrees, and rights itself when the hand slows. The cap rides a deep slot cut into a plate, and the value sits on a small raised face that rides over the cap and sinks with it. Moving parts are transforms only. Reduced motion stills the glide and the lean, and the cap jumps.",
     device: "Take the key and it follows the hand one to one, with no easing, sinking its whole 2px onto its skirt while held. Press the well, or use an arrow key, and the key moves there on the responsive tier, 200ms with no bounce. A fader is a mechanism, so it never tips into a fast push. Reduced motion sends the key straight to its value.",
@@ -245,7 +245,7 @@ export const study: PageStudy = {
       },
       replay: {
         label: "Replay the move",
-        caption: "Watch the key move from −24 dB up to 0 dB while the level on the glass follows.",
+        caption: "Watch the key move from −24 dB up to 0 dB while the level beside it follows.",
         run: () => <ReplayGlide slider={monitorSlider} from={-24} to={0} />,
       },
     },

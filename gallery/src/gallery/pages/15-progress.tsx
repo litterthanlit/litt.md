@@ -16,7 +16,7 @@ export const meta: PageMeta = {
   summary:
     "How far along work is that is happening now, such as an upload or an import: the reading on the label's line in ink, in tabular figures, and one thin bar under it. With no number yet the bar moves and the label says what is happening. At the end it says Done in words and the row goes; it never rests at 100%.",
   summaryByWorld: {
-    device: "Progress said as hardware: two reels in a smoked window, the supply emptying and the take-up filling by area, each turning at the pace the tape's constant speed gives its radius, and the value in words above. The value is eased by a critically damped spring, so uneven chunks read as one steady pace. It ends with Done in words, and the row goes.",
+    device: "Progress said as hardware: two reels in a window, the supply emptying and the take-up filling by area, each turning at the pace the tape's constant speed gives its radius, and the value in words above. The value is eased by a critically damped spring, so uneven chunks read as one steady pace. It ends with Done in words, and the row goes.",
   },
   tiers: ["instant", "responsive"],
 };

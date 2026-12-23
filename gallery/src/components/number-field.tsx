@@ -24,8 +24,8 @@
  * - Bodies (proposals/worlds.md, Bodies): the component resolves the value, the keys and the hold into
  *   NumberFieldBodyProps and renders the body the material picks (byWorld). Depth (worlds/flat/number-field.tsx) is
  *   Field's recessed field with the number and its unit, and − and + show only when reached for: on hover or focus,
- *   always on a touch screen. Press is the cut with a rocker block beside it, below. Device is an LCD readout with keys
- *   beside the glass; Rack a value box with small flat keys beside it; Heat a square box with square keys. Each body
+ *   always on a touch screen. Press is the cut with a rocker block beside it, below. Device is one field with a key
+ *   at each end; Rack a value box with small flat keys beside it; Heat a square box with square keys. Each body
  *   carries data-body on its field and never changes a prop, a key or what a screen reader hears.
  * - Accessibility: the input is a spinbutton named by the label, with aria-valuenow, -valuemin, -valuemax and the
  *   value and unit as aria-valuetext. The steppers are named "Decrease seats" and "Increase seats". The note is linked

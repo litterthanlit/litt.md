@@ -21,7 +21,7 @@ function Frame({ label, className = "", children }: { label: string; className?:
     <div
       role="group"
       aria-label={label}
-      className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line " + className}
+      className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}
     >
       {children}
     </div>

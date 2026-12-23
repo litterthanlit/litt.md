@@ -322,14 +322,13 @@ function RecorderOpenDemo() {
   );
 }
 
-/* The same panel body, without the dialog: clean surface + 1px hairline + smoked LCD status pill. */
+/* The same panel body, without the dialog: a plate of the body with its count along the foot. */
 function RecorderPanelDemo({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [status, setStatus] = useState<{ text: string; detail?: string } | null>(null);
   return (
     <div
-      data-part="screen"
-      className="w-full min-w-0 max-w-140 overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-float forced-colors:border"
+      className="w-full min-w-0 max-w-140 overflow-hidden rounded-surface text-fg [background:var(--plate-face)] shadow-[var(--plate-edge),var(--shadow-float)] forced-colors:border"
     >
       <CommandPanel
         groups={TAKE_GROUPS}
@@ -480,8 +479,7 @@ function RecorderPanelTile() {
   const [status, setStatus] = useState<{ text: string; detail?: string } | null>(null);
   return (
     <div
-      data-part="screen"
-      className="w-full min-w-0 max-w-md overflow-hidden rounded-surface border border-line bg-cut text-fg shadow-float [--cmd-list-max:10rem] forced-colors:border"
+      className="w-full min-w-0 max-w-md overflow-hidden rounded-surface text-fg [background:var(--plate-face)] shadow-[var(--plate-edge),var(--shadow-float)] [--cmd-list-max:10rem] forced-colors:border"
     >
       <CommandPanel
         groups={TAKE_GROUPS}

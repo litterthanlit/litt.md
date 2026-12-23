@@ -261,8 +261,8 @@ export function EventTape({
         </div>
       </div>
 
-      <div data-part="well" className="min-w-0 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border">
-        <div data-part="window" className="relative overflow-hidden rounded-control bg-slot shadow-(--slot-shade)">
+      <div className="min-w-0">
+        <div data-part="window" className="relative overflow-hidden rounded-control bg-slot shadow-(--slot-shade) forced-colors:border">
           <div
             role="listbox"
             tabIndex={0}

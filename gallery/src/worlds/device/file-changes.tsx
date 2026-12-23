@@ -3,7 +3,7 @@
  *
  * - Frameless hairlines: the title, the aggregate +/- counts and a recessed lamp along the top; a keyboard-navigable
  *   file list (`gap-0`) wearing Device's cobalt selection bar (`bg-select text-select-ink`); the selected file's diff in
- *   mono, parted by hairlines; sculpted keys beside a smoked-LCD readout at the foot.
+ *   mono, parted by hairlines; sculpted keys beside a readout at the foot.
  * - Colour rule: monochrome surfaces and ink, mono for paths and diff lines, cobalt strictly on the selected row, orange
  *   strictly inside the tiny waiting lamp. Every state is also spoken in words.
  * - Sound and R4: silent and still at rest. Stepping through files (`notch`) and the keys (`key-down`) answer a real
@@ -22,7 +22,7 @@ const KEY =
 
 const WORD = { kept: "Kept", undone: "Undone", pending: "Waiting" } as const;
 
-/** Device: hairline rows with a cobalt selection, the selected diff in mono, and keys with an LCD readout. */
+/** Device: hairline rows with a cobalt selection, the selected diff in mono, each line marked by its sign, and keys with a readout. */
 export function FileChangesDeviceBody({ review, onDecide, className = "" }: FileChangesBodyProps) {
   const uid = useId();
   const { play } = useSound();
@@ -105,19 +105,25 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
         </div>
       )}
 
+      {/* The sign has its own column, so a wrapped line hangs under its code. */}
       {active && diffLines.length > 0 && (
-        <div className="grid min-w-0 gap-0.5 rounded-well border border-line bg-surface-1 px-2.5 py-2 font-mono text-caption">
-          {diffLines.map((l, i) => (
-            <div
-              key={i}
-              className={
-                "truncate pl-2 " +
-                (l.startsWith("+") ? "border-l-2 border-fg text-fg" : l.startsWith("-") ? "border-l-2 border-line-strong text-fg-subtle line-through" : "border-l-2 border-transparent text-fg-muted")
-              }
-            >
-              {l}
-            </div>
-          ))}
+        <div className="grid min-w-0 gap-0.5 px-2.5 font-mono text-caption">
+          {diffLines.map((l, i) => {
+            const sign = l.startsWith("+") ? "+" : l.startsWith("-") ? "-" : "";
+            return (
+              <div key={i} className={"grid min-w-0 grid-cols-[2ch_minmax(0,1fr)] " + (sign === "+" ? "text-fg" : "text-fg-muted")}>
+                {sign ? (
+                  <span /* status-ok: a diff sign */ className={"font-title " + (sign === "-" ? "text-danger" : "text-fg")}>
+                    <span aria-hidden="true">{sign}</span>
+                    <span className="sr-only">{sign === "-" ? "removed " : "added "}</span>
+                  </span>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
+                <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{sign || l.startsWith(" ") ? l.slice(1) : l}</span>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -150,13 +156,6 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
             </>
           )}
         </div>
-        <span
-          data-part="lcd"
-          className="inline-flex shrink-0 items-center gap-2 rounded-control bg-field px-2.5 py-1 text-caption tabular-nums text-field-ink shadow-(--lcd-edge) forced-colors:border"
-          style={{ backgroundImage: "var(--lcd)" }}
-        >
-          {rows.length} {rows.length === 1 ? "FILE" : "FILES"} · {status.toUpperCase()}
-        </span>
       </div>
 
       <span role="status" aria-live="polite" className="sr-only">

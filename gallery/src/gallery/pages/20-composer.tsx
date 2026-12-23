@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   summary:
     "Where the person writes to an agent: what you write sits on one paper with no frame inside it, the context chips are quiet, the model is a ghost button and Send is the one primary action, with its key. Send turns into Stop while the agent answers. Only colors and the edge fade, on the instant tier, and a context chip enters on the responsive tier.",
   summaryByWorld: {
-    device: "Where the person writes to an agent: a prompt line on LCD glass set in a bezel, the files as lit cells on the glass, and a row of keys under it, where Send is the accent key and turns into Stop while the agent answers. Focus rings the bezel in steps on the instant tier, and the box never moves.",
+    device: "Where the person writes to an agent: a prompt typed in one well cut into the body, the files as chips in it, and a row of keys along its foot, where Send is the accent key and turns into Stop while the agent answers. Focus rings the well in steps on the instant tier, and the box never moves.",
   },
   tiers: ["instant", "responsive"],
 };
@@ -171,7 +171,7 @@ function PhoneChat() {
     <div
       role="group"
       aria-label="A chat on a phone"
-      className="flex h-136 w-full max-w-sm flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line"
+      className="flex h-136 w-full max-w-sm flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0"
     >
       <div className="grid flex-1 content-start gap-4 p-4">
         <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">The Halo build failed again. Can you look?</p>
