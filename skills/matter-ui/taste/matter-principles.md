@@ -60,6 +60,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 ### Rack (pro audio, live instruments, multi-parameter control)
 - **Material & aesthetic:** Ableton-inspired dense studio panels with zero-offset `1px` outlines (`0px` cast), high-information density, dark/light calibrated grey surfaces, track-colored data clips (`--data-*-tint`), and yellow leads: `--accent` (`#ffc933`) fills the one primary action on a screen and a switch that is on. Never text, never a link (outlines carry contrast by day), never data: a single series is drawn in ink, and track clips keep their `--data-*-tint`.
 - **Type & motion:** Inter (`--font-sans`), frame-instant cuts (`0` travel).
+- **Lined up:** when an edge you drag or move by key meets another, one ink hairline runs the panel's height at that edge, and the value says "lined up". It cuts in and out, never fades, shows only after you have moved something, and only where knowing it helps. Only Rack has it.
 
 ### Heat (night racing menus, live events, HUD telemetry)
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber selection fill/outline (`--accent`, ink on amber by day, amber words/rings by night). Zero cast or glow; fast directional entrance and instant exit.

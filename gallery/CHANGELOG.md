@@ -17,6 +17,13 @@ A deletion that cannot be undone now asks you to type the thing's name, in every
 - **changed** `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`: The panel is solid in every world, so nothing on the page shows through behind the title, and in forced colors it has a border. In Plain the two keys stand 20px apart, clear of the corner marks.
 - **changed** `matter`, `flat-matter`: In Depth a disabled button lies flat, with a faint tint and paler words, and no longer looks like a white key waiting to be pressed. A dialog's description and a field's label grow with the reader's text size. Reinstall `matter` to get both.
 
+## 2027-02-28 · One hairline when edges line up
+
+In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.
+
+- **added** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: `lineUp(moving, fixed)` in `hand.ts` returns the fixed edge that a moving edge lines up with, within half a px, or null. `HAIRLINE` is the look of the line: 1px of ink over the content, `CanvasText` in forced colors.
+- **changed** `resizable`, `press-resizable`, `flat-resizable`, `device-resizable`, `plain-resizable`, `rack-resizable`, `heat-resizable`, `matte-resizable`: In Rack, when the upright divider you move lines up with another one in the outermost group, an ink hairline runs the group's full height there and the handle's value says "lined up". The line goes when a divider that made it is removed. Nothing snaps. Nothing to change in your code.
+
 ## 2027-02-25 · Avatar's fallback on a server-rendered page
 
 - **fixed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: A photo that fails before the page hydrates now gives way to the initials. In a server-rendered app such as Next.js the error came before React was listening, so the broken picture stayed.
