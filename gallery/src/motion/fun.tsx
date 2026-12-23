@@ -1,6 +1,6 @@
 /**
  * Fun mode: a trial, off unless a <FunMode> is on above the components. While it runs, the gallery's Customize panel is
- * where a viewer turns it on (Motion: Calm or Fun), the way the neutrals were split-tested before Stone was locked in.
+ * where a viewer turns it on (Motion: Calm or Fun), the way the neutrals were split-tested before they were locked in.
  *
  * The one rule: fun mode changes how things move, never how they look at rest. A component in fun mode comes to rest
  * on exactly the frame it draws with fun mode off, and with fun mode off it runs the code it always ran. The fun is in

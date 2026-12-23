@@ -4,7 +4,7 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2027-03-01 · Matte: white fields, a slab slider, forms on paper, and a card that fills
+## 2027-03-08 · Matte: white fields, a slab slider, forms on paper, and a card that fills
 
 Reinstall `matter` first: the new field, slab, sheet and card looks live in it. Then reinstall the parts you use. The other worlds get `CardProgress` and calmer sliders, and look the same otherwise.
 
@@ -18,6 +18,51 @@ Reinstall `matter` first: the new field, slab, sheet and card looks live in it. 
 - **added** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: `--matte-card-tint`, `--matte-card-fill-dur`, `--matte-card-fill-ease` and `--matte-card-clear-dur`, by day and at night, and the rules that draw the tint. In a shadcn app the tint and the greys on it follow your `--card` and `--muted-foreground`.
 - **fixed** `button`, `matte-button`: In Matte a disabled button can be read. Its words are darker, and a hairline ring holds a key's shape. A ghost stays words alone.
 - **changed** `matter`, `matte-matter`, `button`, `input`, `select`, `matte-button`, `matte-input`, `matte-select`: Matte's controls are 32, 44 and 56px tall, the same as every other world. The other worlds are unchanged. They were 32, 40 and 48. A medium button or field is 4px taller and a large button 8px, so check a layout that was set to the old heights. To keep them, set `--control-md: 40px` and `--control-lg: 48px` after the tokens.
+
+## 2027-03-07 · Depth: light and a stretching bead
+
+Buttons and cards in Depth catch light that follows your pointer, and the slider's bead stretches as you throw it. Both are on by default. Reinstall `matter` (it draws the light) and `motion` first, then `button`, `card` and `slider`. No other world looks or behaves differently.
+
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Ships the light's look and its three `--flat-light-*` colours, which only Depth draws.
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Ships `motion/light.tsx`, whose `<Light />` sits inside a button or a card. `card` now installs `motion`, which it did not need before. The page has one pointer listener however many there are, and none of it runs on touch, inside `StillMotion`, with reduced motion or transparency, or in forced colors.
+- **changed** `button`, `card`, `flat-button`, `flat-card`, `press-card`, `device-card`, `plain-card`, `rack-card`, `heat-card`, `matte-card`: In Depth the rim of a primary or secondary button, and of a paper card, catches the light, up to three at once, the nearest ones. A primary takes it on its rim only. By day a card takes it on its rim only. Ghost, danger, disabled and busy buttons, dialog footers and anything under an open dialog stay as they were. Nothing to change in your code.
+- **changed** `slider`, `flat-slider`, `matte-slider`: In Depth the bead lengthens the way your hand moves it and springs back round, inside the track, and an arrow key moves it at once with no glide. Reduced motion keeps it round. Matte keeps its round bead and its glide.
+- **changed** `slider`, `press-slider`, `flat-slider`, `device-slider`, `plain-slider`, `rack-slider`, `heat-slider`, `matte-slider`: A drag by mouse or finger no longer draws the keyboard's focus ring. Focus still goes to the thumb, and the first arrow key shows the ring. Nothing to change in your code.
+
+## 2027-03-06 · A list that starts with its own first row
+
+- **added** `add-row`, `press-add-row`, `flat-add-row`, `device-add-row`, `plain-add-row`, `rack-add-row`, `heat-add-row`, `matte-add-row`: The last row of a list, and the only one while it is empty, for things a name is enough to make. Press it and it is a field in the same place: Enter adds and keeps it open, Escape closes it, and a refused name says why under the field. It can sit in a form, which it never submits, and in a dialog or popover, where the first Escape closes the field and the next one the overlay.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: `List` takes `children`, rows of your own after the items such as an `AddRow`. With one, an empty list shows it and no `empty` line.
+- **changed** `projects`: A project is made from its name in the last row, which replaces the New project button. Install it again to get `add-row`.
+- **fixed** `approval`, `press-approval`, `flat-approval`, `device-approval`, `plain-approval`, `rack-approval`, `heat-approval`, `matte-approval`: In Plain the corner brackets of Allow once no longer run into Deny or past the card.
+- **changed** `states`, `press-states`, `flat-states`, `device-states`, `plain-states`, `rack-states`, `heat-states`, `matte-states`: Words in a comment: where a name is enough, use `AddRow` instead of `Empty`. Nothing to change in your code.
+
+## 2027-03-05 · Heat's figure widens, and black by day
+
+A Gauge's figure in Heat is as wide as its value, and an app can keep Heat black all day. Reinstall `matter` or `heat-matter` first, load Saira with its width axis (wdth 75 to 125), then reinstall the parts you use.
+
+- **changed** `matter`, `heat-matter`: Adds `.matter-climb`, which in Heat draws a figure as wide as its value: 75% of the width at the start of the range, 125% at the end, with room for the widest kept. A held pointer, keys on a slider and reduced motion get the width at once. Load Saira as `family=Saira:wdth,wght@75..125,400;75..125,500;75..125,600`; without the axis the figure keeps one width. By day the warning mark is a burnt orange, at least 3:1 on Heat's paper and surfaces. Black by day needs no new token: put `data-theme="dark"` beside `data-material="heat"` on `<html>`.
+- **changed** `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `matte-matter`: Carry the new Heat warning mark among the raw tokens. Nothing these worlds draw changes.
+- **changed** `gauge`, `heat-gauge`: In Heat a `figure` is the large figure and widens as it climbs, set smaller where it would not fit the opening. A gauge with no `figure` reads as it did.
+- **changed** `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `matte-gauge`: The figure is a part a world can replace. Nothing these gauges draw changes.
+- **changed** `composer`, `heat-composer`: In Heat a removable attachment has the same plain 1px line on all four sides. The amber stripe down its left side is gone, and the remove button says it can go.
+
+## 2027-03-04 · Mist blue, and a key that stays down
+
+Press's body is painted mist blue and its keys stay white, and a Button that is working stays down in place of spinning. Reinstall `matter` first, then `button`.
+
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Press's neutrals are a cool painted body in place of white and slate, by day and by night: the ground takes the most of the blue and the keys the least. The accent is still Blue 4. So that words and marks keep their contrast on it, the data hues and the success and info inks are a step deeper in light; the link tone is deeper in light and much paler in dark, and the red of danger words is paler in dark. The optional pink's fill is a little more violet in dark, and dark glass is blue grey. When you ask for `data-accent="blue"` or `"pink"`, Flat and Plain read the link tone and the pink from here, and Matte reads the pink fill. A chart's floor in Press is a step lighter than a tray by day (`--plot`). The focus ring by night is lighter, and Flat and Plain take it too when you ask for `data-accent="blue"`.
+- **changed** `chart`, `sparkline`, `press-chart`, `press-sparkline`, `plain-chart`, `plain-sparkline`: In Press the plot's floor is lighter by day, so every data mark keeps 3:1 on it. Nothing to change in your code.
+- **changed** `sign-in`: In Press by night the link that stands alone is underlined.
+- **changed** `agent-workspace`: In Press, keys that are working stay down, a message waits in the box until the last one is answered and focus stays in the box after Send, hovering a key keeps it white, and status words are ink beside a coloured mark.
+- **changed** `cart`, `press-cart`, `flat-cart`, `device-cart`, `plain-cart`, `rack-cart`, `heat-cart`, `matte-cart`: Words in comments. Nothing to change in your code.
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: While `pending`, Press's key stays down with its wall gone and a shade over it, with no spinner, and rises when the work ends. The words and the width hold, focus stays and a second press does nothing. Forced colors still shows the spinner. The other worlds keep theirs. Nothing to change in your code.
+- **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`, `agent-workspace`, `env-switch`, `press-env-switch`: Words in a comment. Nothing to change in your code.
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Words in a comment. Nothing to change in your code.
+
+## 2027-03-02 · Matte in an app whose radius is in rem
+
+- **fixed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Matte takes its corners from your app's `--radius`. A part that moves crashed the page when that was not written in px, as in a new shadcn app (`0.625rem`). Any CSS length now works. Reinstall `motion` with `--overwrite`.
 
 ## 2027-02-28 · One hairline when edges line up
 

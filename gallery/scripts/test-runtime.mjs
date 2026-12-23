@@ -17,7 +17,11 @@ const bundle = await build({
       export { createRoot } from "react-dom/client";
       export { flushSync } from "react-dom";
       export { CardProgress } from "@/components/card";
+      export { AddRow } from "@/components/add-row";
+      export { Confirm } from "@/components/confirm";
       export { CHECKPOINTS, Checkpoints } from "@/components/checkpoints";
+      export { Dialog, DialogDrawer } from "@/components/dialog";
+      export { Popover } from "@/components/popover";
       export { ParallelAgents } from "@/components/parallel-agents";
       export { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
       export { RollingNumber } from "@/components/stat";
@@ -29,6 +33,106 @@ const bundle = await build({
   define: { __MATTER_UI_VERSION__: '"test"', "process.env.NODE_ENV": '"production"' },
 });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+
+/** AddRow inside what a product puts it in: an overlay that closes on Escape, a form that submits on Enter, and a hand
+    that misses the field. Each runs on a fresh page. */
+async function addRow() {
+  const open = async (material, markup, width = 1280) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", (route) => route.fulfill({ contentType: "text/html", body: `<html data-material="${material}"><body>${markup}</body></html>` }));
+    await page.goto("http://localhost/");
+    await page.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
+    // No Tailwind here: only what decides where the row can be pressed, its two layers in one cell and the unseen one out of reach.
+    await page.addStyleTag({ content: ".relative { position: relative } .invisible { visibility: hidden } li[data-add-row] { display: grid } li[data-add-row] > :is(button, button + div) { grid-area: 1 / 1 }" });
+    await page.addScriptTag({ content: bundle.outputFiles[0].text });
+    await page.evaluate(() => {
+      window.added = [];
+      window.closes = 0;
+      window.submits = 0;
+      window.list = () => parts.h("ul", null, parts.h(parts.AddRow, { label: "New folder", first: "Make your first folder", empty: true, onAdd: (name) => { added.push(name); } }));
+    });
+    const row = page.getByRole("button", { name: /New folder|Make your first folder/ });
+    const field = page.getByRole("textbox", { name: "New folder" });
+    return { page, errors, row, field };
+  };
+  const count = (page, key) => page.evaluate((k) => window[k], key);
+
+  for (const [material, part, width] of [["matte", "Dialog", 1280], ["press", "Dialog", 1280], ["plain", "Dialog", 1280], ["matte", "DialogDrawer", 1280], ["matte", "Popover", 1280], ["matte", "Popover", 390]]) {
+    const { page, errors, row, field } = await open(material, "<div id=\"root\"></div>", width);
+    await page.evaluate((name) => {
+      const props = { title: "Folders", open: true, onOpenChange: (on) => { if (!on) closes++; } };
+      if (name === "Popover") props.trigger = parts.h("button", { type: "button" }, "Folders");
+      parts.createRoot(document.getElementById("root")).render(parts.h(parts[name], props, list()));
+    }, part);
+    const where = `${part} at ${width}, ${material}`;
+    await row.click();
+    await field.pressSequentially("Trav");
+    await page.keyboard.press("Escape");
+    assert.equal(await count(page, "closes"), 0, `${where}: the first Escape leaves the overlay open`);
+    assert.equal(await field.count(), 0, `${where}: the first Escape closes the field`);
+    assert.equal(await row.evaluate((e) => e === document.activeElement), true, `${where}: the first Escape returns focus to the row`);
+    await page.keyboard.press("Escape");
+    assert.equal(await count(page, "closes"), 1, `${where}: the next Escape closes the overlay`);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+
+  {
+    const { page, errors, row, field } = await open("matte", "<div id=\"root\"></div>");
+    // A React form around the list, as a settings page has: a submit from anything inside it reaches its onSubmit.
+    await page.evaluate(() => {
+      const form = parts.h("form", { onSubmit: (e) => { e.preventDefault(); submits++; } }, list(), parts.h("button", null, "Save"));
+      parts.createRoot(document.getElementById("root")).render(form);
+    });
+    await row.click();
+    assert.equal(await page.locator("form form").count(), 0, "in a form: the row brings no form of its own");
+    await field.fill("Travel");
+    await page.keyboard.press("Enter");
+    assert.deepEqual(await count(page, "added"), ["Travel"], "in a form: Enter adds");
+    await field.fill("Brand");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    assert.deepEqual(await count(page, "added"), ["Travel", "Brand"], "in a form: Add adds");
+    await field.fill("にほん");
+    await field.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 229, text: "\r" });
+    assert.deepEqual(await count(page, "added"), ["Travel", "Brand"], "in a form: Enter while composing adds nothing");
+    await field.fill("");
+    await page.keyboard.press("Enter");
+    assert.equal(await count(page, "submits"), 0, "in a form: nothing the row does submits the form around it");
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+
+  {
+    const { page, errors, row, field } = await open("matte", "<div id=\"root\"></div>");
+    await page.evaluate(() => parts.createRoot(document.getElementById("root")).render(list()));
+    const icon = page.locator("li[data-add-row] svg >> visible=true").first();
+    const kept = async (what, value) => {
+      assert.equal(await field.count(), 1, `${what}: the row stays open`);
+      assert.equal(await field.evaluate((e) => e === document.activeElement), true, `${what}: focus stays in the field`);
+      assert.equal(await field.inputValue(), value, `${what}: what was typed stays`);
+    };
+    await row.locator("svg").dblclick();
+    await kept("a double press on the closed row's plus", "");
+    for (const value of ["", "Trav"]) {
+      await field.fill(value);
+      await icon.click();
+      await kept("a press on the plus", value);
+      await icon.dblclick();
+      await kept("a double press on the plus", value);
+      const box = await field.evaluate((e) => { const r = e.closest("li > :first-child, li > form, li > div").getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+      for (const [x, y] of [[box.x + 1, box.y + 1], [box.x + box.w - 2, box.y + box.h - 2]]) {
+        await page.mouse.click(x, y);
+        await kept("a press on the row's edge", value);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+}
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -132,7 +236,27 @@ try {
   });
   assert.deepEqual(calls, [["one", "restore", "one"], ["one", "cartLinesAdd", "one"], ["two", "cartCreate", null], ["two", "cartLinesAdd", "two"]]);
   assert.deepEqual(errors, []);
-  console.log("Passed checkpoint rewind, merge cancellation, card progress words and cart queue checks.");
+  await addRow();
+
+  // Matte's corner is the host's --radius, and a stock shadcn app writes it in rem.
+  for (const radius of ["0.625rem", "calc(0.5rem + 2px)", "10px"]) {
+    const host = await browser.newPage();
+    host.on("pageerror", (e) => errors.push(`--radius: ${radius}: ${e.message}`));
+    await host.route("**/*", (route) => route.fulfill({ contentType: "text/html", body: '<html data-material="matte"><body><div id="root"></div></body></html>' }));
+    await host.goto("http://localhost/");
+    await host.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
+    await host.addStyleTag({ content: `:root { --radius: ${radius}; }` });
+    await host.addScriptTag({ content: bundle.outputFiles[0].text });
+    await host.evaluate(() => {
+      const { createRoot, flushSync, h, Confirm } = parts;
+      flushSync(() => createRoot(document.getElementById("root")).render(h(Confirm, { label: "Slide to publish", onConfirm: () => {} })));
+    });
+    assert.ok(await host.getByRole("button").count(), `Confirm draws with --radius: ${radius}`);
+    assert.equal(await host.locator("html > div").count(), 0, "nothing is left behind by the measuring");
+    await host.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log("Passed checkpoint rewind, merge cancellation, card progress words, cart queue, add row and host radius checks.");
 } finally {
   await browser.close();
 }

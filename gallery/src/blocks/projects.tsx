@@ -3,16 +3,18 @@
  * parts, to copy and make your own. Swap the sample projects at the top for yours (the Project shape is the list's);
  * the toolbar, the views and the empty states stay.
  *
- * A title with the count, then one toolbar: the status filters, a search field, a list or grid switch and New project,
- * the one accent fill. The rows are a List: a title, one grey line and one grey value, with no lines between them. Every empty case says
- * why and offers the way back: a search with no match clears the search, and an empty status shows everything.
+ * A title with the count, then one toolbar: the status filters, a search field and a list or grid switch. The rows are a
+ * List: a title, one grey line and one grey value, with no lines between them. A project needs only a name, so the last
+ * row makes one (AddRow), and with no projects yet it is the only thing under the toolbar. Every empty result says why
+ * and offers the way back: a search with no match clears the search, and an empty status shows everything.
  * Cards ticked in the grid bring up the action bar at the bottom of the view, which says how many in words, with Archive for all of them at once.
  * Render it inside your app's shell (the dashboard block's AppShell, for one).
  */
 import { useState } from "react";
 import { ActionBar } from "@/components/action-bar";
+import { AddRow } from "@/components/add-row";
 import { Button } from "@/components/button";
-import { ArchiveIcon, PlusIcon } from "@/components/icons";
+import { ArchiveIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { List, ProjectFilters, ProjectGrid, ProjectsEmpty, matchesFilter, projectItem, type Project, type ProjectFilter } from "@/components/list";
 import { Segmented } from "@/components/segmented";
@@ -60,26 +62,22 @@ export function Projects() {
     setSelected([]);
   };
 
-  /* A new project is a draft at the top. Live and Review would hide it, so the filter goes back to All. */
-  const create = () => {
-    const n = projects.length - PROJECTS.length + 1;
-    setProjects([{ id: `new-${n}`, name: n === 1 ? "Untitled project" : `Untitled project ${n}`, client: "Halo Studio", deploy: "No deploy yet", status: "draft", updated: "2026-10-21", cover: "blank" }, ...projects]);
+  /* A new project is a draft at the foot, above the row that made it. Live and Review would hide it, so the filter goes
+     back to All. */
+  const create = (name: string) => {
+    if (projects.some((p) => p.name.toLowerCase() === name.toLowerCase())) return `There is already a project called ${name}.`;
+    setProjects((all) => [...all, { id: `new-${name.toLowerCase()}`, name, client: "Halo Studio", deploy: "No deploy yet", status: "draft", updated: "2026-10-21", cover: "blank" }]);
     if (filter === "live" || filter === "review") setFilter("all");
     setQuery("");
   };
 
   return (
     <div className="@container grid w-full grid-cols-1 gap-8">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="grid gap-1">
-          <Heading level={1} className="text-h1 text-fg">Projects</Heading>
-          <p className="text-body text-fg-muted">
-            {count(projects.length, "project")}, {count(live, "live", "live").toLowerCase()}.
-          </p>
-        </div>
-        <Button variant="primary" size="sm" icon={<PlusIcon />} onClick={create}>
-          New project
-        </Button>
+      <header className="grid gap-1">
+        <Heading level={1} className="text-h1 text-fg">Projects</Heading>
+        <p className="text-body text-fg-muted">
+          {count(projects.length, "project")}, {count(live, "live", "live").toLowerCase()}.
+        </p>
       </header>
 
       <div className="flex flex-wrap items-center gap-4">
@@ -105,23 +103,30 @@ export function Projects() {
         </div>
       </div>
 
-      {query.trim() && !found.length ? (
-        <Empty title={`No project matches “${query.trim()}”.`} action={<Button size="sm" onClick={() => setQuery("")}>Clear search</Button>}>
-          Search looks at names, clients and tags.
-        </Empty>
-      ) : view === "grid" ? (
-        <ProjectGrid
-          projects={found}
-          filter={filter}
-          selectedIds={selected}
-          onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
-          onClearFilter={() => setFilter("all")}
-        />
-      ) : shown.length ? (
-        <List items={shown.map(projectItem)} label="Projects" />
-      ) : (
-        <ProjectsEmpty filter={filter} onClearFilter={() => setFilter("all")} />
-      )}
+      {/* One group, so the row that makes a project sits at the foot of whichever view is showing. */}
+      <div className="grid gap-2">
+        {!projects.length ? null : query.trim() && !found.length ? (
+          <Empty title={`No project matches “${query.trim()}”.`} action={<Button size="sm" onClick={() => setQuery("")}>Clear search</Button>}>
+            Search looks at names, clients and tags.
+          </Empty>
+        ) : view === "grid" ? (
+          <ProjectGrid
+            projects={found}
+            filter={filter}
+            selectedIds={selected}
+            onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
+            onClearFilter={() => setFilter("all")}
+          />
+        ) : shown.length ? (
+          <List items={shown.map(projectItem)} label="Projects" />
+        ) : (
+          <ProjectsEmpty filter={filter} onClearFilter={() => setFilter("all")} />
+        )}
+
+        <ul className="grid w-full">
+          <AddRow label="New project" first="Make your first project" empty={!projects.length} hint="A new project starts as a draft." onAdd={create} />
+        </ul>
+      </div>
 
       {/* The grid's selection: what to do with the cards ticked. The list has no boxes, so the bar waits for the grid. */}
       {view === "grid" && (

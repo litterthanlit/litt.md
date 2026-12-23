@@ -11,6 +11,8 @@
  * - Press, here: a recessed tray (--tray, --tray-shade) holds the question in a cut-in field (--cut, --cut-shade) and the
  *   keys under it are the world's Buttons, which sink --press-depth. Depth, worlds/flat/approval.tsx: the same card on one
  *   white paper with glass buttons. Plain, Device, Rack and Heat draw the Press body in their own tokens.
+ * - Plain's primary stands in corner brackets outside its own box, so its action row keeps wider gaps and an inset at
+ *   both ends, and nothing runs into them.
  * - One contract, two bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the template of the
  *   question, the keys, the focus after an answer and the live status. It resolves them once into ApprovalBodyProps and
  *   renders the body the material picks (byWorld).
@@ -137,6 +139,7 @@ function ApprovalPressBody({
 }: ApprovalBodyProps) {
   const description = risk ? riskId : undefined;
   const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1";
+  const gaps = "gap-2 in-[[data-material=plain]]:gap-x-6";
   return (
     <div
       data-body="press"
@@ -159,11 +162,11 @@ function ApprovalPressBody({
         </p>
       </div>
       <div className="grid min-w-0">
-        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 " + (answer ? "invisible" : "")}>
+        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end in-[[data-material=plain]]:px-2.5 " + gaps + (answer ? " invisible" : "")}>
           <Button size="sm" type="button" className={"mr-auto " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow
           </Button>
-          <div className="flex min-w-0 flex-wrap justify-end gap-2">
+          <div className={"flex min-w-0 flex-wrap justify-end " + gaps}>
             <Button size="sm" type="button" className={control} variant="secondary" aria-describedby={description} aria-keyshortcuts="Escape" onClick={() => decide("deny")}>
               Deny
             </Button>

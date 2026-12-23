@@ -27,17 +27,17 @@ export type Take = {
  * starts. Every id must be a part in its world: playground.mjs fails when one is not, so a set never shrinks unseen.
  */
 const SET: Record<Material, string[]> = {
-  press: ["approval", "plan", "env-switch", "run-list", "stat", "button", "switch", "segmented", "slider", "input", "select", "menu"],
+  press: ["add-row", "approval", "plan", "env-switch", "run-list", "stat", "button", "switch", "segmented", "slider", "input", "select"],
   /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
      things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, vu-meter, run, spotlight-card, stat) stays
      in the gallery's shelves, not in the set. */
-  flat: ["distribution", "confirm", "agent-mark", "run", "approval", "parallel-agents", "composer", "context-meter", "file-changes", "fling-ruler", "card-toss", "card-picker", "audio-player", "date-picker", "knob", "checkpoints", "command-menu", "heatmap", "step-sequencer", "tool-permissions"],
-  device: ["agent-mark", "run", "code-input", "button", "toast", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoints", "parallel-agents"],
-  plain: ["run", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs", "dialog"],
-  rack: ["parallel-agents", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented", "switch"],
+  flat: ["add-row", "distribution", "confirm", "agent-mark", "run", "approval", "parallel-agents", "composer", "context-meter", "file-changes", "fling-ruler", "card-toss", "card-picker", "audio-player", "date-picker", "knob", "checkpoints", "command-menu", "heatmap", "step-sequencer", "tool-permissions"],
+  device: ["add-row", "agent-mark", "run", "code-input", "button", "toast", "file-browser", "command-menu", "memory-bank", "event-tape", "context-meter", "checkpoints"],
+  plain: ["add-row", "run", "form", "input", "select", "checkbox", "button", "table", "details", "callout", "breadcrumb", "tabs"],
+  rack: ["add-row", "parallel-agents", "clip-launcher", "device-rack", "step-sequencer", "slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field", "segmented"],
   /* Matte, the default: the everyday parts a product is made of, twelve, for Nick to inspect at the top. The table is not here (it has no Flat-like page), and the crew and agent parts are Depth's (meta.worlds), so the twelve-part cap leaves them in /depth. */
-  matte: ["button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip", "menu"],
-  heat: ["agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress", "toast"],
+  matte: ["add-row", "button", "input", "select", "switch", "checkbox", "segmented", "tabs", "dialog", "toast", "command-menu", "tooltip"],
+  heat: ["add-row", "agent-throttle", "pursuit-meter", "lap-timer", "tune-menu", "menu", "tabs", "segmented", "button", "slider", "stat", "progress"],
 };
 
 /** Every component page in the world, in the sidebar's order. */

@@ -60,8 +60,8 @@ const THEMES = [
 
 /** The theme, one choice for the header, the overview's deck and the canvas (customize-state.tsx owns it). */
 export function useTheme(): [ThemeChoice, (t: ThemeChoice) => void] {
-  const { theme, setTheme } = useCustomize();
-  return [theme, setTheme];
+  const { shownTheme, setTheme } = useCustomize();
+  return [shownTheme, setTheme];
 }
 
 /** Segmented theme switch used by the Language Canvas toolbar. */

@@ -440,7 +440,7 @@ export default function InputPage() {
             title: "Project settings fields",
             code: "DeployFieldsDemo",
             caption:
-              "Cut-in fields for harbor-web: shallow recess below warm stone with a 3:1 edge, focus ring in Blue 4, and read-only region lying flat on surface-2.",
+              "Cut-in fields for harbor-web: shallow recess below the painted body with a 3:1 edge, focus ring in Blue 4, and read-only region lying flat on surface-2.",
           },
           flat: {
             demo: <SiteFieldsDemo />,

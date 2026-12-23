@@ -12,12 +12,16 @@
  *   bead, and clipped by the track; the bead rides on the same translate. Held, the bead squeezes a little under the
  *   finger (0.85) on the instant tier; a jump glides on the responsive spring; a drag follows 1:1. The ring for
  *   keyboard focus goes on the bead, since the root is invisible.
+ * - In Depth the bead also stretches the way a hand moves it (Bead), and a key moves it at once. Reduced motion keeps
+ *   it round, and so does Matte.
  * - It takes the contract the Slider and the RangeSlider resolve (SliderBodyProps): the props, the keys and the hand
  *   are theirs. A range fills the band between its two beads, and its label row says its span.
  */
 import * as RadixSlider from "@radix-ui/react-slider";
-import type { CSSProperties } from "react";
-import type { SliderBodyProps } from "@/components/slider";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { motion, useMotionValue, useSpring, useTransform, type MotionStyle } from "motion/react";
+import { useMaterial, useMotionDial } from "@/motion";
+import type { SliderBodyProps, SliderBodyCap } from "@/components/slider";
 
 /* The root is as tall as the bead, with 8px above and below it so the row keeps the control's 44px, and a touch target
    (matter-target) that grows it to 44px for a finger. It has no face: the track is the recessed thing. */
@@ -48,15 +52,77 @@ const ringOf = " outline-2 outline-offset-2 outline-focus";
 const thumbTrack = "absolute inset-y-0";
 const thumbHidden = "block h-full w-2 opacity-0 focus-visible:outline-none";
 
+/* How much longer the bead gets at the most, how much rounder than round it springs back, and how speed (the value's
+   share of the travel a millisecond) becomes length. */
+const LONGEST = 0.42;
+const ROUNDEST = -0.12;
+const PER_SPEED = 340;
+/* Held, the bead is this much of its box. */
+const SQUEEZED = 0.85;
+/* Longer by --bead-long but never past --bead-room, and thinner as it goes. --bead-give is what a squeezed bead has
+   to spare inside its own box, which never leaves the track: a throw into an end still gives that much and springs. */
+const stretched =
+  " [transform:scaleX(min(var(--bead-long,1),max(var(--bead-room,9),var(--bead-give,1))))_scaleY(pow(min(var(--bead-long,1),max(var(--bead-room,9),var(--bead-give,1))),-0.62))]";
+
+/**
+ * The bead lengthens along the way it is going, keeping about its area, and springs back round when it stops. Only a
+ * hand stretches it: a key, or a value set from outside, moves it round. It grows about its centre, so it stays on the
+ * value and under the finger, and never by more than the track leaves it at either end.
+ */
+function Bead({ cap, className }: { cap: SliderBodyCap; className: string }) {
+  const speed = useMotionValue(0);
+  const eased = useSpring(speed, { stiffness: 640, damping: 24, mass: 0.6 }); /* matter-allow: the bead's own give, as studied: it follows a hand, so no tier fits it */
+  const long = useTransform(eased, (v) => 1 + Math.max(ROUNDEST, v));
+  const ref = useRef<HTMLSpanElement>(null);
+  const last = useRef({ p: cap.p, t: 0 });
+  const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const held = useRef(cap.held);
+  held.current = cap.held;
+  useEffect(() => () => clearTimeout(rest.current), []);
+  useLayoutEffect(() => {
+    const el = ref.current!;
+    const was = last.current;
+    const now = performance.now();
+    last.current = { p: cap.p, t: now };
+    if (cap.p === was.p) return;
+    /* The most it may be long here: half of the extra goes each way, and the track's end is p of the travel away. A
+       jump glides there, so both ends of the move count. It is set in the same frame as the move, so a spring still
+       settling can never carry the bead past the end. */
+    const near = Math.min(cap.p, 1 - cap.p, was.p, 1 - was.p);
+    el.style.setProperty("--bead-room", String(1 + (2 * near * (el.parentElement?.offsetWidth ?? 0)) / (el.offsetWidth || 24)));
+    if (!held.current) return;
+    /* Speed is over the whole time since the last move, so a slow drag across a coarse slider barely stretches it. */
+    const dt = Math.max(8, now - was.t);
+    speed.set(Math.min(LONGEST, (Math.abs(cap.p - was.p) / dt) * PER_SPEED));
+    clearTimeout(rest.current);
+    rest.current = setTimeout(() => speed.set(0), 60);
+  }, [cap.p, speed]);
+  return (
+    <span ref={ref} className={capBox} style={{ scale: cap.held ? SQUEEZED : 1, "--bead-give": cap.held ? 1 / SQUEEZED : 1 } as CSSProperties}>
+      <motion.span data-bead="" className={className + stretched} style={{ "--bead-long": long } as MotionStyle} />
+    </span>
+  );
+}
+
 const inset = (less = 0) => `calc(var(--sl-pad) - ${less}px)`;
 const insetX = (less = 0): CSSProperties => ({ left: inset(less), right: inset(less) });
 
 /** The Depth body: a thin recessed glass track with blue glass filling it up to a 24px glass bead, for one bead or two. */
-export function SliderFlat({ range, caps, fill, glide, held, plateRef, root, thumbs }: SliderBodyProps) {
+export function SliderFlat({ range, caps, fill, glide: jumps, held, plateRef, root, thumbs }: SliderBodyProps) {
+  /* Depth's own: the bead stretches, and a key moves it at once. Matte, which borrows this body, keeps its round bead
+     and its glide. */
+  const depth = useMaterial() === "flat";
+  const { reduced } = useMotionDial();
+  const stretches = depth && !reduced;
+  const [keyed, setKeyed] = useState(false);
+  const glide = jumps && !keyed;
   return (
     <RadixSlider.Root
       ref={plateRef}
       {...root}
+      onKeyDown={(e) => { if (depth) setKeyed(true); root.onKeyDown?.(e); }}
+      onKeyUp={() => setKeyed(false)}
+      onPointerDown={(e) => { setKeyed(false); root.onPointerDown?.(e); }}
       data-body="flat"
       data-no-drag=""
       data-held={held ? "" : undefined}
@@ -83,9 +149,13 @@ export function SliderFlat({ range, caps, fill, glide, held, plateRef, root, thu
       </span>
       {caps.map((cap, i) => (
         <span key={i} aria-hidden="true" className={capTravel + (glide ? glides : "")} style={{ ...insetX(), transform: `translateX(${((cap.p - 1) * 100).toFixed(3)}%)` }}>
-          <span className={capBox} style={{ scale: cap.held ? "0.85" : "1" }}>
-            <span className={capFace + (range ? (cap.ring ? ringOf : "") : ringOne)} />
-          </span>
+          {stretches ? (
+            <Bead cap={cap} className={capFace + (range ? (cap.ring ? ringOf : "") : ringOne)} />
+          ) : (
+            <span className={capBox} style={{ scale: cap.held ? SQUEEZED : 1 }}>
+              <span data-bead="" className={capFace + (range ? (cap.ring ? ringOf : "") : ringOne)} />
+            </span>
+          )}
         </span>
       ))}
       <RadixSlider.Track className={thumbTrack} style={insetX(4)}>
