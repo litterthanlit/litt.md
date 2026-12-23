@@ -7,10 +7,12 @@
 import * as RadixSlider from "@radix-ui/react-slider";
 import type { SliderBodyProps } from "@/components/slider";
 
-/* --sl-pad is where the contract's hand puts a cap's center at the start: 17px, so the slab is 28px at the lowest
-   value, still enough to take, and 3px inside the tray at the highest. */
+/* --slab is the slab at the lowest value: 28px, still enough to take, or as wide as its own two corners when they are
+   rounder than that, so its curve stays 3px inside the tray's. --sl-pad is where the contract's hand puts a cap's center
+   at the start, half that slab and the 3px. */
 const tray =
-  "matter-tray relative block h-control-md w-full cursor-grab touch-pan-y select-none rounded-control pl-(--sl-pad) [--sl-pad:17px] " +
+  "matter-tray relative block h-control-md w-full cursor-grab touch-pan-y select-none rounded-control pl-(--sl-pad) " +
+  "[--slab:max(28px,min(2*(var(--radius-control)-2px),var(--control-md)-6px))] [--sl-pad:calc(var(--slab)/2+3px)] " +
   "data-held:cursor-grabbing data-disabled:cursor-not-allowed forced-colors:border";
 const trayRing = " has-[:focus-visible]:outline-(length:--focus-width) has-[:focus-visible]:outline-offset-(--focus-gap) has-[:focus-visible]:outline-focus";
 
@@ -25,7 +27,7 @@ export function SliderMatte({ range, caps, held, disabled, plateRef, root, thumb
      animate. Every change is at once, a press on the tray as much as a drag or a key. */
   const from = range ? caps[0]!.p : 0;
   const to = caps[caps.length - 1]!.p;
-  const at = (p: number, shift: number) => `calc(${shift}px + ${p} * (100% - 34px))`;
+  const at = (p: number, shift: string) => `calc(${shift} + ${p} * (100% - var(--slab) - 6px))`;
   return (
     <RadixSlider.Root
       ref={plateRef}
@@ -41,11 +43,11 @@ export function SliderMatte({ range, caps, held, disabled, plateRef, root, thumb
         data-two={range ? "" : undefined}
         data-disabled={disabled || undefined}
         className="matter-slab pointer-events-none absolute inset-y-[3px]"
-        style={{ left: at(from, 3), width: `calc(28px + ${to - from} * (100% - 34px))` }}
+        style={{ left: at(from, "3px"), width: `calc(var(--slab) + ${to - from} * (100% - var(--slab) - 6px))` }}
       />
       {caps.map(
         (cap, i) =>
-          cap.ring && <span key={i} aria-hidden="true" className={gripRing} style={{ left: at(cap.p, i === 0 ? 10 : 24) }} />,
+          cap.ring && <span key={i} aria-hidden="true" className={gripRing} style={{ left: at(cap.p, i === 0 ? "10px" : "var(--slab) - 4px") }} />,
       )}
       <RadixSlider.Track className="absolute inset-y-0" style={{ left: "calc(var(--sl-pad) - 4px)", right: "calc(var(--sl-pad) - 4px)" }}>
         {thumbs.map(({ key, ...thumb }) => (
