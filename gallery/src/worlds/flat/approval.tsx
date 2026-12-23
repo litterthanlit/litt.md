@@ -15,14 +15,14 @@ export function ApprovalFlatBody({
   className, label, before, command, after, risk, riskId, agent, agentLabel, answer, outcome, allowRef, undoRef, decide, onKeyDown, status,
 }: ApprovalBodyProps) {
   const description = risk ? riskId : undefined;
-  const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1 @max-[20rem]:px-1! @max-[20rem]:gap-1!";
+  const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1";
 
   return (
     <div
       data-body="flat" data-part="paper" data-depth-part="approval"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
-      className={"matter-paper @container w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
+      className={"matter-paper w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
     >
       <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-responsive) ease-responsive " + (answer ? "text-fg-muted" : "")}>
         {before}<code className="font-mono">{command}</code>{after}
@@ -41,7 +41,7 @@ export function ApprovalFlatBody({
       </p>
       {/* Both rows share one cell, so answering swaps them and nothing below moves. Visibility keeps the hidden row out of the tab order. */}
       <div className="mt-4 grid min-w-0">
-        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 @max-[20rem]:gap-1 " + (answer ? "invisible" : "")}>
+        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 " + (answer ? "invisible" : "")}>
           <Button size="sm" type="button" className={"mr-auto " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow
           </Button>

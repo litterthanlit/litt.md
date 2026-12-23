@@ -51,7 +51,7 @@
  */
 import { Children, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ComponentPropsWithRef, type CSSProperties, type ReactNode } from "react";
 import { animate } from "motion/react";
-import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { byWorld, useFun, useDevice, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { ButtonFlatBody, CopyButtonFlatBody } from "@/worlds/flat/button";
 import { ButtonDeviceBody, CopyButtonDeviceBody } from "@/worlds/device/button";
 import { ButtonPlainBody } from "@/worlds/plain/button";
@@ -71,7 +71,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   pending?: boolean;
   /** 16px icon before the label. With an icon and no children the button is icon-only, with the world's control corners; give it an aria-label. */
   icon?: ReactNode;
-  /** The shortcut that does the same thing, written as people read it ("⌘↵", "N"). Drawn inside the button, in grey, after the label, and part of its name. Set aria-keyshortcuts when the key really works. */
+  /** The shortcut that does the same thing, written as people read it ("⌘↵", "N"). Drawn inside the button, in grey, after the label, and part of its name. Not drawn for a coarse pointer. Set aria-keyshortcuts when the key really works. */
   keys?: string;
   ref?: React.Ref<HTMLButtonElement>;
 };
@@ -222,6 +222,8 @@ export function Button({
 }: ButtonProps) {
   const fun = useFun();
   const material = useMaterial();
+  /* A finger has no keys, so a coarse pointer is not shown one. */
+  const hint = useDevice().coarse ? undefined : keys;
   const loading = pending;
   const iconOnly = icon != null && Children.toArray(children).length === 0;
   const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
@@ -265,14 +267,14 @@ export function Button({
       }}
     >
       <span className="inline-flex items-center gap-control [&>svg]:size-4 [&>svg]:shrink-0">
-        {icon != null && (loading && !keys ? swap(icon) : icon)}
+        {icon != null && (loading && !hint ? swap(icon) : icon)}
         {!iconOnly && label(children)}
-        {keys && (
+        {hint && (
           <span className="text-caption font-normal tabular-nums text-fg-subtle in-data-[variant=primary]:text-current in-data-[variant=primary]:opacity-80 in-data-[variant=danger]:text-current in-data-[variant=danger]:opacity-80">
-            {loading ? swap(keys) : keys}
+            {loading ? swap(hint) : hint}
           </span>
         )}
-        {loading && !keys && icon == null && (
+        {loading && !hint && icon == null && (
           <span aria-hidden="true" className={"relative -ms-control w-0 shrink-0" + (holds ? " hidden forced-colors:block" : "")}>
             <span className="absolute start-0.5 top-1/2 -translate-y-1/2"><Spinner size={12} /></span>
           </span>
