@@ -39,6 +39,11 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Model picker is a ghost button. Send is the primary with ⌘↵.
 - Props: `onSend`, `files`, `tools`, `streaming`, `onStop`, plus the textarea's own (`value`, `onChange`, `placeholder`, `disabled`).
 
+## Gauge
+**Loud:** the figure, in the opening of one arc of fine ticks. No needle, no glow.
+- The label sits over the figure and one line may sit under it. In Heat the figure is the big one and widens as it climbs.
+- Props: `label`, `value`, `min`, `max`, `valueText`, `figure`, `caption`, `hue`, `ramp`, `size`, `ticks`.
+
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
@@ -72,13 +77,20 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Button
 **Loud:** the label.
 - One primary per view; its key hint sits inside it, in grey.
-- Pending keeps the width and the words; a spinner takes the key hint's place, so nothing moves.
+- Pending keeps the width and the words, and nothing moves. In Press the key stays down, with no spinner, until the work ends (forced colors can't draw a sunk key, so there a spinner shows). Elsewhere a spinner takes the key hint's place.
 - Danger is red words until a dialog makes it the confirm, the only red fill in the system.
+- In Depth the rim of a primary or secondary button catches light that follows the finger; it says nothing, so it is not drawn on touch or with reduced motion.
 - Props: `variant`, `icon`, `keys`, `pending`, `size`.
+
+## Card
+**Loud:** its title.
+- One object on a surface of its own; a linked card is one real link over the whole of it.
+- In Depth its rim catches the light that follows the finger, unless a button inside it is nearer.
 
 ## Field
 **Loud:** what you typed.
 - The label sits above in grey; no box around the pair. The recessed field is the only frame.
+- Matte by day: the field is white with a fine edge, not recessed. A disabled field is grey.
 - The hint appears on focus, in a line already reserved for it.
 - An error replaces the hint with a mark and words (the one place danger text is allowed).
 - Props: `label`, `hint`, `error`, `value`, `onValueChange`.
@@ -99,7 +111,9 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Slider
 **Loud:** the value, in ink at weight on the label's line, tabular.
 - A thin recessed track; the filled part is a data mark, never the accent.
+- In Depth the bead stretches the way a hand moves it, never past the track's end; a key moves it at once.
 - End labels are words, and only when the ends mean something.
+- Matte: a white slab in a tray is the handle and the reading, with a grip near its leading edge; no bead, line or end words (screen readers still hear them). A range is a slab between two grips.
 - Props: `label`, `value`, `onValueChange`, `range`, `format`.
 
 ## Switch
@@ -168,11 +182,18 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Rest: nothing.
 - Props: `value`, `max`, `label`, `format`.
 
+## Card progress
+**Loud:** the card's name. The words under it say how far.
+- For a card that is one job. In Matte a soft tint crosses the whole card from the start edge and clears when done; other worlds draw their Progress under the words. A table row, a dialog, a card with two jobs and anything that isn't a card keep a bar.
+- Waiting has no tint. A failure keeps its words and a mark, with no tint.
+- Props: `value`, `label`, `children`, `done`.
+
 ## Confirm
 **Loud:** what you're about to do, in the track's words, naming the thing.
 - For weighty actions: publish, send, accept, cancel a plan, update firmware.
 - Never for deleting. A deletion that can't be undone asks you to type the thing's name (see Dialog). Anything you can undo gets an Undo toast and no confirm.
 - Let go early and it slides back. At the end it says it's done, with no red. The keyboard reaches the end with → or End.
+- Matte: the Slider's white slab in its tray, a fixed width, with the words beside it. No red fill: the check and Done say it.
 - Rest: the track and its words.
 - Props: `label`, `onConfirm`, `method`, `disabled`.
 
@@ -195,8 +216,17 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - One grey line under it, and one grey value at the end.
 - No cards and no lines between rows. The hover fill shows the row's edge.
 - A row's own action shows on hover or focus. The row itself opens the item.
-- Rest: the titles. An empty list says so in one grey line.
-- Props: `items`, `onOpen`, `label`, `empty`.
+- Rest: the titles. An empty list says so in one grey line, or, where a name is enough to add one, is its Add row alone.
+- Props: `items`, `onOpen`, `label`, `empty`, and `children` for rows of your own after the items.
+
+## Add row
+**Loud:** the row's words, at 500, after a plus.
+- The last row of a list, and the only one while it is empty. Use it where a name is enough (collections, tags, folders, projects); keep the usual empty state for inviting people, connecting an account, importing, carts, activity and searches that found nothing.
+- Pressed, it is a field in the same place at the same height. No pop up, and nothing under it moves. A small Add appears once there are words.
+- Enter adds and keeps the field open. Escape closes it and returns focus to the row. Leaving it empty closes it; leaving it with words keeps them.
+- A refused name keeps its words and says why under the field.
+- One quiet line under it: the hint while the list is empty, "Enter adds it. Escape closes." while open.
+- Props: `label`, `first`, `empty`, `hint`, `onAdd`.
 
 ## Avatar
 **Loud:** the face: a picture when there is one, else initials on a colour from the name.
@@ -402,6 +432,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Form
 **Loud:** the submit button, the one accent.
 - One column, labels above fields. A section is a heading with a hairline above it, never a card.
+- Matte: a form with a submit sits on one white sheet, its buttons in a footer under a hairline, Cancel then the ink key.
 - Errors show after a submit, not while typing: a short list at the top, each a link to its field, and focus moves there.
 - Props: `onSubmit`, `children`. `onSubmit` returns the problems, or the words that say it worked.
 

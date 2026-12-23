@@ -41,6 +41,7 @@ export const docs: PageDocs = {
     "A quantity against a limit that does not move while you watch, such as storage used. That is a Meter (chart).",
     "A failure. Say it where it happened, in a Toast or in the row's own text; Progress is only what is still going.",
     "Steps of a flow the person moves through. That is Steps.",
+    "A card that is one job, such as one image uploading. Use CardProgress (Card), which speaks for the whole card.",
   ],
   a11y: [
     "role=\"progressbar\", named by the label, with aria-valuenow while the value is known and the reading as aria-valuetext.",

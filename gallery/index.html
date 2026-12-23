@@ -29,7 +29,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Saira:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&family=Saira:wdth,wght@75..125,400;75..125,500;75..125,600&display=swap">
 </head>
 <body>
 <script>
@@ -44,6 +44,8 @@
     var w = r.exec(p) || r.exec(h);
     var m = w ? (w[1] === "depth" ? "flat" : w[1] === "calm" || w[1] === "quiet" ? "matte" : w[1]) : "matte";
     delete document.body.dataset.accent;
+    /* Heat's black by day, chosen on its world page (customize-state.tsx), before first paint. */
+    if (m === "heat") try { if (localStorage.getItem("matter-gallery:heat-day") === "black") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) {}
     if (m === "press") delete document.documentElement.dataset.material;
     else document.documentElement.dataset.material = m;
   })();

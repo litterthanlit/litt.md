@@ -11,7 +11,7 @@
 import { useContext, useId, useState, type ReactNode } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
-import { listIn, WorldContext, type PageDocs } from "../kit";
+import { keyboardIn, listIn, WorldContext, type PageDocs } from "../kit";
 import { useCustomize } from "../customize-state";
 import { componentDoc } from "../docs-data";
 import { lookNote, lookSetup, worldPageOf } from "../look";
@@ -213,7 +213,7 @@ export function DocsSections({ docs, needs }: { docs: PageDocs; needs?: string }
 
       {docs.keyboard && docs.keyboard.length > 0 && (
         <Section id="keyboard" title="Keyboard">
-          <Keyboard rows={docs.keyboard} />
+          <Keyboard rows={keyboardIn(docs, own)!} />
         </Section>
       )}
 

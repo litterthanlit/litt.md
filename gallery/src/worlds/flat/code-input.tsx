@@ -28,7 +28,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
             data-disabled={disabled || undefined}
             data-error-cell={error || undefined}
             className={
-              "relative grid h-13 min-w-7 flex-1 basis-0 place-items-center overflow-hidden rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 font-label in-[[data-material=matte]]:text-h2 tabular-nums " +
+              "matter-field relative grid h-13 min-w-7 flex-1 basis-0 place-items-center overflow-hidden rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 font-label in-[[data-material=matte]]:text-h2 tabular-nums " +
               "transition-[box-shadow,color] duration-(--dur-instant) ease-matter forced-colors:border " +
               /* Forced colors drop the ring (a box-shadow), so the current cell takes an outline there. */
               (current ? "shadow-[inset_0_0_0_2px_var(--fg)] forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight] " : error ? "shadow-[inset_0_0_0_1px_var(--danger)] " : "") +

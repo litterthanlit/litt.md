@@ -11,11 +11,13 @@ export function FileDropFlatBody({ area, dragging, disabled, children }: FileDro
     <div
       {...area}
       data-body="flat"
+      data-drop=""
+      data-disabled={disabled || undefined}
       className={
         "grid justify-items-center gap-1 rounded-surface px-4 py-6 text-center transition-colors duration-(--dur-instant) ease-matter " +
         (dragging
           ? "cursor-pointer bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] outline-2 -outline-offset-2 outline-solid outline-fg forced-colors:outline-[Highlight]"
-          : "outline-[1.5px] -outline-offset-[1.5px] outline-dashed " +
+          : "matter-field outline-[1.5px] -outline-offset-[1.5px] outline-dashed " +
             (disabled ? "cursor-not-allowed outline-line" : "cursor-pointer outline-[color-mix(in_oklab,var(--fg)_22%,transparent)]"))
       }
     >

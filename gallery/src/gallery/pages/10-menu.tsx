@@ -1023,7 +1023,7 @@ export default function MenuPage() {
             title: "Release actions",
             code: "DeployRowMenu",
             caption:
-              "Deploy actions for harbor-web · 4f9c2e1. The trigger stands raised on warm stone; the menu opens on Press's glass surface with a single gliding highlight.",
+              "Deploy actions for harbor-web · 4f9c2e1. The trigger stands raised on the mist blue body; the menu opens on Press's glass surface with a single gliding highlight.",
           },
           flat: { demo: <PostMenu />, title: "Post actions", code: "PostMenu" },
           device: { demo: <TakeMenu />, title: "Take actions", code: "TakeMenu" },

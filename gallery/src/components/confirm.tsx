@@ -30,7 +30,8 @@
  * - One contract, several bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the drag and its
  *   thresholds, the keyboard confirm, the confirmed state and the reset. It resolves them once into ConfirmBodyProps
  *   and renders the body the material picks (byWorld). PressBody, below, is the default (a plate, a slot and a gripped cap).
- *   worlds/flat/confirm.tsx is the pill, worlds/device/confirm.tsx a latch key in a well, worlds/rack/confirm.tsx a
+ *   worlds/flat/confirm.tsx is the pill, worlds/matte/confirm.tsx the Slider's slab in its tray (no red: the check and
+ *   Done say it), worlds/device/confirm.tsx a latch key in a well, worlds/rack/confirm.tsx a
  *   track box with a flat key, worlds/heat/confirm.tsx a square track.
  * - Touch: the thumb owns the drag (touch-action none, data-no-drag), so a sheet never moves under it.
  * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the thumb can be thrown. Let go and it keeps
@@ -46,16 +47,17 @@ import { ConfirmDeviceBody } from "@/worlds/device/confirm";
 import { ConfirmFlatBody } from "@/worlds/flat/confirm";
 import { ConfirmRackBody } from "@/worlds/rack/confirm";
 import { ConfirmHeatBody } from "@/worlds/heat/confirm";
+import { ConfirmMatteBody } from "@/worlds/matte/confirm";
 
 type ConfirmSize = "md" | "lg";
 
 export type ConfirmProps = {
-  /** What the gesture does, naming the thing: in the track and as the thumb's name ("Slide to publish Atelier Nord"), or on the held button ("Hold to cancel the Studio plan"). */
+  /** What the gesture does, naming the thing: in the track and as the slide button's name ("Slide to publish Atelier Nord"), or on the held button ("Hold to cancel the Studio plan"). */
   label: string;
-  /** Runs once, when the thumb reaches the end, the button fills, or a key or a screen reader's activate confirms. */
+  /** Runs once, when the slide reaches the end, the button fills, or a key or a screen reader's activate confirms. */
   onConfirm?: () => void;
   /**
-   * The gesture. `slide` (the default) drags a thumb along a track, for a finger on a phone. `hold` fills a button
+   * The gesture. `slide` (the default) slides along a track, for a finger on a phone. `hold` fills a button
    * while it is pressed and let go early runs it back, for a mouse or a desktop. Both confirm once, and a key press
    * (slide) or a held key (hold) confirms too.
    */
@@ -186,7 +188,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   const confirmedLabel = DONE;
   const size: ConfirmSize = "md";
   const material = useMaterial();
-  const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody });
+  const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody });
   const springHome = useTransition("responsive");
   /* Device's key goes home in three steps on the instant tier, as the Switch's detent does: no spring. */
   const instant = useTransition("instant");
@@ -390,7 +392,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       tail={
         <>
           <span id={hintId} className="sr-only">
-            Drag the thumb to the end, press and hold it, or press the right arrow, End or Enter.
+            Drag the {material === "matte" ? "slab" : "thumb"} to the end, press and hold it, or press the right arrow, End or Enter.
           </span>
           <span role="status" className="sr-only">
             {done ? confirmedLabel : ""}
@@ -505,7 +507,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omi
 }
 
 /**
- * A deliberate yes to a weighty action, never a deletion. `method` picks the gesture: slide a thumb to the end of a
+ * A deliberate yes to a weighty action, never a deletion. `method` picks the gesture: slide to the end of a
  * track, or hold a button until it fills.
  */
 export function Confirm({ method = "slide", ...rest }: ConfirmProps) {

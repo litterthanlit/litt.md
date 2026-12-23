@@ -248,7 +248,7 @@ function RackBody({ takes, at, selector, pick, step, index, play, readout, scree
 const TRACKS: { name: string; ids: string[] }[] = [
   { name: "Only here", ids: ["clip-launcher", "device-rack", "step-sequencer"] },
   { name: "Values", ids: ["slider", "curve-editor", "pad", "time-scrubber", "inspector", "number-field"] },
-  { name: "Controls", ids: ["segmented", "switch", "parallel-agents"] },
+  { name: "Controls", ids: ["add-row", "segmented", "switch", "parallel-agents"] },
 ];
 function trackOf(id: string) {
   const k = TRACKS.findIndex((t) => t.ids.includes(id));

@@ -1,5 +1,5 @@
 /**
- * Button, Matte's body: a 14px rounded rectangle, 40px tall, lit from above and held by a 0.5px ring, never a pill.
+ * Button, Matte's body: a 14px rounded rectangle, 44px tall, lit from above and held by a 0.5px ring, never a pill.
  * Primary is the ink key, --matte-accent (the ink until data-accent="blue" or "pink" swaps it): two stops lit from above,
  * a ring and an inset top highlight (.matter-lit). Secondary is the white key, the same light a step quieter
  * (.matter-lit-soft). Ghost is words alone. Danger is the white key with red words; in a dialog's footer it is the
@@ -8,7 +8,9 @@
  * - Heights 32, 40 and 48 (--control-sm, -md and -lg); the text sits at the body step in the title weight (450).
  * - A press closes the key's shadow onto the paper (--matte-press-shadow, tokens.css) at once, and it opens again slowly.
  *   Words alone (ghost) have no shadow to close, so they give a little (--press-scale). A disabled or busy button stays put.
- * - A disabled button is a quiet fill with --fg-disabled words and no shadow.
+ * - A disabled button is a flat quiet fill inside a 1px --line-strong ring, with no shadow. Its words sit between the
+ *   muted grey and --fg-disabled: paler than any enabled key's, and still read at 3:1 or better. A disabled ghost is
+ *   still words alone, only quieter.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
  */
@@ -39,7 +41,9 @@ const variants: Record<ButtonVariant, string> = {
     "in-[[data-dialog-footer]]:enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)]",
 };
 
-const disabledLook = "disabled:bg-surface-3 disabled:bg-none disabled:text-fg-disabled disabled:shadow-none disabled:inset-shadow-none";
+const disabledWords = "disabled:text-[color-mix(in_oklab,var(--fg-muted),var(--fg-disabled)_35%)]";
+/* A key lies flat inside its ring. A ghost has no key to lay flat. */
+const disabledKey = "disabled:bg-surface-3 disabled:bg-none disabled:shadow-[inset_0_0_0_1px_var(--line-strong)] disabled:inset-shadow-none";
 
 export function ButtonMatteBody({ variant, size, iconOnly, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
@@ -49,7 +53,7 @@ export function ButtonMatteBody({ variant, size, iconOnly, className, fun, child
     <button
       {...root}
       data-body="matte"
-      className={[base, shape, variants[variant], disabledLook, className].join(" ")}
+      className={[base, shape, variants[variant], disabledWords, variant === "ghost" ? "" : disabledKey, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}

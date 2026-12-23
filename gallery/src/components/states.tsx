@@ -3,6 +3,8 @@
  *
  * - Empty: what will appear here, in one sentence, and one action to make it appear.
  *   Left-aligned in its container. No illustration.
+ * - Where a name is enough to make the thing, a list takes an AddRow (add-row.tsx) as its first row instead; Empty is
+ *   for inviting, connecting, importing, carts, activity and searches that found nothing.
  * - Skeleton: a surface-2 block at the real content's dimensions, so nothing jumps when
  *   the content arrives. Loading groups the blocks and says what is loading.
  * - ErrorState: what went wrong in plain words, then how to fix it or retry. The status
