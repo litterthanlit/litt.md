@@ -298,12 +298,14 @@ function useDelete(say: (note: string) => void) {
   const { toast } = useToast(); // needs a <Toaster> above it
   const [gone, setGone] = useState<string[]>([]);
   const root = useRef<HTMLDivElement>(null);
+  /* The menu's button goes with what it deleted, and Undo goes with its toast, so focus moves to the first thing here rather than to the top of the page. */
+  const land = () =>
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body || document.activeElement?.closest("[data-toast-id]")) root.current?.querySelector<HTMLElement>("button, [role=status]")?.focus({ preventScroll: true });
+    });
   const remove = (name: string) => {
     setGone((all) => [...all, name]);
-    /* The menu's button goes with what it deleted, so focus moves to the next thing here rather than to the top of the page. */
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body) root.current?.querySelector<HTMLElement>("button, [role=status]")?.focus({ preventScroll: true });
-    });
+    land();
     say("Nothing picked yet");
     toast({
       message: `Deleted ${name}`,
@@ -313,6 +315,7 @@ function useDelete(say: (note: string) => void) {
         onClick: () => {
           setGone((all) => all.filter((x) => x !== name));
           say(`${name} is back.`);
+          land();
         },
       },
     });
