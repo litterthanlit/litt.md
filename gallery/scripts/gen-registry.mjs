@@ -26,7 +26,7 @@
  *   shopify       registry:lib    components/shopify.tsx, shipped as lib/matter/shopify.ts (the Storefront API client and the mapping)
  *   shopify-cart  registry:lib    components/shopify-cart.tsx (the cart kept in Shopify)
  *   <stem>        registry:ui     one per src/components/*.tsx that has a page
- *   <block>       registry:block  one per src/blocks/*.tsx: a whole screen built from the components, named after its page
+ *   <block>       registry:block  one per src/blocks/*.tsx: a screen or a block (src/gallery/sections.ts) built from the components, named after its page
  *   <stem>-demo   registry:example  the first demo on the component's page, as a working component (see EXAMPLES)
  *   <world>/...   each world's own install beside all of the above, which stays as it is: r/<world>/<part>.json (named
  *                 <world>-<part>) for every part in the world and every engine, its byWorld cut to that world's body,
@@ -636,7 +636,7 @@ const baseStylesCss = buildBaseStylesCss();
 
 const docs = JSON.parse(read(docsFile));
 const stems = Object.keys(docs).sort();
-/** The blocks: every file in src/blocks, each a whole screen that imports only components and the motion engine. */
+/** The blocks: every file in src/blocks, a screen or a block (src/gallery/sections.ts), that imports only components and the motion engine. */
 const blockNames = fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir).filter((f) => f.endsWith(".tsx")).map((f) => f.slice(0, -4)).sort() : [];
 
 /** The worlds that can have a body of their own (Press's lives in the contract), and a body's path under src/. */
@@ -1437,7 +1437,7 @@ const COPY = {
     description: "A filter for one column of a Table, in its header: a funnel button that opens the column's values as Menu rows, checkboxes with how many rows each would show, or radio buckets for a number. A filtering column's button wears the selected segment.",
     docs: "Import TableFilter from components/matter/table-filter and pass it as a column's filter in a Table. Hold the values on in state ([] is no filter) and filter your rows with them; count each value against the other filters. To keep them in the page address, so the view can be shared or reloaded, hold them with useUrlFilter (and a search or sort with useUrlParam) instead of useState.",
   },
-  /* Blocks: whole screens. The docs line says where the sample data is, because that is the first thing to change. */
+  /* Screens and blocks (src/gallery/sections.ts). The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {
     title: "Dashboard block",
     description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
@@ -1505,7 +1505,7 @@ const COPY = {
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one screen: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {

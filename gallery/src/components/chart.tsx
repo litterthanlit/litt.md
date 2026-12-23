@@ -245,7 +245,8 @@ function useWidth() {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+    /* The laid-out width: inside a scaled preview or a dialog growing in, the box on screen is another size. */
+    const read = () => setWidth(Math.floor(parseFloat(getComputedStyle(el).width) || 0));
     read();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(read);

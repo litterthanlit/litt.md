@@ -1,6 +1,6 @@
 /**
- * Usage: what a plan has spent, as one small object. A block: a whole screen built from the Matter UI parts, to copy and
- * make your own. Swap the sample data at the top for yours; the layout and the words around it stay.
+ * Usage: what a plan has spent, as one small object. A block: a piece for your own page, built from the Matter UI
+ * parts, to copy and make your own. Swap the sample data at the top for yours; the layout and the words around it stay.
  *
  * The spend is the one loud thing: its figure at the figure step, a grey line that says in words how it changed since last month, with no arrow and no green or red (spending more is not good news),
  * then one line chart of the month. Under a hairline three quiet facts (runs, tokens, when it resets) sit in grey

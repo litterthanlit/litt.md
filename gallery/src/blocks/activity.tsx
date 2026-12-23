@@ -1,6 +1,6 @@
 /**
- * Activity: what happened in the studio, newest first. A block: a whole screen built from the Matter UI parts, to copy and
- * make your own. Swap the sample events at the top for your feed, and `earlier` for your next page; the layout and the
+ * Activity: what happened in the studio, newest first. A block: a piece for your own page, built from the Matter
+ * UI parts, to copy and make your own. Swap the sample events at the top for your feed, and `earlier` for your next page; the layout and the
  * words stay.
  *
  * A title, a filter by kind, then the events grouped by day. Each event is one sentence: who, in the foreground, did
@@ -77,7 +77,7 @@ const NONE: Record<string, string> = {
   people: "Nobody joined, left or changed role in these days.",
 };
 
-/* ----------------------------------------------------------------- the screen */
+/* ----------------------------------------------------------------- the feed */
 
 function EventRow({ event }: { event: Event }) {
   return (
