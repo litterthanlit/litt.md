@@ -56,7 +56,7 @@ type Callout = {
 
 const LABEL_INSET = 12; // a label's distance from the stage's side
 const LABEL_GAP = 4; // between a label and its line
-const LABEL_STEP = 24; // the least distance between two labels on one side
+const LABEL_STEP = 24; // the least distance between two labels on one side, more when large text makes them taller
 
 function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[] {
   const base = stage.getBoundingClientRect();
@@ -80,11 +80,14 @@ function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[
     const left = i % 2 === 0;
     const lw = labels[i]?.offsetWidth ?? 0;
     const cy = rect.y + rect.h / 2;
+    /* A part that is only words has no edge to touch, so its line stops short of the letters. */
+    const look = getComputedStyle(el);
+    const gap = el.textContent?.trim() && look.padding === "0px" && look.borderStyle === "none" ? LABEL_GAP + 2 : 0;
     out.push({
       n: ++n,
       index: i,
       left,
-      x: left ? rect.x : rect.x + rect.w,
+      x: left ? rect.x - gap : rect.x + rect.w + gap,
       y: cy,
       ly: cy,
       lx: left ? LABEL_INSET : base.width - LABEL_INSET - lw,
@@ -92,10 +95,11 @@ function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[
       rect,
     });
   });
+  const step = Math.max(LABEL_STEP, ...[...labels].map((l) => l.offsetHeight + LABEL_GAP));
   for (const side of [true, false]) {
     const col = out.filter((c) => c.left === side).sort((a, b) => a.ly - b.ly);
     col.forEach((c, k) => {
-      if (k > 0 && c.ly - col[k - 1]!.ly < LABEL_STEP) c.ly = col[k - 1]!.ly + LABEL_STEP;
+      if (k > 0 && c.ly - col[k - 1]!.ly < step) c.ly = col[k - 1]!.ly + step;
     });
   }
   return out;
