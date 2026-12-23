@@ -232,8 +232,8 @@ export const MATERIALS: readonly MaterialInfo[] = [
     line: "Black slabs and one amber, for games and screens that keep score",
     hero: "usage",
     foundations: {
-      color: "Black slabs and cream words at night, its own; by day the same menu on bleached sepia paper. Amber, its own accent, is the light of what is selected: its words, its corner brackets and its cell. By day it is only a fill and links are the ink. A project may ask for Blue 4, monochrome or pink.",
-      type: "Saira, a wide squared face drawn for racing dashboards, in the three role weights. Labels in title case, set right against their values.",
+      color: "Black slabs and cream words at night, its own; by day the same menu on bleached sepia paper, or black all day where an app asks for it. Amber, its own accent, is the light of what is selected: its words, its corner brackets and its cell. By day it is only a fill and links are the ink. A project may ask for Blue 4, monochrome or pink.",
+      type: "Saira, a wide squared face drawn for racing dashboards, in the three role weights. A gauge's figure widens as it climbs. Labels in title case, set right against their values.",
       light: "None, and nothing casts or glows. A key is a flat dark cell in a 1px outline; panels are black slabs banded with diagonal stripes, framed by four corner brackets.",
       shape: "Square: every corner 0, as a cut sheet of metal.",
       motion: "Everything arrives at speed. A set whips in from the left, one after another like cars off the line, and leaves to the right all at once, quicker than it came; an overlay slides in from its side and never grows.",
@@ -396,10 +396,10 @@ const materialWords = (material: Material) => `${publicRoute(material)} material
 export const lookWords = (look: Look) => `${accentName(look.accent, look.material)}, ${materialWords(look.material)}, ${motionWords(look.fun)}`;
 
 const REGISTRY_WORDS = `${accentName(REGISTRY_LOOK.accent, REGISTRY_LOOK.material)} in ${materialOf(REGISTRY_LOOK.material).face}, ${materialWords(REGISTRY_LOOK.material)} and ${motionWords(REGISTRY_LOOK.fun)}`;
-const COUNT = ["no things", "one thing", "two things", "three things"];
+const COUNT = ["no things", "one thing", "two things", "three things", "four things"];
 
 /** The edits a look asks for, one per choice that differs from the registry's, as numbered setup steps. */
-function edits(look: Look): string[] {
+function edits(look: Look, blackByDay = false): string[] {
   const out: string[] = [];
   const attribute = accentAttribute(look.accent, look.material);
   if (attribute) {
@@ -429,9 +429,18 @@ function edits(look: Look): string[] {
           : material === "matte"
           ? `   ${materialOf(look.material).name} says the depth ladder in ink and white: the ground #f2f2f2 (#0b0b0b at night), paper white (#171717), a 0.5px shadow ring and a top glow where Depth has borders, ink as the primary key and blue only for focus and links, Geist at 380, 450 and 300, corners of 14 (controls) and 22 (cards), a press at 0.97. It lays --matte-accent over the primary key: asking for blue or pink recolours that one key and nothing else. A shadcn project's own --background, --foreground, --card, --muted-foreground, --border, --primary, --primary-foreground, --ring and --radius win when they are set. Load Geist as a variable font.`
           : material === "heat"
-          ? `   Heat says the depth ladder as a street-racing front end: black slabs at night and bleached sepia paper by day, keys as flat dark cells in 1px outlines, nothing cast or sunk, square corners, amber as its own accent (the light of what is selected: its words at night, only a fill by day with links in the ink), motion that whips in from the side, and Saira (load it at 400, 500 and 600). Never set it from an effect.`
+          ? `   Heat says the depth ladder as a street-racing front end: black slabs at night and bleached sepia paper by day, keys as flat dark cells in 1px outlines, nothing cast or sunk, square corners, amber as its own accent (the light of what is selected: its words at night, only a fill by day with links in the ink), motion that whips in from the side, and Saira (load it with its width axis, wdth 75 to 125, at 400, 500 and 600: https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400;75..125,500;75..125,600&display=swap). A Gauge's figure is as wide as its value; without the axis it keeps one width. Never set it from an effect.`
           : `   Device says the depth ladder in hardware on crisp light and dark grounds: brushed-aluminium plates, recessed wells, keys on a 2px skirt that sink the whole 2px, smoked LCD glass behind a bezel, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), Geist for copy and controls, and Geist Mono for LCD glass and figures (load both at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection on the glass; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,
         `   An element that sets its own theme (class="dark", class="light" or data-theme) needs ${attr} too.`,
+      ].join("\n"),
+    );
+  }
+  if (blackByDay && look.material === "heat") {
+    out.push(
+      [
+        `Black by day: data-theme="dark" on <html>, beside data-material="heat".`,
+        `   Heat is then black at every hour, menus, dialogs, scrollbars and native controls included. Leave it off for paper by day and black at night.`,
+        `   With next-themes or shadcn's class="dark", force the dark theme there instead.`,
       ].join("\n"),
     );
   }
@@ -470,9 +479,10 @@ export function lookNote(look: Look): string | null {
   return `This page shows ${lookWords(look)}. The registry installs ${instead.join(" and ")}.`;
 }
 
-/** Copy setup: what a person pastes into their coding agent, or follows by hand. `site` is where the gallery is served. */
-export function lookSetup(look: Look, site: string): string {
-  const steps = edits(look);
+/** Copy setup: what a person pastes into their coding agent, or follows by hand. `site` is where the gallery is served.
+    `blackByDay` is Heat's one choice beside the look; other materials ignore it. */
+export function lookSetup(look: Look, site: string, blackByDay = false): string {
+  const steps = edits(look, blackByDay);
   const head = `Set up the Matter UI look "${lookWords(look)}" in this project.`;
   return [
     steps.length

@@ -79,7 +79,7 @@ Each approved part's loud thing and layout is in `taste/anatomies.md`. The hiera
 
 ## Worlds
 
-Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Depth: glass is anything you touch (press, type or slide). Buttons catch light from above. Fields and tracks are recessed glass with light below. Disabled fields are frosted. Use white paper for content, frosted glass on floating overlays, Depth blue for the one action that moves work forward, and eight agents each marked only by its own glyph and traditional Japanese colour.
+Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Each world's grammar is in `taste/matter-principles.md`. Depth: glass is anything you touch (press, type or slide). Buttons catch light from above. Fields and tracks are recessed glass with light below. Disabled fields are frosted. Use white paper for content, frosted glass on floating overlays, Depth blue for the one action that moves work forward, and eight agents each marked only by its own glyph and traditional Japanese colour. Heat is paper by day and black at night, and an app may hold it black all day with `data-theme="dark"` on its root. In Heat a Gauge's `figure` is as wide as its value (`.matter-climb`): only the one big figure of a part whose job is one number with a known range, never where there are several numbers.
 
 ## Judgment summary (R1 to R14)
 

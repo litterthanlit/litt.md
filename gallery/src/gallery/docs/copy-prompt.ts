@@ -73,7 +73,8 @@ export type InstallWorld = { id: string; name: string; attribute: string | null 
 /** What a world's install brings, and what the host does for it, in a sentence. */
 export const worldInstallWords = (w: InstallWorld) =>
   `This is ${w.name}'s install: ${w.name}'s body alone, with ${w.name}'s tokens from ${worldRegistryUrl(w.id, "matter")}. ` +
-  (w.attribute ? `Put data-material="${w.attribute}" on <html>.` : `${w.name} is the default, so nothing goes on <html>.`);
+  (w.attribute ? `Put data-material="${w.attribute}" on <html>.` : `${w.name} is the default, so nothing goes on <html>.`) +
+  (w.id === "heat" ? " Load Saira with its width axis (wdth 75 to 125) at 400, 500 and 600." : "");
 /** The components.json entry that turns the URLs into @matter/<item>. */
 export const REGISTRIES_ENTRY = `"registries": { "@matter": "${REGISTRY_URL}" }`;
 
@@ -199,7 +200,7 @@ export function buildPrompt({ meta, docs, components, sources, lookStep, world }
         `Weight by role: text at 400, titles, buttons and tabs at 500 (font-title), small words at 13px and 400 (text-caption), figures and typed digits at 600 (font-label). Headings h1 to h4 carry 500 on their own. A caption that is a value (a reading, a count, a key) adds font-normal. Never font-medium, font-semibold or font-bold.`, // matter-allow: names the banned classes in prose
         `Tokens only. No hex, no raw or quoted colors. Colors: canvas, surface-1 to surface-3, fg, fg-muted, fg-subtle, fg-disabled, line, line-strong, line-control, accent, accent-fg, accent-hover, accent-tint, focus, danger, success, warning. Dim text with fg-muted (never opacity below 70% at rest).`,
         `Radii: only rounded-control, rounded-surface or rounded-pill, nothing else (Device adds rounded-plate, -well, -key and -chip).`,
-        `Type: text-display, text-h1 to text-h4, text-figure (28px anchor, once per part), text-reading, text-body, text-small, text-caption. Each world sets its own face (--font-sans: Helvetica Neue in Press, Geist in Depth and Device, system sans in Plain, Inter in Rack) and scale (Depth's display/h1 is 34px); numbers use tabular-nums, and Geist Mono is for code and terminal output only.`,
+        `Type: text-display, text-h1 to text-h4, text-figure (28px anchor, once per part), text-reading, text-body, text-small, text-caption. Each world sets its own face (--font-sans: Helvetica Neue in Press, Geist in Depth and Device, system sans in Plain, Inter in Rack, Saira with its width axis in Heat) and scale (Depth's display/h1 is 34px); numbers use tabular-nums, and Geist Mono is for code and terminal output only.`,
         `Motion goes through the tier tokens. Pair each duration with its ease: duration-(--dur-instant) with ease-matter, duration-(--dur-responsive) with ease-responsive, duration-(--dur-expressive) with ease-expressive. No transition-all and no literal durations or easings.`, // matter-allow: names the banned class in prose
         `One accent fill per view on the primary action, and at most one tinted answer row (data-answer) per part, never behind an error.`,
       ]),

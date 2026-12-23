@@ -783,7 +783,7 @@
   --heat-warning: #0d0c0a;
   --heat-danger: #a60e1d;
   --heat-info: #005592;
-  --heat-status-warning-mark: #E4A230;
+  --heat-status-warning-mark: #C05A00;
   --heat-status-warning-fill: #EAD6AD;
   --heat-status-success-mark: #1E8E4E;
   --heat-status-success-fill: #CFE4D2;
@@ -4328,6 +4328,36 @@ textarea { border-radius: var(--radius-control); }
 
   /* On a thing already filled with the amber the slab is cream. */
   :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
+
+  /* Heat: the one big figure of a part is as wide as its value, from 75% of Saira's width at the start of the range to 125%
+     at the end. --climb is that share, 0 to 1. The widest figure (data-widest) is laid out unseen in the same cell, so
+     nothing beside it moves. --climb-em is the widest figure's width in ems: in an inline-size container the figure is set
+     small enough to fit: one line, inside the opening, whatever the text size. A face with no width axis keeps one width. */
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    display: inline-grid;
+    --climb: 0.5;
+    --climb-em: 1;
+  }
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) > *,
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *))::after {
+    grid-area: 1 / 1;
+    font-size: min(1em, calc(100cqi / var(--climb-em)));
+    /* In ems, or the letter spacing stays the pixels of the size asked for, not of the size drawn. */
+    letter-spacing: var(--type-figure-tracking);
+  }
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) > * {
+    font-stretch: calc(75% + 50% * var(--climb));
+    transition: font-stretch var(--dur-responsive) var(--ease-responsive);
+  }
+  :where([data-material="heat"] .matter-climb:not([data-material="heat"] [data-material]:not([data-material="heat"]) *))::after {
+    content: attr(data-widest);
+    font-stretch: 125%;
+    visibility: hidden;
+  }
+  /* A hand is followed with no delay: a held pointer, or keys on a slider. */
+  :where(:root:is(:active, :has([role="slider"]:focus-visible, input[type="range"]:focus-visible)) [data-material="heat"] .matter-climb, :root[data-material="heat"]:is(:active, :has([role="slider"]:focus-visible, input[type="range"]:focus-visible)) .matter-climb) > * {
+    transition: none;
+  }
 
   /* Matte: a lit key closes onto the paper, and does not shrink. */
   [data-material="matte"] :is(.matter-lit, .matter-lit-soft):not(:disabled, [data-loading]):active {
