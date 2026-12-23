@@ -61,7 +61,7 @@ function BlockTile({ page, world }: { page: PageEntry; world: Material }) {
         onPointerEnter={wake}
         onPointerDown={wake}
         onFocus={wake}
-        className={stageGround(world) + " row-start-1 grid min-h-80 min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-4 text-fg min-[24rem]:p-8"}
+        className={stageGround(world) + " row-start-1 grid min-h-80 min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-4 text-fg min-[24rem]:p-[min(2rem,8.5vw)]"}
       >
         {near && (
           <StillMotion active={!awake}>

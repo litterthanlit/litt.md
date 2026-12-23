@@ -186,7 +186,7 @@ function OnlyHere({ material }: { material: Material }) {
         ))}
       </ul>
       {parts.length > 0 && (
-        <ul data-only-here-parts aria-label={`Parts of ${world.name}`} className="-mx-3 flex flex-wrap gap-1">
+        <ul data-only-here-parts aria-label={`Parts of ${world.name}`} className="-mx-[min(0.75rem,16px)] flex flex-wrap gap-1">
           {parts.map((p) => (
             <li key={p.id}>
               <a href={routeHref(`${material}/${p.id}`)} className={LINK}>

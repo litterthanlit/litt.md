@@ -156,13 +156,13 @@ export function ProductPage() {
   };
 
   return (
-    <article className="@container mx-auto grid w-full max-w-6xl gap-8">
-      <div className="flex items-center justify-between gap-4">
+    <article className="@container mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Breadcrumb label="Where this page is" items={TRAIL} />
         <CartButton count={cart.count} onClick={() => setCartOpen(true)} />
       </div>
 
-      <div className="grid gap-8 @min-[40rem]:grid-cols-2 @min-[56rem]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] @min-[56rem]:gap-12">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 @min-[40rem]:grid-cols-2 @min-[56rem]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] @min-[56rem]:gap-12">
         {/* Wide: the pictures stacked in the wider column. Narrow: a carousel of one and a peek. */}
         <div className="hidden gap-4 @min-[40rem]:grid">
           {images.map((image, i) => (

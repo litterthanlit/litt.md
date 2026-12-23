@@ -1,23 +1,28 @@
 #!/usr/bin/env node
 /**
  * Text zoom check (WCAG 1.4.4, 1.4.10): at 200% text size no line of text runs into the next, no page scrolls sideways
- * and no cell loses its words, on every page, from a build.
+ * and no cell loses its words, from a build: on every page at a desktop's width, and on Matte's at a phone's.
  *
  *   npm run build && npm run test:text-zoom
  *   node scripts/text-zoom.mjs --dist dist --pages button,form
  *   node scripts/text-zoom.mjs --self-test    the old 22px body leading must fail it
  *
- * It loads each page at 1280 by 900, sets html{font-size:200%}, as a reader's larger text does, and reads every
+ * It loads each page at 1280 by 900, and again at 390 by 844 with touch (Matte only, see NARROW below), sets
+ * html{font-size:200%}, as a reader's larger text does, and reads every
  * visible element in main that holds text of its own. It fails when one's line height is under 0.95 times its font
  * size: a leading set in px stays put while the text doubles, so the lines overlap. Leading in rem or a unitless
  * number grows with the text. Visually hidden text (sr-only, a 1px clip) and line-height: normal are skipped. It also
  * fails when the document is wider than the window (a column sized in rem outgrows the page as the text doubles, as
  * Depth's props table did), and when a table cell clips its own visible words (overflow hidden, and not the ellipsis a
- * fixed table draws on purpose; a decoration that spills past a cell, as Press's slat faces do, is not words).
+ * fixed table draws on purpose; a decoration that spills past a cell, as Press's slat faces do, is not words). At
+ * the phone's width it also reads inside frames: a screen or a block sits in a frame that scrolls inside itself, so the frame, and any scroller down it, must not
+ * scroll sideways either: the document would not show it. A scroller that is sideways on purpose (overflow-x-auto, a
+ * data table's own region, which WCAG 1.4.10 excepts, a pre) is left alone.
  *
  * The self-test puts back `--type-body-leading: 22px`, the leading before it was rem, on a few pages (over any world's
- * own leading), widens each page past the window, and shrinks the table's header cells under their words, and fails if
- * any of them passes.
+ * own leading), widens each page past the window and each screen frame past its width, and shrinks the table's header
+ * cells under their words, and fails if any of them passes: leading, page and cells at both widths, frames at the
+ * phone's.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -33,7 +38,7 @@ const args = process.argv.slice(2);
 const get = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const dist = path.resolve(get("dist", "dist"));
 const selfTest = args.includes("--self-test");
-const only = (get("pages", selfTest ? "button,form,table,settings" : "") || "").split(",").filter(Boolean);
+const only = (get("pages", selfTest ? "button,form,table,settings,matte/button,matte/table,matte/sign-in" : "") || "").split(",").filter(Boolean);
 const CONCURRENCY = Number(get("concurrency", "4"));
 
 const roots = [process.env.A11Y_TOOLS, path.join(here, ".."), "/opt/node22/lib"].filter(Boolean);
@@ -67,6 +72,7 @@ const ZOOM = "html{font-size:200% !important}";
 /* Important, so it also beats a world's own body leading (Flat's block sets one since v1.22). */
 const OLD_LEADING = ":root,[data-material]{--type-body-leading:22px !important}";
 const WIDE = "main{position:relative}main::after{content:'';position:absolute;top:0;left:0;width:3000px;height:1px}";
+const WIDE_FRAME = "[data-screen-frame]::after{content:'';display:block;width:3000px;height:1px}";
 const CLIPPED = "th{max-width:24px !important;overflow:hidden !important;text-overflow:clip !important}";
 
 /* Read in the page: visible text whose line height is less than its font size, so its lines would overlap. */
@@ -112,40 +118,75 @@ function measure() {
     }
     if (seen) clipped.push(`<${cell.tagName.toLowerCase()}> "${(cell.textContent || "").trim().replace(/\s+/g, " ").slice(0, 24)}" loses words to its ${Math.round(box.width)}px cell`);
   }
-  return { read, tight, over, clipped };
+  let frames = 0;
+  const framed = [];
+  for (const el of document.querySelectorAll("main [data-screen-frame], main [data-screen-frame] *")) {
+    const frame = el.matches("[data-screen-frame]");
+    if (frame) frames++;
+    const wider = el.scrollWidth - el.clientWidth;
+    if (wider <= 1 || el.clientWidth <= 100 || el.closest("pre") || el.matches(".overflow-x-auto, [data-depth-part=table]")) continue;
+    const cs = getComputedStyle(el);
+    if (!/auto|scroll/.test(cs.overflowY) || /hidden|clip/.test(cs.overflowX)) continue;
+    framed.push(`<${el.tagName.toLowerCase()}> "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 24)}" scrolls ${wider}px sideways inside its frame`);
+  }
+  return { read, tight, over, clipped, frames, framed };
 }
 
+/*
+ * The two readers: a desktop's window and a phone's. The phone's pass reads Matte's pages only: the other worlds still
+ * have pages that scroll sideways there at 200%, mostly from their own bodies, and are not checked until those are
+ * fixed. Every page is still checked at the desktop's width.
+ *
+ * Frames are read on the phone's pass only. At 1280px, Rack's and Heat's dashboards scroll 2 to 3px sideways inside
+ * the Growth frame (an unseen slider thumb overhangs its track's end); read frames there too once that is fixed.
+ */
+const narrow = (id) => id === "matte" || id.startsWith("matte/");
+const WIDTHS = [
+  { at: "1280px", viewport: { width: 1280, height: 900 }, pages },
+  { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, frames: true, pages: pages.filter(narrow) },
+];
+
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 
 const found = [];
+const framedPages = [];
 let read = 0;
-async function checkPage(id) {
+async function checkPage(ctx, id, { at, frames }) {
   const pg = await ctx.newPage();
+  const name = `${id} at ${at}`;
   try {
     await pg.goto(`http://localhost:${port}/index.html#${id}`, { waitUntil: "domcontentloaded" });
     await pg.waitForSelector("main h1", { timeout: 15_000 });
     await pg.waitForLoadState("networkidle");
     await openVariants(pg);
-    await pg.addStyleTag({ content: selfTest ? ZOOM + OLD_LEADING + WIDE + CLIPPED : ZOOM });
+    await pg.addStyleTag({ content: selfTest ? ZOOM + OLD_LEADING + WIDE + WIDE_FRAME + CLIPPED : ZOOM });
     await pg.evaluate(() => document.fonts.ready);
     await pg.waitForTimeout(200);
     const r = await pg.evaluate(measure);
     read += r.read;
-    if (r.tight.length) found.push({ id, what: `${r.tight.length} overlapping: ${r.tight.slice(0, 4).join("; ")}` });
-    if (r.over > 1) found.push({ id, what: `scrolls ${r.over}px sideways` });
-    if (r.clipped.length) found.push({ id, what: `${r.clipped.length} clipped: ${r.clipped.slice(0, 4).join("; ")}` });
+    if (frames && r.frames) framedPages.push(name);
+    if (r.tight.length) found.push({ id: name, what: `${r.tight.length} overlapping: ${r.tight.slice(0, 4).join("; ")}` });
+    if (r.over > 1) found.push({ id: name, what: `scrolls ${r.over}px sideways` });
+    if (frames && r.framed.length) found.push({ id: name, what: `${r.framed.length} framed: ${r.framed.slice(0, 4).join("; ")}` });
+    if (r.clipped.length) found.push({ id: name, what: `${r.clipped.length} clipped: ${r.clipped.slice(0, 4).join("; ")}` });
   } catch (e) {
-    found.push({ id, what: `running the check: ${String(e.message || e).split("\n")[0]}` });
+    found.push({ id: name, what: `running the check: ${String(e.message || e).split("\n")[0]}` });
   }
   await pg.close();
 }
 
 const started = Date.now();
-const queue = [...pages];
-await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
-  while (queue.length) await checkPage(queue.shift());
-}));
+const loaded = [];
+for (const width of WIDTHS) {
+  const { at, viewport, hasTouch, pages: list } = width;
+  const ctx = await browser.newContext({ viewport, hasTouch });
+  const queue = [...list];
+  loaded.push(...list.map((id) => `${id} at ${at}`));
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
+    while (queue.length) await checkPage(ctx, queue.shift(), width);
+  }));
+  await ctx.close();
+}
 await browser.close();
 server.close();
 const took = `${Math.round((Date.now() - started) / 1000)}s`;
@@ -153,22 +194,28 @@ const took = `${Math.round((Date.now() - started) / 1000)}s`;
 if (selfTest) {
   const caughtBy = (re) => found.filter((f) => re.test(f.what)).map((f) => f.id);
   const leading = caughtBy(/ overlapping: /);
-  const sideways = caughtBy(/ sideways/);
+  const sideways = caughtBy(/^scrolls .* sideways/);
+  const framed = caughtBy(/ framed: /);
   const clipped = caughtBy(/ clipped: /);
   const missed = [
-    ...pages.filter((id) => !leading.includes(id)).map((id) => `${id} (leading)`),
-    ...pages.filter((id) => !sideways.includes(id)).map((id) => `${id} (sideways)`),
-    ...pages.filter((id) => id.endsWith("/table") && !clipped.includes(id)).map((id) => `${id} (clipped cell)`),
+    ...loaded.filter((n) => !leading.includes(n)).map((n) => `${n} (leading)`),
+    ...loaded.filter((n) => !sideways.includes(n)).map((n) => `${n} (sideways)`),
+    ...framedPages.filter((n) => !framed.includes(n)).map((n) => `${n} (frame)`),
+    ...loaded.filter((n) => / at /.test(n) && n.split(" at ")[0].split("/").pop() === "table" && !clipped.includes(n)).map((n) => `${n} (clipped cell)`),
+    /* A run that loads no phone page, or no frame on one, proves nothing about them. */
+    ...WIDTHS.filter((w) => !w.pages.length).map((w) => `any page at ${w.at}`),
+    ...(framedPages.length ? [] : ["any frame at 390px"]),
   ];
-  console.log(`text zoom self-test: the old 22px body leading was caught on ${leading.length} of ${pages.length} pages, a 3000px page on ${sideways.length}, shrunken header cells on ${clipped.length} (${took}).`);
-  if (missed.length) { console.log(`✗ not caught on ${missed.join(", ")}: the check has gone blind.`); process.exit(1); }
+  console.log(`text zoom self-test: at 1280px and 390px, the old 22px body leading was caught on ${leading.length} of ${loaded.length} loads, a 3000px page on ${sideways.length}, a 3000px frame on ${framed.length} of ${framedPages.length} at 390px, shrunken header cells on ${clipped.length} (${took}).`);
+  if (missed.length) { console.log(`✗ not caught: ${missed.join(", ")}: the check has gone blind.`); process.exit(1); }
   process.exit(0);
 }
 
+const [wide, phone] = WIDTHS.map((w) => w.pages.length);
 if (!found.length) {
-  console.log(`text zoom: ${pages.length} pages at 200% text, ${read} text elements, no lines overlap, no page scrolls sideways, no cell loses words (${took}).`);
+  console.log(`text zoom: ${wide} pages at 1280px and ${phone} of Matte's at 390px, at 200% text, ${read} text elements, no lines overlap, no page scrolls sideways, no frame on a phone does, no cell loses words (${took}).`);
   process.exit(0);
 }
 for (const f of found) console.log(`✗ ${f.id}: ${f.what}`);
-console.log(`\ntext zoom: ${new Set(found.map((f) => f.id)).size} of ${pages.length} pages fail at 200% text.`);
+console.log(`\ntext zoom: ${new Set(found.map((f) => f.id)).size} of ${loaded.length} loads fail at 200% text.`);
 process.exit(1);

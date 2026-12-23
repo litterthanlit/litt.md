@@ -277,7 +277,7 @@ function useCopied(): [boolean, (text: string) => void] {
 /* Beside the set when wide; above it when narrow, as a card with the board at the start. */
 const INSPECTOR =
   "grid content-start gap-6 lg:sticky lg:top-24 " +
-  "max-lg:order-first max-lg:grid-cols-[7rem_minmax(0,1fr)] max-lg:gap-x-6 max-lg:gap-y-4 max-lg:scroll-mt-24";
+  "max-lg:order-first max-lg:grid-cols-[minmax(0,min(7rem,40%))_minmax(0,1fr)] max-lg:gap-x-6 max-lg:gap-y-4 max-lg:scroll-mt-24";
 
 function Inspector({ entry, ref }: { entry: Entry; ref: Ref<HTMLDivElement> }) {
   const Icon = SET[entry.name]!;
@@ -287,7 +287,7 @@ function Inspector({ entry, ref }: { entry: Entry; ref: Ref<HTMLDivElement> }) {
       <div className="max-lg:row-span-2">
         <Board name={entry.name} />
       </div>
-      <div className="flex items-end gap-6 text-fg">
+      <div className="flex flex-wrap items-end gap-6 text-fg">
         {[16, 24, 32].map((s) => (
           <figure key={s} className="grid justify-items-center gap-2">
             <Icon size={s} />
@@ -296,14 +296,14 @@ function Inspector({ entry, ref }: { entry: Entry; ref: Ref<HTMLDivElement> }) {
         ))}
       </div>
       <div className="grid gap-1">
-        <h3 className="font-mono text-small text-fg">{entry.name}</h3>
+        <h3 className="font-mono text-small text-fg [overflow-wrap:anywhere]">{entry.name}</h3>
         <p className="text-small text-fg-muted">{entry.meaning}</p>
         <p className="text-caption font-normal text-fg-subtle">
           {entry.family} · {entry.words.split(" ").join(", ")}
         </p>
       </div>
       <div className="max-lg:col-span-full">
-        <Button size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={() => copy(`<${entry.name} />`)}>
+        <Button className="h-auto min-h-control-sm max-w-full whitespace-normal py-1 [overflow-wrap:anywhere]" size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={() => copy(`<${entry.name} />`)}>
           {copied ? "Copied" : `Copy <${entry.name} />`}
         </Button>
         <span role="status" aria-live="polite" className="sr-only">

@@ -72,14 +72,16 @@
 
   @media (width < 44rem) {
     > header {
-      grid-template-columns: auto 1fr;
-      /* Fullscreen is taller than Copy install under a finger, so their words line up by the middle. */
+      /* A wrapping row, not two columns: in large text the actions take a line each instead of pushing the page wide.
+         Fullscreen is taller than Copy install under a finger, so their words line up by the middle. */
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       > div { display: contents; }
-      h1, .doc-lede, [data-fun-cue] { grid-column: 1 / -1; }
-      h1 { width: 100%; }
-      .doc-lede { grid-row: 2; }
-      a { justify-self: start; padding-inline: 12px; }
+      > div > * { order: 2; }
+      > div > h1 { order: 0; flex-basis: 100%; }
+      .doc-lede, [data-fun-cue] { order: 1; flex-basis: 100%; }
+      a { padding-inline: 12px; }
     }
     [data-jump] {
       ul { flex-wrap: wrap; gap: 0 4px; }
@@ -92,8 +94,7 @@
     [data-arrive="stage"]:has([data-demo-tools]) {
       row-gap: 8px;
       @media (width < 24rem) {
-        [data-demo-tools] { grid-column: 1 / -1; grid-row: 3; gap: 12px; }
-        > p { grid-row: 4; }
+        [data-demo-tools] { order: 3; flex-basis: 100%; gap: 12px; }
       }
     }
   }

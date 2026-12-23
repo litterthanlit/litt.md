@@ -49,7 +49,7 @@ export function Empty({ title, children, action, bare = false, className = "", .
       data-depth-part="states"
       data-states-kind="empty"
       data-bare={bare ? "" : undefined}
-      className={"grid justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className}
+      className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className}
       {...rest}
     >
       <div className="grid max-w-(--measure) gap-1">

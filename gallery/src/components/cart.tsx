@@ -123,10 +123,10 @@ export type CartLineProps = {
 export function CartLine({ item, onQuantityChange, onRemove, locale, className = "" }: CartLineProps) {
   const several = item.quantity > 1;
   return (
-    <li className={"flex gap-4 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 py-4 first:border-t-0 first:pt-0 last:pb-0 " + className}>
+    <li className={"flex flex-wrap gap-4 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 py-4 first:border-t-0 first:pt-0 last:pb-0 " + className}>
       <Media ratio="1/1" radius="control" alt="" src={item.image?.src} srcSet={item.image?.srcSet} sizes="64px" className="w-16 shrink-0 in-[[data-material=flat],[data-material=matte]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" />
-      <div className="grid min-w-0 flex-1 content-start gap-3">
-        <div className="flex items-start justify-between gap-4">
+      <div className="grid min-w-0 flex-[1_1_8rem] content-start gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <div className="grid min-w-0 gap-1">
             <p className="text-body font-title text-fg">{item.title}</p>
             {item.variantTitle && <p className="text-small text-fg-subtle">{item.variantTitle}</p>}

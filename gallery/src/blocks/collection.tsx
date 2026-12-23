@@ -110,10 +110,10 @@ export function Collection() {
   if (order !== "featured") shown.sort((a, b) => (order === "low" ? lowest(a) - lowest(b) : lowest(b) - lowest(a)));
 
   return (
-    <section aria-labelledby={titleId} className="@container mx-auto grid w-full max-w-6xl gap-8">
-      <header className="flex items-start justify-between gap-4">
+    <section aria-labelledby={titleId} className="@container mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         {/* The title and its count as one line in two inks; the h1 stays the name alone. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 text-h1">
+        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]!">
           <Heading level={1} id={titleId} className="text-fg">
             Prints
           </Heading>

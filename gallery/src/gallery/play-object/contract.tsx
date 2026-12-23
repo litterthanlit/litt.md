@@ -427,7 +427,7 @@ function HomeView({ material, takes, total, groups, open }: { material: Material
         <p className="max-w-[48ch] text-body text-fg-muted">{world.tagline}</p>
         <p className={"max-w-[56ch] text-small text-fg-subtle " + FLAT_HOME.audience}>{world.audience}</p>
       </header>
-      <nav aria-label={`The set in ${world.name}`} data-play-index="" className="-mx-3">
+      <nav aria-label={`The set in ${world.name}`} data-play-index="" className="-mx-[min(0.75rem,16px)]">
         <ul className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-3">
           {takes.map((t, i) => (
             <li key={t.id} className="grid min-w-0">

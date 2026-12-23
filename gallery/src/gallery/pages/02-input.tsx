@@ -87,11 +87,11 @@ function BesideDemo() {
   return (
     <div className="grid w-full max-w-xl gap-6">
       <Input aria-label="Filter deploys" placeholder="Filter deploys" />
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Input aria-label="Project name" defaultValue="Halo site" />
         <Button size="md">Rename</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Input aria-label="Work email" placeholder="you@studio.com" />
         <Button size="lg" variant="primary">
           Invite
@@ -224,11 +224,11 @@ function TakeBesideDemo() {
   return (
     <div className="grid w-full max-w-xl gap-6">
       <Input aria-label="Filter takes" placeholder="Filter takes" />
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Input aria-label="Take name" defaultValue="take_04" />
         <Button size="md">Rename</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Input type="email" aria-label="Email" placeholder="you@studio.com" />
         <Button size="lg" variant="primary">
           Send take

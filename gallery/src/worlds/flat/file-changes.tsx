@@ -49,8 +49,8 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
   });
 
   return (
-    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
-      <ul className="m-0 grid min-h-10 list-none content-start p-0">
+    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
+      <ul className="m-0 grid min-h-10 grid-cols-[minmax(0,1fr)] list-none content-start p-0">
         <AnimatePresence initial={false}>
           {rows.map((row, i) => {
             const { change, state } = row;
@@ -60,7 +60,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
             const body = `${uid}-${change.id}`;
             const next = (rows[i + 1] ?? rows[i - 1])?.change.id;
             const path = (
-              <span title={change.path} className="flex min-w-0 flex-1 text-body">
+              <span title={change.path} className="flex min-w-0 flex-[1_1_6rem] text-body">
                 {dir && <span className="min-w-0 truncate text-fg-muted">{dir}</span>}
                 <span className={"max-w-full shrink-0 truncate " + (state === "pending" ? "text-fg" : "text-fg-muted")}>{name}</span>
               </span>
@@ -73,7 +73,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
                 transition={rise}
                 className="group/file min-w-0"
               >
-                <div className="flex min-h-10 min-w-0 items-center gap-2 px-3">
+                <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 px-3">
                   {opens ? (
                     <button
                       type="button"
@@ -83,7 +83,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
                         setOpened((all) => ({ ...all, [change.id]: !open }));
                         onOpenChange?.(change, !open);
                       }}
-                      className="flex min-h-10 min-w-0 flex-1 cursor-pointer matter-press matter-press-wide items-center rounded-control text-left focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                      className="flex min-h-10 min-w-0 flex-[1_1_6rem] cursor-pointer matter-press matter-press-wide items-center rounded-control text-left focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                     >
                       {path}
                     </button>
@@ -133,7 +133,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
       </ul>
 
       {summary && (
-        <div className="mx-1 flex min-h-12 items-center gap-2 border-t border-line px-2 pt-1">
+        <div className="mx-1 flex min-h-12 flex-wrap items-center gap-2 border-t border-line px-2 pt-1">
           <span className="min-w-0 flex-1 text-small tabular-nums text-fg-muted">{rows.length ? count : "No files"}</span>
           {onDecide && (
             <>

@@ -108,11 +108,11 @@ export function CaseStudy() {
   const opener = (i: number) => page.current?.querySelectorAll<HTMLElement>("[aria-haspopup=dialog]")[i];
 
   return (
-    <article ref={page} className="@container mx-auto grid w-full max-w-5xl gap-12">
-      <header className="grid gap-6">
+    <article ref={page} className="@container mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-12">
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <Breadcrumb label="Where this page is" items={PROJECT.trail} />
         {/* The title and its line as one sentence in two inks; the h1 stays the name alone. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-balance">
+        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]! text-balance">
           <Heading level={1} className="text-fg">{PROJECT.name}</Heading>
           <p className="font-normal text-fg-muted">{PROJECT.line}</p>
         </div>

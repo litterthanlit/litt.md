@@ -96,7 +96,7 @@ function StatusDemo() {
   return (
     <dl className="grid w-full max-w-xl gap-3">
       {STATES.map(({ tag, means }) => (
-        <div key={means} className="grid grid-cols-[7.5rem_1fr] items-center gap-4 border-b border-line pb-3 last:border-b-0 last:pb-0">
+        <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
           <dt className="flex">{tag}</dt>
           <dd className="text-small text-fg-subtle">{means}</dd>
         </div>
@@ -219,7 +219,7 @@ function TakeStatusDemo() {
   return (
     <dl className="grid w-full max-w-xl gap-3">
       {TAKE_STATES.map(({ tag, means }) => (
-        <div key={means} className="grid grid-cols-[7.5rem_1fr] items-center gap-4 border-b border-line pb-3 last:border-b-0 last:pb-0">
+        <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
           <dt className="flex">{tag}</dt>
           <dd className="text-small text-fg-subtle">{means}</dd>
         </div>
@@ -297,7 +297,7 @@ function PostStatusDemo() {
   return (
     <dl className="grid w-full max-w-xl gap-3">
       {POST_STATES.map(({ tag, means }) => (
-        <div key={means} className="grid grid-cols-[7.5rem_1fr] items-center gap-4 border-b border-line pb-3 last:border-b-0 last:pb-0">
+        <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
           <dt className="flex">{tag}</dt>
           <dd className="text-small text-fg-subtle">{means}</dd>
         </div>

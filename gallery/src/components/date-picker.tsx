@@ -1243,7 +1243,7 @@ export function BookingCalendar({
             >
               {/* Month column */}
               <div className="grid min-w-0 gap-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p id={headingId} data-month="" className="truncate text-body font-label text-fg @md:text-h3">
                       {BK_MONTHS[view.month]} <span className="font-normal text-fg-muted tabular-nums">{view.year}</span>
@@ -1293,8 +1293,8 @@ export function BookingCalendar({
                               aria-current={isToday ? "date" : undefined}
                               onClick={() => open && pickDay(iso)}
                               className={
-                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
-                                "@md:size-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                                "relative grid aspect-square w-full max-w-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
+                                "@md:max-w-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open

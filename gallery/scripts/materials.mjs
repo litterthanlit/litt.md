@@ -378,7 +378,7 @@ function read([KINDS, world, route, theme]) {
   probe.remove();
   const grounds = [
     /* The stage's box: the section's child, or the child of its tabs root (display: contents) when it has a code view. */
-    ...[...document.querySelectorAll("main section[data-arrive=stage]")].flatMap((s) => [...s.querySelectorAll(":scope > .row-start-1.col-span-2, :scope > .contents > .row-start-1.col-span-2")]),
+    ...[...document.querySelectorAll("main section[data-arrive=stage]")].flatMap((s) => [...s.querySelectorAll(":scope > [data-demo-box], :scope > .row-start-1.col-span-2, :scope > .contents > .row-start-1.col-span-2")]),
     ...document.querySelectorAll("main [data-tile]"),
     /* The study's stages under the lead (Anatomy, States, Replay): plates too, never a dark slab. */
     ...document.querySelectorAll("main [data-stage=study]"),
@@ -490,7 +490,7 @@ if (selfTest) {
       document.querySelector("main [data-part=plate]").append(d);
     }],
     ["a stage on a dark screen", "ground", () => {
-      const box = document.querySelector("main section[data-arrive=stage] .row-start-1.col-span-2");
+      const box = document.querySelector("main section[data-arrive=stage] [data-demo-box]");
       box.removeAttribute("data-part");
       box.classList.add("matter-raised");
     }],

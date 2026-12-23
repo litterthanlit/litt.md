@@ -150,7 +150,7 @@ const SITES: Site[] = [
 
 function ClientCardsDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       {SITES.map((site) => (
         <Card key={site.id} as="li" cover="inset">
           <CardCover>
@@ -183,7 +183,7 @@ function ClientCardsDemo() {
 
 function CoverStylesDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" cover="inset">
         <CardCover>
           <ProjectCover name="landing" />
@@ -228,7 +228,7 @@ function CoverStylesDemo() {
 
 function LightDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" lit>
         <CardBody>
           <CardTitle>Next invoice</CardTitle>
@@ -382,7 +382,7 @@ const POSTS: { id: string; name: string; note: string; status: string; tone: Sit
 
 function FlatClientCardsDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       {POSTS.map((post, i) => (
         <Card key={post.id} as="li" cover="inset">
           <CardCover>
@@ -412,7 +412,7 @@ function FlatClientCardsDemo() {
 
 function FlatCoverStylesDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" cover="inset">
         <CardCover>
           <PlateCover plate={SILK} />
@@ -460,7 +460,7 @@ const READERS = [142, 160, 151, 170, 158, 149, 166, 171, 158, 180, 166, 175, 190
     data hue on its line. Beside it a card with no link, paper on the ground. */
 function FlatInkDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" tone="ink">
         <Stat
           label="Readers this week"
@@ -599,7 +599,7 @@ function TakeCard({ take }: { take: Take }) {
 
 function TakeCardsDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       {TAKES.map((take) => (
         <TakeCard key={take.id} take={take} />
       ))}
@@ -609,7 +609,7 @@ function TakeCardsDemo() {
 
 function TakeCoverStylesDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" cover="inset">
         <CardCover>
           <Waveform seed={1.7} />
@@ -652,7 +652,7 @@ function TakeCoverStylesDemo() {
 
 function TakeLightDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" lit>
         <CardBody>
           <CardTitle>Next backup</CardTitle>

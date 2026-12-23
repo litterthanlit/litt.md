@@ -123,6 +123,8 @@
 
   .docs-export {
     padding: var(--reference-padding);
+    /* A long name or type breaks to fit rather than widening its column, and the page with it, in large text. */
+    &, div.grid, li.grid { grid-template-columns: minmax(0, 1fr); }
     h3 {
       font-size: 1rem;
       font-weight: var(--weight-label);

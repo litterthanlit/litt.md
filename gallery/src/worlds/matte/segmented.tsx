@@ -7,14 +7,14 @@
 import { motion } from "motion/react";
 import type { SegmentedBodyProps } from "@/components/segmented";
 
-const look = { track: "h-control-md", text: "text-body", pad: "px-4" };
+const look = { track: "min-h-control-md", text: "text-body", pad: "px-4" };
 
 export function SegmentedMatteBody({ label, name, value, options, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
   return (
     <fieldset data-body="matte" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
       <legend className="sr-only">{label}</legend>
       <div className="w-full">
-        <div className={"relative isolate flex gap-0.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] p-0.5 forced-colors:border " + look.track}>
+        <div className={"relative isolate flex flex-wrap gap-0.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] p-0.5 forced-colors:border " + look.track}>
           {options.map((o) => {
             const selected = value === o.value;
             const off = disabled || !!o.disabled;
@@ -24,7 +24,7 @@ export function SegmentedMatteBody({ label, name, value, options, disabled, clas
                 data-chosen={selected ? "" : undefined}
                 data-press={off ? "off" : undefined}
                 className={
-                  "matter-press matter-target relative grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
+                  "matter-press matter-target relative grid min-h-[calc(var(--control-md)-4px)] select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
                   "[-webkit-tap-highlight-color:transparent] " +
                   "min-w-0 flex-auto " + look.pad + " " +
                   look.text +

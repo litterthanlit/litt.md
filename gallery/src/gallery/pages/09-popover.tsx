@@ -204,7 +204,7 @@ function ClientCardDemo() {
   const [last, setLast] = useState("Nothing opened yet");
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Popover
         open={open}
         onOpenChange={setOpen}
@@ -287,7 +287,7 @@ function FiltersDemo() {
     (p) => (!status.length || status.includes(p.status)) && (!client.length || client.includes(p.client)),
   );
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Popover
         trigger={
           <Button icon={<SlidersIcon />}>
@@ -534,7 +534,7 @@ function RenameDemo() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("Northwind site");
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Popover
         open={open}
         onOpenChange={setOpen}
@@ -639,7 +639,7 @@ function CrewCardDemo() {
   const [last, setLast] = useState("Nothing opened yet");
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Popover
         open={open}
         onOpenChange={setOpen}
@@ -707,7 +707,7 @@ function TakeFiltersDemo() {
     set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
   const shown = CARD_TAKES.filter((t) => (!mark.length || mark.includes(t.mark)) && (!scene.length || scene.includes(t.scene)));
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Popover
         trigger={
           <Button icon={<SlidersIcon />}>
@@ -939,7 +939,7 @@ function RenameTakeDemo() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("take_04");
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Popover
         open={open}
         onOpenChange={setOpen}

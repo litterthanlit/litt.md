@@ -87,7 +87,7 @@ function Result({ value }: { value: ReactNode }) {
 /** True inside a ToolCallGroup, where a call is a list item. */
 const InGroup = createContext(false);
 
-const ROW = "group/row flex min-h-8 w-full items-center gap-2 text-left pointer-coarse:min-h-11";
+const ROW = "group/row flex min-h-8 w-full flex-wrap items-center gap-x-2 text-left pointer-coarse:min-h-11";
 const ROW_BUTTON =
   "cursor-pointer matter-press rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
   "[-webkit-tap-highlight-color:transparent]";
@@ -176,7 +176,7 @@ export function ToolCall({ status = "done", action, target, result, children, cl
       <StatusIcon status={MARK[status]} className={"shrink-0 " + TONE[status]} />
       <span className={"shrink-0 whitespace-nowrap text-small text-fg-muted " + (opens ? BRIGHTEN : "")}>{action}</span>
       {given(target) && (
-        <span title={typeof target === "string" ? target : undefined} className="min-w-0 truncate font-mono text-small text-fg">
+        <span title={typeof target === "string" ? target : undefined} className="max-w-max min-w-0 flex-[1_1_4rem] truncate font-mono text-small text-fg">
           {target}
         </span>
       )}

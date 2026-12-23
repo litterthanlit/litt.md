@@ -378,7 +378,7 @@ function ChartCore({
       <div className="mb-4 grid gap-1">
         <span className="text-small text-fg-subtle">{label}</span>
         {large !== null && body !== "device" && (
-          <p aria-hidden="true" className="flex items-baseline gap-2">
+          <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
             <span className="text-small text-fg-subtle">{labels[shown!]}</span>
           </p>

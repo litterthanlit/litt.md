@@ -69,7 +69,7 @@ export function Usage() {
 
         <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={DAILY} hue={material === "flat" ? "blue" : undefined} height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
 
-        <dl className="grid grid-cols-3 gap-x-4 border-t border-line pt-4">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))] gap-x-4 gap-y-3 border-t border-line pt-4">
           {FACTS.map((f) => (
             <div key={f.label} className="grid min-w-0 content-start gap-0.5">
               <dt className="text-small text-fg-subtle">{f.label}</dt>
@@ -216,7 +216,7 @@ export function Allowance({
         {shown.items.length > 0 && (
           <ul className="grid gap-2 pt-0.5 text-small in-[.flat-stage]:gap-1.5">
             {shown.items.map((item) => (
-              <li key={item.label} className="flex items-baseline justify-between gap-3">
+              <li key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="min-w-0 truncate text-fg">{item.label}</span>
                 {item.share !== undefined && (
                   <span aria-hidden="true" data-share="" className="hidden">
