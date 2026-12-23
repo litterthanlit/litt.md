@@ -1,0 +1,172 @@
+/**
+ * The home page's headline: "Every [part] has a world view.", with a real part standing in for the word. The part changes
+ * for the next one every few seconds, always in the world the page is in, and leaves and arrives in that world's own way.
+ * It waits under a pointer or focus, stops for good at the first press (the part you use is yours) and at Pause, and
+ * never moves by itself under reduced motion, where Next part steps through instead.
+ */
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useReducedMotion } from "motion/react";
+import { Button } from "@/components/button";
+import { Input } from "@/components/input";
+import { Segmented } from "@/components/segmented";
+import { Switch } from "@/components/switch";
+import { GROW, useDealMotion, type Timing } from "@/motion/deal";
+import type { Material } from "./look";
+
+/* The slot's lineup: parts small enough to read as one word in a line of display type. */
+const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
+  { part: "Button", Render: () => <Merge /> },
+  { part: "Switch", Render: () => <Switch className="-ml-4" label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
+  { part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" className="w-40!" /> },
+  { part: "Segmented", Render: () => <Segmented label="Sample view" defaultValue="day" options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }]} /> },
+];
+const STEP_MS = 3200;
+
+function Merge() {
+  const [done, setDone] = useState(false);
+  return (
+    <Button size="lg" variant="primary" onClick={() => setDone((v) => !v)}>
+      {done ? "Merged" : "Merge"}
+    </Button>
+  );
+}
+
+const QUIET =
+  "matter-target relative inline-flex min-h-7 items-center rounded-control text-small text-fg-muted underline decoration-line underline-offset-4 cursor-pointer " +
+  "select-none [-webkit-tap-highlight-color:transparent] hover:text-fg pointer-coarse:min-h-control-md " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
+
+export function HomeHeadline() {
+  const { ref, index, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(LINEUP.length, STEP_MS);
+
+  /* The part that leaves stays drawn over the slot until its world has taken it away. The first one is simply there. */
+  const [leaving, setLeaving] = useState<{ at: number; key: number } | null>(null);
+  const [shown, setShown] = useState({ at: index, swaps: 0 });
+  if (shown.at !== index) {
+    setShown({ at: index, swaps: shown.swaps + 1 });
+    setLeaving(reduced ? null : { at: shown.at, key: shown.swaps + 1 });
+  }
+  const Part = LINEUP[index]!.Render;
+  const Gone = leaving && LINEUP[leaving.at]!.Render;
+
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-6 pb-2 sm:pt-12">
+      <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline grid text-fg outline-none">
+        <span className="flex flex-wrap items-center gap-x-4">
+          <span>Every</span>
+          {/* One size, wider than any part, so nothing round it moves as the parts change. */}
+          <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex min-h-16 min-w-44 items-center font-sans text-body tracking-normal">
+            {Gone && (
+              <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute top-1/2 left-0 -translate-y-1/2">
+                <Arrive phase="out" onDone={() => setLeaving(null)}>
+                  <Gone />
+                </Arrive>
+              </span>
+            )}
+            <Arrive key={`in-${shown.swaps}`} phase={reduced || shown.swaps === 0 ? "rest" : "in"}>
+              <Part />
+            </Arrive>
+          </span>
+        </span>
+        <span>has a world view.</span>
+      </h1>
+      {reduced ? (
+        <button type="button" onClick={next} className={QUIET}>
+          Next part
+        </button>
+      ) : (
+        <button type="button" onClick={() => setPaused((v) => !v)} className={QUIET}>
+          {paused ? "Play" : "Pause"}
+        </button>
+      )}
+    </header>
+  );
+}
+
+/**
+ * A rotation through `length` steps, one every `stepMs`, over and over. It stops for any reason a person could have:
+ * a hand or focus on the thing (spread `hold` on it), the Pause button (`paused`), the thing off screen or in a hidden
+ * tab, and reduced motion, under which it never runs. `ref` goes on the element whose visibility counts.
+ */
+function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
+  /* The visitor's own setting, not the world's: Plain moves nothing, but its parts still change, with a plain cut. */
+  const reduced = useReducedMotion() ?? false;
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [away, setAway] = useState(false);
+  const ref = useRef<E>(null);
+
+  useEffect(() => {
+    if (reduced || paused || held || away) return;
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % length), stepMs);
+    return () => window.clearTimeout(id);
+  }, [reduced, paused, held, away, index, length, stepMs]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let offscreen = false;
+    const sync = () => setAway(offscreen || document.hidden);
+    const io = new IntersectionObserver(([e]) => { offscreen = !e!.isIntersecting; sync(); });
+    io.observe(el);
+    document.addEventListener("visibilitychange", sync);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", sync); };
+  }, []);
+
+  const hold = {
+    onPointerEnter: () => setHeld(true),
+    onPointerLeave: () => setHeld(false),
+    onFocus: () => setHeld(true),
+    onBlur: (e: FocusEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); },
+  };
+  return { ref, index, next: () => setIndex((i) => (i + 1) % length), paused, setPaused, hold, reduced };
+}
+
+type Phase = "in" | "out" | "rest";
+
+/**
+ * Moves its child in or out the way the world it sits in moves things (motion/deal.ts, "Each material moves its own
+ * way"), on that world's own tokens through useDealMotion:
+ *   Depth    grows out of the line from GROW and goes back into it.
+ *   Press   has weight: settles from half of --travel above on the expressive spring, and sinks away on the exit.
+ *   Device  switches on in place in three steps on the instant tier, like segments lighting, and off the same way.
+ *   Plain   nothing moves: it is there, and then it is gone.
+ *   Rack    cuts in on the beat and stops at once, quicker than it came.
+ *   Heat    whips in from the left over --travel on the responsive spring, and leaves to the right, quicker.
+ * Web Animations of transform and opacity only, so the swap keeps its frames.
+ */
+function Arrive({ phase, onDone, children }: { phase: Phase; onDone?: () => void; children: ReactNode }) {
+  const m = useDealMotion();
+  const el = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!node || phase === "rest") return;
+    const t = m.travel;
+    const inn = phase === "in";
+    const plan: Record<Material, [Keyframe[], Timing][]> = {
+      flat: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      press: [[[{ transform: `translateY(${-t / 2}px)` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      device: [[[{ opacity: 0 }, { opacity: 1 }], { duration: m.appear.duration, easing: "steps(3, end)" }]],
+      plain: [],
+      rack: inn ? [] : [[[{ opacity: 0 }, { opacity: 1 }], m.stop]],
+      heat: [[[{ transform: `translateX(${inn ? -t : t}px)` }, { transform: "none" }], inn ? m.settle : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+      matte: [[[{ transform: `scale(${GROW})` }, { transform: "none" }], inn ? m.spring : m.exit], [[{ opacity: 0 }, { opacity: 1 }], inn ? m.appear : m.exit]],
+    };
+    const runs = plan[m.material].map(([frames, timing]) =>
+      node.animate(inn ? frames : [...frames].reverse(), { ...timing, fill: "both" }),
+    );
+    if (!inn) {
+      if (!runs.length) onDone?.();
+      else void Promise.all(runs.map((a) => a.finished)).then(() => onDone?.(), () => {});
+    }
+    return () => runs.forEach((a) => a.cancel());
+    // A part arrives or leaves once, when it mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <span ref={el} className="inline-flex origin-left">
+      {children}
+    </span>
+  );
+}

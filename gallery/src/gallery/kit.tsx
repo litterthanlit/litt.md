@@ -231,6 +231,14 @@ export const DEVICE_PLATE =
   "matter-grain isolate after:-z-10 [--grain-opacity:var(--plate-grain)] in-[[data-material=device]]:rounded-plate [background:var(--plate-face)] shadow-(--plate-edge)";
 
 /**
+ * The ground a part is shown on, one for the home page's tiles and a part's own page, so the box you press at home is
+ * the box that opens. Each world's fill is in app.css (.stage-ground). `paper` is for what is white paper itself in
+ * Matte (a card, a form): it stands on the darker grey, because a white sheet would swallow it.
+ */
+export const stageGround = (world: Material | null, paper = false) =>
+  world === "device" ? DEVICE_PLATE : "rounded-surface " + (paper ? "stage-ground stage-ground-paper" : "stage-ground");
+
+/**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
  * words. `title` and `caption` replace the stage's where the demo says something else, and `code` names its function
  * in the page file for the Code view, as Stage's `code` does. Whatever is left out is the shared stage's.

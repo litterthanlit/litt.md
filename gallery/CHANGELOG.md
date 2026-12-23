@@ -4,9 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2027-03-08 · Matte's switch at large text
+## 2027-03-08 · Large text in Switch and Progress
 
 - **fixed** `switch`, `matte-switch`: In Matte the switch's thumb stays inside its track at large text. It grew with the reader's text size and the track did not.
+- **fixed** `progress`, `press-progress`, `flat-progress`, `device-progress`, `plain-progress`, `rack-progress`, `heat-progress`, `matte-progress`: A label too long for its row now shortens with an ellipsis. It used to push the bar and the number past the edge.
 
 ## 2027-02-25 · Avatar's fallback on a server-rendered page
 
