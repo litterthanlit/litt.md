@@ -4,7 +4,8 @@
  * CardDescription and CardLink.
  *
  * - Flat: matte paper with a soft shadow on standalone cards (v1.17; a bleed cover loses its stand-in hairline too); the
- *   inset cover stays concentric.
+ *   inset cover stays concentric. The paper card's rim catches the light that follows the finger (motion/light.tsx),
+ *   unless a lit button inside it is nearer.
  * - Surface (components.md, Card): `.matter-raised`. The surface radius, surface-1, an inset hairline and the
  *   top highlight, and no outer shadow (R3). Never glass (R3), never an accent rail.
  * - Padding follows the cover. A plain card pads space-6. With an inset cover the card pads space-1 (4px),
@@ -29,6 +30,7 @@
  * - Motion: none of its own. The entrance cascade for a set of cards belongs to the page (see List and cards).
  */
 import { createContext, useContext, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
+import { Light } from "@/motion/light";
 
 /** How a cover sits in its card. "none" is a card with no cover. */
 type CoverStyle = "none" | "inset" | "bleed";
@@ -76,6 +78,7 @@ export function Card({ as: Tag = "article", cover, lit = false, tone, className 
         {...rest}
       >
         {children}
+        {tone !== "ink" && <Light />}
       </Tag>
     </CoverContext.Provider>
   );

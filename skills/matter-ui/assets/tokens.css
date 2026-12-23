@@ -156,6 +156,13 @@
   --press-scale: 1;                  /* how far a control gives under the finger */
   --press-depth: 0.5px;              /* how far a thing that lies flat, or stays down, sits lower */
   --press-sink: 3px;                 /* how far a key that stands up goes down under the finger */
+  /* What a hand writes as it goes, at rest: Depth's light (motion/light.tsx), and its slider bead's length and the
+     most the track allows it there (worlds/flat/slider.tsx). */
+  --lit-on: 0;
+  --lit-x: 50%;
+  --lit-y: 0%;
+  --bead-long: 1;
+  --bead-room: 9;
   /* The keyboard's ring, always 2px or more and 3:1 or better, sat the way the world sits: Rack's is 3px and tight to the
      edge, Press's and Matte's stand 3px off, the rest 2px. */
   --focus-width: 2px;
@@ -4489,4 +4496,67 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-progress: light-dark(#1364db, #72aeff);
   --flat-study-track: light-dark(#d5d7de, #505057);
   --flat-study-thumb: linear-gradient(white, #f2f3f6);
+  /* The light that follows the finger (below). By day a white light cannot be seen on white glass, so it is a cool
+     one; the blue glass takes white in both themes. */
+  --flat-light-rim: light-dark(rgb(40 108 240 / 62%), rgb(255 255 255 / 55%));
+  --flat-light-sheen: light-dark(rgb(40 108 240 / 7%), rgb(255 255 255 / 7%));
+  --flat-light-rim-on-blue: rgb(255 255 255 / 90%);
+  /* A card is a face of paper: by day any sheen across it reads as a patch of colour behind its words. */
+  --flat-light-sheen-card: light-dark(transparent, rgb(255 255 255 / 7%));
 }
+
+/* Depth's light that follows the finger (motion/light.tsx draws the layer and writes --lit-x, --lit-y and --lit-on).
+   The sheen is under the pointer and the rim, 1.25px of the glass's own edge, takes the light nearest it. */
+[data-material="flat"] [data-depth-light] {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--lit-on);
+}
+
+/* Unlit, the layer is not there at all, so a bank of buttons is not laid out twice over. The last one to go out stays
+   for the length of its fade, and motion/light.tsx takes it away when the fade ends. */
+[data-material="flat"] [data-depth-light]:not([data-depth-on]) { display: none; }
+[data-material="flat"] [data-depth-light][data-depth-on="out"] { transition: opacity var(--dur-exit-responsive) var(--ease-out); }
+[data-material="flat"] [data-depth-light]::before,
+[data-material="flat"] [data-depth-light]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+[data-material="flat"] [data-depth-light]::before {
+  background: radial-gradient(120px 90px at var(--lit-x) var(--lit-y), var(--flat-light-sheen), transparent 70%);
+}
+
+[data-material="flat"] [data-depth-light]::after {
+  padding: 1.25px;
+  background: radial-gradient(90px 60px at var(--lit-x) var(--lit-y), var(--flat-light-rim), transparent 72%);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+[data-material="flat"] [data-variant="primary"] > [data-depth-light] {
+  --flat-light-rim: var(--flat-light-rim-on-blue);
+}
+/* Its words are white on a blue they only just stand out from, so nothing is laid behind them: the rim alone. */
+[data-material="flat"] [data-variant="primary"] > [data-depth-light]::before { display: none; }
+
+/* A card, which has no variant: by day the rim alone. */
+[data-material="flat"] :not([data-variant]) > [data-depth-light] {
+  --flat-light-sheen: var(--flat-light-sheen-card);
+}
+
+/* Held, a button's sheen is twice as much: the same light laid over itself. A card holds text, so its sheen stays. */
+[data-material="flat"] button:active > [data-depth-light]::before {
+  background:
+    radial-gradient(120px 90px at var(--lit-x) var(--lit-y), var(--flat-light-sheen), transparent 70%),
+    radial-gradient(120px 90px at var(--lit-x) var(--lit-y), var(--flat-light-sheen), transparent 70%);
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-material="flat"] [data-depth-light] { display: none; }
+}
+
+[data-material="flat"] :is(:disabled, [aria-disabled="true"], [data-loading]) > [data-depth-light] { display: none; }

@@ -1724,7 +1724,7 @@ function build(demos = []) {
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
     if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
-  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts"].map((f) => path.join(motionDir, f));
+  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts", "light.tsx"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);
   // A block is named after the page that shows it, so its name finds that page, and never after a component.
   const blockFiles = blockNames.map((b) => path.join(blocksDir, `${b}.tsx`));

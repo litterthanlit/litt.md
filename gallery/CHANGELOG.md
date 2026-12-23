@@ -4,6 +4,16 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-07 · Depth: light and a stretching bead
+
+Buttons and cards in Depth catch light that follows your pointer, and the slider's bead stretches as you throw it. Both are on by default. Reinstall `matter` (it draws the light) and `motion` first, then `button`, `card` and `slider`. No other world looks or behaves differently.
+
+- **changed** `matter`, `flat-matter`, `press-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Ships the light's look and its three `--flat-light-*` colours, which only Depth draws.
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Ships `motion/light.tsx`, whose `<Light />` sits inside a button or a card. `card` now installs `motion`, which it did not need before. The page has one pointer listener however many there are, and none of it runs on touch, inside `StillMotion`, with reduced motion or transparency, or in forced colors.
+- **changed** `button`, `card`, `flat-button`, `flat-card`, `press-card`, `device-card`, `plain-card`, `rack-card`, `heat-card`, `matte-card`: In Depth the rim of a primary or secondary button, and of a paper card, catches the light, up to three at once, the nearest ones. A primary takes it on its rim only. By day a card takes it on its rim only. Ghost, danger, disabled and busy buttons, dialog footers and anything under an open dialog stay as they were. Nothing to change in your code.
+- **changed** `slider`, `flat-slider`, `matte-slider`: In Depth the bead lengthens the way your hand moves it and springs back round, inside the track, and an arrow key moves it at once with no glide. Reduced motion keeps it round. Matte keeps its round bead and its glide.
+- **changed** `slider`, `press-slider`, `flat-slider`, `device-slider`, `plain-slider`, `rack-slider`, `heat-slider`, `matte-slider`: A drag by mouse or finger no longer draws the keyboard's focus ring. Focus still goes to the thumb, and the first arrow key shows the ring. Nothing to change in your code.
+
 ## 2027-03-06 · A list that starts with its own first row
 
 - **added** `add-row`, `press-add-row`, `flat-add-row`, `device-add-row`, `plain-add-row`, `rack-add-row`, `heat-add-row`, `matte-add-row`: The last row of a list, and the only one while it is empty, for things a name is enough to make. Press it and it is a field in the same place: Enter adds and keeps it open, Escape closes it, and a refused name says why under the field. It can sit in a form, which it never submits, and in a dialog or popover, where the first Escape closes the field and the next one the overlay.

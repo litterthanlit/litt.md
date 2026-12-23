@@ -3,10 +3,12 @@
  * (depth-actions.css, the glass tokens). The primary is the one blue sheen; secondary and danger take the neutral glass.
  * Quiet (ghost) buttons take no fill.
  * Disabled and busy buttons stay still. Reduced motion keeps the pressed shading.
+ * Primary and secondary catch the light that follows the finger (motion/light.tsx).
  */
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useExit, useMotionDial, useTransition } from "@/motion";
+import { Light } from "@/motion/light";
 import type { ButtonBodyProps, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
 
 const base =
@@ -36,6 +38,8 @@ export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, class
   const { style, ...root } = rootProps;
   /* The glass is drawn in depth-actions.css from the glass tokens, so a press is only the 0.96 scale and a lighter lift. */
   const flatShape = iconOnly ? shapeClass.replace("rounded-control", "rounded-pill") : "rounded-pill";
+  /* Only the glass catches the light: not a quiet or a destructive button, nor an icon-only secondary, which has no glass. */
+  const glass = variant === "primary" || (variant === "secondary" && !iconOnly);
   return (
     <button
       {...root}
@@ -47,6 +51,7 @@ export function ButtonFlatBody({ variant, iconOnly, sizeClass, shapeClass, class
       style={fun ? { ...fun, ...style } : style}
     >
       {children}
+      {glass && <Light />}
     </button>
   );
 }

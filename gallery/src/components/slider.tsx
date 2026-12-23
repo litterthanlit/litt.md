@@ -56,7 +56,7 @@
  *   because Radix sends Home to the first thumb and End to the last, whichever has focus.
  * - A form sends both values under name (FormData.getAll(name) is [from, to]), not under name[].
  */
-import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
 import * as RadixSlider from "@radix-ui/react-slider";
 import { byWorld, useMaterial } from "@/motion";
 import { SliderDevice } from "@/worlds/device/slider";
@@ -342,6 +342,25 @@ type FieldProps = {
   children: ReactNode;
 };
 
+/* A hand shows no focus ring, which would sit over what the hand is doing: the pointer puts focus on the thumb, and a
+   browser may draw that as it draws a key's. So the field marks itself from a press until a key moves the slider or
+   focus leaves it, and takes every outline off while marked. */
+function useByHand() {
+  const [byHand, setByHand] = useState(false);
+  return {
+    "data-by-hand": byHand ? "" : undefined,
+    onPointerDownCapture: () => setByHand(true),
+    onKeyDownCapture: (e: KeyboardEvent) => {
+      if (SLIDER_KEYS.test(e.key)) setByHand(false);
+    },
+    /* A window losing focus leaves the thumb focused, and the mark with it. */
+    onBlur: (e: FocusEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.contains(document.activeElement)) setByHand(false);
+    },
+  };
+}
+const SLIDER_KEYS = /^(Arrow|Home|End|Page)/;
+
 /** What the Slider and the RangeSlider share around the plate: the label row (the label and the value) and the end words. */
 function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabled, className, group = false, lcd = false, loud = false, children }: FieldProps) {
   return (
@@ -349,7 +368,8 @@ function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabl
       role={group ? "group" : undefined}
       aria-labelledby={group ? labelId : undefined}
       aria-disabled={group && disabled ? true : undefined}
-      className={["grid gap-2", className].join(" ")}
+      {...useByHand()}
+      className={["grid gap-2 data-by-hand:**:outline-none!", className].join(" ")}
     >
       <div className="flex items-baseline justify-between gap-4">
         <span id={labelId} className={"text-small " + (loud ? "font-normal " : "font-title ") + (disabled ? "text-fg-disabled" : loud ? "text-fg-muted" : "text-fg")}>
@@ -631,6 +651,8 @@ export function RangeSlider({
      them) and the pages are about a tenth of the range, in whole steps. */
   const thumbKeys = (i: 0 | 1) => (event: KeyboardEvent<HTMLSpanElement>) => {
     if (disabled) return;
+    /* A thumb a hand focused has not ringed itself; a key says which one it moves. */
+    if (SLIDER_KEYS.test(event.key)) setRinged(i);
     const at = values[i];
     let target: number;
     if (event.key === "Home") target = min;
