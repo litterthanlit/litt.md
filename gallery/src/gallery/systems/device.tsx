@@ -11,7 +11,6 @@ import { Message, MessageText } from "@/components/message";
 import { NumberField } from "@/components/number-field";
 import { Run } from "@/components/run";
 import { Segmented } from "@/components/segmented";
-import { SevenSegment } from "@/components/seven-segment";
 import { Citation, SourceList, Sources, type Source } from "@/components/sources";
 import { Switch } from "@/components/switch";
 import { Table } from "@/components/table";
@@ -20,7 +19,7 @@ import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 import { Confirm } from "@/components/confirm";
 import type { SystemScenes } from "./scene";
 
-/* A. An agent run: a failing build, the steps, the calls, the clock and Stop. */
+/* A. An agent run: a failing build, the steps, the calls and Stop. */
 
 const RUN_STEPS = [
   { id: "read", text: "Read the build log" },
@@ -32,10 +31,6 @@ function AgentRun() {
   const [stopped, setStopped] = useState(false);
   return (
     <div className="grid min-w-0 gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <SevenSegment value="241" digits={4} label="Elapsed seconds" />
-        <span className="font-mono text-caption text-fg-muted">s elapsed · 6 calls</span>
-      </div>
       <Run steps={RUN_STEPS} state={stopped ? "stopped" : "working"} onStop={() => setStopped(true)} />
       <ToolCallGroup summary={stopped ? "Read two files, edited one" : "Read two files, editing one"}>
         <ToolCall status="done" action="Read" target="package.json" />
@@ -193,7 +188,7 @@ function Ask() {
 
 export const device: SystemScenes = {
   scenes: [
-    { id: "run", title: "An agent run", line: "A run you can read at a glance: steps, calls, a clock and Stop as a plain key.", Render: AgentRun },
+    { id: "run", title: "An agent run", line: "A run you can read at a glance: steps, calls and Stop as a plain key.", Render: AgentRun },
     { id: "runs", title: "Runs", line: "Statuses as tags and times in mono, with a legend that decides which rows show.", Render: Runs },
     { id: "approve", title: "Approve", line: "A diff on a code window and a slide that holds the deploy until you mean it.", Render: Approve },
     { id: "controls", title: "Controls", line: "Settings as keys and wells: a model switch, numbers to dial in and a lamp for web access.", Render: Controls },
