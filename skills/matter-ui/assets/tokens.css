@@ -145,6 +145,14 @@
   /* Instant: a tween. Hover, press, toggles, color fades. */
   --dur-instant: 100ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);          /* instant tier and every exit */
+  /* A card that is one job (card.tsx, CardProgress): where its tint has got, how much of it shows, and how long each
+     takes to change. Nothing and no time, until a world that fills the card says otherwise on that card. */
+  --card-fill-lead: 0px;
+  --card-fill-alpha: 0%;
+  --card-fill-size-dur: 0s;
+  --card-fill-size-ease: var(--ease-out);
+  --card-fill-alpha-dur: 0s;
+  --card-fill-alpha-ease: var(--ease-out);
 
   /* The press: down at once, back slowly. A control lands in --dur-down and comes home over --dur-back. Each world sets
      its own pair and its own answer: Press sinks and rises, Depth gives and springs home once, Device drops a step, Rack
@@ -824,6 +832,7 @@
   --matte-ground: #f2f2f2;
   --matte-paper: #ffffff;
   --matte-well: #f5f4f4;
+  --matte-card-tint: #e6e9ee; /* how far a card's one job has got: a tint behind its words (card.tsx, CardProgress) */
   --matte-hairline: #ececec;
   --matte-line-strong: #dcdcdc;
   --matte-line-control: #858585;
@@ -871,6 +880,20 @@
   --matte-drop-key: rgba(0, 0, 0, 0.05);
   --matte-pop: rgba(0, 0, 0, 0.25);
   --matte-backdrop: rgba(0, 0, 0, 0.28);
+  /* What you type or choose in, by day: white is what you touch, grey is the table it sits on. The edge is a mix of the
+     ink, so a shadcn app's own dark theme still draws it. */
+  --matte-field: var(--surface-1);
+  --matte-field-edge: color-mix(in srgb, var(--fg) 18%, transparent);
+  --matte-field-edge-hover: color-mix(in srgb, var(--fg) 37%, transparent);
+  --matte-field-off: var(--matte-well);
+  --matte-field-off-edge: var(--matte-hairline);
+  /* The slab and its tray, shared by the Slider and slide to confirm. */
+  --matte-tray: color-mix(in srgb, var(--fg) 11%, var(--surface-1));
+  --matte-slab: var(--surface-1);
+  --matte-slab-grip: #858585;
+  --matte-slab-edge: color-mix(in srgb, var(--fg) 18%, transparent);
+  --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
   /* Accent: Blue 4, Matter's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
      warm stone neutrals. Nick's swatch is P3 #2656f4, the same color as this sRGB value. Swap per project, or run
@@ -1518,6 +1541,7 @@
   --matte-ground: #0b0b0b;
   --matte-paper: #171717;
   --matte-well: #202020;
+  --matte-card-tint: #34363b;
   --matte-hairline: #242424;
   --matte-line-strong: #333333;
   --matte-line-control: #7c7c7c;
@@ -1565,6 +1589,19 @@
   --matte-drop-key: rgba(0, 0, 0, 0.4);
   --matte-pop: rgba(0, 0, 0, 0.25);
   --matte-backdrop: rgba(0, 0, 0, 0.28);
+  /* Night's fields keep their own wells, with the edge lifted to 1.5:1 against the sheet. A token that refers to itself
+     has no value, so the fill falls back to each part's own (revert-layer, at .matter-field). */
+  --matte-field: var(--matte-field);
+  --matte-field-edge: color-mix(in srgb, var(--fg) 11%, transparent);
+  --matte-field-edge-hover: color-mix(in srgb, var(--fg) 22%, transparent);
+  --matte-field-off: var(--matte-field-off);
+  --matte-field-off-edge: var(--matte-field-off-edge);
+  --matte-tray: #202020;
+  --matte-slab: #3a3a3a;
+  --matte-slab-grip: #a5a5a5;
+  --matte-slab-edge: rgba(255, 255, 255, 0.06);
+  --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
   --accent-blue: #0957fd;
   --accent-blue-hover: #1e64fe; /* a step lighter in dark */
@@ -2167,6 +2204,7 @@
     --matte-ground: #0b0b0b;
     --matte-paper: #171717;
     --matte-well: #202020;
+    --matte-card-tint: #34363b;
     --matte-hairline: #242424;
     --matte-line-strong: #333333;
     --matte-line-control: #7c7c7c;
@@ -2214,6 +2252,19 @@
     --matte-drop-key: rgba(0, 0, 0, 0.4);
     --matte-pop: rgba(0, 0, 0, 0.25);
     --matte-backdrop: rgba(0, 0, 0, 0.28);
+    /* Night's fields keep their own wells, with the edge lifted to 1.5:1 against the sheet. A token that refers to itself
+     has no value, so the fill falls back to each part's own (revert-layer, at .matter-field). */
+    --matte-field: var(--matte-field);
+    --matte-field-edge: color-mix(in srgb, var(--fg) 11%, transparent);
+    --matte-field-edge-hover: color-mix(in srgb, var(--fg) 22%, transparent);
+    --matte-field-off: var(--matte-field-off);
+    --matte-field-off-edge: var(--matte-field-off-edge);
+    --matte-tray: #202020;
+    --matte-slab: #3a3a3a;
+    --matte-slab-grip: #a5a5a5;
+    --matte-slab-edge: rgba(255, 255, 255, 0.06);
+    --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
     --accent-blue: #0957fd;
     --accent-blue-hover: #1e64fe;
@@ -2830,6 +2881,15 @@
 :root[data-material="matte"][data-material="matte"],
 [data-material="matte"][data-material="matte"] {
   --canvas: var(--background, var(--matte-ground));
+  /* The card that fills (card.tsx, CardProgress): how its tint moves on to a new value, and how it clears. */
+  --matte-card-fill-dur: 450ms;
+  --matte-card-fill-ease: cubic-bezier(.2, .8, .3, 1);
+  --matte-card-clear-dur: 500ms;
+  --matte-card-clear-ease: ease;
+  /* A host that brings its own card and grey (shadcn) gets a tint mixed from them and a grey a step nearer the ink, so
+     words that pass on its paper still pass on the tint. Without them the mixes are not valid and Matte's own stand. */
+  --card-host-tint: color-mix(in srgb, var(--fg) 9%, var(--card));
+  --card-host-grey: color-mix(in srgb, var(--fg) 20%, var(--muted-foreground));
   /* A track is a grey well, as a field is: white paper would vanish on a card. */
   --slot: color-mix(in oklab, var(--fg) 8%, transparent);
   --well: var(--background, var(--matte-ground));
@@ -2910,10 +2970,7 @@
   --matte-r-popover: 18px;
   --matte-r-chip: 6px;
   --matte-r-check: 7px;
-  /* Heights: row 42, control 40, small 32, large 48. */
-  --control-sm: 32px;
-  --control-md: 40px;
-  --control-lg: 48px;
+  /* Controls keep the shared 32, 44 and 56. A menu row is 42. */
   --control-pad-lg: 22px;
   --button-pad-lg: 22px;
   --matte-h-row: 42px;
@@ -2998,6 +3055,119 @@
 [data-material="matte"][data-material="matte"] {
     --matte-ring-w: 1px;
   }
+}
+
+/* Matte's fields by day: white with a fine edge. Unlayered, so it wins over the utility classes a shared part draws its
+   field with; by night only the edge is set and revert-layer hands each part back its own well. Forced colors keep the
+   part's own borders. */
+@media (forced-colors: none) {
+  [data-material="matte"] .matter-field {
+    --matte-field-rest: inset 0 0 0 1px var(--matte-field-edge);
+    --matte-field-over: inset 0 0 0 1px var(--matte-field-edge-hover);
+    --matte-field-ring: 0 0 0 0.5px var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent), inset 0 0 0 2px var(--focus);
+    --matte-field-wrong: 0 0 0 0 var(--matte-field-edge), inset 0 0 0 1px var(--danger);
+    --matte-field-wrong-ring: 0 0 0 0 var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--danger) 22%, transparent), inset 0 0 0 2px var(--danger);
+    --matte-field-still: inset 0 0 0 1px var(--matte-field-off-edge);
+    background-color: var(--matte-field, revert-layer);
+    box-shadow: var(--matte-field-rest, revert-layer);
+  }
+  [data-material="matte"] .matter-field:hover {
+    box-shadow: var(--matte-field-over, revert-layer);
+  }
+  [data-material="matte"] .matter-field:is([aria-invalid="true"], [data-invalid], [data-error-cell]) {
+    box-shadow: var(--matte-field-wrong, revert-layer);
+  }
+  [data-material="matte"] .matter-field:is(:focus-visible, :has(input:focus-visible), [data-state="open"], [data-current]) {
+    box-shadow: var(--matte-field-ring, revert-layer);
+  }
+  [data-material="matte"] .matter-field:is([aria-invalid="true"], [data-invalid], [data-error-cell]):is(:focus-visible, :has(input:focus-visible), [data-state="open"], [data-current]) {
+    box-shadow: var(--matte-field-wrong-ring, revert-layer);
+  }
+  /* The file well's dashes give way to the edge. A part takes the class off while a file is over it. */
+  [data-material="matte"] .matter-field[data-drop] {
+    --matte-field-dash: color-mix(in srgb, var(--matte-field-edge) 0%, transparent);
+    outline-color: var(--matte-field-dash, revert-layer);
+  }
+  /* Read-only is not for typing in: no white, the quiet edge, and the words stay at full strength. */
+  [data-material="matte"] .matter-field[readonly]:not(:focus-visible) {
+    background-color: var(--matte-field-off, revert-layer);
+    box-shadow: var(--matte-field-still, revert-layer);
+  }
+  [data-material="matte"] .matter-field:is(:disabled, [data-disabled]) {
+    background-color: var(--matte-field-off, revert-layer);
+    box-shadow: var(--matte-field-still, revert-layer);
+  }
+}
+/* Matte's slab in its tray: the Slider's handle and reading, and what slide to confirm slides. A thin grip sits near
+   the slab's leading edge; a slab between two values carries one at each end. Held, its shadow closes onto the tray. */
+[data-material="matte"] .matter-tray {
+  background-color: var(--matte-tray);
+  box-shadow: var(--matte-tray-shade);
+}
+[data-material="matte"] .matter-slab {
+  border-radius: calc(var(--radius-control) - 2px);
+  background-color: var(--matte-slab);
+  box-shadow: var(--matte-slab-lift);
+}
+[data-material="matte"] .matter-slab::after,
+[data-material="matte"] .matter-slab[data-two]::before {
+  content: "";
+  position: absolute;
+  top: 29%;
+  bottom: 29%;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--matte-slab-grip);
+}
+[data-material="matte"] .matter-slab::after {
+  right: 11px;
+}
+[data-material="matte"] .matter-slab[data-two]::before {
+  left: 11px;
+}
+[data-material="matte"] :is([data-held] > .matter-slab, .matter-slab:active:not(:disabled, [aria-disabled="true"])) {
+  box-shadow: 0 0 0 0.5px var(--matte-slab-edge);
+}
+[data-material="matte"] .matter-tray[data-disabled] .matter-slab {
+  background-color: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-material="matte"] .matter-tray[data-disabled] .matter-slab::after,
+[data-material="matte"] .matter-tray[data-disabled] .matter-slab::before {
+  background-color: var(--line-strong);
+}
+@media (forced-colors: active) {
+  [data-material="matte"] .matter-sheet:has([type="submit"]):not(:where(.matter-raised, .matter-paper, .matter-glass, [data-card-surface], [role="dialog"], [data-slot="card"], [data-slot="dialog-content"]) *),
+  [data-material="matte"] .matter-slab {
+    border: 1px solid CanvasText;
+  }
+  [data-material="matte"] .matter-slab::after,
+  [data-material="matte"] .matter-slab::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+/* Matte's forms sit on paper when there is something to save: one white sheet at the card's corner, with the actions in
+   a quiet footer under a hairline. A form already on a card, a panel or a dialog draws no second sheet. */
+[data-material="matte"] .matter-sheet:has([type="submit"]):not(:where(.matter-raised, .matter-paper, .matter-glass, [data-card-surface], [role="dialog"], [data-slot="card"], [data-slot="dialog-content"]) *) {
+  padding: 1.5rem;
+  border-radius: var(--radius-surface);
+  background-color: var(--surface-1);
+  box-shadow: var(--matte-shadow);
+}
+[data-material="matte"] .matter-sheet:has([type="submit"]):not(:where(.matter-raised, .matter-paper, .matter-glass, [data-card-surface], [role="dialog"], [data-slot="card"], [data-slot="dialog-content"]) *) > section:first-of-type {
+  border-top-width: 0;
+  padding-top: 0;
+}
+[data-material="matte"] .matter-sheet:has([type="submit"]):not(:where(.matter-raised, .matter-paper, .matter-glass, [data-card-surface], [role="dialog"], [data-slot="card"], [data-slot="dialog-content"]) *) > [data-form-actions] {
+  flex-flow: row wrap;
+  justify-content: flex-end;
+  margin: 0.5rem -1.5rem -1.5rem;
+  padding: 0.75rem;
+  border-top: var(--matte-ring-w) solid var(--line);
+  border-radius: 0 0 var(--radius-surface) var(--radius-surface);
+  background-color: color-mix(in oklab, var(--canvas) 55%, var(--surface-1));
 }
 
 /* --------------------------------------------------------------------------
@@ -4061,6 +4231,16 @@
     --line-strong: var(--line-control);
     --glass-bg: var(--glass-bg-solid);
   }
+  /* Matte's field edge and slab take the control outline. */
+  [data-material="matte"] .matter-field {
+    --matte-field-edge: var(--matte-line-control);
+    --matte-field-edge-hover: var(--matte-ink);
+  }
+  [data-material="matte"] :is(.matter-tray, .matter-slab) {
+    --matte-slab-edge: var(--matte-line-control);
+    --matte-tray-shade: inset 0 0 0 1px var(--matte-line-control);
+    --matte-slab-lift: 0 0 0 1px var(--matte-line-control);
+  }
 }
 
 /* ==========================================================================
@@ -4169,6 +4349,37 @@ textarea { border-radius: var(--radius-control); }
   [data-material="matte"] :is(.matter-raised, .matter-paper) :is(.matter-raised, .matter-paper) {
     background-color: var(--surface-2) !important;
     box-shadow: inset 0 0 0 var(--matte-ring-w) var(--matte-ring);
+  }
+  /* A card that is one job fills as the work goes on (card.tsx, CardProgress; worlds/matte/card.tsx sets how far).
+     The tint is the card's own background, so it takes the corners and needs no stacking context. Matte's own tint and
+     grey are fixed values; a host's come from the calm block (--card-host-*). */
+  [data-material="matte"] [data-card-fill] {
+    --fg-muted: var(--card-host-grey, var(--matte-muted));
+    --fg-subtle: var(--card-host-grey, var(--matte-muted));
+    --card-ink: color-mix(in srgb, var(--card-host-tint, var(--matte-card-tint)) var(--card-fill-alpha), transparent);
+    background-image: linear-gradient(to right, var(--card-ink) max(0px, 100% - 56px), transparent);
+    background-repeat: no-repeat;
+    background-position: left;
+    background-size: var(--card-fill-lead) 100%;
+  }
+  /* How long the tint takes to move and to clear (the card's transition list, card.tsx). Nothing while it is "still". */
+  [data-material="matte"] :is([data-card-fill="waiting"], [data-card-fill="moving"]) {
+    --card-fill-alpha-dur: var(--matte-card-clear-dur);
+    --card-fill-alpha-ease: var(--matte-card-clear-ease);
+  }
+  [data-material="matte"] [data-card-fill="moving"] {
+    --card-fill-size-dur: var(--matte-card-fill-dur);
+    --card-fill-size-ease: var(--matte-card-fill-ease);
+  }
+  [data-material="matte"] [data-card-fill]:dir(rtl) {
+    background-image: linear-gradient(to left, var(--card-ink) max(0px, 100% - 56px), transparent);
+    background-position: right;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-material="matte"] :is([data-card-fill="waiting"], [data-card-fill="moving"]) { --card-fill-size-dur: 0s; --card-fill-alpha-dur: 0s; }
+  }
+  @media (forced-colors: active) {
+    [data-material="matte"] [data-card-fill] { background-image: none; }
   }
   [data-material="matte"] .matter-hairlines > * + * {
     border-top: var(--matte-ring-w) solid var(--line);

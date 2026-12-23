@@ -127,6 +127,8 @@ The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. T
 
 ## Matte and shadcn
 
+A card that is one job fills as its work goes on (`CardProgress`), and the words under its name carry the number. A bar stays in a table row, a dialog, a card with two jobs and anything that is not a card.
+
 Ink primary, blue only for focus and links. In a shadcn project Matte reads `--background`, `--foreground`, `--card`, `--primary`, `--ring` and `--radius` first.
 
 ## Never, unless Nick asks

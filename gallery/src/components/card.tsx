@@ -26,9 +26,18 @@
  *   its words are the paper's color and its one color is the first data hue, on its data only, so give what it holds
  *   no tone and no link. It is `.matter-ink` (tokens.css), which does nothing outside Flat: in every other world an ink
  *   card is that world's own card, unchanged.
- * - Motion: none of its own. The entrance cascade for a set of cards belongs to the page (see List and cards).
+ * - Work: CardProgress is the line under a card's name that says how its one job is going. In Matte the whole card
+ *   fills behind it (worlds/matte/card.tsx); elsewhere the world's Progress bar sits under the words. It is for a card
+ *   that is one job. A table row, a dialog, a card with two jobs and anything that is not a card keep a Progress.
+ * - Motion: the card itself has only the hover fade. In Matte, CardProgress's tint moves on to each new value and fades
+ *   when done (tokens.css), and elsewhere the Progress under the words moves as Progress does. The entrance cascade for a
+ *   set of cards belongs to the page (see List and cards).
  */
-import { createContext, useContext, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes, type ReactNode } from "react";
+import { byWorld, useMaterial } from "@/motion";
+import { Progress } from "@/components/progress";
+import { CardProgressDeviceBody } from "@/worlds/device/card";
+import { CardProgressMatteBody } from "@/worlds/matte/card";
 
 /** How a cover sits in its card. "none" is a card with no cover. */
 type CoverStyle = "none" | "inset" | "bleed";
@@ -46,7 +55,8 @@ const cardPadding: Record<CoverStyle, string> = {
 
 const card =
   "matter-raised group/card relative flex min-w-0 flex-col rounded-surface " +
-  "transition-[background-color] duration-(--dur-instant) ease-matter " +
+  // One list for the card's own hover fade and a one-job card's tint. The last two take no time until the card is one.
+  "transition-[background-color,background-size,--card-fill-alpha] duration-[var(--dur-instant),var(--card-fill-size-dur),var(--card-fill-alpha-dur)] ease-[var(--ease-out),var(--card-fill-size-ease),var(--card-fill-alpha-ease)] " + /* matter-allow: matte-principles, the card that fills: its tint moves as a background, which takes no transform, and each property has its own time */
   "has-[[data-card-link]]:hover:bg-surface-2";
 
 export type CardProps = HTMLAttributes<HTMLElement> & {
@@ -225,5 +235,121 @@ export function CardLink({ href, className = "", children, ...rest }: CardLinkPr
     >
       {children}
     </button>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* CardProgress                                                               */
+/* -------------------------------------------------------------------------- */
+
+export type CardProgressProps = {
+  /** How far along the work is, from 0 to 100. At 0 it is waiting. */
+  value: number;
+  /** What the work is on, such as "cover.jpg" or "Weekly report". It is the progress bar's name for a screen reader, is not shown, and leads the words said at the end. */
+  label: string;
+  /** The words you see, such as "Uploading, 3.2 of 8.4 MB". A screen reader hears the words as they are drawn. An icon can lead them, as a mark. */
+  children: ReactNode;
+  /** The work has finished, well or badly. The words then say what happened. */
+  done?: boolean;
+};
+
+/** What a body draws: the words, and the world's way of showing how far. */
+export type CardProgressBodyProps = {
+  /** How far along, 0 to 1. */
+  share: number;
+  /** Under way: past nothing and not done. */
+  running: boolean;
+  /** The words, which are the progress bar for a screen reader. */
+  words: ReactNode;
+  /** The world's ordinary bar. It keeps its room, unseen, while the work waits and after it is done. */
+  bar: ReactNode;
+};
+
+/** What a screen reader would read in the words: what is hidden from it, such as a RollingNumber's digits, is left out. */
+function spoken(node: Node): string {
+  if (node instanceof Element && node.getAttribute("aria-hidden") === "true") return "";
+  return node.nodeType === Node.TEXT_NODE ? (node.textContent ?? "") : Array.from(node.childNodes, spoken).join("");
+}
+
+/** The world's ordinary bar under the words. */
+function CardProgressBarBody({ words, bar }: CardProgressBodyProps) {
+  const material = useMaterial();
+  return (
+    <div data-body={material} className="grid min-w-0 gap-3">
+      {words}
+      {bar}
+    </div>
+  );
+}
+
+/**
+ * The line under a card's name that says how the card's one job is going. Put it in a Card, after the title: in Matte
+ * the whole card fills as the value grows, and in every other world a thin bar sits under the words.
+ */
+export function CardProgress({ value, label, children, done = false }: CardProgressProps) {
+  const Body = byWorld(useMaterial(), { press: CardProgressBarBody, device: CardProgressDeviceBody, matte: CardProgressMatteBody });
+  const now = Math.max(0, Math.min(100, value));
+  const running = !done && now > 0;
+
+  /* The words are read off the page, so a component among them is heard too, even when only it changes. */
+  const line = useRef<HTMLParagraphElement>(null);
+  const [words, setWords] = useState("");
+  useLayoutEffect(() => {
+    const el = line.current;
+    if (!el) return;
+    const read = () => setWords(spoken(el));
+    read();
+    const watch = new MutationObserver(read);
+    watch.observe(el, { childList: true, characterData: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+
+  /* The end is said once, when the words have settled: they are read a moment after `done` turns, so the last words of
+     the work are never said first. A card that was already done when it appeared says nothing. */
+  const ran = useRef(false);
+  const [said, setSaid] = useState("");
+  useEffect(() => {
+    if (!done) {
+      ran.current = true;
+      setSaid("");
+      return;
+    }
+    if (!ran.current) return;
+    const t = window.setTimeout(() => setSaid(`${label}: ${words}`), 100);
+    return () => window.clearTimeout(t);
+  }, [done, label, words]);
+
+  return (
+    <div data-card-progress="" className="min-w-0">
+      <Body
+        share={now / 100}
+        running={running}
+        words={
+          /* One sentence, whatever it is made of. Only an icon that leads it is set apart, with the lines hanging beside it. */
+          <p
+            ref={line}
+            role="progressbar"
+            aria-label={label}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(now)}
+            aria-valuetext={words}
+            className="relative min-w-0 text-small tabular-nums text-fg-muted [&_svg]:inline-block [&>svg:first-child]:absolute [&>svg:first-child]:start-0 [&>svg:first-child]:top-0.5 has-[>svg:first-child]:ps-[22px]"
+          >
+            {children}
+          </p>
+        }
+        bar={
+          /* The bar only repeats the words, so it is hidden from a screen reader and shows no reading of its own. It
+             stops short of 100: whether the work has finished is `done`'s to say, not Progress's. */
+          <div aria-hidden="true" className={running ? undefined : "invisible"}>
+            <Progress label="" value={running ? Math.min(now, 99.9) : 0} format={() => ""} />
+          </div>
+        }
+      />
+      <span role="status" className="sr-only">
+        {said}
+      </span>
+    </div>
   );
 }

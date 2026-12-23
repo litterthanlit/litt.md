@@ -1,8 +1,9 @@
 /**
- * Input, Matte's body: a grey well (--surface-2) 40px tall at a 14px corner, held by a 0.5px
- * ring and no border. On focus the well turns to paper and takes a 2px blue ring (blue is only ever focus and links); an
- * error is a 1px red edge, and on focus 2px. The label is the title weight (450), the help words are muted, and an
- * error is red words that say what to fix. No hover state: a field that shifts under the cursor reads as pressed.
+ * Input, Matte's body: a field at the shared control size and corner. tokens.css's .matter-field gives it its look: by
+ * day white with a fine edge that darkens under the pointer, by night a well a step below the surfaces with a lifted
+ * edge, and grey when disabled or read-only. Focus takes a 2px blue ring (blue is only ever focus and links); an error
+ * is a 1px red edge, and on focus 2px. The label is the title weight (450), the help words are muted, and an error is
+ * red words that say what to fix.
  * The contract (props, ids, aria-invalid, aria-describedby) is input.tsx's.
  */
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
@@ -23,23 +24,23 @@ const inputLook = "h-control-md px-3.5 text-body";
 
 const textareaLook = "px-3.5 py-2.5 text-body";
 
-/** Single-line field: a grey well that turns to paper under focus. */
+/** Single-line field. */
 export function InputMatteBody({ className, control }: InputBodyProps) {
   return (
     <input
       data-body="matte"
-      className={[matteField, "rounded-control", inputLook, "font-field", className].join(" ")}
+      className={["matter-field", matteField, "rounded-control", inputLook, "font-field", className].join(" ")}
       {...control}
     />
   );
 }
 
-/** Multiline field: the same well, at the control's corner. */
+/** Multiline field: the same field, taller. */
 export function TextareaMatteBody({ className, control }: TextareaBodyProps) {
   return (
     <textarea
       data-body="matte"
-      className={[matteField, "block resize-y rounded-control", textareaLook, "font-field", className].join(" ")}
+      className={["matter-field", matteField, "block resize-y rounded-control", textareaLook, "font-field", className].join(" ")}
       {...control}
     />
   );

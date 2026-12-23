@@ -1,5 +1,5 @@
 /**
- * Select, Matte's body. The trigger is the input's grey well (40px, 14px corner, a 0.5px ring, no border); open or
+ * Select, Matte's body. The trigger is the input's grey well (44px, 14px corner, a 0.5px ring, no border); open or
  * focused it turns to paper under the 2px blue ring, and the chevron is a filled grey icon (--matte-icon). The list is a
  * paper popover at an 18px corner held by the pop shadow (a 0.5px ring and an inset top glow), rows 42px high at a 12px
  * corner (concentric with the 6px pad), the picked row in ink with an ink check. Keyboard, positioning and the gliding
@@ -40,7 +40,7 @@ function ChevronFilled({ className }: { className?: string }) {
 /** The trigger holds the value and a filled grey chevron. */
 export function SelectMatteTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
-    <SelectPrimitive.Trigger {...root} data-body="matte" className={[field, sizeMd, className].join(" ")}>
+    <SelectPrimitive.Trigger {...root} data-body="matte" className={["matter-field", field, sizeMd, className].join(" ")}>
       <span className="min-w-0 flex-1 truncate">
         <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
       </span>

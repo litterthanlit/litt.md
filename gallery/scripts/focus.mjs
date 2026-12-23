@@ -22,6 +22,8 @@
  *   and the click closes the dialog (the page behind takes no clicks, so a panel that loses its own takes none either).
  * - form-late: Settings saves over 1.2s. Someone who goes on typing in Name while it saves keeps the field and every
  *   letter, and the answer is said in a status. Someone who waits has focus moved to the answer.
+ * - slider-hand: in every world, one thumb and two, a drag by mouse or by finger leaves focus on the thumb and draws
+ *   no focus ring, during or after; the first arrow key then draws it (WCAG 2.4.7).
  * And on a 412 by 823 phone with the CPU slowed 4x:
  * - cls-button, cls-table: the layout shift score of #button and #table over their first 5s, shifts after input
  *   left out, is at most 0.1, Google's good.
@@ -29,7 +31,7 @@
  * The self-test breaks each one in the page, as it used to be or as a regression would: a blur after the route
  * focuses its h1, a submit that disables its button, a blur after Enter, a 300px block put on top of main
  * 800ms in, every cell of a grid put back in the tab order, a dialog that takes no clicks, and an answer
- * that always takes focus. It fails if any scenario still passes.
+ * that always takes focus, and a slider that forgets a hand is on it. It fails if any scenario still passes.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -153,6 +155,77 @@ const grid = (route) => ({
   },
   broken: () => setInterval(() => document.querySelectorAll('[role=grid] [tabindex="-1"]').forEach((el) => { el.tabIndex = 0; }), 100),
 });
+
+/* What a slider's field draws to say a key has it: any outline, and Heat's corner brackets once nothing holds it. */
+const sliderRings = (pg) => pg.evaluate(() => {
+  const root = document.querySelector("[data-slider-under-test]");
+  const field = root.parentElement.parentElement;
+  const rings = [field, ...field.querySelectorAll("*")].filter((el) => {
+    const c = getComputedStyle(el);
+    return c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0 && !/, 0\)$|transparent/.test(c.outlineColor);
+  }).length;
+  const brackets = root.hasAttribute("data-held") ? 0 : [...field.querySelectorAll('[class*="background-size:6px_2px"]')].filter((el) => getComputedStyle(el).opacity !== "0").length;
+  return rings + brackets;
+});
+
+/* A drag puts focus on the thumb and rings nothing; the arrow key after it rings. */
+const sliderHand = {
+  context: { ...DESKTOP, hasTouch: true },
+  async run(pg) {
+    const touch = await pg.context().newCDPSession(pg);
+    for (const world of ["press", "flat", "device", "plain", "rack", "heat", "matte"]) {
+      for (const thumbs of [1, 2]) {
+        for (const hand of ["mouse", "touch"]) {
+          const at = `#${world}/slider, ${thumbs === 1 ? "one thumb" : "a range"} by ${hand}`;
+          await open(pg, `${world}/slider`);
+          /* The ranges are among the page's variants, closed until asked for. */
+          if (thumbs === 2) await pg.locator("main button", { hasText: /^Variants/ }).first().click();
+          await pg.waitForFunction((n) => [...document.querySelectorAll("main [data-no-drag]")].some((el) => el.querySelectorAll('[role="slider"]').length === n), thumbs, { timeout: 10_000 });
+          await pg.waitForTimeout(400);
+          const found = await pg.evaluate((n) => {
+            const root = [...document.querySelectorAll("main [data-no-drag]")].find((el) => {
+              const own = [...el.querySelectorAll('[role="slider"]')];
+              return own.length === n && !el.hasAttribute("data-disabled") && el.getClientRects().length && !el.closest("[inert]");
+            });
+            if (!root) return false;
+            root.setAttribute("data-slider-under-test", "");
+            root.scrollIntoView({ block: "center" });
+            return true;
+          }, thumbs);
+          if (!found) return `${at}: no slider found`;
+          await pg.waitForTimeout(200);
+          const thumb = pg.locator('[data-slider-under-test] [role="slider"]').first();
+          const box = await thumb.boundingBox();
+          const x = box.x + box.width / 2;
+          const y = box.y + box.height / 2;
+          const finger = (type, to) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: to, y }] });
+          if (hand === "mouse") {
+            await pg.mouse.move(x, y);
+            await pg.mouse.down();
+            await pg.mouse.move(x + 30, y, { steps: 4 });
+          } else {
+            await finger("touchStart", x);
+            for (let i = 1; i <= 4; i++) await finger("touchMove", x + i * 8);
+          }
+          await pg.waitForTimeout(150);
+          if (await sliderRings(pg)) return `${at}: a focus ring is drawn while dragging`;
+          if (hand === "mouse") await pg.mouse.up();
+          else await finger("touchEnd");
+          await pg.waitForTimeout(250);
+          if (await sliderRings(pg)) return `${at}: a focus ring is left after the drag`;
+          if (!(await thumb.evaluate((el) => el === document.activeElement))) return `${at}: focus is on ${await active(pg)}, not the thumb`;
+          await pg.keyboard.press("ArrowRight");
+          await pg.waitForTimeout(250);
+          if (!(await sliderRings(pg))) return `${at}: the arrow key after the drag draws no focus ring`;
+        }
+      }
+    }
+    return "";
+  },
+  broken: () => new MutationObserver((list) => {
+    for (const { target } of list) if (target.hasAttribute("data-by-hand")) target.removeAttribute("data-by-hand");
+  }).observe(document, { subtree: true, attributeFilter: ["data-by-hand"] }),
+};
 
 /* Each scenario returns what went wrong, or "" when focus and layout held. broken runs in the page in the self-test. */
 const SCENARIOS = {
@@ -301,6 +374,7 @@ const SCENARIOS = {
   },
   "grid-clip-launcher": grid("rack/clip-launcher"),
   "grid-step-sequencer": grid("rack/step-sequencer"),
+  "slider-hand": sliderHand,
   "cls-button": cls("button"),
   "cls-table": cls("table"),
 };

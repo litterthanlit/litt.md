@@ -66,3 +66,6 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 ### Matte (default; everyday product parts, shadcn projects)
 - **Material & depth:** White paper on a pale ground, held by a 0.5px ring (1px on a low-resolution screen). Corners: panels 22, wells 14, controls 10. No borders, no glass. Ink primary, blue only for focus and links.
 - **Motion:** A press closes the shadow in 60ms and it opens again over 420ms; the block does not shrink. Menus 180ms, panels 300ms. Expressive bounce 0.12. Details in `assets/tokens.css`.
+- **White is what you touch:** By day a field is white with a fine edge (`--matte-field`, `.matter-field`); grey is the table it sits on, and a disabled field is grey. Night keeps its wells, with an edge at 1.5:1. A read-only field is grey, its words at full strength.
+- **The slab:** A slider is a white slab in a tray, the handle and the reading in one, with a thin grip near its leading edge. Slide to confirm slides the same slab. No bead, no line, no colour.
+- **Paper when there is a Save:** A form with something to save sits on one white sheet (`.matter-sheet`) with a quiet footer under a hairline, Cancel then the one ink key. A page with nothing to save stays on the plain ground. Never a card inside a card.
