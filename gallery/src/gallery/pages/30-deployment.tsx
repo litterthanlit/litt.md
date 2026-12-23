@@ -34,7 +34,6 @@ export default function DeploymentPage() {
         title="Desktop"
         tier="responsive"
         size="lg"
-        align="start"
         code="DesktopDemo"
         onReplay={replay}
         caption="The build plays as it would stream: each step goes to ink as the next one takes the weight, and at the end the word beside the mark turns Ready and Visit site takes Cancel's place. Logs opens the build log under the steps and follows its newest line. Cancel stops the build where it is."
@@ -46,7 +45,6 @@ export default function DeploymentPage() {
         title="On a phone"
         tier="instant"
         size="lg"
-        align="start"
         code="PhoneDemo"
         caption="The same object in one narrow column. The steps stay in one column, and the log opens full width under them."
       >

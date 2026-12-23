@@ -107,12 +107,10 @@
   max-width: none;
   > :is([data-jump], section:not([data-arrive="stage"]), .part-doc-sections) { max-width: 64rem; }
   [data-demo-box]:has([data-screen-frame]) { padding: 0; min-height: 0; }
-  [data-demo-box]:has([data-screen-frame]):not([data-part="plate"]) { background: none; box-shadow: none; border-radius: 0; }
+  [data-demo-box]:has([data-screen-frame]):not([data-part="plate"]) { background: none; box-shadow: none; border: 0; border-radius: 0; }
   [data-demo-box] [data-stage-panel]:has([data-screen-frame]) { padding: 0; }
   [data-screen-frame]:not([data-screen-frame="phone"]) { height: min(56rem, 85svh); }
   [data-screen-frame], [data-screen-frame] * { overscroll-behavior-y: auto; }
-  /* A page's column that is narrower than the window sits in its middle, as it would in an app. */
-  [data-screen-frame] > * { margin-inline: auto; }
 }
 
 /* Matte's ground is the screen's own, so a hairline alone barely shows the frame: it lifts as Matte's other blocks do. */

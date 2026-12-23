@@ -46,7 +46,6 @@ export default function ActivityPage() {
         title="Desktop"
         tier="instant"
         size="lg"
-        align="start"
         code="DesktopDemo"
         caption="Who and what are in the foreground and the verb is in the grey, so a glance down the column reads the names and the projects. Pick Deploys, Comments or People and the days keep their order. Show earlier adds the day before below, so nothing above it moves. A kind with nothing in it says so, and offers everything again."
       >
@@ -57,7 +56,6 @@ export default function ActivityPage() {
         title="On a phone"
         tier="instant"
         size="lg"
-        align="start"
         code="PhoneDemo"
         caption="The same feed in a phone-wide column. The time drops under the sentence when the line runs out, and a commit wraps inside its own line instead of pushing the page sideways."
       >

@@ -80,7 +80,6 @@ export default function UsagePage() {
       <Stage
         title="A month's spend"
         size="lg"
-        align="start"
         code="UsageDemo"
         caption="The spend is the one loud figure, with how it changed in grey words under it. The line is the month, one thin data mark with a dot on today, and it has no axes because the figure beside it says the value. Under the hairline, three quiet facts. Nothing moves."
       >
@@ -89,7 +88,6 @@ export default function UsagePage() {
 
       <Stage
         title="On a phone"
-        align="start"
         code="PhoneDemo"
         caption="The same object in one narrow column. The figure keeps its size, the line takes the width, and the three facts stay in one row."
       >
@@ -99,7 +97,6 @@ export default function UsagePage() {
       <Stage
         title="An agent's allowance"
         tier="expressive"
-        align="start"
         code="AllowanceDemo"
         caption="The same plan's quota as one small card, for an agent's tokens: the share used is the one standing figure, with one pill bar and a reset line. Switch between the 5-hour window and the weekly total to watch the percentage digits roll and the bar glide to its new share."
       >
@@ -109,7 +106,6 @@ export default function UsagePage() {
       <Stage
         title="Near the limit"
         tier="expressive"
-        align="start"
         code="NearLimitDemo"
         caption="At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."
       >
