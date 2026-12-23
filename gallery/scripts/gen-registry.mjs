@@ -1505,7 +1505,7 @@ const COPY = {
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {

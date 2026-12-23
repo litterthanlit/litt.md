@@ -77,7 +77,7 @@ const KEYS: [string, string][] = [
 
 function KeysDemo() {
   return (
-    <dl className="grid w-full max-w-xl grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
+    <dl className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-8 gap-y-4 sm:grid-cols-3">
       {KEYS.map(([key, name]) => (
         <div key={name} className="flex items-center gap-3">
           <dt className="grid w-12 shrink-0 justify-items-start">

@@ -104,17 +104,17 @@ export function SignIn() {
   };
 
   return (
-    <div className="grid min-h-full w-full grid-rows-[auto_1fr_auto] gap-12 px-6 py-8 @container sm:px-12">
+    <div className="grid min-h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-12 px-6 py-8 @container sm:px-12">
       <header>
         <a href={LINKS.home} className="inline-flex min-h-6 items-center rounded-control text-body font-title text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
           {PRODUCT}
         </a>
       </header>
 
-      <Main className="grid w-full max-w-5xl content-center gap-16 @min-[56rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @min-[56rem]:gap-24">
-        <div className="grid w-full max-w-100 content-start gap-8">
+      <Main className="grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] content-center gap-16 @min-[56rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @min-[56rem]:gap-24">
+        <div className="grid w-full max-w-100 grid-cols-[minmax(0,1fr)] content-start gap-8">
           {/* The title and its line as one sentence in two inks; the h1 stays the name alone. */}
-          <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-balance">
+          <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]! text-balance">
             <Heading level={1} className="text-fg">Sign in</Heading>
             <p className="font-normal text-fg-muted">to the studio, and pick up where you left off.</p>
           </div>
@@ -122,7 +122,7 @@ export function SignIn() {
           {signedIn ? (
             <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
           ) : (
-            <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid gap-6">
+            <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid grid-cols-[minmax(0,1fr)] gap-6">
               {refused && <Callout tone="danger" title="Could not sign in">{refused}</Callout>}
               <TextField
                 label="Email"

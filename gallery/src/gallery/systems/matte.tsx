@@ -77,9 +77,9 @@ function BuyingPower() {
   const [instant, setInstant] = useState(true);
   return (
     <Card label="Buying power">
-      <header className="grid gap-1 px-6 pt-6 pb-5">
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-1 px-6 pt-6 pb-5">
         <h3 className="text-small font-normal text-fg-muted">Buying power</h3>
-        <p className="text-figure-lg text-fg tabular-nums">
+        <p className="text-figure-lg text-[length:min(var(--type-figure-lg-size),14vw)]! text-fg tabular-nums">
           $2,140<span className="text-fg-muted">.18</span>
         </p>
         <p className="text-small text-fg-muted">
@@ -128,7 +128,7 @@ function Activity() {
       </header>
       <ul aria-label="Recent activity" className="m-0 grid list-none p-0">
         {MOVES.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-4 border-t border-line px-6 py-4">
+          <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-6 py-4">
             <span className="flex min-w-0 items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface-3 text-fg-muted [&>svg]:size-5">{m.icon}</span>
               <span className="grid min-w-0 gap-0.5">

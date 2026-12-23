@@ -690,6 +690,11 @@ function holdsPaper(box: HTMLElement) {
   });
 }
 
+/* A stage and what goes under it, a wrapping row: the demo, then its tools or words at the start and Preview, Code and
+   Replay at the end, which take a line of their own when large text leaves no room beside. */
+const STAGE_ROWS = "flex flex-wrap items-center gap-x-4 gap-y-3";
+const STAGE_FOOT = "order-3 ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2";
+
 export function Stage(props: StageProps) {
   const preview = useContext(PreviewContext);
   const pageId = useContext(PageIdContext);
@@ -735,8 +740,8 @@ export function Stage(props: StageProps) {
       data-part={world === "device" ? "plate" : undefined}
       className={
         stageGround(world, paper) +
-        " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
-        (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
+        " relative order-1 grid w-full min-w-0 overflow-visible text-fg " +
+        (padded ? "p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place + " " : "") +
         height
       }
     >
@@ -762,7 +767,7 @@ export function Stage(props: StageProps) {
   const panel =
     view === "preview" ? (
       /* The preview remounts when you come back to it, so a replay always starts clean. */
-      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place}>
         {children}
       </div>
     ) : (
@@ -786,11 +791,11 @@ export function Stage(props: StageProps) {
     code === undefined ? (
       <>
         {box(children, true)}
-        {replay && <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">{replay}</div>}
+        {replay && <div className={STAGE_FOOT}>{replay}</div>}
       </>
     ) : (
       <>
-        <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">
+        <div className={STAGE_FOOT}>
           {views}
           {replay}
         </div>
@@ -800,10 +805,10 @@ export function Stage(props: StageProps) {
 
   if (lead) {
     return (
-      <section data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+      <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="col-start-1 row-start-2 flex min-w-0 items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_8rem] items-center" data-demo-tools="">
             <VariantsButton variants={variants} />
             {variants.playground && (
               <button type="button" className="matter-target relative" data-try-toggle=""
@@ -815,7 +820,7 @@ export function Stage(props: StageProps) {
           </div>
         )}
         {variants && id && (
-          <p id={id} hidden={!open} className="col-span-2 row-start-3 max-w-[65ch] text-small text-fg-subtle">
+          <p id={id} hidden={!open} className="order-4 w-full max-w-[65ch] text-small text-fg-subtle">
             {caption}
           </p>
         )}
@@ -824,11 +829,11 @@ export function Stage(props: StageProps) {
   }
 
   return (
-    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
       {open && (
         <>
           {stage}
-          <div className="col-start-1 row-start-2 grid max-w-[65ch] content-start gap-1">
+          <div className="order-2 grid max-w-[65ch] flex-[1_1_8rem] content-start gap-1">
             <h2 className="text-small font-title text-fg">{title}</h2>
             <p className="text-small text-fg-subtle">{caption}</p>
           </div>

@@ -89,7 +89,7 @@ function AddDemo() {
   const variant = findVariant(product, picks)!;
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="grid gap-1">
           <h3 className="text-body font-title text-fg">{product.title}, A3</h3>
           <Price price={variant.price} className="text-body" />
@@ -113,7 +113,7 @@ function AddDemo() {
 function LinesDemo() {
   const cart = useCartState([...CART_SEED, { id: "line-silk", ...lineFor(PRODUCTS[2]!, { Size: "A1", Frame: "Black" }) }]);
   return (
-    <section aria-label="Your cart" className="matter-raised grid w-full max-w-xl gap-6 rounded-surface p-6">
+    <section aria-label="Your cart" className="matter-raised grid w-full max-w-xl grid-cols-[minmax(0,1fr)] gap-6 rounded-surface p-6">
       <ul aria-label="Items in your cart">
         {cart.items.map((item, i) => (
           <CartLine

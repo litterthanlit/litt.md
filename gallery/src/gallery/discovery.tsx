@@ -236,7 +236,7 @@ export function DiscoveryBar({
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
-    <div role="group" aria-label="Find a component" className="-mx-3 flex flex-wrap items-center gap-x-1 gap-y-1">
+    <div role="group" aria-label="Find a component" className="-mx-[min(0.75rem,16px)] flex flex-wrap items-center gap-x-1 gap-y-1">
       <button
         type="button"
         aria-keyshortcuts="/ Meta+K Control+K"

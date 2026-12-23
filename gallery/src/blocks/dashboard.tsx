@@ -384,9 +384,9 @@ function Panel({ title, tag, wide = false, children }: { title: string; tag: Rea
   return (
     <section
       aria-labelledby={id}
-      className={"matter-raised grid min-w-0 content-start gap-6 rounded-surface p-6 max-sm:p-4" + (wide ? " @min-[56rem]:col-span-2" : "")}
+      className={"matter-raised grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 rounded-surface p-6 max-sm:p-4" + (wide ? " @min-[56rem]:col-span-2" : "")}
     >
-      <header className="flex items-center gap-3">
+      <header className="flex flex-wrap items-center gap-3">
         <h3 id={id} className="text-body text-fg">
           {title}
         </h3>

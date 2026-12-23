@@ -136,7 +136,7 @@ export function Plan({ label, steps, className = "" }: PlanProps) {
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
         }
       >
-        <span className="min-w-0 truncate">
+        <span className="relative min-w-0 truncate">
           <span id={id}>{label}</span>
           <span aria-hidden="true"> · </span>
           <span className="sr-only">, </span>

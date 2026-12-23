@@ -117,7 +117,7 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
     setSent(`Sent colour=${new FormData(e.currentTarget).get("colour")}`);
   };
   return (
-    <form onSubmit={submit} className="grid w-full max-w-xs gap-6">
+    <form onSubmit={submit} className="grid w-full max-w-xs grid-cols-[minmax(0,1fr)] gap-6">
       <ColorPicker
         label={label}
         name="colour"
@@ -156,7 +156,7 @@ function CoverDemo({ label, swatches, start, title, detail }: { label: string; s
   return (
     <div className="flex w-full max-w-xl flex-wrap items-start gap-8">
       <ColorPanel label={label} className="w-64" value={cover} onValueChange={setCover} swatches={swatches} />
-      <div className="grid min-w-48 flex-1 content-start gap-3">
+      <div className="grid min-w-[min(12rem,100%)] flex-1 content-start gap-3">
         <div
           role="img"
           aria-label={`${title} cover in ${describeColor(cover).toLowerCase()}`}

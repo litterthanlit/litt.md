@@ -15,7 +15,7 @@ import { DEVICE_PLATE, WorldContext, type PageStudy } from "./kit";
 
 /** The stage box of `Stage`, so the object sits where a stage's demo does. */
 export const STAGE_BOX =
-  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-8 sm:p-12 in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none " +
   /* Under Flat the box is the ground, not paper, so what sits on it stays white (v1.17). */
   "in-[[data-material=flat],[data-material=matte]]:[--block:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--cut:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--slot:var(--surface-1)] " +
   "in-[[data-material=flat],[data-material=matte]]:[--block-hover:color-mix(in_oklab,var(--surface-1),var(--fg)_2.5%)]";
@@ -28,7 +28,7 @@ export const STAGE_BOX =
  */
 export function useStageBox(): { className: string; "data-part"?: "plate"; "data-stage": "study" } {
   return useContext(WorldContext) === "device"
-    ? { className: DEVICE_PLATE + " relative grid overflow-visible text-fg p-4 min-[24rem]:p-8 sm:p-12", "data-part": "plate", "data-stage": "study" }
+    ? { className: DEVICE_PLATE + " relative grid overflow-visible text-fg p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12", "data-part": "plate", "data-stage": "study" }
     : { className: STAGE_BOX, "data-stage": "study" };
 }
 

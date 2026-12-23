@@ -270,7 +270,7 @@ export function Carousel({ label, perView = "one", index, onIndexChange, childre
 
   return (
     <CarouselContext value={{ label, perView, trackId, track, view, goTo, next, previous, measure, stop }}>
-      <section aria-roledescription="carousel" aria-label={label} className={"@container grid min-w-0 gap-4 " + className}>
+      <section aria-roledescription="carousel" aria-label={label} className={"@container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 " + className}>
         {children}
         <p role="status" className="sr-only">
           {status}

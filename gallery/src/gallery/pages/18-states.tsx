@@ -97,14 +97,14 @@ const FIRST: Project = {
 function FirstProject() {
   const [started, setStarted] = useState(false);
   return (
-    <section aria-label="Projects" className="grid content-start">
+    <section aria-label="Projects" className="grid grid-cols-[minmax(0,1fr)] content-start">
       {started ? (
         <List label="Projects" items={[projectItem(FIRST)]} />
       ) : (
         <Empty
           title="No projects yet."
           action={
-            <Button variant="primary" onClick={() => setStarted(true)}>
+            <Button variant="primary" className="h-auto min-h-control-md max-w-full whitespace-normal py-2" onClick={() => setStarted(true)}>
               Import from Framer
             </Button>
           }
@@ -121,7 +121,7 @@ function DeploysCard() {
     <section aria-label="Deploys" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Deploys</h3>
       <div className="p-6">
-        <Empty bare title="No deploys yet." action={<Button>Open in Framer
+        <Empty bare title="No deploys yet." action={<Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2">Open in Framer
 <ArrowUpRightIcon />
 </Button>}>
           Publish from Framer and each deploy is listed here.
@@ -213,7 +213,7 @@ function LoadingCardsDemo() {
       {loaded ? (
         <ProjectGrid projects={GRID_SAMPLE} filter="all" />
       ) : (
-        <Loading label="Loading projects" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+        <Loading label="Loading projects" className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
           {GRID_SAMPLE.map((p) => (
             <CardSkeleton key={p.id} />
           ))}
@@ -304,7 +304,7 @@ function SyncFailed() {
 
 function ErrorDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-2xl gap-8">
+    <div className="grid w-full min-w-0 max-w-2xl grid-cols-[minmax(0,1fr)] gap-8">
       <DeployFailed />
       <SyncFailed />
     </div>
@@ -338,7 +338,7 @@ const FIRST_MIX: Project = {
 function FirstMix() {
   const [started, setStarted] = useState(false);
   return (
-    <section aria-label="Mixes" className="grid content-start">
+    <section aria-label="Mixes" className="grid grid-cols-[minmax(0,1fr)] content-start">
       {started ? (
         <List label="Mixes" items={[projectItem(FIRST_MIX)]} />
       ) : (
@@ -415,7 +415,7 @@ function MixesCardsDemo() {
       {loaded ? (
         <ProjectGrid projects={MIXES} filter="all" />
       ) : (
-        <Loading label="Loading mixes" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+        <Loading label="Loading mixes" className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
           {MIXES.map((m) => (
             <CardSkeleton key={m.id} />
           ))}
@@ -497,7 +497,7 @@ function StudioSyncFailed() {
 
 function ExportErrorDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-2xl gap-8">
+    <div className="grid w-full min-w-0 max-w-2xl grid-cols-[minmax(0,1fr)] gap-8">
       <ExportFailed />
       <StudioSyncFailed />
     </div>
@@ -521,7 +521,7 @@ const FIRST_POST: Project = {
 function FirstPost() {
   const [started, setStarted] = useState(false);
   return (
-    <section aria-label="Posts" className="grid content-start">
+    <section aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] content-start">
       {started ? (
         <List label="Posts" items={[projectItem(FIRST_POST)]} />
       ) : (

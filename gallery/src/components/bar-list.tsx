@@ -145,7 +145,7 @@ function Row({
           <span className="flex max-w-12 items-center gap-1">{item.lead}</span>
         </span>
       )}
-      <span className="col-start-[label] row-start-1 block min-w-0 truncate text-small text-fg">
+      <span className="relative col-start-[label] row-start-1 block min-w-0 truncate text-small text-fg">
         {item.label}
         <span className="sr-only">, </span>
       </span>

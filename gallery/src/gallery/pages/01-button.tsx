@@ -192,7 +192,7 @@ function IconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>New project</Button>
       <Button><CopyIcon /> Copy link</Button>
-      <Button variant="ghost">Open in Framer
+      <Button variant="ghost" className="h-auto min-h-control-md max-w-full whitespace-normal py-2">Open in Framer
 <ArrowUpRightIcon />
 </Button>
       <Button icon={<CopyIcon />} aria-label="Copy link" />

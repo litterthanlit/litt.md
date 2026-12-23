@@ -40,7 +40,7 @@ const ROLES = [
 <Select label="Hosting region" options={REGIONS} placeholder="Choose a region" aria-invalid aria-describedby="region-note" />
 
 // In a toolbar, leave the label out and give it an aria-label. Set the width on a wrapper.
-<div className="w-44">
+<div className="w-[min(11rem,100%)]">
   <Select aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
 </div>
 
@@ -161,18 +161,18 @@ function ToolbarDemo() {
   const [sort, setSort] = useState("newest");
   const [site, setSite] = useState("atelier-nord");
   return (
-    <div className="grid w-full max-w-xl gap-8">
+    <div className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)] gap-8">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-44">
+        <div className="w-[min(11rem,100%)]">
           <Select aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
         </div>
         <Button>Export CSV</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Select aria-label="Framer site" options={SITES} value={site} onValueChange={setSite} />
         <Button>Open site</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Select aria-label="Deploy to" options={TARGETS} defaultValue="preview" />
         <Button variant="primary">Deploy</Button>
       </div>
@@ -397,18 +397,18 @@ function TakeListToolbarDemo() {
   const [sort, setSort] = useState("newest");
   const [input, setInput] = useState("pair-1-2");
   return (
-    <div className="grid w-full max-w-xl gap-8">
+    <div className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)] gap-8">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-44">
+        <div className="w-[min(11rem,100%)]">
           <Select aria-label="Sort takes by" options={TAKE_SORTS} value={sort} onValueChange={setSort} />
         </div>
         <Button>Export list</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Select aria-label="Input" options={INPUTS} value={input} onValueChange={setInput} />
         <Button>Arm track</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Select aria-label="Export to" options={EXPORT_TO} defaultValue="card" />
         <Button variant="primary">Export</Button>
       </div>

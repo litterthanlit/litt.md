@@ -56,7 +56,7 @@ function GroupedGallery({ material }: { material: Material }) {
           shown={all.length}
           onRandom={(button) => openRandom({ material, list: all, hrefOf, from: button })}
         />
-        <nav aria-label="Groups" className="-mx-3">
+        <nav aria-label="Groups" className="-mx-[min(0.75rem,16px)]">
           <ul className="flex flex-wrap">
             {shelves.map((s, k) => (
               <li key={s.group}>

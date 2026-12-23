@@ -446,7 +446,7 @@ export function ProjectGrid({ projects, filter, selectedIds = [], onSelectedChan
 
   return (
     <div className="grid w-full">
-      <div className="relative col-start-1 row-start-1 grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] content-start gap-4">
+      <div className="relative col-start-1 row-start-1 grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] content-start gap-4">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((p) => (
             <motion.div
