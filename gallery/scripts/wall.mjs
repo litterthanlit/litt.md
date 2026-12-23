@@ -6,7 +6,7 @@
  *   npm run build && npm run test:wall
  *   node scripts/wall.mjs --dist dist
  *   node scripts/wall.mjs --shard 1/2    every other run (CI runs two shards at once)
- *   node scripts/wall.mjs --self-test    empties a tile in Press and in Matte and requires the check to report both
+ *   node scripts/wall.mjs --self-test    empties a tile and unframes another, in Press and in Matte, and requires the check to report each
  *
  * It waits for every tile to fill, however long a loaded machine takes, and reports one that never does. Flat's own
  * accent is the ink that checkboxes and switches fill with too, so its view runs in Blue 4, written on <body> after the
@@ -19,6 +19,7 @@
  * - the view shows more than one accent fill (R6), or two accent fills within one screen of each other,
  * - the page or a tile scrolls sideways,
  * - a tile draws nothing,
+ * - a tile has no frame you can see: its ground is the page's own colour, with no edge or lift,
  * - the view shows more than one ink card (Flat's call 4, `.matter-ink`: at most one per view),
  * - the page has more than one main or h1, two landmarks share a name, or a tile's name is not its h3 (under its
  *   group's h2),
@@ -124,9 +125,20 @@ function inspect(heading) {
   const mains = [...document.querySelectorAll("main, [role=main]")].filter(shown).length;
   const h1s = [...document.querySelectorAll("h1")].filter(shown).length;
   const names = tiles.filter((t) => t.querySelector(`:scope > ${heading}`) === null).map((t) => name(t));
+  /* A component stands in a frame: a ground that is not the page's colour, or an edge, or a lift. */
+  const clear = (c) => c === "transparent" || c === "rgba(0, 0, 0, 0)";
+  const groundUnder = (el) => { for (let up = el.parentElement; up; up = up.parentElement) { const c = getComputedStyle(up).backgroundColor; if (!clear(c)) return c; } return ""; };
+  const unframed = tiles.filter((t) => {
+    const page = groundUnder(t);
+    for (let el = stageOf(t); el && t.contains(el); el = el.parentElement) {
+      const s = getComputedStyle(el);
+      if (s.boxShadow !== "none" || s.backgroundImage !== "none" || parseFloat(s.borderTopWidth) > 0 || (!clear(s.backgroundColor) && s.backgroundColor !== page)) return false;
+    }
+    return true;
+  }).map(name);
   /* Flat's ink card (v1.17, call 4) is at most one per view. */
   const inks = [...document.querySelectorAll("main .matter-ink")].filter((el) => !el.closest("[aria-hidden=true]")).map((el) => name(el));
-  return { material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
+  return { material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, unframed, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
 }
 
 const browser = await chromium.launch();
@@ -172,7 +184,11 @@ async function checkWall({ world, width, height, label, theme }) {
     await pg.waitForLoadState("networkidle");
     await pg.waitForFunction(() => !document.querySelector(".depth-preview-placeholder"), { timeout: 10_000 }).catch(() => {});
     /* The self-test's tile is emptied before the wait, so it is one that really stays empty. */
-    if (selfTest) await pg.evaluate(() => stageOf(document.querySelector("[data-tile]")).replaceChildren());
+    if (selfTest) await pg.evaluate(() => {
+      const [empty, bare] = document.querySelectorAll("[data-tile]");
+      stageOf(empty).replaceChildren();
+      for (let el = stageOf(bare); el && bare.contains(el); el = el.parentElement) el.style.cssText += "background:none;box-shadow:none;border:0";
+    });
     await pg.waitForFunction(`(${emptyTiles})().length === 0`, null, { timeout: selfTest ? 5_000 : 60_000 }).catch(() => {});
     await pg.waitForTimeout(300);
     doing = "counting its tiles";
@@ -194,6 +210,7 @@ async function checkWall({ world, width, height, label, theme }) {
     if (r.twice.length) problems.push(`${where}: landmarks share a name: ${r.twice.join(", ")}`);
     if (r.names.length) problems.push(`${where}: tiles without their name as an h3: ${r.names.join(", ")}`);
     if (r.sideways.length) problems.push(`${where}: tiles scroll sideways: ${r.sideways.join(", ")}`);
+    if (r.unframed.length) problems.push(`${where}: tiles with no frame you can see: ${r.unframed.join(", ")}`);
     if (r.empty.length) problems.push(`${where}: tiles draw nothing: ${r.empty.join(", ")}`);
     for (const e of errors) problems.push(`${where}: ${e}`);
     return r.count;
@@ -216,8 +233,8 @@ await browser.close();
 server.close();
 
 if (selfTest) {
-  const caught = COMBOS.every((c) => problems.some((p) => p.startsWith(`#${c.world}/`) && p.includes("tiles draw nothing")));
-  console.log(caught ? "wall --self-test: a tile that stays empty is caught." : "wall --self-test: a tile that stays empty is MISSED.");
+  const caught = COMBOS.every((c) => ["tiles draw nothing", "no frame you can see"].every((what) => problems.some((p) => p.startsWith(`#${c.world}/`) && p.includes(what))));
+  console.log(caught ? "wall --self-test: a tile that stays empty and a tile with no frame are caught." : "wall --self-test: a tile that stays empty or has no frame is MISSED.");
   process.exit(caught ? 0 : 1);
 }
 if (problems.length) {
@@ -225,4 +242,4 @@ if (problems.length) {
   console.error(`\nwall: ${problems.length} problem${problems.length === 1 ? "" : "s"}.`);
   process.exit(1);
 }
-console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${COMBOS.length} runs of the world gallery views (${[...new Set(COMBOS.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways or empty, one main and one h1.`);
+console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${COMBOS.length} runs of the world gallery views (${[...new Set(COMBOS.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways, empty or unframed, one main and one h1.`);
