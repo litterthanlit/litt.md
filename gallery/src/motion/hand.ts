@@ -296,3 +296,24 @@ export function useSettle(values: MotionValue<number>[]): Settle {
   useEffect(() => settle.hold, [settle]);
   return settle;
 }
+
+/** Two edges this close, in px, are one edge on the screen. */
+const LINED_PX = 0.5;
+
+/**
+ * The fixed edge that one of the moving edges lines up with, within half a px, or null. The nearest pair wins, and the
+ * first moving edge on a tie, so there is only ever one line to draw.
+ */
+export function lineUp(moving: readonly number[], fixed: readonly number[]): number | null {
+  let best: number | null = null;
+  let gap = LINED_PX;
+  for (const m of moving)
+    for (const at of fixed) {
+      const off = Math.abs(at - m);
+      if (off < gap || (best === null && off === gap)) [best, gap] = [at, off];
+    }
+  return best;
+}
+
+/** Rack's line at a lined-up edge: 1px of ink over the content, the panel's height. Give it a left. It never fades. */
+export const HAIRLINE = "pointer-events-none absolute inset-y-0 z-20 w-px bg-fg forced-colors:bg-[CanvasText]";

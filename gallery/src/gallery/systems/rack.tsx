@@ -4,7 +4,8 @@
  * sections, its level; its name is a grey tag. Pastel clips with dark marks in light, deep clips with bright marks in dark. No accent fill
  * (the yellow lights a switch that is on, R6), so every switch here is neutral and every cap the plain cap.
  */
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { HAIRLINE, lineUp } from "@/motion/hand";
 import { BarList } from "@/components/bar-list";
 import { CurveEditor, type CubicBezier } from "@/components/curve-editor";
 import { Segmented } from "@/components/segmented";
@@ -102,6 +103,109 @@ function Tracks() {
   );
 }
 
+/* Clips on tracks: move one and an ink hairline says when its start or end meets another clip's edge. */
+
+const BARS = 16;
+const LANE = "h-control-sm pointer-coarse:h-control-md";
+const SONG = [
+  { id: "drums", name: "Drums", tint: "bg-data-amber-tint", start: 1, length: 8 },
+  { id: "bass", name: "Bass", tint: "bg-data-blue-tint", start: 3, length: 4 },
+  { id: "synth", name: "Synth", tint: "bg-data-violet-tint", start: 11, length: 4 },
+];
+const left = (bar: number) => `${((bar - 1) / BARS) * 100}%`;
+
+function Clips() {
+  const [starts, setStarts] = useState(() => SONG.map((c) => c.start));
+  /* The clip moved last: only its edges draw the line, so nothing shows before a hand or a key has moved one. */
+  const [moved, setMoved] = useState<number | null>(null);
+  const lanes = useRef<HTMLDivElement>(null);
+  const grip = useRef<{ pointer: number; x: number; start: number } | null>(null);
+
+  const edges = (i: number) => [starts[i]!, starts[i]! + SONG[i]!.length];
+  /* In bars, not px: every edge sits on a whole bar, so the helper's half is the same bar. */
+  const line = moved === null ? null : lineUp(edges(moved), SONG.flatMap((_, i) => (i === moved ? [] : edges(i))));
+
+  const move = (i: number, to: number) => {
+    const next = Math.min(BARS + 1 - SONG[i]!.length, Math.max(1, to));
+    if (next === starts[i]) return;
+    setStarts(starts.map((s, k) => (k === i ? next : s)));
+    setMoved(i);
+  };
+  const down = (i: number) => (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.currentTarget.focus({ preventScroll: true });
+    e.currentTarget.setPointerCapture(e.pointerId);
+    grip.current = { pointer: e.pointerId, x: e.clientX, start: starts[i]! };
+  };
+  const drag = (i: number) => (e: PointerEvent<HTMLDivElement>) => {
+    const g = grip.current;
+    if (!g || g.pointer !== e.pointerId || !lanes.current) return;
+    move(i, g.start + Math.round((e.clientX - g.x) / (lanes.current.clientWidth / BARS)));
+  };
+  const up = () => {
+    grip.current = null;
+  };
+  const keys = (i: number) => (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = starts[i]!;
+    const to =
+      e.key === "ArrowLeft" || e.key === "ArrowDown" ? at - 1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? at + 1 : e.key === "Home" ? 1 : e.key === "End" ? BARS : null;
+    if (to === null) return;
+    e.preventDefault();
+    move(i, to);
+  };
+
+  return (
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] overflow-hidden rounded-surface border border-line-strong bg-surface-1">
+      <div aria-hidden="true" className="grid gap-px border-r border-line-strong pt-6">
+        {SONG.map((c) => (
+          <span key={c.id} className={"flex items-center px-3 text-small text-fg " + LANE}>
+            {c.name}
+          </span>
+        ))}
+      </div>
+      <div ref={lanes} className="relative grid gap-px">
+        <div aria-hidden="true" className="relative h-6 text-caption text-fg-subtle tabular-nums">
+          {[1, 5, 9, 13].map((bar) => (
+            <span key={bar} className="absolute top-0.5 pl-1" style={{ left: left(bar) }}>
+              {bar}
+            </span>
+          ))}
+        </div>
+        {SONG.map((c, i) => (
+          <div key={c.id} className={"relative rounded-well bg-surface-2 " + LANE}>
+            <div
+              role="slider"
+              tabIndex={0}
+              aria-label={`${c.name} clip`}
+              aria-valuemin={1}
+              aria-valuemax={BARS + 1 - c.length}
+              aria-valuenow={starts[i]}
+              aria-valuetext={`Bar ${starts[i]}` + (moved === i && line !== null ? ", lined up" : "")}
+              data-no-drag=""
+              onPointerDown={down(i)}
+              onPointerMove={drag(i)}
+              onPointerUp={up}
+              onPointerCancel={up}
+              onKeyDown={keys(i)}
+              className={
+                "absolute inset-y-0 cursor-grab touch-pan-y rounded-control border border-line-control select-none active:cursor-grabbing " +
+                "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
+                c.tint
+              }
+              style={{ left: left(starts[i]!), width: `${(c.length / BARS) * 100}%` }}
+            />
+          </div>
+        ))}
+        {/* It starts under the ruler, so it never cuts a bar number. */}
+        {line !== null && (
+          <span aria-hidden="true" data-lineup="" className={HAIRLINE + " top-6"} style={{ left: line === starts[moved!] ? left(line) : `calc(${left(line)} - 1px)` }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* B. Arrangement: the song's sections, and the playhead over them. */
 
 const SECTIONS: TimeScrubberMark[] = [
@@ -187,6 +291,7 @@ function Automation() {
 export const rack: SystemScenes = {
   scenes: [
     { id: "takes", title: "Takes", line: "What was just made, each take a clip: a block in its colour with its waveform in it.", Render: Takes },
+    { id: "clips", title: "Clips", line: "Clips on tracks. Drag one, or use the arrow keys. An ink hairline shows while its start or end lines up with another.", Render: Clips },
     { id: "tracks", title: "Tracks", line: "Each track named in its clip colour with its clip beside it, its level in tabular figures, its state as a tag.", Render: Tracks },
     { id: "arrangement", title: "Arrangement", line: "The song as sections, each in the colour of the track that leads it, and the playhead that settles on them.", Render: Arrangement },
     { id: "levels", title: "Levels", line: "Every track's peak as a bar in the track's own colour.", Render: Levels },
