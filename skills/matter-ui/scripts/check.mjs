@@ -40,8 +40,8 @@
  *               animate only transform, opacity and color fades; no layout properties and no `all`. One
  *               exception: font-stretch on .matter-climb, Heat's figure, whose room is kept.
  * 10. Frontmatter: SKILL.md name and description follow the skill rules.
- * 11. Flat:    data-material="flat" (proposals/flat.md). Every --flat-* neutral is its stone twin at chroma 0 and the
- *               same OKLCH lightness, in both themes; the flat block maps every neutral onto its mirror and comes
+ * 11. Flat:    data-material="flat" (proposals/flat.md). Every --flat-* neutral is locked to its value in FLAT_GREYS
+ *               and has chroma 0, in both themes; the flat block maps every neutral onto its mirror and comes
  *               after monochrome; only panels and buttons cast, on the approved shadow layers, and nothing sinks or is "none"; it restates the focus ring and the
  *               data tints. Check 5 runs every pair again under Flat. The ink card (.matter-ink, v1.17) casts nothing, and
  *               its words reach 4.5:1 and its first data hue's mark and dot 3:1 on its face, in both themes. Flat's ramp
@@ -213,6 +213,13 @@ const inkAccent = (out) => {
 /* Depth maps the canvas, wells and paper independently to neutral mirrors.
    In light mode fields sit in wells. Dark fields retain their paper fill. */
 const FLAT_NEUTRALS = ["--canvas", "--well", "--surface-1", "--surface-2", "--surface-3", "--line", "--line-strong", "--line-control", "--fg", "--fg-muted", "--fg-subtle", "--fg-disabled"];
+/* Depth's greys, value for value. To change one on purpose, change it here and in tokens.css in the same commit. */
+const FLAT_GREYS = {
+  light: { "--canvas": "#ffffff", "--well": "#fbfbfb", "--surface-1": "#ffffff", "--surface-2": "#f5f5f5", "--surface-3": "#ededed", "--line": "#e5e5e5",
+    "--line-strong": "#d2d2d2", "--line-control": "#868686", "--fg": "#0f0f0f", "--fg-muted": "#676767", "--fg-subtle": "#676767", "--fg-disabled": "#9e9e9e" },
+  dark: { "--canvas": "#090909", "--well": "#101010", "--surface-1": "#101010", "--surface-2": "#171717", "--surface-3": "#1e1e1e", "--line": "#252525",
+    "--line-strong": "#343434", "--line-control": "#686868", "--fg": "#f8f8f8", "--fg-muted": "#c6c6c6", "--fg-subtle": "#c6c6c6", "--fg-disabled": "#656565" },
+};
 const FLAT_ROLES = { "--canvas": "--flat-ground", "--well": "--flat-well-ground", "--surface-1": "--flat-paper" };
 const flatName = (n) => `--flat-${n.slice(2)}`;
 const flatOf = (theme, map) => {
@@ -357,6 +364,14 @@ const pairs = [
   ]),
 ];
 let contrastChecks = 0;
+/* Press's ring also sits against its own keys, far lighter than the night ground, and its chart marks on the plot floor. */
+for (const [theme, map] of [["light", light], ["dark", dark]]) {
+  for (const [fg, bg, note] of [["--focus", "--block", "focus ring on a Press key"], ...["blue", "amber", "teal", "violet", "rose"].map((h) => [`--data-${h}`, "--plot", "chart mark on the plot floor"])]) {
+    const r = ratio(map.get(fg), map.get(bg));
+    contrastChecks++;
+    if (!(r >= 3)) fail(`${theme}: ${fg} on ${bg} is ${r.toFixed(2)}:1, needs 3:1 (${note})`);
+  }
+}
 for (const [theme, map] of THEMES) {
   for (const [fgName, bgs, min, note] of pairs) {
     for (const bgName of bgs) {
@@ -821,9 +836,9 @@ for (const [theme, map] of [["light", light], ["dark", dark]]) {
   for (const n of FLAT_NEUTRALS) {
     const f = map.get(flatName(n)), s = map.get(n);
     if (![f, s].every((v) => /^#[0-9a-f]{6}$/i.test(v || ""))) { flatFails.push(`${theme}: ${flatName(n)} or ${n} is not a six-digit hex`); continue; }
-    const [Lf, af, bf] = toLab(f), [Ls] = toLab(s);
+    const [, af, bf] = toLab(f);
     if (Math.hypot(af, bf) > 0.004) flatFails.push(`${theme}: ${flatName(n)} has chroma ${Math.hypot(af, bf).toFixed(4)}; Flat's greys are chroma 0`);
-    if (Math.abs(Lf - Ls) > 0.005) flatFails.push(`${theme}: ${flatName(n)} sits ${(Lf - Ls).toFixed(4)} from ${n} in lightness (at most 0.005)`);
+    if (f.toLowerCase() !== FLAT_GREYS[theme][n]) flatFails.push(`${theme}: ${flatName(n)} is ${f}, locked to ${FLAT_GREYS[theme][n]}`);
   }
 }
 const flatRe = /:root\[data-material="flat"\],\s*\[data-material="flat"\]\s*\{/;
@@ -913,7 +928,7 @@ else {
     }
   }
 }
-flatFails.length ? flatFails.forEach(fail) : ok(`flat: ${FLAT_NEUTRALS.length} neutrals at chroma 0 in both themes, mapped last, only panels and buttons have depth; the ink card's words and data hue pass on its face`);
+flatFails.length ? flatFails.forEach(fail) : ok(`flat: ${FLAT_NEUTRALS.length} neutrals locked at chroma 0 in both themes, mapped last, only panels and buttons have depth; the ink card's words and data hue pass on its face`);
 
 // 12. Device --------------------------------------------------------------
 console.log('Device (data-material="device")');

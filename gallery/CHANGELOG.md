@@ -14,6 +14,23 @@ A Gauge's figure in Heat is as wide as its value, and an app can keep Heat black
 - **changed** `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `matte-gauge`: The figure is a part a world can replace. Nothing these gauges draw changes.
 - **changed** `composer`, `heat-composer`: In Heat a removable attachment has the same plain 1px line on all four sides. The amber stripe down its left side is gone, and the remove button says it can go.
 
+## 2027-03-04 · Mist blue, and a key that stays down
+
+Press's body is painted mist blue and its keys stay white, and a Button that is working stays down in place of spinning. Reinstall `matter` first, then `button`.
+
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Press's neutrals are a cool painted body in place of white and slate, by day and by night: the ground takes the most of the blue and the keys the least. The accent is still Blue 4. So that words and marks keep their contrast on it, the data hues and the success and info inks are a step deeper in light; the link tone is deeper in light and much paler in dark, and the red of danger words is paler in dark. The optional pink's fill is a little more violet in dark, and dark glass is blue grey. When you ask for `data-accent="blue"` or `"pink"`, Flat and Plain read the link tone and the pink from here, and Matte reads the pink fill. A chart's floor in Press is a step lighter than a tray by day (`--plot`). The focus ring by night is lighter, and Flat and Plain take it too when you ask for `data-accent="blue"`.
+- **changed** `chart`, `sparkline`, `press-chart`, `press-sparkline`, `plain-chart`, `plain-sparkline`: In Press the plot's floor is lighter by day, so every data mark keeps 3:1 on it. Nothing to change in your code.
+- **changed** `sign-in`: In Press by night the link that stands alone is underlined.
+- **changed** `agent-workspace`: In Press, keys that are working stay down, a message waits in the box until the last one is answered and focus stays in the box after Send, hovering a key keeps it white, and status words are ink beside a coloured mark.
+- **changed** `cart`, `press-cart`, `flat-cart`, `device-cart`, `plain-cart`, `rack-cart`, `heat-cart`, `matte-cart`: Words in comments. Nothing to change in your code.
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: While `pending`, Press's key stays down with its wall gone and a shade over it, with no spinner, and rises when the work ends. The words and the width hold, focus stays and a second press does nothing. Forced colors still shows the spinner. The other worlds keep theirs. Nothing to change in your code.
+- **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`, `agent-workspace`, `env-switch`, `press-env-switch`: Words in a comment. Nothing to change in your code.
+- **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Words in a comment. Nothing to change in your code.
+
+## 2027-03-02 · Matte in an app whose radius is in rem
+
+- **fixed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Matte takes its corners from your app's `--radius`. A part that moves crashed the page when that was not written in px, as in a new shadcn app (`0.625rem`). Any CSS length now works. Reinstall `motion` with `--overwrite`.
+
 ## 2027-02-28 · One hairline when edges line up
 
 In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.

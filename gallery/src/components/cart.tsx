@@ -22,7 +22,7 @@
  * - Empty: the Empty state, "Your cart is empty", and one secondary action back to the products. No Check out.
  * - CartButton: the header's way in, a ghost button with the bag icon and the count in tabular figures, named "Cart, 3 items".
  *   The count is a Rolling number, so an add is seen where the cart lives.
- * - AddToCart: the product's primary action. While the add is in flight it shows the Button's spinner; then it says
+ * - AddToCart: the product's primary action. While the add is in flight the Button is pending (in Press it stays down; elsewhere it spins); then it says
  *   "Added" with a check for 2s, colors and the label only (the box never changes size, both labels share one cell).
  *   Sold out, it is a disabled "Sold out". The page fires its own toast ("Added Open water", with View cart); the cart
  *   never opens by itself unless the page opens it.
@@ -181,7 +181,7 @@ export type CartSummaryProps = {
   checkoutLabel?: string;
   /** Disables Check out, such as for an empty cart or while a change is on its way. */
   disabled?: boolean;
-  /** Shows the Button's spinner on Check out. */
+  /** Makes Check out pending, as a Button is while it works. */
   loading?: boolean;
   locale?: string;
   className?: string;
@@ -350,7 +350,7 @@ export function CartButton({ count, onClick, size = "sm", className = "" }: Cart
 }
 
 export type AddToCartProps = {
-  /** Adds the picked variant. It may return a promise: the button shows a spinner until it settles. */
+  /** Adds the picked variant. It may return a promise: the button is pending until it settles. */
   onAdd: () => void | Promise<void>;
   /** The picked variant is out of stock: the button is a disabled "Sold out". */
   soldOut?: boolean;
@@ -365,7 +365,7 @@ export type AddToCartProps = {
   className?: string;
 };
 
-/** A product's primary action: Add to cart, a spinner while it adds, then "Added" with a check for 2s. */
+/** A product's primary action: Add to cart, pending while it adds, then "Added" with a check for 2s. */
 export function AddToCart({ onAdd, soldOut = false, disabled = false, label = "Add to cart", size = "md", block = true, className = "" }: AddToCartProps) {
   const [state, setState] = useState<"idle" | "adding" | "added">("idle");
   const timer = useRef<number | undefined>(undefined);

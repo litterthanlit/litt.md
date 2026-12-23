@@ -611,7 +611,7 @@ export default function SegmentedPage() {
             title: "Deploy window",
             code: "DeployWindowDemo",
             caption:
-              "A compact range switcher in a deploy header: the selected range stands up as a raised stone block inside the recessed tray and glides cleanly to your pick.",
+              "A compact range switcher in a deploy header: the selected range stands up as a raised white block inside the recessed tray and glides cleanly to your pick.",
           },
           device: {
             demo: <InputTypeDemo />,

@@ -77,7 +77,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Button
 **Loud:** the label.
 - One primary per view; its key hint sits inside it, in grey.
-- Pending keeps the width and the words; a spinner takes the key hint's place, so nothing moves.
+- Pending keeps the width and the words, and nothing moves. In Press the key stays down, with no spinner, until the work ends (forced colors can't draw a sunk key, so there a spinner shows). Elsewhere a spinner takes the key hint's place.
 - Danger is red words until a dialog makes it the confirm, the only red fill in the system.
 - Props: `variant`, `icon`, `keys`, `pending`, `size`.
 

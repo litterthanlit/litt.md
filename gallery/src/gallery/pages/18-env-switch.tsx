@@ -4,13 +4,13 @@ import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from
 export const meta: PageMeta = {
   id: "env-switch",
   title: "Environment switch",
-  lede: "A tactile environment selector pairing a recessed stone tray with a cut-in load slot.",
+  lede: "A tactile environment selector pairing a recessed tray with a cut-in load slot.",
   order: 1.08,
   group: "Selection",
   verbs: ["select"],
   worlds: ["press"],
   summary:
-    "Press's environment and region deck sitting directly on warm stone: selecting Production, Preview or Development lifts its block cleanly out of the recessed tray, updates the tabular host and latency line, and adjusts the cut-in slot meter below. Zero outer frame and zero decorative status colors. It belongs to Press.",
+    "Press's environment and region deck sitting directly on the mist blue body: selecting Production, Preview or Development lifts its block cleanly out of the recessed tray, updates the tabular host and latency line, and adjusts the cut-in slot meter below. Zero outer frame and zero decorative status colors. It belongs to Press.",
   tiers: ["instant"],
   mechanism:
     "A radiogroup in a recessed tray (--tray, --tray-shade) lifts the chosen environment as a single raised block (--block, --highlight, --block-lift). Below, a cut-in slot (--slot, --slot-shade) filled with --slot-fill tracks capacity load for the active environment on the instant tier.",
@@ -27,7 +27,7 @@ export const docs: PageDocs = {
     "Pairing an environment selector with its immediate host, region, latency and load readout.",
   ],
   skip: [
-    "Another world's page. EnvSwitch relies on Press's recessed tray, raised stone block and cut-in slot; it needs data-material=\"press\" on <html>.",
+    "Another world's page. EnvSwitch relies on Press's recessed tray, raised block and cut-in slot; it needs an <html> with no data-material, which is how Press is set.",
     "A generic three-way view filter without telemetry. Use Segmented.",
     "Choosing among more than four regions or projects. Use Select or Combobox.",
   ],
