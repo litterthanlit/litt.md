@@ -53,6 +53,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
               variant={send.streaming ? "secondary" : "primary"}
               size={size}
               type="button"
+              icon={send.streaming ? <StopIcon /> : undefined}
               keys={send.streaming ? undefined : "⌘↵"}
               aria-label={send.streaming ? "Stop" : "Send"}
               aria-keyshortcuts="Meta+Enter Control+Enter"
@@ -61,13 +62,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
               onBlur={send.onBlur}
               onClick={send.onClick}
             >
-              {send.streaming ? (
-                <>
-                  <StopIcon /> Stop
-                </>
-              ) : (
-                "Send"
-              )}
+              {send.streaming ? "Stop" : "Send"}
             </Button>
           </div>
         </div>

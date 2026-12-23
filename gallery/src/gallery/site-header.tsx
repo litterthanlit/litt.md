@@ -173,15 +173,16 @@ export function SiteHeader({
   return (
     <header
       className={
-        "relative z-30 h-14 w-full border-b border-line min-[760px]:sticky min-[760px]:top-0 " +
+        "relative z-30 flex min-h-14 w-full border-b border-line min-[760px]:sticky min-[760px]:top-0 " +
         "bg-canvas " +
         "in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:bg-(--flat-study-ground) " +
         "in-[[data-material=matte]]:border-b-0"
       }
     >
-      <div className="mx-auto flex h-full w-full max-w-wide flex-nowrap items-center justify-between gap-2 px-gutter">
+      <div className="mx-auto flex w-full max-w-wide flex-nowrap items-center justify-between gap-2 px-gutter">
         {/* Left: Logo / World picker */}
-        <div className="flex min-w-0 shrink-0 items-center gap-1">
+        {/* It wraps when large text leaves no room for both, so the header never pushes the page sideways. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
             <span className="matter-wordmark">Matter UI</span>
           </a>

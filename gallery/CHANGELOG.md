@@ -10,6 +10,15 @@ The agent block is now a chat beside the work it makes, and a phone screen of it
 
 - **changed** `agent`: Beside the chat stands the thing Matter made most recently: the changed files with Keep and Undo after the edit, then a preview of the site once the build passes. The studio's other runs open from "One other needs you" and no longer stand in a rail. On a phone, and in any frame under 40rem, the work fills the screen and words come from the bottom: the question with Not yet and Put it live, a one-line message field, a panel you drag up to read the conversation, and the runs from the title. The review of the files left the conversation. The preview's words are at `SITE` at the top of the file, and its picture is yours to pass as `picture`; without one the preview is words alone. Reinstall with `--overwrite`; nothing to change in your code.
 
+## 2027-03-12 · Right to left, shaped presence and key hints
+
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: A button's key hint is not drawn for a coarse pointer, because a finger has no keys. `aria-keyshortcuts` still names the key.
+- **changed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: The presence dots differ by shape as well as colour: online a disc, away a crescent, busy a disc with a bar through it, offline a ring. In forced colors an offline dot stays a ring.
+- **fixed** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: Right to left, the slide starts at the start edge and travels and fills toward the end one, and the left arrow confirms. The thumb used to start at the right and could not be dragged.
+- **fixed** `composer`, `flat-composer`, `matte-composer`: While an answer streams, Stop's icon sits beside its word, not above it.
+- **fixed** `approval`, `flat-approval`, `matte-approval`: In a narrow card Deny and Allow once keep their side padding, and the row wraps instead.
+- **fixed** `projects`: At middle widths the search and the view switch stay on one line, beside the filters or on a row of their own.
+
 ## 2027-03-11 · Device is one body
 
 Device is one material, light by day and dark at night, and only the body is metal: the page is near white or near black. The day body is a light silver (a light page, a silver body and white keys are three clear steps), and the Silver finish is one step darker. Its parts sit straight on the body. The dark screens set into the body and the glass fields inside them are gone. Reinstall `matter` first, then any Device part you use: a part from this release needs the new tokens.

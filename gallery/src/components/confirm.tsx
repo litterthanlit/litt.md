@@ -9,8 +9,9 @@
  *   the track and its words, nothing else. Let go before the end and the thumb slides back to the start on the responsive
  *   tier (bounce 0). Reach the end and it confirms: the thumb stays there with a check, the track says Done, and
  *   onConfirm runs once.
- * - Keyboard and assistive tech: the thumb is a real button named by the label. → or End takes it to the end and
- *   confirms, and Enter, Space or a screen reader's activate does too, because a key press is already deliberate; a
+ * - Direction: the thumb starts at the start edge and travels to the end one, so right to left in a right-to-left page.
+ * - Keyboard and assistive tech: the thumb is a real button named by the label. → (← right to left) or End takes it to
+ *   the end and confirms, and Enter, Space or a screen reader's activate does too, because a key press is already deliberate; a
  *   mouse click on the thumb does not, or the slide would be pointless. Esc while dragging sends it back. Focus is the
  *   2px ring on the thumb.
  * - No drag (WCAG 2.5.7): press the thumb and hold it without moving for HOLD_MS, the time the hold method takes, and it
@@ -24,7 +25,7 @@
  * - Sizes: the track is 44 tall, and 56 on a coarse pointer, because a finger does the sliding.
  * - Drag: the thumb follows the pointer one to one, with no easing, as the Slider's does. The words fade as it goes,
  *   by its position, not by a timer. Only transform and opacity change: the passed part is a full-width band scaled
- *   from the left. Under reduced motion it snaps back.
+ *   from the start edge. Under reduced motion it snaps back.
  * - Disabled: the track at fg 3%, the thumb --surface-2 with a --line edge, no pointer, no tab stop. The words stay
  *   --fg-subtle, because they still say what it would do.
  * - One contract, several bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the drag and its
@@ -90,7 +91,7 @@ export type ConfirmBodyProps = {
   track: string;
   /** The tray, measured for the end of the travel. */
   box: Ref<HTMLDivElement>;
-  /** The passed part as a scale from the left, 0 to 1. */
+  /** The passed part as a scale from the start edge, 0 to 1. */
   band: MotionValue<number>;
   /** The words' opacity, by the thumb's position. */
   words: MotionValue<number>;
@@ -130,7 +131,7 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
         track
       }
     >
-      {/* The slot, cut into the plate. Its floor holds the part the cap has passed: a full-width band scaled from the left, so only a transform changes. */}
+      {/* The slot, cut into the plate. Its floor holds the part the cap has passed: a full-width band scaled from the start edge, so only a transform changes. */}
       <span
         aria-hidden="true"
         className={
@@ -139,15 +140,15 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
         }
       >
         <motion.span
-          className={"absolute inset-y-0 left-2 w-[calc(100%-1rem)] origin-left " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]" : "bg-slot-fill shadow-(--slot-fill-shade) forced-colors:bg-[Highlight]")}
+          className={"absolute inset-y-0 left-2 w-[calc(100%-1rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]" : "bg-slot-fill shadow-(--slot-fill-shade) forced-colors:bg-[Highlight]")}
           style={{ scaleX: band }}
         />
         {/* The end stop: a small raised block the cap comes to rest against. */}
-        <span className={"absolute inset-y-1 right-0.5 w-1 rounded-pill " + (disabled ? "bg-surface-2" : "bg-block shadow-(--block-lift)")} />
+        <span className={"absolute inset-y-1 end-0.5 w-1 rounded-pill " + (disabled ? "bg-surface-2" : "bg-block shadow-(--block-lift)")} />
       </span>
       <motion.span
         aria-hidden="true"
-        className={"pointer-events-none absolute inset-2 grid place-items-center pl-16 pr-10 text-center text-small " + ink}
+        className={"pointer-events-none absolute inset-2 grid place-items-center ps-16 pe-10 text-center text-small " + ink}
         style={{ opacity: done ? 1 : words }}
       >
         <span className="max-w-full min-w-0 truncate">{done ? confirmedLabel : label}</span>
@@ -196,7 +197,15 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   const hintId = useId();
   const box = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLButtonElement>(null);
+  /* The thumb's travel from the start edge, 0 to max. `way` turns it into screen pixels: 1, or -1 right to left. */
   const x = useMotionValue(0);
+  const way = useRef(1);
+  const [rtl, setRtl] = useState(false);
+  const face = () => {
+    const back = !!box.current && getComputedStyle(box.current).direction === "rtl";
+    way.current = back ? -1 : 1;
+    return back;
+  };
   const [max, setMax] = useState(0); // how far the thumb can travel
   const [inner, setInner] = useState(0); // the track's width inside its padding
   const [done, setDone] = useState(false);
@@ -233,6 +242,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       const w = el.clientWidth - 2 * pad;
       setInner(w);
       setMax(Math.max(0, w - t.offsetWidth));
+      setRtl(face());
     };
     read();
     if (typeof ResizeObserver === "undefined") return;
@@ -253,18 +263,20 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   const band = useTransform(x, (v) => (span.current.inner > 0 && thumb.current ? (v + thumb.current.offsetWidth) / span.current.inner : 0));
   /* Fun mode's walls: a throw's spring may carry x past an end, but the thumb stops there and squashes by how far it
      went, against the wall it hit, then springs back to its shape as x comes back. */
-  const walled = useTransform(x, (v) => Math.min(span.current.max, Math.max(0, v)));
+  const slid = useTransform(x, (v) => v * way.current);
+  const walled = useTransform(x, (v) => Math.min(span.current.max, Math.max(0, v)) * way.current);
   const squash = useTransform(x, (v) => {
     const over = v > span.current.max ? v - span.current.max : v < 0 ? -v : 0;
     const size = thumb.current?.offsetWidth || 1;
     return 1 - Math.min(0.5, over / size);
   });
-  const wall = useTransform(x, (v) => (v < 0 ? 0 : 1));
+  const wall = useTransform(x, (v) => (v < 0 === way.current > 0 ? 0 : 1));
 
   const confirm = () => {
     if (done || disabled) return;
     stopHold();
     drag.current = null;
+    face();
     x.set(max);
     setDone(true);
     onConfirm?.();
@@ -306,7 +318,8 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       x.set(Math.min(max, Math.max(0, x.get())));
       trail.current = [];
     }
-    drag.current = { from: e.clientX - x.get(), id: e.pointerId, at: e.clientX };
+    face();
+    drag.current = { from: e.clientX * way.current - x.get(), id: e.pointerId, at: e.clientX };
     /* Held without moving, it carries itself to the end: the same HOLD_MS as the hold method, at one speed. */
     stopHold();
     if (max <= 0) return;
@@ -322,9 +335,9 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
     if (hold.current) {
       if (Math.abs(e.clientX - drag.current.at) < SLOP) return; // a steady press is still a hold
       stopHold();
-      drag.current.from = e.clientX - x.get(); // the hand takes over from where the thumb is
+      drag.current.from = e.clientX * way.current - x.get(); // the hand takes over from where the thumb is
     }
-    x.set(Math.min(max, Math.max(0, e.clientX - drag.current.from)));
+    x.set(Math.min(max, Math.max(0, e.clientX * way.current - drag.current.from)));
     if (fun) trail.current.push({ t: performance.now(), x: x.get() });
   };
   const onPointerUp = () => {
@@ -343,7 +356,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
     if (e.key === "Escape" && drag.current) {
       e.preventDefault();
       goBack();
-    } else if (e.key === "ArrowRight" || e.key === "End") {
+    } else if (e.key === (face() ? "ArrowLeft" : "ArrowRight") || e.key === "End") {
       /* The keyboard's way to the end: a key press is already deliberate. */
       e.preventDefault();
       confirm();
@@ -353,12 +366,12 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   const glyph = fun ? (
     /* Fun mode: the check pops in where the chevron was. */
     <motion.span key={done ? "done" : "slide"} className="grid place-items-center" initial={done ? { scale: 0.4, opacity: 0 } : false} animate={{ scale: 1, opacity: 1 }} transition={fun.pop}>
-      {done ? <CheckIcon /> : <ChevronRightIcon />}
+      {done ? <CheckIcon /> : <ChevronRightIcon className="rtl:-scale-x-100" />}
     </motion.span>
   ) : done ? (
     <CheckIcon />
   ) : (
-    <ChevronRightIcon />
+    <ChevronRightIcon className="rtl:-scale-x-100" />
   );
 
   return (
@@ -380,7 +393,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
         "aria-disabled": done || undefined,
         "aria-label": label,
         "aria-describedby": hintId,
-        style: fun ? { x: walled, scaleX: squash, originX: wall } : { x },
+        style: fun ? { x: walled, scaleX: squash, originX: wall } : { x: slid },
         onPointerDown,
         onPointerMove,
         onPointerUp,
@@ -392,7 +405,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       tail={
         <>
           <span id={hintId} className="sr-only">
-            Drag the {material === "matte" ? "slab" : "thumb"} to the end, press and hold it, or press the right arrow, End or Enter.
+            Drag the {material === "matte" ? "slab" : "thumb"} to the end, press and hold it, or press the {rtl ? "left" : "right"} arrow, End or Enter.
           </span>
           <span role="status" className="sr-only">
             {done ? confirmedLabel : ""}

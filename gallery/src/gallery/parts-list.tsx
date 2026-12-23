@@ -12,7 +12,8 @@ import { prefetchPage } from "./registry";
 import { navigate, routeHref } from "./route";
 
 /* The list sits in columns by its own width, so the sheet and the page share one set of rules. */
-const COLUMNS = "columns-2 gap-x-6 @min-[38rem]:columns-3 @min-[60rem]:columns-4";
+/* One column under 16rem, so large text on a phone never pushes the page sideways. */
+const COLUMNS = "columns-1 gap-x-6 @min-[16rem]:columns-2 @min-[38rem]:columns-3 @min-[60rem]:columns-4";
 
 const LINK =
   "matter-target relative flex min-h-8 items-center rounded-control px-2 text-small select-none pointer-coarse:min-h-control-md [-webkit-tap-highlight-color:transparent] " +
@@ -161,7 +162,8 @@ export function PartsList({
             </Heading>
             <div className={COLUMNS}>
               {section.groups.map((g) => (
-                <div key={g.category ?? section.id} className="mb-8 grid break-inside-avoid-column gap-0.5">
+                /* A group with a title stays in one column. A section without them (Docs) flows across the columns instead. */
+                <div key={g.category ?? section.id} className={"mb-8" + (g.category ? " grid break-inside-avoid-column gap-0.5" : "")}>
                   {g.category && <Sub className="px-2 pb-1 text-small font-title text-fg">{g.category}</Sub>}
                   <ul aria-label={g.category ?? section.label}>{g.items.map(link)}</ul>
                 </div>
