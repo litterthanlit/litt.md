@@ -49,7 +49,7 @@ export default function TeamPage() {
             matte: {
               demo: <DesktopDemo />,
               caption:
-                "Press a person's row and it opens where it is: Admin, Editor or Viewer, one sentence on what that lets them do, their address and Remove. Escape closes it, and the owner's row does not open. The toast's Undo puts a removed person back in the same place. Send again says Sent; press an invite's address to withdraw it. Invite opens the dialog: type addresses and press Enter after each.",
+                "Press a person's row and it opens where it is: Admin, Editor or Viewer, one sentence on what that lets them do, their address and Remove. Escape closes it, and the owner's row does not open. The toast's Undo puts a removed person back in the same place. Send again says Sent; press an invite's address to cancel it. Invite opens the dialog: type addresses and press Enter after each.",
             },
           }}
           caption="Change a role from its row; the owner's is fixed, so it is words, not a picker. The menu at the end of a row removes someone or cancels an invite, and the toast's Undo puts them back in the same place. Invite opens the dialog, the view's expressive moment: type addresses and press Enter after each, and an address that is not one is refused in the field. More addresses than seats left is an error, said in words. The meter counts invites as seats, because an accepted invite takes one."

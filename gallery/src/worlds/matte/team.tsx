@@ -4,7 +4,7 @@
  * - The loud thing is the count of people in words, with the seats left under it. Invite is the one accent button.
  * - One card, a row a person. The whole row is a button and opens in place: the role as a Segmented, what it lets them
  *   do, their address and Remove. One row is open at a time and Escape closes it. The owner's row does not open.
- * - Open invites are rows on the page under the card. Send again says Sent once. Press the address to withdraw it.
+ * - Open invites are rows on the page under the card. Send again says Sent once. Press the address to cancel it.
  *
  * Nothing animates on opening. The data, the dialog and what removing does are the block's (blocks/team.tsx).
  */
@@ -26,6 +26,17 @@ const word =
   "matter-press matter-target relative min-h-11 shrink-0 rounded-control text-body [-webkit-tap-highlight-color:transparent] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 const inset = "px-5 @min-[36rem]:px-8";
+/* A held Enter does its job once. */
+const once = (e: KeyboardEvent) => {
+  if (!e.repeat || e.key !== "Enter" || !(e.target instanceof HTMLButtonElement)) return;
+  e.preventDefault();
+  e.stopPropagation();
+};
+const chevron = (
+  <svg className="size-3 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m3 4.5 3 3 3-3" />
+  </svg>
+);
 
 export function TeamMatteBody() {
   const { members, setRole, remove, invite } = useTeam();
@@ -56,8 +67,8 @@ export function TeamMatteBody() {
   };
 
   return (
-    <div ref={root} data-body="matte" className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
+    <div ref={root} onKeyDownCapture={once} data-body="matte" className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
         <div className="grid min-w-0 gap-2">
           <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
             {count(people.length, "person", "people")}
@@ -86,11 +97,7 @@ export function TeamMatteBody() {
               </span>
               <span className={"ms-auto flex items-center gap-2 text-body " + (isOpen ? "text-fg" : "text-fg-muted")}>
                 {role?.label ?? "Owner"}
-                {role && (
-                  <svg className="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="m3 4.5 3 3 3-3" />
-                  </svg>
-                )}
+                {role && chevron}
               </span>
             </>
           );
@@ -98,15 +105,15 @@ export function TeamMatteBody() {
           return (
             <li key={m.id} onKeyDown={(e) => escape(e, m.id)}>
               {role ? (
-                <button type="button" data-row={m.id} aria-expanded={isOpen} aria-controls={isOpen ? panel : undefined} onClick={() => toggle(m.id)} className={pressable + " rounded-none " + line}>
+                <button type="button" data-row={m.id} aria-expanded={isOpen} aria-controls={isOpen ? panel : undefined} onClick={() => toggle(m.id)} className={pressable + " rounded-none in-[li:first-child]:rounded-t-surface [li:last-child>&:last-child]:rounded-b-surface " + line}>
                   {person}
                 </button>
               ) : (
                 <div className={line}>{person}</div>
               )}
               {isOpen && role && (
-                <div id={panel} className={"grid grid-cols-[minmax(0,1fr)] gap-5 pt-1 pb-4 " + inset + " @min-[36rem]:ps-[5.5rem]"}>
-                  <Segmented className="@max-[17rem]:[&_label]:px-1" label={`Role for ${m.name}`} value={role.value} onValueChange={(v) => setRole(m.id, v)} options={ROLES} />
+                <div id={panel} className={"grid grid-cols-[minmax(0,1fr)] gap-5 pt-1 pb-4 " + inset + " @min-[36rem]:ps-[5.75rem]"}>
+                  <Segmented label={`Role for ${m.name}`} value={role.value} onValueChange={(v) => setRole(m.id, v)} options={ROLES} />
                   <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
                     <div className="grid min-w-0 flex-[1_1_10rem] gap-1 pb-3 [overflow-wrap:anywhere]">
                       <p className="text-body text-fg-muted">
@@ -136,7 +143,10 @@ export function TeamMatteBody() {
               <li key={m.id} onKeyDown={(e) => escape(e, m.id)} className="flex flex-wrap items-center gap-x-4">
                 <button type="button" data-row={m.id} aria-expanded={isOpen} aria-controls={isOpen ? panel : undefined} onClick={() => toggle(m.id)} className={pressable + " grid flex-[1_1_12rem] gap-0.5 rounded-control py-2 [overflow-wrap:anywhere] " + inset}>
                   <span id={name} className="text-body text-fg">{m.email}</span>
-                  <span className="text-small text-fg-muted">{m.active}</span>
+                  <span className="flex items-center gap-2 text-small text-fg-muted">
+                    {m.active}
+                    {chevron}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -154,7 +164,7 @@ export function TeamMatteBody() {
                 {isOpen && (
                   <div id={panel} className={"w-full " + inset}>
                     <button type="button" aria-describedby={name} onClick={() => drop(m)} className={word + " cursor-pointer text-fg"}>
-                      Withdraw invite
+                      Cancel invite
                     </button>
                   </div>
                 )}

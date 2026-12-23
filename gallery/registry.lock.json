@@ -1879,8 +1879,8 @@
       "hash": "8282bdfef9859fb2"
     },
     "matte-segmented": {
-      "version": "2027.02.24",
-      "hash": "7a28ff8d1285eec2"
+      "version": "2027.03.16",
+      "hash": "6affe68cd148bdba"
     },
     "matte-select": {
       "version": "2027.03.11",
@@ -3251,8 +3251,8 @@
       "hash": "8282bdfef9859fb2"
     },
     "segmented": {
-      "version": "2027.02.24",
-      "hash": "6aa30cbf2ea876ca"
+      "version": "2027.03.16",
+      "hash": "60e6f2732d66676b"
     },
     "select": {
       "version": "2027.03.11",
@@ -3260,7 +3260,7 @@
     },
     "settings": {
       "version": "2027.03.16",
-      "hash": "7f6effa80fb8926d"
+      "hash": "8d844c69668f1377"
     },
     "seven-segment": {
       "version": "2027.03.11",
@@ -3336,7 +3336,7 @@
     },
     "team": {
       "version": "2027.03.16",
-      "hash": "6c5ef0a3e0ed9b54"
+      "hash": "5b0dc73fa7c5da51"
     },
     "thinking": {
       "version": "2027.02.24",

@@ -151,7 +151,8 @@ export function useTeam() {
     setMembers((all) => all.filter((m) => m.id !== member.id));
     toast({
       message: member.invited ? `Invite to ${member.email} cancelled` : `${member.name} removed`,
-      action: { label: "Undo", keys: "⌘Z", onClick: () => setMembers((all) => [...all.slice(0, at), member, ...all.slice(at)]) },
+      /* Someone invited again since is in the list already, so is not added twice. */
+      action: { label: "Undo", keys: "⌘Z", onClick: () => setMembers((all) => (all.some((m) => m.email === member.email) ? all : [...all.slice(0, at), member, ...all.slice(at)])) },
     });
   };
 

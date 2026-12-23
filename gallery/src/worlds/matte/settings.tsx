@@ -3,13 +3,14 @@
  *
  * - "Changes save as you make them." A switch, the theme and the role save at once. Name and Email are buttons: pressing
  *   one turns that row into its field with Done. Enter or Done saves, Escape puts the old value back, and leaving the
- *   field saves what is valid. A value that is not stays in its field and says why in one sentence.
+ *   field saves what is valid. A value that is not stays in its field and says why in one sentence. A press that
+ *   leaves the field saves once it is let go, so the rows do not move from under it.
  * - Each saved change is said once, and focus goes back to the row it came from.
  * - Deleting the studio is a quiet row on the page, with the block's dialog that asks for its name.
  *
  * Nothing animates on opening a field. The data and the dialog are the block's (blocks/settings.tsx).
  */
-import { EMAIL, EMAIL_NOTE, ROLES, SAVED, STUDIO, useDeleteStudio } from "@/blocks/settings";
+import { EMAIL, EMAIL_NOTE, ROLES, SAVED, STUDIO, useDeleteStudio, useLeave } from "@/blocks/settings";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
@@ -26,11 +27,17 @@ const THEMES = [
 
 const card = "matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border";
 const inset = "px-5 @min-[36rem]:px-8";
-const row = "flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 " + inset;
+const row = "flex min-h-16 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 " + inset;
 const pressable =
   "matter-press text-start [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--fg)_3%,transparent)] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 const value = "ms-auto min-w-0 text-end text-body text-fg-muted [overflow-wrap:anywhere]";
+/* A held Enter does its job once: it does not open a field and save it over and over. */
+const once = (e: KeyboardEvent) => {
+  if (!e.repeat || e.key !== "Enter") return;
+  e.preventDefault();
+  e.stopPropagation();
+};
 
 export function SettingsMatteBody() {
   const [saved, setSaved] = useState(SAVED);
@@ -45,7 +52,7 @@ export function SettingsMatteBody() {
   };
 
   return (
-    <div data-body="matte" className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+    <div onKeyDownCapture={once} data-body="matte" className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
       <header className="grid gap-2 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
         <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
           Settings
@@ -59,7 +66,7 @@ export function SettingsMatteBody() {
       <div className={card}>
         <EditRow label="Name" autoComplete="name" value={saved.name} wrong={(v) => (v ? null : "Enter your name.")} onSave={(v) => save("name", v, "Name")} />
         <EditRow label="Email" type="email" autoComplete="email" value={saved.email} wrong={(v) => (EMAIL.test(v) ? null : EMAIL_NOTE)} onSave={(v) => save("email", v, "Email")} />
-        <div className={row + " min-h-16"}>
+        <div className={row + " py-2.5"}>
           <span className="text-body text-fg">Role</span>
           <Menu
             aria-label="Role"
@@ -93,9 +100,9 @@ export function SettingsMatteBody() {
       </div>
 
       <div className={card}>
-        <div className={row + " min-h-20"}>
+        <div className={row + " py-[1.125rem]"}>
           <span className="text-body text-fg">Theme</span>
-          <Segmented className="ms-auto @max-[17rem]:[&_label]:px-1" label="Theme" value={saved.theme} onValueChange={(v) => save("theme", v, "Theme")} options={THEMES} />
+          <Segmented className="ms-auto" label="Theme" value={saved.theme} onValueChange={(v) => save("theme", v, "Theme")} options={THEMES} />
         </div>
       </div>
 
@@ -131,21 +138,27 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
   /* Set while the field is up, so a blur that comes as it leaves saves nothing. */
   const up = useRef(false);
   const back = useRef(false);
-
+  const field = useRef<HTMLInputElement>(null);
   const close = (refocus: boolean) => {
     up.current = false;
     back.current = refocus;
     setDraft(null);
     setError(null);
   };
+  /* False when the value is wrong and the field stays. */
   const commit = (refocus: boolean) => {
-    if (!up.current || draft === null) return;
+    if (!up.current || draft === null) return true;
     const next = draft.trim();
     const problem = wrong(next);
-    if (problem) return setError(problem);
+    if (problem) {
+      setError(problem);
+      return false;
+    }
     onSave(next);
     close(refocus);
+    return true;
   };
+  const leave = useLeave(draft !== null, () => commit(false));
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || (e.key !== "Escape" && !(e.key === "Enter" && e.target instanceof HTMLInputElement))) return;
     e.preventDefault();
@@ -165,14 +178,13 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
             el.focus();
           }
         }}
-        onClick={() => {
+        /* The second click of a double click on Done lands here. */
+        onClick={(e) => {
+          if (e.detail > 1) return;
           up.current = true;
           setDraft(now);
         }}
-        onKeyDown={(e) => {
-          if (e.repeat && e.key === "Enter") e.preventDefault();
-        }}
-        className={pressable + " min-h-16 cursor-pointer rounded-none " + row}
+        className={pressable + " cursor-pointer rounded-none py-3 first:rounded-t-surface last:rounded-b-surface " + row}
       >
         <span className="text-body text-fg">{label}</span>
         <span className={value}>{now}</span>
@@ -182,19 +194,12 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
     <div
       className={"grid gap-2 py-4 " + inset}
       onKeyDown={onKeyDown}
-      /* Leaving the row saves. Another window taking over leaves the field as it is. */
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget) && document.activeElement !== e.target) commit(false);
-      }}
+      onBlur={leave}
     >
       <div className="flex flex-wrap items-center justify-end gap-3">
         <Input
-          ref={(el) => {
-            if (el && !el.dataset.met) {
-              el.dataset.met = "";
-              el.focus();
-            }
-          }}
+          ref={field}
+          autoFocus
           aria-label={label}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? note : undefined}
@@ -208,7 +213,14 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
           className="flex-[1_1_10rem]"
         />
         {/* The press keeps the field's focus, so Done saves once and no blur races it. */}
-        <Button variant="primary" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => commit(true)}>
+        <Button
+          variant="primary"
+          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            if (!commit(true)) field.current?.focus();
+          }}
+        >
           Done
         </Button>
       </div>

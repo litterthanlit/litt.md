@@ -427,7 +427,7 @@ const SCENARIOS = {
     context: DESKTOP,
     async run(pg) {
       const answer = pg.locator('main form [role="group"]', { hasText: "Settings saved." }).first();
-      await open(pg, "matte/settings");
+      await open(pg, "press/settings");
       const field = pg.locator("main form input").first();
       await field.fill("Ana");
       await field.press("Enter");

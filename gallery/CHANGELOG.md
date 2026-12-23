@@ -7,6 +7,8 @@ To update an item, read the entries since your version, then reinstall it with `
 ## 2027-03-16 · Matte's own Team and Settings
 
 - **changed** `team`: Matte draws its own screen: the count of people in words over the seats left, one card with a row for each person that opens in place to their role, their address and Remove, and the open invites as rows under it. The block now also exports `useTeam`, `InviteDialog`, `ROLES`, `SEATS`, `count` and the `Member` and `Role` types, and `InviteDialog` takes `large`. Each entry of `ROLES` holds `may` in place of the sentence `can`. Other worlds look as before.
+- **fixed** `team`: Undo after removing someone does not add them again if their address is already back in the list. Nothing to change in your code.
+- **fixed** `segmented`, `matte-segmented`: In Matte, options that do not fit on one line, as with large text on a phone, wrap onto more. Their words used to run over each other. At sizes where they fit it looks as before.
 - **changed** `settings`: Matte draws its own screen: no form and no Save, each change is saved as it is made, Name and Email turn into their field in their own row, and Animation speed is not there. The block now also exports `SAVED`, `ROLES`, `STUDIO`, `EMAIL`, `EMAIL_NOTE` and `useDeleteStudio`. Other worlds look as before.
 
 ## 2027-03-15 · Readable roles in Device, and charts in a scaled preview

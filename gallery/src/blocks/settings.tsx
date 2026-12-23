@@ -16,7 +16,7 @@
  * Under Matte it is a page of its own (worlds/matte/settings.tsx): no form and no Save, each change is saved as it is
  * made, and Name and Email are edited in their own row. The data and the delete dialog are the ones here.
  */
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode, type FocusEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { Fieldset, Form, FormActions, FormSection, type FormError } from "@/components/form";
@@ -62,6 +62,7 @@ export const ROLES = [
 
 export const STUDIO = "Halo Studio";
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_NOTE = "Use a full address, like ines@halo.studio.";
 
 type Ids = { name: string; email: string };
 
@@ -69,7 +70,7 @@ type Ids = { name: string; email: string };
 function check(v: Values, ids: Ids): FormError[] {
   const errors: FormError[] = [];
   if (!v.name.trim()) errors.push({ id: ids.name, message: "Enter your name." });
-  if (!EMAIL.test(v.email.trim())) errors.push({ id: ids.email, message: "Use a full address, like ines@halo.studio." });
+  if (!EMAIL.test(v.email.trim())) errors.push({ id: ids.email, message: EMAIL_NOTE });
   return errors;
 }
 
@@ -152,6 +153,56 @@ function DeleteStudioDialog({ open, onOpenChange, onDelete }: { open: boolean; o
       </form>
     </Dialog>
   );
+}
+
+/**
+ * The onBlur for a field that saves when it is left. Saving can move what is under the pointer, so while a press is
+ * under way it waits for the release, and the press lands where it was aimed. A drag, a cancelled touch, a context
+ * menu or a key ends the wait too. `open` is whether the field is up.
+ */
+export function useLeave(open: boolean, save: () => void) {
+  /* Takes away the wait for a press to be let go. */
+  const waiting = useRef<(() => void) | null>(null);
+  useEffect(() => () => waiting.current?.(), []);
+  /* Whether a pointer is down. A finger is not :active yet when a menu it has just touched takes the focus. */
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (!open) return;
+    const hear = (e: Event) => {
+      pressed.current = e.type === "pointerdown";
+    };
+    const names = ["pointerdown", "pointerup", "pointercancel", "contextmenu", "dragend"];
+    names.forEach((name) => window.addEventListener(name, hear, true));
+    return () => {
+      names.forEach((name) => window.removeEventListener(name, hear, true));
+      pressed.current = false;
+    };
+  }, [open]);
+
+  return (e: FocusEvent<HTMLElement>) => {
+    const row = e.currentTarget;
+    /* Another window taking over leaves the field as it is. */
+    if (row.contains(e.relatedTarget) || document.activeElement === e.target) return;
+    waiting.current?.();
+    if (!pressed.current && !document.querySelector(":active")) return save();
+    const ends = ["pointerup", "mouseup", "pointercancel", "contextmenu", "dragend", "keydown"];
+    let timer = 0;
+    const stop = () => {
+      window.clearTimeout(timer);
+      ends.forEach((name) => window.removeEventListener(name, released, true));
+      waiting.current = null;
+    };
+    /* A task later, after the click this release makes. */
+    const released = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        stop();
+        if (!row.contains(document.activeElement)) save();
+      });
+    };
+    ends.forEach((name) => window.addEventListener(name, released, true));
+    waiting.current = stop;
+  };
 }
 
 /** Deleting the studio: whether it has gone, how to ask, and the dialog to render. Your request goes in onDelete. */
@@ -309,8 +360,6 @@ function SettingsForm() {
 }
 
 /* ----------------------------------------------------------------- Depth: the rows */
-
-export const EMAIL_NOTE = "Use a full address, like ines@halo.studio.";
 
 type Editing = "name" | "email" | null;
 
