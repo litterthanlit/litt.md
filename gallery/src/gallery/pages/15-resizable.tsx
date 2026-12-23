@@ -190,6 +190,40 @@ function LibraryPanesDemo() {
   );
 }
 
+/* ---------- Rack's own: two splits, one above the other, whose dividers can meet ---------- */
+
+function StackedSplitsDemo() {
+  return (
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
+      <ResizablePanelGroup direction="vertical" className="h-full">
+        <ResizablePanel defaultSize={50} minSize={30}>
+          <ResizablePanelGroup direction="horizontal" className="h-full">
+            <ResizablePanel defaultSize={30} minSize={20} maxSize={70}>
+              <Pane title="Clips">Verse, chorus, break.</Pane>
+            </ResizablePanel>
+            <ResizableHandle label="Resize the clips" />
+            <ResizablePanel minSize={30}>
+              <Pane title="Clip view">Ghost town, bar 9 to 16.</Pane>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </ResizablePanel>
+        <ResizableHandle label="Resize the lower row" />
+        <ResizablePanel minSize={30}>
+          <ResizablePanelGroup direction="horizontal" className="h-full">
+            <ResizablePanel defaultSize={45} minSize={20} maxSize={70}>
+              <Pane title="Devices">Echo, filter, reverb.</Pane>
+            </ResizablePanel>
+            <ResizableHandle label="Resize the devices" />
+            <ResizablePanel minSize={30}>
+              <Pane title="Mixer">Drums, bass, synth.</Pane>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    </div>
+  );
+}
+
 /* ---------- Flat's own (plans/024, phase 3): a small site's posts beside the one you are writing ---------- */
 
 const SITE_FILES: TreeNode[] = [
@@ -258,6 +292,13 @@ export default function ResizablePage() {
         align="start"
         code="ThreeDemo"
         byWorld={{
+          rack: {
+            demo: <StackedSplitsDemo />,
+            title: "Two splits that line up",
+            code: "StackedSplitsDemo",
+            caption:
+              "Move either upright divider until it meets the other. An ink hairline runs the full height while they line up, and goes when they part. Tab to the lower one and press the left arrow key three times.",
+          },
           device: {
             demo: <LibraryPanesDemo />,
             code: "LibraryPanesDemo",

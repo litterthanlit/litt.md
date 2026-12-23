@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.25",
+  "latest": "2027.02.28",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -455,8 +455,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "device-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "device-number-field": {
       "version": "2027.02.24",
@@ -507,8 +507,8 @@
       "hash": "256a17f339355f96"
     },
     "device-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "device-rule-builder": {
       "version": "2027.02.14",
@@ -915,8 +915,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "flat-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "flat-number-field": {
       "version": "2027.02.24",
@@ -967,8 +967,8 @@
       "hash": "eb1419dc3083a7cf"
     },
     "flat-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "flat-rule-builder": {
       "version": "2027.02.14",
@@ -1351,8 +1351,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "heat-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "heat-number-field": {
       "version": "2027.02.24",
@@ -1403,8 +1403,8 @@
       "hash": "256a17f339355f96"
     },
     "heat-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "heat-rule-builder": {
       "version": "2027.02.14",
@@ -1791,8 +1791,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "matte-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "matte-number-field": {
       "version": "2027.02.24",
@@ -1839,8 +1839,8 @@
       "hash": "256a17f339355f96"
     },
     "matte-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "matte-rule-builder": {
       "version": "2027.02.14",
@@ -1975,8 +1975,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "number-field": {
       "version": "2027.02.24",
@@ -2215,8 +2215,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "plain-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "plain-number-field": {
       "version": "2027.02.24",
@@ -2263,8 +2263,8 @@
       "hash": "256a17f339355f96"
     },
     "plain-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "plain-rule-builder": {
       "version": "2027.02.14",
@@ -2607,8 +2607,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "press-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "press-number-field": {
       "version": "2027.02.24",
@@ -2655,8 +2655,8 @@
       "hash": "256a17f339355f96"
     },
     "press-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "press-rule-builder": {
       "version": "2027.02.14",
@@ -3019,8 +3019,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "rack-motion": {
-      "version": "2027.02.24",
-      "hash": "d2e8f39645d2f461"
+      "version": "2027.02.28",
+      "hash": "0fc3c35cc4ae9f35"
     },
     "rack-number-field": {
       "version": "2027.02.24",
@@ -3067,8 +3067,8 @@
       "hash": "256a17f339355f96"
     },
     "rack-resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "rack-rule-builder": {
       "version": "2027.02.14",
@@ -3195,8 +3195,8 @@
       "hash": "eb1419dc3083a7cf"
     },
     "resizable": {
-      "version": "2027.02.24",
-      "hash": "c22c4795445bc6ca"
+      "version": "2027.02.28",
+      "hash": "a0f84fda0f6bb1e0"
     },
     "rule-builder": {
       "version": "2027.02.14",
