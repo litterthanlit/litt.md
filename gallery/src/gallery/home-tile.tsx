@@ -157,7 +157,7 @@ export function HomeLead({ world, href }: { world: Material; href: string }) {
         className="@container grid min-h-140 min-w-0 place-items-center px-4 pt-7 pb-2"
       >
         <StillMotion active={!awake}>
-          <div data-tile-part="" className="grid w-full max-w-md min-w-0">
+          <div data-tile-part="" className="grid w-full max-w-md min-w-0 [&>*]:w-full [&>*]:justify-self-center">
             <Suspense fallback={null}>
               <Scene key={world} world={world} />
             </Suspense>
