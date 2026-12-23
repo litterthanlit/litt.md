@@ -8,6 +8,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 - **fixed** `team`: In Device the role pickers are wide enough for their words. The two step keys used to leave room for one letter. Nothing to change in your code.
 - **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `range-chart`, `press-range-chart`, `flat-range-chart`, `device-range-chart`, `plain-range-chart`, `rack-range-chart`, `heat-range-chart`, `matte-range-chart`: A chart inside something drawn at a scale, such as a preview or a dialog growing in, takes the full width of its place. It used to measure the scaled size and draw too narrow. Nothing to change in your code.
+- **fixed** `projects`: The page stops at 64rem and sits in the middle of a wider window, so its rows stay easy to read across and do not pull in at their ends when pressed. Nothing to change in your code.
 - **changed** `usage`, `deployment`, `activity`: The comment at the top of each file says what it is, a piece for your own page. Nothing to change in your code.
 
 ## 2027-03-12 · Right to left, shaped presence and key hints
