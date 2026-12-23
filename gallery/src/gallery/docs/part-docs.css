@@ -151,9 +151,9 @@
     tbody tr:last-child { border-bottom: 0; }
     tbody tr:last-child > * { padding-bottom: 0; }
   }
-  /* The table's first column keeps 9rem, so at large text four columns outgrow the page. When the export's own width is under
-     32rem the stacked list takes over, as it does on a phone. */
-  @container (width < 32rem) {
+  /* Four columns of whole words need up to 37.6rem (Schedule deck's, the widest), so at large text they outgrow the page. When
+     the export's own width is under 38rem the stacked list takes over, as it does on a phone. */
+  @container (width < 38rem) {
     .docs-export table { display: none; }
     .docs-export ul { display: block; }
   }
