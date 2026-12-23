@@ -7,6 +7,8 @@ To update an item, read the entries since your version, then reinstall it with `
 ## 2027-03-14 · Matte's figure at 380
 
 - **changed** `matter`, `matte-matter`: In Matte the one big figure is set at 380, the body's weight, not 300 (`--matte-w-figure`).
+- **changed** `dashboard`: Matte draws its own screen: a card for what didn't go live, with the reason and Try again, one number for the week's deploys whose days you can point at, arrow along or touch, and the latest builds. Other worlds are unchanged.
+- **added** `app-shell`, `press-app-shell`, `flat-app-shell`, `device-app-shell`, `plain-app-shell`, `rack-app-shell`, `heat-app-shell`, `matte-app-shell`: `ground` lays the nav on the page's ground, with no sidebar panel, no raised current row and a plain top bar on a phone. Off by default.
 
 ## 2027-03-12 · Right to left, shaped presence and key hints
 

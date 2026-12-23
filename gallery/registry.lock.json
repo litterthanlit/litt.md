@@ -35,8 +35,8 @@
       "hash": "deb7f72b507a4816"
     },
     "app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "approval": {
       "version": "2027.03.12",
@@ -163,8 +163,8 @@
       "hash": "00ef2c7fdf4b71b0"
     },
     "dashboard": {
-      "version": "2027.02.24",
-      "hash": "d40637374b53ccaa"
+      "version": "2027.03.14",
+      "hash": "a1e9bf9f39a00483"
     },
     "date-picker": {
       "version": "2027.03.08",
@@ -235,8 +235,8 @@
       "hash": "5e8588fa1fa067ea"
     },
     "device-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "device-approval": {
       "version": "2027.03.11",
@@ -695,8 +695,8 @@
       "hash": "651dc0e957ddd387"
     },
     "flat-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "flat-approval": {
       "version": "2027.03.12",
@@ -1159,8 +1159,8 @@
       "hash": "487bb81809c7421f"
     },
     "heat-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "heat-approval": {
       "version": "2027.03.11",
@@ -1607,8 +1607,8 @@
       "hash": "651dc0e957ddd387"
     },
     "matte-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "matte-approval": {
       "version": "2027.03.12",
@@ -2035,8 +2035,8 @@
       "hash": "651dc0e957ddd387"
     },
     "plain-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "plain-approval": {
       "version": "2027.03.11",
@@ -2427,8 +2427,8 @@
       "hash": "651dc0e957ddd387"
     },
     "press-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "press-approval": {
       "version": "2027.03.11",
@@ -2839,8 +2839,8 @@
       "hash": "651dc0e957ddd387"
     },
     "rack-app-shell": {
-      "version": "2027.02.24",
-      "hash": "f30aec82a361ea78"
+      "version": "2027.03.14",
+      "hash": "4e9e6c06f496252b"
     },
     "rack-approval": {
       "version": "2027.03.11",
