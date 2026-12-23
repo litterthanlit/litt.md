@@ -37,7 +37,8 @@
  *               at visual time x --exit with --ease-out). A world block that sets a spring sets
  *               its settle and linear() with it, and is named in the reduced-motion block, which
  *               zeroes every --dur-*, --stagger and --travel; transitions use the tier tokens and
- *               animate only transform, opacity and color fades; no layout properties and no `all`.
+ *               animate only transform, opacity and color fades; no layout properties and no `all`. One
+ *               exception: font-stretch on .matter-climb, Heat's figure, whose room is kept.
  * 10. Frontmatter: SKILL.md name and description follow the skill rules.
  * 11. Flat:    data-material="flat" (proposals/flat.md). Every --flat-* neutral is locked to its value in FLAT_GREYS
  *               and has chroma 0, in both themes; the flat block maps every neutral onto its mirror and comes
@@ -770,6 +771,8 @@ for (const f of assetFiles) {
     if (/^transition(-property)?$/.test(prop)) for (const layer of layers) for (const p of propsIn(layer)) {
       if (passthru.has(p)) continue;
       if (p === "all" || layoutProps.test(p)) motionFails.push(`${f}: ${prop} animates "${p}" (layout property or all)`);
+      // Heat's figure is as wide as its value; its widest width is laid out unseen beside it, so easing it moves nothing else.
+      else if (p === "font-stretch" && text.slice(0, m.index).split("}").pop().includes(".matter-climb")) continue;
       else if (!movement.has(p) && !fades.has(p)) motionFails.push(`${f}: ${prop} animates "${p}" (only transform, opacity and color fades)`);
       else if (fades.has(p) && prop === "transition" && !/var\(--dur-instant\)/.test(layer) && !(p === "box-shadow" && /var\(--dur-back\)/.test(layer))) motionFails.push(`${f}: "${p}" fades only at var(--dur-instant)${p === "box-shadow" ? " or, under a press, var(--dur-back)" : ""}`);
     }

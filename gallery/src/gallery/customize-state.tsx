@@ -10,8 +10,11 @@
  *
  * The theme stays a choice (light, dark or the system's): data-theme on <html>, under its own key, as the pre-paint
  * script reads it.
+ *
+ * Heat alone has one more: black by day. It is the dark theme held on <html> while the address is in Heat, kept under
+ * its own key. Asking for the light theme there asks for paper again, so the header's switch is never a dead control.
  */
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { LIMITS, PILL } from "@/motion/rules";
 
 /* Rack opens square (tokens.css): its --radius-control, one of SHAPES. */
@@ -34,11 +37,39 @@ function instantly(change: () => void) {
 }
 export type ThemeChoice = "system" | "light" | "dark";
 const THEME_KEY = "matter-gallery:theme";
+const HEAT_DAY_KEY = "matter-gallery:heat-day";
+/** Heat by day: its sepia paper, the default, or black as at night. */
+export type HeatDay = "paper" | "black";
+
+const writeTheme = (t: ThemeChoice) => {
+  if (t === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+};
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const store = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* ignore */
+  }
+};
 
 type Ctx = {
   /** Light, dark or the system's, on <html> as data-theme. */
   theme: ThemeChoice;
   setTheme: (t: ThemeChoice) => void;
+  heatDay: HeatDay;
+  setHeatDay: (day: HeatDay) => void;
+  /** Whether Heat's black by day is holding the page dark now. */
+  blackByDay: boolean;
+  /** The theme the page is shown in: the choice, or dark while black by day holds it. What a theme control shows. */
+  shownTheme: ThemeChoice;
   typefaces: Typeface[];
   typeface: Typeface;
   setTypeface: (id: string) => void;
@@ -65,20 +96,15 @@ const CustomizeContext = createContext<Ctx | null>(null);
 
 export function CustomizeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeChoice>(() => {
-    const t = document.documentElement.getAttribute("data-theme");
+    const t = stored(THEME_KEY);
     return t === "light" || t === "dark" ? t : "system";
   });
-  const setTheme = (t: ThemeChoice) => {
-    setThemeState(t);
-    instantly(() => {
-      if (t === "system") document.documentElement.removeAttribute("data-theme");
-      else document.documentElement.setAttribute("data-theme", t);
-    });
-    try {
-      localStorage.setItem(THEME_KEY, t);
-    } catch {
-      /* ignore */
-    }
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+  const [heatDay, setHeatDayState] = useState<HeatDay>(() => (stored(HEAT_DAY_KEY) === "black" ? "black" : "paper"));
+  const setHeatDay = (day: HeatDay) => {
+    setHeatDayState(day);
+    store(HEAT_DAY_KEY, day);
   };
 
   /* The world the address is in, and nothing else. */
@@ -95,6 +121,19 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
   const look = useMemo<Look>(() => ({ ...GALLERY_LOOK, material }), [material]);
+  const blackByDay = material === "heat" && heatDay === "black";
+  const setTheme = (t: ThemeChoice) => {
+    themeRef.current = t;
+    setThemeState(t);
+    instantly(() => writeTheme(t));
+    store(THEME_KEY, t);
+    if (material === "heat" && t === "light") setHeatDay("paper");
+  };
+  useLayoutEffect(() => {
+    if (!blackByDay) return;
+    instantly(() => writeTheme("dark"));
+    return () => instantly(() => writeTheme(themeRef.current));
+  }, [blackByDay, theme]);
 
   /* The world's own face and shape: Flat at the Pill, Plain and Heat square, Rack at 2px, Press and Device at Matter UI's
      control radius, all from tokens.css with nothing written. */
@@ -117,6 +156,10 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
     () => ({
       theme,
       setTheme,
+      heatDay,
+      setHeatDay,
+      blackByDay,
+      shownTheme: blackByDay ? "dark" : theme,
       typefaces,
       typeface,
       setTypeface: () => {},
@@ -129,8 +172,8 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
       modified: false,
       reset: () => {},
     }),
-    /* setTheme only writes state, <html> and storage, so the first one stays good. */
-    [theme, typefaces, typeface, lockedRadius, look],
+    /* The setters write state, <html> and storage; setTheme also reads the world, which look carries. */
+    [theme, heatDay, blackByDay, typefaces, typeface, lockedRadius, look],
   );
 
   return <CustomizeContext.Provider value={value}>{children}</CustomizeContext.Provider>;
@@ -144,7 +187,7 @@ export function useCustomize(): Ctx {
 
 /** Whether the page is dark right now: the theme choice, or the system's when the choice is System. */
 export function useDark(): boolean {
-  const { theme } = useCustomize();
+  const { theme, blackByDay } = useCustomize();
   const [systemDark, setSystemDark] = useState(() => matchMedia("(prefers-color-scheme: dark)").matches);
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)");
@@ -152,6 +195,6 @@ export function useDark(): boolean {
     media.addEventListener("change", on);
     return () => media.removeEventListener("change", on);
   }, []);
-  return theme === "system" ? systemDark : theme === "dark";
+  return blackByDay || (theme === "system" ? systemDark : theme === "dark");
 }
 

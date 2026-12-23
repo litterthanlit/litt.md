@@ -39,6 +39,11 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Model picker is a ghost button. Send is the primary with ⌘↵.
 - Props: `onSend`, `files`, `tools`, `streaming`, `onStop`, plus the textarea's own (`value`, `onChange`, `placeholder`, `disabled`).
 
+## Gauge
+**Loud:** the figure, in the opening of one arc of fine ticks. No needle, no glow.
+- The label sits over the figure and one line may sit under it. In Heat the figure is the big one and widens as it climbs.
+- Props: `label`, `value`, `min`, `max`, `valueText`, `figure`, `caption`, `hue`, `ramp`, `size`, `ticks`.
+
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.

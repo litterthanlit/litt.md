@@ -4,6 +4,16 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-05 · Heat's figure widens, and black by day
+
+A Gauge's figure in Heat is as wide as its value, and an app can keep Heat black all day. Reinstall `matter` or `heat-matter` first, load Saira with its width axis (wdth 75 to 125), then reinstall the parts you use.
+
+- **changed** `matter`, `heat-matter`: Adds `.matter-climb`, which in Heat draws a figure as wide as its value: 75% of the width at the start of the range, 125% at the end, with room for the widest kept. A held pointer, keys on a slider and reduced motion get the width at once. Load Saira as `family=Saira:wdth,wght@75..125,400;75..125,500;75..125,600`; without the axis the figure keeps one width. By day the warning mark is a burnt orange, at least 3:1 on Heat's paper and surfaces. Black by day needs no new token: put `data-theme="dark"` beside `data-material="heat"` on `<html>`.
+- **changed** `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `matte-matter`: Carry the new Heat warning mark among the raw tokens. Nothing these worlds draw changes.
+- **changed** `gauge`, `heat-gauge`: In Heat a `figure` is the large figure and widens as it climbs, set smaller where it would not fit the opening. A gauge with no `figure` reads as it did.
+- **changed** `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `matte-gauge`: The figure is a part a world can replace. Nothing these gauges draw changes.
+- **changed** `composer`, `heat-composer`: In Heat a removable attachment has the same plain 1px line on all four sides. The amber stripe down its left side is gone, and the remove button says it can go.
+
 ## 2027-03-04 · Mist blue, and a key that stays down
 
 Press's body is painted mist blue and its keys stay white, and a Button that is working stays down in place of spinning. Reinstall `matter` first, then `button`.

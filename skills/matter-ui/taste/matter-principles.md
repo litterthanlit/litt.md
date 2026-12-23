@@ -63,6 +63,8 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Heat (night racing menus, live events, HUD telemetry)
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber selection fill/outline (`--accent`, ink on amber by day, amber words/rings by night). Zero cast or glow; fast directional entrance and instant exit.
+- **Black by day:** Paper by day is the default. An app that wants black all day sets `data-theme="dark"` beside `data-material="heat"` on `<html>`.
+- **The figure climbs:** Saira loads with its width axis (`wdth` 75 to 125). The one big figure of a part whose job is one number with a known range (Gauge's `figure`) is as wide as its value, with room for the widest kept (`.matter-climb`). A hand and reduced motion get the width at once; a value that changes by itself eases. Never in a Stat, a Slider, a table or a list.
 
 ### Matte (default; everyday product parts, shadcn projects)
 - **Material & depth:** White paper on a pale ground, held by a 0.5px ring (1px on a low-resolution screen). Corners: panels 22, wells 14, controls 10. No borders, no glass. Ink primary, blue only for focus and links.
