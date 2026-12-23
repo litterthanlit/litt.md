@@ -1495,8 +1495,8 @@ const COPY = {
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
-    docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog. Under Matte it has no form and no Save: rows on white cards that save as they change, with Name and Email edited in their own row.",
+    docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request. Under Matte, the save in bodies/settings.matte is where each change goes.",
   },
   team: {
     title: "Team block",
