@@ -8,6 +8,9 @@
  * and the sentences they produce can come back with it; today every setter but the theme is a no-op and every value is
  * the world's own.
  *
+ * The home page is the one exception: it shows the world you were in last (Matte on a first visit), and its world row
+ * changes it in place. index.html paints the same first frame from a hand copy.
+ *
  * The theme stays a choice (light, dark or the system's): data-theme on <html>, under its own key, as the pre-paint
  * script reads it.
  *
@@ -15,11 +18,12 @@
  * its own key. Asking for the light theme there asks for paper again, so the header's switch is never a dead control.
  */
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { LIMITS, PILL } from "@/motion/rules";
 
 /* Rack opens square (tokens.css): its --radius-control, one of SHAPES. */
 const RACK_RADIUS = 2;
-import { GALLERY_LOOK, materialOf, worldOfPath, type Look } from "./look";
+import { GALLERY_LOOK, materialOf, MATERIALS, worldOfPath, worldPageOf, type Look, type Material } from "./look";
 import { NAV_EVENT } from "./route";
 import { useTypefaces, type Typeface } from "./typeface";
 
@@ -37,6 +41,8 @@ function instantly(change: () => void) {
 }
 export type ThemeChoice = "system" | "light" | "dark";
 const THEME_KEY = "matter-gallery:theme";
+const WORLD_KEY = "matter-gallery:world";
+
 const HEAT_DAY_KEY = "matter-gallery:heat-day";
 /** Heat by day: its sepia paper, the default, or black as at night. */
 export type HeatDay = "paper" | "black";
@@ -60,6 +66,20 @@ const store = (key: string, value: string) => {
   }
 };
 
+/** The home page's address, under / or /systems/. A legacy hash that names a page is not home. */
+const atHome = () => /^\/(systems\/?)?(index\.html)?$/.test(location.pathname) && /^(#(systems)?)?$/.test(location.hash);
+
+/** The world the address is in; on the home page the last one a visit was in. */
+function worldNow(): Material {
+  if (atHome()) {
+    const last = MATERIALS.find((m) => m.id === stored(WORLD_KEY));
+    if (last) return last.id;
+  }
+  return worldOfPath(location.pathname, location.hash);
+}
+
+const remember = (world: Material) => store(WORLD_KEY, world);
+
 type Ctx = {
   /** Light, dark or the system's, on <html> as data-theme. */
   theme: ThemeChoice;
@@ -77,6 +97,8 @@ type Ctx = {
   radius: number;
   lockedRadius: number;
   setRadius: (r: number) => void;
+  /** Changes the home page's world in place. A world's own address still decides everywhere else. */
+  chooseWorld: (world: Material) => void;
   /** The accent and motion every page shows: the link's while the address names one, else your own. */
   look: Look;
   /** The one write for the accent and motion. During a preview it keeps the link's look first, then applies the patch. */
@@ -107,10 +129,15 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
     store(HEAT_DAY_KEY, day);
   };
 
-  /* The world the address is in, and nothing else. */
-  const [material, setMaterial] = useState(() => worldOfPath(location.pathname, location.hash));
+  /* The world the address is in, and on the home page the last one visited. */
+  const [material, setMaterial] = useState(worldNow);
   useEffect(() => {
-    const read = () => setMaterial(worldOfPath(location.pathname, location.hash));
+    const read = () => {
+      setMaterial(worldNow());
+      const visited = worldPageOf(location.pathname, location.hash);
+      if (visited) remember(visited.id);
+    };
+    read();
     window.addEventListener(NAV_EVENT, read);
     window.addEventListener("hashchange", read);
     window.addEventListener("popstate", read);
@@ -166,6 +193,19 @@ export function CustomizeProvider({ children }: { children: ReactNode }) {
       radius: lockedRadius,
       lockedRadius,
       setRadius: () => {},
+      chooseWorld: (world: Material) => {
+        remember(world);
+        /* The wall stays where it is on screen: the line above it can be a little taller in one world's type. */
+        const wall = scrollY > 0 ? document.querySelector("[data-home-wall]") : null;
+        const top = wall?.getBoundingClientRect().top;
+        instantly(() => flushSync(() => setMaterial(world)));
+        if (!wall || top === undefined) return;
+        const keep = () => scrollBy(0, wall.getBoundingClientRect().top - top);
+        keep();
+        /* Once more when the new world's type has arrived, if that is soon enough to be before you scroll. */
+        const at = performance.now();
+        void document.fonts.ready.then(() => performance.now() - at < 500 && keep());
+      },
       look,
       setLook: () => {},
       link: null,

@@ -547,7 +547,7 @@ export default function SwitchPage() {
             title: "Deploy settings",
             code: "DeploySettingsDemo",
             caption:
-              "Project settings for harbor-web. Each switch is a raised stone block crossing a recessed tray — one in each row.",
+              "Project settings for harbor-web. Each switch is a raised block crossing a recessed tray — one in each row.",
           },
           flat: {
             demo: <LetterSettingsDemo />,

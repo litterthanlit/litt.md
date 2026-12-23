@@ -9,19 +9,18 @@
  * - The interactions are written by hand (interactions.ts). Recently added is read from the changelog the build already
  *   parses (generated/changelog.json): the parts named by an "added" entry in the newest releases that added anything.
  * - Favorites are a heart on a tile's caption row, kept in localStorage; storage that throws leaves a session-only list.
- * - Random opens one of the parts on screen: in Flat's viewer (flat-viewer.tsx), and in every other world on its page.
- * - Related, on a component's page: three other parts from its group or sharing one of its interactions.
+ * - Random opens one of the parts on screen: in Flat's viewer (viewer.tsx), and in every other world on its page.
  */
 import { useCallback, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { Kbd } from "@/components/kbd";
 import { SearchIcon } from "@/components/icons";
 import changelog from "../generated/changelog.json";
-import { openViewer } from "./flat-viewer";
+import { openViewer } from "./viewer";
 import { INTERACTIONS, INTERACTIONS_BY_PAGE, type Interaction } from "./interactions";
 import { PAGE_GROUPS } from "./kit";
 import { flatLike, type Material } from "./look";
-import { inWorld, pages, type PageEntry } from "./registry";
-import { navigate, routeHref } from "./route";
+import { pages, type PageEntry } from "./registry";
+import { navigate } from "./route";
 import { useOpenSearch } from "./search";
 
 /* ---------------------------------------------------------------- the address */
@@ -348,48 +347,5 @@ export function FavoriteButton({ page }: { page: Pick<PageEntry, "id" | "title">
         <path d="M8 13.4S2.4 10 2.4 6.1a2.9 2.9 0 0 1 5.6-1.1 2.9 2.9 0 0 1 5.6 1.1C13.6 10 8 13.4 8 13.4Z" />
       </svg>
     </button>
-  );
-}
-
-/* ---------------------------------------------------------------- related */
-
-/**
- * Three other parts of the world, from the page's group or sharing one of its interactions, as small links under the
- * page. A part that shares an interaction and the group comes first, then the nearer in the gallery's order.
- */
-export function Related({ page, material }: { page: PageEntry; material: Material }) {
-  const id = useId();
-  const own = INTERACTIONS_BY_PAGE[page.id] ?? [];
-  const parts = pages.filter((p) => p.group && p.group !== "Blocks" && p.group !== "Worlds" && !p.world && inWorld(p, material));
-  const here = parts.indexOf(page);
-  const near = parts
-    .filter((p) => p.id !== page.id)
-    .map((p) => ({
-      p,
-      score: (INTERACTIONS_BY_PAGE[p.id] ?? []).filter((i) => own.includes(i)).length * 2 + (p.group === page.group ? 1 : 0),
-      gap: Math.abs(parts.indexOf(p) - here),
-    }))
-    .filter((c) => c.score > 0)
-    .sort((a, b) => b.score - a.score || a.gap - b.gap)
-    .slice(0, 3);
-  if (!near.length) return null;
-  return (
-    <nav aria-labelledby={id} className="mt-16 grid gap-1">
-      <h2 id={id} className="text-small font-title text-fg-muted">
-        Related
-      </h2>
-      <ul className="-mx-2 flex flex-wrap">
-        {near.map(({ p }) => (
-          <li key={p.id}>
-            <a
-              href={routeHref(`${material}/${p.id}`)}
-              className="flex min-h-7 items-center rounded-control px-2 py-1 text-small text-fg underline-offset-4 hover:underline pointer-coarse:min-h-control-md focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-            >
-              {p.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

@@ -66,10 +66,13 @@
       &:active { box-shadow: var(--flat-glass-press); }
     }
 
+    /* A waiting key lies flat: a faint tint and pale words, so it never passes for the white pill that can be pressed.
+       The mix holds the words near 4:1 on paper, day and night. */
     button[data-depth-part="button"]:disabled {
-      background: var(--flat-frost);
-      color: var(--flat-study-muted);
+      background: color-mix(in oklab, var(--flat-study-ink) 5%, transparent);
+      color: color-mix(in oklab, var(--flat-study-muted) 74%, var(--flat-study-paper));
       box-shadow: none;
+      &:is([data-icon-only], [data-variant="ghost"]) { background: transparent; }
     }
 
     /* Standalone actions in custom controls. Shared Button owns its own states. */
@@ -129,11 +132,6 @@
       }
       &[data-copy-state="copied"] > button { color: var(--status-success-mark); background-color: var(--status-success-fill); }
       &[data-copy-state="failed"] > button { color: var(--status-danger-mark); }
-    }
-
-    [data-depth-part="confirm"] {
-      button[data-part="hold"] { background-color: var(--status-danger-fill); }
-      [data-part="hold"] > [data-part="mark"] { background-color: var(--danger); color: var(--danger-fg); }
     }
 
     [data-depth-part="reaction-bar"] button {

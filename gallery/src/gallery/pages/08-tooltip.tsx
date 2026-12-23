@@ -8,7 +8,7 @@ import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 export const meta: PageMeta = {
   id: "tooltip",
   title: "Tooltip",
-  lede: "A small label that grows from its trigger.",
+  lede: "A small label beside its trigger.",
   order: 5.01, group: "Overlays",
   verbs: ["hover", "open"],
   summary:

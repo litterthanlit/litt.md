@@ -15,7 +15,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 import type { NumberFieldBodyProps } from "@/components/number-field";
 
 const field =
-  "group/nf relative flex w-full min-w-0 cursor-text items-center gap-1 rounded-control bg-field pr-1 pl-[14px] font-field text-field-ink " +
+  "matter-field group/nf relative flex w-full min-w-0 cursor-text items-center gap-1 rounded-control bg-field pr-1 pl-[14px] font-field text-field-ink " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-disabled " +
   /* Matte borrows this body without Depth's tube: its own ring for focus, the danger ring for an error. */
   "in-[[data-material=matte]]:transition-[box-shadow] in-[[data-material=matte]]:duration-(--dur-instant) in-[[data-material=matte]]:ease-matter " +

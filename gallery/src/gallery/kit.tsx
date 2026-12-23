@@ -1,13 +1,11 @@
 /**
- * Each component page starts with its lead demo. Depth puts the install
- * action and a short cue beside the title, with an independent Try it
- * disclosure and setup directly below the examples. Other worlds keep
- * Try it inside Variants and lead with their study and About sections.
+ * A part's page is one layout in every world: its name and one sentence, the live part, Install, when to use it and
+ * when not, props, then the rest one link away (jump-row.tsx). Variants and Try it sit under the lead stage, closed.
  * A page's stage or tile can draw a different demo per world (`byWorld` on Stage, `tileByWorld` on Page): the same
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
-import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
@@ -15,10 +13,10 @@ import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/component
 import type { Material } from "./look";
 import { takeAddress } from "./route";
 import { Segmented } from "@/components/segmented";
-import "./depth-doc.css";
+import "./part-doc.css";
 import { JumpRow } from "./jump-row";
 
-/** The sidebar's groups, in the order they appear. */
+/** The names list's groups, in the order they appear. */
 /** Blocks come last: whole screens built from the components in the groups above them. */
 /** Worlds first: the materials as pages you arrive on (proposals/worlds.md). The nav and the menu draw that group as the way in, not as a group of components. */
 /* Finer groups, about four to eleven parts each, after design.how's systems (Nick, 2026-11-15): a person chooses a
@@ -51,7 +49,7 @@ export type PageMeta = {
   ledeByWorld?: Partial<Record<Material, string>>;
   /** Sidebar order. 0 is the overview. */
   order: number;
-  /** The sidebar group. Overview and Playground have none, so they sit above and below the groups. */
+  /** The group in the names list. Overview and Playground have none. */
   group?: PageGroup;
   /** Optional explicit catalog subcategory (e.g. "Foundations"), preferred over GROUP_TO_COMPONENT_CATEGORY in catalog.ts. */
   category?: string;
@@ -74,7 +72,7 @@ export type PageMeta = {
    */
   block?: string;
   /**
-   * The page runs the whole width with no sidebar, because it is its own way in: the overview, whose tiles are the
+   * The page runs the whole width with nothing beside it, because it is its own way in: the overview, whose tiles are the
    * components and link to their pages. It links the site's own pages (the ones with no group) itself.
    */
   wall?: boolean;
@@ -86,7 +84,7 @@ export type PageMeta = {
   /**
    * The worlds this part belongs to (proposals/worlds.md, Depth, decision 12). Leave it out for a part that makes sense
    * in every world, which is nearly all of them. A world-only part names its worlds (`["device"]`): the wall, the
-   * sidebar, the phone menu and the other world pages hide it, and its world page lists it under Only here. A shared
+   * names list, the phone menu and the other world pages hide it, and its world page lists it under Only here. A shared
    * part never forks per world; a world goes deeper by parts and abilities that exist in it alone.
    */
   worlds?: Material[];
@@ -184,6 +182,8 @@ export type PageDocs = {
   useByWorld?: Partial<Record<Material, string[]>>;
   skipByWorld?: Partial<Record<Material, string[]>>;
   a11yByWorld?: Partial<Record<Material, string[]>>;
+  /** The Keyboard rows in a world's own words, for a body whose parts go by other names. Read through `keyboardIn`. */
+  keyboardByWorld?: Partial<Record<Material, PageDocs["keyboard"]>>;
 };
 
 /**
@@ -219,6 +219,11 @@ export function listIn(docs: Lists, list: "use" | "skip" | "a11y", world: Materi
   return inWorld(docs[`${list}ByWorld`], world) || docs[list];
 }
 
+/** A page's Keyboard rows in a world, as `listIn` is for a list. */
+export function keyboardIn(docs: Pick<PageDocs, "keyboard" | "keyboardByWorld">, world: Material | null): PageDocs["keyboard"] {
+  return inWorld(docs.keyboardByWorld, world) || docs.keyboard;
+}
+
 /** A study's Anatomy callouts in a world, as `lineIn` is for a line: the world's own (`partsByWorld`), or the shared ones. */
 export function partsIn(study: Pick<PageStudy, "parts" | "partsByWorld">, world: Material | null): PageStudy["parts"] {
   return inWorld(study.partsByWorld, world) || study.parts;
@@ -231,6 +236,14 @@ export function partsIn(study: Pick<PageStudy, "parts" | "partsByWorld">, world:
  */
 export const DEVICE_PLATE =
   "matter-grain isolate after:-z-10 [--grain-opacity:var(--plate-grain)] in-[[data-material=device]]:rounded-plate [background:var(--plate-face)] shadow-(--plate-edge)";
+
+/**
+ * The ground a part is shown on, one for the home page's tiles and a part's own page, so the box you press at home is
+ * the box that opens. Each world's fill is in app.css (.stage-ground). `paper` is for what is white paper itself in
+ * Matte (a card, a form): it stands on the darker grey, because a white sheet would swallow it.
+ */
+export const stageGround = (world: Material | null, paper = false) =>
+  world === "device" ? DEVICE_PLATE : "rounded-surface " + (paper ? "stage-ground stage-ground-paper" : "stage-ground");
 
 /**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
@@ -257,7 +270,7 @@ const BlockActions = lazy(() => import("./docs/block-actions"));
 const StudySections = lazy(() => import("./study").then((m) => ({ default: m.StudySections })));
 
 /**
- * Set by the sidebar's hover preview (nav-preview.tsx) and the overview's blocks. A page then draws only its first
+ * True, a page draws only its first
  * stage's demo, with no title, caption or docs, so every page has a preview without a line of its own. The overview's
  * wall sets "tile": a page that has a `tile` draws that instead, and any other page its first demo. The overview's
  * mosaic (mosaic.tsx) sets "mosaic": the page draws every stage as a piece, its demo and its title, and nothing else.
@@ -302,7 +315,7 @@ function onlyStages(children: ReactNode): ReactNode[] {
 }
 
 /**
- * What the flat viewer (flat-viewer.tsx) reads off a page to offer Customize, Code and Install: the page's docs, and
+ * What the viewer (viewer.tsx) reads off a page to offer Customize, Code and Install: the page's docs, and
  * the props of its <TryIt>, which is where a page declares its controls. No second place to declare them.
  */
 export type Inspected = { docs?: PageDocs; tryIt?: import("./docs/try-it").TryItProps };
@@ -326,7 +339,7 @@ const PageIdContext = createContext<string | null>(null);
 
 /**
  * Variants: whether it is open, the id each slot's region takes, and how many slots and
- * stages the page has. The lead stage (slot 0) draws the button; later stages start hidden. Depth exposes Try it independently.
+ * stages the page has. The lead stage (slot 0) draws the buttons; later stages start hidden. Try it opens on its own.
  */
 type VariantsState = {
   playground?: { id: string; expanded: boolean; toggle: () => void };
@@ -420,27 +433,22 @@ export function Page({
     if (tile !== undefined) return <>{tile}</>;
   }
   if (preview) return <>{firstDemo(children, world)}</>;
-  const depth = world === "flat" && !!docs && !meta.block;
   const count: SlotCount = { slot: 0, stages: 0 };
   const slotted = withSlots(children, count);
   const idOf = (slot: number) => `${base}-slot-${slot}`;
   const variants: VariantsState = {
     open, toggle: () => setOpen(o => !o), idOf, slots: count.slot, stages: count.stages,
-    playground: depth && count.trySlot !== undefined
+    playground: count.trySlot !== undefined
       ? { id: idOf(count.trySlot), expanded: trying, toggle: () => setTrying(t => !t) }
       : undefined,
   };
-  const reference = docs && (
-    <Suspense fallback={<div aria-hidden="true" className="min-h-[60svh]" />}>
-      <DocsSections docs={docs} />
-    </Suspense>
-  );
+  const later = (node: ReactNode, room = "h-control-sm") => <Suspense fallback={<div aria-hidden="true" className={room} />}>{node}</Suspense>;
   return (
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
-        <article aria-labelledby={`page-${meta.id}`} className={depth ? "depth-doc" : "grid gap-12 pb-24"}>
-          <header data-arrive="head" className="grid gap-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <article aria-labelledby={`page-${meta.id}`} className="part-doc">
+          <header data-arrive="head">
+            <div>
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
                 {meta.title}
               </h1>
@@ -454,16 +462,13 @@ export function Page({
                   }
                 >
                   <ExpandIcon />
-                  {depth ? "Fullscreen" : "Showcase"}
+                  Fullscreen
                 </a>
               )}
-              {depth && (
-                <Suspense fallback={<div aria-hidden="true" className="depth-install-placeholder" />}>
-                  <DocsActions meta={meta} docs={docs} primaryOnly />
-                </Suspense>
-              )}
+              {docs && later(<DocsActions meta={meta} docs={docs} primaryOnly />, "doc-install-placeholder")}
+              {meta.block && later(<BlockActions block={meta.block} show="copy" />, "doc-install-placeholder")}
             </div>
-            {depth && <p className="depth-lede">{lineIn(meta, "lede", world)}</p>}
+            <p className="doc-lede">{lineIn(meta, "lede", world)}</p>
             <FunHint text={meta.fun} />
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
@@ -471,35 +476,17 @@ export function Page({
           {/* The stages hold demos with headings of their own (a card's title is an h3), so they sit under an h2 and the outline never skips from the h1. */}
           <h2 className="sr-only">Examples</h2>
           {slotted}
-          {depth && reference}
-          {study && (
-            <Suspense fallback={<div aria-hidden="true" className="min-h-[40svh]" />}>
-              <StudySections meta={meta} docs={docs} study={study} />
-            </Suspense>
-          )}
-          {/* Under Flat, space alone parts About from the stage: Flat draws no lines between things (plans/audits/flat.md, finding 9). */}
-          <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4 border-t border-line pt-12 in-[[data-material=flat],[data-material=matte]]:border-t-0">
+          {docs && later(<DocsSections docs={docs} />, "min-h-[60svh]")}
+          {meta.block && later(<BlockActions block={meta.block} show="command" />, "min-h-32")}
+          {study && later(<StudySections meta={meta} docs={docs} study={study} />, "min-h-[40svh]")}
+          <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4">
             <h2 id={`about-${meta.id}`} className={QUIET_HEADING}>
               About
             </h2>
             <p className="max-w-(--measure) text-small text-fg-muted">{lineIn(meta, "summary", world)}</p>
-            {(docs || meta.block) && (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-                {docs && (
-                  /* Holds the row's height while the docs chunk loads, so nothing below jumps. */
-                  <Suspense fallback={<div aria-hidden="true" className="h-control-sm" />}>
-                    <DocsActions meta={meta} docs={docs} />
-                  </Suspense>
-                )}
-                {meta.block && (
-                  <Suspense fallback={<div aria-hidden="true" className="h-control-sm" />}>
-                    <BlockActions block={meta.block} />
-                  </Suspense>
-                )}
-              </div>
-            )}
+            {docs && later(<DocsActions meta={meta} docs={docs} />)}
+            {meta.block && later(<BlockActions block={meta.block} show="source" />)}
           </section>
-          {!depth && reference}
         </article>
       </VariantsContext.Provider>
     </PageIdContext.Provider>
@@ -609,7 +596,7 @@ export function TryIt({ slot, ...props }: import("./docs/try-it").TryItProps & S
       <LazyTryIt {...props} />
     </Suspense>
   );
-  /* On Depth the controls are available without expanding every variant. */
+  /* Try it has its own button, so its controls open without every variant. */
   if (!variants || slot === undefined) return body;
   const expanded = variants.playground?.expanded ?? variants.open;
   return (
@@ -686,6 +673,19 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
   );
 }
 
+/** Whether something card-sized in the box is painted --surface-1, the white a Matte sheet is. */
+function holdsPaper(box: HTMLElement) {
+  const probe = document.createElement("i");
+  probe.style.backgroundColor = "var(--surface-1)";
+  box.append(probe);
+  const white = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return [...box.querySelectorAll("*")].some((el) => {
+    const { width, height } = el.getBoundingClientRect();
+    return width > 150 && height > 90 && getComputedStyle(el).backgroundColor === white;
+  });
+}
+
 export function Stage(props: StageProps) {
   const preview = useContext(PreviewContext);
   const pageId = useContext(PageIdContext);
@@ -696,6 +696,14 @@ export function Stage(props: StageProps) {
   const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
   if (preview === "mosaic") return <MosaicPiece title={title} size={size} place={place} onReplay={onReplay} replayLabel={replayLabel}>{children}</MosaicPiece>;
+
+  /* Whether the part is a white sheet itself is read from what is drawn, before the first paint, so no page has to say. */
+  const ground = useRef<HTMLDivElement>(null);
+  const [paper, setPaper] = useState(false);
+  const shown = variants?.open;
+  useLayoutEffect(() => {
+    if (world === "matte" && ground.current) setPaper(holdsPaper(ground.current));
+  }, [world, shown]);
 
   /* The lead (slot 0, or a Stage outside a Page) is the page's one stage: no title on screen, its name on the region.
      A later stage is a variant, inside the disclosure, with its title and caption in the open. */
@@ -718,10 +726,11 @@ export function Stage(props: StageProps) {
 
   const box = (body: ReactNode, padded: boolean) => (
     <div
-      data-demo-box={world === "flat" ? "" : undefined}
+      ref={ground}
+      data-demo-box=""
       data-part={world === "device" ? "plate" : undefined}
       className={
-        (world === "device" ? DEVICE_PLATE : "rounded-surface bg-surface-1 shadow-[inset_0_0_0_1px_var(--raised-line,var(--line)),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:bg-transparent in-[[data-material=flat],[data-material=matte]]:shadow-none") +
+        stageGround(world, paper) +
         " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
         (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
         height

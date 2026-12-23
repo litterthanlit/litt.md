@@ -1,10 +1,9 @@
 /**
  * A world: everything at /<world> and under it (or /systems/<world> when mounted under matterui.dev/systems/).
  *
- * Every non-fullscreen page in a world shares one unified documentation shell:
- * sticky top bar, persistent sticky left sidebar (with live filter and collapsible sections),
- * main column (breadcrumb above h1, page content, prev/next cards in sidebar order), and
- * right-hand "On this page" table of contents (>= 1180px).
+ * Every non-fullscreen page in a world shares one unified documentation shell: sticky top bar and one centred column
+ * (breadcrumb above h1, page content, Previous and Next inside the part's group, All parts and the other worlds).
+ * Nothing stands beside a part's column; only the About page keeps its "On this page" rail (>= 1180px).
  *
  * - /<world>: renders the world's Button page directly inside the unified shell (keeping the URL clean).
  * - /<world>/about: the world's system overview (world.tsx): live hero scenes, Foundations, Only here, Install & Copy prompt.
@@ -15,12 +14,11 @@
  */
 import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { depthStudyOf } from "./catalog";
-import { Related } from "./discovery";
 import { useFinishSync } from "./finish";
 import { WorldContext } from "./kit";
-import { LibrarySidebar, sidebarOrder, type SidebarSectionId } from "./library-sidebar";
 import { materialOf, type Material } from "./look";
 import { useMuted, useMuteKey } from "./mute";
+import { partOrder, type PartSectionId } from "./part-index";
 import { Breadcrumb, PageToc, PrevNextNav, type Crumb } from "./page-frame";
 import { inWorld, pages } from "./registry";
 import {
@@ -68,7 +66,7 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
   return null;
 }
 
-function sectionCrumbRoute(section: SidebarSectionId, material: Material): string {
+function sectionCrumbRoute(section: PartSectionId, material: Material): string {
   if (section === "docs") return `${material}/about`;
   if (section === "components") return `${material}/components`;
   return section;
@@ -162,7 +160,6 @@ export function WorldSite({ material }: { material: Material }) {
           <page.Component key={page.id} />
           <FocusPageTitle key={`focus-${page.id}`} main={main} />
         </Suspense>
-        {material !== "flat" && <Related key={`related-${page.id}`} page={page} material={material} />}
       </>
     );
   else
@@ -186,7 +183,7 @@ export function WorldSite({ material }: { material: Material }) {
     (material === "press" && here === "page" && sub === "agent-workspace") ||
     (material === "device" && here === "page" && sub === "agent-workspace");
 
-  const sidebarId =
+  const partId =
     here === "about"
       ? "about"
       : here === "own"
@@ -195,20 +192,20 @@ export function WorldSite({ material }: { material: Material }) {
           ? `depth-${studyEntry.id}`
           : page?.id;
 
-  const sidebarEntry = useMemo(
-    () => (sidebarId ? sidebarOrder(material).find((item) => item.id === sidebarId) : undefined),
-    [material, sidebarId],
+  const partEntry = useMemo(
+    () => (partId ? partOrder(material).find((item) => item.id === partId) : undefined),
+    [material, partId],
   );
 
   const crumbs: Crumb[] = useMemo(() => {
     if (here === "components") {
       return [{ label: world.name, route: material }, { label: "Components" }];
     }
-    if (sidebarEntry) {
+    if (partEntry) {
       return [
         { label: world.name, route: material },
-        { label: sidebarEntry.sectionLabel, route: sectionCrumbRoute(sidebarEntry.section, material) },
-        { label: sidebarEntry.title },
+        { label: partEntry.sectionLabel, route: sectionCrumbRoute(partEntry.section, material) },
+        { label: partEntry.title },
       ];
     }
     if (here === "about") {
@@ -219,7 +216,7 @@ export function WorldSite({ material }: { material: Material }) {
       ];
     }
     return [{ label: world.name, route: material }, { label: ownLabel ?? page?.title ?? studyEntry?.title ?? sub }];
-  }, [here, world.name, material, sidebarEntry, ownLabel, page?.title, studyEntry?.title, sub]);
+  }, [here, world.name, material, partEntry, ownLabel, page?.title, studyEntry?.title, sub]);
 
   /* After every hook: a return above one breaks React's hook order when a visit moves between an app and a page. */
   if (fullApp) {
@@ -263,15 +260,20 @@ export function WorldSite({ material }: { material: Material }) {
           activeRoute={activeRouteStr}
           pageTitle={page?.title ?? studyEntry?.title ?? (here === "about" ? `About ${world.name}` : undefined)}
           ownLabel={ownLabel}
-          sidebarCurrentId={sidebarId}
+          currentId={partId}
           muted={muted}
           onToggleMute={() => setMuted(!muted)}
           showMute={sounds}
         />
 
         <div className="mx-auto w-full max-w-wide px-gutter pb-6">
-          <div className={here === "components" ? "gallery-shell-grid gallery-shell-grid--no-toc" : "gallery-shell-grid"}>
-            <LibrarySidebar currentId={sidebarId} material={material} />
+          <div
+            className={
+              here === "about"
+                ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1180px]:grid-cols-[minmax(0,1fr)_196px]"
+                : "mx-auto grid grid-cols-[minmax(0,1fr)] " + (here === "components" || page?.block ? "max-w-310" : "max-w-208")
+            }
+          >
             <div className="min-w-0 pt-6">
               <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
                 <WorldContext.Provider value={material}>
@@ -281,15 +283,9 @@ export function WorldSite({ material }: { material: Material }) {
                   </SoundProvider>
                 </WorldContext.Provider>
               </main>
-              <PrevNextNav material={material} currentId={sidebarId} />
+              <PrevNextNav material={material} currentId={partId} activeRoute={activeRouteStr} pageTitle={page?.title} />
             </div>
-            {here !== "components" && (
-              <PageToc
-                mainRef={main}
-                routeKey={route}
-                footer={here === "about" ? <WorldAboutRailExtra material={material} /> : undefined}
-              />
-            )}
+            {here === "about" && <PageToc mainRef={main} routeKey={route} footer={<WorldAboutRailExtra material={material} />} />}
           </div>
         </div>
       </div>

@@ -93,7 +93,7 @@ async function loadModule(...file) {
   }
 }
 
-/** The sidebar's groups, in order, read from kit.tsx so the two never drift. */
+/** The parts' groups, in the order the site lists them, read from kit.tsx so the two never drift. */
 const GROUPS = JSON.parse(/export const PAGE_GROUPS = (\[[^\]]*\])/.exec(read(path.join(root, "src", "gallery", "kit.tsx")))?.[1] ?? fail("kit.tsx: PAGE_GROUPS not found"));
 
 function readPages() {
@@ -248,7 +248,7 @@ function llmsTxt(pages, studies, cp, look) {
   const patterns = pages.filter((p) => !p.docs && p.meta.group && !p.meta.world);
   const sections = [
     "# Matter UI",
-    "> Nick's design language for web and product UI as a shadcn registry: React and Tailwind CSS v4 components on locked tokens. Technical precision, lit from above: an 8px grid, hairlines, Geist at 14px in three weights by role, warm stone neutrals, glass only on floating surfaces, and quick motion with one expressive moment per view.",
+    "> Nick's design language for web and product UI as a shadcn registry: React and Tailwind CSS v4 components on locked tokens. Technical precision, lit from above: an 8px grid, hairlines, Geist at 14px in three weights by role, a mist blue body with white keys, glass only on floating surfaces, and quick motion with one expressive moment per view.",
     `Every page below is Markdown with the install command, a usage example, the props, the keyboard and what it guarantees for accessibility. The gallery itself is ${ORIGIN} (each page at /<page>), the registry index is ${ORIGIN}/r/registry.json, and the changes, release by release with migration steps, are at ${ORIGIN}/changelog.md.`,
     "## Install",
     [

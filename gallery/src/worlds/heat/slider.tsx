@@ -28,7 +28,7 @@ const channel =
 const brackets =
   "pointer-events-none absolute -inset-px opacity-0 bg-no-repeat text-accent-text " +
   "transition-opacity duration-(--dur-instant) ease-matter " +
-  "group-data-held:opacity-100 group-has-[:focus-visible]:opacity-100 group-data-disabled:opacity-0 " +
+  "group-data-held:opacity-100 not-in-data-by-hand:group-has-[:focus-visible]:opacity-100 group-data-disabled:opacity-0 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";

@@ -5,9 +5,13 @@
  *   .matter-trim, so side padding equals the visible air at sm and md. lg runs wider
  *   (--button-pad-lg), so a short label never makes a square block.
  * - The label is at the title weight (R8, font-title). State changes color and fill only; the
- *   box never moves or resizes (pending keeps the words and swaps the key hint for a spinner).
- * - Loading is busy, not disabled: the button keeps its variant's look and its focus (a disabled button drops focus
- *   to the page), and a click does nothing, a submit's included, until it ends. It does not sink while it waits.
+ *   box never resizes (pending keeps the words).
+ * - Loading is busy, not disabled: the button keeps its variant's colour and its focus (a disabled button drops focus
+ *   to the page), and a click does nothing, a submit's included, until it ends.
+ * - While it works, Press's key stays down: sunk as far as a finger takes it, the wall gone and the inset shade of a
+ *   slot over it, with no spinner. It goes down in --dur-down and rises over --dur-back when the work ends. Reduced
+ *   motion takes the look at once with no travel. Forced colors can't draw a sunk key, so there a spinner shows. In
+ *   the other worlds the spinner takes the key hint's place.
  * - Material (R3), Press's body: a block standing on the surface, raised once, by its cast, with no outline around it
  *   (matter-principles.md, Press: the boards of 26 October 2026). A secondary block is --block with its cast
  *   (--block-lift); the primary is the accent with its lit top edge and its glow. A press sinks it: the cast tightens
@@ -63,7 +67,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   /** Height on the shared control scale: sm is 32, md is 44, lg is 56. Use lg for hero actions only, md in a page form and a dialog. */
   size?: ButtonSize;
-  /** Waiting on something. The words stay and the width holds: a spinner takes the key hint's place (or the icon's, or, with neither, sits at the end in the button's own padding), so nothing moves. The button stays focusable and keeps its look, sets aria-busy and aria-disabled, and ignores clicks (a submit's too) until pending ends. */
+  /** Waiting on something. The words stay and the width holds. In Press the key stays down, with no spinner, until this is false again (forced colors shows the spinner instead). In other worlds a spinner takes the key hint's place (or the icon's, or, with neither, sits at the end in the button's own padding). The button stays focusable and keeps its look, sets aria-busy and aria-disabled, and ignores clicks (a submit's too) until pending ends. */
   pending?: boolean;
   /** 16px icon before the label. With an icon and no children the button is icon-only, with the world's control corners; give it an aria-label. */
   icon?: ReactNode;
@@ -129,6 +133,20 @@ const variants: Record<ButtonVariant, string> = {
     "in-[[data-dialog-footer]]:enabled:hover:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)] " +
     "in-[[data-dialog-footer]]:enabled:pointer-coarse:active:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)]",
 };
+/* Working: the key is held down, as far as a finger takes it, so letting go of the press does not lift it. The wall
+   gives way to a slot's inset shade, which is what tells a held key from one at rest. Going down takes --dur-down; the
+   way up is the press's own --dur-back (tokens.css gives it both). Ghost has no wall to lose, so it only sits lower, as flat things do. */
+const held = "enabled:data-loading:shadow-[var(--slot-shade),var(--block-press)] enabled:data-loading:inset-shadow-none ";
+/* A standing key travels as far as under a finger; ghost is flat already. */
+const sunk = held + "enabled:data-loading:translate-y-(--press-sink) ";
+const heldVariants: Record<ButtonVariant, string> = {
+  primary: sunk + "enabled:data-loading:bg-accent-hover",
+  secondary: sunk + "enabled:data-loading:bg-(--block-hover)",
+  ghost: held + "enabled:data-loading:translate-y-(--press-depth) enabled:data-loading:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]",
+  danger:
+    sunk + "enabled:data-loading:bg-(--block-hover) in-[[data-dialog-footer]]:enabled:data-loading:bg-[color-mix(in_oklab,var(--danger),var(--fg)_10%)]",
+};
+
 /* Disabled lies flat: a --surface-2 face inside a 1px --line, with no cast and no lit edge. */
 const disabledLook =
   "disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] disabled:inset-shadow-none ";
@@ -173,14 +191,14 @@ export type ButtonBodyProps = {
   rootProps: ComponentPropsWithRef<"button"> & { "data-loading"?: true; "data-variant"?: ButtonVariant };
 };
 
-/** Press's body: a block standing on the surface, raised once by its cast, sinking half a pixel when pressed. The default, and what a world without a body of its own gets. */
+/** Press's body: a block standing on the surface, raised once by its cast, that goes down under a press and stays down while it works. The default, and what a world without a body of its own gets. */
 function PressBody({ variant, size, iconOnly, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   return (
     <button
       {...root}
       data-body="press"
-      className={[base, iconOnly ? pressIconSizes[size] : pressSizes[size], variants[variant], disabledLook, shapeClass, className].join(" ")}
+      className={[base, iconOnly ? pressIconSizes[size] : pressSizes[size], variants[variant], heldVariants[variant], disabledLook, shapeClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {children}
@@ -206,11 +224,14 @@ export function Button({
   const material = useMaterial();
   const loading = pending;
   const iconOnly = icon != null && Children.toArray(children).length === 0;
+  const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
+  /* Press's key says it is working by staying down, so its spinner is drawn only where that can't be seen. */
+  const holds = Body === PressBody;
   /* Pending: the spinner takes the key hint's place, else the icon's; with neither it sits at the end, in the padding. */
   const swap = (node: ReactNode) => (
     <span className="relative inline-grid place-items-center [&>span>svg]:size-4 [&>span>svg]:shrink-0">
-      <span className="invisible inline-flex items-center">{node}</span>
-      <span className="absolute inset-0 grid place-items-center" aria-hidden="true"><Spinner /></span>
+      <span className={"inline-flex items-center " + (holds ? "forced-colors:invisible" : "invisible")}>{node}</span>
+      <span className={"absolute inset-0 place-items-center " + (holds ? "hidden forced-colors:grid" : "grid")} aria-hidden="true"><Spinner /></span>
     </span>
   );
   /* Fun mode: the way back takes the press spring; what the press does stays the world's. */
@@ -220,7 +241,6 @@ export function Button({
         "--ease-back": fun.press.easing,
       } as CSSProperties)
     : undefined;
-  const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
   return (
     <Body
       variant={variant}
@@ -253,7 +273,7 @@ export function Button({
           </span>
         )}
         {loading && !keys && icon == null && (
-          <span aria-hidden="true" className="relative -ms-control w-0 shrink-0">
+          <span aria-hidden="true" className={"relative -ms-control w-0 shrink-0" + (holds ? " hidden forced-colors:block" : "")}>
             <span className="absolute start-0.5 top-1/2 -translate-y-1/2"><Spinner size={12} /></span>
           </span>
         )}

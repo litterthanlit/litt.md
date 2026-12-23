@@ -10,6 +10,7 @@ import { ArrowDownIcon, ArrowUpIcon, ClockIcon, FlagIcon, GridIcon, ListIcon, Pl
 import { Progress } from "@/components/progress";
 import { Steps } from "@/components/steps";
 import { Switch } from "@/components/switch";
+import { CaseStudyImagesDemo, DashboardJobsDemo } from "../pages/15-card";
 import type { Scene, SystemScenes } from "./scene";
 
 /* The card: white paper on the ground, 22px, with its rows running to the edges. */
@@ -29,7 +30,7 @@ const Status = ({ children }: { children: string }) => (
 
 /* A key and its value: the label muted on the left with a line icon in the same grey, the value in ink on the right. */
 const Row = ({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) => (
-  <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-4 first:border-t-0">
+  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-[min(1.5rem,6vw)] py-4 first:border-t-0">
     <dt className="flex items-center gap-3 text-body text-fg-muted [&>svg]:size-5 [&>svg]:shrink-0">
       {icon}
       {label}
@@ -43,12 +44,12 @@ const Row = ({ icon, label, children }: { icon: ReactNode; label: string; childr
 function LimitOrder() {
   return (
     <Card label="Limit order">
-      <header className="grid gap-5 px-6 pt-6 pb-5">
-        <div className="flex items-center justify-between gap-3">
+      <header className="grid gap-5 px-[min(1.5rem,6vw)] pt-6 pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-h3 text-fg">Limit order</h3>
           <Status>Open</Status>
         </div>
-        <p className="text-figure text-fg tabular-nums">
+        <p className="text-figure text-[length:min(var(--text-figure),16vw)] text-fg tabular-nums">
           $350.00<span className="sr-only"> estimated total</span>
         </p>
       </header>
@@ -58,7 +59,7 @@ function LimitOrder() {
         <Row icon={<FlagIcon aria-hidden="true" />} label="Limit price">$87.50</Row>
         <Row icon={<ClockIcon aria-hidden="true" />} label="Good for">Until cancelled</Row>
       </dl>
-      <div className="grid grid-cols-2 gap-3 border-t border-line p-6">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.5rem),1fr))] gap-3 border-t border-line px-[min(1.5rem,6vw)] py-6">
         <Button className="w-full" variant="secondary">
           Edit
         </Button>
@@ -146,6 +147,8 @@ function Activity() {
 const scenes: Scene[] = [
   { id: "limit-order", title: "A limit order", line: "A heavy figure over hairline rows: each label has a quiet icon on the left and its value in ink on the right, the status is a word in a pale chip, and the one action is a lit ink key.", Render: LimitOrder },
   { id: "buying-power", title: "Buying power", line: "What is left to spend, in a figure that stays tabular, with a gain in green and the ink for everything else; a range and a switch carry the ink.", Render: BuyingPower },
+  { id: "adding-images", title: "Adding images", line: "Each card is one job, so the card is the progress: a soft tint crosses it while the upload runs, and clears when it is in.", Render: CaseStudyImagesDemo },
+  { id: "jobs", title: "Jobs today", line: "A dashboard's jobs, each filling its own card. One waits, one failed and keeps its words, and neither has a tint.", Render: DashboardJobsDemo },
   { id: "activity", title: "Activity", line: "A transfer's steps in a row of names, then the money that moved: a gain is green, a loss is only ink.", Render: Activity },
 ];
 

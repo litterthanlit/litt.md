@@ -1,5 +1,5 @@
 /**
- * What the flat viewer's Customize, Code and Install views draw (flat-viewer.tsx). It loads with the docs layer, as
+ * What the viewer's Customize, Code and Install views draw (viewer.tsx). It loads with the docs layer, as
  * Try it does, because it reads the generated docs data. The viewer keeps the edits, so the values survive a switch of
  * view; each piece here reads them through Try it's own model (docs/try-it.tsx), so the controls are the ones the page
  * declared, and nothing is declared a second time.

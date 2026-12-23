@@ -3,7 +3,7 @@
  * catalog (depth-catalog.tsx). Every other world leads with its set and a row of jump links to each shelf: every
  * component in the world, live, as the overview's wall draws them (wall-tile.tsx), the world's set first, then the
  * remaining groups in the gallery's order (PAGE_GROUPS) deduplicated so each component appears once. A tile's name
- * opens its page in the world and its viewer (flat-viewer.tsx) steps through the view. Nothing here links out of the
+ * opens its page in the world and its viewer (viewer.tsx) steps through the view. Nothing here links out of the
  * world (plans/019). Above the groups sits the discovery row (discovery.tsx): Search, a category, the interactions,
  * Recently added, Saved and Random. A filter keeps the sections and the two-column masonry, hides the sections and
  * tiles that do not pass, and is written to the address.
@@ -15,7 +15,7 @@ import { Toaster } from "@/components/toast";
 import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";
-import { ViewerHost, openViewer } from "./flat-viewer";
+import { ViewerHost, openViewer } from "./viewer";
 import { routeHref } from "./route";
 import { TALL, WallTile } from "./wall-tile";
 

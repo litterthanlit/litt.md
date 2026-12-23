@@ -11,23 +11,24 @@ export const meta: PageMeta = {
   id: "button",
   title: "Button",
   lede: "The action, answered without moving its box.",
-  ledeByWorld: { flat: "Press Subscribe to join the mailing list. Press again to leave.", heat: "A square key whose corner brackets snap on under the hand." },
+  ledeByWorld: { flat: "Press Subscribe to join the mailing list. Press again to leave.", matte: "A raised key whose shadow closes under the hand.", heat: "A square key whose corner brackets snap on under the hand." },
   order: 1.01, group: "Actions",
   verbs: ["press"],
   summary: "Roomy, with the label at the title weight. Primary is the view's one strong fill, secondary and ghost are quieter, and danger says the loss in red words. Hover changes the fill on the instant tier, and a press answers under the hand without the button ever changing its size.",
   summaryByWorld: {
-    press: "Roomy and slightly rounded, with the label at the title weight. Under Press, secondary is a block raised once by its cast, with no outline, and danger is the same block with red words. Hover changes the fill on the instant tier, and a press sinks the block half a pixel, so the button answers without ever changing its size.",
+    press: "Roomy and slightly rounded, with the label at the title weight. Under Press, secondary is a block raised once by its cast, with no outline, and danger is the same block with red words. Hover changes the fill on the instant tier, a press sends the key down, and a key that is working stays down until the work ends, so the button answers without ever changing its size.",
     heat: "A square key with the label at the title weight. Primary is the one accent fill; secondary is a flat cell in a 1px line, and danger the same cell with red words. Hover steps the fill and four corner brackets snap on, on the instant tier, and a press draws the key in a touch on the frame, so the button answers without ever changing its size.",
   },
   fun: "Press and let go: the button goes deeper and springs back with a little life.",
   tiers: ["instant"],
   mechanism:
-    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: while pending the words stay, and a spinner takes the key hint's place. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth there is no block to push: the pill goes a step darker under the hand and does not move, like pressing paper, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
+    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: while pending the words stay. In Press the key stays down until the work ends, and in other worlds a spinner takes the key hint's place. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth the pill gives to 94% under the hand and springs home, the rim of a primary or secondary pill catches the light as your pointer comes near, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
   movesByWorld: {
-    press: "Hover swaps the fill on the instant tier, 100ms. The hand meets a block standing on the surface: a press sinks it half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: while pending the words stay, and a spinner takes the key hint's place. Reduced motion sets the sink to 0 and the fill still answers.",
+    press: "Hover swaps the fill on the instant tier, 100ms. The hand meets a key standing on the surface: a press sends it down its whole wall at once, with no fade, and it rises slowly. While pending the key stays down, with no spinner and the same words, and rises when the work ends. Forced colors can't draw a sunk key, so there a spinner shows. Reduced motion takes the held look at once, with no travel.",
     device: "Hover lightens the key on the instant tier. A press sinks the face and its label the whole 2px onto the skirt, the travel of a real key, and the lit edge gives way to the shade of a key that is down; with sound on it clicks going down and coming up. A ghost button is a label with no key, and pressed it sinks into a well. While pending the words stay, and a spinner takes the key hint's place, so the width holds. Reduced motion sets the travel to 0, and the face still darkens.",
     rack: "Hover steps the fill on the instant tier, 100ms. A press answers on the frame: the outline darkens and the fill takes a step, and the label stays where it is. The key never travels or sinks. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion changes nothing, since nothing moves.",
-    flat: "Primary and secondary compress to 96% over 100ms. The button returns on release. Reduced motion keeps the shading and skips the movement.",
+    flat: "A button gives to 94% under the hand and springs home once. Come near a primary or secondary pill and the nearest rim of the glass catches the light, and a secondary takes a faint sheen under the pointer too. A dialog's footer buttons are flat and take none. The light says nothing, so touch, reduced motion, reduced transparency and forced colours go without it. Reduced motion keeps the pressed shading and skips the movement.",
+    matte: "Hover brightens or shades a primary or secondary key at once, with no fade. A press closes the key's shadow onto the paper at once, and it opens again slowly; the key does not shrink. A ghost button is words alone, with no shadow to close, so it gives a little. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion holds the ghost still, and the shadow still closes.",
     heat: "Hover steps the fill and snaps four corner brackets onto the key on the instant tier, 100ms, and keyboard focus brings the brackets too. A press answers on the frame: the key draws in to 98% of its size, with no depth to push into. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion holds the key at full size, and the fill and the brackets still answer.",
   },
 };
@@ -77,7 +78,7 @@ import { PlusIcon, SettingsIcon } from "@/components/icons";
   a11y: [
     "It is a real <button>, so the role, Enter and Space need no extra code. The type defaults to button, so inside a form it does not submit unless you pass type=\"submit\".",
     "An icon-only button has no visible text, so always pass an aria-label. The icons themselves are hidden from screen readers.",
-    "Pending sets aria-busy and aria-disabled and ignores presses, so it cannot be pressed twice, and a submit does not send the form again. It is not disabled, so it keeps focus and its place in the tab order while it waits.",
+    "Pending sets aria-busy and aria-disabled and ignores presses, so it cannot be pressed twice, and a submit does not send the form again. It is not disabled, so it keeps focus and its place in the tab order while it waits. Where the wait shows as shade alone, forced colors shows a spinner instead.",
     "A disabled button leaves the tab order, so say why somewhere else, such as a status line next to it.",
     "Keyboard focus draws a 2px outline at a 2px offset. Mouse and touch presses do not show it.",
     "A press shows by mouse or finger, and the OS tap flash is off so a touch press does not show two things. Touch has no hover, so a pressed button also takes its hover fill. Under reduced motion nothing moves, and the fill still shows the press.",
@@ -117,6 +118,13 @@ export const study: PageStudy = {
   },
   /* Under Device the study speaks the recorder, as its lead stage does (ExportTakeDemo). */
   byWorld: {
+    press: {
+      replay: {
+        label: "Replay loading",
+        caption: "The key stays down while it works, then rises. Its words and width hold.",
+        run: () => <ReplayLoading />,
+      },
+    },
     device: {
       object: <Button>Add marker</Button>,
       states: {
@@ -535,7 +543,7 @@ export default function ButtonPage() {
             demo: <DeployActionDemo />,
             code: "DeployActionDemo",
             caption:
-              "Deploy-dashboard actions under Press. Deploy to production is the one Blue 4 fill in the view. View logs is a warm stone block raised once by its cast with no outline. Cancel and Promote (disabled) lie flat until ready.",
+              "Deploy-dashboard actions under Press. Deploy to production is the one Blue 4 fill in the view. View logs is a white block raised once by its cast with no outline. Cancel and Promote (disabled) lie flat until ready.",
           },
           flat: {
             demo: <SubscribeDemo />,
@@ -576,7 +584,7 @@ export default function ButtonPage() {
             demo: <RollbackDangerDemo />,
             code: "RollbackDangerDemo",
             caption:
-              "A destructive deploy action is a raised stone block with red words — Rollback release, Delete project — never filled red outside a confirm dialog footer.",
+              "A destructive deploy action is a raised white block with red words — Rollback release, Delete project — never filled red outside a confirm dialog footer.",
           },
           flat: {
             demo: <DeletePostDemo />,
@@ -611,7 +619,7 @@ export default function ButtonPage() {
         <SizesDemo />
       </Stage>
 
-      <Stage title="Loading" tier="instant" caption="The label stays mounted at opacity 0 while the spinner shows, so the button keeps its exact width. Press either button." code="LoadingDemo" byWorld={{ flat: { demo: <SaveDraftDemo />, code: "SaveDraftDemo" }, device: { demo: <SaveSceneDemo />, code: "SaveSceneDemo" }, rack: { demo: <RenderMixDemo />, code: "RenderMixDemo" }, heat: { demo: <SaveTuneDemo />, code: "SaveTuneDemo" } }}>
+      <Stage title="Loading" tier="instant" caption="The words stay and the button keeps its exact width while a spinner takes the key hint's place. Press either button." code="LoadingDemo" byWorld={{ press: { demo: <LoadingDemo />, code: "LoadingDemo", caption: "Press either button. The key stays down while it works and rises when the work ends. There is no spinner, and the words and width hold." }, flat: { demo: <SaveDraftDemo />, code: "SaveDraftDemo" }, device: { demo: <SaveSceneDemo />, code: "SaveSceneDemo" }, rack: { demo: <RenderMixDemo />, code: "RenderMixDemo" }, heat: { demo: <SaveTuneDemo />, code: "SaveTuneDemo" } }}>
         <LoadingDemo />
       </Stage>
 

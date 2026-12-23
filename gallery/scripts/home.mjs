@@ -1,11 +1,21 @@
 #!/usr/bin/env node
 /**
- * The overview's hero and the gallery's search, driven from a build the way a visitor uses them.
+ * The home page's wall and names, the gallery's search and the ways around a part, driven from a build the way a visitor uses them.
  *
  *   npm run build && npm run test:home
  *   node scripts/home.mjs --dist dist
  *
  * It fails when:
+ * - the headline does not say every part has a world view, its part does not change, moves what is round it, or changes
+ *   again after a press, under Pause or under reduced motion; the large tile does not show each world's own scene,
+ * - the home page's first screen shows no part that can be pressed, a change
+ *   of world moves the wall or the scroll, the names list does not filter as you type or open the first match with
+ *   Enter, a tile far off screen still runs, or a phone scrolls sideways,
+ * - a part on the wall is cut off or spills from its tile, in any world, at 100% or 200% text, the Button tile's buttons
+ *   wrap, or the Progress tile shows no bar,
+ * - two links or buttons in the header touch between 760 and 1280 wide, or the home page's header offers the worlds,
+ * - tabbing along the world row moves the page, or focus on the way back up lands under it,
+ * - a page draws the old sidebar, or a part's page has no way to all parts, Previous and Next, or the other worlds,
  * - the header offers Customize or the overview a deck, or a saved look or a link's (?look=) changes anything: the
  *   gallery stays Flat in its own accent, shape and Calm (plans/019: nothing is customized),
  * - a hovered Select's placeholder in Press or Flat (#press/select, #flat/select) is under 4.5:1 on its fill, or a
@@ -184,23 +194,108 @@ for (const phone of [false, true]) {
   const mark = await pg.evaluate(() => document.querySelector('link[rel="icon"]')?.href);
   check(mark?.endsWith("/matter-ui-mark.svg") && (await pg.request.get(mark)).ok(), "the Matter UI favicon is served");
   check((await deck(pg).count()) === 0, "the home page has no deck");
-  await pg.emulateMedia({ reducedMotion: "reduce" });
-  const grid = pg.locator('section[aria-labelledby="systems-grid"]');
-  const hero = pg.locator('header:has(#page-systems)');
-  check(await hero.isVisible() && await grid.evaluate(el => el.getBoundingClientRect().top >= innerHeight - 1),
-    "the rotating hero fills the first screen above the component grid");
-  await grid.getByRole("button", { name: "Depth", exact: true }).click();
-  check(await grid.locator('li > a[href="/depth/slider"]').isVisible(), "Depth links to the canonical Slider page");
-  const tiles = grid.locator("ul > li");
-  check(await tiles.count() === 9, "the homepage shows all nine demos");
-  for (const [width, columns] of [[1440, 3], [820, 2], [390, 1]]) {
-    await pg.setViewportSize({ width, height: 900 });
-    const tracks = await tiles.evaluateAll((items) => new Set(items.map((item) => item.offsetLeft)).size);
-    check(tracks === columns, `at ${width}px the demos form ${columns} columns`);
-  }
-  await grid.getByRole("button", { name: "Device" }).click();
-  check(await grid.locator('li > a[href="/device/switch"]').isVisible(), "demo links follow the selected world");
   for (const e of errors) problems.push(`strict: ${e}`);
+  await ctx.close();
+}
+
+/* ---------- the wall as home ---------- */
+const WORLD_COUNT = 7; // worlds.mjs checks every count against look.ts
+for (const phone of [false, true]) {
+  const where = phone ? "on a phone" : "on a desktop";
+  const { ctx, pg, errors } = await open("systems", { phone });
+  const h1 = await pg.locator("main h1").getAttribute("aria-label");
+  check(h1 === "Every part has a world view.", `${where}, the home page says what it is in one line ("${h1}")`);
+  const row = pg.getByRole("group", { name: "World" });
+  check(await row.getByRole("button").count() === WORLD_COUNT && await row.getByRole("button", { name: "Matte" }).getAttribute("aria-pressed") === "true",
+    `${where}, a first visit is in Matte, with every world in the row`);
+  const button = pg.locator('[data-tile="scene"] button').last();
+  await button.waitFor();
+  check(await button.evaluate((el) => el.getBoundingClientRect().top < innerHeight), `${where}, the first screen holds a part to press`);
+  /* In a short window the last tile is far below. */
+  const short = await open("systems", { phone });
+  await short.pg.setViewportSize({ width: phone ? 390 : 1280, height: 400 });
+  await short.pg.reload({ waitUntil: "networkidle" });
+  const far = short.pg.locator('[data-tile="menu"] [data-tile-stage]');
+  check(await far.evaluate((el) => el.childElementCount === 0), `${where}, a tile far off screen has not mounted its part`);
+  await short.ctx.close();
+  check(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${where}, the home page does not scroll sideways`);
+
+  await pg.evaluate(() => scrollTo(0, 700));
+  await pg.waitForTimeout(200);
+  const at = () => pg.evaluate(() => [...document.querySelectorAll("[data-tile]")].map((t) => `${t.dataset.tile}:${Math.round(t.getBoundingClientRect().top)}`).join());
+  const before = await at();
+  /* Pressed in the page: the driver would scroll the sticky row into view first. */
+  await row.getByRole("button", { name: "Heat" }).evaluate((el) => el.click());
+  await pg.waitForFunction(() => document.documentElement.dataset.material === "heat");
+  await pg.waitForTimeout(300);
+  const after = await at();
+  const moved = Math.max(...before.split(",").map((t, i) => Math.abs(t.split(":")[1] - after.split(",")[i].split(":")[1])));
+  check(moved <= 1 && await pg.evaluate(() => location.pathname.endsWith("/index.html") || location.pathname === "/"),
+    `${where}, changing world keeps every part where it was and stays on the page (moved ${moved}px: ${before} then ${after})`);
+  await pg.reload({ waitUntil: "networkidle" });
+  check(await pg.evaluate(() => document.documentElement.dataset.material === "heat"), `${where}, home opens in the world you were in last`);
+
+  const search = pg.getByRole("searchbox", { name: "Search parts" });
+  const names = pg.getByRole("navigation", { name: "All parts" });
+  const all = await names.getByRole("link").count();
+  await search.fill("seg");
+  await pg.waitForTimeout(100);
+  check(all > 40 && await names.getByRole("link").count() === 1, `${where}, the names list filters as you type`);
+  await search.press("Enter");
+  await pg.waitForFunction(() => location.pathname === "/heat/segmented", null, { timeout: 3000 });
+  check(true, `${where}, Enter opens the first match in the world you are in`);
+  check(await pg.locator('nav[aria-label="Components"]').count() === 0, `${where}, a part's page has no sidebar`);
+  for (const e of errors) problems.push(`home ${where}: ${e}`);
+
+  await ctx.close();
+}
+/* ---------- the headline's part changes, and stops when asked ---------- */
+await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: kind === "reduced" ? "reduce" : "no-preference" });
+  await ctx.addInitScript((w) => localStorage.setItem("matter-gallery:world", w), kind === "plain" ? "plain" : "matte");
+  const pg = await ctx.newPage();
+  await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
+  const slot = pg.locator("[data-headline-part]");
+  const now = () => slot.getAttribute("data-headline-part");
+  const row = () => pg.locator("[data-world-row]").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const first = await now();
+  const top = await row();
+  if (kind === "press") {
+    await slot.getByRole("button").click();
+    await pg.mouse.move(0, 0);
+    await pg.waitForTimeout(4000);
+    check(await now() === first && await slot.getByRole("button", { name: "Merged" }).isVisible(), "a press on the headline's part keeps it there");
+  } else if (kind === "reduced") {
+    await pg.waitForTimeout(4000);
+    check(await now() === first, "under reduced motion the headline's part stays until asked");
+    await pg.getByRole("button", { name: "Next part" }).click();
+    check(await now() !== first, "under reduced motion, Next part changes it");
+  } else {
+    const seen = new Set([first]);
+    const tops = new Set([top]);
+    for (let i = 0; i < 40 && seen.size < 4; i++) { await pg.waitForTimeout(400); seen.add(await now()); tops.add(await row()); }
+    check(seen.size === 4 && tops.size === 1, `${kind}: the headline goes through its four parts and moves nothing under it (${[...seen].join(", ")}; row at ${[...tops].join(", ")})`);
+    await pg.getByRole("button", { name: "Pause" }).click();
+    await pg.mouse.move(0, 0);
+    const held = await now();
+    await pg.waitForTimeout(4000);
+    check(await now() === held, `${kind}: Pause holds the headline's part`);
+  }
+  await ctx.close();
+}));
+
+/* ---------- the large tile is each world's own ---------- */
+{
+  const { ctx, pg } = await open("systems");
+  const names = new Set();
+  for (const b of await pg.getByRole("group", { name: "World" }).getByRole("button").all()) {
+    await b.click();
+    const link = pg.locator("[data-tile=scene] > a");
+    const world = await b.innerText();
+    await link.filter({ hasText: new RegExp(`^${world}, `) }).waitFor();
+    names.add(await link.innerText());
+  }
+  check(names.size === WORLD_COUNT, `the large tile shows a scene of each world (${[...names].join("; ")})`);
   await ctx.close();
 }
 {
@@ -264,6 +359,120 @@ for (const [look, want] of [["press", 1], ["flat", 1], ["heat", 0]]) {
   await ctx.close();
 }
 
+/* ---------- every part stands whole in its tile, in every world ---------- */
+const WORLD_IDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
+for (const world of WORLD_IDS) {
+  for (const [width, text] of [[1280, 100], [1024, 100], [640, 100], [390, 100], [1280, 200], [390, 200]]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 700, isMobile: width < 700 });
+    await ctx.addInitScript((w) => localStorage.setItem("matter-gallery:world", w), world);
+    const pg = await ctx.newPage();
+    await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
+    if (text !== 100) await pg.addStyleTag({ content: `html { font-size: ${text}% !important; }` });
+    const cut = [];
+    let bar = false;
+    let lines = 0;
+    for (const tile of await pg.locator("[data-tile]").all()) {
+      await tile.scrollIntoViewIfNeeded();
+      await tile.locator("[data-tile-stage] *").first().waitFor({ state: "attached" });
+      await pg.waitForLoadState("networkidle");
+      await pg.waitForTimeout(150);
+      const r = await tile.evaluate((t) => {
+        const stage = t.querySelector("[data-tile-stage]");
+        const box = stage.getBoundingClientRect();
+        /* A tab strip that scrolls sideways holds what is past its edge: it is reached, not cut off. */
+        const scrolls = (el) => {
+          for (let n = el.parentElement; n && n !== stage; n = n.parentElement)
+            if (/auto|scroll/.test(getComputedStyle(n).overflowX) && n.scrollWidth > n.clientWidth + 1) return true;
+          return false;
+        };
+        /* Words for a screen reader alone, and what is not drawn, cannot be cut off. */
+        const out = [...stage.querySelectorAll("button, a, input, [role=switch], [role=progressbar], label, p")].filter((el) => {
+          const b = el.getBoundingClientRect();
+          return !scrolls(el) && b.width > 2 && b.height > 2 && getComputedStyle(el).opacity !== "0" && (b.bottom > box.bottom + 1 || b.top < box.top - 1 || b.right > box.right + 1 || b.left < box.left - 1);
+        });
+        return {
+          id: t.dataset.tile,
+          over: [stage.scrollHeight - stage.clientHeight, stage.scrollWidth - stage.clientWidth],
+          out: out.length,
+          bar: Boolean(stage.querySelector("[role=progressbar]")),
+          lines: new Set([...stage.querySelectorAll("button")].map((b) => Math.round(b.getBoundingClientRect().top))).size,
+        };
+      });
+      if (r.over[0] > 1 || r.over[1] > 1 || r.out) cut.push(`${r.id} ${r.over.join("x")}${r.out ? `, ${r.out} outside` : ""}`);
+      if (r.id === "progress") bar = r.bar;
+      if (r.id === "button") lines = r.lines;
+    }
+    check(!cut.length, `${world} at ${width}, ${text}% text: no part is cut off${cut.length ? ` (${cut.join("; ")})` : ""}`);
+    if (text === 100) check(bar && lines === 1, `${world} at ${width}: Progress shows a bar and the Button tile's buttons are on one line (bar=${bar}, lines=${lines})`);
+    await ctx.close();
+  }
+}
+
+/* ---------- the header never crowds ---------- */
+for (const world of WORLD_IDS) {
+  const touching = [];
+  const route = world === "flat" ? "depth" : world;
+  for (const path of [`/${route}/button`, "/"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 700 } });
+    await ctx.addInitScript((w) => localStorage.setItem("matter-gallery:world", w), world);
+    const pg = await ctx.newPage();
+    await pg.goto(`http://localhost:${port}${path}`, { waitUntil: "networkidle" });
+    await pg.locator("main h1").first().waitFor();
+    for (const width of [760, 768, 820, 900, 1023, 1024, 1100, 1180, 1279, 1280]) {
+      await pg.setViewportSize({ width, height: 700 });
+      await pg.evaluate(() => document.fonts.ready);
+      await pg.waitForTimeout(100);
+      const hits = await pg.evaluate(() => {
+        const all = [...document.querySelectorAll("header a, header button")].filter((e) => e.getClientRects().length);
+        const out = [];
+        all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
+          const p = a.getBoundingClientRect();
+          const q = b.getBoundingClientRect();
+          if (Math.max(p.left - q.right, q.left - p.right) < 2 && p.top < q.bottom && q.top < p.bottom) out.push(`${a.getAttribute("aria-label") || a.textContent.trim()}/${b.getAttribute("aria-label") || b.textContent.trim()}`);
+        }));
+        return out;
+      });
+      if (hits.length) touching.push(`${path} ${width}: ${hits.join(", ")}`);
+    }
+    if (path === "/") check((await pg.locator("header").getByRole("button", { name: /switch world/i }).count()) === 0, `${world}: the home page's header offers no worlds, the row does`);
+    await ctx.close();
+  }
+  check(!touching.length, `${world}: nothing in the header touches from 760 to 1280${touching.length ? ` (${touching.join("; ")})` : ""}`);
+}
+
+/* ---------- the world row by keyboard ---------- */
+for (const width of [1280, 600]) {
+  const ctx = await browser.newContext({ viewport: { width, height: 800 } });
+  const pg = await ctx.newPage();
+  await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
+  await pg.evaluate(() => scrollTo(0, 900));
+  await pg.waitForTimeout(300);
+  await pg.locator("[data-world-row] button").first().evaluate((el) => el.focus({ preventScroll: true }));
+  const ys = [await pg.evaluate(() => scrollY)];
+  for (let i = 0; i < 6; i++) {
+    await pg.keyboard.press("Tab");
+    ys.push(await pg.evaluate(() => scrollY));
+  }
+  check(new Set(ys).size === 1, `at ${width}, tabbing along the world row leaves the page where it is (${ys.join(", ")})`);
+  /* Back up from below: from a name far down, each stop on the wall lands below the row. */
+  await pg.locator("[data-home-wall] [data-tile=menu] h2 a").evaluate((el) => el.focus());
+  const under = [];
+  for (let i = 0; i < 20; i++) {
+    await pg.keyboard.press("Shift+Tab");
+    await pg.waitForTimeout(80);
+    const hit = await pg.evaluate(() => {
+      const el = document.activeElement;
+      if (!el.closest("[data-home-wall]")) return null;
+      const top = el.getBoundingClientRect().top;
+      const row = document.querySelector("[data-world-row]").getBoundingClientRect().bottom;
+      return top < row - 1 ? `${el.tagName} ${Math.round(top)} < ${Math.round(row)}` : null;
+    });
+    if (hit) under.push(hit);
+  }
+  check(!under.length, `at ${width}, focus coming back up the wall is never under the row${under.length ? ` (${under.join("; ")})` : ""}`);
+  await ctx.close();
+}
+
 /* ---------- search ---------- */
 {
   const { ctx, pg, errors } = await open("systems");
@@ -272,12 +481,12 @@ for (const [look, want] of [["press", 1], ["flat", 1], ["heat", 0]]) {
   check((await dialogs(pg)) === 1, "Ctrl+K opens one search menu");
   await pg.keyboard.type("switch");
   await pg.keyboard.press("Enter");
-  await pg.waitForFunction(() => location.pathname === "/depth/switch");
-  check(true, "typing switch and Enter opens the Switch page, in the gallery's world (/depth/switch)");
+  await pg.waitForFunction(() => location.pathname === "/matte/switch");
+  check(true, "typing switch and Enter opens the Switch page, in the wall's world (/matte/switch)");
   await pg.getByRole("dialog").waitFor({ state: "detached" });
   check((await dialogs(pg)) === 0, "the menu closes when a page is picked");
 
-  /* Switch's page is in Flat's world, which has no gallery search: back to home for the header's. */
+  /* A part's page searches its own world only: back to home for the gallery's. */
   await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
   await pg.getByRole("button", { name: "Search" }).first().click();
   await pg.getByRole("dialog").waitFor();
@@ -364,47 +573,31 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await ctx.close();
 }
 
-/* ---------- persistent library sidebar & ⌘K on /depth/button ---------- */
+/* ---------- the ways around a part: All parts, Previous and Next, the other worlds, and ⌘K ---------- */
 {
   const { ctx, pg, errors } = await openPath("/depth/button");
   await pg.locator("main h1").first().waitFor();
-  const sidebar = pg.locator('nav[aria-label="Components"]').first();
-  await sidebar.waitFor();
-  const filterInputCount = await sidebar.locator("input[data-sidebar-filter]").count();
-  const removedPillCount = await sidebar.getByRole("button", { name: /^(All|Saved|Save|Free|Pro)\b/i }).count();
-  const hasFilterAndNoPills = filterInputCount === 1 && removedPillCount === 0;
-  const docsLinksOk = (
-    await Promise.all([
-      sidebar.locator('a[href="/depth/about"]').count(),
-      sidebar.locator('a[href="/ai"]').count(),
-      sidebar.locator('a[href="/changelog"]').count(),
-    ])
-  ).every((n) => n >= 1);
-  const sidebarText = await sidebar.innerText();
-  const hasSectionsAndCounts = ["Docs", "Components", "Blocks", "Screens"].every((label) =>
-    new RegExp(`${label}[\\s\\S]{0,24}\\b[1-9]\\d*\\b`).test(sidebarText),
-  );
-  const buttonMarkedCurrent = (await sidebar.locator('a[href="/depth/button"][aria-current="page"]').count()) === 1;
-  check(
-    (await sidebar.isVisible()) &&
-      docsLinksOk &&
-      hasSectionsAndCounts &&
-      buttonMarkedCurrent &&
-      hasFilterAndNoPills,
-    "/depth/button renders the persistent Components sidebar on desktop (1440px) with Filter input, Docs/Components/Blocks/Screens sections with counts, and Button marked current",
-  );
+  check(await pg.locator('nav[aria-label="Components"]').count() === 0, "/depth/button draws no sidebar");
+  const trigger = pg.locator("header").getByRole("button", { name: "All parts" });
+  await trigger.click();
+  const sheet = pg.getByRole("dialog", { name: "All parts" });
+  const names = sheet.getByRole("navigation", { name: "All parts" });
+  await names.waitFor();
+  const sections = await names.getByRole("heading", { level: 3 }).allInnerTexts();
+  check(["Docs", "Components", "Blocks", "Screens"].every((label) => sections.some((t) => t.startsWith(label))),
+    `All parts keeps the sections (${sections.map((t) => t.split("\n")[0]).join(", ")})`);
+  const linked = await Promise.all(['a[href="/depth/about"]', 'a[href="/ai"]', 'a[href="/changelog"]', 'a[href="/depth/study/permission"]'].map((q) => names.locator(q).count()));
+  check(linked.every((n) => n === 1) && await names.locator('a[href*="seven-segment"]').count() === 0,
+    "All parts in Depth lists About, AI & MCP, Changelog and the studies, and no Device-only part");
+  check(await names.locator('a[href="/depth/button"][aria-current="page"]').count() === 1, "All parts marks Button as current");
+  await pg.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  await pg.waitForFunction(el => el === document.activeElement, await trigger.elementHandle());
+  check(true, "Esc closes All parts and returns focus to its button");
 
-  const studiesHeading = sidebar.getByText("Interactive Studies", { exact: true });
-  const permStudyLink = sidebar.locator('a[href="/depth/study/permission"]', { hasText: "Permission request" });
-  const sevenSegCount = await sidebar.locator('a[href*="seven-segment"]').count();
-  const worldBadgeCount = await sidebar.locator("[data-world-source]").count();
-  check(
-    (await studiesHeading.isVisible()) &&
-      (await permStudyLink.isVisible()) &&
-      sevenSegCount === 0 &&
-      worldBadgeCount === 0,
-    '/depth/button desktop sidebar is pure to Depth: lists Interactive Studies ("Permission request") with no Device-exclusive Seven-segment or cross-world badges',
-  );
+  const foot = pg.locator("[data-foot-ways]");
+  check(await pg.locator("nav[aria-label=Pagination] a").count() >= 1 && await foot.getByRole("button", { name: "All parts" }).isVisible()
+    && await foot.getByRole("button", { name: /switch world/i }).isVisible(), "the foot has Previous or Next, All parts and the other worlds");
 
   await pg.keyboard.press("Control+k");
   await pg.getByRole("dialog").waitFor();

@@ -9,9 +9,7 @@
  *   display: none when it is not in use, so a screen reader meets only one.
  * - Type and default are Geist Mono at caption size, at 400. The header row is the label weight (R8).
  */
-import { useContext } from "react";
 import type { ExportDoc, PropDoc } from "../docs-data";
-import { WorldContext } from "../kit";
 
 const WRAP = "[overflow-wrap:anywhere]"; // a long generic type must wrap, never push the page wide
 
@@ -21,9 +19,8 @@ function Default({ prop }: { prop: PropDoc }) {
 }
 
 export function PropsTable({ doc }: { doc: ExportDoc }) {
-  const depth = useContext(WorldContext) === "flat";
-  // Generated descriptions use the original world name. Preserve types and code.
-  const description = (text: string) => depth ? text.replace(/\bFlat\b/g, "Depth") : text;
+  // Generated descriptions use Depth's original name. Preserve types and code.
+  const description = (text: string) => text.replace(/\bFlat\b/g, "Depth");
   const noun = doc.kind === "hook" ? "Parameter" : "Prop";
   const label = `${doc.name} ${noun.toLowerCase()}s`;
 
@@ -68,7 +65,7 @@ export function PropsTable({ doc }: { doc: ExportDoc }) {
                 <p className={"font-mono text-small text-fg " + WRAP}>{p.name}</p>
                 <p className={"font-mono text-caption font-normal text-fg-subtle " + WRAP}>{p.type}</p>
                 <p className="flex flex-wrap items-baseline gap-x-2 text-caption text-fg-subtle">
-                  {(!depth || !p.required) && "Default "}<span className={WRAP}><Default prop={p} /></span>
+                  {!p.required && "Default "}<span className={WRAP}><Default prop={p} /></span>
                 </p>
                 {p.description && <p className="text-small text-fg-muted">{description(p.description)}</p>}
               </li>

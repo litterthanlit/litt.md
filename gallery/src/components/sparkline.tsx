@@ -185,7 +185,7 @@ function PressBody({ boxRef, width, height, text, data, at, goal, tone, classNam
 
   return (
     <div ref={boxRef} data-body="press" className={"relative w-full min-w-0 " + className} style={{ height }}>
-      <div aria-hidden="true" data-well="" className="absolute inset-0 rounded-control bg-tray shadow-(--tray-shade) forced-colors:border" />
+      <div aria-hidden="true" data-well="" className="absolute inset-0 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade) forced-colors:border" />
       {width > 0 && (
         <div className="absolute" style={{ left: WALL, top: WALL, width: innerW, height: innerH }}>
           <svg width={innerW} height={innerH} role="img" aria-label={text} className="absolute top-0 left-0 block overflow-visible">

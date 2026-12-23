@@ -1,11 +1,12 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
-import { Card, CardBody, CardCover, CardDescription, CardLink, CardTitle } from "@/components/card";
-import { ArrowUpRightIcon } from "@/components/icons";
+import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
+import { ArrowUpRightIcon, WarningIcon } from "@/components/icons";
 import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Tag } from "@/components/tag";
-import { GRAPHITE, SERIES, SILK, type Plate } from "@/gallery/plates";
+import { GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, type Plate } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -20,7 +21,7 @@ export const meta: PageMeta = {
   summary:
     "A surface for one independent object that links somewhere. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
   summaryByWorld: {
-    flat: "A sheet of paper on the grey ground for one independent object that links somewhere, held off the page by one soft lift; a nested card drops the lift for a hairline. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
+    flat: "A sheet of paper on the grey ground for one independent object that links somewhere, held off the page by one soft lift; a nested card drops the lift for a hairline, and the rim nearest your pointer catches the light. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
     matte: "A sheet of paper on the pale ground for one independent object that links somewhere, edged by a hairline ring and a short soft shadow. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
   },
   tiers: ["instant"],
@@ -28,8 +29,8 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["card"],
-  exports: ["Card", "CardCover", "CardBody", "CardTitle", "CardDescription", "CardLink"],
-  usage: `import { Card, CardBody, CardCover, CardDescription, CardLink, CardTitle } from "@/components/card";
+  exports: ["Card", "CardCover", "CardBody", "CardTitle", "CardDescription", "CardLink", "CardProgress"],
+  usage: `import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
 
 // A linked card with a cover inset by 4px. The link wraps the title and stretches over the whole card.
 <Card cover="inset">
@@ -53,12 +54,23 @@ export const docs: PageDocs = {
 </Card>
 
 // Anything else you can press inside a linked card needs relative, or the link covers it.
-<a href="https://halden.example" className="relative">Visit site</a>`,
+<a href="https://halden.example" className="relative">Visit site</a>
+
+// A card that is one job. CardProgress says how far it has got, under the name.
+<Card>
+  <CardBody>
+    <CardTitle>Weekly report</CardTitle>
+    <CardProgress value={sent} label="Weekly report" done={sent === 100}>
+      {sent === 100 ? "Four cost more than last month" : \`Reading eleven invoices, \${sent}%\`}
+    </CardProgress>
+  </CardBody>
+</Card>`,
   use: [
     "The items are independent objects that each open somewhere: client sites, builds, invoices, products. A card says \"this is one thing\".",
     "Each one has a picture, a name and a line or two of context. Use a cover for the picture.",
     "You want a grid people scan and open. Put the cards in a ul and give each one as=\"li\".",
     "A summary with its own action, such as a plan with a Manage button. Leave out CardLink and the card is just a surface.",
+    "A card that is one job, such as an image uploading or a report being made. Put a CardProgress under its name, and the card says how far it has got.",
   ],
   skip: [
     "The items are rows of the same few fields that people compare or sort. Use Table, because a card hides the columns.",
@@ -66,6 +78,7 @@ export const docs: PageDocs = {
     "A panel over the content, such as a menu or a popover. Use those; a card sits in the page.",
     "A long list of projects with a status and a date. Use List and cards, which has the rows.",
     "You want a card to lift or grow on hover. It will not: a card only changes its fill.",
+    "Work in a table row, in a dialog, in a card with two jobs, or outside a card. Keep a Progress bar there, as CardProgress speaks for the whole card.",
   ],
   keyboard: [
     [["Tab"], "Moves to the card's link. A card is one tab stop, however big it is. Other controls inside the card come after it."],
@@ -82,6 +95,9 @@ export const docs: PageDocs = {
     "A cover image needs alt text that says what it shows. Decorative art should be aria-hidden, as the drawn covers here are.",
     "CardTitle renders an h3 by default. Pass as=\"h2\" or \"h4\" to match the page's outline; the size does not change.",
     "Under reduced motion the fill still changes, with no fade, because the duration token is zero.",
+    "CardProgress's words are the progress bar: role=\"progressbar\", named by label, with aria-valuenow and the same words as aria-valuetext. The end is said once in a polite status.",
+    "The words carry the number, so what is drawn with them is never the only sign. Under reduced motion it steps from value to value.",
+    "When a job fails, set done and say so in the words, with a warning mark. The card keeps what it says.",
   ],
 };
 
@@ -235,6 +251,118 @@ function LightDemo() {
         </CardBody>
       </Card>
     </ul>
+  );
+}
+
+/* ---------- A card that is one job ---------- */
+
+/** Pretend jobs, each at its own pace and a little unevenly, as real ones go. Nothing runs until start is called. */
+function useJobs(pace: number[]) {
+  const [sent, setSent] = useState(() => pace.map(() => 0));
+  const [running, setRunning] = useState(false);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => {
+      setSent((now) => now.map((v, i) => Math.min(100, v + Math.max(1, Math.round(pace[i]! * (0.6 + Math.random() * 0.8))))));
+    }, 260);
+    return () => window.clearInterval(timer);
+  }, [running]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (sent.every((v) => v === 100)) setRunning(false);
+  }, [sent]);
+  const start = () => {
+    setSent(pace.map(() => 0));
+    setRunning(true);
+  };
+  return { sent, started: running || sent.some((v) => v > 0), start };
+}
+
+const IMAGES = [
+  { name: "cover-wide.jpg", size: 8.4, plate: OPEN_WATER },
+  { name: "press-sheet.jpg", size: 5.1, plate: RED_SUN },
+  { name: "type-detail.jpg", size: 3.2, plate: GRAPHITE },
+];
+
+/** Images being added to a case study: one card each, and each card is its own progress. */
+export function CaseStudyImagesDemo() {
+  const { sent, started, start } = useJobs([4, 6, 8]);
+  return (
+    <div className="@container grid w-full gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-small text-fg-muted">Northwind rebrand, three images to add</p>
+        <Button size="sm" onClick={start}>
+          {started ? "Start over" : "Add images"}
+        </Button>
+      </div>
+      <ul className="grid w-full grid-cols-1 gap-3 @min-[26rem]:grid-cols-3">
+        {IMAGES.map((image, i) => {
+          const at = sent[i]!;
+          return (
+            <Card key={image.name} as="li" cover="inset">
+              <CardCover>
+                <img src={image.plate.src} srcSet={image.plate.srcSet} sizes="16rem" alt={image.plate.alt} className="absolute inset-0 size-full object-cover" />
+              </CardCover>
+              <CardBody className="@max-[34rem]:@min-[26rem]:min-h-28 @min-[26rem]:@max-[34rem]:px-3">
+                <CardTitle className="truncate">{image.name}</CardTitle>
+                <CardProgress value={at} label={image.name} done={at === 100}>
+                  {at === 100 ? `Uploaded, ${image.size} MB` : at === 0 ? "Waiting" : `${((image.size * at) / 100).toFixed(1)} of ${image.size} MB`}
+                </CardProgress>
+              </CardBody>
+            </Card>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+const JOBS = [
+  { name: "Weekly report", doing: "Reading eleven invoices", said: "Four cost more than last month" },
+  { name: "Lumen docs", doing: "Building the preview", said: "Preview is ready" },
+];
+
+/** Jobs on a dashboard: two that run, one that was sent and one that failed. */
+export function DashboardJobsDemo() {
+  const { sent, started, start } = useJobs([4, 6]);
+  return (
+    <div className="@container grid w-full gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-small text-fg-muted">Today</p>
+        <Button size="sm" onClick={start}>
+          {started ? "Start over" : "Run both"}
+        </Button>
+      </div>
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-2">
+        {JOBS.map((job, i) => {
+          const at = sent[i]!;
+          return (
+            <Card key={job.name} as="li">
+              <CardBody>
+                <CardTitle>{job.name}</CardTitle>
+                <CardProgress value={at} label={job.name} done={at === 100}>
+                  {at === 100 ? job.said : at === 0 ? "Waiting" : `${job.doing}, ${at}%`}
+                </CardProgress>
+              </CardBody>
+            </Card>
+          );
+        })}
+        <Card as="li">
+          <CardBody>
+            <CardTitle>Kassa pitch deck</CardTitle>
+            <CardDescription>Sent on Tuesday</CardDescription>
+          </CardBody>
+        </Card>
+        <Card as="li">
+          <CardBody>
+            <CardTitle>Halden export</CardTitle>
+            <CardProgress value={40} label="Halden export" done>
+              <WarningIcon aria-hidden="true" className="text-fg" />
+              Stopped at 40%. The server did not answer.
+            </CardProgress>
+          </CardBody>
+        </Card>
+      </ul>
+    </div>
   );
 }
 
@@ -572,7 +700,7 @@ export default function CardPage() {
             title: "Posts on the site",
             code: "FlatClientCardsDemo",
             caption:
-              "Each card is a post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover a card and its fill moves one step, a color fade on the instant tier. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
+              "Each card is a post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover a card and its fill moves one step, a color fade on the instant tier, and its rim catches the light nearest the pointer. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
           },
           device: {
             demo: <TakeCardsDemo />,
@@ -618,6 +746,43 @@ export default function CardPage() {
         caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
       >
         <LightDemo />
+      </Stage>
+
+      <Stage
+        title="Images being added"
+        tier="instant"
+        size="lg"
+        align="start"
+        code="CaseStudyImagesDemo"
+        byWorld={{
+          matte: {
+            demo: <CaseStudyImagesDemo />,
+            code: "CaseStudyImagesDemo",
+            caption:
+              "Each card is one job, so the card is the progress: a soft tint crosses it from the start edge and clears when the upload is in. Ink and grey stay above 4.5:1 on it, by day and at night. In forced colors the tint is not drawn and a bar shows under the words.",
+          },
+        }}
+        caption="Each card is one job, so the card says how far it has got, under its name. The bar goes when the upload is in."
+      >
+        <CaseStudyImagesDemo />
+      </Stage>
+
+      <Stage
+        title="Jobs on a dashboard"
+        tier="instant"
+        size="lg"
+        align="start"
+        code="DashboardJobsDemo"
+        byWorld={{
+          matte: {
+            demo: <DashboardJobsDemo />,
+            code: "DashboardJobsDemo",
+            caption: "A card that waits has no tint. A card that finishes clears it and says what happened. A card that fails keeps its words and its mark, with no tint.",
+          },
+        }}
+        caption="A card that waits only says so. A card that finishes says what happened. A card that fails keeps its words and its mark."
+      >
+        <DashboardJobsDemo />
       </Stage>
     </Page>
   );

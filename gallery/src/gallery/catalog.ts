@@ -2,7 +2,7 @@
  * Catalog metadata for Matter UI's 4-layer library architecture:
  * Components -> Blocks -> Screens -> Instruments.
  *
- * Pure TypeScript (no JSX), safe to import from navigation, sidebar, and directory pages.
+ * Pure TypeScript (no JSX), safe to import from navigation and directory pages.
  */
 import { pages, type PageEntry } from "./registry";
 
@@ -126,7 +126,7 @@ const SURFACES_MOTION_IDS = new Set([
 
 /**
  * Parts that live in Instruments and not in the core Components list: they stay installable and keep their pages, but the
- * Components sidebar and a world's Components index leave them out (the Instruments page and sidebar section hold them).
+ * names list's Components section and a world's Components index leave them out (the Instruments page and section hold them).
  */
 const MOVED_TO_INSTRUMENTS: ReadonlySet<string> = new Set([
   "memory-bank",
@@ -156,7 +156,7 @@ const MOVED_TO_INSTRUMENTS: ReadonlySet<string> = new Set([
   "dither-card",
 ]);
 
-/** Whether a page belongs in the core Components list (the sidebar's Components section and a world's Components index). */
+/** Whether a page belongs in the core Components list (the names list's Components section and a world's Components index). */
 export const isCoreComponent = (page: Pick<PageEntry, "id">): boolean => !MOVED_TO_INSTRUMENTS.has(page.id);
 
 const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {

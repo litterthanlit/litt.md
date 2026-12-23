@@ -1,11 +1,11 @@
 /**
- * What a hand does to each component, for the discovery toolbar's interaction filter (discovery.tsx) and for Related
- * (a part and the parts that share one of its interactions). Written by hand, one line per page id.
+ * What a hand does to each component, for the discovery toolbar's interaction filter (discovery.tsx).
+ * Written by hand, one line per page id.
  *
  * - Five words: Drag (hold and move), Press (tap, click or hold), Swipe (flick or throw sideways), Type (the keyboard
  *   writes into it) and Scroll (it has its own scrolling room).
  * - An empty list is a part that only runs or shows (a loader, a stat). A page missing here is unknown: it shows under
- *   All and nowhere else, and it is never a reason for another part to be Related to it.
+ *   All and nowhere else.
  * - Covers every id in the seven worlds' sets (play-object/takes.ts); other pages join as they are touched.
  */
 export const INTERACTIONS = ["Drag", "Press", "Swipe", "Type", "Scroll"] as const;
@@ -73,6 +73,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   /* Pages that are not in a set. */
   combobox: [T, P, C],
   "date-picker": [P, T],
+  "add-row": [P, T],
   "file-drop": [D, P],
   "token-input": [T, P],
   "color-picker": [D, P],

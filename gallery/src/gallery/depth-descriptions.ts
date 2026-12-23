@@ -1,5 +1,6 @@
 /** Short descriptions for the Depth catalog and its search index. */
 export const depthDescriptions: Record<string, string> = {
+  "add-row": "Add to a list by typing a name into its last row.",
   accordion: "Expand and collapse related sections in place.",
   "action-bar": "Act on a selection from a floating bar that says how many in words.",
   "agent-mark": "Follow each phase of a task through animated symbols.",
@@ -72,7 +73,7 @@ export const depthDescriptions: Record<string, string> = {
   segmented: "Choose one of a few options shown side by side.",
   select: "Pick a single value from a dropdown list.",
   shopify: "Connect commerce components directly to a Shopify storefront.",
-  "confirm": "Slide a thumb along a track, or hold a button until it fills, to confirm an irreversible action.",
+  "confirm": "Slide a thumb along a track, or hold a button until it fills, to confirm a weighty action.",
   slider: "Set a single value or span along a continuous range.",
   sources: "Cite where an answer came from inline and in a source strip.",
   sparkline: "Summarize a trend in a compact inline line chart.",

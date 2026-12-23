@@ -713,6 +713,7 @@ export function inspectDepthControls(id) {
       "Disclosure rows expand in place and use the enclosing list surface."],
   ];
   const byPage = {
+    "add-row": ['li[data-add-row] > button, [data-list-rows] li button.text-left', "The add row is drawn like the List's rows above it and shares their selection layer (anatomy: Add row)."],
     "action-bar": ['[data-depth-float="action-bar"] button[data-variant="danger"]', "A destructive action in the bar is red words with no fill; the bar is the one surface (anatomy: Action bar)."],
     "file-drop": ['[role="group"] p > button.underline', "The choose button is an underlined word in the well's sentence (anatomy: File drop)."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
@@ -751,17 +752,18 @@ export function inspectDepthControls(id) {
       el.closest('[data-depth-part="number-field"],[data-depth-part="token-input"],[data-command-search],[data-combobox-field],[data-date-field],div:has(> input[data-sidebar-filter])');
     const shell = fieldShell?.matches?.("[data-date-field]") ? fieldShell.querySelector(":scope > input") : fieldShell;
     const style = getComputedStyle(shell || el);
-    // A disabled Button uses the frost tint alone. Verify the actual paint,
+    // A disabled Button lies flat: the faint ink tint (none on a quiet one) and no lift. Verify the actual paint,
     // so an arbitrary flat disabled face still fails.
     let reason = exceptions.find(([sel]) => el.matches(sel))?.[1];
     if (el.matches('button[data-depth-part="button"]:disabled')) {
       const probe = document.createElement("span");
-      probe.style.backgroundColor = "var(--flat-frost)";
+      probe.style.backgroundColor = el.matches('[data-icon-only], [data-variant="ghost"]')
+        ? "transparent" : "color-mix(in oklab, var(--flat-study-ink) 5%, transparent)";
       el.append(probe);
       const tint = getComputedStyle(probe).backgroundColor;
       probe.remove();
-      if (style.backgroundColor === tint && tint !== "rgba(0, 0, 0, 0)" && style.backdropFilter === "none") {
-        reason = "Disabled buttons use the frost tint without blurring the page.";
+      if (style.backgroundColor === tint && style.boxShadow === "none" && style.backdropFilter === "none") {
+        reason = "Disabled buttons lie flat, so they never pass for a key that can be pressed.";
       }
     }
     rows.push({ name: el.getAttribute("aria-label") || el.innerText?.trim().slice(0, 38) || el.outerHTML.slice(0, 90),

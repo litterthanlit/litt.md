@@ -14,6 +14,7 @@ export const meta: PageMeta = {
   summary:
     "A roomy, slightly rounded field cut a hair into the page, on the same 32, 44 and 56 scale as Button: a white floor in light, a step below the surfaces in dark, the control line and the top wall's shade. Focus turns the line to the focus color and adds a ring, and an error turns it to danger, both on the instant tier, so the field answers without ever moving its box.",
   summaryByWorld: {
+    matte: "A roomy, rounded field, on the same 32, 44 and 56 scale as Button. By day it is white with a fine edge, which darkens under the pointer and when you ask for more contrast. At night it sits a step below the surfaces. Focus adds a blue ring, an error turns it to danger and a disabled field is grey, so the field answers without ever moving its box.",
     heat: "A square field cut into the slab, on the same 32, 44 and 56 scale as Button, in the control line. Hover turns the line to the ink, focus adds the focus outline, and an error turns the line to danger, all on the instant tier, so the field answers without ever moving its box.",
   },
   tiers: ["instant"],
@@ -439,7 +440,7 @@ export default function InputPage() {
             title: "Project settings fields",
             code: "DeployFieldsDemo",
             caption:
-              "Cut-in fields for harbor-web: shallow recess below warm stone with a 3:1 edge, focus ring in Blue 4, and read-only region lying flat on surface-2.",
+              "Cut-in fields for harbor-web: shallow recess below the painted body with a 3:1 edge, focus ring in Blue 4, and read-only region lying flat on surface-2.",
           },
           flat: {
             demo: <SiteFieldsDemo />,

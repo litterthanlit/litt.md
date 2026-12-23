@@ -11,7 +11,7 @@
  *
  * - Bodies (proposals/worlds.md): this file resolves the state once into StatBodyProps and renders the body the
  *   material picks (byWorld). Press, here, is a calm surface (.matter-raised: hairline and top highlight, zero cast)
- *   with the quiet label along its top and the figure standing directly on the stone in text-figure (no raised
+ *   with the quiet label along its top and the figure standing directly on the surface in text-figure (no raised
  *   button box around a read-only number). Flat (worlds/flat/stat.tsx) is a paper card holding one figure that rolls
  *   to a new value, the large figure when the Stat stands alone (taste v1.22). Device (worlds/device/stat.tsx) is a plate with the label engraved above the
  *   figure in seven segments. Rack (worlds/rack/stat.tsx) is a panel with a value box (a light cut in the
@@ -98,7 +98,7 @@ export type StatBodyProps = {
   className: string;
 };
 
-/** Press: a calm warm-stone surface (.matter-raised), the label quiet along the top, and the figure standing directly on it with no raised button box. */
+/** Press: a calm surface (.matter-raised), the label quiet along the top, and the figure standing directly on it with no raised button box. */
 function PressBody({ label, value, figure, text, format, change, mark, trend, className }: StatBodyProps) {
   return (
     <div

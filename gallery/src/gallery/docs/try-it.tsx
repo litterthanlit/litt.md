@@ -14,17 +14,20 @@
  *   attribute that docs.json does not list, such as a Button's disabled, is offered with its own type.
  * - The code under the stage is what you would write: the props that differ from their defaults, then the children.
  *   It copies with the CodeBlock's button.
- * - Reset puts every control back to where the page started it.
- * - No motion of its own. The component moves as it would anywhere else.
+ * - Under the props, how a press feels (knobs.tsx): Give, Return and, for a part with the three control sizes, Size.
+ * - Reset puts every control back to where the page started it, and the press back to the world's.
+ * - The component moves as it would anywhere else; letting go of a knob presses it once.
  */
-import { useMemo, useState, type ComponentType } from "react";
+import { useContext, useMemo, useRef, useState, type ComponentType } from "react";
 import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { allExports, type PropDoc } from "../docs-data";
+import { WorldContext } from "../kit";
 import { CodeBlock } from "./code-block";
+import { PressKnobs, useKnobs, type Knobs } from "./knobs";
 import { DocsBoundary } from "./page-docs";
 
 /** A control the page asks for by hand: a DOM attribute docs.json does not list, or a number's range. */
@@ -199,7 +202,7 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
 /**
  * What a Try it panel works out from its props and what has been edited: the controls the page asks for, the values
  * (the page's start with the edits on top), the props to draw with, the JSX for them, and whether anything differs
- * from the start. The flat viewer (flat-viewer.tsx) keeps the edits itself and reads the rest from here, so a page
+ * from the start. The viewer (viewer.tsx) keeps the edits itself and reads the rest from here, so a page
  * declares its controls once, in its own <TryIt>, and the page and the viewer both use them.
  */
 export function useTryItModel({ of, props: start = EMPTY, controls: asked, derive }: TryItProps, edits: Record<string, unknown>) {
@@ -228,31 +231,45 @@ function Panel(props: TryItProps) {
   const { of, component: Component } = props;
   const [edits, setEdits] = useState<Record<string, unknown>>(EMPTY);
   const { controls, values, shown, code, changed } = useTryItModel(props, edits);
+  const [knobs, setKnobs] = useState<Knobs>({});
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const press = useKnobs(useContext(WorldContext) ?? "press", of, host, knobs);
+  /* Button's sizes are the control heights, so they read in pixels with the press, not as one more prop. An Avatar's
+     sm, md and lg are not those heights. */
+  const sized = of === "Button" ? controls.find((c) => c.name === "size") : undefined;
+  const set = (name: string, v: unknown) => setEdits((old) => ({ ...old, [name]: v }));
 
   return (
     <section aria-labelledby="try-it" className="grid gap-6">
       <div className="matter-raised grid overflow-hidden rounded-surface text-fg md:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="grid min-h-80 min-w-0 place-items-center p-8 sm:p-12">
-          <Component {...shown} />
+        <div ref={host} className="grid min-h-80 min-w-0">
+          <div ref={stage} data-knob-line={press.line || undefined} style={press.style} className="grid min-w-0 place-items-center p-8 sm:p-12">
+            <Component {...shown} />
+          </div>
         </div>
-        <div className="grid content-start gap-4 border-t border-line p-6 md:border-t-0 md:border-l" role="group" aria-label={`${of} props`}>
-          {controls.map((c) => (
-            <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => setEdits((old) => ({ ...old, [c.name]: v }))} />
-          ))}
+        <div className="grid content-start gap-6 border-t border-line p-6 md:border-t-0 md:border-l">
+          <div className="grid gap-4" role="group" aria-label={`${of} props`}>
+            {controls.filter((c) => c !== sized).map((c) => (
+              <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => set(c.name, v)} />
+            ))}
+          </div>
+          <PressKnobs model={press} stage={stage} onChange={(next) => setKnobs((old) => ({ ...old, ...next }))} size={sized && String(values.size)} onSize={(v) => set("size", v)} />
         </div>
       </div>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
         <div className="grid max-w-[60ch] gap-1">
           <h2 id="try-it" className="text-body font-title text-fg">
             Try it
           </h2>
-          <p className="text-small text-fg-subtle">Change a prop and {of} changes with it. The code is what you would write.</p>
+          <p className="text-small text-fg-subtle">Change a prop or the press and {of} changes with it. The code is what you would write.</p>
         </div>
-        <Button size="sm" variant="secondary" disabled={!changed} onClick={() => setEdits(EMPTY)}>
+        <Button size="sm" variant="secondary" disabled={!changed && !press.changed} onClick={() => { setEdits(EMPTY); setKnobs({}); }}>
           Reset
         </Button>
       </div>
       <CodeBlock code={code} label={`${of} code`} />
+      {press.css && <CodeBlock code={press.css} lang="shell" label="Press CSS" />}
     </section>
   );
 }

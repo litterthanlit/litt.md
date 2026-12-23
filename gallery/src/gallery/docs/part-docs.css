@@ -1,0 +1,212 @@
+/* The sections under a part's stages, in one layout for every world (docs/sections.tsx). Colours are the page's
+   --doc-* (part-doc.css). */
+.part-doc-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  min-width: 0;
+  color: var(--doc-ink);
+
+  h2 {
+    margin: 0;
+    font-size: var(--doc-head);
+    font-weight: var(--doc-weight);
+    line-height: 1.25;
+    color: inherit;
+  }
+
+  .doc-guidance {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    ul {
+      display: grid;
+      gap: 12px;
+      border: none;
+    }
+    li {
+      padding: 0;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--doc-muted);
+    }
+  }
+
+  .doc-example {
+    --surface-2: var(--doc-paper);
+    border-radius: var(--radius-surface);
+    box-shadow: 0 0 0 1px var(--doc-edge);
+    pre {
+      --sh-keyword: var(--data-blue-text);
+      --sh-comment: var(--doc-muted);
+      color: var(--doc-ink);
+      box-shadow: none;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+  }
+
+  section[aria-labelledby="install"] pre {
+    padding: 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    /* Only the first line shares space with the copy button. Give long
+       registry URLs the full width once they wrap to the next line. */
+    &::before {
+      content: "";
+      float: inline-end;
+      width: 44px;
+      height: 1em;
+    }
+    @media (width < 400px) {
+      font-size: 13px;
+      padding-inline: 14px;
+    }
+  }
+
+  .doc-setup {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--doc-muted);
+    p { overflow-wrap: anywhere; }
+    p code {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--doc-ink);
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      width: fit-content;
+      color: var(--doc-ink);
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker { display: none; }
+      &:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
+      @media (hover: hover) { &:hover { text-decoration: underline; text-underline-offset: 3px; } }
+    }
+    summary svg { transition: rotate var(--dur-responsive) var(--ease-responsive); }
+    details[open] summary svg { rotate: 180deg; }
+    details > div { display: grid; gap: 12px; }
+    .doc-example + p { margin-top: 8px; }
+  }
+}
+
+.part-doc-sections {
+  --reference-padding: clamp(1rem, 3vw, 1.5rem);
+
+  #props > button {
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: 0;
+    min-height: 44px;
+    justify-content: space-between;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  #props + div { gap: 1.5rem; }
+
+  .docs-export,
+  [aria-labelledby="keyboard"] table,
+  [aria-labelledby="accessibility"] ul {
+    min-width: 0;
+    max-width: none;
+    background: var(--doc-paper);
+    border-radius: var(--radius-surface);
+    box-shadow: var(--doc-lift);
+    overflow-wrap: break-word;
+    @media (forced-colors: active) { outline: 1px solid CanvasText; }
+  }
+
+  .docs-export {
+    padding: var(--reference-padding);
+    h3 {
+      font-size: 1rem;
+      font-weight: var(--weight-label);
+      letter-spacing: -.025em;
+    }
+    p { color: var(--doc-muted); }
+    /* Cells carry Tailwind's overflow-wrap: anywhere; identifiers should break only when a single word cannot fit. */
+    :is(th, td, p, span, code) { overflow-wrap: break-word; }
+    container-type: inline-size;
+    table { table-layout: auto; }
+    th[scope="row"], thead th:first-child { min-width: 9rem; }
+    :is(th, td):not(:last-child) { padding-inline-end: 1rem; }
+    td:last-child, li > p:first-child { color: var(--fg); }
+    th[scope="row"], li > p:first-child { font-weight: var(--weight-title); }
+    td:nth-child(2), td code, td span, li > p:nth-child(2), li code {
+      font-size: .875rem;
+      line-height: 1.5;
+    }
+    [data-required] { color: var(--fg); font-weight: var(--weight-title); }
+    li { gap: .375rem; }
+    ul, > p { border: 0; }
+    li:last-child, > p { padding-bottom: 0; }
+    li, tr, > p { border-color: var(--doc-edge); }
+    li, > p { border-top: 1px solid var(--doc-edge); }
+    li { border-bottom: 0; }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody tr:last-child > * { padding-bottom: 0; }
+  }
+  /* Four columns of whole words need up to 37.6rem (Schedule deck's, the widest), so at large text they outgrow the page. When
+     the export's own width is under 38rem the stacked list takes over, as it does on a phone. */
+  @container (width < 38rem) {
+    .docs-export table { display: none; }
+    .docs-export ul { display: block; }
+  }
+  :is(.docs-export, [aria-labelledby="keyboard"]) thead th {
+    font-size: .875rem;
+    color: var(--doc-muted);
+    font-weight: var(--weight-title);
+  }
+  [aria-labelledby="keyboard"] {
+    table { border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    tr > :first-child { width: 38%; padding-inline: var(--reference-padding) .75rem; }
+    tr > :last-child { padding-inline-end: var(--reference-padding); }
+    th, td { vertical-align: middle; }
+    td { color: var(--fg); }
+    tr:not(:last-child) > *, thead th { border-bottom: 1px solid var(--doc-edge); }
+    th span { max-width: 100%; }
+    th span:has(kbd) { flex-wrap: wrap; row-gap: .25rem; }
+    @media (width < 30rem) {
+      tr > :first-child { width: 46%; padding-inline: .75rem .5rem; }
+      th span:has(kbd) { column-gap: .25rem; }
+    }
+    kbd {
+      min-width: 1.625rem;
+      max-width: 100%;
+      height: auto;
+      min-height: 1.625rem;
+      color: var(--fg);
+      font-size: .875rem;
+      text-align: center;
+    }
+  }
+  [aria-labelledby="accessibility"] {
+    ul { padding: .25rem var(--reference-padding); }
+    li {
+      font-size: var(--type-reading-size);
+      line-height: var(--type-reading-leading);
+      color: var(--fg);
+    }
+    li + li { border-top: 1px solid var(--doc-edge); }
+  }
+}
+
+/* The header's Copy install. It outranks Depth's secondary paper fill (depth-actions.css), which left white on white. */
+[data-material="flat"] .doc-install-action > button[data-depth-part]:is([data-variant]):enabled:not([aria-disabled="true"]),
+[data-material="flat"] .doc-install-action > button {
+  height: 40px;
+  padding-inline: 1rem;
+  border-radius: var(--radius-control);
+  color: var(--flat-study-ink);
+  background-color: var(--flat-study-paper);
+  background-image: var(--flat-glass);
+  box-shadow: var(--flat-glass-lift);
+  @media (pointer: coarse) { height: 44px; }
+  @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
+  &:active { box-shadow: var(--flat-glass-press); }
+}

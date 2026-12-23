@@ -313,9 +313,12 @@ export function WorldSwitcher({
   align = "start",
   compact = false,
   label = "Worlds",
+  asButton = false,
 }: {
+  /** The trigger is a Button, for a row in the page where the header's quiet text would have no surface in Depth. */
+  asButton?: boolean;
   current?: Material;
-  /** Retained for caller compatibility; navigation links live in the top bar and sidebar. */
+  /** Retained for caller compatibility; navigation links live in the top bar. */
   here?: WorldHere;
   activeRoute?: string;
   pageTitle?: string;
@@ -334,7 +337,12 @@ export function WorldSwitcher({
   const fadeOut = useExit("instant");
   const close = useCallback(() => setOpen(false), []);
 
-  const triggerButton = (
+  const triggerButton = asButton ? (
+    <Button size="sm" variant="ghost" aria-label={`${label}, switch world`}>
+      {label}
+      <ChevronDownIcon size={12} aria-hidden="true" className="shrink-0 text-fg-subtle" />
+    </Button>
+  ) : (
     <button
       type="button"
       aria-label={`${label}, switch world`}

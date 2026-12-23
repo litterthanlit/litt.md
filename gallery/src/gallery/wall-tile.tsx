@@ -17,7 +17,7 @@ import { ExpandIcon } from "@/components/icons";
 import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
 import { FavoriteButton } from "./discovery";
 import { flatLike } from "./look";
-import { useViewerOpen } from "./flat-viewer";
+import { useViewerOpen } from "./viewer";
 import type { WallEntry } from "./registry";
 import { routeHref } from "./route";
 import { SelfRunProvider } from "./self-run";

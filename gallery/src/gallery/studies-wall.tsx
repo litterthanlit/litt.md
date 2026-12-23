@@ -5,7 +5,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/toast";
 import { WorldContext } from "./kit";
-import { ViewerHost, openViewer } from "./flat-viewer";
+import { ViewerHost, openViewer } from "./viewer";
 import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { flatLike, materialOf, type Material } from "./look";
 import { shelvesOf } from "./play-object/takes";

@@ -4,7 +4,7 @@
  * Registered components link to the fullscreen player and documentation, and open in a bench with views of the one
  * component: Preview (the tile, live), Customize (the controls the page declared in its own <TryIt>, drawn beside the
  * component, below it on a phone), Code (the JSX for the values set) and Install (the registry's command, as the page
- * shows it; Depth has its Copy install instead). A page with no <TryIt> has no Customize; one with no docs has neither
+ * shows it). A page with no <TryIt> has no Customize; one with no docs has neither
  * Code nor Install. What you set survives a switch of view and goes back to the page's own values when you step to
  * another component.
  * Esc and Close restore focus to the trigger after the dialog unmounts.
@@ -107,7 +107,7 @@ function Bench({ page, world }: { page: PageEntry; world: string }) {
   /* Once Customize has been open, or anything is set, the component stays the configured one in every view. */
   const [configured, setConfigured] = useState(false);
   const { docs, tryIt } = found ?? {};
-  const views: View[] = found ? ["preview", ...(tryIt ? (["customize"] as const) : []), ...(docs ? (world === "flat" ? (["code"] as const) : (["code", "install"] as const)) : [])] : ["preview"];
+  const views: View[] = found ? ["preview", ...(tryIt ? (["customize"] as const) : []), ...(docs ? (["code", "install"] as const) : [])] : ["preview"];
   const shownConfigured = !!tryIt && (configured || view === "customize" || Object.keys(edits).length > 0);
 
   /* The views' code is a chunk of its own; ask for it as soon as a page says it will need it. */
@@ -161,7 +161,6 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
   const page = pages[at]!;
   const sheet = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  const depth = world === "flat";
   const study = "study" in page;
   const [code, showCode] = useState(false);
   const command = installCommand(page.id, study ? "depth" : world);
@@ -197,7 +196,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           ref={sheet}
           aria-describedby={undefined}
           data-flat-viewer=""
-          data-depth={depth || undefined}
+          data-depth={world === "flat" || undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             title.current?.focus({ preventScroll: true });
@@ -249,7 +248,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
           )}
           <div className="mx-auto grid max-w-xl justify-items-center gap-2 px-4 pb-[max(var(--space-8),env(safe-area-inset-bottom,0px))] text-center">
             {!code && line && <p className="text-small text-fg-muted">{line}</p>}
-            {depth && study && (
+            {study && (
               <div className="depth-actions">
                 <div className="depth-options" role="group" aria-label="Viewer mode">
                   <button aria-pressed={!code} onClick={() => showCode(false)}>Preview</button>
@@ -287,7 +286,7 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                 }
               >
                 <ExpandIcon />
-                {depth ? "Fullscreen" : "Showcase"}
+                Fullscreen
               </a>
               <a
                 href={hrefOf(page)}
@@ -301,10 +300,9 @@ function Viewer({ pages, at: first, hrefOf, tile, onClosed }: Opened & { onClose
                   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 }
               >
-                {depth ? "Docs & code" : "Open page"}
+                Docs & code
                 <ArrowRightIcon />
               </a>
-              {depth && <CopyButton key={page.id} text={command}>Copy install</CopyButton>}
             </div>}
           </div>
         </RadixDialog.Content>

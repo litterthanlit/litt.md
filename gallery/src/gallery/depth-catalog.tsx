@@ -5,7 +5,7 @@ import { isCoreComponent } from "./catalog";
 import { depthDescriptions } from "./depth-descriptions";
 import type { PageEntry } from "./registry";
 import { DepthControls } from "./depth-controls";
-import { openViewer, ViewerHost } from "./flat-viewer";
+import { openViewer, ViewerHost } from "./viewer";
 import { lineIn, PAGE_GROUPS } from "./kit";
 import { shelvesOf } from "./play-object/takes";
 import { routeHref } from "./route";

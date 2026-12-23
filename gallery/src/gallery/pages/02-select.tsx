@@ -677,7 +677,7 @@ export default function SelectPage() {
             title: "Primary region in project settings",
             code: "DeployRegionFormDemo",
             caption:
-              "Select a deploy region for harbor-web. Because you press a select rather than type into it, its trigger stands raised like a warm stone block while the list opens as a floating glass sheet.",
+              "Select a deploy region for harbor-web. Because you press a select rather than type into it, its trigger stands raised like a white key while the list opens as a floating glass sheet.",
           },
           flat: {
             demo: <LetterFormDemo />,

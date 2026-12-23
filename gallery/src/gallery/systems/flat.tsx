@@ -1,6 +1,6 @@
 /**
  * Flat's scenes (scene.ts): a small site and its letter, and the people who read them (plans/024, call 9). Ink on paper,
- * the grey is the ground, nothing casts, and the pill is what a hand touches. Colour is the data and who a reader is,
+ * the grey is the ground, nothing casts, and the pill is what a hand touches, catching the light as the pointer comes near. Colour is the data and who a reader is,
  * in Candy: the week's reads on the sunset ramp, a kind of post in its own hue, a reader's avatar (R7, R10). Nothing
  * moves on its own; what moves answers a hand (a pill's bubble, a heatmap's lens).
  */

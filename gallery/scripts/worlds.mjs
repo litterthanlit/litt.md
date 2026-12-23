@@ -19,18 +19,19 @@
  * - Foundations is not five cards labelled Color, Type, Light, Shape and Motion, or a card's text is not the world's
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
  * - a world's pages (#<world>, #<world>/about, #<world>/components, #<world>/button) link to no other world at rest,
- *   have a Home link (/, /systems/, or matterui.dev/systems/), draw the gallery sidebar (nav[aria-label="Components"]),
- *   mark the current page with aria-current="page", and wear only their world,
+ *   have a Home link (/, /systems/, or matterui.dev/systems/), draw no sidebar, offer All parts, mark the current page
+ *   with aria-current="page", and wear only their world,
  * - each world opens on Button with Button marked current, while /<world>/about keeps its distinct live hero frame,
- * - the sidebar filter narrows the list and restores it on Esc, prev/next cards follow sidebar order, the On this page
- *   TOC exists at 1440 and not at 390, and an old /<world>#only-here anchor lands on /<world>/about,
+ * - the All parts search narrows the names and restores them on Esc, Enter opens the first match, the sheet marks the
+ *   part on screen, Previous and Next stay inside its group, nothing stands beside a part's column, the About page's
+ *   On this page rail exists at 1440 and not at 390, and an old /<world>#only-here anchor lands on /<world>/about,
  * - a world page scrolls sideways at 390 or at 320,
  * - a world page has no Only here section (section#only-here[data-only-here]), or its abilities are not the world's
  *   abilities from look.ts, in order, or its parts are not exactly the pages whose meta.worlds names this world alone
  *   (read from src/gallery/pages, so no list is written here): a part missing, or a part of another world,
- * - the Systems page (#systems) is not a card per world linking #press, #flat, #device, #plain, #rack and #heat in order, each named by the
- *   system and its line from look.ts, beside its cover scene, inert and hidden, the link the card's one stop, or it
- *   scrolls sideways,
+ * - the home page does not list every world with its line from look.ts, each linking to its About page, or its world row
+ *   does not name every world, or it scrolls sideways,
+ * - a count of worlds said on the home page, the Compare worlds page or in the README is not the number of worlds,
  * - public/llms.txt lacks a Worlds section with Press, Flat and Device, or lists a world page as a component's docs,
  * - two addresses in routes() share a document.title, or one but systems (the gallery's own front page) is titled
  *   with the gallery's name alone (plans/audits/shared-fixes.md, S1: "Button · Press · Matter UI Gallery").
@@ -287,19 +288,27 @@ async function openPath(pathname, { width = 1440, height = 900, scheme = "light"
   return { ctx, pg, errors };
 }
 
-const FILTER_CLAIM = "the sidebar filter narrows the list and restores it on Esc";
-const CURRENT_CLAIM = 'the current sidebar item carries aria-current="page"';
-const PREV_NEXT_CLAIM = "prev and next page cards follow sidebar order";
-const TOC_CLAIM = "the On this page TOC exists at 1440 and not at 390";
+const FILTER_CLAIM = "the All parts search narrows the names, restores them on Esc and opens the first match on Enter";
+const CURRENT_CLAIM = 'the All parts sheet marks the part on screen with aria-current="page"';
+const PREV_NEXT_CLAIM = "Previous and Next stay inside the part's group, in the names list's order";
+const TOC_CLAIM = "the About page's On this page rail exists at 1440 and not at 390";
 const ANCHOR_CLAIM = "an old /<world>#only-here anchor lands on /<world>/about";
-const SIDEBAR_HEADER_CLAIM = "no sidebar link's box is covered by the sticky header at 1440 after load";
+const ALONE_CLAIM = "nothing stands beside a part's column, at any width";
+
+/** The header's All parts sheet, or the phone's menu, open and waiting. */
+async function openParts(pg, phone = false) {
+  await pg.locator("header").getByRole("button", { name: phone ? "Open navigation menu" : "All parts" }).click();
+  const sheet = pg.getByRole("dialog", { name: "All parts" });
+  await sheet.getByRole("navigation", { name: "All parts" }).waitFor();
+  return sheet;
+}
 
 async function checkNavReworkClaims(mutateMap = {}, only = null) {
-  /* 1. Sidebar filter narrows the list by item name only and restores it on Esc */
+  /* 1. The search narrows by name, Esc restores without closing the sheet, Enter opens the first match */
   if (!only || only === "filter") {
     const { ctx, pg } = await open("flat/button", { width: 1440, height: 900 });
-    const nav = pg.locator('nav[aria-label="Components"]').first();
-    await nav.waitFor();
+    const sheet = await openParts(pg);
+    const nav = sheet.getByRole("navigation", { name: "All parts" });
     const beforeCount = await nav.locator("a[href]").count();
     if (mutateMap.filter) await pg.evaluate(mutateMap.filter);
     await pg.keyboard.press("/");
@@ -310,19 +319,22 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     const filteredCount = await nav.locator("a[href]").count();
     const hasSelect = (await nav.locator('a[href="/depth/select"]').count()) === 1;
     const hidesButton = (await nav.locator('a[href="/depth/button"]').count()) === 0;
-    const hidesCalendar = (await nav.locator('a[href="/depth/date-picker"]').count()) === 0;
     await input.press("Escape");
     await pg.waitForTimeout(100);
+    const stays = await sheet.isVisible();
     const afterCount = await nav.locator("a[href]").count();
-    const ok = focused && filteredCount > 0 && filteredCount < beforeCount && hasSelect && hidesButton && hidesCalendar && afterCount === beforeCount;
+    await input.fill("select");
+    await input.press("Enter");
+    const opened = await pg.waitForFunction(() => location.pathname === "/depth/select", null, { timeout: 3000 }).then(() => true, () => false);
+    const ok = focused && filteredCount > 0 && filteredCount < beforeCount && hasSelect && hidesButton && stays && afterCount === beforeCount && opened;
     claim(
       FILTER_CLAIM,
-      ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, hasSelect=${hasSelect}, hidesButton=${hidesButton}, hidesCalendar=${hidesCalendar}, after=${afterCount}`,
+      ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, hasSelect=${hasSelect}, hidesButton=${hidesButton}, stays=${stays}, after=${afterCount}, opened=${opened}`,
     );
     await ctx.close();
   }
 
-  /* 2. aria-current on the current sidebar item */
+  /* 2. aria-current on the part on screen */
   if (!only || only === "current") {
     const checks = [
       ["flat/button", "/depth/button"],
@@ -332,27 +344,30 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     ];
     for (const [route, wantHref] of checks) {
       const { ctx, pg } = await open(route, { width: 1440, height: 900 });
-      const nav = pg.locator('nav[aria-label="Components"]').first();
-      await nav.waitFor();
+      await pg.locator("main h1").first().waitFor();
+      const sheet = await openParts(pg);
       if (mutateMap.current) await pg.evaluate(mutateMap.current);
-      const current = await nav.locator('a[aria-current="page"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+      const current = await sheet.locator('a[aria-current="page"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
       claim(CURRENT_CLAIM, current.length === 1 && current[0] === wantHref ? null : `${route}: aria-current=${JSON.stringify(current)} (want ["${wantHref}"])`);
       await ctx.close();
     }
   }
 
-  /* 3. Prev/next cards follow sidebar order */
+  /* 3. Previous and Next stay inside the group */
   if (!only || only === "prevNext") {
     for (const route of ["flat/checkbox", "device/button"]) {
       const { ctx, pg } = await open(route, { width: 1440, height: 900 });
-      await pg.locator('nav[aria-label="Components"] a[aria-current="page"]').first().waitFor();
+      await pg.locator("main h1").first().waitFor();
+      await openParts(pg);
       if (mutateMap.prevNext) await pg.evaluate(mutateMap.prevNext);
       const r = await pg.evaluate(() => {
-        const nav = document.querySelector('nav[aria-label="Components"]');
-        const links = nav ? [...nav.querySelectorAll("a[href]")] : [];
-        const idx = links.findIndex((a) => a.getAttribute("aria-current") === "page");
-        const wantPrev = idx > 0 ? links[idx - 1].getAttribute("href") : null;
-        const wantNext = idx >= 0 && idx < links.length - 1 ? links[idx + 1].getAttribute("href") : null;
+        const at = document.querySelector('[role=dialog] a[aria-current="page"]');
+        const own = at ? [...at.closest("ul").querySelectorAll("a[href]")] : [];
+        /* A group of one walks its section. */
+        const links = own.length === 1 ? [...at.closest("section").querySelectorAll("a[href]")] : own;
+        const idx = links.indexOf(at);
+        const wantPrev = links[idx - 1]?.getAttribute("href") ?? null;
+        const wantNext = links[idx + 1]?.getAttribute("href") ?? null;
         const gotPrev = document.querySelector("[data-prev-page]")?.getAttribute("href") ?? null;
         const gotNext = document.querySelector("[data-next-page]")?.getAttribute("href") ?? null;
         return { idx, wantPrev, wantNext, gotPrev, gotNext };
@@ -363,9 +378,9 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
-  /* 4. On this page TOC exists at 1440 and not at 390 */
+  /* 4. The About page's rail exists at 1440 and not at 390 */
   if (!only || only === "toc") {
-    for (const route of ["flat/button", "device/about"]) {
+    for (const route of ["flat/about", "device/about"]) {
       const d = await open(route, { width: 1440, height: 900 });
       await d.pg.locator("main h2").first().waitFor();
       await d.pg.waitForTimeout(150);
@@ -417,56 +432,55 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
-  /* 6. No sidebar link's box is covered by the sticky header (or filter) at 1440 after load */
-  if (!only || only === "sidebarHeader") {
-    for (const route of ["flat/details", "flat/button"]) {
-      const { ctx, pg } = await open(route, { width: 1440, height: 900 });
-      await pg.locator('nav[aria-label="Components"] a[aria-current="page"]').first().waitFor();
-      await pg.waitForTimeout(150);
-      if (mutateMap.sidebarHeader) await pg.evaluate(mutateMap.sidebarHeader);
-      const r = await pg.evaluate(() => {
-        const header = document.querySelector("header");
-        const nav = document.querySelector('nav[aria-label="Components"]');
-        const scroller = nav?.querySelector(".library-sidebar-scroll");
-        const filter = nav?.querySelector("input[data-sidebar-filter]")?.closest("div");
-        if (!header || !nav || !scroller) return { ok: false, reason: "missing header, nav, or scroller" };
-        const hdr = header.getBoundingClientRect();
-        const sc = scroller.getBoundingClientRect();
-        const filt = filter?.getBoundingClientRect() ?? null;
-        const scStyle = getComputedStyle(scroller);
-        const clipped = scStyle.overflowY === "auto" || scStyle.overflowY === "scroll" || scStyle.overflowY === "hidden";
-        if (window.scrollY !== 0) return { ok: false, reason: `window scrolled on load (scrollY=${window.scrollY})` };
-        if (sc.top < hdr.bottom - 0.5) return { ok: false, reason: `scroller top (${Math.round(sc.top)}) sits above header bottom (${Math.round(hdr.bottom)})` };
-        if (filt && sc.top < filt.bottom - 0.5) return { ok: false, reason: `scroller top (${Math.round(sc.top)}) overlaps filter bottom (${Math.round(filt.bottom)})` };
-        const covered = [];
-        for (const a of nav.querySelectorAll("a[href]")) {
-          const box = a.getBoundingClientRect();
-          if (box.width <= 0 || box.height <= 0) continue;
-          const clipTop = clipped ? Math.max(0, sc.top) : 0;
-          const clipBot = clipped ? Math.min(window.innerHeight, sc.bottom) : window.innerHeight;
-          const visTop = Math.max(box.top, clipTop);
-          const visBot = Math.min(box.bottom, clipBot);
-          if (visBot - visTop < 2) continue;
-          const cx = box.left + box.width / 2;
-          const cy = (visTop + visBot) / 2;
-          const hit = document.elementFromPoint(cx, cy);
-          if (hit && header.contains(hit)) {
-            covered.push(`${a.getAttribute("href")} (box ${Math.round(box.top)}..${Math.round(box.bottom)} behind header ${Math.round(hdr.top)}..${Math.round(hdr.bottom)})`);
-          } else if (filt && hit && filter.contains(hit)) {
-            covered.push(`${a.getAttribute("href")} (behind filter)`);
-          }
-        }
-        const active = nav.querySelector('a[aria-current="page"]')?.getBoundingClientRect();
-        const activeVisible = active ? active.top >= sc.top - 1 && active.bottom <= sc.bottom + 1 : false;
-        if (!activeVisible) return { ok: false, reason: `active link outside scroller (${active ? `${Math.round(active.top)}..${Math.round(active.bottom)}` : "none"} vs ${Math.round(sc.top)}..${Math.round(sc.bottom)})` };
-        return covered.length ? { ok: false, reason: covered.slice(0, 3).join("; ") } : { ok: true };
-      });
-      claim(SIDEBAR_HEADER_CLAIM, r.ok ? null : `${route}: ${r.reason}`);
-      await ctx.close();
+  /* 6. Nothing stands beside a part's column: no element shares its rows to the left or right of <main> */
+  if (!only || only === "alone") {
+    for (const route of ["flat/details", "device/button"]) {
+      for (const width of [900, 1440]) {
+        const { ctx, pg } = await open(route, { width, height: 900 });
+        await pg.locator("main h1").first().waitFor();
+        await pg.waitForTimeout(150);
+        if (mutateMap.alone) await pg.evaluate(mutateMap.alone);
+        const beside = await pg.evaluate(() => {
+          const main = document.querySelector("main");
+          const column = main.parentElement;
+          return [...column.parentElement.children].filter((el) => el !== column && el.getClientRects().length).map((el) => el.tagName);
+        });
+        claim(ALONE_CLAIM, beside.length ? `${route} at ${width}: beside the column: ${beside.join(", ")}` : null);
+        await ctx.close();
+      }
     }
   }
 }
 
+/* ---------- every count of worlds is the number of worlds ---------- */
+const COUNT_CLAIM = "every count of worlds said on the home page, Compare worlds and in the README is the number of worlds";
+const NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+/** The counts a text gives for the worlds ("seven worlds", "8 worlds", "all eight"), as numbers. */
+const countsIn = (text) =>
+  [...text.matchAll(new RegExp(`\\b(?:(${NUMBERS.join("|")}|\\d+)\\s+worlds\\b|all\\s+(${NUMBERS.join("|")}|\\d+)(?=\\s*(?:[.,;:]|$)))`, "gi"))].map((m) => {
+    const n = (m[1] ?? m[2]).toLowerCase();
+    return NUMBERS.includes(n) ? NUMBERS.indexOf(n) : Number(n);
+  });
+if (countsIn("Eight worlds, all 8.").join() !== "8,8") {
+  console.error("worlds: countsIn misses a count.");
+  process.exit(1);
+}
+function countClaim(where, text, needed = true) {
+  const got = countsIn(text);
+  claim(COUNT_CLAIM, (needed && !got.length) || got.some((n) => n !== WORLDS.length) ? `${where}: says ${JSON.stringify(got)}, there are ${WORLDS.length}` : null);
+}
+async function counts(mutate) {
+  for (const [route, ready] of [["systems", "main h1"], ["compare-worlds", "main h1"]]) {
+    const { ctx, pg } = await open(route, { width: 1440, height: 900 });
+    await pg.locator(ready).first().waitFor();
+    await pg.waitForLoadState("networkidle");
+    if (mutate) await pg.evaluate(mutate);
+    /* Compare worlds says its count only in some views, so none is a pass there. */
+    countClaim(`#${route}`, await pg.evaluate(() => `${document.querySelector("main").innerText}\n${[...document.querySelectorAll("main [aria-label]")].map((e) => e.getAttribute("aria-label")).join("\n")}`), route === "systems");
+    await ctx.close();
+  }
+  countClaim("README.md", fs.readFileSync(path.join(here, "..", "..", "README.md"), "utf8"));
+}
 if (selfTest) {
   /* The titles: every one the bare gallery name again, as every world page was before S1. */
   await titles(["press", "press/button", "press/about", "heat/slider"], true);
@@ -502,13 +516,13 @@ if (selfTest) {
 
   /* Self-test the new nav-rework claims with targeted DOM faults. */
   const navBreaks = [
-    [FILTER_CLAIM, "filter", { filter: () => { const el = document.querySelector("input[data-sidebar-filter]"); if (el) el.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); } }, true); } }],
-    [CURRENT_CLAIM, "current", { current: () => document.querySelectorAll('nav[aria-label="Components"] a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
+    [FILTER_CLAIM, "filter", { filter: () => window.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); } }, true) }],
+    [CURRENT_CLAIM, "current", { current: () => document.querySelectorAll('[role=dialog] a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
     [PREV_NEXT_CLAIM, "prevNext", { prevNext: () => { const p = document.querySelector("[data-prev-page]"); if (p) p.setAttribute("href", "/wrong"); } }],
     [TOC_CLAIM, "toc", { tocPhone: () => { const n = document.createElement("nav"); n.setAttribute("aria-label", "On this page"); document.body.append(n); } }],
     [TOC_CLAIM, "toc", { tocDesktop: () => document.querySelectorAll('nav[aria-label="On this page"]').forEach((el) => el.remove()) }],
     [ANCHOR_CLAIM, "anchor", { anchor: () => document.querySelector("section#only-here")?.remove() }],
-    [SIDEBAR_HEADER_CLAIM, "sidebarHeader", { sidebarHeader: () => { const sc = document.querySelector('nav[aria-label="Components"] .library-sidebar-scroll'); if (sc) sc.style.marginTop = "-80px"; } }],
+    [ALONE_CLAIM, "alone", { alone: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
   ];
   for (const [name, only, mutateMap] of navBreaks) {
     claims.clear();
@@ -518,10 +532,16 @@ if (selfTest) {
     console.log(`${caught ? "✓" : "✗"} self-test: "${name.slice(0, 60)}…" ${caught ? "is caught" : "is MISSED"}`);
   }
 
+  claims.clear();
+  await counts(() => { document.querySelector("main h1").textContent = "Eight worlds, one set of parts"; });
+  const countCaught = (claims.get(COUNT_CLAIM) ?? []).length > 0;
+  if (!countCaught) missed++;
+  console.log(`${countCaught ? "✓" : "✗"} self-test: "${COUNT_CLAIM.slice(0, 60)}…" ${countCaught ? "is caught" : "is MISSED"}`);
+
   await browser.close();
   server.close();
   if (missed) { console.error(`\nworlds --self-test: ${missed} injected break${missed === 1 ? "" : "s"} went unseen.`); process.exit(1); }
-  console.log(`\nworlds --self-test: all ${breaks.length + navBreaks.length} injected breaks are caught.`);
+  console.log(`\nworlds --self-test: all ${breaks.length + navBreaks.length + 1} injected breaks are caught.`);
   process.exit(0);
 }
 
@@ -533,22 +553,18 @@ for (const world of WORLDS) for (const size of SIZES) for (const scheme of ["lig
 }
 claim("each world's /about opens on its own block (a different hero frame each)", new Set(seen.values()).size === WORLDS.length ? null : `hero frames per world: ${JSON.stringify([...seen])}`);
 
-/* ---------- every world opens on Button with Button marked current ---------- */
+/* ---------- every world opens on Button ---------- */
 for (const world of WORLDS) {
   const { ctx, pg, errors } = await open(world.id, { width: 1440, height: 900 });
   await pg.locator("main h1").first().waitFor();
   await pg.waitForLoadState("networkidle");
   const r = await pg.evaluate(() => ({
     h1: document.querySelector("main h1")?.textContent?.trim() ?? "",
-    current: document.querySelector('nav[aria-label="Components"] a[aria-current="page"]')?.textContent?.trim() ?? "",
-    currentHref: document.querySelector('nav[aria-label="Components"] a[aria-current="page"]')?.getAttribute("href") ?? "",
+    current: document.querySelector('nav[aria-label="Page path"] [aria-current="page"]')?.textContent?.trim() ?? "",
   }));
-  const wantHref = `/${publicRoute(`${world.id}/button`)}`;
   claim(
-    "each world opens on Button with Button marked current",
-    r.h1 === "Button" && r.current === "Button" && r.currentHref === wantHref
-      ? null
-      : `/${publicRoute(world.id)}: h1="${r.h1}", sidebar current="${r.current}" (${r.currentHref})`,
+    "each world opens on Button, named as the current page",
+    r.h1 === "Button" && r.current === "Button" ? null : `/${publicRoute(world.id)}: h1="${r.h1}", current="${r.current}"`,
   );
   for (const e of errors) claim("a world page throws nothing", `/${world.id}: ${e}`);
   await ctx.close();
@@ -565,7 +581,7 @@ for (const world of WORLDS) for (const scheme of ["light", "dark"]) {
 }
 
 let menuReference;
-/* ---------- a world is closed at rest, draws the gallery sidebar, and wears only its world ---------- */
+/* ---------- a world is closed at rest, offers All parts, and wears only its world ---------- */
 for (const world of WORLDS) {
   for (const sub of ["", "/about", "/components", "/button"]) {
     const { ctx, pg, errors } = await open(`${world.id}${sub}`, { width: 1440, height: 900 });
@@ -575,24 +591,23 @@ for (const world of WORLDS) {
       const others = ["press", "flat", "device", "plain", "rack", "heat", "matte"].filter((w) => w !== id);
       if (id !== "flat") others.push("depth");
       const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
-      const sidebar = document.querySelector('nav[aria-label="Components"]');
-      const sidebarCurrent = sidebar ? sidebar.querySelectorAll('a[aria-current="page"]').length : 0;
-      const primaryCurrent = document.querySelectorAll('header nav[aria-label="Primary"] a[aria-current="page"]').length;
+      const current = document.querySelectorAll('[aria-current="page"]').length;
       return {
         foreign: hrefs.filter((h) => others.some((w) => h === `/${w}` || h.startsWith(`/${w}/`) || h === `#${w}` || h.startsWith(`#${w}/`))),
         home: hrefs.includes("/") || hrefs.includes("/systems/") || hrefs.includes("https://matterui.dev/systems/"),
-        sidebar: Boolean(sidebar && sidebar.getClientRects().length > 0),
-        markedCurrent: sidebarCurrent > 0 || primaryCurrent > 0,
+        sidebar: document.querySelector('nav[aria-label="Components"]') !== null,
+        allParts: [...document.querySelectorAll("header button")].some((b) => b.textContent.trim() === "All parts"),
+        markedCurrent: current > 0,
         material: document.documentElement.dataset.material ?? "press",
       };
     }, world.id);
     const where = `/${world.id}${sub}`;
     claim("a world's pages link to no other world at rest, and Home is the way out", r.foreign.length === 0 && r.home ? null : `${where}: links to ${JSON.stringify(r.foreign)}, Home ${r.home ? "present" : "missing"}`);
     claim(
-      "a world's pages draw the gallery sidebar, mark the current page, and wear only their world",
-      r.sidebar && r.markedCurrent && r.material === world.id
+      "a world's pages draw no sidebar, offer All parts, mark the current page, and wear only their world",
+      !r.sidebar && r.allParts && r.markedCurrent && r.material === world.id
         ? null
-        : `${where}: sidebar=${r.sidebar}, markedCurrent=${r.markedCurrent}, material=${r.material}`,
+        : `${where}: sidebar=${r.sidebar}, allParts=${r.allParts}, markedCurrent=${r.markedCurrent}, material=${r.material}`,
     );
     if (sub === "/button") {
       await pg.emulateMedia({ reducedMotion: "reduce" });
@@ -634,12 +649,13 @@ for (const world of WORLDS) {
   }
 }
 
-/* ---------- sidebar filter, aria-current, prev/next order, TOC breakpoint, and old #only-here anchors ---------- */
+/* ---------- All parts search, aria-current, prev/next, the lone column, the rail and old #only-here anchors ---------- */
 await checkNavReworkClaims();
 
 /* ---------- the phone's world switcher sheet ---------- */
 {
-  const { ctx, pg } = await open("systems", { width: 390, height: 844 });
+  /* The home page's picker is its world row, so the sheet is opened from another of the gallery's pages. */
+  const { ctx, pg } = await open("changelog", { width: 390, height: 844 });
   await pg.locator("header button[aria-label*='switch world']").first().tap();
   const panel = pg.locator("[role=dialog]");
   await panel.waitFor();
@@ -659,28 +675,28 @@ await checkNavReworkClaims();
   await ctx.close();
 }
 
-/* ---------- the Systems page ---------- */
+/* ---------- the home page ---------- */
 for (const size of SIZES) {
   const { ctx, pg, errors } = await open("systems", { ...size });
-  await pg.locator("main ul[aria-label=Systems] > li").first().waitFor();
+  await pg.locator("main ul[aria-label=Worlds] > li").first().waitFor();
   await pg.waitForLoadState("networkidle");
-  await pg.waitForFunction((n) => [...document.querySelectorAll("main ul[aria-label=Systems] [inert]")].filter((c) => c.querySelector("button, input, [role]")).length === n, WORLDS.length, { timeout: 5000 }).catch(() => {});
   const r = await pg.evaluate(() => ({
-    cards: [...document.querySelectorAll("main ul[aria-label=Systems] > li")].map((li) => ({
+    cards: [...document.querySelectorAll("main ul[aria-label=Worlds] > li")].map((li) => ({
       href: li.querySelector(":scope > a")?.getAttribute("href"),
-      name: li.querySelector(":scope > a")?.textContent.trim(),
-      cover: !!li.querySelector(":scope > [inert][aria-hidden=true] :is(button, input, [role])"),
-      focusables: [...li.querySelectorAll("button, input, select, textarea, a[href], [tabindex]")].filter((e) => !e.closest("[inert]")).length,
+      name: li.textContent.trim(),
     })),
+    row: [...document.querySelectorAll("main [role=group][aria-label=World] button")].map((b) => b.textContent.trim()),
     wide: document.documentElement.scrollWidth > innerWidth,
   }));
-  const want = WORLDS.map((w) => `/${publicRoute(w.id)}`);
-  const ok = r.cards.map((c) => c.href).join(",") === want.join(",") && r.cards.every((c, i) => c.name.startsWith(WORLDS[i].name) && c.name.includes(WORLDS[i].line) && c.cover && c.focusables === 1);
-  claim("the Systems page is a card per world, in order, each a link to its page named by the system and its line, over its cover scene out of reach", ok ? null : `${size.label}: ${JSON.stringify(r.cards)}`);
-  claim("the Systems page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);
-  for (const e of errors) claim("the Systems page throws nothing", `${size.label}: ${e}`);
+  const ok = r.cards.length === WORLDS.length && r.cards.every((c, i) => c.href === `/${publicRoute(`${WORLDS[i].id}/about`)}` && c.name.startsWith(WORLDS[i].name) && c.name.includes(WORLDS[i].line));
+  claim("the home page lists every world with its line, each linking to its About page", ok ? null : `${size.label}: ${JSON.stringify(r.cards)}`);
+  claim("the home page's world row names every world in order", r.row.join(",") === WORLDS.map((w) => w.name).join(",") ? null : `${size.label}: ${JSON.stringify(r.row)}`);
+  claim("the home page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);
+  for (const e of errors) claim("the home page throws nothing", `${size.label}: ${e}`);
   await ctx.close();
 }
+
+await counts();
 
 /* ---------- every address's title ---------- */
 await titles(routes());

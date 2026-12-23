@@ -2,13 +2,14 @@
  * List: one row per item, then project cards, filter chips and the empty state for the project views
  * (taste/anatomies.md, List).
  *
- * - List takes four props: `items`, `onOpen`, `label` and `empty`. Each row is its title in ink at the title weight, one
+ * - List takes five props: `items`, `onOpen`, `label`, `empty` and `children`. Each row is its title in ink at the title weight, one
  *   grey line under it and one grey value at the end. There are no cards, no boxes and no lines between rows: the
  *   hover fill shows the row's edge, and it is the only thing drawn.
  * - The row itself opens the item: a button that calls onOpen, or a link when the item has an href. A row's own action
  *   is a second, quiet button at its end that shows on hover or focus, and always on a touch screen, where there is no
  *   hover. It is a separate control, never nested in the row's button.
- * - An empty list says so in one grey line, the `empty` text, and nothing else.
+ * - An empty list says so in one grey line, the `empty` text, and nothing else. A list that a name is enough to add to
+ *   takes an AddRow (add-row.tsx) as its child instead: it is the last row, and the only one while the list is empty.
  * - Hover is the instant tier and only changes the fill. Rows never move and nothing arrives in a cascade.
  * - Touch has no hover, so on a coarse pointer a row (and an unselected filter chip) that is held down fills (PRESS_FILL,
  *   color only, instant tier), and a pressed card shows its hover steps. The box never moves, and the OS tap flash is
@@ -146,6 +147,8 @@ export type ListProps = {
   label: string;
   /** What an empty list says, in one grey line. */
   empty?: string;
+  /** Rows of your own after the items, each an <li>, such as an AddRow. With one, an empty list shows it and no `empty` line. */
+  children?: ReactNode;
   /** Native: extra classes for the list, such as a max width. */
   className?: string;
 };
@@ -172,8 +175,8 @@ function RowText({ item }: { item: ListItem }) {
 }
 
 /** One row per item: the title in ink, one grey line under it and one grey value at the end. No cards and no lines between rows; the hover fill shows the row. */
-export function List({ items, onOpen, label, empty = "Nothing here yet.", className = "" }: ListProps) {
-  if (items.length === 0) {
+export function List({ items, onOpen, label, empty = "Nothing here yet.", children, className = "" }: ListProps) {
+  if (items.length === 0 && !children) {
     return (
       <p role="status" className={"px-4 py-3 text-small text-fg-subtle " + className}>
         {empty}
@@ -209,6 +212,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", classN
           )}
         </li>
       ))}
+      {children}
     </ul>
   );
 }
