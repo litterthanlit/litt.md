@@ -40,7 +40,7 @@
     },
     "approval": {
       "version": "2027.03.12",
-      "hash": "805565eceab82c55"
+      "hash": "1583439156c217bf"
     },
     "audio-player": {
       "version": "2027.03.11",
@@ -152,7 +152,7 @@
     },
     "confirm": {
       "version": "2027.03.12",
-      "hash": "491fac42eb7da22c"
+      "hash": "35af22f599d6f9b6"
     },
     "context-meter": {
       "version": "2027.03.11",
@@ -332,7 +332,7 @@
     },
     "device-confirm": {
       "version": "2027.03.12",
-      "hash": "560e7071ed651950"
+      "hash": "ef7ccbe72159e418"
     },
     "device-context-meter": {
       "version": "2027.03.11",
@@ -700,7 +700,7 @@
     },
     "flat-approval": {
       "version": "2027.03.12",
-      "hash": "5eb18ff2cf0d405d"
+      "hash": "dfe9c95e4336f422"
     },
     "flat-audio-player": {
       "version": "2027.03.11",
@@ -1244,7 +1244,7 @@
     },
     "heat-confirm": {
       "version": "2027.03.12",
-      "hash": "6f64b079e96261e2"
+      "hash": "95eb9378a5babf9a"
     },
     "heat-context-meter": {
       "version": "2027.03.11",
@@ -1612,7 +1612,7 @@
     },
     "matte-approval": {
       "version": "2027.03.12",
-      "hash": "5eb18ff2cf0d405d"
+      "hash": "dfe9c95e4336f422"
     },
     "matte-avatar": {
       "version": "2027.03.12",
@@ -2120,7 +2120,7 @@
     },
     "plain-confirm": {
       "version": "2027.03.12",
-      "hash": "8bb30feafd4abff8"
+      "hash": "6d645849d6928650"
     },
     "plain-context-meter": {
       "version": "2027.03.11",
@@ -2512,7 +2512,7 @@
     },
     "press-confirm": {
       "version": "2027.03.12",
-      "hash": "8bb30feafd4abff8"
+      "hash": "6d645849d6928650"
     },
     "press-context-meter": {
       "version": "2027.03.11",
@@ -2816,7 +2816,7 @@
     },
     "projects": {
       "version": "2027.03.12",
-      "hash": "4ed91d84ca66d540"
+      "hash": "fe8e6fac4cfab8ba"
     },
     "pursuit-meter": {
       "version": "2027.01.24",
@@ -2928,7 +2928,7 @@
     },
     "rack-confirm": {
       "version": "2027.03.12",
-      "hash": "e64c57dacc433c84"
+      "hash": "06178eb1388a3ad8"
     },
     "rack-context-meter": {
       "version": "2027.03.11",

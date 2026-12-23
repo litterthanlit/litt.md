@@ -52,7 +52,7 @@ export function ConfirmDeviceBody({ label, confirmedLabel, done, disabled, size,
       data-no-drag=""
       className={"relative isolate flex w-full items-center overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) select-none forced-colors:border " + track}
     >
-      {/* The part the key has passed: a full-width band scaled from the left, so only a transform changes. */}
+      {/* The part the key has passed: a full-width band scaled from the start edge, so only a transform changes. */}
       <motion.span
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0.5 left-0.5 -z-1 w-[calc(100%-0.25rem)] origin-left rtl:origin-right rounded-[calc(var(--radius-control)-2px)] bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]"

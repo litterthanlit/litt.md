@@ -131,7 +131,7 @@ function PressBody({ label, confirmedLabel, done, disabled, track, box, band, wo
         track
       }
     >
-      {/* The slot, cut into the plate. Its floor holds the part the cap has passed: a full-width band scaled from the left, so only a transform changes. */}
+      {/* The slot, cut into the plate. Its floor holds the part the cap has passed: a full-width band scaled from the start edge, so only a transform changes. */}
       <span
         aria-hidden="true"
         className={

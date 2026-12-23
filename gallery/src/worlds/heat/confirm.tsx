@@ -47,7 +47,7 @@ export function ConfirmHeatBody({ label, confirmedLabel, done, disabled, track, 
       }
     >
       {done && <span aria-hidden="true" className={doneBrackets} />}
-      {/* The wake behind the handle: a subtle warm tint of --accent-text scaled from the left. */}
+      {/* The wake behind the handle: a subtle warm tint of --accent-text scaled from the start edge. */}
       {!done && (
         <motion.span
           aria-hidden="true"

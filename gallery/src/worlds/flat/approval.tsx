@@ -22,7 +22,7 @@ export function ApprovalFlatBody({
       data-body="flat" data-part="paper" data-depth-part="approval"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
-      className={"matter-paper @container w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
+      className={"matter-paper w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
     >
       <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-responsive) ease-responsive " + (answer ? "text-fg-muted" : "")}>
         {before}<code className="font-mono">{command}</code>{after}
