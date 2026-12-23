@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.02.28",
+  "latest": "2027.03.02",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -455,8 +455,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "device-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "device-number-field": {
       "version": "2027.02.24",
@@ -915,8 +915,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "flat-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "flat-number-field": {
       "version": "2027.02.24",
@@ -1351,8 +1351,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "heat-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "heat-number-field": {
       "version": "2027.02.24",
@@ -1791,8 +1791,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "matte-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "matte-number-field": {
       "version": "2027.02.24",
@@ -1975,8 +1975,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "number-field": {
       "version": "2027.02.24",
@@ -2215,8 +2215,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "plain-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "plain-number-field": {
       "version": "2027.02.24",
@@ -2607,8 +2607,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "press-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "press-number-field": {
       "version": "2027.02.24",
@@ -3019,8 +3019,8 @@
       "hash": "cb9285e0b6cb526a"
     },
     "rack-motion": {
-      "version": "2027.02.28",
-      "hash": "0fc3c35cc4ae9f35"
+      "version": "2027.03.02",
+      "hash": "4ed71304fcbcecbb"
     },
     "rack-number-field": {
       "version": "2027.02.24",

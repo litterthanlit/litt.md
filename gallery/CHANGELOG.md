@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-02 · Matte in an app whose radius is in rem
+
+- **fixed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Matte takes its corners from your app's `--radius`. A part that moves crashed the page when that was not written in px, as in a new shadcn app (`0.625rem`). Any CSS length now works. Reinstall `motion` with `--overwrite`.
+
 ## 2027-02-28 · One hairline when edges line up
 
 In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.
