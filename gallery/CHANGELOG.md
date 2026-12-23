@@ -4,6 +4,12 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-13 · The agent screen
+
+The agent block is now a chat beside the work it makes, and a phone screen of its own. Its name and its scripted run are the same, and `AgentChat` takes one new optional prop, `picture`.
+
+- **changed** `agent`: Beside the chat stands the thing Matter made most recently: the changed files with Keep and Undo after the edit, then a preview of the site once the build passes. The studio's other runs open from "One other needs you" and no longer stand in a rail. On a phone, and in any frame under 40rem, the work fills the screen and words come from the bottom: the question with Not yet and Put it live, a one-line message field, a panel you drag up to read the conversation, and the runs from the title. The review of the files left the conversation. The preview's words are at `SITE` at the top of the file, and its picture is yours to pass as `picture`; without one the preview is words alone. Reinstall with `--overwrite`; nothing to change in your code.
+
 ## 2027-03-11 · Device is one body
 
 Device is one material, light by day and dark at night, and only the body is metal: the page is near white or near black. The day body is a light silver (a light page, a silver body and white keys are three clear steps), and the Silver finish is one step darker. Its parts sit straight on the body. The dark screens set into the body and the glass fields inside them are gone. Reinstall `matter` first, then any Device part you use: a part from this release needs the new tokens.
