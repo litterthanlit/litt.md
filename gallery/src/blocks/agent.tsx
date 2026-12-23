@@ -898,7 +898,7 @@ function RunRows({ run, onPick }: { run: Chat; onPick: () => void }) {
               type="button"
               aria-current={r === halo ? "true" : undefined}
               onClick={onPick}
-              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + INSET}
+              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + RING}
             >
               <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + (r.needs ? "bg-data-amber forced-colors:bg-[CanvasText]" : "")} />
               <span className="grid min-w-0 wrap-anywhere">
