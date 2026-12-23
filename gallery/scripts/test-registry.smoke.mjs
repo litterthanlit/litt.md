@@ -311,7 +311,7 @@ const RECIPES = {
   },
   "confirm": {
     needs: ["Confirm"],
-    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to delete Atelier Nord" /></div>`,
+    jsx: `<div className="w-full max-w-sm" data-testid="matter-confirm"><Confirm label="Slide to publish Atelier Nord" /></div>`,
   },
   "rule-builder": {
     needs: ["RuleBuilder"],
@@ -677,6 +677,10 @@ const RECIPES = {
   "code-input": {
     needs: ["CodeInput"],
     jsx: `<div data-testid="matter-code-input"><CodeInput label="Enter the code we sent to ines@halo.studio" defaultValue="246" /></div>`,
+  },
+  "add-row": {
+    needs: ["AddRow"],
+    jsx: `<ul className="w-full max-w-md" data-testid="matter-add-row"><AddRow label="New collection" first="Make your first collection" empty hint="A collection keeps projects together." onAdd={() => {}} /></ul>`,
   },
   "file-drop": {
     needs: ["FileDrop", "FileList", "FileRow"],

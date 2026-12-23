@@ -18,12 +18,17 @@
  * - FormSection is a heading with a hairline above it, its grey line and its fields. Fieldset groups fields under a grey
  *   legend with no frame; with rows it is a list of switches with a hairline between rows. FormActions is the row of
  *   buttons, submit first.
+ * - Matte: a form with a submit sits on one white sheet (tokens.css, .matter-sheet), and its FormActions is the sheet's
+ *   footer under a hairline, Cancel then the submit at the right. A form already on a card or a dialog draws no sheet,
+ *   and there too the submit is last, at the right; where the buttons stack, the submit is on top. The order is changed
+ *   in the document, so Tab and a screen reader meet the buttons as they are drawn.
  * - Optional fields are the ones to mark, in their label's words, and there are no asterisks.
  * - Nothing animates: what a submit answers appears at once.
  * - Nothing here validates. Your code decides what is wrong and returns it.
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
+import { useMaterial } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
 /* ------------------------------------------------------------------ focus helpers */
@@ -193,7 +198,7 @@ export function Form({ onSubmit, children, className = "", ...rest }: FormProps)
       aria-busy={busy || undefined}
       onSubmit={submit}
       onInput={() => (typed.current = true)}
-      className={"grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 " + className}
+      className={"matter-sheet grid w-full grid-cols-[minmax(0,1fr)] content-start gap-4 " + className}
     >
       <p role="status" className="sr-only">
         {answer?.quiet && saidOf(answer.said)}
@@ -291,7 +296,34 @@ export type FormActionsProps = {
   children: ReactNode;
 };
 
+/* The buttons as one list, so a fragment around them does not keep them in their old order. */
+function buttons(children: ReactNode, key = ""): ReactNode[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return [child];
+    const own = key + child.key;
+    return child.type === Fragment ? buttons(child.props.children, own) : [cloneElement(child, { key: own })];
+  });
+}
+
 /** The row of buttons under a form, submit first. Below 640px they stack at full width with the submit on top. */
 export function FormActions({ children }: FormActionsProps) {
-  return <div className="flex gap-(--control-group-gap) max-sm:flex-col [section+&]:mt-4">{children}</div>;
+  const matte = useMaterial() === "matte";
+  const row = useRef<HTMLDivElement>(null);
+  const [submitLast, setSubmitLast] = useState(true);
+  /* Which way the row runs is the stylesheet's call (it stacks on a phone, except in a sheet's footer), so read it
+     there: in a row the submit goes last, in a stack it stays on top. Reordered in the document and not with CSS, so
+     Tab follows what is on screen. */
+  useLayoutEffect(() => {
+    if (!matte) return;
+    const wide = window.matchMedia("(min-width: 40rem)");
+    const read = () => setSubmitLast(row.current !== null && getComputedStyle(row.current).flexDirection === "row");
+    read();
+    wide.addEventListener("change", read);
+    return () => wide.removeEventListener("change", read);
+  }, [matte]);
+  return (
+    <div ref={row} data-form-actions="" className={"flex gap-(--control-group-gap) max-sm:flex-col [section+&]:mt-4" + (matte ? " justify-end" : "")}>
+      {matte && submitLast ? buttons(children).reverse() : matte ? buttons(children) : children}
+    </div>
+  );
 }

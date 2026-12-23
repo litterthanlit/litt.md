@@ -184,6 +184,8 @@ export type PageDocs = {
   useByWorld?: Partial<Record<Material, string[]>>;
   skipByWorld?: Partial<Record<Material, string[]>>;
   a11yByWorld?: Partial<Record<Material, string[]>>;
+  /** The Keyboard rows in a world's own words, for a body whose parts go by other names. Read through `keyboardIn`. */
+  keyboardByWorld?: Partial<Record<Material, PageDocs["keyboard"]>>;
 };
 
 /**
@@ -217,6 +219,11 @@ function inWorld<T>(byWorld: Partial<Record<Material, T>> | undefined, world: Ma
 type Lists = Pick<PageDocs, "use" | "skip" | "a11y" | "useByWorld" | "skipByWorld" | "a11yByWorld">;
 export function listIn(docs: Lists, list: "use" | "skip" | "a11y", world: Material | null): string[] {
   return inWorld(docs[`${list}ByWorld`], world) || docs[list];
+}
+
+/** A page's Keyboard rows in a world, as `listIn` is for a list. */
+export function keyboardIn(docs: Pick<PageDocs, "keyboard" | "keyboardByWorld">, world: Material | null): PageDocs["keyboard"] {
+  return inWorld(docs.keyboardByWorld, world) || docs.keyboard;
 }
 
 /** A study's Anatomy callouts in a world, as `lineIn` is for a line: the world's own (`partsByWorld`), or the shared ones. */

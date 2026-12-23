@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["select", "type", "press"],
   summary:
-    "A studio's projects as one screen: a title with the count, one toolbar with the status filters, a search, a list or grid switch and New project, then the rows or the cards. Every empty case says why and offers the way back. The rows arrive in one staggered cascade, and New project is the one accent fill.",
+    "A studio's projects as one screen: a title with the count, one toolbar with the status filters, a search and a list or grid switch, then the rows or the cards. The last row makes a new project from its name. Every empty result says why and offers the way back.",
   tiers: ["instant", "responsive", "expressive"],
   block: "projects",
 };
@@ -41,7 +41,7 @@ export default function ProjectsPage() {
         align="start"
         code="DesktopDemo"
         onReplay={replay}
-        caption="The rows arrive in one cascade, the view's expressive moment, and filtering after that is instant. Pick a status, type in the search, or switch to Grid: the cards take the same filter and let you select several. Search for something that is not there and the empty state offers to clear it. New project puts a draft at the top and shows everything, so it never lands hidden behind a filter."
+        caption="The rows arrive in one cascade, the view's expressive moment, and filtering after that is instant. Pick a status, type in the search, or switch to Grid: the cards take the same filter and let you select several. Search for something that is not there and the empty state offers to clear it. The row under the list makes a draft from a name and shows everything, so it never lands hidden behind a filter."
       >
         <DesktopDemo key={desktop} />
       </Stage>

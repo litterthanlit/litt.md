@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/button";
+import { Dialog } from "@/components/dialog";
+import { TextField } from "@/components/input";
 import {
   ArchiveIcon,
   ChevronDownIcon,
@@ -140,9 +142,25 @@ const FOLDERS = ["Client work", "Templates", "Experiments", "Archive 2025"];
 function ProjectMenu() {
   const [last, setLast] = useState("Nothing picked yet");
   const pick = (what: string) => () => setLast(what);
+  /* A whole project cannot go on one press: the row asks, and the dialog waits for the name. */
+  const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState("");
+  const field = useId();
+  const form = useId();
+  const card = useRef<HTMLDivElement>(null);
+  const ready = typed.trim().toLowerCase() === "northwind site";
+  const ask = () => {
+    setTyped("");
+    /* The dialog returns focus to what had it as it opened, and the menu's row is about to leave: a frame later, the
+       menu's button takes focus first. */
+    requestAnimationFrame(() => {
+      card.current?.querySelector("button")?.focus({ preventScroll: true });
+      setAsking(true);
+    });
+  };
   return (
     <div className="grid w-full max-w-md gap-4">
-      <div className="flex items-center justify-between gap-4 bg-surface-2 p-4 pl-6 shadow-[inset_0_0_0_1px_var(--line)] rounded-surface">
+      <div ref={card} className="flex items-center justify-between gap-4 bg-surface-2 p-4 pl-6 shadow-[inset_0_0_0_1px_var(--line)] rounded-surface">
         <div className="grid min-w-0 gap-1">
           <span className="truncate text-body font-title text-fg">Northwind site</span>
           <span className="truncate text-small text-fg-subtle">Framer · published 2 days ago</span>
@@ -163,9 +181,44 @@ function ProjectMenu() {
           </MenuSub>
           <MenuItem icon={<ArchiveIcon />} onSelect={pick("Archived Northwind site")}>Archive</MenuItem>
           <MenuSeparator />
-          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Deleted Northwind site")}>Delete</MenuItem>
+          <MenuItem icon={<TrashIcon />} danger onSelect={ask}>Delete…</MenuItem>
         </Menu>
       </div>
+      <Dialog
+        open={asking}
+        onOpenChange={setAsking}
+        title="Delete Northwind site?"
+        actions={<>
+          <Button onClick={() => setAsking(false)}>Cancel</Button>
+          <Button variant="danger" type="submit" form={form} disabled={!ready} aria-describedby={ready ? undefined : `${field}-label`}>
+            Delete project
+          </Button>
+        </>}
+      >
+        This permanently deletes the project and its published versions. It cannot be undone.
+        <form
+          id={form}
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!ready) return;
+            setAsking(false);
+            setLast("Deleted Northwind site");
+          }}
+        >
+          <TextField
+            id={field}
+            label={<>Type <bdi>Northwind site</bdi> to delete it</>}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            data-autofocus=""
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+          />
+        </form>
+      </Dialog>
       <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
     </div>
   );
@@ -970,7 +1023,7 @@ export default function MenuPage() {
             title: "Release actions",
             code: "DeployRowMenu",
             caption:
-              "Deploy actions for harbor-web · 4f9c2e1. The trigger stands raised on warm stone; the menu opens on Press's glass surface with a single gliding highlight.",
+              "Deploy actions for harbor-web · 4f9c2e1. The trigger stands raised on the mist blue body; the menu opens on Press's glass surface with a single gliding highlight.",
           },
           flat: { demo: <PostMenu />, title: "Post actions", code: "PostMenu" },
           device: { demo: <TakeMenu />, title: "Take actions", code: "TakeMenu" },

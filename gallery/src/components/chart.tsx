@@ -731,7 +731,7 @@ function BarRects({ bars, ring, enter }: Pick<ChartBodyProps, "bars" | "ring" | 
 function PressBody({ width, height, text, g, labels, marks, band }: ChartBodyProps) {
   return (
     <>
-      <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
+      <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
       <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
         <ChartAxis g={g} labels={labels} />
         {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}

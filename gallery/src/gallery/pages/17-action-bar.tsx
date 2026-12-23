@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ActionBar } from "@/components/action-bar";
 import { Button } from "@/components/button";
 import { CheckIcon } from "@/components/icons";
+import { toast, Toaster } from "@/components/toast";
 import { SERIES } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -26,6 +27,7 @@ const [selected, setSelected] = useState<string[]>([]);
 
 // After the list, inside the same scrolling area. Render it always: it shows while something is selected.
 <PhotoGrid selected={selected} onSelectedChange={setSelected} />
+// remove deletes at once, then offers it back: toast({ message, action: { label: "Undo", onClick: restore } }).
 <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
   <Button variant="ghost" onClick={share}>Share</Button>
   <Button variant="danger" onClick={remove}>Delete</Button>
@@ -61,8 +63,21 @@ function PhotosDemo() {
   const grid = useRef<HTMLDivElement>(null);
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const remove = () => {
-    setPhotos((all) => all.filter((p) => !selected.includes(p.id)));
+    const gone = photos.filter((p) => selected.includes(p.id));
+    setPhotos((all) => all.filter((p) => !gone.includes(p)));
     setSelected([]);
+    toast({
+      message: gone.length === 1 ? "1 photo deleted" : `${gone.length} photos deleted`,
+      action: {
+        label: "Undo",
+        keys: "⌘Z",
+        onClick: () => {
+          /* Read from the whole series, so each one returns to its own place. */
+          setPhotos((all) => SERIES.filter((p) => all.includes(p) || gone.includes(p)));
+          setSelected(gone.map((p) => p.id));
+        },
+      },
+    });
     /* The photo the bar was reached from may be gone, so focus moves to one that is left. */
     requestAnimationFrame(() => grid.current?.querySelector("button")?.focus({ preventScroll: true }));
   };
@@ -114,16 +129,18 @@ function PhotosDemo() {
 export default function ActionBarPage() {
   return (
     <Page meta={meta} docs={docs}>
-      <Stage
-        title="A selection of photos"
-        tier="responsive"
-        size="lg"
-        align="start"
-        code="PhotosDemo"
-        caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them. The × or Escape clears."
-      >
-        <PhotosDemo />
-      </Stage>
+      <Toaster>
+        <Stage
+          title="A selection of photos"
+          tier="responsive"
+          size="lg"
+          align="start"
+          code="PhotosDemo"
+          caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
+        >
+          <PhotosDemo />
+        </Stage>
+      </Toaster>
     </Page>
   );
 }

@@ -302,7 +302,7 @@ export function ProgressSlabs() {
  * tier. It moves by transform only: the slab is the tray's full width, slid out of sight to the left. Enter or Space
  * on it confirms, as today's does, because a key press is already deliberate.
  */
-export function SlideSlab({ label = "Slide to delete Atelier Nord", done = "Deleting Atelier Nord" }: { label?: string; done?: string }) {
+export function SlideSlab({ label = "Slide to publish Atelier Nord", done = "Publishing Atelier Nord" }: { label?: string; done?: string }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const hand = useRef<{ id: number; x0: number; from: number } | null>(null);
   const [x, setX] = useState(0); // px the slab has been pushed

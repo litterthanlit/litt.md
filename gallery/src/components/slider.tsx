@@ -35,7 +35,8 @@
  *   value words, the hand, the keys, the range form) and the Press body, which is the default: a deep slot, and the value on a raised face that rides over the cap (a single slider with a value stands 68px tall for it). Flat
  *   (Depth: a thin recessed track, a blue glass fill, a glass bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
  *   fader: a well, engraved ticks, a key for a cap, the value on an LCD) in worlds/device/slider.tsx, and Rack (a value bar in a box, a 2px ink line at the value) in worlds/rack/slider.tsx. Each takes
- *   SliderBodyProps and carries data-body on its root. The travel's inset is --sl-pad: the body's root sets it, and
+ *   SliderBodyProps and carries data-body on its root. Matte (worlds/matte/slider.tsx) is a white slab in a tray, the handle and the reading in one:
+ *   no bead, line or end words (a screen reader still hears them), and the value at the end of the label row. The travel's inset is --sl-pad: the body's root sets it, and
  *   padOf reads it back as the root's left padding.
  * - Forced colors drops box-shadow and background colors, so the plate, the slot and the cap get real borders and
  *   the cap takes the system highlight.
@@ -56,13 +57,14 @@
  *   because Radix sends Home to the first thumb and End to the last, whichever has focus.
  * - A form sends both values under name (FormData.getAll(name) is [from, to]), not under name[].
  */
-import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
 import * as RadixSlider from "@radix-ui/react-slider";
 import { byWorld, useMaterial } from "@/motion";
 import { SliderDevice } from "@/worlds/device/slider";
 import { SliderRack } from "@/worlds/rack/slider";
 import { SliderFlat } from "@/worlds/flat/slider";
 import { SliderHeat } from "@/worlds/heat/slider";
+import { SliderMatte } from "@/worlds/matte/slider";
 
 /** The numbers a slider runs over, and the words for its two ends. Every field is optional: it runs 0 to 100 in steps of 1. */
 export type SliderRange = {
@@ -72,9 +74,9 @@ export type SliderRange = {
   max?: number;
   /** The gap between values. The cap snaps to it, and an arrow key moves one step. */
   step?: number;
-  /** A word under the start of the track, such as "Precise". Say it only when the end means something. */
+  /** A word under the start of the track, such as "Precise". Say it only when the end means something. Matte draws no end words: its slab fills the tray, and a screen reader still hears them as the thumb's description. */
   minLabel?: ReactNode;
-  /** A word under the end of the track, such as "Creative". */
+  /** A word under the end of the track, such as "Creative". Matte keeps it for screen readers only. */
   maxLabel?: ReactNode;
 };
 
@@ -338,18 +340,50 @@ type FieldProps = {
   lcd?: boolean;
   /** The value is the loud thing of the row: ink at weight, with the label in grey (the Depth body). */
   loud?: boolean;
+  /** Keeps the end words for screen readers only, under this id (the Matte body). */
+  quietId?: string;
   /** The plate, and anything that must sit inside the field. */
   children: ReactNode;
 };
 
+/* A finger on the slot may be starting to scroll the page, which the slot lets through (pan-y). So a touch changes
+   nothing until it has gone sideways, or lifts without having moved. */
+const TOUCH_SLOP = 6;
+type Hand = { id: number; offset: number; from: { x: number; y: number }; waits: boolean };
+const stillWaits = (h: Hand, e: PointerEvent) => {
+  const dx = Math.abs(e.clientX - h.from.x);
+  if (h.waits && dx >= TOUCH_SLOP && dx > Math.abs(e.clientY - h.from.y)) h.waits = false;
+  return h.waits;
+};
+
+/* A hand shows no focus ring, which would sit over what the hand is doing: the pointer puts focus on the thumb, and a
+   browser may draw that as it draws a key's. So the field marks itself from a press until a key moves the slider or
+   focus leaves it, and takes every outline off while marked. */
+function useByHand() {
+  const [byHand, setByHand] = useState(false);
+  return {
+    "data-by-hand": byHand ? "" : undefined,
+    onPointerDownCapture: () => setByHand(true),
+    onKeyDownCapture: (e: KeyboardEvent) => {
+      if (SLIDER_KEYS.test(e.key)) setByHand(false);
+    },
+    /* A window losing focus leaves the thumb focused, and the mark with it. */
+    onBlur: (e: FocusEvent) => {
+      if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.contains(document.activeElement)) setByHand(false);
+    },
+  };
+}
+const SLIDER_KEYS = /^(Arrow|Home|End|Page)/;
+
 /** What the Slider and the RangeSlider share around the plate: the label row (the label and the value) and the end words. */
-function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabled, className, group = false, lcd = false, loud = false, children }: FieldProps) {
+function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabled, className, group = false, lcd = false, loud = false, quietId, children }: FieldProps) {
   return (
     <div
       role={group ? "group" : undefined}
       aria-labelledby={group ? labelId : undefined}
       aria-disabled={group && disabled ? true : undefined}
-      className={["grid gap-2", className].join(" ")}
+      {...useByHand()}
+      className={["grid gap-2 data-by-hand:**:outline-none!", className].join(" ")}
     >
       <div className="flex items-baseline justify-between gap-4">
         <span id={labelId} className={"text-small " + (loud ? "font-normal " : "font-title ") + (disabled ? "text-fg-disabled" : loud ? "text-fg-muted" : "text-fg")}>
@@ -373,12 +407,17 @@ function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabl
       </div>
       <div className="grid gap-1">
         {children}
-        {(minLabel || maxLabel) && (
-          <div className="flex justify-between gap-4 text-caption text-fg-subtle">
-            <span>{minLabel}</span>
-            <span className="text-right">{maxLabel}</span>
-          </div>
-        )}
+        {(minLabel || maxLabel) &&
+          (quietId ? (
+            <span id={quietId} className="sr-only">
+              {minLabel && maxLabel ? <>From {minLabel} to {maxLabel}</> : (minLabel ?? maxLabel)}
+            </span>
+          ) : (
+            <div className="flex justify-between gap-4 text-caption text-fg-subtle">
+              <span>{minLabel}</span>
+              <span className="text-right">{maxLabel}</span>
+            </div>
+          ))}
       </div>
     </div>
   );
@@ -416,7 +455,7 @@ function SliderPress({ range, caps, fill, glide, held, shown, plateRef, root, th
 /** The body for the material the slider stands in: the nearest MaterialProvider's, else <html>'s. */
 function useBody() {
   const material = useMaterial();
-  return { Body: byWorld(material, { press: SliderPress, flat: SliderFlat, device: SliderDevice, rack: SliderRack, heat: SliderHeat }), material };
+  return { Body: byWorld(material, { press: SliderPress, flat: SliderFlat, device: SliderDevice, rack: SliderRack, heat: SliderHeat, matte: SliderMatte }), material };
 }
 
 /** One slider: a label above that says the value, a cap riding in a slot on a raised plate, and optional words under its ends. Every value is a number, and a form sends it under name. */
@@ -469,7 +508,7 @@ export function Slider({
      spring, then it follows. Each handler calls preventDefault, so Radix's own pointer handling stays out. */
   const plateRef = useRef<HTMLSpanElement>(null);
   const thumbRef = useRef<HTMLSpanElement | null>(null);
-  const hand = useRef<{ id: number; offset: number } | null>(null);
+  const hand = useRef<Hand | null>(null);
   const [held, setHeld] = useState(false);
   const [glide, setGlide] = useState(true);
   const lean = useLean();
@@ -480,18 +519,20 @@ export function Slider({
     const m = measure(plateRef.current, e.clientX);
     const cap = capAt(p, m);
     const onCap = Math.abs(m.x - cap) <= 10;
-    hand.current = { id: e.pointerId, offset: onCap ? cap - m.x : 0 };
+    const waits = e.pointerType === "touch";
+    hand.current = { id: e.pointerId, offset: onCap ? cap - m.x : 0, from: { x: e.clientX, y: e.clientY }, waits };
     e.currentTarget.setPointerCapture(e.pointerId);
     thumbRef.current?.focus({ preventScroll: true });
     setHeld(true);
     setGlide(!onCap);
     lean.start(m.x, e.timeStamp);
-    if (!onCap) to(m.x, m);
+    if (!onCap && !waits) to(m.x, m);
   };
   const onPointerMove = (e: PointerEvent<HTMLSpanElement>) => {
     const h = hand.current;
     if (!h || h.id !== e.pointerId || !plateRef.current) return;
     e.preventDefault();
+    if (stillWaits(h, e)) return;
     const m = measure(plateRef.current, e.clientX);
     setGlide(false);
     lean.move(m.x, e.timeStamp);
@@ -501,6 +542,10 @@ export function Slider({
     const h = hand.current;
     if (!h || h.id !== e.pointerId) return;
     e.preventDefault();
+    if (h.waits && e.type === "pointerup" && plateRef.current) {
+      const m = measure(plateRef.current, e.clientX);
+      to(m.x + h.offset, m);
+    }
     hand.current = null;
     setHeld(false);
     setGlide(true);
@@ -508,8 +553,8 @@ export function Slider({
   };
 
   const { Body, material } = useBody();
-  /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth says it in ink at the end of the label row; Device's label row sets it on an LCD. */
-  const inBody = material !== "device" && material !== "flat";
+  /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth and Matte say it at the end of the label row; Device's label row sets it on an LCD. */
+  const inBody = material !== "device" && material !== "flat" && material !== "matte";
 
   return (
     <Field
@@ -521,6 +566,7 @@ export function Slider({
       held={held}
       minLabel={minLabel}
       maxLabel={maxLabel}
+      quietId={material === "matte" ? `${id}-ends` : undefined}
       disabled={disabled}
       className={className}
     >
@@ -559,6 +605,7 @@ export function Slider({
             id,
             "aria-labelledby": labelId,
             "aria-valuetext": formatValue ? text : undefined,
+            "aria-describedby": material === "matte" && (minLabel || maxLabel) ? `${id}-ends` : undefined,
           },
         ]}
       />
@@ -631,6 +678,8 @@ export function RangeSlider({
      them) and the pages are about a tenth of the range, in whole steps. */
   const thumbKeys = (i: 0 | 1) => (event: KeyboardEvent<HTMLSpanElement>) => {
     if (disabled) return;
+    /* A thumb a hand focused has not ringed itself; a key says which one it moves. */
+    if (SLIDER_KEYS.test(event.key)) setRinged(i);
     const at = values[i];
     let target: number;
     if (event.key === "Home") target = min;
@@ -649,7 +698,7 @@ export function RangeSlider({
      the spring when it is not. Each handler calls preventDefault, so Radix's pointer handling stays out. */
   const plateRef = useRef<HTMLSpanElement>(null);
   const thumbs = useRef<(HTMLSpanElement | null)[]>([]);
-  const hand = useRef<{ id: number; end: 0 | 1; offset: number } | null>(null);
+  const hand = useRef<(Hand & { end: 0 | 1 }) | null>(null);
   const [held, setHeld] = useState<0 | 1 | null>(null);
   const [glide, setGlide] = useState(true);
   const [ringed, setRinged] = useState<0 | 1 | null>(null);
@@ -667,18 +716,20 @@ export function RangeSlider({
     const caps = [capAt(pf, m), capAt(pt, m)] as const;
     const end: 0 | 1 = caps[0] === caps[1] ? (m.x < caps[0] ? 0 : 1) : m.x < (caps[0] + caps[1]) / 2 ? 0 : 1;
     const onCap = Math.abs(m.x - caps[end]) <= 10;
-    hand.current = { id: e.pointerId, end, offset: onCap ? caps[end] - m.x : 0 };
+    const waits = e.pointerType === "touch";
+    hand.current = { id: e.pointerId, end, offset: onCap ? caps[end] - m.x : 0, from: { x: e.clientX, y: e.clientY }, waits };
     e.currentTarget.setPointerCapture(e.pointerId);
     thumbs.current[end]?.focus({ preventScroll: true });
     setHeld(end);
     setGlide(!onCap);
     lean.start(m.x, e.timeStamp);
-    if (!onCap) moveEnd(end, m.x, m);
+    if (!onCap && !waits) moveEnd(end, m.x, m);
   };
   const onPointerMove = (e: PointerEvent<HTMLSpanElement>) => {
     const h = hand.current;
     if (!h || h.id !== e.pointerId || !plateRef.current) return;
     e.preventDefault();
+    if (stillWaits(h, e)) return;
     const m = measure(plateRef.current, e.clientX);
     setGlide(false);
     lean.move(m.x, e.timeStamp);
@@ -688,6 +739,10 @@ export function RangeSlider({
     const h = hand.current;
     if (!h || h.id !== e.pointerId) return;
     e.preventDefault();
+    if (h.waits && e.type === "pointerup" && plateRef.current) {
+      const m = measure(plateRef.current, e.clientX);
+      moveEnd(h.end, m.x + h.offset, m);
+    }
     hand.current = null;
     setHeld(null);
     setGlide(true);
@@ -704,6 +759,7 @@ export function RangeSlider({
       held={held !== null}
       minLabel={minLabel}
       maxLabel={maxLabel}
+      quietId={material === "matte" ? `${id}-ends` : undefined}
       disabled={disabled}
       className={className}
       group
@@ -742,6 +798,7 @@ export function RangeSlider({
           name: disabled ? undefined : name,
           "aria-labelledby": nameId(i),
           "aria-valuetext": formatValue ? fmt(values[i]) : undefined,
+          "aria-describedby": material === "matte" && (minLabel || maxLabel) ? `${id}-ends` : undefined,
           onKeyDown: thumbKeys(i),
           /* The focused cap rings itself, for keyboard focus only, so you can tell which one the keys move. */
           onFocus: (e) => setRinged(e.currentTarget.matches(":focus-visible") ? i : null),

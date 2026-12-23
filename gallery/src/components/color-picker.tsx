@@ -169,7 +169,7 @@ const SWATCH = "rounded-[min(var(--radius-control),calc(var(--control-sm)/2))]";
 
 /* Field's recessed look on a button (input.tsx), with each world's own field. */
 const FIELD =
-  "flex h-control-md w-full min-w-0 cursor-pointer items-center gap-2 rounded-control bg-field px-control-pad-md text-left font-field text-body font-normal text-field-ink " +
+  "matter-field flex h-control-md w-full min-w-0 cursor-pointer items-center gap-2 rounded-control bg-field px-control-pad-md text-left font-field text-body font-normal text-field-ink " +
   "pointer-coarse:text-(length:--control-text-lg) [-webkit-tap-highlight-color:transparent] " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "matter-press " +
