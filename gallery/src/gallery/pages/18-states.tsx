@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Spinner } from "@/components/button";
-import { ArrowUpRightIcon, PlusIcon } from "@/components/icons";
+import { ArrowUpRightIcon } from "@/components/icons";
 import { CopyIcon } from "@/components/icons";
 import { List, ProjectGrid, projectItem, type Project } from "@/components/list";
 import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
@@ -26,8 +26,8 @@ export const docs: PageDocs = {
 import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 
 // Empty: what will appear here, and the one action that makes it appear.
-<Empty title="No projects yet." action={<Button variant="primary">New project</Button>}>
-  A new project starts as a draft and shows up here.
+<Empty title="No projects yet." action={<Button variant="primary">Import from Framer</Button>}>
+  Each site you import is listed here.
 </Empty>
 
 // Loading: blocks at the real content's size, grouped and named for screen readers.
@@ -44,6 +44,7 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 </ErrorState>`,
   use: [
     "A list, a table or a panel has nothing in it yet. Use Empty, and give the one action that fills it.",
+    "When a name is enough to make the thing, use Add row instead: the list starts with its own first row.",
     "Content takes a moment to arrive and you know its shape. Draw Skeleton blocks at the real sizes, so nothing jumps when it lands.",
     "Something failed and the person can do something about it. Use ErrorState with the fix or the retry.",
     "An empty or error state appears in answer to something, such as a filter or a retry. Pass role=\"status\" to Empty so it is announced.",
@@ -80,7 +81,7 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 
 /* ---------------------------------------------------------------- empty */
 
-/** What "New project" makes when the list is empty. */
+/** What an import brings into the empty list. */
 const FIRST: Project = {
   id: "portfolio-rebuild",
   name: "Portfolio rebuild",
@@ -103,12 +104,12 @@ function FirstProject() {
         <Empty
           title="No projects yet."
           action={
-            <Button variant="primary" icon={<PlusIcon />} onClick={() => setStarted(true)}>
-              New project
+            <Button variant="primary" onClick={() => setStarted(true)}>
+              Import from Framer
             </Button>
           }
         >
-          A new project starts as a draft and shows up here.
+          Each site you import is listed here.
         </Empty>
       )}
     </section>
@@ -321,7 +322,7 @@ const MIXES: Project[] = [
   { id: "mix-take-02", name: "Mix · take_02", client: "Scene 9", deploy: "Exported last week", status: "review", updated: "2026-10-02", description: "The circled take.", tags: ["Mix"], cover: "blank" },
 ];
 
-/** What "New mix" makes when the list is empty. */
+/** What an import brings into the empty list. */
 const FIRST_MIX: Project = {
   id: "mix-take-01",
   name: "Mix · take_01",
@@ -344,12 +345,12 @@ function FirstMix() {
         <Empty
           title="No mixes yet."
           action={
-            <Button variant="primary" icon={<PlusIcon />} onClick={() => setStarted(true)}>
-              New mix
+            <Button variant="primary" onClick={() => setStarted(true)}>
+              Import a mix
             </Button>
           }
         >
-          A new mix starts as a draft and shows up here.
+          Each mix you import is listed here.
         </Empty>
       )}
     </section>
@@ -527,12 +528,12 @@ function FirstPost() {
         <Empty
           title="No posts yet."
           action={
-            <Button variant="primary" icon={<PlusIcon />} onClick={() => setStarted(true)}>
-              New post
+            <Button variant="primary" onClick={() => setStarted(true)}>
+              Import posts
             </Button>
           }
         >
-          A new post starts as a draft and shows up here.
+          Each post you import is listed here.
         </Empty>
       )}
     </section>
@@ -586,16 +587,16 @@ export default function StatesPage() {
             title: "A new site",
             code: "NewSiteEmptyDemo",
             caption:
-              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. New post fills the list, and the row appears at once, because this state does not move.",
+              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import posts fills the list, and the row appears at once, because this state does not move.",
           },
           device: {
             demo: <MixesEmptyDemo key={emptyKey} />,
             code: "MixesEmptyDemo",
             caption:
-              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. New mix fills the list, and the row appears at once, because this state does not move.",
+              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import a mix fills the list, and the row appears at once, because this state does not move.",
           },
         }}
-        caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. New project fills the list, and the row appears at once, because this state does not move."
+        caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import from Framer fills the list, and the row appears at once, because this state does not move."
       >
         <EmptyDemo key={emptyKey} />
       </Stage>

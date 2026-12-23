@@ -1066,7 +1066,7 @@ const COPY = {
   list: {
     title: "List",
     description: "One row per item: a title in ink, one grey line under it and one grey value at the end, with no lines between rows. A row's own action shows on hover or focus. Project cards and filters live in the same file.",
-    docs: "Import List and projectItem, and ProjectGrid, ProjectFilters and ProjectsEmpty for cards, from components/matter/list. List takes items, onOpen, label and empty.",
+    docs: "Import List and projectItem, and ProjectGrid, ProjectFilters and ProjectsEmpty for cards, from components/matter/list. List takes items, onOpen, label, empty and children, such as an AddRow.",
   },
   input: {
     title: "Input",
@@ -1367,6 +1367,11 @@ const COPY = {
     description: "A one-time code drawn as one cell per digit but built as one real field, so paste, one-time-code autofill and screen readers work as in any field. The last digit runs onComplete once, and the answer shows under the cells.",
     docs: "Import CodeInput from components/matter/code-input. Give it a label that says where the code went, and check the code in onComplete: return or resolve to a string that says what is wrong, or true when it worked.",
   },
+  "add-row": {
+    title: "Add row",
+    description: "The last row of a list, and the only one while it is empty, for things a name is enough to make. It becomes a field in the same place, Enter adds and keeps it open, and Escape closes it.",
+    docs: "Import AddRow from components/matter/add-row. It is an <li>: put it in a <ul> or in List as its child. Pass label, first, empty, hint and onAdd(name); return a sentence from onAdd to refuse a name. Where a name is not enough, use Empty.",
+  },
   "file-drop": {
     title: "File drop",
     description: "A dashed well with one sentence that says what to do (\"Drop PDFs here, or choose files\"), written from the types it takes. A file it can't take says why on its own row, and the ones that got in are rows split by a hairline, with a thin line while they upload and Retry for one that failed.",
@@ -1485,7 +1490,7 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch and New project, then the rows or the cards. Every empty case says why and offers the way back.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back.",
     docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link.",
   },
   settings: {

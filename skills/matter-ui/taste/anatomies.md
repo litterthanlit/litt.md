@@ -192,8 +192,17 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - One grey line under it, and one grey value at the end.
 - No cards and no lines between rows. The hover fill shows the row's edge.
 - A row's own action shows on hover or focus. The row itself opens the item.
-- Rest: the titles. An empty list says so in one grey line.
-- Props: `items`, `onOpen`, `label`, `empty`.
+- Rest: the titles. An empty list says so in one grey line, or, where a name is enough to add one, is its Add row alone.
+- Props: `items`, `onOpen`, `label`, `empty`, and `children` for rows of your own after the items.
+
+## Add row
+**Loud:** the row's words, at 500, after a plus.
+- The last row of a list, and the only one while it is empty. Use it where a name is enough (collections, tags, folders, projects); keep the usual empty state for inviting people, connecting an account, importing, carts, activity and searches that found nothing.
+- Pressed, it is a field in the same place at the same height. No pop up, and nothing under it moves. A small Add appears once there are words.
+- Enter adds and keeps the field open. Escape closes it and returns focus to the row. Leaving it empty closes it; leaving it with words keeps them.
+- A refused name keeps its words and says why under the field.
+- One quiet line under it: the hint while the list is empty, "Enter adds it. Escape closes." while open.
+- Props: `label`, `first`, `empty`, `hint`, `onAdd`.
 
 ## Avatar
 **Loud:** the face: a picture when there is one, else initials on a colour from the name.
