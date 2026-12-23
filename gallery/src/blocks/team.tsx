@@ -187,7 +187,8 @@ export function Team() {
       { id: "role", label: "Role", cell: (m) => m.role === "owner" ? (
                   <span className="text-small text-fg-muted">Owner</span>
                 ) : (
-                  <div className="w-28">
+                  /* Device keeps two step keys beside the word, so its picker is wider. */
+                  <div className="w-28 in-[[data-material=device]]:w-44">
                     <Select aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
                   </div>
                 ) },

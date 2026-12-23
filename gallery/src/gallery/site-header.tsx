@@ -27,11 +27,12 @@ import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 
 type NavKey = "components" | "blocks" | "screens" | "showcase";
 
-const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
-  { key: "components", label: "Components", route: "matte/components" },
-  { key: "blocks", label: "Blocks", route: "blocks" },
-  { key: "screens", label: "Screens", route: "screens" },
-  { key: "showcase", label: "Showcase", route: "showcase" },
+/** The sections in the header. All but Showcase are pages of the world you are in. */
+const PRIMARY_NAV: readonly { key: NavKey; label: string }[] = [
+  { key: "components", label: "Components" },
+  { key: "blocks", label: "Blocks" },
+  { key: "screens", label: "Screens" },
+  { key: "showcase", label: "Showcase" },
 ];
 
 const ALL_PARTS = "matter:all-parts";
@@ -79,8 +80,8 @@ const FLAT_SHEET =
 
 function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null {
   const clean = (activeRoute ?? "").replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
-  if (clean === "blocks") return "blocks";
-  if (clean === "screens") return "screens";
+  if (clean.endsWith("/blocks")) return "blocks";
+  if (clean.endsWith("/screens")) return "screens";
   if (clean === "showcase") return "showcase";
   if (clean === "components" || clean.endsWith("/components") || here === "components") return "components";
 
@@ -168,7 +169,7 @@ export function SiteHeader({
   /* A part's own page is under Components or a sibling section, so the link to that section is where you are, not the page. */
   const exact = (route: string) => (activeRoute ?? "") === route;
   const navRoute = (item: (typeof PRIMARY_NAV)[number]) =>
-    item.key === "components" ? `${material ?? "matte"}/components` : item.route;
+    item.key === "showcase" ? item.key : `${effectiveMaterial}/${item.key}`;
 
   return (
     <header

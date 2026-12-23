@@ -72,7 +72,7 @@ export function Projects() {
   };
 
   return (
-    <div className="@container grid w-full grid-cols-1 gap-8">
+    <div className="@container mx-auto grid w-full max-w-5xl grid-cols-1 gap-8">
       <header className="grid gap-1">
         <Heading level={1} className="text-h1 text-fg">Projects</Heading>
         <p className="text-body text-fg-muted">

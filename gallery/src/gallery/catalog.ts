@@ -5,6 +5,7 @@
  * Pure TypeScript (no JSX), safe to import from navigation and directory pages.
  */
 import { pages, type PageEntry } from "./registry";
+import { BLOCK_CATEGORIES, SCREEN_CATEGORIES, isScreen } from "./sections";
 
 export type CatalogSection = "components" | "blocks" | "screens" | "instruments";
 
@@ -70,28 +71,9 @@ const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
     "Charts",
     "Commerce",
   ],
-  blocks: ["AI & Agents", "Analytics", "Auth", "Team & Activity", "Marketing"],
-  screens: ["Workspaces", "Dashboards", "Settings", "Projects", "Commerce"],
+  blocks: ["Status & Activity"],
+  screens: ["Workspace", "Account", "Public site"],
   instruments: ["AI & Agents", "Hardware & Audio", "Surfaces & Motion"],
-};
-
-const SCREEN_CATEGORIES: Record<string, string> = {
-  "agent-workspace": "Workspaces",
-  dashboard: "Dashboards",
-  settings: "Settings",
-  projects: "Projects",
-  deployment: "Projects",
-  collection: "Commerce",
-  product: "Commerce",
-};
-
-const BLOCK_CATEGORIES: Record<string, string> = {
-  agent: "AI & Agents",
-  usage: "Analytics",
-  "sign-in": "Auth",
-  activity: "Team & Activity",
-  team: "Team & Activity",
-  "case-study": "Marketing",
 };
 
 const HARDWARE_AUDIO_IDS = new Set([
@@ -182,7 +164,7 @@ function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boole
 export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "block" | "worlds">): CatalogItemMeta {
   const { id, group, category } = page;
 
-  if (id in SCREEN_CATEGORIES) {
+  if (isScreen(id)) {
     return {
       id,
       section: "screens",
@@ -194,7 +176,7 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "bl
     return {
       id,
       section: "blocks",
-      category: BLOCK_CATEGORIES[id] ?? "Marketing",
+      category: BLOCK_CATEGORIES[id] ?? "Status & Activity",
     };
   }
 

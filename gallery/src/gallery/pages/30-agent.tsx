@@ -17,11 +17,12 @@ export const meta: PageMeta = {
 };
 
 /** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. */
-function Frame({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
+function Frame({ label, phone = false, className = "", children }: { label: string; phone?: boolean; className?: string; children: ReactNode }) {
   return (
     <div
       role="group"
       aria-label={label}
+      data-screen-frame={phone ? "phone" : ""}
       className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}
     >
       {children}
@@ -41,7 +42,7 @@ function PhoneDemo() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[24.375rem]">
       <DeviceProvider mode="phone">
-        <Frame label="Halo build chat on a phone" className="h-176">
+        <Frame label="Halo build chat on a phone" phone className="h-176">
           <AgentChat label="Conversation with Matter on a phone" picture={HALO_PICTURE} />
         </Frame>
       </DeviceProvider>

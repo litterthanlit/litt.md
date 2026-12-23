@@ -53,7 +53,7 @@ export default function SettingsPage() {
           caption={DESKTOP_CAPTION}
           byWorld={{
             flat: {
-              demo: <Settings />,
+              demo: <DesktopDemo />,
               title: "Rows",
               code: "Settings",
               caption:

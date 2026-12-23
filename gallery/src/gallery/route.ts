@@ -180,6 +180,9 @@ export const GALLERY_NAME = "Matter UI Gallery";
     so a tab, a bookmark, the history list and a screen reader's page announcement tell them apart (WCAG 2.4.2). */
 export const worldTitle = (what: string, world: string) => `${what} · ${world} · ${GALLERY_NAME}`;
 
+/** The site pages every world has its own view of (/<world>/blocks, /<world>/screens). */
+export const WORLD_INDEXES: readonly string[] = ["blocks", "screens"];
+
 /**
  * Where an older address lives now (plans/019): each world is closed, so a component's page is in a world. /button
  * opens /depth/button (the gallery's own world), or the first world the part is in when Depth does not hold it (/slider
@@ -190,6 +193,8 @@ export function canonical(route: string): string {
   const [first, rest] = route.split(/\/(.*)/s);
   if (first === "overview") return "flat/components";
   if (first === "components" && !rest) return "matte/components";
+  /* The two indexes are in a world too, so they show it: /blocks and /screens open Matte's, the gallery's own. */
+  if (WORLD_INDEXES.includes(route)) return `matte/${route}`;
   if (first === "special" && !rest) return "instruments";
   if (first === "docs" && !rest) return "ai";
   if (first === "playground") return rest && WORLDS.includes(rest) ? rest : "flat";

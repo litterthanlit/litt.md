@@ -203,7 +203,8 @@ function useWidth(): readonly [RefObject<HTMLDivElement | null>, number] {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+    /* The laid-out width, as Chart reads it: a scaled preview changes the size on screen, not the layout. */
+    const read = () => setWidth(Math.floor(parseFloat(getComputedStyle(el).width) || 0));
     read();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(read);

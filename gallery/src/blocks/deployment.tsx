@@ -1,6 +1,6 @@
 /**
- * Deployment: where one deploy is, as one small object. A block: a whole screen built from the Matter UI parts, to copy
- * and make your own. Swap the sample deploy and `useBuild` (which plays a script) for your build's stream.
+ * Deployment: where one deploy is, as one small object. A block: a piece for your own page, built from the Matter
+ * UI parts, to copy and make your own. Swap the sample deploy and `useBuild` (which plays a script) for your build's stream.
  *
  * Where it is is the one loud thing: the project's name in ink with the commit in grey mono, and the step names are the
  * progress: the steps behind are in ink, the current one at the title weight, the rest grey. There are no bars. The

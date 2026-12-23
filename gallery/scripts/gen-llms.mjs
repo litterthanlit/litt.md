@@ -243,7 +243,7 @@ function depthStudyMarkdown(item, cp) {
   return parts.join("\n\n") + "\n";
 }
 
-function llmsTxt(pages, studies, cp, look) {
+function llmsTxt(pages, studies, cp, look, split) {
   const withDocs = pages.filter((p) => p.docs);
   const patterns = pages.filter((p) => !p.docs && p.meta.group && !p.meta.world);
   const sections = [
@@ -298,10 +298,14 @@ function llmsTxt(pages, studies, cp, look) {
   const blocks = patterns.filter((p) => p.meta.block);
   const demos = patterns.filter((p) => !p.meta.block);
   if (blocks.length) {
+    const line = (p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`;
+    const kinds = [
+      ["## Screens", split.SCREEN_RULE, "Start from a screen when a task asks for a page like one of these.", blocks.filter((p) => split.isScreen(p.meta.id))],
+      ["## Blocks", split.BLOCK_RULE, "Reach for a block when a page you already have needs one of these.", blocks.filter((p) => !split.isScreen(p.meta.id))],
+    ];
     sections.push(
-      "## Blocks",
-      "Whole screens composed from the components, each one registry item (`registry:block`) that installs the components it uses into `components/matter/` and the screen itself into `components/matter-blocks/<name>.tsx`. Unlike the components, the screen is yours to change: replace the sample data at the top of the file, keep the layout, and never reinstall it over your edits. Start from a block when a task asks for a screen like one of these.\n\n" +
-        blocks.map((p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`).join("\n"),
+      "Screens and blocks are each one registry item (`registry:block`) that installs the components it uses into `components/matter/` and itself into `components/matter-blocks/<name>.tsx`. Unlike the components, that file is yours to change: replace the sample data at the top, keep the layout, and never reinstall it over your edits.",
+      ...kinds.flatMap(([heading, rule, when, list]) => (list.length ? [heading, `${rule} ${when}\n\n${list.map(line).join("\n")}`] : [])),
     );
   }
   if (demos.length) {
@@ -320,13 +324,14 @@ function llmsTxt(pages, studies, cp, look) {
 async function main() {
   const cp = await loadModule("docs", "copy-prompt.ts");
   const look = await loadModule("look.ts");
+  const split = await loadModule("sections.ts");
   const pages = readPages();
   const studies = depthItems();
   const files = new Map();
   const docsPages = pages.filter((p) => p.docs);
   for (const p of docsPages) files.set(`docs/${p.meta.id}.md`, pageMarkdown(p, cp, look));
   for (const s of studies) files.set(`docs/${s.name}.md`, depthStudyMarkdown(s, cp));
-  const llms = llmsTxt(pages, studies, cp, look);
+  const llms = llmsTxt(pages, studies, cp, look, split);
   files.set("llms.txt", llms);
   files.set(
     "llms-full.txt",

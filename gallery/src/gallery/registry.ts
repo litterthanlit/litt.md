@@ -34,6 +34,9 @@ export const worlds: (MaterialInfo & { page: PageEntry })[] = MATERIALS.flatMap(
 
 /** Whether a page belongs in a world: every page does unless its meta.worlds leaves that world out. */
 export const inWorld = (page: Pick<PageMeta, "worlds">, material: Material): boolean => !page.worlds || page.worlds.includes(material);
+/** The world a page shows in for someone in `here`: that one wherever the page exists there, else Depth, else its first. */
+export const worldFor = (page: Pick<PageMeta, "worlds">, here: Material): Material =>
+  inWorld(page, here) ? here : inWorld(page, "flat") ? "flat" : page.worlds![0]!;
 /** The parts that exist in one world alone, in names-list order, for its Only here section. */
 export const onlyIn = (material: Material): PageEntry[] => pages.filter((p) => p.worlds?.length === 1 && p.worlds[0] === material);
 
