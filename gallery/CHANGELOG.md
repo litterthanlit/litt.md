@@ -17,6 +17,10 @@ Press's body is painted mist blue and its keys stay white, and a Button that is 
 - **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`, `agent-workspace`, `env-switch`, `press-env-switch`: Words in a comment. Nothing to change in your code.
 - **changed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Words in a comment. Nothing to change in your code.
 
+## 2027-03-02 · Matte in an app whose radius is in rem
+
+- **fixed** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: Matte takes its corners from your app's `--radius`. A part that moves crashed the page when that was not written in px, as in a new shadcn app (`0.625rem`). Any CSS length now works. Reinstall `motion` with `--overwrite`.
+
 ## 2027-02-28 · One hairline when edges line up
 
 In Rack, an edge you move now tells you when it meets another. Reinstall `motion` first: `resizable` uses its new `lineUp` and `HAIRLINE`.
