@@ -58,6 +58,12 @@ const LABEL_INSET = 12; // a label's distance from the stage's side
 const LABEL_GAP = 4; // between a label and its line
 const LABEL_STEP = 24; // the least distance between two labels on one side, more when large text makes them taller
 
+/** Whether an element draws a box: a fill, a border or a shadow. Tailwind sets a 0px solid border on everything, so the width is what counts. */
+const drawn = (el: Element) => {
+  const look = getComputedStyle(el);
+  return !/, 0\)$/.test(look.backgroundColor) || look.backgroundImage !== "none" || look.borderWidth !== "0px" || look.boxShadow !== "none";
+};
+
 function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[] {
   const base = stage.getBoundingClientRect();
   const labels = stage.querySelectorAll<HTMLElement>("[data-callout-label]");
@@ -81,8 +87,8 @@ function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[
     const lw = labels[i]?.offsetWidth ?? 0;
     const cy = rect.y + rect.h / 2;
     /* A part that is only words has no edge to touch, so its line stops short of the letters. */
-    const look = getComputedStyle(el);
-    const gap = el.textContent?.trim() && look.padding === "0px" && look.borderStyle === "none" ? LABEL_GAP + 2 : 0;
+    const bare = el.textContent?.trim() && getComputedStyle(el).paddingInline === "0px" && ![el, ...el.querySelectorAll("*")].some(drawn);
+    const gap = bare ? LABEL_GAP + 2 : 0;
     out.push({
       n: ++n,
       index: i,
