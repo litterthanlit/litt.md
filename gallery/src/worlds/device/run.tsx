@@ -2,7 +2,7 @@
  * Run, the Device body: one agent's run as an instrument. The steps are rows on the body, the answer is printed under
  * them, and one line beside a key keeps the state, the steps' count and Stop.
  *
- * - A row per step with its check, its words and, quiet, its detail. While the run works the last row wears the selection
+ * - A row per step with its check, its words and, quiet, its detail, which drops under the words when they need the line. While the run works the last row wears the selection
  *   (--select, its ink --select-ink). Once there is an answer the rows fold away behind the key that says how many steps
  *   there were.
  * - The state is a chip (`data-part="chip"`) with the fold's words beside it. The key (`data-part="key"`) reads Stop while
@@ -40,8 +40,10 @@ export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, 
                   className={"flex min-h-9 min-w-0 items-center gap-2.5 rounded-control px-2.5 text-small " + (running ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg")}
                 >
                   <Check />
-                  <span className="min-w-0 flex-1 truncate">{s.text}</span>
-                  {s.detail && <span className={"shrink-0 font-mono text-caption tabular-nums " + (running ? "text-select-ink" : "text-fg-subtle")}>{s.detail}</span>}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 py-1.5">
+                    <span className="min-w-0 grow wrap-anywhere">{s.text}</span>
+                    {s.detail && <span className={"min-w-0 font-mono text-caption tabular-nums wrap-anywhere " + (running ? "text-select-ink" : "text-fg-subtle")}>{s.detail}</span>}
+                  </span>
                 </li>
               );
             })}
@@ -49,8 +51,8 @@ export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, 
         )}
         {answer ? <p className="m-0 px-2.5 py-2 font-mono text-small text-fg">{answer}</p> : steps.length === 0 ? <p className="m-0 px-2.5 py-2 text-small text-fg-muted">{word}</p> : null}
       </div>
-      <div className="flex min-w-0 items-stretch gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-small text-fg">
+      <div className="flex min-w-0 flex-wrap items-stretch justify-end gap-2">
+        <div className="flex min-w-0 flex-auto items-center gap-2.5 px-2.5 py-2 text-small text-fg">
           <span data-part="chip" className="shrink-0 rounded-control bg-chip px-1.5 py-0.5 font-sans text-caption font-title text-chip-ink [text-transform:var(--label-case)]">
             {word}
           </span>
