@@ -179,7 +179,10 @@ for (const look of L.LOOKS) {
   if (look.material !== "press") check(new RegExp(`needs data-material="${look.material}" too`).test(setup), `${slug}: Copy setup says a nested theme needs data-material too`);
   if (look.material === "device") check(setup.includes("Geist Mono"), `${slug}: Copy setup says Device sets the glass in Geist Mono`);
   if (look.material === "rack") check(setup.includes("Inter"), `${slug}: Copy setup says Rack sets Inter`);
-  if (look.material === "heat") check(setup.includes("Saira"), `${slug}: Copy setup says Heat sets Saira`);
+  if (look.material === "heat") check(setup.includes("Saira") && setup.includes("wdth 75 to 125"), `${slug}: Copy setup says Heat sets Saira with its width axis`);
+  const black = L.lookSetup(look, SITE, true);
+  if (look.material === "heat") check(black.includes('data-theme="dark" on <html>') && !setup.includes('data-theme="dark"'), `${slug}: Copy setup asks for black by day only when it is chosen`);
+  else check(black === setup, `${slug}: black by day is Heat's alone`);
   check(setupAttr === attribute && setupFun === look.fun, `${slug}: Copy setup asks for ${attribute ? `data-accent="${attribute}"` : "no attribute"} and ${look.fun ? "<FunMode>" : "no <FunMode>"}`);
   check(setup.includes(`${SITE}/r/matter.json`) && setup.includes(`${SITE}/r/motion.json`) === look.fun, `${slug}: Copy setup installs matter${look.fun ? " and motion" : ""}`);
   /* Measured in built hosts: each of these on a nested element puts Blue 4 back under it. */

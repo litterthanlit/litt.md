@@ -26,9 +26,9 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 ## Each world's own grammar
 
 ### Press (product UI, settings, dashboards)
-- **Material & depth:** Cool white ground and slate greys, never the old warm brown-grey, subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
+- **Material & depth:** A mist blue body with white keys, so a key reads as something you push; never the old warm brown-grey. Subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
-- **Motion:** Weighted responsive settle (`bounce: 0`), a key sinks 3px at once and rises over 260ms. Travel over 8px needs a reason a user would state.
+- **Motion:** Weighted responsive settle (`bounce: 0`), a key sinks 3px at once and rises over 260ms. A key that is working stays down, with no spinner, until the work ends. Travel over 8px needs a reason a user would state.
 
 ### Flat, shown as Depth (apps and tools with agents)
 - **Identity:** glass you touch, paper you read. Glassy, colourful and friendly, for apps with agents in them.
@@ -63,6 +63,8 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Heat (night racing menus, live events, HUD telemetry)
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber selection fill/outline (`--accent`, ink on amber by day, amber words/rings by night). Zero cast or glow; fast directional entrance and instant exit.
+- **Black by day:** Paper by day is the default. An app that wants black all day sets `data-theme="dark"` beside `data-material="heat"` on `<html>`.
+- **The figure climbs:** Saira loads with its width axis (`wdth` 75 to 125). The one big figure of a part whose job is one number with a known range (Gauge's `figure`) is as wide as its value, with room for the widest kept (`.matter-climb`). A hand and reduced motion get the width at once; a value that changes by itself eases. Never in a Stat, a Slider, a table or a list.
 
 ### Matte (default; everyday product parts, shadcn projects)
 - **Material & depth:** White paper on a pale ground, held by a 0.5px ring (1px on a low-resolution screen). Corners: panels 22, wells 14, controls 10. No borders, no glass. Ink primary, blue only for focus and links.

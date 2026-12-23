@@ -713,6 +713,7 @@ export function inspectDepthControls(id) {
       "Disclosure rows expand in place and use the enclosing list surface."],
   ];
   const byPage = {
+    "add-row": ['li[data-add-row] > button, [data-list-rows] li button.text-left', "The add row is drawn like the List's rows above it and shares their selection layer (anatomy: Add row)."],
     "action-bar": ['[data-depth-float="action-bar"] button[data-variant="danger"]', "A destructive action in the bar is red words with no fill; the bar is the one surface (anatomy: Action bar)."],
     "file-drop": ['[role="group"] p > button.underline', "The choose button is an underlined word in the well's sentence (anatomy: File drop)."],
     "bar-list": ['li button.grid-cols-subgrid', "The full row is the bar and its label."],
