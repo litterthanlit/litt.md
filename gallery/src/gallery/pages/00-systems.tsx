@@ -1,7 +1,8 @@
 /**
- * The home page (/, and matterui.dev/systems/): the wall of live parts, in the world you were in last (Matte on a first
- * visit), with every part's name under it and a search (parts-list.tsx). A world row, in reach while you scroll, changes
- * only the material: the same parts in the same places. Nothing here moves or sounds by itself.
+ * The home page (/, and matterui.dev/systems/), in the world you were in last (Matte on a first visit): a headline whose
+ * one word is a real part, changing for the next (home-headline.tsx); a row of worlds, in reach while you scroll; and a
+ * wall led by one large scene from the world, with small parts round it. The scene changes with the world. The small
+ * parts keep their places, so what you see change is the world. Every part's name and a search follow (parts-list.tsx).
  */
 import { useEffect, useRef } from "react";
 import { Toaster } from "@/components/toast";
@@ -14,7 +15,8 @@ import { materialOf, MATERIALS } from "../look";
 import { PartsList } from "../parts-list";
 import { inWorld, pages } from "../registry";
 import { routeHref } from "../route";
-import { HomeTile } from "../home-tile";
+import { HomeHeadline } from "../home-headline";
+import { HomeLead, HomeTile } from "../home-tile";
 
 export const meta: PageMeta = {
   id: "systems",
@@ -27,20 +29,12 @@ export const meta: PageMeta = {
   tiers: ["instant"],
 };
 
-/* Nick is still choosing these words. */
-const headline = (worlds: string) => `Real parts, in ${worlds} worlds. Press one.`;
-
 /* Parts every world has, each one small enough to stand whole in a tile. Their order is the wall's, in every world. */
-const WALL = ["button", "switch", "segmented", "slider", "input", "select", "checkbox", "tabs", "stat", "progress", "number-field", "menu"];
+const WALL = ["button", "switch", "slider", "segmented", "input", "select", "checkbox", "tabs", "progress", "number-field", "menu"];
 
 const WORLD_NAME =
   "matter-target relative inline-flex min-h-7 items-center rounded-control text-small font-title text-fg underline decoration-line underline-offset-4 " +
   "select-none [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
-
-const QUIET =
-  "matter-target relative inline-flex min-h-7 items-center rounded-control text-small text-fg-muted underline decoration-line underline-offset-4 " +
-  "select-none [-webkit-tap-highlight-color:transparent] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 const WORLD =
@@ -66,26 +60,12 @@ export default function HomePage() {
     el.scrollLeft = first?.offsetLeft ?? 0;
   }, [material]);
   return (
+    <WorldContext.Provider value={material}>
+    <MaterialProvider material={material}>
+    {/* No sound outside a world's own pages: Device's keys stay silent here. */}
+    <SoundProvider muted>
     <article aria-labelledby="page-systems" className="grid w-full gap-6 pb-16">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 pt-2">
-        <h1 id="page-systems" tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-          {headline(count)}
-        </h1>
-        <ul aria-label="Start here" className="flex flex-wrap gap-x-5 gap-y-1">
-          {[
-            { label: "Install", route: `${material}/about` },
-            { label: "Blocks", route: "blocks" },
-            { label: "Changelog", route: "changelog" },
-            { label: "Compare worlds", route: "compare-worlds" },
-          ].map((l) => (
-            <li key={l.label}>
-              <a href={routeHref(l.route)} className={QUIET}>
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </header>
+      <HomeHeadline />
 
       {/* Stays in reach as the wall scrolls: under the header where it sticks, at the top on a phone. */}
       <div
@@ -108,22 +88,18 @@ export default function HomePage() {
         ))}
       </div>
 
-      <WorldContext.Provider value={material}>
-        <MaterialProvider material={material}>
-          {/* No sound outside a world's own pages: Device's keys stay silent here. */}
-          <SoundProvider muted>
-            <Toaster>
-              <ul data-home-wall="" aria-label={`Live parts in ${world.name}`} className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-                {wall.map((p) => (
-                  <li key={p.id} className="grid min-w-0">
-                    <HomeTile page={p} href={routeHref(`${material}/${p.id}`)} />
-                  </li>
-                ))}
-              </ul>
-            </Toaster>
-          </SoundProvider>
-        </MaterialProvider>
-      </WorldContext.Provider>
+      <Toaster>
+        <ul data-home-wall="" aria-label={`Live parts in ${world.name}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <li className="grid min-w-0 sm:col-span-2 lg:row-span-2">
+            <HomeLead world={material} href={routeHref(material)} />
+          </li>
+          {wall.map((p) => (
+            <li key={p.id} className="grid min-w-0">
+              <HomeTile page={p} href={routeHref(`${material}/${p.id}`)} />
+            </li>
+          ))}
+        </ul>
+      </Toaster>
 
       <section aria-labelledby="all-parts" className="grid gap-6 pt-12">
         <h2 id="all-parts" className="text-h2 text-fg">
@@ -148,7 +124,15 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        <p>
+          <a href={routeHref("compare-worlds")} className={WORLD_NAME}>
+            Compare worlds
+          </a>
+        </p>
       </section>
     </article>
+    </SoundProvider>
+    </MaterialProvider>
+    </WorldContext.Provider>
   );
 }

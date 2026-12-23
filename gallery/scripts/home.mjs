@@ -6,7 +6,9 @@
  *   node scripts/home.mjs --dist dist
  *
  * It fails when:
- * - the home page does not say how many worlds there are, its first screen shows no part that can be pressed, a change
+ * - the headline does not say every part has a world view, its part does not change, moves what is round it, or changes
+ *   again after a press, under Pause or under reduced motion; the large tile does not show each world's own scene,
+ * - the home page's first screen shows no part that can be pressed, a change
  *   of world moves the wall or the scroll, the names list does not filter as you type or open the first match with
  *   Enter, a tile far off screen still runs, or a phone scrolls sideways,
  * - a part on the wall is cut off or spills from its tile, in any world, at 100% or 200% text, the Button tile's buttons
@@ -201,12 +203,12 @@ const WORLD_COUNT = 7; // worlds.mjs checks every count against look.ts
 for (const phone of [false, true]) {
   const where = phone ? "on a phone" : "on a desktop";
   const { ctx, pg, errors } = await open("systems", { phone });
-  const h1 = await pg.locator("main h1").innerText();
-  check(h1.includes("seven worlds"), `${where}, the home page says what it is in one line ("${h1}")`);
+  const h1 = await pg.locator("main h1").getAttribute("aria-label");
+  check(h1 === "Every part has a world view.", `${where}, the home page says what it is in one line ("${h1}")`);
   const row = pg.getByRole("group", { name: "World" });
   check(await row.getByRole("button").count() === WORLD_COUNT && await row.getByRole("button", { name: "Matte" }).getAttribute("aria-pressed") === "true",
     `${where}, a first visit is in Matte, with every world in the row`);
-  const button = pg.locator('[data-tile="button"] button').first();
+  const button = pg.locator('[data-tile="scene"] button').last();
   await button.waitFor();
   check(await button.evaluate((el) => el.getBoundingClientRect().top < innerHeight), `${where}, the first screen holds a part to press`);
   /* In a short window the last tile is far below. */
@@ -245,6 +247,55 @@ for (const phone of [false, true]) {
   check(await pg.locator('nav[aria-label="Components"]').count() === 0, `${where}, a part's page has no sidebar`);
   for (const e of errors) problems.push(`home ${where}: ${e}`);
 
+  await ctx.close();
+}
+/* ---------- the headline's part changes, and stops when asked ---------- */
+await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: kind === "reduced" ? "reduce" : "no-preference" });
+  await ctx.addInitScript((w) => localStorage.setItem("matter-gallery:world", w), kind === "plain" ? "plain" : "matte");
+  const pg = await ctx.newPage();
+  await pg.goto(`http://localhost:${port}/index.html#systems`, { waitUntil: "networkidle" });
+  const slot = pg.locator("[data-headline-part]");
+  const now = () => slot.getAttribute("data-headline-part");
+  const row = () => pg.locator("[data-world-row]").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const first = await now();
+  const top = await row();
+  if (kind === "press") {
+    await slot.getByRole("button").click();
+    await pg.mouse.move(0, 0);
+    await pg.waitForTimeout(4000);
+    check(await now() === first && await slot.getByRole("button", { name: "Merged" }).isVisible(), "a press on the headline's part keeps it there");
+  } else if (kind === "reduced") {
+    await pg.waitForTimeout(4000);
+    check(await now() === first, "under reduced motion the headline's part stays until asked");
+    await pg.getByRole("button", { name: "Next part" }).click();
+    check(await now() !== first, "under reduced motion, Next part changes it");
+  } else {
+    const seen = new Set([first]);
+    const tops = new Set([top]);
+    for (let i = 0; i < 40 && seen.size < 4; i++) { await pg.waitForTimeout(400); seen.add(await now()); tops.add(await row()); }
+    check(seen.size === 4 && tops.size === 1, `${kind}: the headline goes through its four parts and moves nothing under it (${[...seen].join(", ")}; row at ${[...tops].join(", ")})`);
+    await pg.getByRole("button", { name: "Pause" }).click();
+    await pg.mouse.move(0, 0);
+    const held = await now();
+    await pg.waitForTimeout(4000);
+    check(await now() === held, `${kind}: Pause holds the headline's part`);
+  }
+  await ctx.close();
+}));
+
+/* ---------- the large tile is each world's own ---------- */
+{
+  const { ctx, pg } = await open("systems");
+  const names = new Set();
+  for (const b of await pg.getByRole("group", { name: "World" }).getByRole("button").all()) {
+    await b.click();
+    const link = pg.locator("[data-tile=scene] > a");
+    const world = await b.innerText();
+    await link.filter({ hasText: new RegExp(`^${world}, `) }).waitFor();
+    names.add(await link.innerText());
+  }
+  check(names.size === WORLD_COUNT, `the large tile shows a scene of each world (${[...names].join("; ")})`);
   await ctx.close();
 }
 {

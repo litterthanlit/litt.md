@@ -495,7 +495,7 @@
       "hash": "7d7d391ed10df43d"
     },
     "device-progress": {
-      "version": "2027.02.05",
+      "version": "2027.03.08",
       "hash": "e58794b2c3aa4d40"
     },
     "device-rack": {
@@ -955,8 +955,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "flat-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.08",
+      "hash": "d6bc2aa1986cdd91"
     },
     "flat-range-chart": {
       "version": "2027.02.24",
@@ -1391,8 +1391,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "heat-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.08",
+      "hash": "d6bc2aa1986cdd91"
     },
     "heat-pursuit-meter": {
       "version": "2026.12.18.2",
@@ -1831,8 +1831,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "matte-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.08",
+      "hash": "d6bc2aa1986cdd91"
     },
     "matte-range-chart": {
       "version": "2027.02.24",
@@ -2255,8 +2255,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "plain-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.08",
+      "hash": "d6bc2aa1986cdd91"
     },
     "plain-range-chart": {
       "version": "2027.02.24",
@@ -2647,8 +2647,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "press-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.08",
+      "hash": "d6bc2aa1986cdd91"
     },
     "press-range-chart": {
       "version": "2027.02.24",
@@ -2783,8 +2783,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "progress": {
-      "version": "2027.02.05",
-      "hash": "5262df0328380677"
+      "version": "2027.03.08",
+      "hash": "747ca67c72756555"
     },
     "projects": {
       "version": "2027.02.24",
@@ -3059,8 +3059,8 @@
       "hash": "7d7d391ed10df43d"
     },
     "rack-progress": {
-      "version": "2027.02.05",
-      "hash": "5aeb892922430734"
+      "version": "2027.03.08",
+      "hash": "d6bc2aa1986cdd91"
     },
     "rack-range-chart": {
       "version": "2027.02.24",
