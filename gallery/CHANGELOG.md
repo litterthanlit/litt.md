@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-16 · Matte's own Team screen
+
+- **changed** `team`: Matte draws its own screen: the count of people in words over the seats left, one card with a row for each person that opens in place to their role, their address and Remove, and the open invites as rows under it. The block now also exports `useTeam`, `InviteDialog`, `ROLES`, `SEATS`, `count` and the `Member` and `Role` types, and `InviteDialog` takes `large`. Each entry of `ROLES` holds `may` in place of the sentence `can`. Other worlds look as before.
+
 ## 2027-03-15 · Readable roles in Device, and charts in a scaled preview
 
 - **fixed** `team`: In Device the role pickers are wide enough for their words. The two step keys used to leave room for one letter. Nothing to change in your code.
