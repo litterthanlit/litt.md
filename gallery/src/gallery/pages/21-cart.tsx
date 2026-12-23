@@ -165,7 +165,7 @@ export default function CartPage() {
           tier="responsive"
           align="start"
           code="AddDemo"
-          caption="Press Add to cart. The spinner holds the button's place while the store answers, then it says Added with a check for two seconds; both labels share one cell, so the box keeps its size. The bag's count rolls where the cart lives, and the toast says what was added with View cart. The cart does not open by itself, and nothing flies to it."
+          caption="Press Add to cart. The button shows it is working while the store answers (in Press it stays down, elsewhere it spins), then it says Added with a check for two seconds; both labels share one cell, so the box keeps its size. The bag's count rolls where the cart lives, and the toast says what was added with View cart. The cart does not open by itself, and nothing flies to it."
         >
           <AddDemo />
         </Stage>

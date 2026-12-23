@@ -97,7 +97,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
     line: "Lit and solid, for product UI, settings and dashboards",
     hero: "dashboard",
     foundations: {
-      color: "Warm stone neutrals at one hue, and Blue 4, its own accent, as the one fill. A project may ask for monochrome or pink.",
+      color: "A mist blue body with white keys, and Blue 4, its own accent, as the one fill. A project may ask for monochrome or pink.",
       type: "Helvetica Neue in three weights by role: text and small words 400, titles 500, figures 600. Nothing above 18px.",
       light: "One light from the top. Blocks rise from sunken trays, caps ride in slots, glass floats over the page.",
       shape: "Controls 4px, surfaces 8px, pills only for avatars and icon-only buttons, every corner concentric.",
@@ -107,7 +107,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
       "One light from above: every raised thing catches it on its top edge and casts below.",
       "Glass that floats: overlays are frosted, lit and ringed, over anything.",
       "Caps in slots: a slider's cap rides in a slot and casts 3px, a thing you can hold.",
-      "A press that sinks: a pressed block goes half a pixel down and its cast tightens.",
+      "A press that sinks: a key goes down under the finger, and stays down while it works.",
     ],
   },
   {

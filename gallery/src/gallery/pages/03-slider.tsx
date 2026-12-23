@@ -940,7 +940,7 @@ export default function SliderPage() {
             title: "Canary traffic",
             code: "CanaryTrafficDemo",
             caption:
-              "Route production traffic to 4f9c2e1 in 5% steps. Press's cap rides inside a cut-in stone slot.",
+              "Route production traffic to 4f9c2e1 in 5% steps. Press's cap rides inside a cut-in slot.",
           },
           flat: {
             demo: <TextSizeDemo />,

@@ -363,6 +363,14 @@ const pairs = [
   ]),
 ];
 let contrastChecks = 0;
+/* Press's ring also sits against its own keys, far lighter than the night ground, and its chart marks on the plot floor. */
+for (const [theme, map] of [["light", light], ["dark", dark]]) {
+  for (const [fg, bg, note] of [["--focus", "--block", "focus ring on a Press key"], ...["blue", "amber", "teal", "violet", "rose"].map((h) => [`--data-${h}`, "--plot", "chart mark on the plot floor"])]) {
+    const r = ratio(map.get(fg), map.get(bg));
+    contrastChecks++;
+    if (!(r >= 3)) fail(`${theme}: ${fg} on ${bg} is ${r.toFixed(2)}:1, needs 3:1 (${note})`);
+  }
+}
 for (const [theme, map] of THEMES) {
   for (const [fgName, bgs, min, note] of pairs) {
     for (const bgName of bgs) {
