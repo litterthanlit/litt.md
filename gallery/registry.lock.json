@@ -20,7 +20,7 @@
     },
     "agent": {
       "version": "2027.03.13",
-      "hash": "b6682550eec0cd47"
+      "hash": "e850d6826f4263f2"
     },
     "agent-mark": {
       "version": "2027.03.11",
@@ -623,8 +623,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "device-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "device-tool-permissions": {
       "version": "2027.02.08",
@@ -1087,8 +1087,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "flat-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "flat-tool-permissions": {
       "version": "2027.02.08",
@@ -1519,8 +1519,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "heat-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "heat-tooltip": {
       "version": "2027.02.02",
@@ -1959,8 +1959,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "matte-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "matte-tooltip": {
       "version": "2027.02.05",
@@ -2387,8 +2387,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "plain-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "plain-tooltip": {
       "version": "2027.02.02",
@@ -2783,8 +2783,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "press-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "press-tooltip": {
       "version": "2027.02.02",
@@ -3203,8 +3203,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "rack-tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "rack-tooltip": {
       "version": "2027.02.02",
@@ -3355,8 +3355,8 @@
       "hash": "2898dc98b85a4b8b"
     },
     "tool-call": {
-      "version": "2027.02.24",
-      "hash": "4f3b11583b79e5c5"
+      "version": "2027.03.13",
+      "hash": "6e1e413de37a17d0"
     },
     "tool-permissions": {
       "version": "2027.02.08",

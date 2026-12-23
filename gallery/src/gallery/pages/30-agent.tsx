@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   order: 30.5, group: "Blocks",
   verbs: ["watch", "type"],
   summary:
-    "Matter, a studio's agent, fixes the failing Halo build and waits for you at the deploy. Beside the chat stands the thing it made most recently: the changed files after the edit, then the site once the build passes. On a phone the work fills the screen and words come from the bottom.",
+    "Matter, a studio's agent, fixes the failing Halo build and waits for you at the deploy. At any moment there is the work, one sentence and one thing to do; how it got there folds into one line. On a phone the work fills the screen and words come from the bottom.",
   tiers: ["instant", "responsive"],
   block: "agent",
 };
@@ -60,7 +60,7 @@ export default function AgentPage() {
         size="lg"
         code="DesktopDemo"
         onReplay={replayRun}
-        caption="The stage is empty until Matter has made something, so the chat starts with the whole frame. After the edit the changed files stand beside it, with Keep and Undo. Once the build passes the site takes their place, and the files are one press away. The other runs open from the words that count them. While the approval waits, its answer is the one accent fill."
+        caption="The chat starts with the whole frame, because nothing is made yet. After the edit the changed files stand beside it, with Keep and Undo. Once the build passes the site takes their place, and the files are one press away. The thought, the plan and the calls are behind one grey line. The question names the command it will run, and its answer is the one accent fill."
       >
         <div className="w-full min-w-0">
           <DesktopDemo key={run} onRestart={replayRun} />

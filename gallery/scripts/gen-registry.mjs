@@ -1450,7 +1450,7 @@ const COPY = {
   },
   agent: {
     title: "Agent block",
-    description: "A chat with an agent beside the work it makes, as one screen: the conversation with its plan, tool calls and approval, then the changed files with Keep and Undo, then a preview of the site. On a phone the work fills the screen and the question, the message field and the conversation come from the bottom. A scripted run plays every state without a model and waits for you at the approval.",
+    description: "A chat with an agent beside the work it makes, as one screen: one line that folds the thought, the plan and the tool calls, one sentence, and the question before it deploys. The work is the changed files with Keep and Undo, then a preview of the site. On a phone the work fills the screen and the question, the message field and the conversation come from the bottom. A scripted run plays every state without a model and waits for you at the question.",
     docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the layout follows the box, and the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and Screen and replace useRun with your stream. The preview's words are at SITE at the top of the file; pass your own picture as the picture prop, or leave it out for words alone.",
   },
   "agent-workspace": {
