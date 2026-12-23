@@ -20,7 +20,8 @@
  *               --weight-label 600 (figures, typed digits). Nothing at 700 or more or below 400, no
  *               font-medium, -semibold or -bold (font-title and font-label are the role
  *               utilities), no 600 at the caption size, Google Fonts loads only
- *               400, 500 and 600 (the mono too, for Device's full mono).
+ *               400, 500 and 600 (the mono too, for Device's full mono). One exception: Matte's one big figure is
+ *               var(--matte-w-figure), 380, set on --type-figure-weight in Matte's own block and nowhere else.
  * 7. Radius:    corners are 0, --radius-control (4), --radius-surface (control + 4) or pill, and a block set
  *               2px into a control takes the control radius less 2px. R9's one exception for parts: Device's em
  *               radii (--radius-plate 1.25em, --radius-well 1.05em, --radius-key 0.7em, --radius-chip 0.4em) are
@@ -480,6 +481,9 @@ const bigVar = (v) => /^var\(--type-(display|h1|figure)-weight\)$/.exec(v)?.[1];
 const okWeight = (v) => ["400", "500", "600", "normal", "inherit", "initial", "unset"].includes(v) || !!roleVar(v) || !!bigVar(v);
 const weightOf = (v) => (roleVar(v) ? ROLE_WEIGHTS[roleVar(v)] : /^\d+$/.test(v) ? Number(v) : v === "normal" ? 400 : NaN);
 const tokenDecls = strip(css);
+/* R8's one value under 400: Matte's big figure (380, checked in 20), on this one token, once, in Matte's own block. */
+const MATTE_FIGURE = "var(--matte-w-figure)";
+const matteFigure = decls(block(MATTE_RE) ?? "").get("--type-figure-weight") === MATTE_FIGURE;
 for (const [n, want] of Object.entries(ROLE_WEIGHTS)) {
   const v = (tokenDecls.match(new RegExp(`(?<![\\w-])${n}\\s*:\\s*([^;]+);`)) || [])[1]?.trim();
   if (Number(v) !== want) weightFails.push(`tokens.css: ${n} is ${v ?? "missing"}, must be ${want}`);
@@ -497,7 +501,7 @@ const TITLE_STEPS = ["display", "h1", "h2", "h3", "h4", "figure", "figure-lg"];
     const inFlatLike = [...flatBlock.matchAll(new RegExp(`(?<![\\w-])${n}\\s*:\\s*([^;]+);`, "g"))].map((m) => m[1].trim());
     for (const v of inFlatLike) if (v !== "var(--weight-label)" && v !== "var(--weight-title)") weightFails.push(`tokens.css: a Flat-like ${n} is ${v}, must be var(--weight-label)`);
     const elsewhere = all.slice(1).filter((v) => v !== "var(--weight-title)").length - inFlatLike.filter((v) => v !== "var(--weight-title)").length;
-    if (elsewhere > 0) weightFails.push(`tokens.css: ${n} is lifted outside Flat's block (only Flat may set it to the label weight)`);
+    if (elsewhere > (step === "figure" && matteFigure ? 1 : 0)) weightFails.push(`tokens.css: ${n} is lifted outside Flat's block (only Flat may set it to the label weight${step === "figure" ? `, and only Matte's own block to ${MATTE_FIGURE}` : ""})`);
   }
 }
 const captionSize = (v) => /^var\(--type-caption-size\)$/.test(v) || /^(?:0?\.8125rem|0?\.75rem|1[23]px|1[01]px|[0-9]px)$/.test(v);
@@ -512,7 +516,7 @@ for (const f of assetFiles) {
   for (const m of text.matchAll(/(--[\w-]*weight[\w-]*)\s*:\s*([^;]+);/g)) {
     const [name, v] = [m[1], m[2].trim()];
     if (/^--weight(?:-|$)/.test(name) && !(name in ROLE_WEIGHTS)) weightFails.push(`${f}: defines ${name} (only --weight, --weight-title and --weight-label exist)`);
-    else if (!okWeight(v)) weightFails.push(`${f}: ${name} is ${v} (only 400, 500, 600 or a role token)`);
+    else if (!okWeight(v) && !(f === "assets/tokens.css" && name === "--type-figure-weight" && v === MATTE_FIGURE)) weightFails.push(`${f}: ${name} is ${v} (only 400, 500, 600 or a role token)`);
     // A type step's weight follows its role: titles for display to h4, text for the rest: the small words step back.
     const step = /^--text-([\w-]+?)--font-weight$/.exec(name)?.[1];
     if (step) {
@@ -541,7 +545,7 @@ for (const f of assetFiles) {
   }
   for (const m of text.matchAll(/\bfont-(thin|extralight|light|medium|semibold|bold|extrabold|black)\b/g)) weightFails.push(`${f}: uses ${m[0]} (use font-normal, font-title or font-label)`);
 }
-weightFails.length ? weightFails.forEach(fail) : ok(`weights by role in ${assetFiles.length} asset files: 400 text and small words, 500 titles, 600 figures, nothing else`);
+weightFails.length ? weightFails.forEach(fail) : ok(`weights by role in ${assetFiles.length} asset files: 400 text and small words, 500 titles, 600 figures, Matte's one figure at 380, nothing else`);
 
 // 7. Radius ---------------------------------------------------------------
 console.log("Radius (control 4, surface 8, pill)");
@@ -1334,7 +1338,8 @@ console.log('Matte (data-material="matte")');
     }
     for (const n of ["spring-expressive", "dur-expressive", "ease-expressive"]) if (q.get(`--${n}`) ?.replace(/\s+/g, "") !== tok(`--${n}`)?.replace(/\s+/g, "")) matteFails.push(`matte: --${n} is ${q.get(`--${n}`) ?? "unset"}, not :root's (calm lands without Flat's extra bounce)`);
     if (tok("--ease-out")?.replace(/\s+/g, "") !== "cubic-bezier(0.23,1,0.32,1)") matteFails.push("tokens.css: --ease-out is not cubic-bezier(.23, 1, .32, 1), the calm ease");
-    for (const [n, want] of [["--matte-w-body", "380"], ["--matte-w-title", "450"], ["--matte-w-figure", "300"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
+    for (const [n, want] of [["--matte-w-body", "380"], ["--matte-w-title", "450"], ["--matte-w-figure", "380"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
+    if (q.get("--type-figure-weight") !== "var(--matte-w-figure)") matteFails.push(`matte: --type-figure-weight is ${q.get("--type-figure-weight") ?? "unset"}, must be var(--matte-w-figure), so an install draws the figure the gallery shows`);
     if (!/#[0-9a-f]{3,8}\b/i.test(strip(block(MATTE_RE) ?? "")) === false) matteFails.push("the calm block holds a hex value; hexes live in the --matte-* tokens above it");
     /* The bridge lives in the calm block alone. */
     const bridgeRe = /var\(--(?:background|foreground|card|muted-foreground|border|primary|primary-foreground|ring|radius)(?![\w-])/g;

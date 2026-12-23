@@ -2746,11 +2746,12 @@
   --control-pad-lg: 22px;
   --button-pad-lg: 22px;
   --matte-h-row: 42px;
-  /* Geist at 380 for text, 450 for titles and 300 for the one big figure: the reference's three weights, kept as tokens
-     here and put to the roles by the gallery's stylesheet (R8 holds tokens.css to 400, 500 and 600). */
+  /* Geist at 380 for text and for the one big figure, 450 for titles: two weights, the figure's size doing its work.
+     The figure takes its 380 below (R8's one exception under 400; static Geist draws it at 400). Text and titles are
+     put to the roles by the gallery's stylesheet, and keep 400 and 500 here. */
   --matte-w-body: 380;
   --matte-w-title: 450;
-  --matte-w-figure: 300;
+  --matte-w-figure: 380;
   --type-display-size: 2.5rem;     /* 40 */
   --type-display-leading: 2.75rem;  /* 44 */
   --type-display-tracking: -0.035em;
@@ -2780,7 +2781,7 @@
   --type-figure-size: 2.25rem;     /* 36 */
   --type-figure-leading: 1.1;
   --type-figure-tracking: -0.03em;
-  --type-figure-weight: var(--weight-title);
+  --type-figure-weight: var(--matte-w-figure);
   --type-figure-lg-size: 3rem;     /* 48 */
   /* Motion: the reference's ease is --ease-out already. A press and a toggle take 160ms, a menu 180ms and a panel 300ms
      (tokens, for the parts that draw them); the expressive tier lands without bounce, 0.12 as everywhere but Flat. */

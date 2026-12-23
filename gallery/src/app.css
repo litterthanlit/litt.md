@@ -197,14 +197,13 @@
   background-color: transparent;
 }
 
-/* Matte's three Geist weights: 380 for body, 450 for titles, 300 for the one big figure. Weight by role (R8) holds
-   400, 500 and 600 in the shipped tokens, so the gallery sets the three here from tokens.css's --matte-w-* values (named
-   without "weight", which the check reads); the registry stylesheet keeps 400 and 500 until R8 is amended. */
+/* Matte's Geist weights for text (380) and titles (450). Weight by role (R8) holds 400, 500 and 600 in the shipped
+   tokens, so the gallery sets these two here from tokens.css's --matte-w-* values (named without "weight", which the
+   check reads); the registry stylesheet keeps 400 and 500. The one big figure's 380 ships in tokens.css itself. */
 /* Doubled, as the matte block is, so these beat it. */
 :root[data-material="matte"][data-material="matte"],
 [data-material="matte"][data-material="matte"] {
   --weight: var(--matte-w-body);
   --weight-title: var(--matte-w-title);
   --weight-label: var(--matte-w-title);
-  --type-figure-weight: var(--matte-w-figure);
 }
