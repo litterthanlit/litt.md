@@ -6,10 +6,11 @@
  * - gap: strokes knocked out of the line by a mask, never painted in a background color, so the icon works on any
  *   surface, glass included.
  * - over: a line that passes through that gap, such as the slash of the eye.
- * - dot: a small filled mark, such as the point of an i.
+ * - dot: a small filled mark, such as the point of an i, or the solid warning triangle.
  * Corners bend by about 1.6 units, and arrowheads and chevrons less, so they still point. Every icon stays inside 1 to
  * 23. Parts that do not touch leave a gap that survives at 12px.
- * One exception is solid: a step that is done or failed (StatusIcon), so the state reads before its shape does.
+ * Two exceptions are solid, so the state reads before its shape does: a step that is done or failed (StatusIcon), and
+ * the warning triangle, whose yellow is too light for a line.
  * Decorative unless labelled: an icon-only button names itself with aria-label.
  */
 import { useId, type ReactNode, type SVGProps } from "react";
@@ -61,7 +62,7 @@ export const ShrinkIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M21 3L14
 export const UndoIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M9 4L4.25 8.75Q4 9 4.25 9.25L9 14M4 9L14.5 9A5.25 5.25 0 0 1 14.5 19.5L8.5 19.5" }} />;
 export const RedoIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M15 4L19.75 8.75Q20 9 19.75 9.25L15 14M20 9L9.5 9A5.25 5.25 0 0 0 9.5 19.5L15.5 19.5" }} />;
 export const RetryIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M20 12A8 8 0 1 1 17.6 6.3L20 8.6M20 3L20 8.25Q20 8.6 19.65 8.6L14.4 8.6" }} />;
-export const LogOutIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M10.5 4L4.35 4Q4 4 4 4.35L4 19.65Q4 20 4.35 20L10.5 20M9.5 12L20.5 12M16 7L20.75 11.75Q21 12 20.75 12.25L16 17" }} />;
+export const LogOutIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M10.5 4L5.6 4Q4 4 4 5.6L4 18.4Q4 20 5.6 20L10.5 20M9.5 12L20.5 12M16 7L20.75 11.75Q21 12 20.75 12.25L16 17" }} />;
 
 /* Actions: what a control does. */
 export const SearchIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 10A7 7 0 0 1 17 10A7 7 0 0 1 3 10ZM15 15L21 21" }} />;
@@ -72,8 +73,8 @@ export const CheckIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M4 12.5L8
 export const EditIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M15.37 4.63Q16.5 3.5 17.63 4.63L19.37 6.37Q20.5 7.5 19.37 8.63L8.84 19.16Q8.5 19.5 8.02 19.6L5.75 20.05Q3.5 20.5 3.95 18.25L4.4 15.98Q4.5 15.5 4.84 15.16ZM13.2 6.8L17.2 10.8" }} />;
 export const CopyIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M9 10.6Q9 9 10.6 9L19.4 9Q21 9 21 10.6L21 19.4Q21 21 19.4 21L10.6 21Q9 21 9 19.4ZM15.5 3.5L5.1 3.5Q3.5 3.5 3.5 5.1L3.5 15.5" }} />;
 export const LinkIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M10.5 7.5L12.8 5.2A4.24 4.24 0 0 1 18.8 11.2L16.5 13.5M13.5 16.5L11.2 18.8A4.24 4.24 0 0 1 5.2 12.8L7.5 10.5M9.3 14.7L14.7 9.3" }} />;
-export const ShareIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12 15L12 3.5M7 8L11.75 3.25Q12 3 12.25 3.25L17 8M4 13L4 20.15Q4 20.5 4.35 20.5L19.65 20.5Q20 20.5 20 20.15L20 13" }} />;
-export const DownloadIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12 3L12 14.5M7 10L11.75 14.75Q12 15 12.25 14.75L17 10M4 13L4 20.15Q4 20.5 4.35 20.5L19.65 20.5Q20 20.5 20 20.15L20 13" }} />;
+export const ShareIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12 15L12 3.5M7 8L11.75 3.25Q12 3 12.25 3.25L17 8M4 13L4 18.9Q4 20.5 5.6 20.5L18.4 20.5Q20 20.5 20 18.9L20 13" }} />;
+export const DownloadIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12 3L12 14.5M7 10L11.75 14.75Q12 15 12.25 14.75L17 10M4 13L4 18.9Q4 20.5 5.6 20.5L18.4 20.5Q20 20.5 20 18.9L20 13" }} />;
 export const SendIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3.63 5.17Q3 3.2 4.87 4.08L19.88 11.19Q21.6 12 19.88 12.81L4.87 19.92Q3 20.8 3.63 18.83L5.71 12.27Q5.8 12 5.71 11.73ZM5.8 12L12.5 12" }} />;
 export const PaperclipIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M20 11L11.7 19.3A4.91 4.91 0 0 1 4.75 12.35L13.2 3.9A3.3 3.3 0 0 1 17.85 8.55L9.6 16.8" }} />;
 export const TrashIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 7.4L21 7.4M9 7.4L9 4.3Q9 3 10.3 3L13.7 3Q15 3 15 4.3L15 7.4M5.2 11.2L5.2 19.7Q5.2 21 6.5 21L17.5 21Q18.8 21 18.8 19.7L18.8 11.2" }} />;
@@ -117,7 +118,7 @@ export const InfoIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 
 export const AlertIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 7.2L12 12.5", dot: "M10.6 16.2a1.4 1.4 0 1 1 2.8 0a1.4 1.4 0 1 1 -2.8 0z" }} />;
 export const CheckCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8 12.4L9.72 14.12Q11 15.4 12.11 13.97L16 9" }} />;
 export const XCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8.8 8.8L15.2 15.2M15.2 8.8L8.8 15.2" }} />;
-export const WarningIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M11.22 4.19Q12 2.8 12.78 4.19L21.24 19.16Q22 20.5 20.46 20.5L3.54 20.5Q2 20.5 2.76 19.16ZM12 9L12 13.4", dot: "M10.7 16.8a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0z" }} />;
+export const WarningIcon = (p: IconProps) => <Icon {...p} draw={{ dot: "M10.26 3.65Q12 0.57 13.74 3.65L22.2 18.62Q23.88 21.6 20.46 21.6L3.54 21.6Q0.12 21.6 1.8 18.62ZM10.8 9L10.8 13.2A1.2 1.2 0 0 0 13.2 13.2L13.2 9A1.2 1.2 0 0 0 10.8 9ZM10.7 16.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z" }} />;
 export const HelpIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM9.2 9.4A2.8 2.8 0 1 1 13.4 11.8C12.5 12.4 12 12.9 12 14", dot: "M10.7 17a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0z" }} />;
 export const BellIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M6 17L6 10A6 6 0 0 1 18 10L18 17M3 17L21 17M10 21L14 21" }} />;
 export const ClockIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 6.8L12 11.1Q12 12 12.77 12.47L15.6 14.2" }} />;
@@ -128,7 +129,7 @@ export const ShieldIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12.53 2
 export const KeyIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3.4 16A4.6 4.6 0 0 1 12.6 16A4.6 4.6 0 0 1 3.4 16ZM11.3 12.7L20.5 3.5M16 8L19.4 11.4" }} />;
 export const FlagIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M5 21.5L5 5.1Q5 3.5 6.6 3.5L17.09 3.5Q20 3.5 18.44 5.96L17.05 8.14Q16.5 9 17.05 9.86L18.44 12.04Q20 14.5 17.09 14.5L5 14.5" }} />;
 export const CloudIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M7 18.6A4.2 4.2 0 0 1 5.24 10.64Q6.2 10.3 6.51 9.33A6 6 0 0 1 17.34 8.78Q17.7 9.6 18.56 9.87A4.55 4.55 0 0 1 17 18.6L7 18.6Z" }} />;
-export const SunIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8.3 12A3.7 3.7 0 0 1 15.7 12A3.7 3.7 0 0 1 8.3 12ZM12 2L12 4.6M12 19.4L12 22M2 12L4.6 12M19.4 12L22 12M4.9 4.9L6.75 6.75M17.25 17.25L19.1 19.1M4.9 19.1L6.75 17.25M17.25 6.75L19.1 4.9" }} />;
+export const SunIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8.3 12A3.7 3.7 0 0 1 15.7 12A3.7 3.7 0 0 1 8.3 12ZM12 2.1L12 4.6M12 19.4L12 21.9M2.1 12L4.6 12M19.4 12L21.9 12M4.9 4.9L6.75 6.75M17.25 17.25L19.1 19.1M4.9 19.1L6.75 17.25M17.25 6.75L19.1 4.9" }} />;
 export const MoonIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M19.47 14.35A8.6 8.6 0 0 1 9.65 4.53Q9.8 3.8 9.09 4.01A8.6 8.6 0 1 0 19.99 14.91Q20.2 14.2 19.47 14.35Z" }} />;
 export const SparkleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12.16 3.65C13.1 8.07 15.93 10.9 20.35 11.84Q21.2 12 20.35 12.16C15.93 13.1 13.1 15.93 12.16 20.35Q12 21.2 11.84 20.35C10.9 15.93 8.07 13.1 3.65 12.16Q2.8 12 3.65 11.84C8.07 10.9 10.9 8.07 11.84 3.65Q12 2.8 12.16 3.65Z" }} />;
 export const LightbulbIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M9 16.55L9 16C9 14.4 8 13.6 7.1 12.6A6.2 6.2 0 1 1 16.9 12.6C16 13.6 15 14.4 15 16L15 16.55Q15 17 14.55 17L9.45 17Q9 17 9 16.55ZM9.8 21.2L14.2 21.2" }} />;

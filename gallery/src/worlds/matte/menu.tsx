@@ -6,7 +6,7 @@
  *   inside the panel's 4px inset. 14px words at 380 in the quiet ink, the ink itself under the hand or the keys, on one
  *   grey well that glides between rows (--matte-well, never blue, no ring; the words and the glide say which row). A touch
  *   fills the row on press.
- * - Icons sit in a 16px cell in --matte-icon, a filled grey, and take the red of a destructive row. A hint at the end of a
+ * - Icons sit in a 16px cell in --matte-icon, a grey, and take the red of a destructive row. A hint at the end of a
  *   row is 12px grey words. A destructive row is red words (--danger), the one place red is a row's own colour.
  * - A separator is a gap, except before a destructive row, where it is a 1px hairline (--line) inset 8px. A group label is a 13px grey sentence, never capitals.
  * - Opens from its trigger on 180ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 with its transform-origin on

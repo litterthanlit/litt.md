@@ -27,7 +27,7 @@ export const meta: PageMeta = {
   group: "Actions",
   verbs: ["select"],
   summary:
-    "Ninety-nine icons and the status mark, drawn by hand on a 24-unit grid in the text color. Each is one line, 2.2 units wide with round ends and round corners, so an icon weighs what the words beside it weigh. Arrowheads bend less, so they still point. A done or failed step is solid, so its state reads before its shape. Each icon starts from one of four keylines, so a circle, a square and a box read the same size in a row. They are still: an icon never spins, pulses or draws itself in.",
+    "Ninety-nine icons and the status mark, drawn by hand on a 24-unit grid in the text color. Each is one line, 2.2 units wide with round ends and round corners, so an icon weighs what the words beside it weigh. Arrowheads bend less, so they still point. A done or failed step and the warning triangle are solid, so the state reads before the shape. Each icon starts from one of four keylines, so a circle, a square and a box read the same size in a row. They are still: an icon never spins, pulses or draws itself in.",
   tiers: [],
 };
 

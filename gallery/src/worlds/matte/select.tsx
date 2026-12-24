@@ -1,6 +1,6 @@
 /**
  * Select, Matte's body. The trigger is the input's grey well (44px, 14px corner, a 0.5px ring, no border); open or
- * focused it turns to paper under the 2px blue ring, and the chevron is a filled grey icon (--matte-icon). The list is a
+ * focused it turns to paper under the 2px blue ring, and the chevron is a grey icon (--matte-icon). The list is a
  * paper popover at an 18px corner held by the pop shadow (a 0.5px ring and an inset top glow), rows 42px high at a 12px
  * corner (concentric with the 6px pad), the picked row in ink with an ink check. Keyboard, positioning and the gliding
  * highlight are the contract's (select.tsx).

@@ -188,7 +188,7 @@
     },
     "depth-image-export": {
       "version": "2027.03.18",
-      "hash": "ea50666be06e7cf2"
+      "hash": "eb70fa6396fab12e"
     },
     "depth-parallel": {
       "version": "2027.03.18",
@@ -363,8 +363,8 @@
       "hash": "29811ebecfd186d6"
     },
     "device-file-browser": {
-      "version": "2027.03.11",
-      "hash": "683a99b2bdd5bf5f"
+      "version": "2027.03.18",
+      "hash": "800598956f448ab7"
     },
     "device-file-changes": {
       "version": "2027.03.18",
@@ -408,7 +408,7 @@
     },
     "device-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "device-input": {
       "version": "2027.03.11",
@@ -667,8 +667,8 @@
       "hash": "ea6a8ed1c3f5d27e"
     },
     "file-browser": {
-      "version": "2027.03.11",
-      "hash": "683a99b2bdd5bf5f"
+      "version": "2027.03.18",
+      "hash": "800598956f448ab7"
     },
     "file-changes": {
       "version": "2027.03.18",
@@ -872,7 +872,7 @@
     },
     "flat-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "flat-input": {
       "version": "2027.03.11",
@@ -1312,7 +1312,7 @@
     },
     "heat-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "heat-input": {
       "version": "2027.03.11",
@@ -1548,7 +1548,7 @@
     },
     "icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "input": {
       "version": "2027.03.17",
@@ -1760,7 +1760,7 @@
     },
     "matte-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "matte-input": {
       "version": "2027.03.17",
@@ -1804,7 +1804,7 @@
     },
     "matte-menu": {
       "version": "2027.03.18",
-      "hash": "e526346ac2912098"
+      "hash": "ba434b4c78a4fd79"
     },
     "matte-message": {
       "version": "2027.02.24",
@@ -1884,7 +1884,7 @@
     },
     "matte-select": {
       "version": "2027.03.18",
-      "hash": "919ade32e6ddf443"
+      "hash": "f33bb01ceba1d2dd"
     },
     "matte-shopify": {
       "version": "2027.02.23",
@@ -1988,7 +1988,7 @@
     },
     "menu": {
       "version": "2027.03.18",
-      "hash": "14f122e76df21954"
+      "hash": "f64c0eb71ec7d051"
     },
     "message": {
       "version": "2027.02.24",
@@ -2188,7 +2188,7 @@
     },
     "plain-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "plain-input": {
       "version": "2027.03.11",
@@ -2584,7 +2584,7 @@
     },
     "press-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "press-input": {
       "version": "2027.03.11",
@@ -3000,7 +3000,7 @@
     },
     "rack-icons": {
       "version": "2027.03.18",
-      "hash": "76698c53b79349f9"
+      "hash": "8c2afd620ccf841f"
     },
     "rack-input": {
       "version": "2027.03.11",
@@ -3256,7 +3256,7 @@
     },
     "select": {
       "version": "2027.03.18",
-      "hash": "1a53a9daf70ced44"
+      "hash": "8cb8bf4feb42b063"
     },
     "settings": {
       "version": "2027.03.18",

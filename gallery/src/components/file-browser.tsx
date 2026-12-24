@@ -23,6 +23,7 @@ import {
 } from "react";
 import { useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
+import { ArrowDownIcon, ArrowUpIcon } from "./icons";
 
 export type FileItem = {
   /** Unique id across the list. */
@@ -193,11 +194,6 @@ function FileRowContent({
   );
 }
 
-const CAP_GLYPHS: Record<"up" | "down", ReactNode> = {
-  up: <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />,
-  down: <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" />,
-};
-
 function MicroKey({
   cap,
   pressed,
@@ -231,14 +227,10 @@ function MicroKey({
         <span data-part="lettering" className="text-caption leading-none">
           space
         </span>
+      ) : cap === "up" ? (
+        <ArrowUpIcon size={14} />
       ) : (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 16 16"
-          className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]"
-        >
-          {CAP_GLYPHS[cap]}
-        </svg>
+        <ArrowDownIcon size={14} />
       )}
     </button>
   );
