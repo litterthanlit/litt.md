@@ -133,8 +133,10 @@ export function Deployment({ failsAt }: DeploymentProps) {
   const lines = useBuild(run, stopped, script);
   const finished = lines.length === script.length;
   const state: State = finished ? (fails ? "Failed" : "Ready") : stopped ? "Cancelled" : "Building";
+  /* How many of the lines are work done: the error a failed build ends on is not. */
+  const done = state === "Failed" ? lines.length - 1 : lines.length;
   /* The step the build is in: the first one not yet written out. A finished build has none; a failed one stops in its step. */
-  const at = state === "Ready" ? STEPS.length : Math.max(0, STEPS.findIndex((step) => lines.length < step.to));
+  const at = state === "Ready" ? STEPS.length : Math.max(0, STEPS.findIndex((step) => done < step.to));
   const redeploy = () => {
     setStopped(false);
     setRun((r) => r + 1);
@@ -149,8 +151,8 @@ export function Deployment({ failsAt }: DeploymentProps) {
       state={state}
       at={at}
       step={STEPS[at]?.label ?? ""}
-      steps={STEPS.map((s) => ({ label: s.label, done: Math.max(0, Math.min(1, (lines.length - s.from) / (s.to - s.from))) }))}
-      progress={lines.length / script.length}
+      steps={STEPS.map((s) => ({ label: s.label, done: Math.max(0, Math.min(1, (done - s.from) / (s.to - s.from))) }))}
+      progress={done / SCRIPT.length}
       lines={lines}
       cancel={() => setStopped(true)}
       redeploy={redeploy}

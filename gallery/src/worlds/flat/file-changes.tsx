@@ -47,13 +47,15 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
     const want = focusAfter.current;
     if (want === null) return;
     focusAfter.current = null;
-    if (document.activeElement && document.activeElement !== document.body) return;
+    /* A disabled button still counts as focused here, and drops its focus a moment later. */
+    const on = document.activeElement;
+    if (on && on !== document.body && !on.matches(":disabled")) return;
     const el = want.map((id) => root.current?.querySelector<HTMLElement>(`[data-verb="${CSS.escape(id)}"]`)).find(Boolean);
     (el ?? root.current)?.focus();
   });
 
   return (
-    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
+    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-2 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " + className}>
       <ul className="m-0 grid min-h-10 grid-cols-[minmax(0,1fr)] list-none content-start p-0">
         <AnimatePresence initial={false}>
           {rows.map((row, i) => {

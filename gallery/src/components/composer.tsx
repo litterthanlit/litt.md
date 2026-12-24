@@ -103,6 +103,8 @@ export type ComposerVoice = {
   onCancel: () => void;
 };
 
+/** A name being asked for at the end of the text: its sign, then what is typed of it. */
+const SIGN = /(?:^|\s)([@/])([^\s@]*)$/;
 const MAX_ROWS = 8;
 
 /** 1234567 to "1.2 MB". A string is the caller's own wording and passes through. */
@@ -464,11 +466,12 @@ export function Composer({
 
   /* The button swaps between Send and Stop in place. If the answer ends while it has focus and it turns disabled,
      focus would fall to the page, so it goes to the field instead. */
+  const tapped = useRef(false); // the last press was a finger: the field is left alone, so the keyboard does not open
   useEffect(() => {
     if (!actionFocused.current) return;
     const at = document.activeElement;
     const lost = !at || at === document.body || (at === action.current && action.current?.disabled);
-    if (lost) area.current?.focus();
+    if (lost && !tapped.current) area.current?.focus();
     actionFocused.current = false;
   }, [streaming]);
 
@@ -501,7 +504,7 @@ export function Composer({
   const [shut, setShut] = useState("");
   const [pick, setPick] = useState(0);
   const [here, setHere] = useState(false);
-  const asked = here && suggest ? /(?:^|\s)([@/])([^\s@]*)$/.exec(value.slice(0, caret)) : null;
+  const asked = here && suggest ? SIGN.exec(value.slice(0, caret)) : null;
   const sign = asked?.[1] as "@" | "/" | undefined;
   const query = asked?.[2] ?? "";
   const start = caret - query.length;
@@ -580,6 +583,11 @@ export function Composer({
     else area.current?.focus();
   }, [listening]);
 
+  /* Work that starts while the microphone is on keeps the words and closes it, so it never listens unseen. */
+  useEffect(() => {
+    if (streaming && listening) voice?.onDone();
+  });
+
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     onKeyDownProp?.(e);
     if (e.defaultPrevented) return;
@@ -594,6 +602,9 @@ export function Composer({
     }
     if (e.key === "ArrowUp" && !value && last.current && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
+      /* The names stay closed over a message that ends in one, so Enter sends it. */
+      const ends = SIGN.exec(last.current);
+      if (ends) setShut(`${ends[1]}${last.current.length - ends[2]!.length}`);
       write(e.currentTarget, last.current);
     } else if (e.key === "Escape" && streaming) {
       e.preventDefault();
@@ -717,16 +728,17 @@ export function Composer({
         quiet: calm,
         disabled: streaming ? disabled : !canSend,
         onFocus: () => {
+          tapped.current = false;
           actionFocused.current = true;
         },
         onBlur: () => {
           actionFocused.current = false;
         },
         onClick: (e) => {
+          tapped.current = coarse && e.detail > 0;
           if (streaming) onStop?.();
           else send();
-          /* After a tap the field is left alone, so the keyboard does not open. */
-          if (!coarse || e.detail === 0) area.current?.focus();
+          if (!tapped.current) area.current?.focus();
         },
       }}
       status={

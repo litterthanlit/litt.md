@@ -14,13 +14,13 @@ import { useState, type ReactNode } from "react";
 import type { AllowanceBodyProps, UsageBodyProps, UsageBreakdownItem } from "@/blocks/usage";
 import { foldParts, SplitBar } from "./context-meter";
 
-const dollars = (v: number) => `$${v.toLocaleString("en-US")}`;
+const dollars = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
 /** The card: a figure, 56px and 48px on a phone, its grey words, and the bar. */
 function Card({ label, part, figure, words, children }: { label: string; part: string; figure: string; words: string | undefined; children: ReactNode }) {
   return (
     <section aria-label={label} data-body="matte" data-depth-part={part} className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid min-w-0 grid-cols-1 gap-8 rounded-surface p-6 text-fg @min-[24rem]:p-8">
+      <div className="matter-paper grid min-w-0 grid-cols-1 gap-8 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <div className="grid gap-3">
           <p className="text-figure-lg text-[length:min(3.5rem,14cqi)]! leading-none! tracking-[-0.04em]! text-fg tabular-nums">{figure}</p>
           <p className="text-body text-fg-muted [overflow-wrap:anywhere]">{words}</p>
@@ -42,10 +42,11 @@ export function UsageMatteBody({ spend, compared, kinds }: UsageBodyProps) {
   );
 }
 
-/** Each item's share of what was used. The ones without a share split what is left evenly. */
+/** Each item's share of what was used. The ones without a share split what is left evenly, and so do all of them when every share is 0. */
 function shares(items: UsageBreakdownItem[]): number[] {
   const known = items.reduce((sum, i) => sum + (i.share ?? 0), 0);
   const without = items.filter((i) => i.share === undefined).length;
+  if (known === 0 && without === 0) return items.map(() => 1);
   return items.map((i) => i.share ?? Math.max(0, 100 - known) / without);
 }
 
@@ -60,11 +61,10 @@ export function AllowanceMatteBody({ title, windows, windowId }: AllowanceBodyPr
   const parts = foldParts(shown.items.length > 0 ? shown.items.map((item, i) => ({ name: item.label, weight: (share[i]! / whole) * used })) : used > 0 ? [{ name: "Used", weight: used }] : []);
   const on = picked === null ? undefined : parts[picked];
   const percent = (weight: number) => `${Math.round(weight)}%`;
-  /* An item's own amount goes beside its name: "Coding, 368k". */
-  const amount = (name: string) => shown.items.find((i) => i.label === name)?.amount;
-  const said = (name: string) => [name, amount(name)].filter(Boolean).join(", ");
+  /* An item's own amount goes beside its name: "Coding, 368k". The rest, folded together, have no one amount to say. */
+  const amount = on && !on.folded ? shown.items.find((i) => i.label === on.name)?.amount : undefined;
   return (
-    <Card label={title} part="allowance" figure={on ? percent(on.weight) : `${100 - used}% left`} words={on ? said(on.name) : (shown.back ?? shown.reset ?? shown.summary)}>
+    <Card label={title} part="allowance" figure={on ? percent(on.weight) : `${100 - used}% left`} words={on ? [on.name, amount].filter(Boolean).join(", ") : (shown.back ?? shown.reset ?? shown.summary)}>
       <SplitBar label={`${title}, ${shown.label}`} parts={parts.map((p) => ({ ...p, said: percent(p.weight) }))} rest={100 - used} on={on ? picked : null} onPick={setPicked} />
     </Card>
   );

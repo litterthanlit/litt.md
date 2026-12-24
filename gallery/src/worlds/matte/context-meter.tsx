@@ -22,7 +22,7 @@ export function ContextMeterMatteBody({ title, sources, limit, free, share, near
 
   return (
     <div role="group" aria-label={title} data-body="matte" data-depth-part="context-meter" className={"group @container w-full max-w-md min-w-0 " + className}>
-      <div className="matter-paper grid min-w-0 grid-cols-1 gap-6 rounded-surface p-6 text-fg @min-[24rem]:p-8">
+      <div className="matter-paper grid min-w-0 grid-cols-1 gap-6 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <p className="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <span className="text-figure-lg text-[length:min(3.5rem,14cqi)]! leading-none! tracking-[-0.04em]! tabular-nums">{on ? of(on.weight) : `${share}%`}</span>{" "}
           {on ? (
@@ -75,11 +75,11 @@ export const IDLE = "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]";
 
 const HUES = ["bg-data-sky", "bg-data-violet", "bg-data-bubblegum", "bg-data-amber"];
 
-/** At most four parts: past that the fourth is Other, the rest of them together. */
-export function foldParts<T extends { name: string; weight: number }>(parts: T[]): { name: string; weight: number }[] {
+/** At most four parts: past that the fourth is Other, the rest of them together, with one of yours already called that. */
+export function foldParts<T extends { name: string; weight: number }>(parts: T[]): { name: string; weight: number; folded?: boolean }[] {
   if (parts.length <= HUES.length) return parts;
-  const own = parts.slice(0, HUES.length - 1);
-  return [...own, { name: "Other", weight: parts.slice(own.length).reduce((sum, p) => sum + p.weight, 0) }];
+  const own = parts.filter((p) => p.name !== "Other").slice(0, HUES.length - 1);
+  return [...own, { name: "Other", weight: parts.filter((p) => !own.includes(p)).reduce((sum, p) => sum + p.weight, 0), folded: true }];
 }
 
 /**
@@ -140,12 +140,12 @@ export function SplitBar({ label, parts, rest = 0, on, onPick, children }: { lab
       }}
       className="-mb-2 grid min-w-0 gap-4 pointer-coarse:-mb-3 pointer-coarse:gap-2"
     >
-      <div aria-hidden="true" data-part="bar" className={BAR}>
+      <div aria-hidden="true" data-part="bar" onMouseDown={(e) => e.preventDefault()} className={BAR}>
         {parts.map(
           (part, i) =>
             part.weight > 0 && (
               <span
-                key={part.name}
+                key={i}
                 data-off={on === null || on === i ? undefined : ""}
                 style={{ flexGrow: part.weight }}
                 className={PIECE + " [-webkit-tap-highlight-color:transparent] forced-colors:bg-[CanvasText] " + HUES[i] + " data-off:opacity-25"}
@@ -175,7 +175,7 @@ export function SplitBar({ label, parts, rest = 0, on, onPick, children }: { lab
           >
             {parts.map((part, i) => (
               <li
-                key={part.name}
+                key={i}
                 id={`${uid}-${i}`}
                 role="option"
                 aria-selected={on === i}

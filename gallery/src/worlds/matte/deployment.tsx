@@ -38,7 +38,7 @@ export function DeploymentMatteBody({ project, domain, reason, state, at, step, 
 
   return (
     <section aria-label="Deploy" data-body="matte" className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid min-w-0 grid-cols-1 gap-8 rounded-surface p-6 text-fg @min-[24rem]:p-8">
+      <div className="matter-paper grid min-w-0 grid-cols-1 gap-8 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <div className="grid gap-2">
           <Heading level={2} className="text-h2 text-[length:1.625rem]! leading-[1.15]! font-normal! tracking-[-0.03em]! text-fg [overflow-wrap:anywhere] @min-[24rem]:text-[length:1.875rem]!">
             {title}

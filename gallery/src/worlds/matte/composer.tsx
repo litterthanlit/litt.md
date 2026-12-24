@@ -30,7 +30,7 @@ const AREA =
 
 export function ComposerMatteBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, add, voice, dropping, drop }: ComposerBodyProps) {
   const size = big ? "md" : "sm";
-  const listening = (voice?.listening ?? false) && !send.streaming;
+  const listening = voice?.listening ?? false;
   /* The paper is the field: a press on its empty parts is a press on the words. */
   const toField = (e: MouseEvent) => {
     const on = e.target as Element;
@@ -53,13 +53,13 @@ export function ComposerMatteBody({ className, disabled, big, chips, label, area
         </div>
 
         {listening && voice ? (
-          <div className="flex min-w-0 items-center gap-3">
+          <div key="voice" className="flex min-w-0 items-center gap-3">
             <Button variant="ghost" size={size} type="button" icon={<XIcon />} aria-label="Cancel" onClick={voice.onCancel} />
             <Voice level={voice.level ?? 0} />
             <Button ref={voice.done} variant={send.quiet ? "secondary" : "primary"} size={size} type="button" icon={<CheckIcon />} aria-label="Use these words" className="rounded-pill!" onClick={voice.onDone} />
           </div>
         ) : (
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
+          <div key="tools" className="flex min-w-0 flex-wrap items-center gap-1">
             {add && <Button variant="ghost" size={size} type="button" icon={<PlusIcon />} aria-label="Add files" disabled={disabled} onClick={add} />}
             {tools}
             <div className="ms-auto flex items-center gap-1">
