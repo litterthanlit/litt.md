@@ -147,7 +147,6 @@ export default function FileDropPage() {
       <Stage
         title="Send this month's invoices"
         tier="instant"
-        align="start"
         code="InvoicesDemo"
         caption={"Drag files over the well and its line turns solid. Drop them, or press \"choose files\". A file that isn't a PDF, or is over ten megabytes, gets its own row with the reason. Each one that gets in uploads under its row; the third you add stops partway and offers Retry."}
         byWorld={{
@@ -165,7 +164,6 @@ export default function FileDropPage() {
       <Stage
         title="One file, and disabled"
         tier="instant"
-        align="start"
         code="OneFileDemo"
         caption={"With multiple={false} the well takes one file and the words say so. Disabled has no drop and no tab stop; say beside it when it opens again."}
       >

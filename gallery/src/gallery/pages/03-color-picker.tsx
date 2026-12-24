@@ -141,11 +141,30 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
   );
 }
 
+/** The field and the one thing it paints. */
+function ColorField({ label, swatches, start, name, detail }: Omit<FieldDemoProps, "save">) {
+  const [colour, setColour] = useState<string | null>(start);
+  return (
+    <div className="grid w-full max-w-xs grid-cols-[minmax(0,1fr)] gap-6">
+      <ColorPicker label={label} value={colour} onValueChange={setColour} swatches={swatches} />
+      {colour && <Strip colour={colour} name={name} detail={detail} />}
+    </div>
+  );
+}
+
 function BrandColorDemo() {
-  return <ColorForm label="Brand color" swatches={BRAND} start={BRAND[0]!.value} save="Save theme" name="Atelier Nord" detail="Work · Studio · Contact" />;
+  return <ColorField label="Brand color" swatches={BRAND} start={BRAND[0]!.value} name="Atelier Nord" detail="Work · Studio · Contact" />;
 }
 
 function TrackColourDemo() {
+  return <ColorField label="Track colour" swatches={TRACKS} start={TRACKS[0]!.value} name="CH 1 · Dialogue" detail="take_04" />;
+}
+
+function ThemeFormDemo() {
+  return <ColorForm label="Brand color" swatches={BRAND} start={BRAND[0]!.value} save="Save theme" name="Atelier Nord" detail="Work · Studio · Contact" />;
+}
+
+function TrackFormDemo() {
   return <ColorForm label="Track colour" swatches={TRACKS} start={TRACKS[0]!.value} save="Save colour" name="CH 1 · Dialogue" detail="take_04" />;
 }
 
@@ -217,9 +236,8 @@ export default function ColorPickerPage() {
         title="A brand color for a site"
         tier="responsive"
         size="lg"
-        align="start"
         code="BrandColorDemo"
-        caption={"The field holds a chip of the color and its hex. Press it and the panel opens in a popover, a sheet on a phone. Drag the square or the hue line and the header under the field changes at once."}
+        caption={"The field holds a chip of the color and its hex. Press it and the panel opens in a popover, a sheet on a phone. Drag the square or the hue line and the strip under the field changes at once."}
         byWorld={{
           device: {
             demo: <TrackColourDemo />,
@@ -233,9 +251,18 @@ export default function ColorPickerPage() {
       </Stage>
 
       <Stage
+        title="In a form"
+        tier="responsive"
+        code="ThemeFormDemo"
+        byWorld={{ device: { demo: <TrackFormDemo />, code: "TrackFormDemo" } }}
+        caption="Pass name and the form sends the color's hex."
+      >
+        <ThemeFormDemo />
+      </Stage>
+
+      <Stage
         title="The panel on its own"
         tier="responsive"
-        align="start"
         code="ProjectCoverDemo"
         byWorld={{ device: { demo: <ExportCoverDemo />, title: "An export's cover", code: "ExportCoverDemo" } }}
         caption={"Laid in the page beside what it colors. Tab to the square, then the arrows move the handle and Shift makes them ten steps. Type six digits and they apply at once."}
@@ -246,7 +273,6 @@ export default function ColorPickerPage() {
       <Stage
         title="Empty, and disabled"
         tier="responsive"
-        align="start"
         code="StatesDemo"
         caption={"With no color the field says so in grey. An error is yours to write: set aria-invalid and link it with aria-describedby."}
       >

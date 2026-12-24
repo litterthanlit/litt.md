@@ -82,7 +82,7 @@ function FirstRowDemo() {
       <List label="Collections" items={names.map((n) => ({ id: n, title: n, value: "Nothing in it yet" }))} onOpen={(item) => setOpened(`Opened ${item.title}`)}>
         <AddRow label="New collection" first="Make your first collection" empty={names.length === 0} hint="A collection keeps projects together." onAdd={add} />
       </List>
-      <p role="status" className="px-4 text-small text-fg-muted not-empty:pt-2">{opened}</p>
+      <p role="status" className="sr-only">{opened}</p>
     </div>
   );
 }
@@ -95,7 +95,7 @@ function FilledDemo() {
       <List label="Folders" items={names.map((n) => ({ id: n, title: n }))} onOpen={(item) => setOpened(`Opened ${item.title}`)}>
         <AddRow label="New folder" first="Make your first folder" empty={names.length === 0} onAdd={add} />
       </List>
-      <p role="status" className="px-4 text-small text-fg-muted not-empty:pt-2">{opened}</p>
+      <p role="status" className="sr-only">{opened}</p>
     </div>
   );
 }
@@ -106,26 +106,24 @@ export default function AddRowPage() {
   return (
     <Page meta={meta} docs={docs} tile={<div className="grid w-full max-w-xs"><FilledDemo /></div>}>
       <Stage
-        title="An empty list"
-        tier="instant"
-        align="start"
-        code="FirstRowDemo"
-        onReplay={resetFirst}
-        replayLabel="Reset"
-        caption="The list is its own first row. Press it, type a name and press Enter, then type the next one. Escape closes the field. Where a name is not enough, such as inviting someone or importing a file, use Empty."
-      >
-        <FirstRowDemo key={firstKey} />
-      </Stage>
-      <Stage
         title="At the foot of a list"
         tier="instant"
-        align="start"
         code="FilledDemo"
         onReplay={resetFilled}
         replayLabel="Reset"
-        caption="The same row stays at the foot once there are things in it. Type a name the list already has and it says why, with your words still in the field."
+        caption="The row stays at the foot of the list. Press it, type a name and press Enter, then type the next one. A name the list already has says why, with your words still in the field. Escape closes the field."
       >
         <FilledDemo key={filledKey} />
+      </Stage>
+      <Stage
+        title="An empty list"
+        tier="instant"
+        code="FirstRowDemo"
+        onReplay={resetFirst}
+        replayLabel="Reset"
+        caption="An empty list is its own first row. Where a name is not enough, such as inviting someone or importing a file, use Empty."
+      >
+        <FirstRowDemo key={firstKey} />
       </Stage>
     </Page>
   );
