@@ -3,19 +3,40 @@
  * (`page`), beside every page of a world from 1024px (`rail`), and in the header's All parts sheet (`sheet`), so a name
  * is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
  *
- * - At rest: the groups and their names, all open. A group's heading is ink, the names grey, and the part on screen sits
+ * - At rest: the groups and their names, all open. A group's heading is an icon and ink words; its names sit inward,
+ *   under those words, in grey, and the part on screen sits
  *   on a soft fill. The rail and the sheet keep their search still and open with that part in view.
  * - Typing: one flat list, best first (findParts), with the other name that found a row in grey at its right. Down moves
  *   from the field into the names, Up from the first returns, Enter opens, and Esc clears before it closes anything.
  * - The rail's box carries the ⌘K button, "Search everything", since the header leaves its own out there.
  */
 import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useState, type KeyboardEvent, useRef } from "react";
-import { CommandIcon, SearchIcon, XIcon } from "@/components/icons";
+import {
+  BagIcon,
+  ChartBarIcon,
+  CheckCircleIcon,
+  CommandIcon,
+  CursorIcon,
+  DatabaseIcon,
+  EditIcon,
+  FileIcon,
+  GridIcon,
+  LayersIcon,
+  LightbulbIcon,
+  MenuIcon,
+  MonitorIcon,
+  SearchIcon,
+  SidebarIcon,
+  SlidersIcon,
+  SparkleIcon,
+  XIcon,
+} from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import { useDevice } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
+import type { ComponentGroup } from "./catalog";
 import type { Material } from "./look";
-import { findParts, partSections, type PartItem, type PartMatch } from "./part-index";
+import { findParts, partSections, type PartItem, type PartMatch, type PartSectionId } from "./part-index";
 import { prefetchPage } from "./registry";
 import { navigate, routeHref } from "./route";
 import { useOpenSearch } from "./search";
@@ -23,6 +44,35 @@ import { useOpenSearch } from "./search";
 /* A group's names in columns by the list's own width, read across. One column under 16rem, so large text on a phone
    never pushes the page sideways; the rail is narrower than that and always has one. */
 const COLUMNS = "grid grid-cols-1 content-start gap-x-6 @min-[16rem]:grid-cols-2 @min-[38rem]:grid-cols-3 @min-[60rem]:grid-cols-4";
+
+/* Each heading's icon, by the name it stands beside. */
+const HEADING_ICONS = {
+  Actions: CursorIcon,
+  Inputs: EditIcon,
+  Selection: CheckCircleIcon,
+  Overlays: LayersIcon,
+  Navigation: MenuIcon,
+  Layout: SidebarIcon,
+  Data: DatabaseIcon,
+  Charts: ChartBarIcon,
+  Commerce: BagIcon,
+  "AI & Agents": SparkleIcon,
+  "Interactive Studies": LightbulbIcon,
+  instruments: SlidersIcon,
+  blocks: GridIcon,
+  screens: MonitorIcon,
+  docs: FileIcon,
+} satisfies Record<ComponentGroup | "Interactive Studies" | Exclude<PartSectionId, "components">, typeof FileIcon>;
+
+/* The icon stands under the search box's own, and the words under what you type. The names start on that same edge:
+   28px in, and 8px of the row's own padding. */
+const HEADING = "flex items-center gap-2 px-3 text-small font-title text-fg";
+const INWARD = "pl-7 ";
+
+function HeadingIcon({ of }: { of: string }) {
+  const Glyph = HEADING_ICONS[of as keyof typeof HEADING_ICONS];
+  return Glyph ? <Glyph size={16} className="shrink-0 text-fg-muted" /> : null;
+}
 
 const LINK =
   "matter-target relative flex min-h-7 items-center rounded-control px-2 text-small select-none pointer-coarse:min-h-control-md [-webkit-tap-highlight-color:transparent] " +
@@ -254,11 +304,11 @@ export function PartsList({
       >
         {needle ? (
           matches.length ? (
-            <ul aria-label="Matches" className="grid w-full max-w-100 content-start">
+            <ul aria-label="Matches" className={INWARD + "grid w-full max-w-100 content-start"}>
               {matches.map(link)}
             </ul>
           ) : (
-            <p className="px-2 text-small text-fg-muted">No matches for {needle}.</p>
+            <p className="pr-2 pl-9 text-small text-fg-muted">No matches for {needle}.</p>
           )
         ) : (
           sections.map((section) => {
@@ -267,13 +317,19 @@ export function PartsList({
             const grouped = section.groups.some((g) => g.category);
             return (
               <section key={section.id} aria-labelledby={titleId} className="grid shrink-0 content-start gap-4">
-                <Heading id={titleId} className={grouped ? "sr-only" : "-mb-3 px-2 text-small font-title text-fg"}>
+                <Heading id={titleId} className={grouped ? "sr-only" : "-mb-3 " + HEADING}>
+                  {!grouped && <HeadingIcon of={section.id} />}
                   {section.label}
                 </Heading>
                 {section.groups.map((g) => (
                   <div key={g.category ?? section.id} className="grid min-w-0 content-start gap-1">
-                    {g.category && <Sub className="px-2 text-small font-title text-fg">{g.category}</Sub>}
-                    <ul aria-label={g.category ?? section.label} className={COLUMNS}>
+                    {g.category && (
+                      <Sub className={HEADING}>
+                        <HeadingIcon of={g.category} />
+                        {g.category}
+                      </Sub>
+                    )}
+                    <ul aria-label={g.category ?? section.label} className={INWARD + COLUMNS}>
                       {g.items.map(link)}
                     </ul>
                   </div>

@@ -219,12 +219,11 @@ const matches = (e: Entry, q: string) => {
   return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
 };
 
-/** The 24-unit grid with every fourth line stronger, and the keylines dashed over it. */
+/** The 24-unit grid with every fourth line stronger, with one keyline dashed over it when asked. */
 function GridLines({ keyline }: { keyline?: "circle" | "square" | "landscape" | "portrait" }) {
   const lines = Array.from({ length: 23 }, (_, i) => i + 1);
   /* In grid units, like the drawing: a hairline with short dashes at every size. */
   const dashed = { stroke: "var(--fg-subtle)" };
-  const all = keyline === undefined;
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" className="absolute inset-0 size-full">
       {lines.map((i) => (
@@ -235,11 +234,11 @@ function GridLines({ keyline }: { keyline?: "circle" | "square" | "landscape" | 
           style={{ stroke: i % 4 ? "var(--line)" : "var(--line-strong)" }}
         />
       ))}
-      <g style={dashed} strokeWidth={0.08} strokeDasharray="0.4 0.4" opacity={all ? 0.6 : 1}>
-        {(all || keyline === "circle") && <circle cx="12" cy="12" r="10.1" />}
-        {(all || keyline === "square") && <rect x="2.9" y="2.9" width="18.2" height="18.2" />}
-        {(all || keyline === "landscape") && <rect x="1.9" y="3.4" width="20.2" height="17.2" />}
-        {(all || keyline === "portrait") && <rect x="3.9" y="1.9" width="16.2" height="20.2" />}
+      <g style={dashed} strokeWidth={0.08} strokeDasharray="0.4 0.4">
+        {keyline === "circle" && <circle cx="12" cy="12" r="10.1" />}
+        {keyline === "square" && <rect x="2.9" y="2.9" width="18.2" height="18.2" />}
+        {keyline === "landscape" && <rect x="1.9" y="3.4" width="20.2" height="17.2" />}
+        {keyline === "portrait" && <rect x="3.9" y="1.9" width="16.2" height="20.2" />}
       </g>
     </svg>
   );
