@@ -194,7 +194,7 @@ function StudioDemo() {
         {note}
       </p>
       <Composer
-        placeholder="Ask anything, or / for skills"
+        placeholder="What are we making?"
         value={text}
         onChange={(e) => setText(e.target.value)}
         streaming={streaming}
