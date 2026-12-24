@@ -31,6 +31,8 @@ export function SegmentedFlatBody({ label, name, value, options, disabled, class
                 data-chosen={selected ? "" : undefined}
                 data-press={off ? "off" : undefined}
                 className={
+                  /* A long row can wrap and leave one segment as wide as the column, which then gives a quarter as much. */
+                  (options.length > 3 ? "matter-press-wide " : "") +
                   "matter-press matter-target relative grid select-none place-items-center before:z-[1] first:before:z-[2] rounded-control font-title " +
                   "[-webkit-tap-highlight-color:transparent] " +
                   "min-w-min flex-auto " + look.pad + " " +
