@@ -56,7 +56,7 @@ formatMoney({ amount: 12.5, currencyCode: "EUR" });`,
 
 function PricesDemo() {
   return (
-    <dl className="grid w-full max-w-md gap-4 text-body">
+    <dl className="grid w-full max-w-xs gap-4 text-body">
       <div className="flex items-baseline justify-between gap-4">
         <dt className="text-fg-muted">Open water, A2</dt>
         <dd>
@@ -87,7 +87,7 @@ function PricesDemo() {
 
 function ProductPriceDemo() {
   return (
-    <div className="grid w-full max-w-md gap-1">
+    <div className="grid w-full justify-items-center gap-1 text-center">
       <p className="text-caption font-normal text-fg-subtle">Field studies</p>
       <h3 className="text-h1 text-fg">Dusk tide</h3>
       <Price price={eur(108.75)} compareAt={eur(145)} saving className="text-body" />
@@ -103,7 +103,7 @@ function LocalesDemo() {
     { label: "Japan", locale: "ja-JP", money: { amount: "198000", currencyCode: "JPY" } },
   ];
   return (
-    <dl className="grid w-full max-w-md gap-4 text-body">
+    <dl className="grid w-full max-w-xs gap-4 text-body">
       {amounts.map((a) => (
         <div key={a.label} className="flex items-baseline justify-between gap-4">
           <dt className="text-fg-muted">{a.label}</dt>
@@ -187,19 +187,9 @@ function PairPlanDemo() {
 
 export default function PricePage() {
   return (
-    <Page meta={meta} docs={docs} tile={<DepthOnly><PlanTile /></DepthOnly>}>
-      <Stage
-        title="Prices in a list"
-        align="start"
-        code="PricesDemo"
-        caption="The amount takes the size of where it sits, at the title weight in the foreground, with tabular figures. From says the lowest of several. A sale strikes the old price through in the grey, after the new one. A unit price sits under it at the caption size. Nothing here moves."
-      >
-        <PricesDemo />
-      </Stage>
-
+    <Page meta={meta} docs={docs} tile={<ProductPriceDemo />} tileByWorld={{ flat: <PlanTile /> }}>
       <Stage
         title="On a product page"
-        align="start"
         code="ProductPriceDemo"
         caption="Under the page's one 18px title, the price stays at 14px and ranks by weight and ink. The saving is a neutral tag: a sale is not a status, so it is never red and never the accent."
       >
@@ -207,8 +197,15 @@ export default function PricePage() {
       </Stage>
 
       <Stage
+        title="Prices in a list"
+        code="PricesDemo"
+        caption="The amount takes the size of where it sits, at the title weight in the foreground, with tabular figures. From says the lowest of several. A sale strikes the old price through in the grey, after the new one. A unit price sits under it at the caption size. Nothing here moves."
+      >
+        <PricesDemo />
+      </Stage>
+
+      <Stage
         title="In the page's locale"
-        align="start"
         code="LocalesDemo"
         caption="The same code in four locales and three currencies. Intl.NumberFormat places the symbol and the separators; whole amounts drop the cents, and a currency with no minor unit, such as the yen, never shows any."
       >

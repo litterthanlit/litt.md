@@ -55,23 +55,16 @@ const [lines, setLines] = useState<LogLine[]>([]);
 const BUILD: LogLine[] = [
   { text: "Cloning github.com/halo-studio/site (branch main, commit 8f2ka1c)" },
   { text: "Cloning completed: 412ms", level: "debug" },
-  { text: "Restored build cache from the last deploy" },
   { text: "Running \"npm ci\"" },
   { text: "added 418 packages in 6s", level: "debug" },
   { text: "Running \"npm run build\"" },
   { text: "▲ Next.js 16.3.6" },
-  { text: "Creating an optimized production build ..." },
   { text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
   { text: "✓ Compiled successfully in 14.2s" },
-  { text: "Linting and checking validity of types ..." },
   { text: "Collecting page data ..." },
-  { text: "Generating static pages (0/12) ..." },
-  { text: "Generating static pages (6/12) ..." },
   { text: "Generating static pages (12/12)" },
-  { text: "Finalizing page optimization ..." },
   { text: "Route (app)                Size     First Load JS" },
   { text: "┌ ○ /                       4.1 kB   102 kB" },
-  { text: "├ ○ /work                   2.8 kB   101 kB" },
   { text: "└ ● /work/[slug]            3.6 kB   102 kB" },
   { text: "Uploading build output: 38 files, 2.1 MB" },
   { text: "Assigning domains: halo.studio, www.halo.studio" },
@@ -80,25 +73,26 @@ const BUILD: LogLine[] = [
 
 const clock = (s: number) => `12:04:${String(Math.floor(s) % 60).padStart(2, "0")}`;
 
-/** A pretend build: the lines arrive unevenly, as a real one writes them. */
-function BuildDemo() {
-  const [lines, setLines] = useState<LogLine[]>([]);
-  useEffect(() => {
-    let i = 0;
+/** At rest the log is whole. With `live` (after Replay) the lines arrive again, unevenly, as a real run writes them. */
+function useRunLog(all: LogLine[], live: boolean) {
+  const settled = () => {
     let at = 3;
-    let timer = 0;
-    const next = () => {
-      const line = BUILD[i];
-      if (!line) return;
-      at += 0.4 + (i % 4) * 0.6;
-      setLines((all) => [...all, { ...line, id: i, time: clock(at) }]);
-      i++;
-      timer = window.setTimeout(next, 180 + (i % 3) * 140);
-    };
-    timer = window.setTimeout(next, 400);
+    return all.map((line, i) => ({ ...line, id: i, time: clock((at += 0.4 + (i % 4) * 0.6)) }));
+  };
+  const [count, setCount] = useState(live ? 0 : all.length);
+  useEffect(() => {
+    if (count >= all.length) return;
+    const timer = window.setTimeout(() => setCount(count + 1), count === 0 ? 400 : 180 + (count % 3) * 140);
     return () => window.clearTimeout(timer);
-  }, []);
-  return <LogView label="Build log" lines={lines} height="16rem" className="w-full max-w-3xl" />;
+  }, [count, all.length]);
+  return settled().slice(0, count);
+}
+
+/* Sixteen lines fit this height whole, so nothing is cut at rest. */
+const RUN_HEIGHT = "22rem";
+
+function BuildDemo({ live = false }: { live?: boolean }) {
+  return <LogView label="Build log" lines={useRunLog(BUILD, live)} height={RUN_HEIGHT} className="w-full max-w-3xl" />;
 }
 
 const FAILED: LogLine[] = [
@@ -125,7 +119,6 @@ const OFFLOAD: LogLine[] = [
   { text: "take_03.wav · 48 kHz · 24 bit · 00M 58S 20F" },
   { text: "take_04.wav · 48 kHz · 24 bit · 02M 14S 06F" },
   { text: "take_05.wav · 48 kHz · 24 bit · 00M 31S 17F" },
-  { text: "take_06.wav · 48 kHz · 24 bit · 01M 49S 02F" },
   { text: "take_07.wav clips at −0.1 dBFS for 12 ms; copied as it is.", level: "warn" },
   { text: "take_08.wav · 48 kHz · 24 bit · 00M 27S 09F" },
   { text: "take_09 to take_24 copied: 16 takes, 11.2 GB" },
@@ -136,25 +129,8 @@ const OFFLOAD: LogLine[] = [
   { text: "Offload complete in 2M 14S. Card A is safe to format.", level: "success" },
 ];
 
-/** A card offloaded to the library: the lines arrive unevenly, as a real copy writes them. */
-function OffloadDemo() {
-  const [lines, setLines] = useState<LogLine[]>([]);
-  useEffect(() => {
-    let i = 0;
-    let at = 3;
-    let timer = 0;
-    const next = () => {
-      const line = OFFLOAD[i];
-      if (!line) return;
-      at += 0.4 + (i % 4) * 0.6;
-      setLines((all) => [...all, { ...line, id: i, time: clock(at) }]);
-      i++;
-      timer = window.setTimeout(next, 180 + (i % 3) * 140);
-    };
-    timer = window.setTimeout(next, 400);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return <LogView label="Offload log" lines={lines} height="16rem" className="w-full max-w-3xl" />;
+function OffloadDemo({ live = false }: { live?: boolean }) {
+  return <LogView label="Offload log" lines={useRunLog(OFFLOAD, live)} height={RUN_HEIGHT} className="w-full max-w-3xl" />;
 }
 
 const STOPPED: LogLine[] = [
@@ -191,24 +167,8 @@ const SENDING: LogLine[] = [
   { text: "Issue 14 sent to 409 readers in 34 s.", level: "success" },
 ];
 
-function SendingDemo() {
-  const [lines, setLines] = useState<LogLine[]>([]);
-  useEffect(() => {
-    let i = 0;
-    let at = 3;
-    let timer = 0;
-    const next = () => {
-      const line = SENDING[i];
-      if (!line) return;
-      at += 0.4 + (i % 4) * 0.6;
-      setLines((all) => [...all, { ...line, id: i, time: clock(at) }]);
-      i++;
-      timer = window.setTimeout(next, 180 + (i % 3) * 140);
-    };
-    timer = window.setTimeout(next, 400);
-    return () => window.clearTimeout(timer);
-  }, []);
-  return <LogView label="Issue 14, sending" wrap lines={lines} height="16rem" className="w-full max-w-3xl" />;
+function SendingDemo({ live = false }: { live?: boolean }) {
+  return <LogView label="Issue 14, sending" lines={useRunLog(SENDING, live)} height={RUN_HEIGHT} className="w-full max-w-3xl" />;
 }
 
 export default function LogViewPage() {
@@ -217,33 +177,31 @@ export default function LogViewPage() {
     <Page meta={meta} docs={docs}>
       <Stage
         title="A build as it runs"
-        align="start"
         code="BuildDemo"
         onReplay={replay}
         byWorld={{
           flat: {
-            demo: <SendingDemo key={run} />,
+            demo: <SendingDemo key={run} live={run > 0} />,
             title: "An issue as it goes out",
             code: "SendingDemo",
             caption:
-              "The lines arrive unevenly, as a real send writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again.",
+              "Press Replay and the lines arrive unevenly, as a real send writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again.",
           },
           device: {
-            demo: <OffloadDemo key={run} />,
+            demo: <OffloadDemo key={run} live={run > 0} />,
             title: "A card as it offloads",
             code: "OffloadDemo",
             caption:
-              "The lines arrive unevenly, as a real copy writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and a hidden word, and the last line says the card is safe to format in its own words.",
+              "Press Replay and the lines arrive unevenly, as a real copy writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and a hidden word, and the last line says the card is safe to format in its own words.",
           },
         }}
-        caption="The lines arrive unevenly, as a real build writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning is in the warning color, with an alert mark and a hidden word, and the last line says the build is live in its own words."
+        caption="Press Replay and the lines arrive unevenly, as a real build writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning is in the warning color, with an alert mark and a hidden word, and the last line says the build is live in its own words."
       >
-        <BuildDemo key={run} />
+        <BuildDemo key={run} live={run > 0} />
       </Stage>
 
       <Stage
         title="A failed deploy, wrapped"
-        align="start"
         code="FailedDemo"
         byWorld={{
           device: {
