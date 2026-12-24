@@ -482,7 +482,7 @@ export default function InputPage() {
       <Stage
         title="Inline form"
         tier="instant"
-        caption="A large input and a large primary button, side by side from 640px and stacked full width below it. The label is an aria-label, because the button says what the field is for. Try sending an invalid address: the line turns to danger, the message is linked to the field and focus returns to it."
+        caption="A large input and a large primary button, side by side from 640px and stacked full width below it. No label shows, because the button says what the field is for; a screen reader still hears one. Try sending an invalid address: the line turns to danger, the message is linked to the field and focus returns to it."
         code="InlineFormDemo"
         byWorld={{ flat: { demo: <SubscribeFormDemo />, code: "SubscribeFormDemo" }, device: { demo: <ManualFormDemo />, code: "ManualFormDemo" } }}
       >

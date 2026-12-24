@@ -114,7 +114,7 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
   const [sent, setSent] = useState("");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(`Sent colour=${new FormData(e.currentTarget).get("colour")}`);
+    setSent(`Saved ${String(new FormData(e.currentTarget).get("colour")).toUpperCase()}.`);
   };
   return (
     <form onSubmit={submit} className="grid w-full max-w-xs grid-cols-[minmax(0,1fr)] gap-6">
@@ -274,7 +274,7 @@ export default function ColorPickerPage() {
         title="Empty, and disabled"
         tier="responsive"
         code="StatesDemo"
-        caption={"With no color the field says so in grey. An error is yours to write: set aria-invalid and link it with aria-describedby."}
+        caption={"With no color the field says so in grey. An error is yours to write under the field, and it is read with the field."}
       >
         <StatesDemo />
       </Stage>

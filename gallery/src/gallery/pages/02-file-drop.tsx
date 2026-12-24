@@ -173,7 +173,7 @@ export default function FileDropPage() {
         title="One file, and disabled"
         tier="instant"
         code="OneFileDemo"
-        caption={"With multiple={false} the well takes one file and the words say so. Disabled has no drop and no tab stop; say beside it when it opens again."}
+        caption={"Set to take one file, the well says so, and choosing again replaces the file. Disabled has no drop and no tab stop; say beside it when it opens again."}
       >
         <OneFileDemo />
       </Stage>
