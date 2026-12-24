@@ -7,6 +7,7 @@ To update an item, read the entries since your version, then reinstall it with `
 ## 2027-03-18 · Every part finished, in every world
 
 - **changed** `matter`, `matte-matter`, `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`, `input`, `matte-input`, `select`, `matte-select`, `code-input`: in Matte the blue ring is for the keyboard. Clicking into a field, or picking from a menu with the mouse, lights nothing up; a field's edge turns a firmer grey and the next Tab or arrow brings the ring back. `<html>` carries `data-hand` for it.
+- **changed** `context-meter`, `matte-context-meter`: Matte draws what fills the context as one low bar in four colours with a line of names. Point at a part, touch it or arrow to it, and the big number becomes its share.
 - **fixed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Matte's teal is a real green teal, so it no longer matches violet.
 - **fixed** `breakdown`, `matte-breakdown`, `chart`, `matte-chart`, `legend`, `matte-legend`: Matte hands out five hues, then folds the rest into Other, so no two parts share a colour.
 - **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`, `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`: Undo on a toast works while a sheet is open, and the toast keeps off the sheet's buttons.

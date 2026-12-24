@@ -2,7 +2,9 @@
  * ContextMeter: how full the context window is, and what filled it (skills/matter-ui/taste/anatomies.md, Context meter).
  * The loud thing is the percent.
  *
- * - Depth (and Matte, which shares its body): the percent is the one figure ("62% of context"), with the parts in grey words
+ * - Matte, worlds/matte/context-meter.tsx: a white card with the percent, one low bar in up to four colours and a line of
+ *   names. Point at a part and the figure becomes its share, so no amount is written twice.
+ * - Depth: the percent is the one figure ("62% of context"), with the parts in grey words
  *   under it, in the order you pass them ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would
  *   say the figure a second time. The percent changes in place. The other worlds keep a bar of their own.
  * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink.
@@ -12,7 +14,7 @@
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
  *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a bar of 24
  *   segments with the sources as a listbox that lights each one's share, and one Compact key.
- * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
+ * - One contract, four bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
  *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Rack, Heat and Plain draw
  *   Press's in their own tokens.
  * - Semantics: a group named "Context"; the percent and its words are text and the parts are a list. Where a world draws a
@@ -23,6 +25,7 @@ import { WarningIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { ContextMeterDeviceBody } from "@/worlds/device/context-meter";
 import { ContextMeterFlatBody } from "@/worlds/flat/context-meter";
+import { ContextMeterMatteBody } from "@/worlds/matte/context-meter";
 
 export type ContextSource = {
   /** What it is: "Files", "Conversation", "Tools". */
@@ -59,9 +62,9 @@ export type ContextMeterBodyProps = {
   className: string;
 };
 
-/** A context window: the share used as the one figure, its parts in grey beneath (Press and Device add a bar). */
+/** A context window: the share used as the one figure, its parts beneath (Press, Device and Matte draw them as a bar). */
 export function ContextMeter({ sources, limit, onCompact, className = "" }: ContextMeterProps) {
-  const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody });
+  const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody, matte: ContextMeterMatteBody });
   const used = sources.reduce((a, s) => a + s.tokens, 0);
   const share = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (
