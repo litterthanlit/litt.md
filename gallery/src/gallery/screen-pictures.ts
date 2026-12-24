@@ -17,4 +17,5 @@ export const PROJECT_PICTURES: ProjectPictures = {
 
 const photo = ({ id, name, alt, src, srcSet, width, height }: Plate): Photo => ({ id, caption: name, alt, src, srcSet, width, height });
 
-export const CASE_PICTURES: Photo[] = [SILK, GRAPHITE, BUDS].map(photo);
+/* Graphite is large on the page, and its half file breaks the fine lines into hard specks, so it takes the full one. */
+export const CASE_PICTURES: Photo[] = [SILK, GRAPHITE, BUDS].map(photo).map((p) => (p.id === GRAPHITE.id ? { ...p, srcSet: undefined } : p));

@@ -87,6 +87,9 @@ export const NEXT = { name: "Halo site", note: "The studio site, on Framer with 
 const ALL: Photo[] = [HERO, ...SERIES, ...DETAILS];
 const FIRST_IN_SERIES = 1;
 
+/* The same pictures as Matte's grid takes them, two to a row: the two valleys kept apart. */
+const PAIRED: Photo[] = [HERO, ...SERIES, DETAILS[1]!, DETAILS[0]!, DETAILS[2]!];
+
 /* ----------------------------------------------------------------- the page */
 
 /** One section of the story: its label in a narrow left column and the text at a reading measure beside it. */
@@ -223,7 +226,7 @@ export type CaseStudyProps = {
 };
 
 /** One project told as a page. */
-export function CaseStudy({ pictures = ALL }: CaseStudyProps) {
+export function CaseStudy({ pictures = PAIRED }: CaseStudyProps) {
   const Body = byWorld(useMaterial(), { press: CaseStudyPage, matte: CaseStudyMatteBody });
   return <Body pictures={pictures} />;
 }

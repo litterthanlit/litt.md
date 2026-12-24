@@ -54,7 +54,7 @@ export function CaseStudyMatteBody({ pictures = [] }: CaseStudyProps) {
 
   return (
     <article ref={page} data-body="matte" className="@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-10 p-3 @min-[40rem]:p-4">
-      {hero && shot(hero, 0, HERO_SHAPE, "100vw", true)}
+      {hero && shot(hero, 0, HERO_SHAPE, "(min-width: 40rem) 100vw, 195vw", true)}
 
       <header className={column + " grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @min-[48rem]:items-end @min-[48rem]:gap-16 @min-[48rem]:py-2"}>
         <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,13cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[40rem]:text-[length:3.5rem]!">

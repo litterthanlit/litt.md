@@ -3,7 +3,9 @@
  *
  * - The loud thing is the count of projects in words, which follows what is shown, with how many are live under it.
  *   New project is the one accent button.
- * - Search is an icon until it is pressed. Then the field opens beside it, Escape closes it and focus goes back.
+ * - Search is an icon until it is pressed. Then the field opens, on a line under the count where the page is narrow and
+ *   under the whole heading where it is wide, so typing never moves it. Escape closes it and focus goes back. A new
+ *   search clears what was ticked, so nothing out of sight is archived.
  * - One card, a row a project: its picture, name, client and status. Live is in ink and the rest is grey.
  * - New project opens a field as the card's last row. Select, under the card, puts a box on each row and brings up the
  *   action bar; Archive is undone from the toast.
@@ -51,7 +53,8 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [why, setWhy] = useState("");
-  const [added, setAdded] = useState("");
+  /* Said to a screen reader until the next search says something else. */
+  const [said, setSaid] = useState("");
   const [selecting, setSelecting] = useState(false);
   const search = useRef<HTMLInputElement>(null);
   const searchKey = useRef<HTMLButtonElement>(null);
@@ -59,10 +62,12 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
   const newKey = useRef<HTMLButtonElement>(null);
   const selectKey = useRef<HTMLButtonElement>(null);
   /* Where focus goes once the next render has drawn it. */
-  const next = useRef<HTMLElement | null>(null);
+  const next = useRef<(() => HTMLElement | null) | null>(null);
 
   const searched = query.trim();
-  const live = found.filter((p) => p.status === "live").length;
+  /* With no match the empty state speaks, and the heading keeps the whole count. */
+  const shown = found.length ? found : projects;
+  const live = shown.filter((p) => p.status === "live").length;
 
   useEffect(() => {
     if (searching) search.current?.focus();
@@ -71,20 +76,25 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
     if (adding) field.current?.querySelector("input")?.focus();
   }, [adding]);
   useEffect(() => {
-    next.current?.focus();
+    next.current?.()?.focus();
     next.current = null;
   });
 
+  const look = (typed: string) => {
+    setQuery(typed);
+    setSelected([]);
+    setSaid("");
+  };
   const closeSearch = () => {
     setSearching(false);
-    setQuery("");
+    look("");
     searchKey.current?.focus();
   };
   const closeAdd = () => {
     setAdding(false);
     setName("");
     setWhy("");
-    next.current = newKey.current;
+    next.current = () => newKey.current;
   };
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -92,29 +102,35 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
     if (!typed) return;
     const refused = add(typed) ?? "";
     setWhy(refused);
-    setAdded(refused ? "" : `${typed} added.`);
+    setSaid(refused ? "" : `${typed} added.`);
     if (!refused) setName("");
     field.current?.querySelector("input")?.focus();
   };
   const stopSelecting = () => {
     setSelecting(false);
     setSelected([]);
-    next.current = selectKey.current;
+    next.current = () => selectKey.current;
   };
   const archiveSelected = () => {
     const before = projects;
     const gone = before.filter((p) => selected.includes(p.id));
     archive();
     stopSelecting();
-    if (gone.length === before.length) next.current = newKey.current;
+    /* Select goes with the last row shown, so focus needs another place. */
+    if (searched && gone.length === found.length) next.current = () => search.current;
+    else if (gone.length === before.length) next.current = () => newKey.current;
     toast({
       message: gone.length === 1 ? `${gone[0]!.name} archived` : `${count(gone.length, "project")} archived`,
       /* Back in their old places, with anything made since at the foot. */
       action: {
         label: "Undo",
         keys: "⌘Z",
-        onClick: () =>
-          setProjects((all) => [...before.filter((p) => gone.includes(p) || all.some((a) => a.id === p.id)), ...all.filter((a) => !before.some((p) => p.id === a.id))]),
+        onClick: () => {
+          setProjects((all) => [...before.filter((p) => gone.includes(p) || all.some((a) => a.id === p.id)), ...all.filter((a) => !before.some((p) => p.id === a.id))]);
+          setSaid(gone.length === 1 ? `${gone[0]!.name} restored.` : `${count(gone.length, "project")} restored.`);
+          /* The toast and its button leave, so focus comes back to the page. */
+          next.current = () => selectKey.current ?? newKey.current;
+        },
       },
     });
   };
@@ -127,34 +143,30 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
   return (
     <div onKeyDown={escape} data-body="matte" className="@container grid w-full max-w-[48rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
       <header className="flex flex-wrap items-end justify-between gap-x-2 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
-        <div className="grid min-w-0 gap-2">
+        <div className={"grid min-w-0 gap-2 " + (searching ? "w-full @min-[44rem]:w-auto" : "")}>
           <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
-            {found.length ? count(found.length, "project") : "No projects"}
+            {shown.length ? count(shown.length, "project") : "No projects"}
           </Heading>
-          {found.length ? (
-            <p className="text-body text-fg-muted">{liveLine(live)}</p>
-          ) : (
-            !projects.length && <p className="text-body text-fg-muted">A new project starts as a draft.</p>
-          )}
+          <p className="text-body text-fg-muted">{shown.length ? liveLine(live) : "A new project starts as a draft."}</p>
         </div>
-        <div className={"ms-auto flex max-w-full items-center justify-end gap-2 " + (searching ? "flex-wrap @max-[36rem]:w-full" : "")}>
-          {searching && (
-            <Input
-              ref={search}
-              type="search"
-              aria-label="Search projects"
-              placeholder="Search projects"
-              value={query}
-              onValueChange={setQuery}
-              onKeyDown={(e) => {
-                if (e.key !== "Escape") return;
-                e.preventDefault();
-                e.stopPropagation();
-                closeSearch();
-              }}
-              className="min-w-0 flex-[1_1_8rem] @min-[36rem]:w-56 @min-[36rem]:flex-none"
-            />
-          )}
+        {searching && (
+          <Input
+            ref={search}
+            type="search"
+            aria-label="Search projects"
+            placeholder="Search projects"
+            value={query}
+            onValueChange={look}
+            onKeyDown={(e) => {
+              if (e.key !== "Escape") return;
+              e.preventDefault();
+              e.stopPropagation();
+              closeSearch();
+            }}
+            className="min-w-0 flex-[1_1_8rem] @min-[44rem]:order-last @min-[44rem]:basis-full"
+          />
+        )}
+        <div className="ms-auto flex max-w-full items-center justify-end gap-2">
           <Button
             ref={searchKey}
             variant="ghost"
@@ -163,7 +175,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
             icon={<SearchIcon />}
             aria-label="Search projects"
             aria-expanded={searching}
-            onClick={() => (searching ? closeSearch() : setSearching(true))}
+            onClick={() => (searching ? closeSearch() : (setSaid(""), setSearching(true)))}
           />
           <Button ref={newKey} variant="primary" size="lg" aria-label="New project" aria-expanded={adding} onClick={() => (adding ? field.current?.querySelector("input")?.focus() : setAdding(true))}>
             <span className="@min-[36rem]:hidden">New</span>
@@ -172,10 +184,10 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
         </div>
       </header>
       <p role="status" className="sr-only">
-        {searched ? (found.length ? `${count(found.length, "project")} found.` : "No projects found.") : added}
+        {said || (searched ? (found.length ? `${count(found.length, "project")} found.` : "No projects found.") : "")}
       </p>
 
-      {searched && !found.length && <NoMatch query={query} onClear={() => (setQuery(""), search.current?.focus())} />}
+      {searched && !found.length && projects.length > 0 && <NoMatch query={query} onClear={() => (look(""), search.current?.focus())} />}
 
       {(found.length > 0 || adding) && (
         <div className="matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border">
@@ -248,7 +260,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                     }}
                   />
                 </div>
-                <div className="ms-auto flex gap-2 self-center">
+                <div className="ms-auto flex max-w-full flex-wrap justify-end gap-2 self-center">
                   <Button variant="ghost" onClick={closeAdd}>
                     Cancel
                   </Button>
