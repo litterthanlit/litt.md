@@ -23,6 +23,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `plain-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`: The unit follows the number. In Press, Plain, Rack and Heat it used to sit at the far end of the box. Nothing to change in your code.
 - **fixed** `code-input`, `press-code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`, `matte-code-input`: In Depth and Matte the cells keep at least 28px. In a narrow or shrink-to-fit parent they could close to a sliver or vanish.
 - **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: With large text on a phone the weekday names show two letters where three ran into each other, one in the booking calendar, whose card also keeps less padding there.
+- **fixed** `confirm`, `flat-confirm`: in Depth the track is the segmented control's grey, because it all but vanished on a grey ground.
 
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
