@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   summary:
     "Where one deploy is, as one small object: the project's name and commit, the step names as the progress (the ones behind in ink, the current one at weight, the rest grey, no bars), the state said in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log, and Cancel as a secondary button while it builds. When it is live, Redeploy and Visit site take Cancel's place; Visit site is the one primary.",
   summaryByWorld: {
-    matte: "One deploy as one sentence: Halo site is building, is live, or didn't go live and why. A thin line runs while it builds. One button changes its job, from Cancel to Visit site or Try again, and Build log opens the log in place.",
+    matte: "One deploy as one sentence: Halo site is building, is live, or didn't go live and why. The four steps are one low bar: green behind, blue filling, red where it failed. One button changes its job, from Cancel to Visit site or Try again, and Build log opens the log in place.",
   },
   tiers: ["instant", "responsive"],
   block: "deployment",
@@ -47,7 +47,7 @@ export default function DeploymentPage() {
         size="lg"
         code="DesktopDemo"
         onReplay={replay}
-        caption={matte ? "The build plays as it would stream. While it runs there is a line and Cancel. At the end the title says Halo site is live and the same button becomes Visit site, so your focus never moves. Build log opens in place and follows its newest line until you scroll up." : "The build plays as it would stream: each step goes to ink as the next one takes the weight, and at the end the word beside the mark turns Ready and Visit site takes Cancel's place. Logs opens the build log under the steps and follows its newest line. Cancel stops the build where it is."}
+        caption={matte ? "The build plays as it would stream. While it runs the steps fill one after the other, and the button is Cancel. At the end the title says Halo site is live and the same button becomes Visit site, so your focus never moves. Build log opens in place and follows its newest line until you scroll up." : "The build plays as it would stream: each step goes to ink as the next one takes the weight, and at the end the word beside the mark turns Ready and Visit site takes Cancel's place. Logs opens the build log under the steps and follows its newest line. Cancel stops the build where it is."}
       >
         <DesktopDemo key={desktop} />
       </Stage>

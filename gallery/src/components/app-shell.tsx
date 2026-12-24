@@ -157,7 +157,7 @@ export function AppShell({
 
 /** Matte's top bar casts nothing: one hairline, and only while the page runs under it. */
 const BAR_EDGE =
-  "in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:shadow-[0_var(--matte-ring-w)_0_var(--line)]!";
+  "in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:border-b in-[[data-material=matte]]:data-under:before:border-line";
 
 /** Whether the page has scrolled under a sticky bar: the bar then sits below the top of the box that holds it. */
 function useUnderBar() {

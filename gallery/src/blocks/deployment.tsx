@@ -9,8 +9,8 @@
  * it builds. When it is live, Cancel gives way to Redeploy and Visit site, the one primary; after a failure Redeploy is
  * what is left.
  *
- * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the title is the news, one thin line runs
- * while it builds, and one button is Cancel, then Visit site or Try again.
+ * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the title is the news, the steps are one low
+ * bar in colour, and one button is Cancel, then Visit site or Try again.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";
@@ -115,6 +115,8 @@ export type DeploymentBodyProps = {
   at: number;
   /** That step's name. */
   step: string;
+  /** Every step: its name, and how much of it is behind, 0 to 1. */
+  steps: { label: string; done: number }[];
   /** How much of the build is behind it, 0 to 1. */
   progress: number;
   lines: LogLine[];
@@ -147,6 +149,7 @@ export function Deployment({ failsAt }: DeploymentProps) {
       state={state}
       at={at}
       step={STEPS[at]?.label ?? ""}
+      steps={STEPS.map((s) => ({ label: s.label, done: Math.max(0, Math.min(1, (lines.length - s.from) / (s.to - s.from))) }))}
       progress={lines.length / script.length}
       lines={lines}
       cancel={() => setStopped(true)}

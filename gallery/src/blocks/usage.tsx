@@ -11,8 +11,9 @@
  * figure, one pill bar (danger at 90% and above), a period switch and quiet category lines. It stands alone in a
  * settings panel or a sidebar, where the whole block would be too much.
  *
- * Matte draws both another way from the same data (worlds/matte/usage.tsx): the figure becomes the total by the day you
- * point at, the three facts are gone, and Allowance says what is left of the limit that runs out first.
+ * Matte draws both another way from the same data (worlds/matte/usage.tsx): one low bar shows what the money went on,
+ * and the figure becomes the part you point at. The three facts are gone, and Allowance says what is left of the limit
+ * that runs out first.
  */
 import { useId, useState } from "react";
 import { motion } from "motion/react";
@@ -48,8 +49,12 @@ function spendByDay(total: number, count = 30) {
 /** This month's spend and the quiet facts under it. Load yours from your billing. */
 const SPEND = 1284;
 const SINCE_LAST_MONTH = "$212 more than last month";
-/** The month the days belong to, as Matte says it: "By 14 March". */
-const MONTH = "March";
+/** What the spend went on, largest first. The amounts add up to SPEND. */
+const KINDS = [
+  { name: "Agents", spend: 748 },
+  { name: "Builds", spend: 384 },
+  { name: "Storage", spend: 152 },
+];
 const DAILY = spendByDay(SPEND);
 const FACTS = [
   { label: "Runs", value: "3,410" },
@@ -66,13 +71,13 @@ export type UsageBodyProps = {
   compared: string;
   /** The running total for each day so far, the first of the month first. */
   daily: number[];
-  /** The month's name. */
-  month: string;
+  /** What it went on, in dollars, largest first. Matte draws it as the bar. */
+  kinds: { name: string; spend: number }[];
 };
 
 export function Usage() {
   const Body = byWorld(useMaterial(), { press: UsagePressBody, matte: UsageMatteBody });
-  return <Body spend={SPEND} compared={SINCE_LAST_MONTH} daily={DAILY} month={MONTH} />;
+  return <Body spend={SPEND} compared={SINCE_LAST_MONTH} daily={DAILY} kinds={KINDS} />;
 }
 
 function UsagePressBody({ spend, compared, daily }: UsageBodyProps) {
@@ -111,7 +116,7 @@ export type UsageBreakdownItem = {
   label: string;
   /** Formatted amount shown on the right, e.g. "348k" or "$4.20". */
   amount: string;
-  /** Share of the window (0 to 100), shown quietly beside the amount. */
+  /** Share of what was used (0 to 100), shown quietly beside the amount. Matte draws its bar from it; parts without one share what is left evenly. */
   share?: number;
 };
 
