@@ -133,20 +133,9 @@ const INBOX: AgentRun[] = [
 function SidebarDemo() {
   const { runs, act } = useStudio(STUDIO);
   const [runId, setRunId] = useState("world");
-  const open = runs.find((r) => r.id === runId);
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-8 md:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="w-full max-w-72">
       <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
-      <div className="grid min-h-64 content-start gap-1 rounded-surface p-6 shadow-[inset_0_0_0_1px_var(--line)] max-md:hidden">
-        {open ? (
-          <>
-            <p className="text-body font-title text-fg">{open.title}</p>
-            <p className="text-small text-fg-muted">{open.detail}</p>
-          </>
-        ) : (
-          <p className="text-small text-fg-muted">Pick a run to open it here.</p>
-        )}
-      </div>
     </div>
   );
 }
@@ -171,9 +160,9 @@ function InboxDemo() {
 }
 
 const RELEASES: AgentRun[] = [
-  { id: "4f9c2e1", title: "Add pricing page", status: "needs-you", detail: "4f9c2e1 · built in 1m 25s · Promote to live" },
+  { id: "4f9c2e1", title: "Add pricing page", status: "needs-you", detail: "4f9c2e1 · Promote to live" },
   { id: "9a2b810", title: "Tighten cache headers", status: "done", detail: "9a2b810 · live" },
-  { id: "c71d044", title: "Fix OAuth callback", status: "done", detail: "c71d044 · built in 1m 31s" },
+  { id: "c71d044", title: "Fix OAuth callback", status: "done", detail: "c71d044 · built" },
   { id: "3e8f129", title: "Upgrade edge runtime", status: "failed", detail: "3e8f129 · build failed" },
 ];
 
@@ -260,20 +249,9 @@ const SHOOT_INBOX: AgentRun[] = [
 function ShootSidebarDemo() {
   const { runs, act } = useStudio(SHOOT);
   const [runId, setRunId] = useState("mix");
-  const open = runs.find((r) => r.id === runId);
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-8 md:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="w-full max-w-72">
       <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
-      <div className="grid min-h-64 content-start gap-1 rounded-surface p-6 shadow-[inset_0_0_0_1px_var(--line)] max-md:hidden">
-        {open ? (
-          <>
-            <p className="text-body font-title text-fg">{open.title}</p>
-            <p className="text-small text-fg-muted">{open.detail}</p>
-          </>
-        ) : (
-          <p className="text-small text-fg-muted">Pick a run to open it here.</p>
-        )}
-      </div>
     </div>
   );
 }
@@ -334,20 +312,9 @@ const SITE_RUNS: AgentRun[] = [
 function SiteSidebarDemo() {
   const { runs, act } = useStudio(SITE_RUNS);
   const [runId, setRunId] = useState("series");
-  const open = runs.find((r) => r.id === runId);
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-8 md:grid-cols-[18rem_minmax(0,1fr)]">
+    <div className="w-full max-w-72">
       <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
-      <div className="grid min-h-64 content-start gap-1 rounded-surface p-6 shadow-[inset_0_0_0_1px_var(--line)] max-md:hidden">
-        {open ? (
-          <>
-            <p className="text-body font-title text-fg">{open.title}</p>
-            <p className="text-small text-fg-muted">{open.detail}</p>
-          </>
-        ) : (
-          <p className="text-small text-fg-muted">Pick a run to open it here.</p>
-        )}
-      </div>
     </div>
   );
 }
@@ -368,28 +335,27 @@ export default function RunListPage() {
   return (
     <Page meta={meta} docs={docs} tile={<RunTile />} tileByWorld={{ device: <ShootRunTile />, flat: <SiteRunTile /> }}>
       <Stage
-        title="Runs in a sidebar"
+        title="Runs in order"
         tier="instant"
         size="lg"
-        align="start"
         code="SidebarDemo"
         onReplay={resetSidebar}
         replayLabel="Reset"
         byWorld={{
           flat: {
             demo: (
-              <div key={sidebarKey} className="w-full">
+              <div key={sidebarKey} className="grid w-full justify-items-center">
                 <SiteSidebarDemo />
               </div>
             ),
-            title: "A site's runs in a sidebar",
+            title: "A site's runs",
             code: "SiteSidebarDemo",
             caption:
               "Six runs for a small site. This week's issue waits for your approval, so it sits first, its title at the title weight, with Needs you in a word. The others keep the order they came in and are grey. The open run is lifted, and the picture-links run says Failed. The pictures run, which is running, has a thin line under its row, and its percent shows when you point at it. Stop and Archive show when you point at a row or move to it. All and Needs you filter the list.",
           },
           device: {
             demo: (
-              <div key={sidebarKey} className="w-full">
+              <div key={sidebarKey} className="grid w-full justify-items-center">
                 <ShootSidebarDemo />
               </div>
             ),
@@ -400,7 +366,7 @@ export default function RunListPage() {
         }}
         caption="Six runs from the studio. The Halo build waits for your approval, so it sits first, its title at the title weight, with Needs you in a word, and the others keep the order they came in. The open run is lifted, and the Northwind move says Failed. A running run has a thin line under its row, and its percent shows when you point at it. Stop and Archive show when you point at a row or move to it. All and Needs you filter the list, and Needs you with nothing to answer says so in one grey line."
       >
-        <div key={sidebarKey} className="w-full">
+        <div key={sidebarKey} className="grid w-full justify-items-center">
           <SidebarDemo />
         </div>
       </Stage>

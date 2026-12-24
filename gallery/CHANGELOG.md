@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-18 · The crew in Heat and Plain, and agent parts at rest
+
+- **changed** `parallel-agents`, `run-list`, `plan`, `press-parallel-agents`, `press-run-list`, `press-plan`, `flat-parallel-agents`, `flat-run-list`, `flat-plan`, `device-parallel-agents`, `device-run-list`, `device-plan`, `plain-parallel-agents`, `plain-run-list`, `plain-plan`, `rack-parallel-agents`, `rack-run-list`, `rack-plan`, `heat-parallel-agents`, `heat-run-list`, `heat-plan`, `matte-parallel-agents`, `matte-run-list`, `matte-plan`, `composer`, `flat-composer`, `matte-composer`, `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: Heat and Plain draw their own crew instead of Press's: what needs you first with its Deny and Allow, the others folded into one line, and no bars. A run that needs you wears the amber mark. Plan takes `defaultOpen` to start with its list open. In Depth and Matte the file chips take their own line in a narrow column instead of being squeezed to a letter. The chevron stays on the first line of a row that wraps.
+
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
 - **changed** `activity`: Matte draws its own: Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, a comment's words in quotes, See why on a failed deploy, and each time shown on the row you point at or focus, and always on touch. The sample events gain `plain` and `why`, and each day a `date`. Other worlds look as before.

@@ -10,9 +10,10 @@
  * - No clocks and no elapsed times: a row has no time. When something happened belongs to your history, not the row.
  * - The contract reads the crew once (who asks, who else, the summary line, the focus that follows an answer, the tasks done,
  *   the head's state) into ParallelAgentsBodyProps and renders the body the material picks (byWorld): Depth's paper
- *   (worlds/flat/parallel-agents.tsx), Press's raised card (here), Device's channel strip and Rack's hue-coded modules. Heat and
- *   Plain draw Press's. The bars and the tasks done belong to those worlds: an agent's `progress` feeds them and Depth
- *   leaves it out. Only Depth draws Deny and Allow so far; the other worlds say what an agent asks and wait for a world pass.
+ *   (worlds/flat/parallel-agents.tsx), Heat's slab, Plain's ruled document, Press's raised card (here), Device's channel
+ *   strip and Rack's hue-coded modules. The bars and the tasks done belong to the last three: an agent's `progress` feeds them
+ *   and the others leave it out. Depth, Heat and Plain draw Deny and Allow; the other three say what an agent asks and wait
+ *   for a world pass.
  * - Controlled: pass each agent's state and line; it never moves on its own.
  * - Semantics: a group named "Crew". A decision, and an agent that finishes or fails, is said once in a polite status. After
  *   an answer focus goes to the next agent that asks, else to the summary line, so it never drops to the body.
@@ -24,6 +25,8 @@ import { URGENCY, crewLabel, type AgentAnswer, type CrewRow, type CrewState } fr
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
 import { ParallelAgentsRackBody } from "@/worlds/rack/parallel-agents";
+import { ParallelAgentsHeatBody } from "@/worlds/heat/parallel-agents";
+import { ParallelAgentsPlainBody } from "@/worlds/plain/parallel-agents";
 
 /** One agent of the crew: who it is, where it is, what it is doing, and what it asks while it waits. */
 export type ParallelAgent = CrewRow & {
@@ -101,7 +104,7 @@ export function ParallelAgents({ agents: given, onAnswer, className = "" }: Para
   const working = agents.filter((m) => m.state === "working");
   const done = agents.filter((m) => m.state === "done").length;
   const head: CrewState = working.length ? "working" : done === agents.length && agents.length > 0 ? "done" : agents.some((m) => m.state === "waiting") ? "waiting" : "queued";
-  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody });
+  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
   return <Body className={className} agents={agents} done={done} total={agents.length} working={working} head={head} said={`${done} of ${agents.length} tasks done`} roster={roster} />;
 }
 

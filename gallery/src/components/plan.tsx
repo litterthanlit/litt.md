@@ -40,6 +40,8 @@ export type PlanProps = {
   label: string;
   /** The steps in order. Update a step's status in place as the agent works. */
   steps: PlanStep[];
+  /** Start with the whole list open, where the plan is the thing being read. At rest it shows only the running or failed step. */
+  defaultOpen?: boolean;
   /** Extra classes for the plan, such as a width. It fills its container. */
   className?: string;
 };
@@ -94,10 +96,10 @@ function read(steps: PlanStep[]): Reading {
 /* ----------------------------------------------------------------- Plan */
 
 /** An agent's steps as an ordered list under one grey line that says how far it has got. A polite live region says when the running step changes, when a step fails and when the plan is done. */
-export function Plan({ label, steps, className = "" }: PlanProps) {
+export function Plan({ label, steps, defaultOpen = false, className = "" }: PlanProps) {
   const id = useId();
   const listId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   const total = steps.length;
   const done = steps.filter((s) => s.status === "done").length;

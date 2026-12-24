@@ -43,7 +43,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2">
-          <ul role="list" aria-label="Context" className={"m-0 hidden min-w-0 flex-1 list-none flex-wrap p-0 has-[li]:flex pointer-coarse:basis-full " + (coarse ? "gap-3" : "gap-1.5")}>
+          <ul role="list" aria-label="Context" className={"m-0 hidden min-w-0 flex-[1_1_14rem] list-none flex-wrap p-0 has-[li]:flex pointer-coarse:basis-full " + (coarse ? "gap-3" : "gap-1.5")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
           <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2">

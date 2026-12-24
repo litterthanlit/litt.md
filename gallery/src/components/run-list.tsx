@@ -5,7 +5,7 @@
  *
  * - Header: the label in grey and a Segmented filter, All or Needs you. No count in the header and none in the filter. The
  *   filter is the list's own state: it is not controlled.
- * - Rows: the status mark, the title in ink, and one grey line under it (the run's `detail`). The status word starts that
+ * - Rows: the status mark (amber for a run that needs you), the title in ink, and one grey line under it (the run's `detail`). The status word starts that
  *   line only for a run that needs you ("Needs you · Approve npm run deploy") or one that failed ("Failed · Font file
  *   missing"); a running, done or stopped run says it with its mark and a hidden word. Nothing reads a clock: there are no times.
  * - The runs that need you come first, then the rest, each in the caller's order. `lift` is the one place the rule lives.
@@ -29,7 +29,7 @@
  */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { ArchiveIcon, StatusIcon, StopIcon, type StepStatus } from "@/components/icons";
+import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 import { Tooltip } from "@/components/tooltip";
 import { useDevice } from "@/motion";
@@ -95,7 +95,7 @@ const STATUS: Record<RunStatus, Look> = {
     word: "Needs you",
     hidden: null,
     mark: "pending",
-    markTone: "text-fg",
+    markTone: "text-warning-mark",
     titleTone: "text-fg font-title",
     needsYou: true,
     action: null,
@@ -259,7 +259,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
           const content = (
             <>
               <span aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + lit}>
-                <StatusIcon status={look.mark} />
+                {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
               <span className="grid min-w-0">
                 <span className={"relative truncate text-small transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit}>
