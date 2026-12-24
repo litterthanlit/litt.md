@@ -31,8 +31,8 @@
       "hash": "487bb81809c7421f"
     },
     "agent-workspace": {
-      "version": "2027.03.11",
-      "hash": "deb7f72b507a4816"
+      "version": "2027.03.18",
+      "hash": "8e7c5de0999daee0"
     },
     "app-shell": {
       "version": "2027.03.14",
@@ -407,8 +407,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "device-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "device-input": {
       "version": "2027.03.11",
@@ -484,7 +484,7 @@
     },
     "device-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "6c23468018804b70"
+      "hash": "89556a2f89e50f5a"
     },
     "device-plan": {
       "version": "2027.03.18",
@@ -871,8 +871,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "flat-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "flat-input": {
       "version": "2027.03.11",
@@ -948,7 +948,7 @@
     },
     "flat-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "4f1321b099923f08"
+      "hash": "470a3a1bcd545590"
     },
     "flat-plan": {
       "version": "2027.03.18",
@@ -1311,8 +1311,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "heat-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "heat-input": {
       "version": "2027.03.11",
@@ -1388,7 +1388,7 @@
     },
     "heat-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "f89b5cfe51bdd834"
+      "hash": "a613873a51609b24"
     },
     "heat-plan": {
       "version": "2027.03.18",
@@ -1547,8 +1547,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "input": {
       "version": "2027.03.17",
@@ -1759,8 +1759,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "matte-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "matte-input": {
       "version": "2027.03.17",
@@ -1832,7 +1832,7 @@
     },
     "matte-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "4f1321b099923f08"
+      "hash": "470a3a1bcd545590"
     },
     "matte-plan": {
       "version": "2027.03.18",
@@ -2016,7 +2016,7 @@
     },
     "parallel-agents": {
       "version": "2027.03.18",
-      "hash": "cf086bf9bd7f6654"
+      "hash": "cfa969e79063a052"
     },
     "plain-accordion": {
       "version": "2027.02.24",
@@ -2187,8 +2187,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "plain-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "plain-input": {
       "version": "2027.03.11",
@@ -2260,7 +2260,7 @@
     },
     "plain-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "4803c49e4af013f2"
+      "hash": "25799a0cf4f3c00c"
     },
     "plain-plan": {
       "version": "2027.03.18",
@@ -2583,8 +2583,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "press-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "press-input": {
       "version": "2027.03.11",
@@ -2656,7 +2656,7 @@
     },
     "press-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "fce8510531926369"
+      "hash": "3b2588f236b54489"
     },
     "press-plan": {
       "version": "2027.03.18",
@@ -2999,8 +2999,8 @@
       "hash": "987f9c9d23e686e0"
     },
     "rack-icons": {
-      "version": "2027.01.26",
-      "hash": "d9d1ea72a39ee43e"
+      "version": "2027.03.18",
+      "hash": "c714b4d24cb72d1a"
     },
     "rack-input": {
       "version": "2027.03.11",
@@ -3072,7 +3072,7 @@
     },
     "rack-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "60e3a4911a173464"
+      "hash": "da665823805289a1"
     },
     "rack-plan": {
       "version": "2027.03.18",

@@ -57,7 +57,7 @@ export function taskAt(t: number, live: boolean) {
   const members: ParallelAgent[] = CREW.map(({ agent, doing, did, from, to }) => {
     const progress = Math.max(0, Math.min(1, (at - from) / (to - from)));
     const own: CrewState = progress >= 1 ? "done" : progress > 0 ? (state === "stopped" ? "stopped" : "working") : state === "stopped" ? "stopped" : "queued";
-    return { ...agent, state: own, progress, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
+    return { ...agent, state: own, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
   });
   const k = at / END;
   const sources: ContextSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));

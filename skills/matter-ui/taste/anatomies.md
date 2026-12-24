@@ -11,6 +11,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - The others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
 - Rest: one line, "Four agents working". It opens to the rows.
 - One part: `AgentStatus` folds into Crew.
+- No bars, percentages, tasks-done line or head in any world. Press is a raised card, Device sits on the body with a hairline and no box, Rack is one outlined panel.
 - **Props:** `agents`, `onAnswer`.
 
 ## Approval

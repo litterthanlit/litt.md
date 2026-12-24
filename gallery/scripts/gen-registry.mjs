@@ -1329,8 +1329,8 @@ const COPY = {
   },
   "parallel-agents": {
     title: "Crew",
-    description: "A crew of agents, the one that needs you first: its question with Deny and Allow on the paper itself, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times. Depth draws a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules. It also holds the one-agent row that AgentStatus used to be.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
+    description: "A crew of agents, the one that needs you first: its question with Deny and Allow, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times and no bars. Depth draws a white paper, Press a raised card, Device draws it straight on the body and Rack in one outlined panel. It also holds the one-agent row that AgentStatus used to be.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
   },
   "run-list": {
     title: "Run list",

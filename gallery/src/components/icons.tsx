@@ -11,6 +11,7 @@
  * Shapes are drawn square and the round join is their only softening. Every icon fits the keylines (a circle of radius
  * 6.25, a square of 11.5, a landscape box of 12.5 by 9.5 or a portrait one of 9.5 by 12.5) and stays inside 1 to 15.
  * Arrows have 4.25 heads on their own and 3 inside a mark. Parts leave a stroke width of air between them.
+ * A solid icon is one silhouette, never a block with a round-ended line laid over it, and a door or opening is rounded.
  * Decorative unless labelled: an icon-only button names itself with aria-label.
  */
 import { useId, type ReactNode, type SVGProps } from "react";
@@ -56,6 +57,9 @@ const X_CIRCLE: Drawing = { fill: DISC, cut: "m6 6 4 4m0-4-4 4" };
 const EYE = "M1.75 8C3.25 5.25 5.4 3.75 8 3.75S12.75 5.25 14.25 8c-1.5 2.75-3.65 4.25-6.25 4.25S3.25 10.75 1.75 8z";
 const LOCK = rect(3.25, 7.25, 9.5, 6.5);
 
+/** A door: an opening with a rounded head, cut through the foot of a house or a building. */
+const DOOR = "M6.5 15v-3a1.5 1.5 0 0 1 3 0v3z";
+
 /* Navigation: where you are and where you go. */
 export const ChevronLeftIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M10 3.5 5.5 8l4.5 4.5" }} />;
 export const ChevronRightIcon = (p: IconProps) => <Icon {...p} draw={{ line: "m6 3.5 4.5 4.5L6 12.5" }} />;
@@ -67,7 +71,7 @@ export const ArrowRightIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 8
 export const ArrowUpIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8 13V3M3.75 7.25 8 3l4.25 4.25" }} />;
 export const ArrowDownIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8 3v10M3.75 8.75 8 13l4.25-4.25" }} />;
 export const ArrowUpRightIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M4.5 11.5 11.5 4.5M5.5 4.5h6v6" }} />;
-export const HomeIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M8 2.25 3.5 6.25v7.5h9v-7.5z", hole: rect(6.75, 10, 2.5, 5), line: "M2.25 7.25 8 2.25l5.75 5" }} />;
+export const HomeIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M8 2.25 2.5 6.75v7h11v-7z", hole: DOOR }} />;
 export const MenuIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11" }} />;
 export const SidebarIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(1.75, 3.25, 4.5, 9.5), line: "M6.25 3.5h7.75v9H6.25" }} />;
 export const ExpandIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M9.75 2.25h4v4M13.75 2.25l-4.5 4.5M6.25 13.75h-4v-4M2.25 13.75l4.5-4.5" }} />;
@@ -90,7 +94,7 @@ export const ShareIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8 9.75v-
 export const DownloadIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8 2.25V10M5 7l3 3 3-3M3.25 8.5v5h9.5v-5" }} />;
 export const SendIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M13.75 2.25 9.5 13.75 7.25 8.75 2.25 6.5z", cut: "m13.75 2.25-6.5 6.5" }} />;
 export const PaperclipIcon = (p: IconProps) => <Icon {...p} draw={{ line: "m13 7.25-5.3 5.3a3.25 3.25 0 0 1-4.6-4.6l5.65-5.65a2.1 2.1 0 0 1 3 3L6.1 10.95a1 1 0 0 1-1.4-1.4l5.05-5.05" }} />;
-export const TrashIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M4.25 4.25l.6 9h6.3l.6-9z", cut: "M6.75 6.75v4M9.25 6.75v4", line: "M2.75 4.25h10.5M6.25 4.25V2.75h3.5v1.5" }} />;
+export const TrashIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(2.75, 3.75, 10.5, 0.5) + rect(7, 3.25, 2, 0.5) + "M4 6.75h8l-.5 6.75h-7z", line: "M6.5 3.25V2.75h3v.5" }} />;
 export const ArchiveIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(2.25, 2.75, 11.5, 3) + rect(3.25, 5.75, 9.5, 7.5), cut: "M1.5 6h13M6.5 9.25h3" }} />;
 export const FilterIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M2.25 3.25h11.5L9.25 8.5v4.25l-2.5 1v-5.25z" }} />;
 export const SortIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M5 13V3M2 6l3-3 3 3M11 3v10M8 10l3 3 3-3" }} />;
@@ -108,7 +112,7 @@ export const PinIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M10.25 3.73
 /* Objects: the things people make and keep. */
 export const FileIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M4 1.75h5l3 3v9.5H4z", cut: "M9 1.75v3h3" }} />;
 export const FolderIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M1.75 3.25h4.5l1.5 1.5h6.5v8H1.75z", cut: "M1.5 6.75h13" }} />;
-export const ImageIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(2.25, 2.75, 11.5, 10.5), hole: circle(5.75, 6.25, 1.25), cut: "m2.25 11.75 3.5-3.5 2.75 2.75 1.75-1.75 3.5 3.5" }} />;
+export const ImageIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(2.25, 2.75, 11.5, 10.5), hole: circle(5.5, 6, 1.25), cut: "M.5 14 5.75 8.9l2.5 2.4 2-1.9 5.25 5" }} />;
 export const PlayIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M5.25 3.25v9.5L12.75 8z" }} />;
 export const PauseIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(4.75, 3.25, 1.5, 9.5) + rect(9.75, 3.25, 1.5, 9.5) }} />;
 export const StopIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(4.25, 4.25, 7.5, 7.5) }} />;
@@ -122,7 +126,7 @@ export const CursorIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M3 3 6.7
 export const GridIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(2.75, 2.75, 3.5, 3.5) + rect(9.75, 2.75, 3.5, 3.5) + rect(2.75, 9.75, 3.5, 3.5) + rect(9.75, 9.75, 3.5, 3.5) }} />;
 export const ListIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M6 4h7.5M6 8h7.5M6 12h7.5M2.75 4v.01M2.75 8v.01M2.75 12v.01" }} />;
 export const BoxIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M8 2.25 13.25 5v6L8 13.75 2.75 11V5z", cut: "M2.75 5 8 7.75 13.25 5M8 7.75v6" }} />;
-export const DatabaseIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M3 4a5 2 0 0 1 10 0v8c0 1.1-2.24 2-5 2s-5-.9-5-2z", cut: "M3 4c0 1.1 2.24 2 5 2s5-.9 5-2M3 8c0 1.1 2.24 2 5 2s5-.9 5-2" }} />;
+export const DatabaseIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M3 4a5 2 0 0 1 10 0v8c0 1.1-2.24 2-5 2s-5-.9-5-2z", cut: "M1.5 4.2C2.6 5.5 5 6.35 8 6.35s5.4-.85 6.5-2.15M1.5 8.2c1.1 1.3 3.5 2.15 6.5 2.15s5.4-.85 6.5-2.15" }} />;
 export const GitBranchIcon = (p: IconProps) => <Icon {...p} draw={{ fill: circle(4.5, 3.75, 1.75) + circle(4.5, 12.25, 1.75) + circle(11.5, 3.75, 1.75), line: "M4.5 5.5v5M11.5 5.5v.75a3 3 0 0 1-3 3h-1a3 3 0 0 0-3 3" }} />;
 export const CalendarIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(2.25, 3.25, 11.5, 10.5), cut: "M1.5 6.75h13", line: "M5.5 1.75v3M10.5 1.75v3" }} />;
 
@@ -133,13 +137,13 @@ export const CheckCircleIcon = (p: IconProps) => <Icon {...p} draw={CHECK_CIRCLE
 export const XCircleIcon = (p: IconProps) => <Icon {...p} draw={X_CIRCLE} />;
 export const WarningIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M8 2 14.25 13.25H1.75z", cut: "M8 6.5v2.75M8 11.25v.01" }} />;
 export const HelpIcon = (p: IconProps) => <Icon {...p} draw={{ fill: DISC, cut: "M6.25 6.25a1.75 1.75 0 1 1 2.5 1.6c-.45.2-.75.65-.75 1.15v.25M8 11.25v.01" }} />;
-export const BellIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M4 11.25V7a4 4 0 0 1 8 0v4.25l1 1H3z", cut: "M1.5 13.3h13", dot: "M6.6 13.6h2.8a1.4 1.4 0 0 1-2.8 0z" }} />;
+export const BellIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M4.25 10.25V6a3.75 3.75 0 0 1 7.5 0v4.25l1.25 1H3z", line: "M7 14h2" }} />;
 export const ClockIcon = (p: IconProps) => <Icon {...p} draw={{ fill: DISC, cut: "M8 4.75V8l2.25 1.5" }} />;
 export const HistoryIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M2.75 8a5.25 5.25 0 1 0 1.55-3.7M2.75 2.75v3h3M8 5.5V8l1.75 1.25" }} />;
 export const ZapIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M9 1.75 3.25 9.25H8l-1 5 5.75-7.5H8z" }} />;
 export const ActivityIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M1.75 8h2.5l2-5.25 3.5 10.5 2-5.25h2.5" }} />;
 export const ShieldIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M8 1.75 13 3.5v4.25c0 3-2.1 5-5 6.5-2.9-1.5-5-3.5-5-6.5V3.5z" }} />;
-export const KeyIcon = (p: IconProps) => <Icon {...p} draw={{ fill: circle(5.25, 10.75, 3), hole: circle(5.25, 10.75, 1), line: "m7.4 8.6 6.1-6.1M11.5 4.5l1.75 1.75M9.75 6.25 11 7.5" }} />;
+export const KeyIcon = (p: IconProps) => <Icon {...p} draw={{ fill: circle(5.25, 10.75, 3), hole: circle(5.25, 10.75, 1), line: "m7.4 8.6 6.1-6.1M10.75 5.25l2 2" }} />;
 export const FlagIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M3.25 2.25h9.5l-2.25 3.25 2.25 3.25h-9.5z", line: "M3.25 14.25V2.25" }} />;
 export const CloudIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M4.75 12.25A2.75 2.75 0 0 1 4.02 6.85A4 4 0 0 1 11.88 6.27A3 3 0 0 1 11.5 12.25z" }} />;
 export const SunIcon = (p: IconProps) => <Icon {...p} draw={{ fill: circle(8, 8, 2.75), line: "M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1 1M11.4 11.4l1 1M3.6 12.4l1-1M11.4 4.6l1-1" }} />;
@@ -150,7 +154,7 @@ export const LightbulbIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M6 10
 /* People and data. */
 export const UserIcon = (p: IconProps) => <Icon {...p} draw={{ fill: circle(8, 5.5, 2.75) + "M2.75 13.75c.8-2.4 2.9-3.75 5.25-3.75s4.45 1.35 5.25 3.75z", cut: circle(8, 5.5, 4.4) }} />;
 export const UsersIcon = (p: IconProps) => <Icon {...p} draw={{ fill: circle(6, 5.5, 2.5) + "M1.75 13.25c.65-2.1 2.2-3.25 4.25-3.25s3.6 1.15 4.25 3.25z" + circle(10.25, 5.5, 2.5) + "M10.5 10c2 0 3.35 1.15 3.75 3.25H11z", cut: circle(6, 5.5, 3.75) + "M6 8.75c2.4 0 4.6 1.4 5.4 4.25l.3 1.25" }} />;
-export const BuildingIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(3.25, 1.75, 9.5, 12.5), hole: rect(6.75, 10.25, 2.5, 5), cut: "M6.25 4.5v.01M9.75 4.5v.01M6.25 8v.01M9.75 8v.01", line: "M1.75 14.25h12.5" }} />;
+export const BuildingIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(3.25, 1.75, 9.5, 12), hole: DOOR, cut: "M6.25 4.5v.01M9.75 4.5v.01M6.25 7.75v.01M9.75 7.75v.01" }} />;
 export const MailIcon = (p: IconProps) => <Icon {...p} draw={{ fill: rect(1.75, 3.25, 12.5, 9.5), cut: "m2.25 4.25 5.75 4.5 5.75-4.5" }} />;
 export const InboxIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M1.75 8.25v4.5h12.5v-4.5L12 3.25H4z", cut: "M1.75 8.25h3.5l1 1.75h3.5l1-1.75h3.5" }} />;
 export const MessageIcon = (p: IconProps) => <Icon {...p} draw={{ fill: "M1.75 2.75h12.5v8.5H6.5l-3 2.5v-2.5H1.75z" }} />;
