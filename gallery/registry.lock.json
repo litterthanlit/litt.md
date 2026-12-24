@@ -144,7 +144,7 @@
     },
     "command-menu": {
       "version": "2027.03.18",
-      "hash": "a1390aa0e68be023"
+      "hash": "faf15738c606bbe9"
     },
     "composer": {
       "version": "2027.03.18",
@@ -323,8 +323,8 @@
       "hash": "ccf9d6111d2e47ad"
     },
     "device-command-menu": {
-      "version": "2027.03.11",
-      "hash": "1741c0b4e3b6f48d"
+      "version": "2027.03.18",
+      "hash": "64e8434aa8da7603"
     },
     "device-composer": {
       "version": "2027.03.18",
@@ -783,8 +783,8 @@
       "hash": "ccf9d6111d2e47ad"
     },
     "flat-command-menu": {
-      "version": "2027.03.11",
-      "hash": "1741c0b4e3b6f48d"
+      "version": "2027.03.18",
+      "hash": "64e8434aa8da7603"
     },
     "flat-composer": {
       "version": "2027.03.18",
@@ -1235,8 +1235,8 @@
       "hash": "ccf9d6111d2e47ad"
     },
     "heat-command-menu": {
-      "version": "2027.03.11",
-      "hash": "1741c0b4e3b6f48d"
+      "version": "2027.03.18",
+      "hash": "64e8434aa8da7603"
     },
     "heat-composer": {
       "version": "2027.03.18",
@@ -1684,7 +1684,7 @@
     },
     "matte-command-menu": {
       "version": "2027.03.18",
-      "hash": "01b9f7a1f547ee3a"
+      "hash": "77f71f3134514350"
     },
     "matte-composer": {
       "version": "2027.03.18",
@@ -2111,8 +2111,8 @@
       "hash": "ccf9d6111d2e47ad"
     },
     "plain-command-menu": {
-      "version": "2027.03.11",
-      "hash": "1741c0b4e3b6f48d"
+      "version": "2027.03.18",
+      "hash": "64e8434aa8da7603"
     },
     "plain-composer": {
       "version": "2027.03.18",
@@ -2503,8 +2503,8 @@
       "hash": "ccf9d6111d2e47ad"
     },
     "press-command-menu": {
-      "version": "2027.03.11",
-      "hash": "1741c0b4e3b6f48d"
+      "version": "2027.03.18",
+      "hash": "64e8434aa8da7603"
     },
     "press-composer": {
       "version": "2027.03.18",
@@ -2919,8 +2919,8 @@
       "hash": "ccf9d6111d2e47ad"
     },
     "rack-command-menu": {
-      "version": "2027.03.11",
-      "hash": "1741c0b4e3b6f48d"
+      "version": "2027.03.18",
+      "hash": "64e8434aa8da7603"
     },
     "rack-composer": {
       "version": "2027.03.18",

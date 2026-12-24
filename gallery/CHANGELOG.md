@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **added** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: A row takes a `note`, one grey word at its right. A group takes `hideHeading`, and the menu takes `find`, your own search, whose groups it shows as they come while something is typed. Nothing to change in your code.
 - **fixed** `usage`, `collection`, `segmented`, `matte-segmented`, `activity`: Usage's three facts share a row again on a phone and its figure stays inside its card at large text; Collection's cart stays beside the title; Matte's segmented control gives up side padding before it wraps; and in Matte's activity a held Enter opens See why once, and each See why is described by its sentence. Nothing to change in your code.
 - **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu is never wider than the screen, as with large text on a phone. In Matte its rows are 44px on a touch screen. Nothing to change in your code.
 - **fixed** `command-menu`, `matte-command-menu`: In Matte the rows are 44px on a touch screen. Nothing to change in your code.

@@ -88,7 +88,7 @@ export function CommandPanelMatteBody({
           {glide.highlight}
           {sections.map((s) => (
             <div key={s.id} role="group" aria-labelledby={`${uid}-g-${s.id}`}>
-              <div id={`${uid}-g-${s.id}`} className="flex h-8 items-end px-3 pb-1 text-small font-normal text-fg-muted">
+              <div id={`${uid}-g-${s.id}`} className={s.hideHeading ? "sr-only" : "flex h-8 items-end px-3 pb-1 text-small font-normal text-fg-muted"}>
                 <span className="truncate">{s.heading}</span>
               </div>
               {s.rows.map((r) => {
@@ -118,8 +118,9 @@ export function CommandPanelMatteBody({
                     <span className="min-w-0 truncate">
                       {r.fallback ? <RowLabel row={r} query={query} /> : r.label}
                     </span>
+                    {r.note && <span className="ml-auto shrink-0 pl-4 text-small text-fg-muted">{r.note}</span>}
                     {!coarse && (r.shortcut || on) && (
-                      <span className="ml-auto flex shrink-0 items-center gap-2 pl-4">
+                      <span className={"flex shrink-0 items-center gap-2 " + (r.note ? "" : "ml-auto pl-4")}>
                         {r.shortcut && <Kbd>{r.shortcut}</Kbd>}
                         {on && !r.disabled && (
                           <span aria-hidden="true" className="[&_kbd]:text-fg">
