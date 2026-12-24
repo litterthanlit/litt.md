@@ -23,7 +23,7 @@ export const meta: PageMeta = {
     "A surface for one independent object that links somewhere. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
   summaryByWorld: {
     flat: "A sheet of paper on the grey ground for one independent object that links somewhere, held off the page by one soft lift; a nested card drops the lift for a hairline, and the rim nearest your pointer catches the light. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
-    matte: "A sheet of paper on the pale ground for one independent object that links somewhere, edged by a hairline ring and a short soft shadow. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
+    matte: "A sheet of paper on the pale ground for one independent object that links somewhere, edged by a hairline ring and a short soft shadow. A linked card is one real link stretched over the card; its paper and picture hold still under the pointer.",
   },
   tiers: ["instant"],
 };
@@ -692,6 +692,12 @@ export default function CardPage() {
               code: "TakeOneCardDemo",
               caption:
                 "A take, with its waveform as the cover. Hover it and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are colour fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
+            },
+            matte: {
+              demo: <OneCardDemo />,
+              code: "OneCardDemo",
+              caption:
+                "A sheet of paper with its picture as the cover. The whole card is the link, and it holds still under the pointer. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
             },
             plain: {
               demo: <OneCardDemo />,

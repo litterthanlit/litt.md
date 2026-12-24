@@ -13,6 +13,9 @@ export const meta: PageMeta = {
   verbs: ["press"],
   summary:
     "A Card with an inset 4/5 cover, the product's name and its price, as one link to its page. No buy button and no accent, so a grid of them keeps the page's one accent fill free. Hover steps the fill once on the instant tier; nothing lifts, zooms or swaps.",
+  summaryByWorld: {
+    matte: "A Card with an inset 4/5 cover, the product's name and its price, as one link to its page. No buy button and no accent, so a grid of them keeps the page's one accent fill free. The card holds still under the pointer; nothing lifts, zooms or swaps.",
+  },
   tiers: ["instant"],
 };
 
@@ -100,6 +103,13 @@ export default function ProductCardPage() {
             size="lg"
             code="ThreePrintsDemo"
             caption="Each card is one link: the picture, the name and the price. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes. Hover a card and its fill steps once; nothing lifts or zooms. In a narrow box two show."
+            byWorld={{
+              matte: {
+                demo: <ThreePrintsDemo />,
+                code: "ThreePrintsDemo",
+                caption: "Each card is one link: the picture, the name and the price. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes. The card holds still under the pointer. In a narrow box two show.",
+              },
+            }}
           >
             <ThreePrintsDemo />
           </Stage>

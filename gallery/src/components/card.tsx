@@ -17,7 +17,8 @@
  *   wrapping block content in an <a>. Anything else clickable inside the card sits above it with `relative`.
  * - Hover (instant tier, color only): a linked card's fill moves one step, surface-1 to surface-2, and its
  *   cover steps to surface-3 so it keeps its edge. No lift, no shadow growth, no scale; the box never moves.
- *   An unlinked card has no hover. Touch loses nothing, because hover reveals nothing.
+ *   An unlinked card has no hover, and in Matte a linked card has none either: a fade on paper reads as switched off.
+ *   Touch loses nothing, because hover reveals nothing.
  * - Focus by modality: :focus-visible on the link draws the 2px focus ring around the whole card, at a 2px
  *   offset, and the link's own outline is removed so the two never stack.
  * - Light: `lit` adds `.matter-lit .matter-grain` as the card's own top light. It is optional and static (R2).
@@ -72,7 +73,8 @@ const look = {
 
 function useCardLook(): typeof look {
   /* Matte reads .matter-lit as its black key (tokens.css), so a lit card there is paper like any other. */
-  return byWorld(useMaterial(), { press: look, plain: cardPlainLook, matte: { ...look, lit: "" } });
+  return byWorld(useMaterial(), { press: look, plain: cardPlainLook, /* Matte's paper and picture hold still under the pointer: a fade there reads as switched off. */
+    matte: { card: "", cover: "bg-surface-2", link: "", lit: "" } });
 }
 
 export type CardProps = HTMLAttributes<HTMLElement> & {
