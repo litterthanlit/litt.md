@@ -110,32 +110,27 @@ for (const phone of [false, true]) {
   await ctx.close();
 }
 
-/* The catalog filters the full registry by the original category, including
-   featured studies. A trip to the docs and back keeps the same results. */
-{
-  const { ctx, pg, errors } = await open("depth/components", { phone: true });
+/* Depth's components wall is every world's: no filters of its own. The list beside it, or the header's sheet on a phone,
+   finds a part, and Back returns to the whole wall. */
+for (const phone of [false, true]) {
+  const { ctx, pg, errors } = await open("depth/components", { phone });
+  const where = phone ? "on a phone" : "on a desktop";
   const main = pg.locator("main");
-  const search = main.getByRole("searchbox", { name: "Search components" });
-  const category = main.getByRole("combobox", { name: "Category" });
+  await main.locator("[data-tile]").nth(1).waitFor();
   const count = await main.locator("[data-tile]").count();
-  await category.selectOption("Agents");
-  await search.fill("checkpoints");
-  const rewind = main.getByRole("link", { name: "Checkpoints", exact: true });
-  check(await rewind.isVisible() && await main.locator("[data-tile]").count() === 1,
-    "the Agents filter and search find a featured checkpoint component");
-  await main.getByRole("button", { name: "List view" }).click();
+  check(await main.locator("input, select, [role=combobox], [role=searchbox]").evaluateAll((els) => els.every((el) => el.closest("[data-tile]"))),
+    `${where}, the components wall has no filters of its own`);
+  if (phone) await pg.locator("header").getByRole("button", { name: "Open navigation menu" }).click();
+  const names = pg.getByRole("navigation", { name: "All parts" });
+  await names.getByRole("searchbox", { name: "Search parts" }).fill("checkpoints");
+  const rewind = names.getByRole("link", { name: "Checkpoints", exact: true });
+  check(await rewind.isVisible() && await names.getByRole("link").count() === 1, `${where}, the list's search finds Checkpoints`);
   await rewind.click();
   await pg.locator("h1#page-checkpoints").waitFor();
   await pg.goBack();
-  await search.waitFor();
-  check(await search.inputValue() === "checkpoints" && await category.inputValue() === "Agents"
-    && await main.getByRole("button", { name: "List view" }).getAttribute("aria-pressed") === "true",
-    "Back restores the catalog search, category and list layout");
-  await search.fill("no-component-matches-this-query");
-  await main.getByRole("button", { name: "Clear filters" }).click();
-  await main.getByRole("button", { name: "Grid view" }).click();
-  check(count > 0 && await main.locator("[data-tile]").count() === count, "clearing an empty result restores the full catalog");
-  for (const e of errors) problems.push(`catalog: ${e}`);
+  await main.locator("[data-tile]").nth(1).waitFor();
+  check(count > 0 && await main.locator("[data-tile]").count() === count, `${where}, Back returns to the whole wall`);
+  for (const e of errors) problems.push(`components wall ${where}: ${e}`);
   await ctx.close();
 }
 
@@ -578,7 +573,13 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   const { ctx, pg, errors } = await openPath("/depth/button");
   await pg.locator("main h1").first().waitFor();
   check(await pg.locator('nav[aria-label="Components"]').count() === 0, "/depth/button draws no sidebar");
-  const trigger = pg.locator("header").getByRole("button", { name: "All parts" });
+  const beside = pg.locator("aside").getByRole("navigation", { name: "All parts" });
+  await beside.waitFor();
+  check(await beside.locator('a[href="/depth/button"][aria-current="page"]').count() === 1 && await pg.locator("header").getByRole("button", { name: "All parts" }).isHidden(),
+    "on a desktop the list stands beside the page with Button marked, and the header does not offer it twice");
+  /* Below 1024px the header's sheet holds the list. */
+  await pg.setViewportSize({ width: 900, height: 900 });
+  const trigger = pg.locator("header").getByRole("button", { name: "Open navigation menu" });
   await trigger.click();
   const sheet = pg.getByRole("dialog", { name: "All parts" });
   const names = sheet.getByRole("navigation", { name: "All parts" });
@@ -593,8 +594,9 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await pg.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
   await pg.waitForFunction(el => el === document.activeElement, await trigger.elementHandle());
-  check(true, "Esc closes All parts and returns focus to its button");
+  check(true, "Esc closes All parts and returns focus to the button that opened it");
 
+  await pg.setViewportSize({ width: 1440, height: 900 });
   const foot = pg.locator("[data-foot-ways]");
   check(await pg.locator("nav[aria-label=Pagination] a").count() >= 1 && await foot.getByRole("button", { name: "All parts" }).isVisible()
     && await foot.getByRole("button", { name: /switch world/i }).isVisible(), "the foot has Previous or Next, All parts and the other worlds");
