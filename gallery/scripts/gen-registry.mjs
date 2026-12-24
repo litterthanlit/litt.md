@@ -1490,8 +1490,8 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back.",
-    docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
     title: "Settings block",
@@ -1515,7 +1515,7 @@ const COPY = {
   },
   "sign-in": {
     title: "Sign in block",
-    description: "The page before the app: the wordmark, one left-aligned column with email, password, Sign in and a second way in, and a quiet column of what is new on a wide screen. Wrong fields say so under themselves and take focus, and a refusal shows in a callout.",
+    description: "The page before the app: the wordmark, one left-aligned column with email, password, Sign in and a second way in, and a quiet column of what is new on a wide screen. Wrong fields say so under themselves and take focus, and a refusal shows in a callout. Under Matte it is just the form: Welcome back, one white card and two quiet ways under it, with no news column.",
     docs: "Import SignIn from components/matter-blocks/sign-in and render it as a whole page. signIn at the top of the file stands in for your auth call; return your server's message the same way, and point the links at your routes.",
   },
   price: {
@@ -1560,8 +1560,8 @@ const COPY = {
   },
   "case-study": {
     title: "Case study block",
-    description: "One project told as a page: a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as a card. Every image opens one lightbox that runs through them all, and the carousel follows it.",
-    docs: "Import CaseStudy from components/matter-blocks/case-study and render it as a page's content. The project, its words and its images sit at the top of the file: replace the drawn stand-ins with your images and give each its width and height.",
+    description: "One project told as a page: a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as a card. Every image opens one lightbox that runs through them all, and the carousel follows it. Under Matte it is the work first: a large picture, the title, the other pictures on an uneven grid, then the story, the facts and the next project.",
+    docs: "Import CaseStudy from components/matter-blocks/case-study and render it as a page's content. The project, its words and its images sit at the top of the file: replace the drawn stand-ins with your images and give each its width and height. Matte's page takes them as the pictures prop too, and keeps its own 16px margin.",
   },
 };
 
