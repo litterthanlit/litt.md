@@ -180,7 +180,7 @@ export function SiteHeader({
         "in-[[data-material=matte]]:border-b-0"
       }
     >
-      <div className="mx-auto flex w-full max-w-wide flex-nowrap items-center justify-between gap-2 px-gutter">
+      <div className="mx-auto flex w-full max-w-[90rem] flex-nowrap items-center justify-between gap-2 px-gutter">
         {/* Left: Logo / World picker */}
         {/* It wraps when large text leaves no room for both, so the header never pushes the page sideways. */}
         <div className="flex min-w-0 flex-wrap items-center gap-1">
@@ -226,7 +226,7 @@ export function SiteHeader({
         <div className="flex shrink-0 flex-nowrap items-center gap-1 in-[[data-material=plain]]:gap-5">
           <div className="hidden items-center lg:flex">
             {/* An icon on a small laptop, where the words would run into the section links. */}
-            <Button size="sm" variant="ghost" aria-haspopup="dialog" icon={<ListIcon aria-hidden="true" />} aria-label="All parts" title="All parts" onClick={(e) => open(e.currentTarget)}>
+            <Button size="sm" variant="ghost" aria-haspopup="dialog" icon={<ListIcon aria-hidden="true" />} aria-label="All parts" title="All parts" className={material ? "lg:hidden" : ""} onClick={(e) => open(e.currentTarget)}>
               <span className="max-xl:sr-only">All parts</span>
             </Button>
           </div>

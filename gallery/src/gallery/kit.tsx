@@ -5,7 +5,7 @@
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
-import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
@@ -240,11 +240,9 @@ export const DEVICE_PLATE =
 
 /**
  * The ground a part is shown on, one for the home page's tiles and a part's own page, so the box you press at home is
- * the box that opens. Each world's fill is in app.css (.stage-ground). `paper` is for what is white paper itself in
- * Matte (a card, a form): it stands on the darker grey, because a white sheet would swallow it.
+ * the box that opens. Each world's fill is in app.css (.stage-ground).
  */
-export const stageGround = (world: Material | null, paper = false) =>
-  world === "device" ? DEVICE_PLATE : "rounded-surface " + (paper ? "stage-ground stage-ground-paper" : "stage-ground");
+export const stageGround = (world: Material | null) => (world === "device" ? DEVICE_PLATE : "rounded-surface stage-ground");
 
 /**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
@@ -677,19 +675,6 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
   );
 }
 
-/** Whether something card-sized in the box is painted --surface-1, the white a Matte sheet is. */
-function holdsPaper(box: HTMLElement) {
-  const probe = document.createElement("i");
-  probe.style.backgroundColor = "var(--surface-1)";
-  box.append(probe);
-  const white = getComputedStyle(probe).backgroundColor;
-  probe.remove();
-  return [...box.querySelectorAll("*")].some((el) => {
-    const { width, height } = el.getBoundingClientRect();
-    return width > 150 && height > 90 && getComputedStyle(el).backgroundColor === white;
-  });
-}
-
 /* A stage and what goes under it, a wrapping row: the demo, then its tools or words at the start and Preview, Code and
    Replay at the end, which take a line of their own when large text leaves no room beside. */
 const STAGE_ROWS = "flex flex-wrap items-center gap-x-4 gap-y-3";
@@ -705,14 +690,6 @@ export function Stage(props: StageProps) {
   const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
   if (preview === "mosaic") return <MosaicPiece title={title} size={size} place={place} onReplay={onReplay} replayLabel={replayLabel}>{children}</MosaicPiece>;
-
-  /* Whether the part is a white sheet itself is read from what is drawn, before the first paint, so no page has to say. */
-  const ground = useRef<HTMLDivElement>(null);
-  const [paper, setPaper] = useState(false);
-  const shown = variants?.open;
-  useLayoutEffect(() => {
-    if (world === "matte" && ground.current) setPaper(holdsPaper(ground.current));
-  }, [world, shown]);
 
   /* The lead (slot 0, or a Stage outside a Page) is the page's one stage: no title on screen, its name on the region.
      A later stage is a variant, inside the disclosure, with its title and caption in the open. */
@@ -735,11 +712,10 @@ export function Stage(props: StageProps) {
 
   const box = (body: ReactNode, padded: boolean) => (
     <div
-      ref={ground}
       data-demo-box=""
       data-part={world === "device" ? "plate" : undefined}
       className={
-        stageGround(world, paper) +
+        stageGround(world) +
         " relative order-1 grid w-full min-w-0 overflow-visible text-fg " +
         (padded ? "p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place + " " : "") +
         height
@@ -808,7 +784,7 @@ export function Stage(props: StageProps) {
       <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="order-2 flex min-w-0 flex-[1_1_8rem] items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
             <VariantsButton variants={variants} />
             {variants.playground && (
               <button type="button" className="matter-target relative" data-try-toggle=""
@@ -819,10 +795,11 @@ export function Stage(props: StageProps) {
             )}
           </div>
         )}
+        {/* The full row is the wrapper's, so the caption never stands beside the tools; its own measure is inside. */}
         {variants && id && (
-          <p id={id} hidden={!open} className="order-4 w-full max-w-[65ch] text-small text-fg-subtle">
-            {caption}
-          </p>
+          <div id={id} hidden={!open} className="order-4 w-full">
+            <p className="max-w-[65ch] text-small text-fg-subtle">{caption}</p>
+          </div>
         )}
       </section>
     );

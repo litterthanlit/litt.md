@@ -56,7 +56,6 @@ function BlockTile({ page, world }: { page: PageEntry; world: Material }) {
       <div
         role="group"
         aria-labelledby={id}
-        data-block-ground=""
         data-part={world === "device" ? "plate" : undefined}
         onPointerEnter={wake}
         onPointerDown={wake}

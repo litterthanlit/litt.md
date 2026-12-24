@@ -1,7 +1,7 @@
 /**
  * Every part's name in a plain list, with a search above it that filters as you type and opens the first match with
- * Enter. One list, in two places: under the wall on the home page, and in the header's All parts sheet on every page, so
- * a name is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
+ * Enter. One list, in three places: under the wall on the home page, beside every page of a world from 1024px (`rail`),
+ * and in the header's All parts sheet, so a name is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
  */
 import { useDeferredValue, useEffect, useId, useMemo, useState, type KeyboardEvent, useRef } from "react";
 import { SearchIcon, XIcon } from "@/components/icons";
@@ -25,6 +25,7 @@ export function PartsList({
   currentId,
   onPick,
   heading = "h3",
+  rail = false,
 }: {
   material: Material;
   /** The part on screen, marked with aria-current. */
@@ -32,10 +33,12 @@ export function PartsList({
   /** Called as a name is followed, for a sheet that has to close. */
   onPick?: () => void;
   /** The level of a section's title; categories sit one under it. */
-  heading?: "h3" | "h4";
+  heading?: "h2" | "h3" | "h4";
+  /** The list beside a page: one narrow column, that opens with the current part in view. */
+  rail?: boolean;
 }) {
   const Heading = heading;
-  const Sub = heading === "h3" ? "h4" : "h5";
+  const Sub = heading === "h2" ? "h3" : heading === "h3" ? "h4" : "h5";
   const [query, setQuery] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const needle = useDeferredValue(query).trim().toLowerCase();
@@ -97,17 +100,27 @@ export function PartsList({
         onPointerEnter={item.page ? () => prefetchPage(item.page!) : undefined}
         onFocus={item.page ? () => prefetchPage(item.page!) : undefined}
         onClick={onPick}
-        className={LINK + (item.id === currentId ? "bg-surface-2 font-title text-fg underline" : "text-fg-muted hover:text-fg")}
+        className={LINK + (item.id === currentId ? "bg-surface-2 font-title text-fg" + (rail ? "" : " underline") : "text-fg-muted hover:text-fg")}
       >
         <span className="min-w-0">{item.title}</span>
       </a>
     </li>
   );
 
+  /* Once per page: the rail scrolls itself, never the page, to the part you are on. */
+  const box = useRef<HTMLDivElement>(null); // the rail's names, which scroll under its search
+  useEffect(() => {
+    const on = rail ? box.current?.querySelector<HTMLElement>('[aria-current="page"]') : null;
+    const view = box.current;
+    if (!on || !view) return;
+    const at = on.getBoundingClientRect().top - view.getBoundingClientRect().top;
+    if (at < 0 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
+  }, [rail, currentId]);
+
   return (
-    <div className="@container grid w-full min-w-0 content-start gap-8">
-      <div className="grid gap-2">
-        <div className="flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control bg-surface-1 px-3 outline-1 -outline-offset-1 outline-line-control focus-within:outline-(length:--focus-width) focus-within:-outline-offset-(--focus-width) focus-within:outline-focus">
+    <div className={"@container w-full min-w-0 " + (rail ? "flex min-h-0 flex-col gap-2" : "grid content-start gap-8")}>
+      <div className={"grid gap-2 " + (rail ? "shrink-0 pt-6" : "")}>
+        <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control px-3 " + (rail ? "bg-surface-2 " : "bg-surface-1 outline-1 -outline-offset-1 outline-line-control ") + "focus-within:outline-(length:--focus-width) focus-within:-outline-offset-(--focus-width) focus-within:outline-focus"}>
           <SearchIcon size={16} aria-hidden="true" className="shrink-0 text-fg-subtle" />
           <input
             ref={input}
@@ -149,13 +162,15 @@ export function PartsList({
         </div>
       </div>
 
+      {/* Beside a page the search stays put and the names scroll under it. */}
+      <div ref={box} className={rail ? "-mx-2 grid min-h-0 content-start gap-5 overflow-y-auto overscroll-contain px-2 pt-2 pb-12 [scrollbar-width:none]" : "contents"}>
       {!shown.length && <p className="text-small text-fg-muted">No matches for {query.trim()}.</p>}
       {shown.map((section) => {
         const titleId = `${id}-${section.id}`;
         const count = section.groups.reduce((n, g) => n + g.items.length, 0);
         return (
-          <section key={section.id} aria-labelledby={titleId} className="grid gap-5 border-t border-line pt-4">
-            <Heading className="flex items-baseline gap-2 px-2 text-body font-title text-fg">
+          <section key={section.id} aria-labelledby={titleId} className={rail ? "grid gap-2" : "grid gap-5 border-t border-line pt-4"}>
+            <Heading className={"flex items-baseline gap-2 px-2 font-title text-fg " + (rail ? "text-small" : "text-body")}>
               <span id={titleId}>{section.label}</span>
               <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">{count}</span>
               <span className="sr-only">, {inWords(count)}</span>
@@ -163,8 +178,8 @@ export function PartsList({
             <div className={COLUMNS}>
               {section.groups.map((g) => (
                 /* A group with a title stays in one column. A section without them (Docs) flows across the columns instead. */
-                <div key={g.category ?? section.id} className={"mb-8" + (g.category ? " grid break-inside-avoid-column gap-0.5" : "")}>
-                  {g.category && <Sub className="px-2 pb-1 text-small font-title text-fg">{g.category}</Sub>}
+                <div key={g.category ?? section.id} className={(rail ? "mb-4" : "mb-8") + (g.category ? " grid break-inside-avoid-column gap-0.5" : "")}>
+                  {g.category && <Sub className={"px-2 pb-1 text-small " + (rail ? "text-fg-subtle" : "font-title text-fg")}>{g.category}</Sub>}
                   <ul aria-label={g.category ?? section.label}>{g.items.map(link)}</ul>
                 </div>
               ))}
@@ -172,6 +187,7 @@ export function PartsList({
           </section>
         );
       })}
+      </div>
     </div>
   );
 }

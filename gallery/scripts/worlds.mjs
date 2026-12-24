@@ -18,12 +18,13 @@
  *   screen below it. Flat counts both the general ink accent and the blue action fill,
  * - Foundations is not five cards labelled Color, Type, Light, Shape and Motion, or a card's text is not the world's
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
- * - a world's pages (#<world>, #<world>/about, #<world>/components, #<world>/button) link to no other world at rest,
- *   have a Home link (/, /systems/, or matterui.dev/systems/), draw no sidebar, offer All parts, mark the current page
+ * - a world's pages (#<world>, #<world>/about, #<world>/components, #<world>/button) link to no other world at rest
+ *   (but for the components wall's row of worlds, in order with its own marked),
+ *   have a Home link (/, /systems/, or matterui.dev/systems/), draw no component sidebar, list all parts beside them, mark the current page
  *   with aria-current="page", and wear only their world,
  * - each world opens on Button with Button marked current, while /<world>/about keeps its distinct live hero frame,
  * - the All parts search narrows the names and restores them on Esc, Enter opens the first match, the sheet marks the
- *   part on screen, Previous and Next stay inside its group, nothing stands beside a part's column, the About page's
+ *   part on screen, the list beside the page does the same from 1024px, Previous and Next stay inside its group, only that list and On this page stand beside a part's column, the About page's
  *   On this page rail exists at 1440 and not at 390, and an old /<world>#only-here anchor lands on /<world>/about,
  * - a world page scrolls sideways at 390 or at 320,
  * - a world page has no Only here section (section#only-here[data-only-here]), or its abilities are not the world's
@@ -288,12 +289,13 @@ async function openPath(pathname, { width = 1440, height = 900, scheme = "light"
   return { ctx, pg, errors };
 }
 
+const RAIL_CLAIM = "from 1024px the list beside the page takes / to its search, filters, restores on Esc, opens on Enter and marks the part on screen";
 const FILTER_CLAIM = "the All parts search narrows the names, restores them on Esc and opens the first match on Enter";
 const CURRENT_CLAIM = 'the All parts sheet marks the part on screen with aria-current="page"';
 const PREV_NEXT_CLAIM = "Previous and Next stay inside the part's group, in the names list's order";
 const TOC_CLAIM = "the About page's On this page rail exists at 1440 and not at 390";
 const ANCHOR_CLAIM = "an old /<world>#only-here anchor lands on /<world>/about";
-const ALONE_CLAIM = "nothing stands beside a part's column, at any width";
+const BESIDE_CLAIM = "beside a part's column stand only the list of parts on the left from 1024px and On this page on the right from 1240px";
 
 /** The header's All parts sheet, or the phone's menu, open and waiting. */
 async function openParts(pg, phone = false) {
@@ -305,9 +307,33 @@ async function openParts(pg, phone = false) {
 
 async function checkNavReworkClaims(mutateMap = {}, only = null) {
   /* 1. The search narrows by name, Esc restores without closing the sheet, Enter opens the first match */
-  if (!only || only === "filter") {
+  if (!only || only === "rail") {
     const { ctx, pg } = await open("flat/button", { width: 1440, height: 900 });
-    const sheet = await openParts(pg);
+    const nav = pg.locator('aside nav[aria-label="All parts"]');
+    await nav.waitFor();
+    const beforeCount = await nav.locator("a[href]").count();
+    if (mutateMap.rail) await pg.evaluate(mutateMap.rail);
+    const current = await nav.locator('a[aria-current="page"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    await pg.keyboard.press("/");
+    const input = nav.locator("input[data-sidebar-filter]");
+    const focused = await input.evaluate((el) => document.activeElement === el);
+    await input.fill("sel");
+    await pg.waitForTimeout(100);
+    const filteredCount = await nav.locator("a[href]").count();
+    await input.press("Escape");
+    await pg.waitForTimeout(100);
+    const afterCount = await nav.locator("a[href]").count();
+    await input.fill("select");
+    await input.press("Enter");
+    const opened = await pg.waitForFunction(() => location.pathname === "/depth/select", null, { timeout: 3000 }).then(() => true, () => false);
+    const ok = focused && beforeCount > 40 && filteredCount > 0 && filteredCount < beforeCount && afterCount === beforeCount && opened && current.join() === "/depth/button";
+    claim(RAIL_CLAIM, ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, after=${afterCount}, opened=${opened}, current=${JSON.stringify(current)}`);
+    await ctx.close();
+  }
+
+  if (!only || only === "filter") {
+    const { ctx, pg } = await open("flat/button", { width: 900, height: 900 });
+    const sheet = await openParts(pg, true);
     const nav = sheet.getByRole("navigation", { name: "All parts" });
     const beforeCount = await nav.locator("a[href]").count();
     if (mutateMap.filter) await pg.evaluate(mutateMap.filter);
@@ -343,9 +369,9 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
       ["matte/table", "/matte/table"],
     ];
     for (const [route, wantHref] of checks) {
-      const { ctx, pg } = await open(route, { width: 1440, height: 900 });
+      const { ctx, pg } = await open(route, { width: 900, height: 900 });
       await pg.locator("main h1").first().waitFor();
-      const sheet = await openParts(pg);
+      const sheet = await openParts(pg, true);
       if (mutateMap.current) await pg.evaluate(mutateMap.current);
       const current = await sheet.locator('a[aria-current="page"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
       claim(CURRENT_CLAIM, current.length === 1 && current[0] === wantHref ? null : `${route}: aria-current=${JSON.stringify(current)} (want ["${wantHref}"])`);
@@ -356,9 +382,9 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
   /* 3. Previous and Next stay inside the group */
   if (!only || only === "prevNext") {
     for (const route of ["flat/checkbox", "device/button"]) {
-      const { ctx, pg } = await open(route, { width: 1440, height: 900 });
+      const { ctx, pg } = await open(route, { width: 900, height: 900 });
       await pg.locator("main h1").first().waitFor();
-      await openParts(pg);
+      await openParts(pg, true);
       if (mutateMap.prevNext) await pg.evaluate(mutateMap.prevNext);
       const r = await pg.evaluate(() => {
         const at = document.querySelector('[role=dialog] a[aria-current="page"]');
@@ -432,20 +458,29 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
-  /* 6. Nothing stands beside a part's column: no element shares its rows to the left or right of <main> */
-  if (!only || only === "alone") {
+  /* 6. Beside the column: the list from 1024px, On this page from 1240px, and nothing else */
+  if (!only || only === "beside") {
     for (const route of ["flat/details", "device/button"]) {
-      for (const width of [900, 1440]) {
+      for (const [width, want] of [[900, ""], [1100, "left ASIDE Library"], [1440, "left ASIDE Library, right ASIDE Page rail"]]) {
         const { ctx, pg } = await open(route, { width, height: 900 });
         await pg.locator("main h1").first().waitFor();
+        if (width >= 1240) await pg.locator('nav[aria-label="On this page"]').waitFor();
         await pg.waitForTimeout(150);
-        if (mutateMap.alone) await pg.evaluate(mutateMap.alone);
+        if (mutateMap.beside) await pg.evaluate(mutateMap.beside);
         const beside = await pg.evaluate(() => {
           const main = document.querySelector("main");
           const column = main.parentElement;
-          return [...column.parentElement.children].filter((el) => el !== column && el.getClientRects().length).map((el) => el.tagName);
+          const at = column.getBoundingClientRect();
+          return [...column.parentElement.children]
+            .filter((el) => el !== column && el.getClientRects().length)
+            .map((el) => {
+              const box = el.getBoundingClientRect();
+              const side = box.right <= at.left ? "left" : box.left >= at.right ? "right" : "over";
+              return `${side} ${el.tagName} ${el.getAttribute("aria-label") ?? ""}`.trim();
+            })
+            .join(", ");
         });
-        claim(ALONE_CLAIM, beside.length ? `${route} at ${width}: beside the column: ${beside.join(", ")}` : null);
+        claim(BESIDE_CLAIM, beside === want ? null : `${route} at ${width}: "${beside}", want "${want}"`);
         await ctx.close();
       }
     }
@@ -522,7 +557,8 @@ if (selfTest) {
     [TOC_CLAIM, "toc", { tocPhone: () => { const n = document.createElement("nav"); n.setAttribute("aria-label", "On this page"); document.body.append(n); } }],
     [TOC_CLAIM, "toc", { tocDesktop: () => document.querySelectorAll('nav[aria-label="On this page"]').forEach((el) => el.remove()) }],
     [ANCHOR_CLAIM, "anchor", { anchor: () => document.querySelector("section#only-here")?.remove() }],
-    [ALONE_CLAIM, "alone", { alone: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
+    [RAIL_CLAIM, "rail", { rail: () => document.querySelectorAll('aside a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
+    [BESIDE_CLAIM, "beside", { beside: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
   ];
   for (const [name, only, mutateMap] of navBreaks) {
     claims.clear();
@@ -581,7 +617,7 @@ for (const world of WORLDS) for (const scheme of ["light", "dark"]) {
 }
 
 let menuReference;
-/* ---------- a world is closed at rest, offers All parts, and wears only its world ---------- */
+/* ---------- a world is closed at rest, lists all parts, and wears only its world ---------- */
 for (const world of WORLDS) {
   for (const sub of ["", "/about", "/components", "/button"]) {
     const { ctx, pg, errors } = await open(`${world.id}${sub}`, { width: 1440, height: 900 });
@@ -590,21 +626,27 @@ for (const world of WORLDS) {
     const r = await pg.evaluate((id) => {
       const others = ["press", "flat", "device", "plain", "rack", "heat", "matte"].filter((w) => w !== id);
       if (id !== "flat") others.push("depth");
-      const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+      const links = [...document.querySelectorAll("a[href]")];
+      /* The components wall's row of worlds is the one way across, so its links are read apart. */
+      const row = document.querySelector('main nav[aria-label="World"]');
+      const hrefs = links.filter((a) => !row?.contains(a)).map((a) => a.getAttribute("href"));
       const current = document.querySelectorAll('[aria-current="page"]').length;
       return {
         foreign: hrefs.filter((h) => others.some((w) => h === `/${w}` || h.startsWith(`/${w}/`) || h === `#${w}` || h.startsWith(`#${w}/`))),
+        row: row ? [...row.querySelectorAll("a")].map((a) => `${a.getAttribute("href")}${a.getAttribute("aria-current") === "page" ? " (here)" : ""}`) : null,
         home: hrefs.includes("/") || hrefs.includes("/systems/") || hrefs.includes("https://matterui.dev/systems/"),
         sidebar: document.querySelector('nav[aria-label="Components"]') !== null,
-        allParts: [...document.querySelectorAll("header button")].some((b) => b.textContent.trim() === "All parts"),
+        allParts: [...document.querySelectorAll('aside nav[aria-label="All parts"]')].filter((n) => n.getClientRects().length && n.querySelectorAll("a[href]").length > 40).length === 1,
         markedCurrent: current > 0,
         material: document.documentElement.dataset.material ?? "press",
       };
     }, world.id);
     const where = `/${world.id}${sub}`;
+    const wantRow = sub === "/components" ? WORLDS.map((w) => `/${publicRoute(w.id)}/components${w.id === world.id ? " (here)" : ""}`) : null;
+    claim("only the components wall has a row of worlds, naming all of them in order with its own marked", JSON.stringify(r.row) === JSON.stringify(wantRow) ? null : `${where}: ${JSON.stringify(r.row)}`);
     claim("a world's pages link to no other world at rest, and Home is the way out", r.foreign.length === 0 && r.home ? null : `${where}: links to ${JSON.stringify(r.foreign)}, Home ${r.home ? "present" : "missing"}`);
     claim(
-      "a world's pages draw no sidebar, offer All parts, mark the current page, and wear only their world",
+      "a world's pages draw no component sidebar, list all parts beside them, mark the current page, and wear only their world",
       !r.sidebar && r.allParts && r.markedCurrent && r.material === world.id
         ? null
         : `${where}: sidebar=${r.sidebar}, allParts=${r.allParts}, markedCurrent=${r.markedCurrent}, material=${r.material}`,
@@ -649,7 +691,7 @@ for (const world of WORLDS) {
   }
 }
 
-/* ---------- All parts search, aria-current, prev/next, the lone column, the rail and old #only-here anchors ---------- */
+/* ---------- All parts search, aria-current, prev/next, what stands beside a part, the rail and old #only-here anchors ---------- */
 await checkNavReworkClaims();
 
 /* ---------- the phone's world switcher sheet ---------- */

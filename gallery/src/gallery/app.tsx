@@ -1,7 +1,7 @@
 /**
- * The gallery shell: sticky top header, page content in one column with a right-hand TOC (>= 1180px) on long pages,
- * and the app-level polite live announcer. Each world shows its own look, the home page the last world visited, and
- * every other page the gallery's.
+ * The gallery shell: sticky top header, page content in one column with a right-hand TOC (>= 1240px) on long pages,
+ * and the app-level polite live announcer. Its page is white by day (.site-page in app.css), as a world's is. Each world
+ * shows its own look, the home page the last world visited, and every other page the gallery's.
  */
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MotionDialProvider } from "@/motion";
@@ -135,7 +135,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   const railed = Boolean(page && !page.wall);
 
   return (
-    <div className="relative min-h-svh bg-canvas text-fg">
+    <div className="site-page relative min-h-svh bg-canvas text-fg">
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
@@ -153,7 +153,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
       />
 
       <div className="mx-auto w-full max-w-wide px-gutter py-6">
-        <div className={railed ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1180px]:grid-cols-[minmax(0,1fr)_196px]" : "grid min-w-0"}>
+        <div className={railed ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1240px]:grid-cols-[minmax(0,1fr)_196px]" : "grid min-w-0"}>
           <main id="main" ref={mainRef} tabIndex={-1} className="min-w-0 outline-none">
             {/* Holds the page's room while its chunk loads, so the footer does not jump. */}
             <PageErrorBoundary resetKey={page?.id ?? ""}>

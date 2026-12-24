@@ -1,13 +1,14 @@
 /**
  * A world: everything at /<world> and under it (or /systems/<world> when mounted under matterui.dev/systems/).
  *
- * Every non-fullscreen page in a world shares one unified documentation shell: sticky top bar and one centred column
- * (breadcrumb above h1, page content, Previous and Next inside the part's group, All parts and the other worlds).
- * Nothing stands beside a part's column; only the About page keeps its "On this page" rail (>= 1180px).
+ * Every non-fullscreen page in a world shares one shell on a white page (by night the world's own): a sticky top bar, the
+ * list of the world's parts on the left (from 1024px; below that the header's sheet holds it), one column in the middle
+ * (breadcrumb above h1, the page, Previous and Next inside the part's group), and On this page on the right (from 1240px,
+ * on a part's page and on About).
  *
  * - /<world>: renders the world's Button page directly inside the unified shell (keeping the URL clean).
  * - /<world>/about: the world's system overview (world.tsx): live hero scenes, Foundations, Only here, Install & Copy prompt.
- * - /<world>/components: the world's browsable component catalog (world-gallery.tsx).
+ * - /<world>/components: the wall of the world's components (world-gallery.tsx).
  * - /<world>/blocks and /<world>/screens: what is built from the parts, in this world (pages/00-blocks.tsx, 00-screens.tsx).
  * - /<world>/<component>: that component's page, drawn in the world.
  * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx).
@@ -38,6 +39,7 @@ import { ShowcaseView } from "./showcase";
 import { SiteHeader } from "./site-header";
 import { SoundPage } from "./sound-page";
 import { World, WorldAboutRailExtra } from "./world";
+import { PartsList } from "./parts-list";
 import { WorldGallery } from "./world-gallery";
 import type { WorldHere } from "./world-switcher";
 import { SoundProvider } from "@/motion/sound";
@@ -237,6 +239,7 @@ export function WorldSite({ material }: { material: Material }) {
     );
   }
 
+  const toc = here === "about" || (here !== "components" && !index && !page?.block);
   const activeRouteStr = sub ? `${material}/${sub}` : material;
 
   return (
@@ -244,12 +247,8 @@ export function WorldSite({ material }: { material: Material }) {
       <div
         data-world={material}
         className={
-          "min-h-dvh text-fg " +
-          (material === "flat" && here === "components"
-            ? "flat-home"
-            : material === "flat" && ((page && !page.block && !index) || studyEntry)
-              ? "flat-home depth-reader"
-              : "bg-canvas")
+          "site-page min-h-dvh text-fg " +
+          (material === "flat" && ((page && !page.block && !index) || studyEntry) ? "flat-home depth-reader" : "bg-canvas")
         }
       >
         <button
@@ -272,14 +271,20 @@ export function WorldSite({ material }: { material: Material }) {
           showMute={sounds}
         />
 
-        <div className="mx-auto w-full max-w-wide px-gutter pb-6">
+        <div className="mx-auto w-full max-w-[90rem] px-gutter pb-6">
+          {/* The side columns give way to large text, so the part keeps most of the page at 200%. */}
           <div
+            data-library=""
             className={
-              here === "about"
-                ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1180px]:grid-cols-[minmax(0,1fr)_196px]"
-                : "mx-auto grid grid-cols-[minmax(0,1fr)] " + (here === "components" || page?.block || index ? "max-w-310" : "max-w-208")
+              "mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-[min(3.5rem,4.5vw)] min-[1024px]:grid-cols-[min(13.5rem,20vw)_minmax(0,1fr)] " +
+              (toc ? "min-[1240px]:grid-cols-[min(13.5rem,20vw)_minmax(0,1fr)_min(10rem,14vw)]" : "")
             }
           >
+            <aside aria-label="Library" className="hidden min-w-0 min-[1024px]:block">
+              <nav aria-label="All parts" className="sticky top-14 -mx-2 flex max-h-[calc(100dvh-3.5rem)] flex-col px-2">
+                <PartsList material={material} currentId={partId} heading="h2" rail />
+              </nav>
+            </aside>
             <div className="min-w-0 pt-6">
               <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
                 <WorldContext.Provider value={material}>
@@ -291,7 +296,7 @@ export function WorldSite({ material }: { material: Material }) {
               </main>
               <PrevNextNav material={material} currentId={partId} activeRoute={activeRouteStr} pageTitle={page?.title} />
             </div>
-            {here === "about" && <PageToc mainRef={main} routeKey={route} footer={<WorldAboutRailExtra material={material} />} />}
+            {toc && <PageToc mainRef={main} routeKey={route} footer={here === "about" ? <WorldAboutRailExtra material={material} /> : undefined} />}
           </div>
         </div>
       </div>

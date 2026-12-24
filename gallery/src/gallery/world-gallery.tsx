@@ -1,105 +1,56 @@
 /**
- * A world's gallery view (#<world>/components). Depth (the flat material) shows the whole collection in its searchable
- * catalog (depth-catalog.tsx). Every other world leads with its set and a row of jump links to each shelf: every
- * component in the world, live, as the overview's wall draws them (wall-tile.tsx), the world's set first, then the
- * remaining groups in the gallery's order (PAGE_GROUPS) deduplicated so each component appears once. A tile's name
- * opens its page in the world and its viewer (viewer.tsx) steps through the view. Nothing here links out of the
- * world (plans/019). Above the groups sits the discovery row (discovery.tsx): Search, a category, the interactions,
- * Recently added, Saved and Random. A filter keeps the sections and the two-column masonry, hides the sections and
- * tiles that do not pass, and is written to the address.
+ * A world's gallery view (/<world>/components): a wall of equal boxes, three across on a wide screen, led by one large
+ * scene from the world, with a row of worlds above it. Each box is one real part, live, on the world's own ground
+ * (home-tile.tsx), with its name in its corner linking to its page. The home page's parts come first, in its order; the
+ * rest follow shelf by shelf, each once. Finding a part is the list beside the page (parts-list.tsx), so the wall has no
+ * filters, captions or buttons of its own. Nothing here links out of the world but the row of worlds (plans/019).
  */
 import { useId, useMemo } from "react";
 import { isCoreComponent } from "./catalog";
-import { DepthCatalog } from "./depth-catalog";
 import { Toaster } from "@/components/toast";
-import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
-import { materialOf, type Material } from "./look";
+import { materialOf, MATERIALS, type Material } from "./look";
+import { HomeLead, HomeTile } from "./home-tile";
 import { shelvesOf } from "./play-object/takes";
-import { ViewerHost, openViewer } from "./viewer";
 import { routeHref } from "./route";
-import { TALL, WallTile } from "./wall-tile";
 
-const JUMP =
-  "flex min-h-7 items-center gap-2 rounded-control px-3 py-1 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
+/* The wall opens with the home page's own parts, in its order; the rest follow shelf by shelf. */
+const FIRST = ["button", "switch", "slider", "segmented", "input", "select", "checkbox", "tabs", "progress", "number-field", "menu"];
+const WORLD =
+  "matter-target relative inline-flex h-control-sm shrink-0 items-center justify-center rounded-control px-1.5 text-small sm:px-3 font-title whitespace-nowrap select-none " +
+  "[-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus ";
 
 export function WorldGallery({ material }: { material: Material }) {
-  if (material === "flat") return <DepthCatalog />;
-  return <GroupedGallery material={material} />;
-}
-
-function GroupedGallery({ material }: { material: Material }) {
   const world = materialOf(material);
-  const everything = useMemo(
-    () => shelvesOf(material).map((s) => ({ ...s, pages: s.pages.filter(isCoreComponent) })).filter((s) => s.pages.length),
-    [material],
-  );
+  const list = useMemo(() => {
+    const all = shelvesOf(material).flatMap((s) => s.pages).filter(isCoreComponent);
+    const first = FIRST.flatMap((id) => all.find((p) => p.id === id) ?? []);
+    return [...first, ...all.filter((p) => !FIRST.includes(p.id))];
+  }, [material]);
   const id = useId();
-  const discovery = useDiscovery(everything.flatMap((s) => s.pages));
-  const shelves = useMemo(
-    () => everything.map((s) => ({ ...s, pages: discovery.pass(s.pages) })).filter((s) => s.pages.length),
-    [everything, discovery.pass],
-  );
-  const all = shelves.flatMap((s) => s.pages);
-  const hrefOf = (p: { id: string }) => routeHref(`${material}/${p.id}`);
-  const sectionId = (k: number) => `${id}-group-${k}`;
-  const titleId = (k: number) => `${id}-group-${k}-title`;
   return (
-    <article aria-labelledby={`${id}-title`} className="grid gap-12 pb-24">
-      <header className="grid gap-6">
-        <h1 id={`${id}-title`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-          Every component in {world.name}
-        </h1>
-        <DiscoveryBar
-          discovery={discovery}
-          shown={all.length}
-          onRandom={(button) => openRandom({ material, list: all, hrefOf, from: button })}
-        />
-        <nav aria-label="Groups" className="-mx-[min(0.75rem,16px)]">
-          <ul className="flex flex-wrap">
-            {shelves.map((s, k) => (
-              <li key={s.group}>
-                <a
-                  href={routeHref(`${material}/components`)}
-                  /* Scroll to the group and put focus on its title without navigating. */
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(sectionId(k))?.scrollIntoView({ block: "start" });
-                    document.getElementById(titleId(k))?.focus({ preventScroll: true });
-                  }}
-                  className={JUMP}
-                >
-                  {s.group}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-      <Toaster>
-        {!shelves.length && <NoMatches discovery={discovery} />}
-        {shelves.map((s, k) => (
-          <section key={s.group} id={sectionId(k)} aria-labelledby={titleId(k)} className="grid scroll-mt-6 gap-6">
-            <h2 id={titleId(k)} tabIndex={-1} className="text-small font-title text-fg-muted outline-none">
-              {s.group}
-            </h2>
-            <ul className="grid gap-4 md:grid-flow-row-dense md:grid-cols-2">
-              {s.pages.map((p) => (
-                <li key={p.id} className={"grid min-w-0 " + (TALL.has(p.id) ? "md:row-span-2" : "")}>
-                  <WallTile
-                    page={p}
-                    href={hrefOf(p)}
-                    heading="h3"
-                    saveable
-                    onOpen={(tile, button) => openViewer({ pages: all, at: all.indexOf(p), hrefOf, tile, returnTo: button ?? tile })}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
+    <article aria-labelledby={`${id}-title`} className="grid gap-6 pb-24">
+      <h1 id={`${id}-title`} tabIndex={-1} className="pt-6 text-h1 text-balance text-fg outline-none">
+        Every component in {world.name}
+      </h1>
+      <nav aria-label="World" className="-mx-gutter flex gap-0 overflow-x-auto px-gutter sm:-ml-[calc(var(--spacing)*3+var(--gutter,0px))] sm:gap-1">
+        {MATERIALS.map((m) => (
+          <a key={m.id} href={routeHref(`${m.id}/components`)} aria-current={m.id === material ? "page" : undefined}
+            className={WORLD + (m.id === material ? "bg-surface-2 text-fg underline underline-offset-4" : "text-fg-muted hover:text-fg")}>
+            {m.name}
+          </a>
         ))}
-        <ViewerHost />
+      </nav>
+      <Toaster>
+        <ul aria-label={`Every component in ${world.name}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <li className="grid min-w-0 sm:col-span-2 xl:row-span-2">
+            <HomeLead fit world={material} href={routeHref(material)} />
+          </li>
+          {list.map((p) => (
+            <li key={p.id} className="grid min-w-0">
+              <HomeTile fit page={p} href={routeHref(`${material}/${p.id}`)} />
+            </li>
+          ))}
+        </ul>
       </Toaster>
     </article>
   );

@@ -13,16 +13,21 @@
  * page loads, so only a colored accent can tell an accent fill apart.
  *
  * It fails when:
- * - the view's tiles are not exactly the component pages in the world (meta.worlds; the pages' ids, groups and
- *   meta.worlds are read from src/gallery/pages, so the list is never written down here),
+ * - the view does not open with one lead scene, or its other tiles are not exactly the component pages in the world
+ *   (meta.worlds; the pages' ids, groups and meta.worlds are read from src/gallery/pages, so the list is never written
+ *   down here),
+ * - the wall is not three across on the desktop and one on a phone, its tiles are not all one height, or a tile's name
+ *   is not inside its box at the bottom left,
+ * - the wall has a filter, a search, a caption, a heart or an expand button of its own (all it holds beside its parts is
+ *   each name's link),
+ * - a part taller than its box can still be reached by the keyboard, or one that can stands outside its box,
  * - the page's material is not the one set (data-material on <html> is the material's attribute, none for Press),
  * - the view shows more than one accent fill (R6), or two accent fills within one screen of each other,
  * - the page or a tile scrolls sideways,
  * - a tile draws nothing,
  * - a tile has no frame you can see: its ground is the page's own colour, with no edge or lift,
  * - the view shows more than one ink card (Flat's call 4, `.matter-ink`: at most one per view),
- * - the page has more than one main or h1, two landmarks share a name, or a tile's name is not its h3 (under its
- *   group's h2),
+ * - the page has more than one main or h1, two landmarks share a name, or a tile is not named by an h2 of its own,
  * - the page throws.
  *
  * Needs Playwright, which is not a dependency of the gallery: it looks in A11Y_TOOLS (as CI sets up), then here, then
@@ -81,13 +86,32 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const port = server.address().port;
 
-/* Read in the page: a tile's stage, which holds the part. Depth and Matte put the tile's name before it in the DOM. */
-const stageOf = (t) => [...t.children].find((c) => !c.matches("[data-tile-foot]"));
+/* Read in the page: a tile's stage, which holds the part. */
+const stageOf = (t) => t.querySelector(":scope > [data-tile-stage]");
+
+/* Read in the page, at each step down it: the tiles on screen whose part is drawn, and those whose part and box disagree.
+   A tile far off screen is hidden and measures nothing, so this is read where each one is seen. */
+function glance() {
+  globalThis.drawn ??= new Set();
+  globalThis.spills ??= new Set();
+  for (const t of document.querySelectorAll("[data-tile]")) {
+    const stage = stageOf(t);
+    const at = stage.getBoundingClientRect();
+    if (at.bottom < 0 || at.top > innerHeight) continue;
+    const part = stage.querySelector("[data-tile-part]");
+    const box = part?.getBoundingClientRect();
+    if (!box || box.height < 8 || box.width < 8) continue;
+    globalThis.drawn.add(t.dataset.tile);
+    const style = getComputedStyle(stage);
+    const out = box.top < at.top + parseFloat(style.paddingTop) - 2 || box.bottom > at.bottom - parseFloat(style.paddingBottom) + 2;
+    if (t.dataset.tile !== "scene" && out !== Boolean(part.closest("[inert]"))) globalThis.spills.add(`${t.dataset.tile} (${out ? "cut but in reach" : "whole but out of reach"})`);
+  }
+}
 
 /* Read in the page: the names of the tiles that have drawn nothing yet. */
 function emptyTiles() {
   const nothing = (el) => el.getBoundingClientRect().height < 8 || (!el.textContent && !el.querySelector("svg,img,canvas,[role=img],input,button"));
-  return [...document.querySelectorAll("[data-tile]")].filter((t) => nothing(stageOf(t))).map((t) => t.dataset.tile);
+  return [...document.querySelectorAll("[data-tile]")].filter((t) => !stageOf(t) || nothing(stageOf(t))).map((t) => t.dataset.tile);
 }
 
 /* Read in the page: the accent fills, sideways scroll and empty tiles across every tile. `heading` is a tile name's tag. */
@@ -138,7 +162,24 @@ function inspect(heading) {
   }).map(name);
   /* Flat's ink card (v1.17, call 4) is at most one per view. */
   const inks = [...document.querySelectorAll("main .matter-ink")].filter((el) => !el.closest("[aria-hidden=true]")).map((el) => name(el));
-  return { material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, unframed, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
+  /* The wall's own shape: the lead first, the rest one height, three across or one, each name in its box's corner. */
+  const boxes = tiles.map((t) => t.getBoundingClientRect());
+  const rest = boxes.slice(1);
+  const across = new Set(rest.map((b) => Math.round(b.left))).size;
+  const heights = [...new Set(rest.map((b) => Math.round(b.height)))];
+  const misnamed = tiles.filter((t) => {
+    const a = t.querySelector(":scope > h2 a, :scope > a");
+    if (!a) return true;
+    const x = a.getBoundingClientRect(), box = t.getBoundingClientRect(), stage = stageOf(t).getBoundingClientRect();
+    return !(x.left >= box.left && x.left - box.left <= 24 && box.bottom - x.bottom >= 0 && box.bottom - x.bottom <= 16 && x.top >= stage.bottom - 1);
+  }).map(name);
+  const wall = tiles[0]?.closest("ul");
+  const extras = [...(wall?.querySelectorAll("button, a, input, select, [role=combobox], figcaption") ?? [])]
+    .filter((el) => !el.closest("[data-tile-stage]") && !el.matches("[data-tile] > h2 a, [data-tile] > a"))
+    .map((el) => el.getAttribute("aria-label") || el.textContent.trim().slice(0, 32));
+  const filters = [...document.querySelectorAll("article input, article select, article [role=combobox], article [role=searchbox]")]
+    .filter((el) => !el.closest("[data-tile]")).map((el) => el.getAttribute("aria-label") || el.tagName);
+  return { lead: tiles[0]?.dataset.tile, across, heights, misnamed, extras: [...extras, ...filters], material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, unframed, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
 }
 
 const browser = await chromium.launch();
@@ -153,12 +194,12 @@ const COMBOS = selfTest ? ["press", "matte"].map((w) => ALL.find((c) => c.world 
 // Each combination has a private browser context. Run two at a time so one can
 // load while the other scrolls, keeping at most two large walls mounted.
 // A page whose script never comes back holds an evaluate open for good, since evaluate has no timeout of its own. So a
-// view that takes over a minute (one takes under 20 seconds) ends the run and says what it was doing.
-const VIEW_LIMIT = 60_000;
+// view that takes over two minutes (two passes down one take under 60 seconds) ends the run and says what it was doing.
+const VIEW_LIMIT = 120_000;
 async function checkWall({ world, width, height, label, theme }) {
   let doing = "opening a page";
   const stuck = setTimeout(() => {
-    console.error(`✗ #${world}/components · ${theme} · ${label}: stuck for a minute while ${doing}`);
+    console.error(`✗ #${world}/components · ${theme} · ${label}: stuck for two minutes while ${doing}`);
     process.exit(1);
   }, VIEW_LIMIT);
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: theme, hasTouch: label === "phone", isMobile: label === "phone" });
@@ -174,7 +215,7 @@ async function checkWall({ world, width, height, label, theme }) {
     doing = "waiting for its fonts";
     await pg.evaluate(() => document.fonts.ready);
     let end = await pg.evaluate(() => document.documentElement.scrollHeight);
-    for (let y = 0; y < end; y += Math.round(height * 0.8)) {
+    for (let y = 0; y < end; y += Math.round(height * 0.5)) {
       doing = `scrolling to ${y}px of ${end}px`;
       await pg.evaluate((y) => scrollTo(0, y), y);
       await pg.waitForTimeout(120);
@@ -191,13 +232,30 @@ async function checkWall({ world, width, height, label, theme }) {
     });
     await pg.waitForFunction(`(${emptyTiles})().length === 0`, null, { timeout: selfTest ? 5_000 : 60_000 }).catch(() => {});
     await pg.waitForTimeout(300);
+    /* Every part has loaded by now, so a second pass down sees each one drawn. */
+    end = await pg.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < end; y += Math.round(height * 0.5)) {
+      doing = `looking at ${y}px of ${end}px`;
+      await pg.evaluate((y) => scrollTo(0, y), y);
+      await pg.waitForTimeout(120);
+      await pg.evaluate(glance);
+    }
     doing = "counting its tiles";
-    const r = await pg.evaluate(inspect, "h3");
+    const r = await pg.evaluate(inspect, "h2");
     doing = "closing";
     r.empty = await pg.evaluate(emptyTiles);
+    const seen = await pg.evaluate(() => ({ drawn: [...(globalThis.drawn ?? [])], spills: [...(globalThis.spills ?? [])] }));
+    r.empty = [...new Set([...r.empty, ...r.tileNames.filter((n) => !seen.drawn.includes(n))])];
     const where = `#${world}/components · ${theme} · ${label}`;
     if (r.material !== ATTRIBUTE[world]) problems.push(`${where}: data-material on <html> is ${r.material ?? "absent"}, expected ${ATTRIBUTE[world] ?? "absent"}`);
-    const outside = r.tileNames.filter((n) => !WALL_PAGES.some((p) => p.id === n && onWall(p, world)));
+    if (r.lead !== "scene" || r.tileNames.filter((n) => n === "scene").length !== 1) problems.push(`${where}: the wall does not open with its one lead scene`);
+    const across = label === "desktop" ? 3 : 1;
+    if (r.across !== across) problems.push(`${where}: the wall is ${r.across} across, not ${across}`);
+    if (r.heights.length !== 1) problems.push(`${where}: the tiles are not one height: ${r.heights.join(", ")}px`);
+    if (r.misnamed.length) problems.push(`${where}: names not inside their box at the bottom left: ${r.misnamed.join(", ")}`);
+    if (r.extras.length) problems.push(`${where}: the wall holds more than parts and names: ${r.extras.join(", ")}`);
+    if (seen.spills.length) problems.push(`${where}: parts cut and reachable do not match: ${seen.spills.join(", ")}`);
+    const outside = r.tileNames.filter((n) => n !== "scene" && !WALL_PAGES.some((p) => p.id === n && onWall(p, world)));
     if (outside.length) problems.push(`${where}: tiles for pages outside ${world}: ${outside.join(", ")}`);
     const absent = WALL_PAGES.filter((p) => onWall(p, world) && !r.tileNames.includes(p.id)).map((p) => p.id);
     if (absent.length) problems.push(`${where}: pages in ${world} with no tile: ${absent.join(", ")}`);
@@ -208,7 +266,7 @@ async function checkWall({ world, width, height, label, theme }) {
     if (r.mains !== 1) problems.push(`${where}: ${r.mains} main landmarks`);
     if (r.h1s !== 1) problems.push(`${where}: ${r.h1s} h1s`);
     if (r.twice.length) problems.push(`${where}: landmarks share a name: ${r.twice.join(", ")}`);
-    if (r.names.length) problems.push(`${where}: tiles without their name as an h3: ${r.names.join(", ")}`);
+    if (r.names.length) problems.push(`${where}: tiles without their name as an h2: ${r.names.join(", ")}`);
     if (r.sideways.length) problems.push(`${where}: tiles scroll sideways: ${r.sideways.join(", ")}`);
     if (r.unframed.length) problems.push(`${where}: tiles with no frame you can see: ${r.unframed.join(", ")}`);
     if (r.empty.length) problems.push(`${where}: tiles draw nothing: ${r.empty.join(", ")}`);
@@ -242,4 +300,4 @@ if (problems.length) {
   console.error(`\nwall: ${problems.length} problem${problems.length === 1 ? "" : "s"}.`);
   process.exit(1);
 }
-console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${COMBOS.length} runs of the world gallery views (${[...new Set(COMBOS.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a tile for every component in the world and none outside it, at most one accent fill and none within a screen of another, nothing sideways, empty or unframed, one main and one h1.`);
+console.log(`wall${shards > 1 ? ` (shard ${shard}/${shards}, ${COMBOS.length} of ${ALL.length} runs)` : ""}: ${COMBOS.length} runs of the world gallery views (${[...new Set(COMBOS.map((c) => c.world))].join(", ")}, last ${count} tiles), each in its own look, light and dark, desktop and phone: a lead scene, then a tile for every component in the world and none outside it, three across or one, one height, each named in its corner, nothing of the wall's own beside them, a cut part out of reach, at most one accent fill and none within a screen of another, nothing sideways, empty or unframed, one main and one h1.`);

@@ -165,6 +165,7 @@
     font-weight: var(--weight-title);
   }
   [aria-labelledby="keyboard"] {
+    container-type: inline-size;
     table { border-collapse: separate; border-spacing: 0; table-layout: fixed; }
     tr > :first-child { width: 38%; padding-inline: var(--reference-padding) .75rem; }
     tr > :last-child { padding-inline-end: var(--reference-padding); }
@@ -176,6 +177,13 @@
     @media (width < 30rem) {
       tr > :first-child { width: 46%; padding-inline: .75rem .5rem; }
       th span:has(kbd) { column-gap: .25rem; }
+    }
+    /* In large text on a phone a long key name is wider than its share, so the key column takes what its keys need. */
+    @container (width < 20rem) {
+      table { table-layout: auto; }
+      tr > :first-child { width: 1%; }
+      td { overflow-wrap: anywhere; }
+      tr > :first-child, tr > :last-child { padding-inline: .25rem; }
     }
     kbd {
       min-width: 1.625rem;

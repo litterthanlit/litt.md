@@ -1,5 +1,5 @@
 /**
- * One component as a live tile, as the overview's wall and a world's gallery view (#<world>/components) draw it: the
+ * One component as a live tile, as the Showcase, Instruments, Blocks and Screens draw it: the
  * real component at its real size on the ground its page shows it on (stageGround), its name in the corner linking to its page.
  *
  * - It mounts as it nears the screen and stays out of reach for two frames, so a demo that moves focus as it mounts
@@ -253,7 +253,6 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
-          data-block-ground={masonry || catalog ? undefined : ""}
           /* The studies' own tokens are Depth's: in Matte they are undefined, and paper and lines drew as nothing. */
           data-flat-study={world === "flat" ? page.id : undefined}
           data-open-zone={zone}

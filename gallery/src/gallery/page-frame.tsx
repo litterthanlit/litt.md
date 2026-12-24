@@ -1,7 +1,7 @@
 /**
  * Unified page frame pieces shared across world pages:
  * - Breadcrumb (World / Section / Page) rendered above the page h1.
- * - PageToc ("On this page") rendered on the right rail at >= 1180px only, built live from
+ * - PageToc ("On this page") rendered on the right rail at >= 1240px only, built live from
  *   visible main h2 headings with scroll-tracked active highlighting.
  * - PrevNextNav at the foot of main: Previous and Next inside the part's group, then the ways out, All parts and the
  *   other worlds, one quiet row.
@@ -139,7 +139,7 @@ export function PrevNextNav({
   );
 }
 
-const TOC_QUERY = "(min-width: 1180px)";
+const TOC_QUERY = "(min-width: 1240px)";
 
 function useWideToc(): boolean {
   return useSyncExternalStore(
@@ -212,7 +212,7 @@ const TOC_LINK_ACTIVE =
   "font-title text-fg " + CURRENT_EDGE;
 
 /**
- * Right-hand "On this page" table of contents, mounted only at >= 1180px.
+ * Right-hand "On this page" table of contents, mounted only at >= 1240px.
  * Reads visible h2 elements from `mainRef` and highlights the active section while scrolling.
  */
 export function PageToc({

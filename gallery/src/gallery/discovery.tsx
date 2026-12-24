@@ -1,5 +1,5 @@
 /**
- * Discovery: how someone finds a component in a world's gallery view and wall (world-gallery.tsx, studies-wall.tsx),
+ * Discovery: how someone finds a component on the Showcase's wall (studies-wall.tsx),
  * kept to one quiet row of words.
  *
  * - The row: Search, a category, the five interactions (Drag, Press, Swipe, Type, Scroll), Recently added, Saved, and

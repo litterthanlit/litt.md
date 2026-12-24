@@ -136,7 +136,7 @@ function promptFor(material: Material, blackByDay: boolean) {
 
 const RAIL_HEAD = "text-small font-title text-fg";
 
-/** The world-about actions placed below the shared PageToc in the right rail (>= 1180px): agent prompt and maker link. */
+/** The world-about actions placed below the shared PageToc in the right rail (>= 1240px): agent prompt and maker link. */
 export function WorldAboutRailExtra({ material }: { material: Material }) {
   const { heatDay } = useCustomize();
   const prompt = useMemo(() => promptFor(material, heatDay === "black"), [material, heatDay]);

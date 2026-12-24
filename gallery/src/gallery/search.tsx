@@ -1,6 +1,6 @@
 /**
  * Search: ⌘K (or Ctrl+K), or / when nothing is being typed into, or the Search button in the header, on the overview and
- * on a world's discovery toolbar (discovery.tsx), opens Matter UI's own Command menu over every page of the gallery
+ * on the Showcase's discovery toolbar (discovery.tsx), opens Matter UI's own Command menu over every page of the gallery
  * (or, inside a world, every component in that world) and a few of the Customize choices.
  *
  * - One menu for the whole gallery, owned here and mounted by the shell. Its code (search-menu.tsx) loads the first
