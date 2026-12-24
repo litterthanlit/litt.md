@@ -114,12 +114,14 @@ export function PartsList({
     const view = on?.closest("nav");
     if (!on || !view) return;
     const at = on.getBoundingClientRect().top - view.getBoundingClientRect().top;
-    if (at < 0 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
+    /* The top 80px are under the search. */
+    if (at < 80 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
   }, [rail, currentId]);
 
   return (
     <div ref={box} className={"@container grid w-full min-w-0 content-start " + (rail ? "gap-5" : "gap-8")}>
-      <div className="grid gap-2">
+      {/* Beside a page the search stays at the top while the names scroll under it. */}
+      <div className={"grid gap-2 " + (rail ? "sticky top-0 z-10 -mb-2 bg-canvas pt-6 pb-2" : "")}>
         <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control px-3 " + (rail ? "bg-surface-2 " : "bg-surface-1 outline-1 -outline-offset-1 outline-line-control ") + "focus-within:outline-(length:--focus-width) focus-within:-outline-offset-(--focus-width) focus-within:outline-focus"}>
           <SearchIcon size={16} aria-hidden="true" className="shrink-0 text-fg-subtle" />
           <input

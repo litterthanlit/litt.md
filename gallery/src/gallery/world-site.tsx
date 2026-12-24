@@ -280,7 +280,7 @@ export function WorldSite({ material }: { material: Material }) {
             }
           >
             <aside aria-label="Library" className="hidden min-w-0 min-[1024px]:block">
-              <nav aria-label="All parts" className="sticky top-14 -mx-2 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain px-2 pt-6 pb-12 [scrollbar-width:none]">
+              <nav aria-label="All parts" className="sticky top-14 -mx-2 max-h-[calc(100dvh-3.5rem)] scroll-pt-24 overflow-y-auto overscroll-contain px-2 pb-12 [scrollbar-width:none]">
                 <PartsList material={material} currentId={partId} heading="h2" rail />
               </nav>
             </aside>

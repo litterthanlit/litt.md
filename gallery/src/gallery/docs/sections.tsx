@@ -82,7 +82,7 @@ function Keyboard({ rows }: { rows: NonNullable<PageDocs["keyboard"]> }) {
     <table className="w-full max-w-[65ch] text-left">
       <thead>
         <tr className="text-caption text-fg-subtle">
-          <th scope="col" className="w-2/5 py-3 pr-6">Keys</th>
+          <th scope="col" className="py-3 pr-6 sm:w-2/5">Keys</th>
           <th scope="col" className="py-3">What it does</th>
         </tr>
       </thead>

@@ -784,7 +784,7 @@ export function Stage(props: StageProps) {
       <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="order-2 flex min-w-0 flex-[1_1_8rem] items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
             <VariantsButton variants={variants} />
             {variants.playground && (
               <button type="button" className="matter-target relative" data-try-toggle=""
@@ -795,10 +795,11 @@ export function Stage(props: StageProps) {
             )}
           </div>
         )}
+        {/* The full row is the wrapper's, so the caption never stands beside the tools; its own measure is inside. */}
         {variants && id && (
-          <p id={id} hidden={!open} className="order-4 w-full max-w-[65ch] text-small text-fg-subtle">
-            {caption}
-          </p>
+          <div id={id} hidden={!open} className="order-4 w-full">
+            <p className="max-w-[65ch] text-small text-fg-subtle">{caption}</p>
+          </div>
         )}
       </section>
     );
