@@ -247,11 +247,7 @@ export function WorldSite({ material }: { material: Material }) {
         data-world={material}
         className={
           "site-page min-h-dvh text-fg " +
-          (material === "flat" && here === "components"
-            ? "flat-home"
-            : material === "flat" && ((page && !page.block && !index) || studyEntry)
-              ? "flat-home depth-reader"
-              : "bg-canvas")
+          (material === "flat" && ((page && !page.block && !index) || studyEntry) ? "flat-home depth-reader" : "bg-canvas")
         }
       >
         <button

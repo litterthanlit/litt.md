@@ -1,41 +1,25 @@
 /**
- * A world's gallery view (#<world>/components). Depth (the flat material) shows the whole collection in its searchable
- * catalog (depth-catalog.tsx). Every other world leads with its set and a row of jump links to each shelf: every
- * component in the world, live, as the overview's wall draws them (wall-tile.tsx), the world's set first, then the
- * remaining groups in the gallery's order (PAGE_GROUPS) deduplicated so each component appears once. A tile's name
- * opens its page in the world and its viewer (viewer.tsx) steps through the view. Nothing here links out of the
- * world (plans/019). Above the groups sits the discovery row (discovery.tsx): Search, a category, the interactions,
- * Recently added, Saved and Random. A filter keeps the sections and the two-column masonry, hides the sections and
- * tiles that do not pass, and is written to the address.
+ * A world's gallery view (/<world>/components): a wall of equal boxes, three across on a wide screen, led by one large
+ * scene from the world, with a row of worlds above it. Each box is one real part, live, on the world's own ground
+ * (home-tile.tsx), with its name in its corner linking to its page. The home page's parts come first, in its order; the
+ * rest follow shelf by shelf, each once. Finding a part is the list beside the page (parts-list.tsx), so the wall has no
+ * filters, captions or buttons of its own. Nothing here links out of the world but the row of worlds (plans/019).
  */
 import { useId, useMemo } from "react";
 import { isCoreComponent } from "./catalog";
-import { DepthCatalog } from "./depth-catalog";
 import { Toaster } from "@/components/toast";
-import { DiscoveryBar, NoMatches, openRandom, useDiscovery } from "./discovery";
 import { materialOf, MATERIALS, type Material } from "./look";
 import { HomeLead, HomeTile } from "./home-tile";
 import { shelvesOf } from "./play-object/takes";
-import { ViewerHost, openViewer } from "./viewer";
 import { routeHref } from "./route";
-
-const JUMP =
-  "flex min-h-7 items-center gap-2 rounded-control px-3 py-1 text-small text-fg-muted select-none [-webkit-tap-highlight-color:transparent] " +
-  "transition-colors duration-(--dur-instant) ease-matter hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
-
-export function WorldGallery({ material }: { material: Material }) {
-  if (material === "flat") return <DepthCatalog />;
-  return <GroupedGallery material={material} />;
-}
 
 /* The wall opens with the home page's own parts, in its order; the rest follow shelf by shelf. */
 const FIRST = ["button", "switch", "slider", "segmented", "input", "select", "checkbox", "tabs", "progress", "number-field", "menu"];
 const WORLD =
-  "matter-target relative inline-flex h-control-sm shrink-0 items-center rounded-control px-1.5 text-small sm:px-3 font-title whitespace-nowrap select-none " +
+  "matter-target relative inline-flex h-control-sm shrink-0 items-center justify-center rounded-control px-1.5 text-small sm:px-3 font-title whitespace-nowrap select-none " +
   "[-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus ";
 
-function GroupedGallery({ material }: { material: Material }) {
+export function WorldGallery({ material }: { material: Material }) {
   const world = materialOf(material);
   const list = useMemo(() => {
     const all = shelvesOf(material).flatMap((s) => s.pages).filter(isCoreComponent);
