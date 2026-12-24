@@ -265,7 +265,7 @@ export function Inspector<T>({
   };
 
   return (
-    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-h-0 flex-col rounded-surface " + className}>
+    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-w-0 min-h-0 flex-col rounded-surface " + className}>
       <div className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-3">
         <SlidersIcon aria-hidden="true" className="shrink-0 text-fg-subtle" />
         <span id={titleId} className="min-w-0 flex-1 truncate text-small font-title text-fg">
