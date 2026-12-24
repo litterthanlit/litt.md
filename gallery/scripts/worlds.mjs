@@ -456,7 +456,7 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
         const next = pg.locator("[data-next-page]");
         const href = await next.getAttribute("href", { timeout: 1500 }).catch(() => null);
         if (!href) break;
-        await next.click();
+        await next.press("Enter"); // a late stage can move the foot from under a pointer
         await pg.waitForFunction((h) => location.pathname === h, href);
         await pg.waitForFunction((h) => document.querySelector("[data-next-page]")?.getAttribute("href") !== h, href);
         seen.push(href);

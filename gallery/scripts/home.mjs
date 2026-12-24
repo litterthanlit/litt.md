@@ -125,6 +125,7 @@ for (const phone of [false, true]) {
   const names = pg.getByRole("navigation", { name: "All parts" });
   await names.getByRole("searchbox", { name: "Search parts" }).fill("checkpoints");
   const rewind = names.getByRole("link", { name: "Checkpoints", exact: true });
+  await names.locator('ul[aria-label="Matches"]').waitFor(); // the list is drawn a beat behind the field
   check(await rewind.isVisible() && await names.getByRole("link").count() === 1, `${where}, the list's search finds Checkpoints`);
   await rewind.click();
   await pg.locator("h1#page-checkpoints").waitFor();
