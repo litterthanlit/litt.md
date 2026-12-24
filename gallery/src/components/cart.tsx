@@ -6,7 +6,7 @@
  *   without a backend; the `shopify` item's useShopifyCart keeps one in Shopify, with the same shape.
  * - Cart: the DialogDrawer (the Dialog from the right edge), so it is a bottom sheet on compact screens that sits above the keyboard and
  *   drags down to close. The lines scroll in the body; the summary is the footer, so it never scrolls away.
- * - CartLine: a 64px picture at 1/1 and the control radius, the title at the body size and the title weight in --fg,
+ * - CartLine: a 64px picture at 1/1 and the control radius (the well's in Depth, where a control is a pill), the title at the body size and the title weight in --fg,
  *   the picked options under it at the small size in --fg-subtle, and the line's price at the end ("€90 each" under it
  *   when there are several). Under them, a Number field at sm for the quantity, its label hidden ("Quantity of Open
  *   water" for screen readers), and Remove as an sm ghost button named "Remove Open water". Lines are a ul split by
@@ -124,14 +124,14 @@ export function CartLine({ item, onQuantityChange, onRemove, locale, className =
   const several = item.quantity > 1;
   return (
     <li className={"flex flex-wrap gap-4 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 py-4 first:border-t-0 first:pt-0 last:pb-0 " + className}>
-      <Media ratio="1/1" radius="control" alt="" src={item.image?.src} srcSet={item.image?.srcSet} sizes="64px" className="w-16 shrink-0 in-[[data-material=flat],[data-material=matte]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" />
-      <div className="grid min-w-0 flex-[1_1_8rem] content-start gap-3">
+      <Media ratio="1/1" radius="control" alt="" src={item.image?.src} srcSet={item.image?.srcSet} sizes="64px" className="w-16 shrink-0 self-start in-[[data-material=flat]]:rounded-well in-[[data-material=flat],[data-material=matte]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" />
+      <div className="grid min-w-0 flex-[1_1_8rem] grid-cols-[minmax(0,1fr)] content-start gap-3">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-          <div className="grid min-w-0 gap-1">
+          <div className="grid min-w-0 flex-[1_1_3.5rem] gap-1">
             <p className="text-body font-title text-fg">{item.title}</p>
             {item.variantTitle && <p className="text-small text-fg-subtle">{item.variantTitle}</p>}
           </div>
-          <div className="grid shrink-0 justify-items-end gap-1 text-body">
+          <div className="ml-auto grid shrink-0 justify-items-end gap-1 text-body">
             <Price
               price={multiplyMoney(item.price, item.quantity)}
               compareAt={item.compareAt ? multiplyMoney(item.compareAt, item.quantity) : undefined}
@@ -147,7 +147,7 @@ export function CartLine({ item, onQuantityChange, onRemove, locale, className =
             required
             value={item.quantity}
             onValueChange={(q) => q !== null && onQuantityChange(q)}
-            className="w-32"
+            className="w-32 max-w-full"
           />
           <Button size="sm" variant="ghost" data-cart-remove="" aria-label={`Remove ${item.title}`} onClick={onRemove}>
             Remove

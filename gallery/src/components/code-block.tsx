@@ -5,6 +5,8 @@
  * - Well: `--surface-2` at the surface radius, with no hairline and no header bar, in every world. The code is mono at the
  *   small size in `--fg`, padded `--space-4`, with a tab size of 2. A filename, when it matters, is one grey mono line
  *   above the well at the caption size in `--fg-subtle`. It is hidden from screen readers when it is also the well's name.
+ * - Matte: on the page's grey ground a grey well all but disappears, so there the block is paper (.matter-paper), white
+ *   with Matte's soft shadow, as the LogView is. Inside other paper, Matte's paper rule makes it the grey well again.
  * - Copy: a ghost icon button in the well's top corner. It shows on hover and on focus within, and always on a coarse
  *   pointer, where it is 44px. Its tooltip says "Copy", then "Copied", and a polite live region says "Copied" (or that the
  *   copy failed). It copies `code` exactly as given, a diff with its signs included. No toast.
@@ -36,7 +38,7 @@ import { highlight } from "sugar-high";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice } from "@/motion";
+import { useDevice, useMaterial } from "@/motion";
 
 export type CodeBlockProps = {
   /** The source to show. Copy puts exactly this text on the clipboard. */
@@ -67,6 +69,9 @@ const SYNTAX =
 /* The band behind an added or removed line: the foreground at 4%, so it follows both themes. Device draws none: the sign
    in its column says it, on the body. */
 const BAND = "bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=device]]:bg-transparent";
+
+/* Matte's Copy takes the colour of what it sits on: white paper, or the grey well a block is inside other paper. */
+const MATTE_COPY = "in-[[data-material=matte]]:bg-surface-1 [[data-material=matte]_:is(.matter-raised,.matter-paper)_.matter-paper_&]:bg-surface-2";
 
 const HIGHLIGHT: Partial<Record<Lang, "typescript" | "javascript">> = {
   tsx: "typescript",
@@ -167,6 +172,7 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [state, copy] = useCopy();
   const { coarse } = useDevice();
+  const material = useMaterial();
   const diff = lang === "diff";
 
   const rows = useMemo<Row[]>(() => {
@@ -189,7 +195,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div className={"relative rounded-surface bg-surface-2 forced-colors:border" + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
+      <div className={"relative rounded-surface bg-surface-2 forced-colors:border" + (material === "matte" ? " matter-paper" : "") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}
@@ -235,7 +241,7 @@ export function CodeBlock({
               variant="ghost"
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className="bg-surface-2 focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md"
+              className={`bg-surface-2 ${MATTE_COPY} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
               onClick={() => copy(code)}
             />
           </Tooltip>

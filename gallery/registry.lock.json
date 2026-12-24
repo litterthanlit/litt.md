@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.17",
+  "latest": "2027.03.18",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -91,8 +91,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "case-study": {
       "version": "2027.03.17",
@@ -119,8 +119,8 @@
       "hash": "ec938777f267f98d"
     },
     "code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "code-input": {
       "version": "2027.03.17",
@@ -283,8 +283,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "device-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "device-chart": {
       "version": "2027.03.17",
@@ -303,8 +303,8 @@
       "hash": "69ede26436969ab1"
     },
     "device-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "device-code-input": {
       "version": "2027.03.11",
@@ -747,8 +747,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "flat-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "flat-chart": {
       "version": "2027.03.17",
@@ -763,8 +763,8 @@
       "hash": "96c0f12fd5f30cae"
     },
     "flat-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "flat-code-input": {
       "version": "2027.03.17",
@@ -1203,8 +1203,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "heat-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "heat-chart": {
       "version": "2027.03.17",
@@ -1215,8 +1215,8 @@
       "hash": "ea575aa66317452e"
     },
     "heat-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "heat-code-input": {
       "version": "2027.02.23",
@@ -1651,8 +1651,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "matte-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "matte-chart": {
       "version": "2027.03.17",
@@ -1663,8 +1663,8 @@
       "hash": "fc52a38e7e588d39"
     },
     "matte-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "matte-code-input": {
       "version": "2027.03.17",
@@ -2079,8 +2079,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "plain-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "plain-chart": {
       "version": "2027.03.17",
@@ -2091,8 +2091,8 @@
       "hash": "8368e4be3af2f5c5"
     },
     "plain-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "plain-code-input": {
       "version": "2027.02.23",
@@ -2471,8 +2471,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "press-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "press-chart": {
       "version": "2027.03.17",
@@ -2483,8 +2483,8 @@
       "hash": "45ef5ded13cf7696"
     },
     "press-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "press-code-input": {
       "version": "2027.02.23",
@@ -2883,8 +2883,8 @@
       "hash": "a342bf2980ecb1d6"
     },
     "rack-cart": {
-      "version": "2027.03.17",
-      "hash": "dc31f9f01a9a48f6"
+      "version": "2027.03.18",
+      "hash": "4f83b1657d5e35d7"
     },
     "rack-chart": {
       "version": "2027.03.17",
@@ -2899,8 +2899,8 @@
       "hash": "ec938777f267f98d"
     },
     "rack-code-block": {
-      "version": "2027.03.11",
-      "hash": "8e8b874424d8cd6b"
+      "version": "2027.03.18",
+      "hash": "03e7f8e33c45ac4a"
     },
     "rack-code-input": {
       "version": "2027.02.23",
