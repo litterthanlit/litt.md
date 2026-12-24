@@ -99,7 +99,7 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
   const [said, setSaid] = useState("");
   const rows = useRef(new Map<string, HTMLElement>());
   const anchorRef = useRef<HTMLElement | null>(null);
-  const focusAfter = useRef(false);
+  const focusAfter = useRef<string | null>(null);
   const seen = useRef<Map<string, CrewState> | null>(null);
   const asking = agents.filter((a) => a.state === "waiting");
   const others = agents.filter((a) => a.state !== "waiting").sort((a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state));
@@ -107,7 +107,7 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
 
   const answer = (a: CrewRow, ans: AgentAnswer) => {
     setSaid(`${crewLabel(a)}: ${ans === "allow" ? "allowed" : "denied"}`);
-    focusAfter.current = true;
+    focusAfter.current = a.name;
     onAnswer?.(a, ans);
   };
   /* An agent that finishes or fails is said once. Nothing is said for the first crew, or for an agent that was already there. */
@@ -120,8 +120,9 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
   });
   /* The answered agent leaves the asking stack; focus goes to the next that asks, else to the summary line, never the body. */
   useEffect(() => {
-    if (!focusAfter.current) return;
-    focusAfter.current = false;
+    /* A caller may take a while to move the agent on: wait for it, or the focus would go to a row about to leave. */
+    if (focusAfter.current === null || asking.some((a) => a.name === focusAfter.current)) return;
+    focusAfter.current = null;
     const next = asking[0] && rows.current.get(asking[0].name);
     (next ?? anchorRef.current)?.focus();
   });

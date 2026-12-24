@@ -15,9 +15,10 @@ import { CrewStateIcon } from "@/worlds/flat/parallel-agents";
 import type { RunBodyProps } from "@/components/run";
 
 /** Depth: the answer in ink, and the steps folded into one grey line. */
-export function RunFlatBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+export function RunFlatBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
   return (
     <div
+      ref={rootRef}
       role="group"
       aria-label="Run"
       data-body="flat"

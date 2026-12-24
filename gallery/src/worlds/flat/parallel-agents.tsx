@@ -78,7 +78,7 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
           data-state="waiting"
           data-answer=""
           aria-labelledby={`${listId}-ask-${i}`}
-          className="grid min-w-0 gap-2 outline-none not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3"
+          className="grid min-w-0 gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3"
         >
           <div className="grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)] items-start gap-x-2.5">
             <span className="grid h-6 place-items-center">
@@ -103,7 +103,7 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
       ))}
 
       {alone && (
-        <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className="m-0 grid list-none p-0 outline-none">
+        <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className="m-0 grid list-none rounded-control p-0 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
           <QuietRow agent={others[0]!} />
         </ul>
       )}
