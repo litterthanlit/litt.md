@@ -1,4 +1,6 @@
+import type { MouseEvent } from "react";
 import { ProductCard, ProductGrid } from "@/components/product-card";
+import { toast, Toaster } from "@/components/toast";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { PLATES, PRODUCTS, PrintCover } from "../shop";
 
@@ -50,6 +52,12 @@ export const docs: PageDocs = {
   ],
 };
 
+/* No store here, so a press on a card says what it would open. */
+const opened = (e: MouseEvent) => {
+  const title = (e.target as Element).closest('a[href="#product-card"]')?.textContent;
+  if (title) toast({ message: `${title} would open its own page` });
+};
+
 /** The lead: three prints. The third steps out where only two fit across, so no row is left short. */
 function ThreePrintsDemo() {
   return (
@@ -83,36 +91,40 @@ function PhotoCardsDemo() {
 
 export default function ProductCardPage() {
   return (
-    <Page meta={meta} docs={docs}>
-      <Stage
-        title="Three prints"
-        tier="instant"
-        size="lg"
-        code="ThreePrintsDemo"
-        caption="Each card is one link: the picture, the name and the price. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes. Hover a card and its fill steps once; nothing lifts or zooms. In a narrow box two show."
-      >
-        <ThreePrintsDemo />
-      </Stage>
+    <Toaster>
+      <div className="contents" onClick={opened}>
+        <Page meta={meta} docs={docs}>
+          <Stage
+            title="Three prints"
+            tier="instant"
+            size="lg"
+            code="ThreePrintsDemo"
+            caption="Each card is one link: the picture, the name and the price. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes. Hover a card and its fill steps once; nothing lifts or zooms. In a narrow box two show."
+          >
+            <ThreePrintsDemo />
+          </Stage>
 
-      <Stage
-        title="A grid of prints"
-        tier="instant"
-        size="lg"
-        code="PrintGridDemo"
-        caption="Two across in a narrow box, then as many 14rem columns as fit, every cover one shape. No second picture slides in."
-      >
-        <PrintGridDemo />
-      </Stage>
+          <Stage
+            title="A grid of prints"
+            tier="instant"
+            size="lg"
+            code="PrintGridDemo"
+            caption="Two across in a narrow box, then as many 14rem columns as fit, every cover one shape. No second picture slides in."
+          >
+            <PrintGridDemo />
+          </Stage>
 
-      <Stage
-        title="Photographs, and sold out"
-        tier="instant"
-        size="lg"
-        code="PhotoCardsDemo"
-        caption="The product's first image, cropped square for this grid: one shape for every card. Blue hour has nothing in stock, so it keeps its card and says Sold out in a tag after its price."
-      >
-        <PhotoCardsDemo />
-      </Stage>
-    </Page>
+          <Stage
+            title="Photographs, and sold out"
+            tier="instant"
+            size="lg"
+            code="PhotoCardsDemo"
+            caption="The product's first image, cropped square for this grid: one shape for every card. Blue hour has nothing in stock, so it keeps its card and says Sold out in a tag after its price."
+          >
+            <PhotoCardsDemo />
+          </Stage>
+        </Page>
+      </div>
+    </Toaster>
   );
 }

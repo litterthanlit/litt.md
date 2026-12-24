@@ -224,9 +224,8 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                         {body}
                       </a>
                     ) : (
-                      <button type="button" className={shape}>
-                        {body}
-                      </button>
+                      /* Nowhere to open, so it is a row and not a button. */
+                      <div className={row}>{body}</div>
                     )}
                   </li>
                 );

@@ -6,6 +6,7 @@ import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Tag } from "@/components/tag";
+import { toast, Toaster } from "@/components/toast";
 import { GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, type Plate } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -255,7 +256,7 @@ function LightDemo() {
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
           {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
           <div className="pt-6">
-            <Button size="sm">Edit invoice</Button>
+            <Button size="sm" onClick={() => toast({ message: "Opening the invoice" })}>Edit invoice</Button>
           </div>
         </CardBody>
       </Card>
@@ -514,7 +515,7 @@ function FlatInkDemo() {
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">412 subscribers</p>
           {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
           <div className="pt-6">
-            <Button size="sm">Edit the letter</Button>
+            <Button size="sm" onClick={() => toast({ message: "Opening the letter" })}>Edit the letter</Button>
           </div>
         </CardBody>
       </Card>
@@ -650,7 +651,7 @@ function TakeLightDemo() {
           <CardDescription>Card A, at wrap.</CardDescription>
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">42 GB</p>
           <div className="pt-6">
-            <Button size="sm">Back up now</Button>
+            <Button size="sm" onClick={() => toast({ message: "Backup started" })}>Back up now</Button>
           </div>
         </CardBody>
       </Card>
@@ -671,123 +672,125 @@ function TakeLightDemo() {
 
 export default function CardPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<OneCardDemo />} tileByWorld={{ device: <TakeOneCardDemo />, flat: <FlatOneCardDemo /> }}>
-      <Stage
-        title="A linked card"
-        tier="instant"
-        code="OneCardDemo"
-        byWorld={{
-          flat: {
-            demo: <FlatOneCardDemo />,
-            title: "A post on the site",
-            code: "FlatOneCardDemo",
-            caption:
-              "A post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover it and its fill moves one step, a color fade on the instant tier, and its rim catches the light nearest the pointer. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
-          },
-          device: {
-            demo: <TakeOneCardDemo />,
-            title: "A take in the library",
-            code: "TakeOneCardDemo",
-            caption:
-              "A take, with its waveform as the cover. Hover it and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are colour fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
-          },
-          plain: {
-            demo: <OneCardDemo />,
-            code: "OneCardDemo",
-            caption:
-              "A square sheet inside a hairline, with a second hairline under its cover. The title is an underlined link, and its line thickens under the pointer; the card has no fill to move. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
-          },
-        }}
-        caption="Hover the card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link."
-      >
-        <OneCardDemo />
-      </Stage>
+    <Toaster>
+      <Page meta={meta} docs={docs} tile={<OneCardDemo />} tileByWorld={{ device: <TakeOneCardDemo />, flat: <FlatOneCardDemo /> }}>
+        <Stage
+          title="A linked card"
+          tier="instant"
+          code="OneCardDemo"
+          byWorld={{
+            flat: {
+              demo: <FlatOneCardDemo />,
+              title: "A post on the site",
+              code: "FlatOneCardDemo",
+              caption:
+                "A post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover it and its fill moves one step, a color fade on the instant tier, and its rim catches the light nearest the pointer. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
+            },
+            device: {
+              demo: <TakeOneCardDemo />,
+              title: "A take in the library",
+              code: "TakeOneCardDemo",
+              caption:
+                "A take, with its waveform as the cover. Hover it and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are colour fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
+            },
+            plain: {
+              demo: <OneCardDemo />,
+              code: "OneCardDemo",
+              caption:
+                "A square sheet inside a hairline, with a second hairline under its cover. The title is an underlined link, and its line thickens under the pointer; the card has no fill to move. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
+            },
+          }}
+          caption="Hover the card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link."
+        >
+          <OneCardDemo />
+        </Stage>
 
-      <Stage
-        title="In a grid"
-        tier="instant"
-        size="lg"
-        code="ClientCardsDemo"
-        byWorld={{
-          flat: { demo: <FlatClientCardsDemo />, title: "Posts on the site", code: "FlatClientCardsDemo" },
-          device: { demo: <TakeCardsDemo />, title: "Takes in the library", code: "TakeCardsDemo" },
-        }}
-        caption="Cards in a list, three across where the box is wide enough and one under another where it is not. Each card is one tab stop."
-      >
-        <ClientCardsDemo />
-      </Stage>
+        <Stage
+          title="In a grid"
+          tier="instant"
+          size="lg"
+          code="ClientCardsDemo"
+          byWorld={{
+            flat: { demo: <FlatClientCardsDemo />, title: "Posts on the site", code: "FlatClientCardsDemo" },
+            device: { demo: <TakeCardsDemo />, title: "Takes in the library", code: "TakeCardsDemo" },
+          }}
+          caption="Cards in a list, three across where the box is wide enough and one under another where it is not. Each card is one tab stop."
+        >
+          <ClientCardsDemo />
+        </Stage>
 
-      <Stage
-        title="Cover styles"
-        tier="instant"
-        size="lg"
-        code="CoverStylesDemo"
-        byWorld={{ flat: { demo: <FlatCoverStylesDemo />, code: "FlatCoverStylesDemo" }, device: { demo: <TakeCoverStylesDemo />, code: "TakeCoverStylesDemo" } }}
-        caption="A plain card pads 24px. An inset cover pads the card by 4px and gives the cover the control radius, then the text pads 16px above and at the sides and 12px below. A full-bleed cover takes the card's radius at the top and the text pads 24px. Same hover on all three."
-      >
-        <CoverStylesDemo />
-      </Stage>
+        <Stage
+          title="Cover styles"
+          tier="instant"
+          size="lg"
+          code="CoverStylesDemo"
+          byWorld={{ flat: { demo: <FlatCoverStylesDemo />, code: "FlatCoverStylesDemo" }, device: { demo: <TakeCoverStylesDemo />, code: "TakeCoverStylesDemo" } }}
+          caption="A plain card pads 24px. An inset cover pads the card by 4px and gives the cover the control radius, then the text pads 16px above and at the sides and 12px below. A full-bleed cover takes the card's radius at the top and the text pads 24px. Same hover on all three."
+        >
+          <CoverStylesDemo />
+        </Stage>
 
-      <Stage
-        title="Light, and no link"
-        tier="instant"
-        size="lg"
-        code="LightDemo"
-        byWorld={{
-          device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
-          matte: {
-            demo: <LightDemo />,
-            title: "No link",
-            code: "LightDemo",
-            caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
-          },
-          flat: {
-            demo: <FlatInkDemo />,
-            title: "The ink card, and no link",
-            code: "FlatInkDemo",
-            caption:
-              "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
-          },
-        }}
-        caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
-      >
-        <LightDemo />
-      </Stage>
+        <Stage
+          title="Light, and no link"
+          tier="instant"
+          size="lg"
+          code="LightDemo"
+          byWorld={{
+            device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
+            matte: {
+              demo: <LightDemo />,
+              title: "No link",
+              code: "LightDemo",
+              caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
+            },
+            flat: {
+              demo: <FlatInkDemo />,
+              title: "The ink card, and no link",
+              code: "FlatInkDemo",
+              caption:
+                "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
+            },
+          }}
+          caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
+        >
+          <LightDemo />
+        </Stage>
 
-      <Stage
-        title="Images being added"
-        tier="instant"
-        size="lg"
-        code="CaseStudyImagesDemo"
-        byWorld={{
-          matte: {
-            demo: <CaseStudyImagesDemo />,
-            code: "CaseStudyImagesDemo",
-            caption:
-              "Each card is one job, so the card is the progress: a soft tint crosses it from the start edge and clears when the upload is in. Ink and grey stay above 4.5:1 on it, by day and at night. In forced colors the tint is not drawn and a bar shows under the words.",
-          },
-        }}
-        caption="Each card is one job, so the card says how far it has got, under its name. The bar goes when the upload is in."
-      >
-        <CaseStudyImagesDemo />
-      </Stage>
+        <Stage
+          title="Images being added"
+          tier="instant"
+          size="lg"
+          code="CaseStudyImagesDemo"
+          byWorld={{
+            matte: {
+              demo: <CaseStudyImagesDemo />,
+              code: "CaseStudyImagesDemo",
+              caption:
+                "Each card is one job, so the card is the progress: a soft tint crosses it from the start edge and clears when the upload is in. Ink and grey stay above 4.5:1 on it, by day and at night. In forced colors the tint is not drawn and a bar shows under the words.",
+            },
+          }}
+          caption="Each card is one job, so the card says how far it has got, under its name. The bar goes when the upload is in."
+        >
+          <CaseStudyImagesDemo />
+        </Stage>
 
-      <Stage
-        title="Jobs on a dashboard"
-        tier="instant"
-        size="lg"
-        code="DashboardJobsDemo"
-        byWorld={{
-          matte: {
-            demo: <DashboardJobsDemo />,
-            code: "DashboardJobsDemo",
-            caption: "A card that waits has no tint. A card that finishes clears it and says what happened. A card that fails keeps its words and its mark, with no tint.",
-          },
-        }}
-        caption="A card that waits only says so. A card that finishes says what happened. A card that fails keeps its words and its mark."
-      >
-        <DashboardJobsDemo />
-      </Stage>
-    </Page>
+        <Stage
+          title="Jobs on a dashboard"
+          tier="instant"
+          size="lg"
+          code="DashboardJobsDemo"
+          byWorld={{
+            matte: {
+              demo: <DashboardJobsDemo />,
+              code: "DashboardJobsDemo",
+              caption: "A card that waits has no tint. A card that finishes clears it and says what happened. A card that fails keeps its words and its mark, with no tint.",
+            },
+          }}
+          caption="A card that waits only says so. A card that finishes says what happened. A card that fails keeps its words and its mark."
+        >
+          <DashboardJobsDemo />
+        </Stage>
+      </Page>
+    </Toaster>
   );
 }

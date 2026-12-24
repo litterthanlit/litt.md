@@ -112,7 +112,9 @@ function PhotosDemo() {
         })}
       </div>
       <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
-        <Button variant="ghost">Share</Button>
+        <Button variant="ghost" onClick={() => toast({ message: selected.length === 1 ? "1 photo shared" : `${selected.length} photos shared` })}>
+          Share
+        </Button>
         <Button variant="danger" onClick={remove}>
           Delete
         </Button>

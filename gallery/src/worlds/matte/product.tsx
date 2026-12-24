@@ -26,7 +26,7 @@ const quiet =
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 export function ProductMatteBody({ product = ART_ALONE }: { product?: Product }) {
-  const { cart, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
+  const { cart, checkout, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
   const [more, setMore] = useState(false);
   const panel = useId();
   const art = images[0];
@@ -118,7 +118,7 @@ export function ProductMatteBody({ product = ART_ALONE }: { product?: Product })
       </div>
 
       <Lightbox label={product.title} items={images} index={open} onIndexChange={setOpen} />
-      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} freeShippingAt={FREE_SHIPPING} />
+      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} onCheckout={checkout} freeShippingAt={FREE_SHIPPING} />
     </article>
   );
 }
