@@ -70,6 +70,9 @@ const [open, setOpen] = useState(false);
   ],
 };
 
+/* No store here, so a press says where Check out would go. */
+const checkout = () => void toast({ message: "Off to checkout" });
+
 /** The lead: one button that says what it opens. */
 function CartDemo() {
   const cart = useCartState(CART_SEED);
@@ -79,7 +82,7 @@ function CartDemo() {
       <Button icon={<BagIcon />} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         View cart · {cart.count} {cart.count === 1 ? "item" : "items"}
       </Button>
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} onCheckout={checkout} />
     </>
   );
 }
@@ -91,7 +94,7 @@ function HeaderDemo() {
     <div className="flex w-full max-w-md items-center justify-between gap-4">
       <p className="text-body font-title text-fg">Field studies</p>
       <CartButton count={cart.count} onClick={() => setOpen(true)} />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} onCheckout={checkout} />
     </div>
   );
 }
@@ -121,7 +124,7 @@ function AddDemo() {
           toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
         }}
       />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} onCheckout={checkout} />
     </div>
   );
 }
@@ -144,7 +147,7 @@ function LinesDemo() {
         ))}
       </ul>
       <div className="border-t border-line pt-6">
-        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={() => toast({ message: "Off to checkout" })} />
+        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={checkout} />
       </div>
     </section>
   );
@@ -157,7 +160,7 @@ function EmptyDemo() {
     <div className="flex w-full max-w-md items-center justify-between gap-4">
       <p className="text-body font-title text-fg">Field studies</p>
       <CartButton count={cart.count} onClick={() => setOpen(true)} />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} onCheckout={checkout} />
     </div>
   );
 }

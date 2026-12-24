@@ -29,7 +29,7 @@ const said = (n: number, show: string) =>
 
 export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: CollectionProduct[] }) {
   const titleId = useId();
-  const { cart, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, orders, shown } = useCollection(products);
+  const { cart, checkout, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, orders, shown } = useCollection(products);
   /* The heading is said again only after a choice, not when the page arrives. */
   const [chose, setChose] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -141,7 +141,7 @@ export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: Co
         </Empty>
       )}
 
-      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} freeShippingAt={FREE_SHIPPING} />
+      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} onCheckout={checkout} freeShippingAt={FREE_SHIPPING} />
     </section>
   );
 }

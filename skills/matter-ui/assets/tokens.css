@@ -778,6 +778,8 @@
   --matte-violet-text: #8341bd;
   --matte-gum: #f92797;
   --matte-gum-text: #b6196d;
+  --matte-teal: #00948d;
+  --matte-teal-text: #00746d;
   --matte-pink-text: #7a0050;
   --matte-amber: #da6203;
   --matte-amber-text: #a24702;
@@ -1420,6 +1422,8 @@
   --matte-violet-text: #bc77ff;
   --matte-gum: #f92797;
   --matte-gum-text: #ff59a6;
+  --matte-teal: #09a198;
+  --matte-teal-text: #42b4ab;
   --matte-pink-text: #feb9db;
   --matte-amber: #da6203;
   --matte-amber-text: #e27c42;
@@ -2004,6 +2008,8 @@
     --matte-violet-text: #bc77ff;
     --matte-gum: #f92797;
     --matte-gum-text: #ff59a6;
+    --matte-teal: #09a198;
+    --matte-teal-text: #42b4ab;
     --matte-pink-text: #feb9db;
     --matte-amber: #da6203;
     --matte-amber-text: #e27c42;
@@ -2704,8 +2710,8 @@
   --tint-strength: var(--matte-tint-strength);
   --data-blue: var(--matte-sky);
   --data-blue-text: var(--matte-sky-text);
-  --data-teal: var(--matte-violet);
-  --data-teal-text: var(--matte-violet-text);
+  --data-teal: var(--matte-teal);
+  --data-teal-text: var(--matte-teal-text);
   --data-rose: var(--matte-gum);
   --data-rose-text: var(--matte-gum-text);
   --accent-blue-text: var(--matte-link);

@@ -168,13 +168,15 @@ export function useProduct(product: Product) {
     toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setCartOpen(true) } });
   };
 
-  return { cart, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add };
+  /* The cart in memory has no checkout page to go to, so a press says where it would. A store's cart brings checkoutUrl. */
+  const checkout = cart.checkoutUrl ? undefined : () => void toast({ message: "Off to checkout" });
+  return { cart, checkout, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add };
 }
 
 /* ----------------------------------------------------------------- the page */
 
 function ProductSpread({ product = PRODUCT }: { product?: Product }) {
-  const { cart, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
+  const { cart, checkout, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
   const [quantity, setQuantity] = useState<number | null>(1);
 
   return (
@@ -236,7 +238,7 @@ function ProductSpread({ product = PRODUCT }: { product?: Product }) {
       </div>
 
       <Lightbox label={product.title} items={images} index={open} onIndexChange={setOpen} />
-      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} freeShippingAt={FREE_SHIPPING} />
+      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} onCheckout={checkout} freeShippingAt={FREE_SHIPPING} />
     </article>
   );
 }

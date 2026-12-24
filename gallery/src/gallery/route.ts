@@ -63,9 +63,12 @@ function pathToRaw(pathname: string): string {
   return clean;
 }
 
-/** Parses an internal <a href> into its canonical route id, or null for external/static/hash-only links. */
+/** "#card" names a place on the page, not a page. "#flat/button" is an old route. */
+const isBareHash = (href: string) => href.startsWith("#") && !href.includes("/");
+
+/** Parses an internal <a href> into its canonical route id, or null for external/static/in-page links. */
 export function routeFromHref(href: string | null | undefined): string | null {
-  if (!href) return null;
+  if (!href || isBareHash(href)) return null;
   if (href.startsWith("#")) {
     const raw = href.slice(1).replace(/^\/+/, "");
     return raw && isKnownRoute(raw) ? canonical(raw) : null;
@@ -257,6 +260,12 @@ export function useRoute(): string {
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
       if (!link || link.target || link.hasAttribute("download")) return;
       const href = link.getAttribute("href");
+      /* <base href> would send a bare hash to the site root, where it reads as an old #part address. */
+      if (href && isBareHash(href)) {
+        e.preventDefault();
+        document.getElementById(href.slice(1))?.scrollIntoView();
+        return;
+      }
       const target = routeFromHref(href);
       if (!target) return;
       e.preventDefault();

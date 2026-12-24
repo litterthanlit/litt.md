@@ -473,8 +473,9 @@ const CAUGHT = [
 ];
 
 function NewRule() {
+  const [made, setMade] = useState(false);
   return (
-    <Panel title="New rule" tag={<Tag status="neutral">Draft</Tag>}>
+    <Panel title="New rule" tag={<Tag status="neutral">{made ? "On" : "Draft"}</Tag>}>
       <div className="grid gap-4">
         <TokenInput label="Mail from" defaultValue={["@stripe.com", "ramp.com", "brex.com"]} />
         <TextField label="That says" defaultValue="invoice" />
@@ -497,8 +498,9 @@ function NewRule() {
         </ul>
       </div>
       <div className="flex justify-end gap-3">
-        <Button variant="secondary">Test</Button>
-        <Button variant="primary">Create rule</Button>
+        <Button variant="primary" disabled={made} onClick={() => setMade(true)}>
+          {made ? "Rule created" : "Create rule"}
+        </Button>
       </div>
     </Panel>
   );

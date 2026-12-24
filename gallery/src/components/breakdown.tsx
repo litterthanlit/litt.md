@@ -143,7 +143,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   const withUnit = (v: number) => fmt(v) + (unit ? ` ${unitFor(v)}` : "");
 
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
-  const { parts, problems } = plan(items, label, byWorld(useMaterial(), { press: 5, flat: 8 }));
+  const { parts, problems } = plan(items, label, byWorld(useMaterial(), { press: 5, flat: 8, matte: 5 }));
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);

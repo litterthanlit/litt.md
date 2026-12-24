@@ -41,12 +41,13 @@
  * - compact (narrower than 640): the stack spans the page gutters and sits
  *   --space-4 above the bottom edge or the safe-area inset. A toast that leaves
  *   by itself (timeout, close, Esc) drops by --travel instead of going sideways.
- * - compact, while a bottom sheet is open (useSheetOpen): the stack docks at the top
- *   edge instead, --space-2 below the safe-area inset where the command menu sits,
- *   so it never covers the sheet's buttons. It arrives from above, older toasts peek
- *   below the newest, and a timeout lifts it by --travel. The stack picks its edge
- *   when its first toast arrives and keeps it until it empties, so a toast never
- *   jumps between edges when the sheet closes.
+ * - While a sheet is open (useSheetOpen) the stack keeps off the sheet's buttons. On
+ *   compact screens it docks at the top edge, --space-2 below the safe-area inset where
+ *   the command menu sits; it arrives from above, older toasts peek below the newest,
+ *   and a timeout lifts it by --travel. Wider screens have the sheet on the right, so it
+ *   docks bottom left. A toast already up moves when a sheet opens, and stays where it is
+ *   until the stack empties, so it never jumps back when the sheet closes. Pressing a
+ *   toast never closes the dialog under it.
  * - coarse (a finger): the front toast follows a sideways drag one to one, through
  *   useDismissDrag. Past --dismiss-distance of its width, or faster than
  *   --dismiss-velocity, it carries on the way it was going on the exit token;
@@ -311,9 +312,9 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
   const live = useAnnouncer();
   /* The edge is chosen while the stack is empty and kept until it empties again, so a toast never jumps. */
   const sheetOpen = useSheetOpen();
-  const overSheet = compact && sheetOpen;
-  const [docked, setDocked] = useState(overSheet);
-  if (items.length === 0 && docked !== overSheet) setDocked(overSheet);
+  const [docked, setDocked] = useState(sheetOpen);
+  /* A sheet opening under a toast moves it too, or it would lie over the sheet's main button. */
+  if (items.length === 0 ? docked !== sheetOpen : sheetOpen && !docked) setDocked(sheetOpen);
   const top = compact && docked;
   const regionRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -410,6 +411,7 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
   return (
     <section
       ref={regionRef}
+      data-toast-region=""
       aria-label={place > 0 ? `Notifications ${place + 1} (F8)` : "Notifications (F8)"}
       className={
         "fixed z-60 " +
@@ -417,8 +419,9 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
           ? "inset-x-gutter top-[calc(var(--space-2)+env(safe-area-inset-top,0px))] mx-auto max-w-[40rem] "
           : compact
             ? "inset-x-gutter bottom-[calc(var(--space-4)+env(safe-area-inset-bottom,0px))] mx-auto max-w-[40rem] "
-            : "right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] w-90 ") +
-        (count === 0 ? "pointer-events-none" : "")
+            : (docked ? "left-6 " : "right-6 ") + "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] w-90 ") +
+        /* A modal dialog turns the body's pointer events off; the toast's action still has to be pressed. */
+        (count === 0 ? "pointer-events-none" : "pointer-events-auto")
       }
       style={{ height }}
       onPointerEnter={(e) => {

@@ -229,7 +229,7 @@ export function Legend({ label, items, hidden: hiddenProp, defaultHidden = [], o
   const hidden = hiddenProp ?? inner;
   const material = useMaterial();
   /* Five hues before the order starts again, and Flat's eight (v1.18), as the Chart counts. */
-  const hues = legendHues(items, byWorld(material, { press: 5, flat: 8 }));
+  const hues = legendHues(items, byWorld(material, { press: 5, flat: 8, matte: 5 }));
   const isShown = (name: string) => !hidden.includes(name);
   const shownCount = items.filter((item) => isShown(item.name)).length;
 

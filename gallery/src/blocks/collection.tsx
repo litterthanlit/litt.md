@@ -22,6 +22,7 @@ import { ProductCard, ProductGrid, isSoldOut, priceRange, type Product } from "@
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Empty } from "@/components/states";
+import { toast } from "@/components/toast";
 import { Heading } from "@/components/framed";
 import { byWorld, useMaterial } from "@/motion";
 import { CollectionMatteBody } from "@/worlds/matte/collection";
@@ -130,14 +131,16 @@ export function useCollection(products: CollectionProduct[]) {
   const shown = products.filter((p) => (show === "all" ? true : show === "stock" ? !isSoldOut(p) : p.mood === show));
   if (order !== "featured") shown.sort((a, b) => (order === "low" ? lowest(a) - lowest(b) : lowest(b) - lowest(a)));
 
-  return { cart, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, orders: ORDER, shown };
+  /* The cart in memory has no checkout page to go to, so a press says where it would. A store's cart brings checkoutUrl. */
+  const checkout = cart.checkoutUrl ? undefined : () => void toast({ message: "Off to checkout" });
+  return { cart, checkout, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, orders: ORDER, shown };
 }
 
 /* ----------------------------------------------------------------- the page */
 
 function CollectionGrid({ products = PRODUCTS }: { products?: CollectionProduct[] }) {
   const titleId = useId();
-  const { cart, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, shown } = useCollection(products);
+  const { cart, checkout, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, shown } = useCollection(products);
 
   return (
     <section aria-labelledby={titleId} className="@container mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8">
@@ -173,7 +176,7 @@ function CollectionGrid({ products = PRODUCTS }: { products?: CollectionProduct[
         </Empty>
       )}
 
-      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} freeShippingAt={FREE_SHIPPING} />
+      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} onCheckout={checkout} freeShippingAt={FREE_SHIPPING} />
     </section>
   );
 }
