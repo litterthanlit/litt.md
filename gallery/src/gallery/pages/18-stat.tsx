@@ -81,9 +81,9 @@ function StudioStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Active projects" value={12} change="Up 2 on last month" />
-        <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
-        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+        <Stat label="Active projects" value={12} change="Up 2 this month" />
+        <Stat label="Deploys this week" value={38} change="Up 12% this week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s this week" />
         <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
       </StatGroup>
     </div>
@@ -144,7 +144,7 @@ function NarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 22rem wide</p>
         <StatGroup>
           <Stat label="Active projects" value={12} />
-          <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
+          <Stat label="Deploys this week" value={38} change="Up 12% this week" />
           <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} />
           <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
         </StatGroup>
@@ -153,7 +153,7 @@ function NarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 16rem wide</p>
         <StatGroup>
           <Stat label="Active projects" value={12} />
-          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s this week" />
         </StatGroup>
       </div>
     </div>
@@ -479,13 +479,6 @@ export default function StatPage() {
         title="The studio this week"
         code="StudioStatsDemo"
         byWorld={{
-          flat: {
-            demo: <SubscriberCountDemo />,
-            title: "Subscribers",
-            code: "SubscriberCountDemo",
-            caption:
-              "One count on its own paper card, so its figure is the large one. Pick a period and each digit rolls to its new figure on its own spring, the rightmost first: forward through nine to nought when the count goes up, as a counter carries, and back when it goes down. It moves only when the value changes, and a screen reader reads the number itself.",
-          },
           device: {
             demo: <ShootStatsDemo />,
             title: "The shoot this week",
@@ -561,7 +554,7 @@ export default function StatPage() {
         align="start"
         code="NarrowDemo"
         byWorld={{ device: { demo: <ShootNarrowDemo />, code: "ShootNarrowDemo" } }}
-        caption="The group measures its own width, not the window's. At 22rem it stays two across, and under 20rem it drops to one. The same group works in a phone-wide frame, beside a sidebar and on a full page. Four across needs 40rem."
+        caption="The group measures its own width, not the window's. At 22rem its tiles stand two across, and under 20rem one. The same group works in a phone-wide frame, beside a sidebar and on a full page."
       >
         <NarrowDemo />
       </Stage>
@@ -569,6 +562,15 @@ export default function StatPage() {
       <Stage
         title="A figure that changes"
         code="RollDemo"
+        byWorld={{
+          flat: {
+            demo: <SubscriberCountDemo />,
+            title: "Subscribers",
+            code: "SubscriberCountDemo",
+            caption:
+              "One count on its own paper card, so its figure is the large one. Pick a period and each digit rolls to its new figure on its own spring, the rightmost first: forward through nine to nought when the count goes up, as a counter carries, and back when it goes down. It moves only when the value changes, and a screen reader reads the number itself.",
+          },
+        }}
         caption="Press Deploy: only the digits that changed roll to their new value, up when the number rises and down when it falls. The first paint is still, and reduced motion sets the new figure at once."
       >
         <RollDemo />

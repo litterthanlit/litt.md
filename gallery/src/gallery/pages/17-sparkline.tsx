@@ -311,9 +311,55 @@ function SiteWeekDemo() {
   );
 }
 
+/* The lead: one figure and its line. */
+
+function OneFigureDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" height={48} />} />
+    </div>
+  );
+}
+
+function OneTakesDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Takes this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Takes per day, last 14 days" values={TAKES} height={48} />} />
+    </div>
+  );
+}
+
+function OneReadersDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Readers this week" value="1,204" change="Up 86 on last week" trend={<Sparkline label="Readers a day, last 14 days" values={READERS} hue="blue" height={48} />} />
+    </div>
+  );
+}
+
 export default function SparklinePage() {
   return (
     <Page meta={meta} docs={docs}>
+      <Stage
+        title="Under a figure"
+        code="OneFigureDemo"
+        byWorld={{
+          flat: {
+            demo: <OneReadersDemo />,
+            code: "OneReadersDemo",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, in one hue, with a dot on the latest day.",
+          },
+          device: {
+            demo: <OneTakesDemo />,
+            code: "OneTakesDemo",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, lit in the glass's ink, with the latest column the strongest.",
+          },
+        }}
+        caption="The figure says how many and the line says which way, because a sparkline shows shape, not values. It sits in the Stat's trend slot, with the latest day marked. Nothing moves."
+      >
+        <OneFigureDemo />
+      </Stage>
+
       <Stage
         title="Beside a figure"
         code="BesideAFigureDemo"

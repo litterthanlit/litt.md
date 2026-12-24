@@ -97,7 +97,7 @@ const UPTIME = [99.98, 99.99, 99.95, 99.7, 99.99, 100, 99.98, 99.96, 99.99, 99.9
 function BuildTimeDemo() {
   return (
     <div className="w-full max-w-3xl">
-      <Chart label="Median build time, last 14 days" labels={DAYS} series={[{ name: "Build time", values: BUILD }]} format={(v) => `${v} s`} />
+      <Chart label="Median build time, last 14 days" labels={DAYS} baseline={30} series={[{ name: "Build time", values: BUILD }]} format={(v) => `${v} s`} />
     </div>
   );
 }
@@ -164,7 +164,7 @@ function QuotasDemo() {
 function StorageDemo() {
   return (
     <div className="grid w-full max-w-md gap-6">
-      <Meter label="Images" value={24} max={100} valueText="24 GB" hue="teal" />
+      <Meter label="Images" value={24} max={100} valueText="24 GB" hue="blue" />
       <Meter label="Video" value={58} max={100} valueText="58 GB" hue="violet" />
       <Meter label="Fonts" value={3} max={100} valueText="3 GB" hue="amber" />
     </div>
@@ -221,7 +221,7 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="BuildTimeDemo"
-        caption="The latest value, 35 s, is written large above the line, and the line ends in a dot at it. There are no gridlines and no frame: only the baseline, with the first and last label at its two ends. Hover or arrow along the line and the large value moves to that day, with its date beside it. It draws once on the responsive tier."
+        caption="The latest value, 35 s, is written large above the line, and the line ends in a dot at it. There are no gridlines and no frame: only the baseline, set at 30 s so the line has room, with the first and last label at its two ends. Hover or arrow along the line and the large value moves to that day, with its date beside it. It draws once on the responsive tier."
       >
         <BuildTimeDemo />
       </Stage>
@@ -231,7 +231,7 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="TwoSeriesDemo"
-        caption="The first series is the data colour and the second is grey, so the eye goes to this week. Each line ends in a dot at its latest value and a legend names both. The large value is the first series'."
+        caption="The first series is the data colour, or the ink in worlds that draw with it, and the second is grey, so the eye goes to this week. Each line ends in a dot at its latest value and a legend names both. The large value is the first series'."
       >
         <TwoSeriesDemo />
       </Stage>
