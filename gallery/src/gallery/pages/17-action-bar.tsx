@@ -134,7 +134,6 @@ export default function ActionBarPage() {
           title="A selection of photos"
           tier="responsive"
           size="lg"
-          align="start"
           code="PhotosDemo"
           caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
         >

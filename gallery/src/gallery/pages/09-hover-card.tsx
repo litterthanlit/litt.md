@@ -58,7 +58,7 @@ const link =
 
 function PersonDemo() {
   return (
-    <p className="max-w-md text-reading text-fg-muted">
+    <p className="max-w-lg text-center text-reading text-balance text-fg-muted">
       Deployed to production by{" "}
       <HoverCard>
         <HoverCardTrigger>
@@ -124,7 +124,7 @@ function ProjectsDemo() {
 
 function RecordistDemo() {
   return (
-    <p className="max-w-md text-reading text-fg-muted">
+    <p className="max-w-lg text-center text-reading text-balance text-fg-muted">
       take_04.wav was recorded by{" "}
       <HoverCard>
         <HoverCardTrigger>
@@ -190,7 +190,7 @@ function TakesDemo() {
 
 function ReaderDemo() {
   return (
-    <p className="max-w-md text-reading text-fg-muted">
+    <p className="max-w-lg text-center text-reading text-balance text-fg-muted">
       A reply to issue 13 from{" "}
       <HoverCard>
         <HoverCardTrigger>
@@ -223,7 +223,6 @@ export default function HoverCardPage() {
       <Stage
         title="A person behind their name"
         tier="responsive"
-        align="start"
         code="PersonDemo"
         caption="Rest the pointer on the name for half a second, or Tab to it. The card grows from the link on the responsive tier and travels a quarter of the travel token from the side it opens on. Move into the card and it stays; leave both and it goes after 200ms. On a phone a tap just follows the link."
         byWorld={{
@@ -243,7 +242,6 @@ export default function HoverCardPage() {
       <Stage
         title="A project behind its link"
         tier="responsive"
-        align="start"
         code="ProjectsDemo"
         caption="Each project's card opens to the right, centered on its row, and flips when there is no room. Moving from one name to the next waits out the delay again, so sweeping down the list does not flash every card."
         byWorld={{

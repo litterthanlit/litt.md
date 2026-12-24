@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { TextField } from "@/components/input";
 import { Tag, type TagStatus } from "@/components/tag";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
@@ -58,29 +58,28 @@ export const docs: PageDocs = {
   ],
 };
 
-const WORK = [
-  { name: "Founder landing", client: "Marlow Labs", tags: ["Framer", "Landing"] },
-  { name: "Framer template 14", client: "Matter Templates", tags: ["Template", "Framer"] },
-  { name: "Type foundry site", client: "Grotta Type", tags: ["Site", "Type", "Research"] },
-];
+/** One thing and its tags, in the middle of the box: the name is quiet, so the tags are what you see. */
+function Labelled({ name, status, children }: { name: string; status: ReactNode; children: string[] }) {
+  return (
+    <div className="grid justify-items-center gap-3">
+      <p className="text-small text-fg-subtle">{name}</p>
+      <ul aria-label={`Labels on ${name}`} className="flex flex-wrap justify-center gap-2">
+        <li className="flex">{status}</li>
+        {children.map((t) => (
+          <li key={t} className="flex">
+            <Tag>{t}</Tag>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function LabelsDemo() {
   return (
-    <ul aria-label="Projects" className="grid w-full max-w-3xl gap-8 sm:grid-cols-3">
-      {WORK.map((p) => (
-        <li key={p.name} className="grid content-start gap-4">
-          <div className="grid gap-1">
-            <span className="text-body font-title text-fg">{p.name}</span>
-            <span className="text-caption text-fg-subtle">{p.client}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {p.tags.map((t) => (
-              <Tag key={t}>{t}</Tag>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <Labelled name="Founder landing" status={<Tag status="warning">In review</Tag>}>
+      {["Framer", "Landing"]}
+    </Labelled>
   );
 }
 
@@ -97,8 +96,8 @@ function StatusDemo() {
     <dl className="grid w-full max-w-xl gap-3">
       {STATES.map(({ tag, means }) => (
         <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
-          <dt className="flex">{tag}</dt>
-          <dd className="text-small text-fg-subtle">{means}</dd>
+          <dt className="flex shrink-0 basis-[7.5rem]">{tag}</dt>
+          <dd className="min-w-0 flex-1 basis-32 text-small text-fg-subtle">{means}</dd>
         </div>
       ))}
     </dl>
@@ -181,29 +180,11 @@ function LabelsFieldDemo() {
 
 /* ---------- Device's own (plans/024, phase 3): a recorder's takes, their states, labels and exports ---------- */
 
-const TAKES = [
-  { name: "take_04.wav", scene: "Scene A · by the road", tags: ["Interview", "Lavalier"] },
-  { name: "take_03.wav", scene: "Scene A · the kitchen", tags: ["Room tone", "Stereo"] },
-  { name: "take_02.wav", scene: "Scene B · the marsh", tags: ["Ambience", "Stereo", "Dawn"] },
-];
-
 function TakeLabelsDemo() {
   return (
-    <ul aria-label="Takes" className="grid w-full max-w-3xl gap-8 sm:grid-cols-3">
-      {TAKES.map((t) => (
-        <li key={t.name} className="grid content-start gap-4">
-          <div className="grid gap-1">
-            <span className="text-body font-title text-fg">{t.name}</span>
-            <span className="text-caption text-fg-subtle">{t.scene}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {t.tags.map((tag) => (
-              <Tag key={tag}>{tag}</Tag>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <Labelled name="take_04.wav" status={<Tag status="success">Saved</Tag>}>
+      {["Interview", "Lavalier"]}
+    </Labelled>
   );
 }
 
@@ -220,8 +201,8 @@ function TakeStatusDemo() {
     <dl className="grid w-full max-w-xl gap-3">
       {TAKE_STATES.map(({ tag, means }) => (
         <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
-          <dt className="flex">{tag}</dt>
-          <dd className="text-small text-fg-subtle">{means}</dd>
+          <dt className="flex shrink-0 basis-[7.5rem]">{tag}</dt>
+          <dd className="min-w-0 flex-1 basis-32 text-small text-fg-subtle">{means}</dd>
         </div>
       ))}
     </dl>
@@ -259,29 +240,11 @@ function ExportsDemo() {
 
 /* ---------- Flat's own (plans/024, phase 3): a small site's posts and its letter ---------- */
 
-const POSTS = [
-  { name: "Open water", series: "Spring series · 4 min read", tags: ["Coast", "Long exposure"] },
-  { name: "What the garden did", series: "The garden · 5 min read", tags: ["Garden", "Rain"] },
-  { name: "Drawing the tide line", series: "Pencil studies · 4 min read", tags: ["Drawing", "Coast", "Notes"] },
-];
-
 function PostLabelsDemo() {
   return (
-    <ul aria-label="Posts" className="grid w-full max-w-3xl gap-8 sm:grid-cols-3">
-      {POSTS.map((p) => (
-        <li key={p.name} className="grid content-start gap-4">
-          <div className="grid gap-1">
-            <span className="text-body font-title text-fg">{p.name}</span>
-            <span className="text-caption text-fg-subtle">{p.series}</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {p.tags.map((t) => (
-              <Tag key={t}>{t}</Tag>
-            ))}
-          </div>
-        </li>
-      ))}
-    </ul>
+    <Labelled name="Drawing the tide line" status={<Tag status="warning">Scheduled</Tag>}>
+      {["Drawing", "Coast"]}
+    </Labelled>
   );
 }
 
@@ -298,8 +261,8 @@ function PostStatusDemo() {
     <dl className="grid w-full max-w-xl gap-3">
       {POST_STATES.map(({ tag, means }) => (
         <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
-          <dt className="flex">{tag}</dt>
-          <dd className="text-small text-fg-subtle">{means}</dd>
+          <dt className="flex shrink-0 basis-[7.5rem]">{tag}</dt>
+          <dd className="min-w-0 flex-1 basis-32 text-small text-fg-subtle">{means}</dd>
         </div>
       ))}
     </dl>
@@ -337,7 +300,6 @@ export default function TagPage() {
       <Stage
         title="Labels"
         caption="The word leads: grey words on a soft tint, 24px tall at the control radius, with no border and no icon. A tag names a kind or a platform and never asks to be pressed. Nothing moves."
-        align="start"
         code="LabelsDemo"
         byWorld={{
           flat: { demo: <PostLabelsDemo />, code: "PostLabelsDemo" },
@@ -345,7 +307,7 @@ export default function TagPage() {
             demo: <TakeLabelsDemo />,
             code: "TakeLabelsDemo",
             caption:
-              "A recorder's takes, each with the kind of sound and the mic. A plain tag is the word engraved in capitals on a small plate, at the control radius. It names a kind and never asks to be pressed. Nothing moves.",
+              "A take, its state, the kind of sound and the mic. A plain tag is the word engraved in capitals on a small plate, at the control radius. It names a kind and never asks to be pressed. Nothing moves.",
           },
         }}
       >
@@ -372,7 +334,6 @@ export default function TagPage() {
       <Stage
         title="Removable, with a field"
         caption="Hover a tag, or Tab to it: its × shows, named for its tag (Remove Billing). On a touch screen the × always shows, at 44px. Type a label and press Enter to add it; press Backspace with nothing typed to remove the last one. Focus goes back to the field."
-        align="start"
         code="LabelsFieldDemo"
         byWorld={{ device: { demo: <TakeTagsDemo />, code: "TakeTagsDemo" } }}
       >
@@ -382,7 +343,6 @@ export default function TagPage() {
       <Stage
         title="In a list of deploys"
         caption="A plain tag says where a build went and a status tag says how it did. Read in greyscale, the words still tell the story."
-        align="start"
         code="DeploysDemo"
         byWorld={{
           flat: {
