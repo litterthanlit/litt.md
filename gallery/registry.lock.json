@@ -539,8 +539,8 @@
       "hash": "cf30652a30f5400d"
     },
     "device-segmented": {
-      "version": "2027.02.24",
-      "hash": "42dbe6f99b0cca9f"
+      "version": "2027.03.18",
+      "hash": "d43f0c823685d1e7"
     },
     "device-select": {
       "version": "2027.03.11",
@@ -999,8 +999,8 @@
       "hash": "cf30652a30f5400d"
     },
     "flat-segmented": {
-      "version": "2027.02.24",
-      "hash": "f3857cd2f31ee072"
+      "version": "2027.03.18",
+      "hash": "242ed1534c0b38c5"
     },
     "flat-select": {
       "version": "2027.03.11",
@@ -1439,8 +1439,8 @@
       "hash": "cf30652a30f5400d"
     },
     "heat-segmented": {
-      "version": "2027.02.24",
-      "hash": "564feeb13b75e02e"
+      "version": "2027.03.18",
+      "hash": "e67f7ba8227ce085"
     },
     "heat-select": {
       "version": "2027.03.11",
@@ -1500,7 +1500,7 @@
     },
     "heat-tag": {
       "version": "2027.03.18",
-      "hash": "f937779ed9947972"
+      "hash": "24753c183a5aba2e"
     },
     "heat-thinking": {
       "version": "2027.02.24",
@@ -1880,7 +1880,7 @@
     },
     "matte-segmented": {
       "version": "2027.03.18",
-      "hash": "b51ca90655266ec8"
+      "hash": "3b347131622b4b21"
     },
     "matte-select": {
       "version": "2027.03.11",
@@ -2307,8 +2307,8 @@
       "hash": "d1371cdfd2b5f8c3"
     },
     "plain-segmented": {
-      "version": "2027.02.24",
-      "hash": "e5a85a83d0030f1d"
+      "version": "2027.03.18",
+      "hash": "3716a9b4b89c8b1a"
     },
     "plain-select": {
       "version": "2027.03.11",
@@ -2703,8 +2703,8 @@
       "hash": "cf30652a30f5400d"
     },
     "press-segmented": {
-      "version": "2027.02.24",
-      "hash": "2c6f6f1827581717"
+      "version": "2027.03.18",
+      "hash": "566b29ec2516b023"
     },
     "press-select": {
       "version": "2027.03.11",
@@ -3119,8 +3119,8 @@
       "hash": "cf30652a30f5400d"
     },
     "rack-segmented": {
-      "version": "2027.02.24",
-      "hash": "d2d58230343b56dd"
+      "version": "2027.03.18",
+      "hash": "831891845edf07a1"
     },
     "rack-select": {
       "version": "2027.03.11",
@@ -3252,7 +3252,7 @@
     },
     "segmented": {
       "version": "2027.03.18",
-      "hash": "c7692213ae87ea8f"
+      "hash": "2da95fca3e5d542e"
     },
     "select": {
       "version": "2027.03.11",
@@ -3332,7 +3332,7 @@
     },
     "tag": {
       "version": "2027.03.18",
-      "hash": "077dbe5f88f610df"
+      "hash": "48b513e411998aa8"
     },
     "team": {
       "version": "2027.03.16",

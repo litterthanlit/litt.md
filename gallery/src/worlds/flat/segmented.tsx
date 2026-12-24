@@ -10,14 +10,18 @@ import type { SegmentedBodyProps } from "@/components/segmented";
 const PRESS = "pointer-coarse:active:text-fg";
 
 /* A segment's words and its sides. A segment grows with the track when the caller widens it, and its sides stay small so four words still fit at 320px. */
-const look = { track: "h-control-md", text: "text-body", pad: "px-3 sm:px-4.5" };
+const look = {
+  track: "min-h-control-md",
+  text: "text-body",
+  pad: "min-h-control-md grid-cols-[minmax(0.25rem,0.75rem)_auto_minmax(0.25rem,0.75rem)] sm:grid-cols-[minmax(0.25rem,1.125rem)_auto_minmax(0.25rem,1.125rem)] *:data-words:col-start-2",
+};
 
 export function SegmentedFlatBody({ label, name, value, options, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
   return (
     <fieldset data-depth-part="segmented" data-body="flat" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
       <legend className="sr-only">{label}</legend>
       <div className="w-full">
-        <div className={"relative isolate flex " + look.track}>
+        <div className={"relative isolate flex flex-wrap " + look.track}>
           {options.map((o) => {
             const selected = value === o.value;
             const off = disabled || !!o.disabled;
@@ -27,9 +31,9 @@ export function SegmentedFlatBody({ label, name, value, options, disabled, class
                 data-chosen={selected ? "" : undefined}
                 data-press={off ? "off" : undefined}
                 className={
-                  "matter-press matter-target relative grid h-full select-none place-items-center rounded-control font-title " +
+                  "matter-press matter-target relative grid select-none place-items-center before:z-[1] first:before:z-[2] rounded-control font-title " +
                   "[-webkit-tap-highlight-color:transparent] " +
-                  "min-w-0 flex-auto " + look.pad + " " +
+                  "min-w-min flex-auto " + look.pad + " " +
                   look.text +
                   (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
                   (off
@@ -57,7 +61,7 @@ export function SegmentedFlatBody({ label, name, value, options, disabled, class
                     select(o.value);
                   }}
                 />
-                <span className="matter-trim relative">{o.label}</span>
+                <span data-words="" className="matter-trim relative whitespace-nowrap">{o.label}</span>
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-control peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"

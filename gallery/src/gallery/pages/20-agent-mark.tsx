@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { AGENT_PHASES, AGENT_STATES, AGENT_STATE_WORDS, AGENTS, AgentMark, type AgentId, type AgentMarkState } from "@/components/agent-mark";
-import { useDevice, useMaterial } from "@/motion";
+import { useMaterial } from "@/motion";
 import { Segmented } from "@/components/segmented";
-import { Select } from "@/components/select";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -82,16 +81,9 @@ const SIZES = [16, 20, 24, 32, 48] as const;
 function TeamDemo() {
   const flat = useMaterial() === "flat";
   const [state, setState] = useState<AgentMarkState>("idle");
-  const { compact } = useDevice();
-  const states = AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }));
   return (
     <div className="grid w-full max-w-2xl justify-items-center gap-6">
-      {/* Six words do not fit a phone, so there the states are a list. */}
-      {compact ? (
-        <Select aria-label="State" value={state} onValueChange={(s) => setState(s as AgentMarkState)} options={states} className="w-40" />
-      ) : (
-        <Segmented label="State" value={state} onValueChange={setState} options={states} />
-      )}
+      <Segmented label="State" value={state} onValueChange={setState} options={AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }))} />
       <ul className="m-0 grid w-full list-none grid-cols-2 gap-4 p-0 sm:grid-cols-4">
         {AGENTS.map((a) => (
           <li

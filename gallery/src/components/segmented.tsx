@@ -30,10 +30,12 @@
  *   nothing glides. Rack (worlds/rack/segmented.tsx) is one outlined box divided by 1px rules, the chosen option a lit ink key,
  *   and nothing glides. Heat (worlds/heat/segmented.tsx) keeps the empty bays and the block's lit edge that Press had
  *   until 2026-11-16. The props, the radios and the arrow keys are the same in every world.
+ * - No two words ever touch: the space beside them gives way first, and where they still do not fit on one line (a long
+ *   row, or large text on a phone) the options wrap onto more, in every world.
  * - The label is the fieldset's legend, visually hidden. Width: the control hugs its options, and a className such as w-full
  *   widens it, the segments sharing the extra evenly. One height (md).
  */
-import { useId, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import type { Transition } from "motion/react";
 import { SegmentedMatteBody } from "@/worlds/matte/segmented";
 import { byWorld, useFun, useMaterial, useTransition } from "@/motion";
@@ -74,7 +76,8 @@ export type SegmentedProps<T extends string> = {
 /** What a finger holding an unselected segment shows: the fg 6% fill that rows and tabs share, and the hover text color. */
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
-const look = { track: "h-control-md", segment: "px-control-pad-md text-small" };
+/* The sides give way first: 14px each, down to 4px where the words need the room. */
+const look = { track: "h-control-md", segment: "grid-cols-[minmax(0.25rem,var(--control-pad-md))_auto_minmax(0.25rem,var(--control-pad-md))] text-small *:data-words:col-start-2" };
 
 /** What a body gets: the state resolved once, and the radios' wiring. Every body renders the same fieldset of native radios. */
 export type SegmentedBodyProps<T extends string = string> = {
@@ -115,6 +118,22 @@ function PressBody({ label, name, value, options, disabled, className, select }:
   const fun = useFun();
   const n = options.length;
   const at = options.findIndex((o) => o.value === value);
+  /* Where equal bays cannot hold the words (a long row on a phone), the options wrap, and the chosen one is its own block. */
+  const tray = useRef<HTMLDivElement>(null);
+  const [wraps, setWraps] = useState(false);
+  useLayoutEffect(() => {
+    const el = tray.current;
+    const room = el?.closest("fieldset")?.parentElement;
+    if (!el || !room) return;
+    const measure = () => {
+      const words = [...el.querySelectorAll<HTMLElement>("[data-words]")].map((w) => w.offsetWidth);
+      if (room.clientWidth && words.length) setWraps(words.length * (Math.max(...words) + 8) + 4 > room.clientWidth);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(room);
+    return () => watch.disconnect();
+  }, [options]);
   /* A hand on the chosen block: where it took hold, and where the block is now (px from the first bay). A press becomes a drag past SLOP px. */
   const hand = useRef<{ id: number; x0: number; from: number; at: number; step: number; moved: boolean } | null>(null);
   const dropped = useRef(-1);
@@ -123,7 +142,7 @@ function PressBody({ label, name, value, options, disabled, className, select }:
   const dragging = dragX !== null;
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (disabled || at < 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (wraps || disabled || at < 0 || (e.pointerType === "mouse" && e.button !== 0)) return;
     const seg = (e.target as HTMLElement).closest<HTMLElement>("label[data-chosen]");
     if (!seg) return;
     const tray = e.currentTarget;
@@ -181,19 +200,19 @@ function PressBody({ label, name, value, options, disabled, className, select }:
     <fieldset data-body="press" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
       <legend className="sr-only">{label}</legend>
       <div
+        ref={tray}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         onClickCapture={onClickCapture}
         className={
-          "relative touch-pan-y grid-flow-col auto-cols-fr rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border " +
-          "grid w-full " +
-          look.track
+          "relative touch-pan-y rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border w-full " +
+          (wraps ? "flex flex-wrap gap-0.5" : "grid grid-flow-col auto-cols-fr " + look.track)
         }
       >
         {/* The block: one bay wide, less the tray's 2px walls. It crosses by translate (a percent of its own width), or follows the hand in px. */}
-        {at >= 0 && (
+        {at >= 0 && !wraps && (
           <span
             aria-hidden="true"
             className={
@@ -216,7 +235,8 @@ function PressBody({ label, name, value, options, disabled, className, select }:
               key={o.value}
               data-chosen={selected ? "" : undefined}
               className={
-                "matter-target relative z-1 grid h-full select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
+                "matter-target relative z-1 grid select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
+                (wraps ? "min-h-[calc(var(--control-md)-4px)] min-w-min grow " + (selected ? "bg-block shadow-(--block-lift) forced-colors:border-2 " : "") : "h-full ") +
                 "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
                 look.segment +
                 (off
@@ -235,7 +255,7 @@ function PressBody({ label, name, value, options, disabled, className, select }:
                   select(o.value);
                 }}
               />
-              <span className="matter-trim relative">{o.label}</span>
+              <span data-words="" className="matter-trim relative whitespace-nowrap">{o.label}</span>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"

@@ -29,7 +29,7 @@ export function TagHeatBody({ status, label, remove, rest, className }: TagBodyP
       {...rest}
     >
       {statusLook && <span aria-hidden="true" className={"size-1.5 shrink-0 forced-colors:bg-[CanvasText] " + statusLook.bar} />}
-      <span className="min-w-0">{label}</span>
+      {label}
       {remove}
     </span>
   );

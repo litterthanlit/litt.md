@@ -37,6 +37,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `legend`, `press-legend`, `flat-legend`, `device-legend`, `plain-legend`, `rack-legend`, `heat-legend`, `matte-legend`: In Depth the series keep 6px apart.
 - **fixed** `pad`, `press-pad`, `flat-pad`, `device-pad`, `plain-pad`, `rack-pad`, `heat-pad`, `matte-pad`, `curve-editor`, `press-curve-editor`, `flat-curve-editor`, `device-curve-editor`, `plain-curve-editor`, `rack-curve-editor`, `heat-curve-editor`, `matte-curve-editor`: In Depth a pad or curve on the page is white paper, where its grey well vanished into a grey ground.
 - **fixed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`: Columns you name on a StatGroup (`grid-cols-3`) work again in Depth, Matte and Plain. The large first tile runs across them.
+- **fixed** `segmented`, `press-segmented`, `flat-segmented`, `device-segmented`, `plain-segmented`, `rack-segmented`, `heat-segmented`: no two words touch on a phone; where a row of options does not fit on one line, it wraps.
+- **fixed** `heat-tag`: a removable chip keeps its word and its remove button on one line, so the word is no longer pushed up and cut by the field.
 
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
