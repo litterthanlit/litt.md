@@ -9,11 +9,11 @@
  *   is a real button named for its tag ("Remove Billing"), 24px under a mouse and 44px on a coarse pointer, as its own
  *   box. In a field, Backspace removes the last one: that key belongs to the field that holds the tags.
  * - Props: `children`, `status`, `onRemove`, plus the span's own attributes (className, title, aria-*).
- * - One contract, six bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the label and the
+ * - One contract, seven bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the label and the
  *   remove button. It resolves them once into TagBodyProps and renders the body the material picks (byWorld).
  *   PressBody, below, is the default: a small block (--block with --block-lift). worlds/flat/tag.tsx is Depth's,
  *   worlds/device/tag.tsx Device's engraved plate, worlds/rack/tag.tsx Rack's small key, worlds/heat/tag.tsx Heat's
- *   square badge and worlds/matte/tag.tsx Matte's chip. Plain draws Press's.
+ *   square badge, worlds/matte/tag.tsx Matte's chip and worlds/plain/tag.tsx Plain's hairline box.
  * - Static: no motion of its own. The × fades on the instant tier; it never moves. A tag without `onRemove` takes no
  *   focus: it is a label, not a control.
  */
@@ -24,6 +24,7 @@ import { TagDeviceBody } from "@/worlds/device/tag";
 import { TagFlatBody } from "@/worlds/flat/tag";
 import { TagHeatBody } from "@/worlds/heat/tag";
 import { TagMatteBody } from "@/worlds/matte/tag";
+import { TagPlainBody } from "@/worlds/plain/tag";
 import { TagRackBody } from "@/worlds/rack/tag";
 
 export type TagStatus = "success" | "warning" | "danger" | "neutral";
@@ -100,7 +101,7 @@ function PressBody({ status, label, remove, rest, className }: TagBodyProps) {
 
 /** A small label: grey words on a soft tint. Add `status` for a mark beside the word, or `onRemove` for a × when reached for. */
 export function Tag({ status, onRemove, children, className = "", ...rest }: TagProps) {
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: TagFlatBody, device: TagDeviceBody, rack: TagRackBody, heat: TagHeatBody, matte: TagMatteBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: TagFlatBody, device: TagDeviceBody, rack: TagRackBody, heat: TagHeatBody, matte: TagMatteBody, plain: TagPlainBody });
   const id = useId();
   const labelId = `${id}-label`;
   const text = typeof children === "string" || typeof children === "number";
