@@ -206,6 +206,17 @@ function FieldError({ id, children }: { id: string; children: string | null }) {
   );
 }
 
+/* ------------------------------------------------------------- the field */
+
+function ClientDemo() {
+  const [client, setClient] = useState("marlow-labs");
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox label="Client" options={CLIENTS} value={client} onValueChange={setClient} />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------- one value, in a form */
 
 function NewProjectDemo() {
@@ -696,32 +707,63 @@ function PlaceTile() {
   );
 }
 
+function LocationDemo() {
+  const [location, setLocation] = useState("rooftop");
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox label="Location" options={LOCATIONS} value={location} onValueChange={setLocation} />
+    </div>
+  );
+}
+
+function PlaceDemo() {
+  const [place, setPlace] = useState("long-sands");
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox label="Where was it taken?" options={PLACES} value={place} onValueChange={setPlace} />
+    </div>
+  );
+}
+
 export default function ComboboxPage() {
   return (
     <Page meta={meta} docs={docs} tile={<ClientTile />} tileByWorld={{ device: <LocationTile />, flat: <PlaceTile /> }}>
       <Stage
+        title="Find a client"
+        tier="responsive"
+        size="lg"
+        code="ClientDemo"
+        byWorld={{
+          flat: {
+            demo: <PlaceDemo />,
+            title: "Find a place",
+            code: "PlaceDemo",
+            caption:
+              "Thirty places in three groups, where the pictures were taken. Type and the list opens from the field on the responsive tier, then filters at once: each place grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich, and a name that is not there says so in one grey line. Enter picks and the field shows the place.",
+          },
+          device: {
+            demo: <LocationDemo />,
+            title: "Find a location",
+            code: "LocationDemo",
+            caption:
+              "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list opens from the field on the responsive tier, then filters at once: each location grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich. Enter picks and the glass shows the location.",
+          },
+        }}
+        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once: each client grey with the letters you typed in ink, and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks and the field shows the client."
+      >
+        <ClientDemo />
+      </Stage>
+
+      <Stage
         title="A client for a new project"
         tier="responsive"
         size="lg"
-        align="start"
         code="NewProjectDemo"
         byWorld={{
-          flat: {
-            demo: <NewPostDemo />,
-            title: "A place for a new post",
-            code: "NewPostDemo",
-            caption:
-              "Thirty places in three groups, where the pictures were taken. Type and the list opens from the field on the responsive tier, then filters at once: each place grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich, and a name that is not there says so in one grey line. Enter picks, the field shows the place, and Save post sends it through the field's name.",
-          },
-          device: {
-            demo: <SlateDemo />,
-            title: "A location on the slate",
-            code: "SlateDemo",
-            caption:
-              "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list opens from the field on the responsive tier, then filters at once: each location grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich. Enter picks, the glass shows the location, and Slate take sends it with the take's name through the fields' names.",
-          },
+          flat: { demo: <NewPostDemo />, title: "A place for a new post", code: "NewPostDemo" },
+          device: { demo: <SlateDemo />, title: "A location on the slate", code: "SlateDemo" },
         }}
-        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once: each client grey with the letters you typed in ink, and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks, the field shows the client, and Create project sends it through the field's name."
+        caption="In a form. Pass name and the pick is posted with the other fields."
       >
         <NewProjectDemo />
       </Stage>
@@ -730,7 +772,6 @@ export default function ComboboxPage() {
         title="Frameworks on a site"
         tier="responsive"
         size="lg"
-        align="start"
         code="SiteStackDemo"
         byWorld={{
           device: {
@@ -759,7 +800,6 @@ export default function ComboboxPage() {
       <Stage
         title="Inside a dialog"
         tier="responsive"
-        align="start"
         code="ReviewDemo"
         byWorld={{ device: { demo: <ListenDemo />, code: "ListenDemo" } }}
         caption="Over a dialog the list opens solid, so one floating surface never sits on another. Esc closes only the list, and a second Esc closes the dialog. Ilse is on leave, so the arrows skip her."

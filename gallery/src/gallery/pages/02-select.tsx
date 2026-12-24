@@ -163,17 +163,21 @@ function ToolbarDemo() {
   return (
     <div className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)] gap-8">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-[min(11rem,100%)]">
+        <div className="min-w-0 flex-[1_1_8rem]">
           <Select aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
         </div>
         <Button>Export CSV</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Select aria-label="Framer site" options={SITES} value={site} onValueChange={setSite} />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Select aria-label="Framer site" options={SITES} value={site} onValueChange={setSite} />
+        </div>
         <Button>Open site</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Select aria-label="Deploy to" options={TARGETS} defaultValue="preview" />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Select aria-label="Deploy to" options={TARGETS} defaultValue="preview" />
+        </div>
         <Button variant="primary">Deploy</Button>
       </div>
     </div>
@@ -311,7 +315,7 @@ function PhoneDemo() {
 
 /* ---------- the overview's tile ---------- */
 
-function RoleTile() {
+function RoleDemo() {
   return (
     <div className="w-full max-w-xs">
       <Select label="Role" name="role" options={ROLES} defaultValue="designer" />
@@ -399,17 +403,21 @@ function TakeListToolbarDemo() {
   return (
     <div className="grid w-full max-w-xl grid-cols-[minmax(0,1fr)] gap-8">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="w-[min(11rem,100%)]">
+        <div className="min-w-0 flex-[1_1_8rem]">
           <Select aria-label="Sort takes by" options={TAKE_SORTS} value={sort} onValueChange={setSort} />
         </div>
         <Button>Export list</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Select aria-label="Input" options={INPUTS} value={input} onValueChange={setInput} />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Select aria-label="Input" options={INPUTS} value={input} onValueChange={setInput} />
+        </div>
         <Button>Arm track</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Select aria-label="Export to" options={EXPORT_TO} defaultValue="card" />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Select aria-label="Export to" options={EXPORT_TO} defaultValue="card" />
+        </div>
         <Button variant="primary">Export</Button>
       </div>
     </div>
@@ -527,7 +535,7 @@ function InputPhoneDemo() {
   );
 }
 
-function SampleRateTile() {
+function SampleRateDemo() {
   return (
     <div className="w-full max-w-xs">
       <Select label="Sample rate" name="rate" options={RATES} defaultValue="48" />
@@ -566,7 +574,7 @@ function LetterFormDemo() {
   );
 }
 
-function EveryTile() {
+function LetterDemo() {
   return (
     <div className="w-full max-w-xs">
       <Select label="Send the letter" name="every" options={EVERY} defaultValue="week" />
@@ -605,7 +613,7 @@ function RaceEventFormDemo() {
   );
 }
 
-function TrackSelectTile() {
+function TrackDemo() {
   return (
     <div className="w-full max-w-xs">
       <Select label="Event track" options={HEAT_TRACKS} defaultValue="camden" />
@@ -622,7 +630,7 @@ const PRESS_REGIONS = [
   { value: "sfo1", label: "San Francisco · sfo1", detail: "39 ms median" },
 ];
 
-function RegionSelectTile() {
+function RegionDemo() {
   return (
     <div className="w-full max-w-xs">
       <Select label="Primary region" options={PRESS_REGIONS} defaultValue="fra1" />
@@ -664,44 +672,59 @@ function DeployRegionFormDemo() {
 
 export default function SelectPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<RoleTile />} tileByWorld={{ press: <RegionSelectTile />, device: <SampleRateTile />, flat: <EveryTile />, heat: <TrackSelectTile /> }}>
+    <Page meta={meta} docs={docs} tile={<RoleDemo />} tileByWorld={{ press: <RegionDemo />, device: <SampleRateDemo />, flat: <LetterDemo />, heat: <TrackDemo /> }}>
       <Stage
-        title="A role in an account form"
+        title="A role"
         tier="responsive"
         size="lg"
-        align="start"
-        code="AccountFormDemo"
+        code="RoleDemo"
         byWorld={{
           press: {
-            demo: <DeployRegionFormDemo />,
-            title: "Primary region in project settings",
-            code: "DeployRegionFormDemo",
+            demo: <RegionDemo />,
+            title: "Primary region",
+            code: "RegionDemo",
             caption:
               "Select a deploy region for harbor-web. Because you press a select rather than type into it, its trigger stands raised like a white key while the list opens as a floating glass sheet.",
           },
           flat: {
-            demo: <LetterFormDemo />,
+            demo: <LetterDemo />,
             title: "How often the letter goes out",
-            code: "LetterFormDemo",
+            code: "LetterDemo",
             caption:
-              "The select sits in the form like any other field: label above, at the inputs' height. It is a white pill on the grey ground, like the fields beside it. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Every week. Save letter sends the value through the field's name.",
+              "A white pill on the grey ground, its label above. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Every week.",
           },
           device: {
-            demo: <RecorderSettingsDemo />,
-            title: "A sample rate in the recorder's settings",
-            code: "RecorderSettingsDemo",
+            demo: <SampleRateDemo />,
+            title: "A sample rate",
+            code: "SampleRateDemo",
             caption:
-              "The sample rate sits in the settings like any other field: its label engraved above, at the inputs' height. The select is one well, the value plain in it, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a plate of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue. Save sends the value through the field's name.",
+              "Its label is engraved above and the value sits plain in one well, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a plate of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue.",
           },
           heat: {
-            demo: <RaceEventFormDemo />,
-            title: "Event track in a race entry",
-            code: "RaceEventFormDemo",
+            demo: <TrackDemo />,
+            title: "Event track",
+            code: "TrackDemo",
             caption:
               "Under Heat, the trigger is a flat square key that opens a hazard-striped black dropdown slab where the highlighted circuit snaps into four 8px amber corner brackets.",
           },
         }}
-        caption="The role field sits in the form like any other: label above, at the inputs' height. You type into an input, so it is cut into the page; you press the select, so it is raised, like a button. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Designer. Save sends the value through the field's name."
+        caption="The label sits above, at the inputs' height. You type into an input, so it is cut into the page; you press the select, so it is raised, like a button. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Designer."
+      >
+        <RoleDemo />
+      </Stage>
+
+      <Stage
+        title="In a form"
+        tier="responsive"
+        size="lg"
+        code="AccountFormDemo"
+        byWorld={{
+          press: { demo: <DeployRegionFormDemo />, code: "DeployRegionFormDemo" },
+          flat: { demo: <LetterFormDemo />, code: "LetterFormDemo" },
+          device: { demo: <RecorderSettingsDemo />, code: "RecorderSettingsDemo" },
+          heat: { demo: <RaceEventFormDemo />, code: "RaceEventFormDemo" },
+        }}
+        caption="The select sits in a form like any other field, and sends its value through the field's name."
       >
         <AccountFormDemo />
       </Stage>
@@ -743,7 +766,6 @@ export default function SelectPage() {
       <Stage
         title="Inside a dialog"
         tier="responsive"
-        align="start"
         code="InviteDemo"
         byWorld={{ device: { demo: <ShareCardDemo />, code: "ShareCardDemo" } }}
         caption="Glass never sits on glass. The dialog is glass, so the list opens solid: surface 2 with the float shadow. It finds that out from its trigger when it opens. Esc closes only the list, and a second Esc closes the dialog. The dialog's fields are medium."
@@ -754,7 +776,6 @@ export default function SelectPage() {
       <Stage
         title="On a phone"
         tier="responsive"
-        align="start"
         code="PhoneDemo"
         byWorld={{ device: { demo: <InputPhoneDemo />, code: "InputPhoneDemo" } }}
         caption="On a phone the list stays anchored, as a dropdown menu does. The trigger is full width, so the list is too, and its rows are already 44px. It is not a sheet, so nothing else has to be learned. A tap opens it without picking the row under the finger, and a pressed row fills."

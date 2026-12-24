@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { Confirm } from "@/components/confirm";
 import { useMaterial, useMotionDial } from "@/motion";
-import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
+import { Page, Stage, TryIt, useReplay, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
 export const meta: PageMeta = {
   id: "confirm",
@@ -178,6 +178,35 @@ function Status({ children }: { children: string }) {
       {children}
     </p>
   );
+}
+
+/** The track alone. What it did is said to a screen reader; on screen the track says it. */
+function Alone({ label }: { label: string }) {
+  const [said, setSaid] = useState("");
+  return (
+    <div className="w-full max-w-sm">
+      <Confirm label={label} onConfirm={() => setSaid("onConfirm ran")} />
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+    </div>
+  );
+}
+
+function SlidePublishDemo() {
+  return <Alone label="Slide to publish Kiln" />;
+}
+
+function SlideSiteDemo() {
+  return <Alone label="Slide to publish to marlowlabs.com" />;
+}
+
+function SlideLetterDemo() {
+  return <Alone label="Slide to send issue 14" />;
+}
+
+function SlideFirmwareDemo() {
+  return <Alone label="Slide to update to 2.4.1" />;
 }
 
 function PublishProjectDemo() {
@@ -371,41 +400,55 @@ function HoldDemo() {
 }
 
 export default function ConfirmPage() {
+  const [round, reset] = useReplay();
   const tried = useMaterial() === "matte" ? PUBLISH : "Slide to publish Atelier Nord";
   return (
     <Page meta={meta} docs={docs} study={study}>
       <Stage
         title="Publish a site"
         tier="responsive"
-        align="start"
-        code="PublishProjectDemo"
+        code="SlidePublishDemo"
+        onReplay={reset}
+        replayLabel="Reset"
         caption="Drag the thumb. It follows the pointer one to one and the words fade as it goes; the part it has passed is not drawn, the thumb says it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the thumb stays there with a check, the track says Done, and onConfirm runs once. Tab to the thumb and press the right arrow or End to confirm by key; a mouse click alone does nothing."
         byWorld={{
           matte: {
-            demo: <PublishSiteDemo />,
+            demo: <SlideSiteDemo key={round} />,
             title: "Publish a site",
-            code: "PublishSiteDemo",
+            code: "SlideSiteDemo",
             caption:
               "Drag the slab. It follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it rests there with a check, the words say Done, and onConfirm runs once. Tab to the slab and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
           },
-          flat: { demo: <SendLetterDemo />, title: "Send a letter", code: "SendLetterDemo" },
+          flat: { demo: <SlideLetterDemo key={round} />, title: "Send a letter", code: "SlideLetterDemo" },
           device: {
-            demo: <FirmwareDemo />,
+            demo: <SlideFirmwareDemo key={round} />,
             title: "Update the firmware",
-            code: "FirmwareDemo",
+            code: "SlideFirmwareDemo",
             caption:
               "Updating a recorder's firmware takes a slide, not a press. Drag the cap: it follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it stays there with a check, and onConfirm runs once. Tab to the cap and press Enter to confirm by key; a mouse click alone does nothing.",
           },
         }}
       >
-        <PublishProjectDemo />
+        <SlidePublishDemo key={round} />
       </Stage>
 
+      <Stage
+        title="With what it does"
+        tier="responsive"
+        code="PublishProjectDemo"
+        byWorld={{
+          matte: { demo: <PublishSiteDemo />, code: "PublishSiteDemo" },
+          flat: { demo: <SendLetterDemo />, code: "SendLetterDemo" },
+          device: { demo: <FirmwareDemo />, code: "FirmwareDemo" },
+        }}
+        caption="Where the track's words are not enough, say what follows above it."
+      >
+        <PublishProjectDemo />
+      </Stage>
 
       <Stage
         title="Disabled"
         tier="responsive"
-        align="start"
         code="PublishDemo"
         caption="It is 44 tall, and grows to 56 on a coarse pointer, because a finger does the sliding. Disabled is flat, skipped by Tab and ignores the pointer; its words stay readable, because they still say what it would do."
         byWorld={{ device: { demo: <SendTakesDemo />, code: "SendTakesDemo" } }}
@@ -416,7 +459,6 @@ export default function ConfirmPage() {
       <Stage
         title="Hold to confirm"
         tier="responsive"
-        align="start"
         code="HoldDemo"
         byWorld={{ matte: { demo: <HoldPublishDemo />, code: "HoldPublishDemo" } }}
         caption="method=&quot;hold&quot; swaps the track for a button. Press and hold it, with a mouse, a finger, or Space or Enter: the ink fills it from the left, its words turning to paper as it passes. Let go early and the ink runs back, with nothing changed. Full, it confirms once and says Done. Under reduced motion a single press confirms."

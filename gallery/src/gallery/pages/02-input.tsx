@@ -88,11 +88,15 @@ function BesideDemo() {
     <div className="grid w-full max-w-xl gap-6">
       <Input aria-label="Filter deploys" placeholder="Filter deploys" />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input aria-label="Project name" defaultValue="Halo site" />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input aria-label="Project name" defaultValue="Halo site" />
+        </div>
         <Button size="md">Rename</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input aria-label="Work email" placeholder="you@studio.com" />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input aria-label="Work email" placeholder="you@studio.com" />
+        </div>
         <Button size="lg" variant="primary">
           Invite
         </Button>
@@ -225,11 +229,15 @@ function TakeBesideDemo() {
     <div className="grid w-full max-w-xl gap-6">
       <Input aria-label="Filter takes" placeholder="Filter takes" />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input aria-label="Take name" defaultValue="take_04" />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input aria-label="Take name" defaultValue="take_04" />
+        </div>
         <Button size="md">Rename</Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Input type="email" aria-label="Email" placeholder="you@studio.com" />
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input type="email" aria-label="Email" placeholder="you@studio.com" />
+        </div>
         <Button size="lg" variant="primary">
           Send take
         </Button>
