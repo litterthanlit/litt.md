@@ -21,7 +21,8 @@
   --block: var(--flat-study-selected);
   > div {
     padding: var(--segment-inset);
-    border-radius: 999px;
+    /* One row's half height and its inset: a pill on one row, and corners that still follow the button on two. */
+    border-radius: calc(var(--control-md) / 2 + var(--segment-inset));
     background-color: var(--flat-study-filters);
     /* The chosen item is a button, so it takes the neutral glass; the well around it stays flat. */
     @media (forced-colors: none) {
