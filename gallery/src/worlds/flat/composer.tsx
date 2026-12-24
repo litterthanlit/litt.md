@@ -29,12 +29,12 @@ const AREA =
 
 
 /** Depth, the composer: the ask on its own paper, quiet chips, the tools and a primary Send with ⌘↵. */
-export function ComposerFlatBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
+export function ComposerFlatBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const size = big ? "md" : "sm";
   return (
     <div data-body="flat" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div role="group" aria-label={label} data-depth-part="composer" data-part="paper" data-disabled={disabled ? "" : undefined} className={PAPER}>
+      <div role="group" aria-label={label} data-depth-part="composer" data-part="paper" data-disabled={disabled ? "" : undefined} {...drop} className={PAPER + drop.className}>
         <div className="relative">
           <label htmlFor={areaId} className="sr-only">
             {label}

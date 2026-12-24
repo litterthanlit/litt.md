@@ -40,12 +40,12 @@ const AREA =
 /* Shown over the text while files are dragged over the box: the same place and size as the placeholder. */
 
 /** Rack, the composer: a light box in a panel, a row of keys under it, Send the one lit key. */
-export function ComposerRackBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
+export function ComposerRackBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   return (
     <div data-body="rack" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div data-disabled={disabled ? "" : undefined} className={PANEL}>
+      <div data-disabled={disabled ? "" : undefined} {...drop} className={PANEL + drop.className}>
         <div className={WELL}>
           <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>

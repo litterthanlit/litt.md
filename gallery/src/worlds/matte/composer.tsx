@@ -30,10 +30,12 @@ const AREA =
 
 export function ComposerMatteBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, add, voice, dropping, drop }: ComposerBodyProps) {
   const size = big ? "md" : "sm";
-  const listening = voice?.listening ?? false;
+  const listening = (voice?.listening ?? false) && !send.streaming;
   /* The paper is the field: a press on its empty parts is a press on the words. */
   const toField = (e: MouseEvent) => {
-    if (disabled || (e.target as Element).closest("button, a, input, textarea, [role=menu], li")) return;
+    const on = e.target as Element;
+    /* A menu your tools open is drawn elsewhere, but React still brings its presses here. */
+    if (disabled || !e.currentTarget.contains(on) || on.closest("button, a, input, textarea, select, label, [contenteditable], li")) return;
     e.preventDefault();
     document.getElementById(areaId)?.focus();
   };

@@ -57,13 +57,16 @@ const failing = (at: number): LogLine[] => [...SCRIPT.slice(0, at), { text: "Err
 
 /* ----------------------------------------------------------------- the run */
 
+const NONE: LogLine[] = [];
+
 /** Plays the script a line at a time, unevenly, as a real build writes, until it is stopped. Replace it with your build's stream. */
 function useBuild(run: number, stopped: boolean, script: LogLine[]) {
-  const [lines, setLines] = useState<LogLine[]>([]);
+  /* Kept with the run they belong to, so the last run's lines are never counted as this one's. */
+  const [log, setLog] = useState<{ run: number; lines: LogLine[] }>({ run, lines: [] });
   const played = useRef({ n: 0, t: 0 });
   useEffect(() => {
     played.current = { n: 0, t: 0 };
-    setLines([]);
+    setLog({ run, lines: [] });
   }, [run]);
   useEffect(() => {
     if (stopped) return;
@@ -75,13 +78,13 @@ function useBuild(run: number, stopped: boolean, script: LogLine[]) {
       at.t += 0.8 + (at.n % 3) * 1.4;
       const written: LogLine = { ...line, id: at.n, time: `+${at.t.toFixed(1)}s` };
       at.n++;
-      setLines((all) => [...all, written]);
+      setLog((now) => ({ run, lines: [...now.lines, written] }));
       timer = window.setTimeout(next, 260 + (at.n % 4) * 160);
     };
     timer = window.setTimeout(next, 500);
     return () => window.clearTimeout(timer);
   }, [run, stopped, script]);
-  return lines;
+  return log.run === run ? log.lines : NONE;
 }
 
 /* ----------------------------------------------------------------- the object */

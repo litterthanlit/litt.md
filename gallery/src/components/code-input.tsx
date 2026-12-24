@@ -110,7 +110,7 @@ function PressBody({ length, code, at, focused, disabled, error, selected, verif
                   "px-1 leading-7 " +
                   /* status-ok: the field's verified state */
                   (verified ? "text-success " : "") +
-                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
+                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] in-[[data-material=matte]]:bg-[color-mix(in_oklab,var(--matte-focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
                 }
               >
                 {char}

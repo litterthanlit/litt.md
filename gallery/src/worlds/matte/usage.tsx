@@ -68,8 +68,8 @@ export function UsageMatteBody({ spend, compared, daily, month }: UsageBodyProps
           <p className={FIGURE}>{dollars(value)}</p>
           <p className="text-body text-fg-muted">{day === null ? compared : `By ${at + 1} ${month}`}</p>
         </div>
-        {/* Time runs left to right in every language's chart. */}
-        <div
+        {/* Time runs left to right in every language's chart. A month with no days yet has none. */}
+        {daily.length > 0 && <div
           ref={plot}
           dir="ltr"
           role="slider"
@@ -95,7 +95,7 @@ export function UsageMatteBody({ spend, compared, daily, month }: UsageBodyProps
             <path d={line(0, at)} vectorEffect="non-scaling-stroke" className="stroke-fg forced-colors:stroke-[CanvasText]" />
           </svg>
           <span aria-hidden="true" style={{ left: `${x(at)}%`, top: `${y(daily[at] ?? 0)}%` }} className="absolute size-2 -translate-1/2 rounded-pill bg-fg forced-colors:bg-[CanvasText]" />
-        </div>
+        </div>}
       </div>
     </section>
   );

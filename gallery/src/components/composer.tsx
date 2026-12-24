@@ -97,7 +97,7 @@ export type ComposerVoice = {
   level?: number;
   /** Speak was pressed: open the microphone. */
   onStart: () => void;
-  /** Keep the words. */
+  /** Keep the words. Also called when the message is sent while you listen. */
   onDone: () => void;
   /** Stop, and put back what was there before. */
   onCancel: () => void;
@@ -264,8 +264,8 @@ export type ComposerBodyProps = {
   voice: (ComposerVoice & { start: Ref<HTMLButtonElement>; done: Ref<HTMLButtonElement> }) | undefined;
   /** True while a file is held over the composer. */
   dropping: boolean;
-  /** The drag handlers, for the box a file can be dropped on. */
-  drop: Pick<HTMLAttributes<HTMLElement>, "onDragOver" | "onDragLeave" | "onDrop">;
+  /** The drag handlers, for the box a file can be dropped on, and the ring that says so while one is over it. */
+  drop: Pick<HTMLAttributes<HTMLElement>, "onDragOver" | "onDragLeave" | "onDrop"> & { className: string };
   /** The Send and Stop button: one element, so the swap is at once and focus stays on it. */
   send: {
     ref: Ref<HTMLButtonElement>;
@@ -306,12 +306,12 @@ const AREA =
 const END: CSSProperties = { borderRadius: "calc(var(--radius-surface) - 8px)" };
 
 /** Press's body: a plate with a deep well cut into it, and a rail of blocks under the well. Send is the one lit block. */
-function PressBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
+function PressBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   return (
     <div data-body="press" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div data-disabled={disabled ? "" : undefined} className={PLATE}>
+      <div data-disabled={disabled ? "" : undefined} {...drop} className={PLATE + drop.className}>
         <div className={WELL}>
           <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
@@ -483,6 +483,7 @@ export function Composer({
 
   function send() {
     if (!canSend) return;
+    if (voice?.listening) voice.onDone();
     onSend?.(trimmed);
     setInner("");
   }
@@ -502,6 +503,10 @@ export function Composer({
   const listId = `${uid}-offers`;
   const overlay = useOverlayRoot();
   useEffect(() => setPick(0), [sign, query]);
+  /* Escape closes the list for one sign. Take the sign away and the next one offers again. */
+  useEffect(() => {
+    if (!sign) setShut("");
+  }, [sign]);
 
   function choose(s: ComposerSuggestion) {
     const el = area.current;
@@ -527,6 +532,8 @@ export function Composer({
   };
   const holds = (e: DragEvent) => !!onFiles && !disabled && e.dataTransfer.types.includes("Files");
   const drop: ComposerBodyProps["drop"] = {
+    /* A file held over the box: the ring says it can land here. Matte says so in words. */
+    className: dropping ? " outline-(length:--focus-width) outline-solid outline-offset-(--focus-gap) outline-focus" : "",
     onDragOver: (e) => {
       if (!holds(e)) return;
       e.preventDefault();
@@ -545,7 +552,8 @@ export function Composer({
   };
   const add = onFiles ? () => picker.current?.click() : undefined;
 
-  /* The microphone's row takes the button that opened it away, so focus goes to the one that took its place. */
+  /* The microphone's row takes the button that opened it away and focus falls to the page, so it goes to the one that took
+     its place. */
   const startRef = useRef<HTMLButtonElement>(null);
   const doneRef = useRef<HTMLButtonElement>(null);
   const listening = voice?.listening ?? false;
@@ -554,6 +562,8 @@ export function Composer({
     if (heard.current === listening) return;
     heard.current = listening;
     setSaid(listening ? "Listening" : "Stopped listening");
+    const on = document.activeElement;
+    if (on && on !== document.body) return; // it is somewhere of its own: leave it there
     if (listening) doneRef.current?.focus();
     else area.current?.focus();
   }, [listening]);
@@ -563,12 +573,12 @@ export function Composer({
     if (e.defaultPrevented) return;
     // An input method confirms its text with Enter. Safari reports that Enter after compositionend, as keyCode 229.
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-    if (offering) {
+    /* With a modifier held a key keeps its own meaning. Escape is the popover's, which hears it first. */
+    if (offering && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const move = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
       if (move) setPick((at + move + offers.length) % offers.length);
-      else if ((e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey) || e.key === "Tab") choose(offers[at]!);
-      else if (e.key === "Escape") setShut(`${sign}${start}`);
-      if (move || ["Enter", "Tab", "Escape"].includes(e.key)) return e.preventDefault();
+      else if (e.key === "Enter" || e.key === "Tab") choose(offers[at]!);
+      if (move || e.key === "Enter" || e.key === "Tab") return e.preventDefault();
     }
     if (e.key === "Escape" && streaming) {
       e.preventDefault();
@@ -668,7 +678,8 @@ export function Composer({
         },
         onPaste: (e: ClipboardEvent<HTMLTextAreaElement>) => {
           onPaste?.(e);
-          if (onFiles && !e.defaultPrevented && e.clipboardData.files.length) {
+          /* A copied table or page brings a picture of itself along with its words: the words are what was meant. */
+          if (onFiles && !e.defaultPrevented && e.clipboardData.files.length && !e.clipboardData.getData("text/plain")) {
             e.preventDefault();
             take(e.clipboardData.files);
           }
@@ -714,6 +725,7 @@ export function Composer({
           sideOffset={8}
           collisionPadding={12}
           role="presentation"
+          onEscapeKeyDown={() => setShut(`${sign}${start}`)}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
@@ -774,7 +786,12 @@ export function ModelPicker({ models, value, onValueChange, effort }: ModelPicke
         {models.map((m) => (
           <MenuRadioItem key={m.name} value={m.name}>
             {m.name}
-            {m.note && <span className="ms-2 text-fg-muted">{m.note}</span>}
+            {m.note && (
+              <span className="ms-2 text-fg-muted">
+                <span className="sr-only">, </span>
+                {m.note}
+              </span>
+            )}
           </MenuRadioItem>
         ))}
       </MenuRadioGroup>

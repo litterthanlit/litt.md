@@ -2845,7 +2845,7 @@
   [data-material="matte"] .matter-field {
     --matte-field-rest: inset 0 0 0 1px var(--matte-field-edge);
     --matte-field-over: inset 0 0 0 1px var(--matte-field-edge-hover);
-    --matte-field-ring: 0 0 0 0.5px var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent), inset 0 0 0 2px var(--focus);
+    --matte-field-ring: 0 0 0 0.5px var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent), inset 0 0 0 2px var(--focus), inset 0 0 0 1px var(--fg-subtle);
     --matte-field-wrong: 0 0 0 0 var(--matte-field-edge), inset 0 0 0 1px var(--danger);
     --matte-field-wrong-ring: 0 0 0 0 var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--danger) 22%, transparent), inset 0 0 0 2px var(--danger);
     --matte-field-still: inset 0 0 0 1px var(--matte-field-off-edge);

@@ -123,6 +123,16 @@ function Model() {
 function useFiles() {
   const [files, setFiles] = useState<ComposerFile[]>([]);
   const next = useRef(0);
+  /* The pictures' addresses, let go when a file leaves, a message is sent or the page is left. */
+  const urls = useRef(new Set<string>());
+  const letGo = (url: string) => {
+    URL.revokeObjectURL(url);
+    urls.current.delete(url);
+  };
+  useEffect(() => {
+    const all = urls.current;
+    return () => all.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
   const uploading = files.some((f) => (f.progress ?? 100) < 100);
   useEffect(() => {
     if (!uploading) return;
@@ -135,14 +145,19 @@ function useFiles() {
       ...picked.map((file) => {
         const id = `file-${next.current++}`;
         const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
+        if (preview) urls.current.add(preview);
         const onRemove = () => {
-          if (preview) URL.revokeObjectURL(preview);
+          if (preview) letGo(preview);
           setFiles((now) => now.filter((f) => f.id !== id));
         };
         return { id, name: file.name, size: file.size, progress: 0, preview, onRemove };
       }),
     ]);
-  return { files, add, clear: () => setFiles([]) };
+  return { files, add, clear: () => {
+      urls.current.forEach(letGo);
+      setFiles([]);
+    },
+  };
 }
 
 /** What the sample hears. A real app opens the microphone here and puts what it hears in the field. */

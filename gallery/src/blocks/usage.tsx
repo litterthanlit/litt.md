@@ -139,9 +139,9 @@ export type AllowanceProps = {
   windows: UsageWindow[];
   /** Controlled active window id. Pair with `onWindowChange`. */
   windowId?: string;
-  /** Initial window id when uncontrolled. Defaults to the first window. */
+  /** Initial window id when uncontrolled. Defaults to the first window. Not read in Matte, which has no switch. */
   defaultWindowId?: string;
-  /** Fires when the person switches windows. */
+  /** Fires when the person switches windows. Never in Matte. */
   onWindowChange?: (id: string) => void;
 };
 
