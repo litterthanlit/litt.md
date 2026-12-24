@@ -16,16 +16,16 @@ export const meta: PageMeta = {
   block: "agent",
 };
 
-/** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. */
+/** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. In Matte the app is a white window on a grey mat. */
 function Frame({ label, phone = false, className = "", children }: { label: string; phone?: boolean; className?: string; children: ReactNode }) {
   return (
     <div
       role="group"
       aria-label={label}
       data-screen-frame={phone ? "phone" : ""}
-      className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}
+      className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-5 " + className}
     >
-      {children}
+      <div className="min-h-0 w-full min-w-0 flex-1 in-[[data-material=matte]]:overflow-hidden in-[[data-material=matte]]:rounded-surface in-[[data-material=matte]]:shadow-(--block-lift)">{children}</div>
     </div>
   );
 }

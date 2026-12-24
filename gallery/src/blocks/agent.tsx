@@ -1000,7 +1000,7 @@ function Ground({ run, ui, setUi, shown, className, children }: Pick<ScreenProps
   if (shown === "site") return <Site />;
   const { decide, changes } = run.review;
   return (
-    <div className={"h-full w-full overflow-y-auto bg-surface-2 " + className}>
+    <div className={"h-full w-full overflow-y-auto bg-surface-2 in-[[data-material=matte]]:bg-surface-1 " + className}>
       <div className="mx-auto grid w-full max-w-[44rem] min-w-0 gap-3">
         {children}
         <FileChanges
@@ -1092,7 +1092,7 @@ function Desk({ wide, ...screen }: ScreenProps & { wide: boolean }) {
   );
   const work = stage !== "none" && (
     <div key="work" className={"flex min-h-0 min-w-0 flex-col gap-2 " + (split ? "col-start-2 row-span-2 row-start-1 p-4 ps-0" : SIDE)}>
-      <div className="min-h-0 flex-1 overflow-hidden rounded-surface">
+      <div className={"min-h-0 flex-1 overflow-hidden rounded-surface " + (screen.shown === "site" ? "" : "in-[[data-material=matte]]:border in-[[data-material=matte]]:border-line")}>
         <Ground {...screen} className="p-[max(1rem,4%)]" />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
@@ -1458,7 +1458,7 @@ function Screen({ run, label, again = false }: { run: Chat; label: string; again
   const away = layout === "phone" && !ui.up && stage !== "none";
   const said = view.approval === "pending" ? `Matter asks: ${QUESTION}` : !away ? "" : view.done ? "Matter answered" : nowLine(view, stopped);
   return (
-    <div ref={frame} tabIndex={-1} {...typing} style={{ paddingBottom: covered }} className="relative outline-none h-full min-h-0 w-full min-w-0 text-fg">
+    <div ref={frame} tabIndex={-1} {...typing} style={{ paddingBottom: covered }} className="relative outline-none h-full min-h-0 w-full min-w-0 text-fg in-[[data-material=matte]]:bg-surface-1">
       {layout === "phone" ? <Phone {...screen} /> : <Desk {...screen} wide={layout === "wide"} />}
       <p role="status" className="sr-only">
         {said}

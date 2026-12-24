@@ -29,6 +29,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: After a toast's action, focus returns to what had it before.
 - **fixed** `list`: A project card with nothing listening for selection has no checkbox.
 - **fixed** `details`: A long email address breaks after the @.
+- **changed** `agent`: Matte's agent screen is white, the chat and the changed files both, and the gallery shows it as a window on a grey mat.
+- **changed** `composer`, `matte-composer`: Matte's composer wears the fine edge of Matte's fields, so it shows on white.
 - **changed** `agent`: Matte's agent screen uses the Composer, with model, files, voice and Stop, and a phone keeps the work line open until there are files.
 - **fixed** `composer`, `press-composer`, `flat-composer`, `device-composer`, `rack-composer`, `heat-composer`, `matte-composer`: `quiet` makes Send secondary where the one primary is elsewhere, Up in an empty field brings back the last message, and a tap on Send or Stop no longer opens the keyboard.
 - **fixed** `file-changes`, `flat-file-changes`, `device-file-changes`: An undone file can be kept again, the footer says Keep all, and `quiet` makes it secondary.

@@ -1,6 +1,7 @@
 /**
  * Composer, Matte's body: one sheet of white paper you can write on.
  *
+ * - The paper wears the fine edge of Matte's fields, so it shows on white as well as on grey.
  * - The words are the loud thing. Under them one row: add, the model, then your voice and Send, a round arrow in ink.
  * - Clicking anywhere on the paper puts the caret in the field, and nothing lights up: the caret says where you are. The
  *   ring is for the keyboard, when Tab brings you here.
@@ -19,9 +20,9 @@ import { ArrowUpIcon, CheckIcon, FileIcon, MicIcon, PlusIcon, StopIcon, XIcon } 
 import { useMotionDial } from "@/motion";
 
 const PAPER =
-  "matter-paper group/box relative grid w-full min-w-0 cursor-text gap-2 rounded-surface p-3 text-fg " +
+  "matter-paper group/box relative grid w-full min-w-0 cursor-text gap-2 rounded-surface border border-(--matte-field-edge) p-[11px] text-fg " +
   "has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-gap) has-[textarea:focus-visible]:outline-focus " +
-  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 forced-colors:border forced-colors:has-[textarea:focus]:outline-2 forced-colors:has-[textarea:focus]:outline-solid";
+  "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 forced-colors:has-[textarea:focus]:outline-2 forced-colors:has-[textarea:focus]:outline-solid";
 
 const AREA =
   "block min-h-13 w-full min-w-0 resize-none overflow-y-hidden rounded-none border-0 bg-transparent px-2 pt-1.5 pb-0 text-body text-fg " +
