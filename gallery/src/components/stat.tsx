@@ -15,7 +15,8 @@
  *   button box around a read-only number). Flat (worlds/flat/stat.tsx) is a paper card holding one figure that rolls
  *   to a new value, the large figure when the Stat stands alone (taste v1.22). Device (worlds/device/stat.tsx) is a plate with the label engraved above the
  *   figure in seven segments. Rack (worlds/rack/stat.tsx) is a panel with a value box (a light cut in the
- *   control line) for the figure and the delta as a small flat key. Never glass (R3), never an accent rail. A tile links nowhere, so it has no
+ *   control line) for the figure and the delta as a small flat key. Matte (worlds/matte/stat.tsx) is white paper with the
+ *   large figure at 380; Plain (worlds/plain/stat.tsx) is a hairline over the words. Never glass (R3), never an accent rail. A tile links nowhere, so it has no
  *   hover and no motion.
  * - Type: the label is the small size in fg-subtle, the value is the figure step (18px in Press, 28px in Flat) in fg
  *   in the sans with tabular numbers (a figure that updates does not wobble). The value carries the title weight, and
@@ -25,9 +26,10 @@
  * - Trend: an optional slot at the foot of the tile, under the change and the full width of the tile, for a Sparkline.
  *   It sits at the bottom whatever else the tile holds, so the trends in a row of tiles line up even when only some
  *   tiles have a delta. It is part of the description, so a screen reader reads the value, the change, then the trend.
- * - Group: a description list laid out as a grid that measures itself (a container query), not the window: the
- *   shell takes 240px of a laptop screen, so the window is the wrong measure. Two across, four across from 40rem,
- *   one below 20rem. Tiles in a row share the row's height.
+ * - Group: a description list that measures itself, not the window: the shell takes 240px of a laptop screen, so the
+ *   window is the wrong measure. A grid, two across, four across from 40rem and one below 20rem; in Depth, Matte and
+ *   Plain the large first tile takes a row and the others share the rows under it, so none leaves a hole. Tiles in a
+ *   row share the row's height.
  * - Semantics: each tile is a term (the label) and its description (the value), so a screen reader reads
  *   "Active projects, 12". A Stat outside a group wraps itself in its own list.
  * - Motion: a figure rolls to its new value, and that is how it changes. In Press (a number) only the changed digits move,
@@ -48,6 +50,8 @@ import { StatFlatBody } from "@/worlds/flat/stat";
 import { StatDeviceBody } from "@/worlds/device/stat";
 import { StatRackBody } from "@/worlds/rack/stat";
 import { StatHeatBody } from "@/worlds/heat/stat";
+import { StatPlainBody } from "@/worlds/plain/stat";
+import { StatMatteBody } from "@/worlds/matte/stat";
 
 /** Whether a change is good news, bad news or neither, for a delta drawn outside Stat (a list row, a dashboard card). Stat itself draws every change neutral. */
 export type StatTone = "good" | "bad" | "neutral";
@@ -130,7 +134,7 @@ export function Stat({ label, value, change, format = RAW, trend, className = ""
   const fun = useFun();
   const numeric = typeof value === "number";
   const counted = useFunValue(numeric ? value : 0, { kind: "draw" });
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: StatFlatBody, device: StatDeviceBody, rack: StatRackBody, heat: StatHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: StatFlatBody, device: StatDeviceBody, rack: StatRackBody, heat: StatHeatBody, plain: StatPlainBody, matte: StatMatteBody });
   const write = (n: number) => new Intl.NumberFormat("en-GB", format).format(n);
   const text = numeric ? write(value) : value;
   const figure =
@@ -155,12 +159,18 @@ export type StatGroupProps = {
   className?: string;
 };
 
-/** A grid of Stats that measures its own width: two across, four across from 40rem, one below 20rem. In Depth its first Stat is the large figure and the others are row-sized. */
+/** A grid of Stats that measures its own width: two across, four across from 40rem, one below 20rem. In Depth, Matte and Plain its first Stat is the large figure on a row of its own, and the others are row-sized and share the rows under it. */
 export function StatGroup({ children, className = "" }: StatGroupProps) {
+  /* Where the first tile is the large one it takes a row of its own, and the rest share the rows under it, so three tiles
+     or five leave no hole. Where every tile is the same rank they stand in the grid. */
+  const lead = byWorld(useMaterial(), { press: false, flat: true, plain: true, matte: true });
+  const layout = lead
+    ? "flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_9.5rem] "
+    : "grid grid-cols-2 gap-4 @max-[20rem]:grid-cols-1 @min-[40rem]:grid-cols-4 ";
   return (
     <InGroup.Provider value>
       <div className="@container">
-        <dl className={"grid grid-cols-2 gap-4 @max-[20rem]:grid-cols-1 @min-[40rem]:grid-cols-4 " + className}>
+        <dl className={layout + className}>
           {children}
         </dl>
       </div>

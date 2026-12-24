@@ -10,7 +10,7 @@
  *   never the only place a value is written, because the hidden table lists every one.
  * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
  *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
- *   for a Legend that toggles series and must keep each one's colour; a chart whose series are pinned is named by that
+ *   for a Legend that toggles series and must keep each one's colour; in Matte and Plain a single series is the ink too (worlds/matte/chart.tsx, worlds/plain/chart.tsx); a chart whose series are pinned is named by that
  *   Legend, so it draws none of its own. StackedBarChart gives each part a data hue in the fixed order, since the parts
  *   are the point, up to five (eight under Flat).
  * - Baseline: `baseline` is the value the baseline sits at, zero by default. Give a line its own when it lives far from
@@ -52,6 +52,8 @@ import { byWorld, countText, useExit, useFun, useFunValue, useMaterial, useTrans
 import { ChartDeviceBody } from "@/worlds/device/chart";
 import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
+import { ChartPlainBody } from "@/worlds/plain/chart";
+import { ChartMatteBody } from "@/worlds/matte/chart";
 import { ChartRackBody } from "@/worlds/rack/chart";
 
 /* ----------------------------------------------------------------- types */
@@ -96,7 +98,7 @@ const AXIS = 28; // room under the plot for the two end labels
 const MAX_BAR = 32;
 const HEIGHT = 200; // the chart's height in px, end labels included
 const INSET = 4; // a line starts and ends this far in, so its end dot is not clipped
-type World = "press" | "flat" | "device" | "rack" | "heat";
+type World = "press" | "flat" | "device" | "rack" | "heat" | "plain" | "matte";
 /** The room a body keeps above the plot. */
 type Frame = { top: number };
 const FRAME: Record<World, Frame> = {
@@ -105,6 +107,8 @@ const FRAME: Record<World, Frame> = {
   device: { top: 44 }, // the readout sits on the bezel above the screen
   rack: { top: TOP },
   heat: { top: TOP },
+  plain: { top: TOP },
+  matte: { top: TOP },
 };
 const MAX_RAIL = 8; // a stacked column: a rail, not a block
 const RAIL_GAP = 2; // air between the segments of a stacked column, the Breakdown's
@@ -150,13 +154,13 @@ const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)
 
 /**
  * One paint per series. A pinned `hue` keeps its hue (and its dash, so color is never the only signal). Otherwise the
- * first series is the data colour (the ink in Rack) and every other one is grey. `ordered` (a stack) hands unpinned
+ * first series is the data colour (the ink in Rack, Plain and Matte) and every other one is grey. `ordered` (a stack) hands unpinned
  * series the next hue in the fixed order instead.
  */
-function paints(series: ChartSeries[], rack: boolean, ordered: boolean, slots: number): Paint[] {
+function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number): Paint[] {
   let next = 0;
   return series.map((s, j) => {
-    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !rack ? "blue" : undefined);
+    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !inked ? "blue" : undefined);
     if (hue) {
       const [rest, strong, stroke, marker] = HUE_PAINT[hue];
       return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
@@ -277,11 +281,10 @@ function ChartCore({
   const material = useMaterial();
   /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
   const slots = byWorld(material, { press: 5, flat: 8 });
-  const paint = useMemo(() => paints(series, material === "rack", stacked, slots), [series, material, stacked, slots]);
+  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots), [series, material, stacked, slots]);
   /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
   const named = series.some((s) => s.hue);
-  /* A world without a chart body of its own (Plain) draws Press's (byWorld). */
-  const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat" });
+  const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat", plain: "plain", matte: "matte" });
   const [boxRef, width] = useWidth();
   const g = useMemo(() => layout(width, height, labels, series, stacked, kind === "line", baseline, FRAME[body]), [width, height, labels, series, stacked, kind, baseline, body]);
   const value = (s: ChartSeries, i: number) => s.values[i] ?? 0;
@@ -360,7 +363,7 @@ function ChartCore({
   const enter = useTransition("responsive");
   const empty = n === 0 || series.length === 0;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
-  const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody });
+  const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody, plain: ChartPlainBody, matte: ChartMatteBody });
   const marks = bars ? (
     <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} enter={enter} />
   ) : kind === "stack" ? (

@@ -4,6 +4,11 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-18 · Matte's and Plain's own legend, stat, chart and sparkline
+
+- **changed** `legend`, `press-legend`, `flat-legend`, `device-legend`, `plain-legend`, `rack-legend`, `heat-legend`, `matte-legend`, `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`, `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `sparkline`, `press-sparkline`, `flat-sparkline`, `device-sparkline`, `plain-sparkline`, `rack-sparkline`, `heat-sparkline`, `matte-sparkline`: Matte and Plain draw their own instead of Depth's and Press's. Matte: white paper, the one large figure at 380, ink lines and bars, the latest bar in ink. Plain: hairlines, ink and white, square marks. In both, a chart's single plain series is ink rather than the data colour.
+- **fixed** `stat`, `flat-stat`, `matte-stat`, `plain-stat`: In Depth, Matte and Plain the large first tile of a group takes a row and the others share the rows under it, so three tiles no longer leave a hole. Nothing to change in your code.
+
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
 - **changed** `activity`: Matte draws its own: Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, a comment's words in quotes, See why on a failed deploy, and each time shown on the row you point at or focus, and always on touch. The sample events gain `plain` and `why`, and each day a `date`. Other worlds look as before.
