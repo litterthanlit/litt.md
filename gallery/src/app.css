@@ -153,13 +153,13 @@
    first, for the boxes to take back. */
 body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --world-surface-2: var(--surface-2); --world-surface-3: var(--surface-3); --world-line: var(--line); }
 :root .site-page {
-  --canvas: light-dark(#fff, var(--world-canvas));
-  --surface-1: light-dark(#fff, var(--world-surface-1));
-  --surface-2: light-dark(#f3f3f3, var(--world-surface-2));
-  --surface-3: light-dark(#f6f6f6, var(--world-surface-3));
-  --line: light-dark(#ebebeb, var(--world-line));
-  --flat-study-ground: light-dark(#fff, var(--world-canvas));
-  background-color: light-dark(#fff, var(--world-canvas));
+  --canvas: light-dark(white, var(--world-canvas));
+  --surface-1: light-dark(white, var(--world-surface-1));
+  --surface-2: light-dark(#f3f3f3, var(--world-surface-2)); /* matter-allow: the site's own greys, which no world's tokens hold */
+  --surface-3: light-dark(#f6f6f6, var(--world-surface-3)); /* matter-allow: the site's own greys, which no world's tokens hold */
+  --line: light-dark(#ebebeb, var(--world-line)); /* matter-allow: the site's own greys, which no world's tokens hold */
+  --flat-study-ground: light-dark(white, var(--world-canvas));
+  background-color: light-dark(white, var(--world-canvas));
 }
 
 /* The box a part is shown in (stageGround in kit.tsx) is the world itself: its canvas and surfaces, so each box keeps
@@ -178,7 +178,7 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
 }
 [data-material="flat"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 4%); }
 [data-material="plain"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 3%); }
-[data-material="rack"] .stage-ground { --ground-day: #d4d4d4; }
+[data-material="rack"] .stage-ground { --ground-day: #d4d4d4; } /* matter-allow: Rack's box, a shade lighter than its canvas, gallery only */
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. */
