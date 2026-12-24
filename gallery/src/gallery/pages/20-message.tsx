@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Empty } from "@/components/states";
-import { Switch } from "@/components/switch";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
@@ -220,63 +219,49 @@ const WORD_MS = 60;
 /* ---------------------------------------------------------------- demos */
 
 function ThreadDemo() {
-  const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who } : {});
-  const matter = names ? { name: "Matter" } : {};
   return (
-    <div className="grid w-full gap-6">
-      <Switch label="Show names" checked={names} onCheckedChange={setNames} />
-      <Frame>
-        <Conversation label="Halo build thread">
-          <Message from="user" {...person("Ines Duarte")}>
-            Why did the Halo site build fail this morning?
-          </Message>
-          <Message {...matter}>
-            <Answer blocks={ANSWER} />
-            <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
-          </Message>
-          <Message from="user" {...person("Nick")}>
-            Compress the loop and run the build again.
-          </Message>
-          <Message {...matter}>
-            <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
-            <Answer blocks={DONE} />
-            <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
-          </Message>
-        </Conversation>
-      </Frame>
-    </div>
+    <Frame className="max-w-2xl">
+      <Conversation label="Halo build thread">
+        <Message from="user">
+          Why did the Halo site build fail this morning?
+        </Message>
+        <Message>
+          <Answer blocks={ANSWER.slice(0, 2)} />
+          <MessageActions copyText={markdownOf(ANSWER.slice(0, 2))} onRetry={noop} />
+        </Message>
+        <Message from="user">
+          Compress the loop and run the build again.
+        </Message>
+        <Message>
+          <Answer blocks={DONE} />
+          <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
+        </Message>
+      </Conversation>
+    </Frame>
   );
 }
 
 /** `replayed`: the page loads with the turn already there, so nothing is mid-fade when it is read; a Replay brings it in after a beat. */
 function TakeThreadDemo() {
-  const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who } : {});
-  const matter = names ? { name: "Matter" } : {};
   return (
-    <div className="grid w-full gap-6">
-      <Switch label="Show names" checked={names} onCheckedChange={setNames} />
-      <Frame>
-        <Conversation label="Thread about take_04">
-          <Message from="user" {...person("Ines Duarte")}>
-            Why does take_04 clip at 00M 41S?
-          </Message>
-          <Message {...matter}>
-            <Answer blocks={TAKE_ANSWER} />
-            <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
-          </Message>
-          <Message from="user" {...person("Nick")}>
-            Swap in the safety track and normalize it.
-          </Message>
-          <Message {...matter}>
-            <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
-            <Answer blocks={TAKE_DONE} />
-            <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
-          </Message>
-        </Conversation>
-      </Frame>
-    </div>
+    <Frame className="max-w-2xl">
+      <Conversation label="Thread about take_04">
+        <Message from="user">
+          Why does take_04 clip at 00M 41S?
+        </Message>
+        <Message>
+          <Answer blocks={TAKE_ANSWER.slice(0, 2)} />
+          <MessageActions copyText={markdownOf(TAKE_ANSWER.slice(0, 2))} onRetry={noop} />
+        </Message>
+        <Message from="user">
+          Swap in the safety track and normalize it.
+        </Message>
+        <Message>
+          <Answer blocks={TAKE_DONE} />
+          <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
+        </Message>
+      </Conversation>
+    </Frame>
   );
 }
 
@@ -890,32 +875,45 @@ const BOUNCE_ANSWER: Block[] = [
 const BOUNCE_DONE: Block[] = [{ p: ["Done. Tomas gets issue 13 now, and issue 14 on Friday with everyone else."] }];
 
 function LetterThreadDemo() {
-  const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who } : {});
-  const matter = names ? { name: "Matter" } : {};
   return (
-    <div className="grid w-full gap-6">
-      <Switch label="Show names" checked={names} onCheckedChange={setNames} />
-      <Frame>
-        <Conversation label="Issue 13 thread">
-          <Message from="user" {...person("Nick")}>
-            Why did three readers not get issue 13?
-          </Message>
-          <Message {...matter}>
-            <Answer blocks={BOUNCE_ANSWER} />
-            <MessageActions copyText={markdownOf(BOUNCE_ANSWER)} onRetry={noop} />
-          </Message>
-          <Message from="user" {...person("Nick")}>
-            Move Tomas to his new address and send it to him again.
-          </Message>
-          <Message {...matter}>
-            <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
-            <Answer blocks={BOUNCE_DONE} />
-            <MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />
-          </Message>
-        </Conversation>
-      </Frame>
-    </div>
+    <Frame className="max-w-2xl">
+      <Conversation label="Issue 13 thread">
+        <Message from="user">
+          Why did three readers not get issue 13?
+        </Message>
+        <Message>
+          <Answer blocks={BOUNCE_ANSWER.slice(0, 2)} />
+          <MessageActions copyText={markdownOf(BOUNCE_ANSWER.slice(0, 2))} onRetry={noop} />
+        </Message>
+        <Message from="user">
+          Move Tomas to his new address and send it to him again.
+        </Message>
+        <Message>
+          <Answer blocks={BOUNCE_DONE} />
+          <MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />
+        </Message>
+      </Conversation>
+    </Frame>
+  );
+}
+
+/** A thread with more than two speakers: each turn says who wrote it. */
+function NamesDemo() {
+  return (
+    <Frame className="max-w-2xl">
+      <Conversation label="Northwind check">
+        <Message from="user" name="Ines Duarte">
+          Can you check the Northwind site too?
+        </Message>
+        <Message name="Matter">
+          <MessageText>Northwind built this morning in 41 seconds. No file in its folders is over the limit.</MessageText>
+          <MessageActions copyText="Northwind built this morning in 41 seconds. No file in its folders is over the limit." onRetry={noop} />
+        </Message>
+        <Message from="user" name="Nick">
+          Good. Leave it as it is.
+        </Message>
+      </Conversation>
+    </Frame>
   );
 }
 
@@ -932,9 +930,19 @@ export default function MessagePage() {
         size="lg"
         code="ThreadDemo"
         byWorld={{ flat: { demo: <LetterThreadDemo />, title: "A thread about the letter", code: "LetterThreadDemo" }, device: { demo: <TakeThreadDemo />, title: "A thread about a take", code: "TakeThreadDemo" } }}
-        caption="Matter's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Turn on names to see the heading and its small avatar. Nothing moves when the thread loads."
+        caption="Matter's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Nothing moves when the thread loads."
       >
         <ThreadDemo />
+      </Stage>
+
+      <Stage
+        title="More than two speakers"
+        tier="instant"
+        size="lg"
+        code="NamesDemo"
+        caption="Pass a name and each turn shows it as its heading, with a small avatar beside it."
+      >
+        <NamesDemo />
       </Stage>
 
       <Stage

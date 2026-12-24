@@ -185,7 +185,6 @@ function Markdown({ children }: { children: string }) {
 function CitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <Sources sources={SOURCES}>
         <MessageText>
           <p>
@@ -363,7 +362,6 @@ The take was recorded in 32-bit float [3](#cite-float), so the peak can be broug
 function TakeCitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_SOURCES}>
         <MessageText>
           <p>
@@ -388,7 +386,6 @@ function TakeCitedDemo() {
 function TakeSearchDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_CITED}>
         <ToolCall action="Searched" target={'"limiter off clipping"'} result="four sources">
           <Sources sources={TAKE_FOUND}><SourceList label="Search results" /></Sources>
@@ -494,7 +491,6 @@ const LETTER_SOURCES: Source[] = [ISSUE_13, LETTER_PICTURES, FULL_SIZE];
 function LetterCitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is looking at why issue 13's pictures look soft</p>
       <Sources sources={LETTER_SOURCES}>
         <MessageText>
           <p>

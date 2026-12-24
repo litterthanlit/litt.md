@@ -152,10 +152,25 @@ function LiveTurn() {
   );
 }
 
-function LiveDemo() {
+/** A turn at rest: the thought is done and left open to read, with its answer under it. */
+function SettledTurn({ reasoning, answer }: { reasoning: string[]; answer: string }) {
+  const [open, setOpen] = useState(true);
   return (
-    <div className="w-full max-w-xl">
-      <LiveTurn />
+    <div className="grid w-full content-start gap-3">
+      <Thinking open={open} onOpenChange={setOpen}>
+        {reasoning.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </Thinking>
+      <p className="text-body text-fg-muted">{answer}</p>
+    </div>
+  );
+}
+
+function LiveDemo({ replayed = false }: { replayed?: boolean }) {
+  return (
+    <div className="grid min-h-80 w-full max-w-xl content-start">
+      {replayed ? <LiveTurn /> : <SettledTurn reasoning={LIVE_REASONING} answer={LIVE_ANSWER} />}
     </div>
   );
 }
@@ -337,10 +352,10 @@ function ExportTurn() {
   );
 }
 
-function ExportThoughtDemo() {
+function ExportThoughtDemo({ replayed = false }: { replayed?: boolean }) {
   return (
-    <div className="w-full max-w-xl">
-      <ExportTurn />
+    <div className="grid min-h-80 w-full max-w-xl content-start">
+      {replayed ? <ExportTurn /> : <SettledTurn reasoning={EXPORT_REASONING} answer={EXPORT_ANSWER} />}
     </div>
   );
 }
@@ -429,10 +444,10 @@ function OpensTurn() {
   );
 }
 
-function OpensThoughtDemo() {
+function OpensThoughtDemo({ replayed = false }: { replayed?: boolean }) {
   return (
-    <div className="w-full max-w-xl">
-      <OpensTurn />
+    <div className="grid min-h-80 w-full max-w-xl content-start">
+      {replayed ? <OpensTurn /> : <SettledTurn reasoning={OPENS_REASONING} answer={OPENS_ANSWER} />}
     </div>
   );
 }
@@ -445,36 +460,35 @@ export default function ThinkingPage() {
       <Stage
         title="A live thought"
         tier="responsive"
-        align="start"
         size="lg"
         code="LiveDemo"
         onReplay={replayLive}
         byWorld={{
           flat: {
             demo: (
-              <div key={liveKey} className="w-full">
-                <OpensThoughtDemo />
+              <div key={liveKey} className="grid w-full justify-items-center">
+                <OpensThoughtDemo replayed={liveKey > 0} />
               </div>
             ),
             code: "OpensThoughtDemo",
             caption:
-              "Matter thinks about why fewer readers opened this week's letter. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
+              "Matter thinks about why fewer readers opened this week's letter. Press Replay to watch it think: the line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
           },
           device: {
             demo: (
-              <div key={liveKey} className="w-full">
-                <ExportThoughtDemo />
+              <div key={liveKey} className="grid w-full justify-items-center">
+                <ExportThoughtDemo replayed={liveKey > 0} />
               </div>
             ),
             code: "ExportThoughtDemo",
             caption:
-              "Matter thinks about an export that keeps failing. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
+              "Matter thinks about an export that keeps failing. Press Replay to watch it think: the line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
           },
         }}
-        caption="Matter thinks about a failed deploy. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts."
+        caption="Matter thinks about a failed deploy. Press Replay to watch it think: the line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts."
       >
-        <div key={liveKey} className="w-full">
-          <LiveDemo />
+        <div key={liveKey} className="grid w-full justify-items-center">
+          <LiveDemo replayed={liveKey > 0} />
         </div>
       </Stage>
 

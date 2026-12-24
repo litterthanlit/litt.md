@@ -94,13 +94,16 @@ const ROW_BUTTON =
 /* Only a row that opens something brightens: a plain row has nothing to answer. A press does the same on a finger. */
 const BRIGHTEN = "matter-press group-hover/row:text-fg group-focus-visible/row:text-fg pointer-coarse:group-active/row:text-fg";
 
-/** The chevron's slot, always 16px wide at the row's end. It shows when the row is reached for (and on a touch screen), and turns a quarter when open. */
+/* A row that opens keeps room at its end for the chevron, which is pinned to the first line: a row that wraps never leaves it alone below. */
+const ENDS = " relative pe-6";
+
+/** The chevron's slot, always 16px wide at the end of the row's first line. It shows when the row is reached for (and on a touch screen), and turns a quarter when open. */
 function Chevron({ open }: { open: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={
-        "grid size-4 shrink-0 place-items-center text-fg-subtle transition-[opacity,color] duration-(--dur-instant) ease-matter " +
+        "absolute top-2 right-0 grid size-4 place-items-center text-fg-subtle pointer-coarse:top-3.5 transition-[opacity,color] duration-(--dur-instant) ease-matter " +
         (open ? "opacity-100" : "opacity-0 group-hover/row:opacity-100 group-focus-visible/row:opacity-100 pointer-coarse:opacity-100")
       }
     >
@@ -187,15 +190,15 @@ export function ToolCall({ status = "done", action, target, result, children, cl
         ) : (
           HIDDEN_WORD[status] && <span className="sr-only">{HIDDEN_WORD[status]}</span>
         )}
-        {opens && <Chevron open={open} />}
       </span>
+      {opens && <Chevron open={open} />}
     </>
   );
 
   return (
     <div role={inGroup ? "listitem" : undefined} data-tool-call={inGroup ? undefined : ""} className={"min-w-0 " + className}>
       {opens ? (
-        <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className={ROW + " " + ROW_BUTTON}>
+        <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className={ROW + ENDS + " " + ROW_BUTTON}>
           {content}
         </button>
       ) : (
@@ -268,7 +271,7 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
 
   return (
     <div data-tool-call="" className={"min-w-0 " + className}>
-      <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className={ROW + " " + ROW_BUTTON}>
+      <button type="button" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)} className={ROW + ENDS + " " + ROW_BUTTON}>
         {/* One run of text, so a failure wraps with the words it follows. The dot holds to the word before it. */}
         <span className="min-w-0 py-1 text-small text-fg-muted">
           <span id={summaryId} className={BRIGHTEN}>
@@ -285,9 +288,7 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
             </>
           )}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-2">
-          <Chevron open={open} />
-        </span>
+        <Chevron open={open} />
       </button>
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {voice}

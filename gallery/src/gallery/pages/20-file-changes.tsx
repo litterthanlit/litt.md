@@ -200,6 +200,15 @@ function useReview(start: FileChange[]) {
 
 /* ---------------------------------------------------------------- demos */
 
+function ChangesDemo() {
+  const [changes, decide] = useReview(HALO);
+  return (
+    <div className="w-full min-w-0 max-w-xl">
+      <FileChanges changes={changes} onDecide={decide} />
+    </div>
+  );
+}
+
 function TurnDemo() {
   const [changes, decide] = useReview(HALO);
   return (
@@ -429,6 +438,15 @@ const MIX_BUS: FileChange[] = [
   { id: "monitor", path: "presets/monitor.json", kind: "modified", added: 1, removed: 1 },
 ];
 
+function LavsChangesDemo() {
+  const [changes, decide] = useReview(LAVS);
+  return (
+    <div className="w-full min-w-0 max-w-xl">
+      <FileChanges changes={changes} onDecide={decide} />
+    </div>
+  );
+}
+
 function LavsTurnDemo() {
   const [changes, decide] = useReview(LAVS);
   return (
@@ -548,6 +566,15 @@ const SPRING: FileChange[] = [
   { id: "soon", path: "posts/coming-soon.md", kind: "deleted", diff: OLD_DIFF },
 ];
 
+function PicturesChangesDemo() {
+  const [changes, decide] = useReview(SPRING);
+  return (
+    <div className="w-full min-w-0 max-w-xl">
+      <FileChanges changes={changes} onDecide={decide} />
+    </div>
+  );
+}
+
 function PicturesTurnDemo() {
   const [changes, decide] = useReview(SPRING);
   return (
@@ -580,31 +607,49 @@ export default function FileChangesPage() {
   return (
     <Page meta={meta} docs={docs} tile={<ReviewTile />} tileByWorld={{ device: <LavsReviewTile />, flat: <PicturesReviewTile />, matte: <PicturesReviewTile /> }}>
       <Stage
+        title="What changed"
+        tier="responsive"
+        size="lg"
+        code="ChangesDemo"
+        onReplay={resetTurn}
+        replayLabel="Reset"
+        byWorld={{
+          flat: {
+            demo: <PicturesChangesDemo key={turnKey} />,
+            title: "Mended picture links",
+            code: "PicturesChangesDemo",
+            caption:
+              "Matter mended the spring series' pictures and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt.",
+          },
+          device: {
+            demo: <LavsChangesDemo key={turnKey} />,
+            code: "LavsChangesDemo",
+            caption:
+              "Matter stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Keep all is a key like the others.",
+          },
+        }}
+        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt."
+      >
+        <ChangesDemo key={turnKey} />
+      </Stage>
+
+      <Stage
         title="The end of a turn"
         tier="responsive"
         size="lg"
         align="start"
         code="TurnDemo"
-        onReplay={resetTurn}
-        replayLabel="Reset"
         byWorld={{
-          flat: {
-            demo: <PicturesTurnDemo key={turnKey} />,
-            title: "Mended picture links",
-            code: "PicturesTurnDemo",
-            caption:
-              "Matter mended the spring series' pictures and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt.",
-          },
+          flat: { demo: <PicturesTurnDemo />, code: "PicturesTurnDemo" },
           device: {
-            demo: <LavsTurnDemo key={turnKey} />,
+            demo: <LavsTurnDemo />,
             code: "LavsTurnDemo",
-            caption:
-              "Matter stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send stays the view's primary key, so Keep all is a key like the others.",
+            caption: "In a turn the list sits under Matter's words and above the composer. Send stays the view's primary key, so Keep all is a key like the others.",
           },
         }}
-        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt."
+        caption="In a turn the list sits under Matter's words and above the composer."
       >
-        <TurnDemo key={turnKey} />
+        <TurnDemo />
       </Stage>
 
       <Stage

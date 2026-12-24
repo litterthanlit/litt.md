@@ -106,17 +106,18 @@ function StudioDemo() {
     { id: "moodboard", name: "atlas-moodboard.png", progress: 64, onRemove: drop("moodboard") },
   ]);
   const [streaming, setStreaming] = useState(false);
-  const [note, setNote] = useState("Type a message, then press Send.");
+  const [note, setNote] = useState("");
   const answer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(answer.current), []);
 
   return (
-    <div className="grid w-full max-w-2xl gap-4">
-      <p role="status" className="truncate text-small text-fg-subtle">
+    <div className="w-full max-w-2xl">
+      <p role="status" className="sr-only">
         {note}
       </p>
       <Composer
         placeholder="Message Matter"
+        defaultValue="Turn the brief into a one-page plan"
         streaming={streaming}
         onSend={(text) => {
           setStreaming(true);
@@ -175,7 +176,6 @@ function PhoneChat() {
     >
       <div className="grid flex-1 content-start gap-4 p-4">
         <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">The Halo build failed again. Can you look?</p>
-        <p className="text-small text-fg-subtle">Matter's answer appears here.</p>
       </div>
       <div className="px-4 pb-4">
         <Composer placeholder="Message Matter" files={files} tools={<ModelPicker />} />
@@ -199,9 +199,8 @@ export default function ComposerPage() {
       <Stage
         title="Message Matter"
         tier="instant"
-        size="lg"
         code="StudioDemo"
-        caption="A message to Matter in the studio, with two files the ask is about; one is still uploading at 64%. Send stays off while the field is empty. Send a message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Remove a chip and it fades out on the exit token. The field grows a line at a time and snaps, never eases."
+        caption="A message to Matter in the studio, with two files the ask is about; one is still uploading at 64%. Send stays off while the field is empty. Send the message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Remove a chip and it fades out on the exit token. The field grows a line at a time and snaps, never eases."
       >
         <StudioDemo />
       </Stage>
