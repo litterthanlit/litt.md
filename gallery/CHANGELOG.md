@@ -46,7 +46,14 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `tool-call`: The output well shows in Matte.
 - **fixed** `run-list`: The ask wraps to two lines.
 - **fixed** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: Focus stays in the thread when Retry starts the turn again.
-- **fixed** `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`: Going into a filled field selects its value, so typing replaces it.
+- **fixed** `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`, `matte-input`, `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `plain-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`, `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`, `settings`: Going into a filled number field, combobox, date field, colour field or settings name selects its value, every time you come back to it, so typing replaces it. Input on its own does not select on entry.
+- **fixed** `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Clicking the field again after a pick selects the value, so typing replaces it.
+- **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: A date in words keeps its year when left unchanged or edited.
+- **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu on a button at the end of its block lines up with the button's end.
+- **fixed** `table`, `rack-table`, `heat-table`: The first header cell keeps the header's colour when scrolled sideways, and the held column has a divider in forced colours.
+- **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: Beside a right-hand sheet on a narrow window, a toast no longer covers the sheet's buttons.
+- **fixed** `matte-tabs`: The chosen tab's 2px rule shows in full on a 1x screen.
+- **fixed** `dashboard`: Creating the rule keeps keyboard focus on the button.
 - **fixed** `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: A click opens the list and selects the pick, and a field with several picks no longer leaves an empty line.
 - **fixed** `number-field`, `flat-number-field`: A filled number is replaced by typing and is no longer clipped.
 - **fixed** `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`: The hex value is replaced by typing.
