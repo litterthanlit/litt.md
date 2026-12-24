@@ -8,6 +8,8 @@
  * - The shortcut listens in the capture phase and stops there, so a Command menu demo on the overview's wall, which
  *   binds ⌘K for itself, never opens a second menu. The Command menu's own page keeps ⌘K for its demo, which is what
  *   that page documents, and its Search button still opens the gallery's.
+ * - Beside a world's pages the list's own box carries the button (parts-list.tsx), so the header leaves Search out
+ *   from 1024px.
  */
 import { createContext, lazy, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
 import { useDevice } from "@/motion";
@@ -55,7 +57,8 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
   }, [nested]);
 
   useEffect(() => {
-    if (pageId === "command-menu") return;
+    /* The Command menu's page keeps ⌘K for its demo; "/" still finds the list's box there. */
+    const demo = pageId === "command-menu";
     const onKey = (e: KeyboardEvent) => {
       if (!nested && innerMounted > 0) return;
       /* "/" focuses the names list's search when one is drawn (under the home wall, or in the All parts sheet),
@@ -74,7 +77,7 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
           filter.select();
           return;
         }
-        if (!typing(e.target)) {
+        if (!demo && !typing(e.target)) {
           e.preventDefault();
           e.stopPropagation();
           setUsed(true);
@@ -82,7 +85,7 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
           return;
         }
       }
-      if (e.isComposing || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k") return;
+      if (demo || e.isComposing || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "k") return;
       e.preventDefault();
       e.stopPropagation();
       setUsed(true);

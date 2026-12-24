@@ -15,6 +15,7 @@ import { Segmented } from "@/components/segmented";
 import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
 import { LiveAnnouncer } from "./live-announce";
 import { PageToc } from "./page-frame";
+import { noteVisit } from "./recent";
 import { SearchProvider } from "./search";
 import { SiteHeader } from "./site-header";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
@@ -133,6 +134,8 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   }, [page]);
 
   const railed = Boolean(page && !page.wall);
+  /* AI & MCP and Changelog are in every world's list, so ⌘K's Recent can offer them again. */
+  useEffect(() => noteVisit(page?.id), [page]);
 
   return (
     <div className="site-page relative min-h-svh bg-canvas text-fg">

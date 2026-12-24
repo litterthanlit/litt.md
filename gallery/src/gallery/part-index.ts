@@ -1,10 +1,12 @@
 /**
- * Every part of a world, by section and category, in the one order that the names list (parts-list.tsx), the breadcrumb
- * and Previous and Next (page-frame.tsx) share, so the three never disagree.
+ * Every part of a world, by section and group, in the one order that the names list (parts-list.tsx), ⌘K
+ * (search-menu.tsx), the breadcrumb and Previous and Next (page-frame.tsx) share, so they never disagree; and the one
+ * search over it (findParts).
  */
-import { catalogSectionGroups, DEPTH_STUDIES, isCoreComponent } from "./catalog";
+import { COMPONENT_GROUPS, componentGroup, DEPTH_STUDIES, isCoreComponent, itemMeta, type CatalogSection } from "./catalog";
 import { materialOf, type Material } from "./look";
 import { inWorld, pages, type PageEntry } from "./registry";
+import { SYNONYMS } from "./synonyms";
 
 export type PartSectionId = "docs" | "components" | "instruments" | "blocks" | "screens";
 
@@ -34,7 +36,9 @@ export type PartSection = {
 const sectionCache = new Map<Material, PartSection[]>();
 const orderCache = new Map<Material, PartItem[]>();
 
-/** Builds (and caches) the five sections (Docs, Components, Instruments, Blocks, Screens) for a world. */
+const byTitle = (a: { title: string }, b: { title: string }) => a.title.localeCompare(b.title, "en");
+
+/** Builds (and caches) the five sections (Components, Instruments, Blocks, Screens, Docs) for a world. */
 export function partSections(material: Material): PartSection[] {
   const cached = sectionCache.get(material);
   if (cached) return cached;
@@ -50,11 +54,11 @@ export function partSections(material: Material): PartSection[] {
     { id: "changelog", title: "Changelog", route: "changelog", section: "docs", sectionLabel: "Docs" },
   ];
 
-  const worldPages = pages.filter((page) =>
-    Boolean(page.group && page.group !== "Worlds" && !page.world && !page.wall && inWorld(page, material)),
-  );
+  const worldPages = pages
+    .filter((page) => Boolean(page.group && page.group !== "Worlds" && !page.world && !page.wall && inWorld(page, material)))
+    .sort(byTitle);
 
-  const toItem = (page: PageEntry, section: PartSectionId, sectionLabel: string, category: string): PartItem => ({
+  const toItem = (page: PageEntry, section: PartSectionId, sectionLabel: string, category?: string): PartItem => ({
     id: page.id,
     title: page.title,
     route: `${material}/${page.id}`,
@@ -64,11 +68,15 @@ export function partSections(material: Material): PartSection[] {
     page,
   });
 
+  const inSection = (page: PageEntry): CatalogSection => itemMeta(page).section;
+  const built = (section: CatalogSection) => section === "blocks" || section === "screens";
+  const core = worldPages.filter((p) => isCoreComponent(p) && !built(inSection(p)));
+
   const componentGroups: PartGroup[] = [
-    ...catalogSectionGroups("components", worldPages.filter(isCoreComponent)).map((g) => ({
-      category: g.category,
-      items: g.items.map((p) => toItem(p, "components", "Components", g.category)),
-    })),
+    ...COMPONENT_GROUPS.map((category) => ({
+      category,
+      items: core.filter((p) => componentGroup(p) === category).map((p) => toItem(p, "components", "Components", category)),
+    })).filter((g) => g.items.length),
     ...(material === "flat" && DEPTH_STUDIES.length > 0
       ? [
           {
@@ -84,53 +92,27 @@ export function partSections(material: Material): PartSection[] {
           },
         ]
       : []),
-    ...catalogSectionGroups("instruments", worldPages.filter(isCoreComponent)).map((g) => ({
-      category: g.category,
-      items: g.items.map((p) => toItem(p, "components", "Components", g.category)),
-    })),
   ];
 
-  const instrumentGroups: PartGroup[] = catalogSectionGroups("instruments", worldPages.filter((p) => !isCoreComponent(p))).map((g) => ({
-    category: g.category,
-    items: g.items.map((p) => toItem(p, "instruments", "Instruments", g.category)),
-  }));
-
-  const blockGroups: PartGroup[] = catalogSectionGroups("blocks", worldPages).map((g) => ({
-    category: g.category,
-    items: g.items.map((p) => toItem(p, "blocks", "Blocks", g.category)),
-  }));
-
-  const screenGroups: PartGroup[] = catalogSectionGroups("screens", worldPages).map((g) => ({
-    category: g.category,
-    items: g.items.map((p) => toItem(p, "screens", "Screens", g.category)),
-  }));
+  /* Instruments, Blocks and Screens are short: one heading each. */
+  const one = (id: PartSectionId, label: string, list: PageEntry[]): PartSection => ({
+    id,
+    label,
+    groups: list.length ? [{ items: list.map((p) => toItem(p, id, label)) }] : [],
+    total: list.length,
+  });
 
   const raw: PartSection[] = [
-    { id: "docs", label: "Docs", groups: [{ items: docsItems }], total: docsItems.length },
     {
       id: "components",
       label: "Components",
       groups: componentGroups,
       total: componentGroups.reduce((n, g) => n + g.items.length, 0),
     },
-    {
-      id: "instruments",
-      label: "Instruments",
-      groups: instrumentGroups,
-      total: instrumentGroups.reduce((n, g) => n + g.items.length, 0),
-    },
-    {
-      id: "blocks",
-      label: "Blocks",
-      groups: blockGroups,
-      total: blockGroups.reduce((n, g) => n + g.items.length, 0),
-    },
-    {
-      id: "screens",
-      label: "Screens",
-      groups: screenGroups,
-      total: screenGroups.reduce((n, g) => n + g.items.length, 0),
-    },
+    one("instruments", "Instruments", worldPages.filter((p) => !isCoreComponent(p) && !built(inSection(p)))),
+    one("blocks", "Blocks", worldPages.filter((p) => inSection(p) === "blocks")),
+    one("screens", "Screens", worldPages.filter((p) => inSection(p) === "screens")),
+    { id: "docs", label: "Docs", groups: [{ items: docsItems }], total: docsItems.length },
   ];
 
   const result = raw.filter((s) => s.total > 0);
@@ -147,14 +129,92 @@ export function partOrder(material: Material): PartItem[] {
   return result;
 }
 
-/** The parts either side of one, inside its own group, so a step never leaves the kind of thing you were reading. */
+/** The parts either side of one in the whole list, first part to last. Docs pages step among themselves. */
 export function neighbours(material: Material, id: string): { prev?: PartItem; next?: PartItem } {
   const all = partOrder(material);
   const here = all.find((item) => item.id === id);
   if (!here) return {};
-  /* A group of one (Button) would be a dead end, so it walks its section instead. */
-  const own = all.filter((item) => item.section === here.section && item.category === here.category);
-  const group = own.length > 1 ? own : all.filter((item) => item.section === here.section);
-  const at = group.indexOf(here);
-  return { prev: group[at - 1], next: group[at + 1] };
+  const run = all.filter((item) => (item.section === "docs") === (here.section === "docs"));
+  const at = run.indexOf(here);
+  return { prev: run[at - 1], next: run[at + 1] };
+}
+
+/* ---------------------------------------------------------------- search */
+
+export type PartMatch = PartItem & {
+  /** The other name that found it, shown in grey on the row. Absent when the title explains the match. */
+  word?: string;
+};
+
+const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+/** Whether two words differ by one letter: one wrong, missing, extra, or two neighbours swapped. */
+function oneLetterOff(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) {
+    return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  return short.slice(i) === long.slice(i + 1);
+}
+
+/**
+ * A world's parts that answer to a query, best first. The names list, the phone's sheet and ⌘K all ask here.
+ * In order: the title starts with it; a word of the title does (several words in any order); another name (synonyms.ts);
+ * the title holds it. Only when none of those find anything, one letter wrong in a word of five letters or more.
+ */
+export function findParts(material: Material, query: string): PartMatch[] {
+  const typed = wordsOf(query);
+  const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!q) return [];
+  const all = partOrder(material);
+  const others = (id: string) =>
+    SYNONYMS.flatMap(([names, ids]) => {
+      const rank = (ids as readonly string[]).indexOf(id);
+      return rank < 0 ? [] : names.map((name) => ({ name, rank }));
+    });
+
+  const found: { item: PartItem; score: number; word?: string }[] = [];
+  for (const item of all) {
+    const title = item.title.toLowerCase();
+    const own = wordsOf(title);
+    if (title.startsWith(q)) found.push({ item, score: 0 });
+    else if (typed.length && typed.every((t) => own.some((w) => w.startsWith(t)))) found.push({ item, score: 100 });
+    else {
+      let best: { score: number; word: string } | undefined;
+      for (const { name, rank } of others(item.id)) {
+        const parts = wordsOf(name);
+        /* Two letters are too few to guess another name from, unless they are the whole of it. */
+        const kind =
+          name === q ? 0
+          : q.length >= 3 && name.startsWith(q) ? 1
+          : typed.length > 1 && typed.every((t) => [...parts, ...own].some((w) => w.startsWith(t))) ? 2
+          : -1;
+        if (kind < 0) continue;
+        const score = 200 + kind * 10 + rank;
+        if (!best || score < best.score) best = { score, word: name };
+      }
+      if (best) found.push({ item, ...best });
+      else if (title.includes(q)) found.push({ item, score: 300 });
+    }
+  }
+
+  if (!found.length) {
+    const near = (typedWord: string, word: string) =>
+      word.startsWith(typedWord) || (typedWord.length >= 5 && oneLetterOff(typedWord, word));
+    for (const item of all) {
+      const own = wordsOf(item.title);
+      if (typed.every((t) => own.some((w) => near(t, w)))) {
+        found.push({ item, score: 400 });
+        continue;
+      }
+      const other = others(item.id).find(({ name }) => typed.every((t) => wordsOf(name).some((w) => near(t, w))));
+      if (other) found.push({ item, score: 410 + other.rank, word: other.name });
+    }
+  }
+
+  /* Ties keep the list's order. */
+  return found.sort((a, b) => a.score - b.score).map(({ item, word }) => (word ? { ...item, word } : item));
 }

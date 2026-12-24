@@ -12,6 +12,7 @@ import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
 import { takeAddress } from "./route";
+import { UsedIn } from "./used-in";
 import { isScreen } from "./sections";
 import { Segmented } from "@/components/segmented";
 import "./part-doc.css";
@@ -468,6 +469,7 @@ export function Page({
               {meta.block && later(<BlockActions block={meta.block} show="copy" />, "doc-install-placeholder")}
             </div>
             <p className="doc-lede">{lineIn(meta, "lede", world)}</p>
+            {world && <UsedIn material={world} id={meta.id} />}
             <FunHint text={meta.fun} />
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
