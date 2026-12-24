@@ -167,7 +167,7 @@ function CalmRow({ agent, className }: { agent: CrewRow; className: string }) {
           {crewLabel(agent)}
           <span className="sr-only">, {STATE_WORD[agent.state]}</span>
         </span>
-        <span className="ms-auto min-w-0 text-end text-small text-fg-muted wrap-anywhere">{agent.line}</span>
+        <span className="min-w-0 text-small text-fg-muted wrap-anywhere">{agent.line}</span>
       </span>
     </li>
   );
