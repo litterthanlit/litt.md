@@ -62,7 +62,7 @@ export const docs: PageDocs = {
 
 function TonesDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-5">
+    <div className="grid w-fit max-w-full gap-5">
       <Callout title="Invoices now round after tax." />
       <Callout tone="success" title="atelier-nord.com is live." />
       <Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => {} }} />
@@ -77,7 +77,7 @@ function RenewalDemo() {
   const [open, setOpen] = useState(true);
   if (!open) return <p className="text-small text-fg-subtle">Dismissed. The callout is gone from the page.</p>;
   return (
-    <div className="w-full max-w-xl">
+    <div className="w-fit max-w-full">
       <Callout tone="warning" title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setOpen(false)}>
         Switch to monthly billing before then if the studio is slowing down.
       </Callout>
@@ -89,7 +89,7 @@ function ArriveDemo() {
   const [failed, setFailed] = useState(false);
   const deploy = useRef<HTMLButtonElement>(null);
   return (
-    <div className="grid w-full max-w-xl justify-items-start gap-4">
+    <div className="grid w-full max-w-xl justify-items-center gap-4">
       <Button ref={deploy} size="sm" onClick={() => setFailed(true)}>
         Deploy
       </Button>
@@ -116,7 +116,7 @@ function ArriveDemo() {
 
 function RecorderTonesDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-5">
+    <div className="grid w-fit max-w-full gap-5">
       <Callout title="Links to a take expire after a week." />
       <Callout tone="success" title="take_04.wav is backed up." />
       <Callout tone="warning" title="Card A has twelve minutes left." action={{ label: "Switch to card B", onClick: () => {} }} />
@@ -131,7 +131,7 @@ function FormatCardDemo() {
   const [open, setOpen] = useState(true);
   if (!open) return <p className="text-small text-fg-subtle">Dismissed. The callout is gone from the page.</p>;
   return (
-    <div className="w-full max-w-xl">
+    <div className="w-fit max-w-full">
       <Callout tone="warning" title="Card B was last formatted a month ago." action={{ label: "Format card", onClick: () => {} }} onDismiss={() => setOpen(false)}>
         Its takes are in the library, so it can start clean before the next shoot day.
       </Callout>
@@ -143,7 +143,7 @@ function FormatCardDemo() {
 
 function SiteTonesDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-5">
+    <div className="grid w-fit max-w-full gap-5">
       <Callout title="Pictures now load as you scroll." />
       <Callout tone="success" title="Issue fourteen is scheduled for Friday." />
       <Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => {} }} />
@@ -159,8 +159,29 @@ export default function CalloutPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
+        title="An action and a ×"
+        code="RenewalDemo"
+        byWorld={{
+          device: {
+            demo: (
+              <div key={renewalKey} className="grid w-full justify-items-center">
+                <FormatCardDemo />
+              </div>
+            ),
+            code: "FormatCardDemo",
+          },
+        }}
+        onReplay={showRenewal}
+        replayLabel="Show again"
+        caption="The action sits at the end of the sentence, and a quiet × at the end of the line. Closing calls your handler and the callout unmounts at once, with no exit. On a phone both grow to 44px."
+      >
+        <div key={renewalKey} className="grid w-full justify-items-center">
+          <RenewalDemo />
+        </div>
+      </Stage>
+
+      <Stage
         title="The four tones"
-        align="start"
         code="TonesDemo"
         byWorld={{
           flat: { demo: <SiteTonesDemo />, code: "SiteTonesDemo" },
@@ -172,31 +193,7 @@ export default function CalloutPage() {
       </Stage>
 
       <Stage
-        title="An action and a ×"
-        align="start"
-        code="RenewalDemo"
-        byWorld={{
-          device: {
-            demo: (
-              <div key={renewalKey} className="w-full">
-                <FormatCardDemo />
-              </div>
-            ),
-            code: "FormatCardDemo",
-          },
-        }}
-        onReplay={showRenewal}
-        replayLabel="Show again"
-        caption="The action sits at the end of the sentence, and a quiet × at the end of the line. Closing calls your handler and the callout unmounts at once, with no exit. On a phone both grow to 44px."
-      >
-        <div key={renewalKey} className="w-full">
-          <RenewalDemo />
-        </div>
-      </Stage>
-
-      <Stage
         title="Said once"
-        align="start"
         code="ArriveDemo"
         caption="Press Deploy: the error appears under it and a screen reader hears it once, as an alert. A warning is said politely; information is not said at all."
       >

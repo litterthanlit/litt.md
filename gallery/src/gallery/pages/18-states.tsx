@@ -133,8 +133,15 @@ function DeploysCard() {
 
 function EmptyDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-4xl gap-8 md:grid-cols-2">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <FirstProject />
+    </div>
+  );
+}
+
+function CardEmptyDemo() {
+  return (
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <DeploysCard />
     </div>
   );
@@ -374,8 +381,15 @@ function ExportsCard() {
 
 function MixesEmptyDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-4xl gap-8 md:grid-cols-2">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <FirstMix />
+    </div>
+  );
+}
+
+function CardExportsDemo() {
+  return (
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <ExportsCard />
     </div>
   );
@@ -555,8 +569,15 @@ function ReadersCard() {
 
 function NewSiteEmptyDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-4xl gap-8 md:grid-cols-2">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <FirstPost />
+    </div>
+  );
+}
+
+function CardReadersDemo() {
+  return (
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <ReadersCard />
     </div>
   );
@@ -576,8 +597,6 @@ export default function StatesPage() {
     >
       <Stage
         title="Empty"
-        size="lg"
-        align="start"
         code="EmptyDemo"
         onReplay={resetEmpty}
         replayLabel="Reset"
@@ -587,18 +606,30 @@ export default function StatesPage() {
             title: "A new site",
             code: "NewSiteEmptyDemo",
             caption:
-              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import posts fills the list, and the row appears at once, because this state does not move.",
+              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import posts fills the list, and the row appears at once, because this state does not move.",
           },
           device: {
             demo: <MixesEmptyDemo key={emptyKey} />,
             code: "MixesEmptyDemo",
             caption:
-              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import a mix fills the list, and the row appears at once, because this state does not move.",
+              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import a mix fills the list, and the row appears at once, because this state does not move.",
           },
         }}
-        caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import from Framer fills the list, and the row appears at once, because this state does not move."
+        caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import from Framer fills the list, and the row appears at once, because this state does not move."
       >
         <EmptyDemo key={emptyKey} />
+      </Stage>
+
+      <Stage
+        title="Empty, in a card"
+        code="CardEmptyDemo"
+        byWorld={{
+          flat: { demo: <CardReadersDemo />, code: "CardReadersDemo" },
+          device: { demo: <CardExportsDemo />, code: "CardExportsDemo" },
+        }}
+        caption="A card already has its box, so the empty view sits bare in it, under the card's name."
+      >
+        <CardEmptyDemo />
       </Stage>
 
       <Stage

@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.17",
+  "latest": "2027.03.18",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -75,8 +75,8 @@
       "hash": "513151229139a52c"
     },
     "card": {
-      "version": "2027.03.08",
-      "hash": "bad6bbab70ec6cda"
+      "version": "2027.03.18",
+      "hash": "33e3eae049a89f31"
     },
     "card-picker": {
       "version": "2027.02.24",
@@ -271,8 +271,8 @@
       "hash": "513151229139a52c"
     },
     "device-card": {
-      "version": "2027.03.08",
-      "hash": "4833fbf5efbb1819"
+      "version": "2027.03.18",
+      "hash": "56ad93d29cbc8c35"
     },
     "device-card-picker": {
       "version": "2027.02.24",
@@ -535,8 +535,8 @@
       "hash": "e44372da4f7205a6"
     },
     "device-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "cf30652a30f5400d"
     },
     "device-segmented": {
       "version": "2027.02.24",
@@ -731,8 +731,8 @@
       "hash": "513151229139a52c"
     },
     "flat-card": {
-      "version": "2027.03.08",
-      "hash": "012fc81b705c0beb"
+      "version": "2027.03.18",
+      "hash": "bc5e439babf635c9"
     },
     "flat-card-picker": {
       "version": "2027.02.24",
@@ -995,8 +995,8 @@
       "hash": "303ca83a348c4a1c"
     },
     "flat-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "cf30652a30f5400d"
     },
     "flat-segmented": {
       "version": "2027.02.24",
@@ -1191,8 +1191,8 @@
       "hash": "513151229139a52c"
     },
     "heat-card": {
-      "version": "2027.03.08",
-      "hash": "012fc81b705c0beb"
+      "version": "2027.03.18",
+      "hash": "bc5e439babf635c9"
     },
     "heat-card-picker": {
       "version": "2027.02.24",
@@ -1435,8 +1435,8 @@
       "hash": "303ca83a348c4a1c"
     },
     "heat-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "cf30652a30f5400d"
     },
     "heat-segmented": {
       "version": "2027.02.24",
@@ -1639,8 +1639,8 @@
       "hash": "513151229139a52c"
     },
     "matte-card": {
-      "version": "2027.03.08",
-      "hash": "acb66bda6f7a7917"
+      "version": "2027.03.18",
+      "hash": "e65cb54806eb9369"
     },
     "matte-card-picker": {
       "version": "2027.02.24",
@@ -1875,8 +1875,8 @@
       "hash": "303ca83a348c4a1c"
     },
     "matte-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "cf30652a30f5400d"
     },
     "matte-segmented": {
       "version": "2027.03.16",
@@ -2067,8 +2067,8 @@
       "hash": "513151229139a52c"
     },
     "plain-card": {
-      "version": "2027.03.08",
-      "hash": "012fc81b705c0beb"
+      "version": "2027.03.18",
+      "hash": "e665aaf0df27cf05"
     },
     "plain-card-picker": {
       "version": "2027.02.24",
@@ -2303,8 +2303,8 @@
       "hash": "303ca83a348c4a1c"
     },
     "plain-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "d1371cdfd2b5f8c3"
     },
     "plain-segmented": {
       "version": "2027.02.24",
@@ -2459,8 +2459,8 @@
       "hash": "513151229139a52c"
     },
     "press-card": {
-      "version": "2027.03.08",
-      "hash": "012fc81b705c0beb"
+      "version": "2027.03.18",
+      "hash": "bc5e439babf635c9"
     },
     "press-card-picker": {
       "version": "2027.02.24",
@@ -2699,8 +2699,8 @@
       "hash": "303ca83a348c4a1c"
     },
     "press-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "cf30652a30f5400d"
     },
     "press-segmented": {
       "version": "2027.02.24",
@@ -2871,8 +2871,8 @@
       "hash": "513151229139a52c"
     },
     "rack-card": {
-      "version": "2027.03.08",
-      "hash": "012fc81b705c0beb"
+      "version": "2027.03.18",
+      "hash": "bc5e439babf635c9"
     },
     "rack-card-picker": {
       "version": "2027.02.24",
@@ -3115,8 +3115,8 @@
       "hash": "303ca83a348c4a1c"
     },
     "rack-scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "cf30652a30f5400d"
     },
     "rack-segmented": {
       "version": "2027.02.24",
@@ -3247,8 +3247,8 @@
       "hash": "e44372da4f7205a6"
     },
     "scroll-area": {
-      "version": "2027.02.24",
-      "hash": "8282bdfef9859fb2"
+      "version": "2027.03.18",
+      "hash": "d7d7f1f987d0dd30"
     },
     "segmented": {
       "version": "2027.03.16",

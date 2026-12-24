@@ -4,6 +4,11 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-18 · Plain's cards and scroll area, and Matte's lit card
+
+- **changed** `card`, `scroll-area`, `press-card`, `flat-card`, `device-card`, `plain-card`, `rack-card`, `heat-card`, `matte-card`, `press-scroll-area`, `flat-scroll-area`, `device-scroll-area`, `plain-scroll-area`, `rack-scroll-area`, `heat-scroll-area`, `matte-scroll-area`: Plain draws its own, and other worlds look as before. A card is a square sheet inside a hairline with no fill on the cover or on hover and an underlined link for a title, and the scroll thumb is a solid square bar. Nothing to change in your code.
+- **fixed** `card`, `matte-card`: In Matte a `lit` card or cover was drawn as the black key, so its words could not be read. It is now paper like any other. Nothing to change in your code.
+
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
 - **changed** `activity`: Matte draws its own: Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, a comment's words in quotes, See why on a failed deploy, and each time shown on the row you point at or focus, and always on touch. The sample events gain `plain` and `why`, and each day a `date`. Other worlds look as before.
