@@ -150,16 +150,16 @@ const GROUPS: CommandGroup[] = [
 
 function OpenDemo() {
   const [open, setOpen] = useState(false);
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
 
   useCommandShortcut(() => setOpen((o) => !o));
 
   return (
-    <div className="grid justify-items-center gap-6">
+    <div className="grid justify-items-center">
       <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      <p className="sr-only" role="status">{last}</p>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
@@ -174,7 +174,7 @@ function OpenDemo() {
 function PanelDemo({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   return (
-    <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[inset_0_0_0_1px_var(--line-control)]">
+    <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[inset_0_0_0_1px_var(--line-control)]">
       <CommandPanel groups={GROUPS} query={query} onQueryChange={setQuery} onSelect={() => {}} initialSource="pointer" />
     </div>
   );
@@ -235,15 +235,15 @@ function EmptyDemo() {
 function PhoneDemo() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   return (
     <DeviceProvider mode="phone">
       <div className="grid w-full justify-items-center gap-6">
         <Button icon={<SearchIcon />} onClick={() => setOpen(true)}>
           Search
         </Button>
-        <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
-        <div className="w-full min-w-0 max-w-sm rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]">
+        <p className={last ? "text-caption font-normal text-fg-subtle" : "sr-only"} role="status">{last}</p>
+        <div className="w-full min-w-0 max-w-sm rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none">
           <CommandPanel
             groups={GROUPS}
             query={query}
@@ -302,16 +302,16 @@ const TAKE_GROUPS: CommandGroup[] = [
 
 function RecorderOpenDemo() {
   const [open, setOpen] = useState(false);
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
 
   useCommandShortcut(() => setOpen((o) => !o));
 
   return (
-    <div className="grid justify-items-center gap-6">
+    <div className="grid justify-items-center">
       <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      <p className="sr-only" role="status">{last}</p>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
@@ -352,15 +352,15 @@ function RecorderEmptyDemo() {
 function RecorderPhoneDemo() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   return (
     <DeviceProvider mode="phone">
       <div className="grid w-full justify-items-center gap-6">
         <Button icon={<SearchIcon />} onClick={() => setOpen(true)}>
           Search
         </Button>
-        <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
-        <div className="w-full min-w-0 max-w-sm rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]">
+        <p className={last ? "text-caption font-normal text-fg-subtle" : "sr-only"} role="status">{last}</p>
+        <div className="w-full min-w-0 max-w-sm rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none">
           <CommandPanel
             groups={TAKE_GROUPS}
             query={query}
@@ -427,16 +427,16 @@ const SITE_GROUPS: CommandGroup[] = [
 
 function SiteOpenDemo() {
   const [open, setOpen] = useState(false);
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
 
   useCommandShortcut(() => setOpen((o) => !o));
 
   return (
-    <div className="grid justify-items-center gap-6">
+    <div className="grid justify-items-center">
       <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      <p className="sr-only" role="status">{last}</p>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}

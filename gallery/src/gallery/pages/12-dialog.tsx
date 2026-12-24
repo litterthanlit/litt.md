@@ -106,7 +106,7 @@ function Launcher({ children, status }: { children: ReactNode; status: string | 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-4">
       {children}
-      <p role="status" className="min-h-5 text-small text-fg-subtle">
+      <p role="status" className={status ? "text-small text-fg-subtle" : "sr-only"}>
         {status}
       </p>
     </div>

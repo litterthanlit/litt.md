@@ -2,7 +2,7 @@
  * Menu, Matte's body: a panel of white paper at the 18px popover corner, held by a 0.5px ring with a glow along its
  * top edge and a soft fall of shadow (--matte-pop-shadow), no border and no glass. A submenu is the same paper.
  *
- * - Rows are 42px tall (--matte-h-row) at the 14px control corner, concentric
+ * - Rows are 42px tall (--matte-h-row), 44px under a finger, at the 14px control corner, concentric
  *   inside the panel's 4px inset. 14px words at 380 in the quiet ink, the ink itself under the hand or the keys, on one
  *   grey well that glides between rows (--matte-well, never blue, no ring; the words and the glide say which row). A touch
  *   fills the row on press.
@@ -21,7 +21,7 @@ const WELL = "[&>[data-ring]]:rounded-control [&>[data-ring]]:bg-surface-3! [&>[
 
 export const MENU_CALM_LOOK: MenuLook = {
   row:
-    "group/row relative flex h-(--matte-h-row) w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-body font-normal outline-none " +
+    "group/row relative flex h-(--matte-h-row) pointer-coarse:h-11 w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3 text-body font-normal outline-none " +
     "[-webkit-tap-highlight-color:transparent] matter-press " +
     "data-[disabled]:pointer-events-none data-[disabled]:text-fg-disabled pointer-coarse:active:bg-surface-3 " +
     "forced-colors:data-[highlighted]:[forced-color-adjust:none] forced-colors:data-[highlighted]:text-[HighlightText] forced-colors:data-[highlighted]:**:text-[HighlightText]",

@@ -949,7 +949,7 @@ function MenuPanel({ parts: own, sub = false, label, children }: MenuPanelProps)
     style: { x, y },
   };
   const frame =
-    "relative z-50 min-w-60 outline-none " +
+    "relative z-50 min-w-[min(15rem,calc(100vw-2rem))] outline-none " +
     P.origin +
     " data-[state=closed]:pointer-events-none " +
     /* Icons show only when every row has one. */

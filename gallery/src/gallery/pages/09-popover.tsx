@@ -86,10 +86,10 @@ const [open, setOpen] = useState(false);
   ],
 };
 
-/** A quiet status line beside a trigger, so each stage shows what the popover did. */
+/** A quiet status line beside a trigger, once the popover has done something. */
 function Status({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="min-h-5 text-caption font-normal text-fg-subtle">
+    <p role="status" className={children ? "text-caption font-normal text-fg-subtle" : "sr-only"}>
       {children}
     </p>
   );
@@ -201,7 +201,7 @@ function ShareDemo() {
 /* ------------------------------------------------- a client card, a filter set */
 
 function ClientCardDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-4">
@@ -323,7 +323,7 @@ function FiltersDemo() {
 
 function ClientAndFilters() {
   return (
-    <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+    <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
       <ClientCardDemo />
       <FiltersDemo />
     </div>
@@ -392,7 +392,7 @@ function ScheduleDemo() {
   const [state, setState] = useState<ProjectState>("review");
   const label = STATE_OPTIONS.find((o) => o.value === state)!.label;
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-6 gap-y-3">
       <div className="grid justify-items-end">
         <span className="text-small font-title text-fg">Northwind site</span>
         <span role="status" className="text-caption text-fg-subtle">
@@ -560,7 +560,7 @@ function RenameDemo() {
 function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
-      <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
         <RenameDemo />
         <FiltersDemo />
       </div>
@@ -636,7 +636,7 @@ function ShareTakeDemo() {
 }
 
 function CrewCardDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-4">
@@ -743,7 +743,7 @@ function TakeFiltersDemo() {
 
 function CrewAndFilters() {
   return (
-    <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+    <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
       <CrewCardDemo />
       <TakeFiltersDemo />
     </div>
@@ -800,7 +800,7 @@ function MixDueDemo() {
   const [state, setState] = useState<MixState>("review");
   const label = MIX_OPTIONS.find((o) => o.value === state)!.label;
   return (
-    <div className="flex items-center gap-6">
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-6 gap-y-3">
       <div className="grid justify-items-end">
         <span className="text-small font-title text-fg">Mix · take_04</span>
         <span role="status" className="text-caption text-fg-subtle">
@@ -965,7 +965,7 @@ function RenameTakeDemo() {
 function TakePhoneDemo() {
   return (
     <DeviceProvider mode="phone">
-      <div className="flex flex-wrap items-center gap-x-12 gap-y-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
         <RenameTakeDemo />
         <TakeFiltersDemo />
       </div>
@@ -1046,8 +1046,6 @@ export default function PopoverPage() {
       <Stage
         title="Share a preview link"
         tier="responsive"
-        size="lg"
-        align="start"
         code="ShareDemo"
         byWorld={{ flat: { demo: <ShareDraftDemo />, title: "Share a draft", code: "ShareDraftDemo" }, device: { demo: <ShareTakeDemo />, title: "Share a take", code: "ShareTakeDemo" } }}
         caption="The panel fades in, grows from the press scale out of the trigger's corner and slides a quarter of the travel token, on the responsive tier. Focus lands on Copy, so Enter copies at once. Esc closes it and focus goes back to Share. A click outside closes it too, and focus stays where you clicked."
@@ -1059,7 +1057,6 @@ export default function PopoverPage() {
         title="A client card and a filter set"
         tier="responsive"
         size="lg"
-        align="start"
         code="ClientAndFilters"
         byWorld={{
           device: {
@@ -1091,7 +1088,6 @@ export default function PopoverPage() {
         title="Over glass"
         tier="responsive"
         size="lg"
-        align="start"
         code="AccessDemo"
         byWorld={{ device: { demo: <CardAccessDemo />, code: "CardAccessDemo" } }}
         caption="A popover opened from inside another popover is solid, not see-through: surface 2 with the float shadow, as Menu's submenus are. It finds that out from its trigger when it opens. A popover opened from a dialog or the header turns solid the same way. Options change live and the picker stays open, like Menu's radio rows, so Esc closes only the picker."
@@ -1102,7 +1098,6 @@ export default function PopoverPage() {
       <Stage
         title="On a phone"
         tier="expressive"
-        align="start"
         code="PhoneDemo"
         byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" } }}
         caption="On a phone a popover is a bottom sheet, because a form needs the width and a place above the keyboard. The same content shows, with its title as a heading. It rises from the bottom edge on the expressive tier and leaves the same way, and it follows your finger when you drag it down. There is no close button: Esc and a tap on the dimmed page do the same thing. A touch screen puts focus on the sheet, so the keyboard waits until you tap the field."
