@@ -149,34 +149,35 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
           </Heading>
           <p className="text-body text-fg-muted">{shown.length ? liveLine(live) : "A new project starts as a draft."}</p>
         </div>
-        {searching && (
-          <Input
-            ref={search}
-            type="search"
-            aria-label="Search projects"
-            placeholder="Search projects"
-            value={query}
-            onValueChange={look}
-            onKeyDown={(e) => {
-              if (e.key !== "Escape") return;
-              e.preventDefault();
-              e.stopPropagation();
-              closeSearch();
-            }}
-            className="min-w-0 flex-[1_1_8rem] @min-[44rem]:order-last @min-[44rem]:basis-full"
-          />
-        )}
-        <div className="ms-auto flex max-w-full items-center justify-end gap-2">
+        {/* Closed, the two buttons are one group. Open, they and the field are the header's own children: the icon keeps the start, the field fills up to New. */}
+        <div className={searching ? "contents" : "ms-auto flex max-w-full items-center justify-end gap-2 @max-[22rem]:w-full @max-[22rem]:justify-between"}>
           <Button
             ref={searchKey}
             variant="ghost"
             size="lg"
-            className="w-11!"
+            className={"w-11! " + (searching ? "-ms-3.5 @min-[44rem]:ms-auto" : "@max-[22rem]:-ms-3.5")}
             icon={<SearchIcon />}
             aria-label="Search projects"
             aria-expanded={searching}
             onClick={() => (searching ? closeSearch() : (setSaid(""), setSearching(true)))}
           />
+          {searching && (
+            <Input
+              ref={search}
+              type="search"
+              aria-label="Search projects"
+              placeholder="Search projects"
+              value={query}
+              onValueChange={look}
+              onKeyDown={(e) => {
+                if (e.key !== "Escape") return;
+                e.preventDefault();
+                e.stopPropagation();
+                closeSearch();
+              }}
+              className="me-2 min-w-0 flex-[1_1_8rem] self-center @min-[44rem]:me-0 @min-[44rem]:order-last @min-[44rem]:basis-full"
+            />
+          )}
           <Button ref={newKey} variant="primary" size="lg" aria-label="New project" aria-expanded={adding} onClick={() => (adding ? field.current?.querySelector("input")?.focus() : setAdding(true))}>
             <span className="@min-[36rem]:hidden">New</span>
             <span className="@max-[36rem]:hidden">New project</span>
