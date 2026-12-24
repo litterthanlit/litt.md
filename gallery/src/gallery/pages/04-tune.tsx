@@ -119,7 +119,7 @@ function PlanCardDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <PlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -196,7 +196,7 @@ function BackupPlanDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <BackupPlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -271,7 +271,7 @@ function SupporterDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <SupporterCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>

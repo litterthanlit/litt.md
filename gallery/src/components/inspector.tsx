@@ -265,7 +265,7 @@ export function Inspector<T>({
   };
 
   return (
-    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-h-0 flex-col overflow-hidden rounded-surface " + className}>
+    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-h-0 flex-col rounded-surface " + className}>
       <div className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-3">
         <SlidersIcon aria-hidden="true" className="shrink-0 text-fg-subtle" />
         <span id={titleId} className="min-w-0 flex-1 truncate text-small font-title text-fg">
@@ -288,7 +288,7 @@ export function Inspector<T>({
       </div>
 
       {open && (
-        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-[inherit]">
           <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select
