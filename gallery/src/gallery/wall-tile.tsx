@@ -253,7 +253,6 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
-          data-block-ground={masonry || catalog ? undefined : ""}
           /* The studies' own tokens are Depth's: in Matte they are undefined, and paper and lines drew as nothing. */
           data-flat-study={world === "flat" ? page.id : undefined}
           data-open-zone={zone}

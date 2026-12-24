@@ -148,17 +148,37 @@
   }
 }
 
-/* The ground under a shown part (stageGround in kit.tsx). A step off the page in most worlds. Depth's page is white and
-   its well is too, so its ground is one soft grey its glass and its tracks both show on, no darker, or a Tag's words fall under 4.5:1; Matte's parts are drawn for
-   paper, so theirs is a lifted sheet, or the darker grey under a part that is paper itself; Plain has lines, not fills. */
-body { --world-canvas: var(--canvas); --world-well: var(--well); --world-surface-1: var(--surface-1); --world-surface-2: var(--surface-2); --world-surface-3: var(--surface-3); --world-line: var(--line); }
-.stage-ground { --canvas: var(--world-canvas); --surface-1: var(--world-surface-1); --surface-2: var(--world-surface-2); --surface-3: var(--world-surface-3); --line: var(--world-line); background-color: var(--world-canvas); }
-[data-material="flat"] .stage-ground { background-color: color-mix(in oklab, var(--world-canvas), var(--fg) 4%); }
-[data-material="plain"] .stage-ground { background-color: color-mix(in oklab, var(--world-canvas), var(--fg) 3%); }
-/* The site's own page is white by day in every world, so the world is what stands in the box. By night it stays the world's. */
-:root:not([data-theme="dark"]) .site-page { --canvas: #fff; --surface-1: #fff; --surface-2: #f3f3f3; --surface-3: #f6f6f6; --line: #ebebeb; --flat-study-ground: #fff; background-color: #fff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme]) .site-page { --canvas: var(--world-canvas); --surface-1: var(--world-surface-1); --surface-2: var(--world-surface-2); --surface-3: var(--world-surface-3); --line: var(--world-line); --flat-study-ground: var(--world-canvas); background-color: var(--world-canvas); } }
-:root[data-theme="dark"] .stage-ground, .dark-ground { background-color: var(--world-well); }
+/* The site's own page is white by day in every world, and the world keeps its own colours by night. light-dark() follows
+   the colour scheme, so a chosen theme and the system's one are one rule. The world's own tokens are kept aside on body
+   first, for the boxes to take back. */
+body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --world-surface-2: var(--surface-2); --world-surface-3: var(--surface-3); --world-line: var(--line); }
+:root .site-page {
+  --canvas: light-dark(#fff, var(--world-canvas));
+  --surface-1: light-dark(#fff, var(--world-surface-1));
+  --surface-2: light-dark(#f3f3f3, var(--world-surface-2));
+  --surface-3: light-dark(#f6f6f6, var(--world-surface-3));
+  --line: light-dark(#ebebeb, var(--world-line));
+  --flat-study-ground: light-dark(#fff, var(--world-canvas));
+  background-color: light-dark(#fff, var(--world-canvas));
+}
+
+/* The box a part is shown in (stageGround in kit.tsx) is the world itself: its canvas and surfaces, so each box keeps
+   its world's colour. Three differ by day: Depth's and Plain's canvas is white, so theirs is one soft grey (no darker,
+   or a Tag's words fall under 4.5:1), and Rack's is a shade lighter than its canvas. By night every box is a step up
+   from the page with a hairline round it, which leaves Matte's paper lighter than the box it is on. */
+.stage-ground {
+  --canvas: var(--world-canvas);
+  --surface-1: var(--world-surface-1);
+  --surface-2: var(--world-surface-2);
+  --surface-3: var(--world-surface-3);
+  --line: var(--world-line);
+  --ground-day: var(--world-canvas);
+  background-color: light-dark(var(--ground-day), color-mix(in oklab, var(--world-canvas), var(--fg) 4%));
+  box-shadow: inset 0 0 0 1px light-dark(transparent, var(--world-line));
+}
+[data-material="flat"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 4%); }
+[data-material="plain"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 3%); }
+[data-material="rack"] .stage-ground { --ground-day: #d4d4d4; }
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. */

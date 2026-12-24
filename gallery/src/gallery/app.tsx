@@ -135,7 +135,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
   const railed = Boolean(page && !page.wall);
 
   return (
-    <div className="relative min-h-svh bg-canvas text-fg">
+    <div className="site-page relative min-h-svh bg-canvas text-fg">
       <button
         type="button"
         onClick={() => mainRef.current?.focus()}
