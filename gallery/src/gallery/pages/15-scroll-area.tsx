@@ -3,7 +3,7 @@ import { Avatar } from "@/components/avatar";
 import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { ScrollArea } from "@/components/scroll-area";
 import { Tag } from "@/components/tag";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, type PageDocs, type PageMeta, useDemoHref } from "../kit";
 
 export const meta: PageMeta = {
   id: "scroll-area",
@@ -142,6 +142,7 @@ const WORK: { name: string; client: string; cover: CoverName }[] = [
 ];
 
 function CoverStripDemo() {
+  const here = useDemoHref("scroll-area");
   return (
     <div className="grid w-full min-w-0 gap-4">
       <h3 className="text-small text-fg">Recent work</h3>
@@ -150,7 +151,7 @@ function CoverStripDemo() {
           {WORK.map((work) => (
             <li key={work.name} className="w-48 shrink-0">
               <a
-                href="#scroll-area"
+                href={here}
                 className="group/work grid gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               >
                 <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
@@ -335,6 +336,7 @@ const STRIP_TAKES: { name: string; scene: string; seed: number }[] = [
 ];
 
 function TakeStripDemo() {
+  const here = useDemoHref("scroll-area");
   return (
     <div className="grid w-full min-w-0 gap-4">
       <h3 className="text-small text-fg">Today's takes</h3>
@@ -343,7 +345,7 @@ function TakeStripDemo() {
           {STRIP_TAKES.map((take) => (
             <li key={take.name} className="w-48 shrink-0">
               <a
-                href="#scroll-area"
+                href={here}
                 className="group/work grid gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               >
                 <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">

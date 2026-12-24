@@ -33,6 +33,8 @@ import { Thinking } from "@/components/thinking";
 import { TimeScrubber } from "@/components/time-scrubber";
 import { Tree } from "@/components/tree";
 import { useMaterial } from "@/motion";
+import { useDemoHref } from "./kit";
+import { navigate, routeFromHref } from "./route";
 import { TESTER } from "./crew-task";
 import { eur, PLATES, PRODUCTS, PrintCover } from "./shop";
 
@@ -50,7 +52,7 @@ function Narrow({ className, children }: { className: string; children: ReactNod
 /* Twelve weeks of visitors, with a launch in the fifth. */
 const WEEKS: RangeChartBar[] = [820, 870, 910, 890, 2400, 1900, 1500, 1320, 1240, 1280, 1350, 1410].map((value, i) => ({ label: `Week ${i + 1}`, value }));
 
-const SMALL: Record<string, () => ReactNode> = {
+const SMALL: Record<string, (here: string) => ReactNode> = {
   accordion: () => (
     <Accordion
       className="w-full"
@@ -61,7 +63,7 @@ const SMALL: Record<string, () => ReactNode> = {
       ]}
     />
   ),
-  "app-shell": () => (
+  "app-shell": (here) => (
     <Narrow className="max-w-60">
       <AppShell
         mainLandmark={false}
@@ -70,9 +72,9 @@ const SMALL: Record<string, () => ReactNode> = {
         wordmark={<span>Halo</span>}
         nav={
           <SidebarNav label="Studio">
-            <SidebarLink href="#app-shell" current onClick={(e) => e.preventDefault()}>Overview</SidebarLink>
-            <SidebarLink href="#app-shell" onClick={(e) => e.preventDefault()}>Projects</SidebarLink>
-            <SidebarLink href="#app-shell" onClick={(e) => e.preventDefault()}>Settings</SidebarLink>
+            <SidebarLink href={here} current>Overview</SidebarLink>
+            <SidebarLink href={here}>Projects</SidebarLink>
+            <SidebarLink href={here}>Settings</SidebarLink>
           </SidebarNav>
         }
       >
@@ -123,18 +125,17 @@ const SMALL: Record<string, () => ReactNode> = {
       <Button type="submit">Subscribe</Button>
     </Form>
   ),
-  header: () => (
+  header: (here) => (
     <div className="w-full overflow-hidden rounded-surface border border-line">
       <Header
         navLabel="Studio pages"
         menuLabel="Studio menu"
         wordmark={<span>Halo</span>}
         links={[
-          { label: "Work", href: "#header" },
-          { label: "Studio", href: "#header" },
+          { label: "Work", href: here },
+          { label: "Studio", href: here },
         ]}
-        onNavigate={() => {}}
-        renderLink={(l, props) => <a href={l.href} {...props} onClick={(e) => e.preventDefault()} />}
+        onNavigate={(l) => navigate(routeFromHref(l.href)!)}
         actions={<Button size="sm">Contact</Button>}
       />
     </div>
@@ -191,14 +192,14 @@ const SMALL: Record<string, () => ReactNode> = {
     />
   ),
   price: () => <Price price={eur(108)} compareAt={eur(145)} saving className="text-h3" />,
-  "product-card": () => (
+  "product-card": (here) => (
     <div className="grid w-full justify-items-center">
       <ProductCard
         as="div"
         className="w-full max-w-36"
         ratio="1/1"
         product={PRINT}
-        href="#product-card"
+        href={here}
         cover={<PrintCover plate={PLATES[PRINT.id]!} frame="Natural oak" />}
       />
     </div>
@@ -247,14 +248,14 @@ const SMALL: Record<string, () => ReactNode> = {
       </ScrollArea>
     </div>
   ),
-  shopify: () => (
+  shopify: (here) => (
     <div className="grid w-full justify-items-center">
       <ProductCard
         as="div"
         className="w-full max-w-36"
         ratio="1/1"
         product={PRODUCTS[1]!}
-        href="#shopify"
+        href={here}
         cover={<PrintCover plate={PLATES[PRODUCTS[1]!.id]!} frame="Natural oak" />}
       />
     </div>
@@ -345,5 +346,5 @@ function Scrubber() {
 }
 
 export default function Small({ id }: { id: string }) {
-  return SMALL[id]!();
+  return SMALL[id]!(useDemoHref(id));
 }
