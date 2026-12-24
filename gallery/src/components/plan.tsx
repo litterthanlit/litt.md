@@ -138,11 +138,16 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
         }
       >
-        <span className="relative min-w-0 truncate">
-          <span id={id}>{label}</span>
-          <span aria-hidden="true"> · </span>
-          <span className="sr-only">, </span>
-          {sentence(inWords(done, "none"))} of {inWords(total)} done
+        {/* A narrow line cuts the label, never the count. */}
+        <span className="flex min-w-0">
+          <span className="relative min-w-0 truncate">
+            <span id={id}>{label}</span>
+            <span className="sr-only">,</span>
+          </span>
+          <span className="shrink-0 whitespace-pre">
+            <span aria-hidden="true"> · </span>
+            {sentence(inWords(done, "none"))} of {inWords(total)} done
+          </span>
         </span>
         <span
           aria-hidden="true"

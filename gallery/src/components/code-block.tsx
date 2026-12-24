@@ -161,6 +161,7 @@ function useCopy(): [CopyState, (text: string) => void] {
 
 /**
  * Code in one grey well, with the filename, when it matters, as a grey line above it and Copy in the corner on hover or focus.
+ * On touch and on a narrow screen Copy has a column of its own, so the code never runs under it.
  * tsx, ts, jsx and js are highlighted in the foreground's tones; lang "diff" shows signs, bands and hidden
  * "Added" and "Removed" words; the rest is plain. Long code scrolls inside the well, and a focusable,
  * labelled scroller lets a keyboard reach it.
@@ -207,6 +208,8 @@ export function CodeBlock({
           aria-label={name}
           className={
             "m-0 max-h-[28rem] overflow-auto rounded-surface py-4 font-mono text-small font-normal text-fg [tab-size:2] " +
+            /* Where Copy always shows, the code stops short of it, so no line ever runs under it. */
+            "max-sm:mr-12 pointer-coarse:mr-12 group-data-coarse/code:mr-12 " +
             "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           }
         >
