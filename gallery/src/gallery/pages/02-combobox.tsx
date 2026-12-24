@@ -367,7 +367,7 @@ function ReviewDemo() {
 /* ---------- the overview's tile ---------- */
 
 function ClientTile() {
-  const [client, setClient] = useState("");
+  const [client, setClient] = useState("atelier-nord");
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -615,7 +615,7 @@ function ListenDemo() {
 }
 
 function LocationTile() {
-  const [location, setLocation] = useState("");
+  const [location, setLocation] = useState("rooftop");
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -693,7 +693,7 @@ function NewPostDemo() {
 }
 
 function PlaceTile() {
-  const [place, setPlace] = useState("");
+  const [place, setPlace] = useState("long-sands");
   return (
     <div className="w-full max-w-xs">
       <Combobox

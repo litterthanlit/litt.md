@@ -347,28 +347,31 @@ function Mark({ source, store, className }: { source: ParsedSource; store: Light
 
   return (
     <HoverCard>
-      <HoverCardTrigger>
-        <a
-          ref={setEl}
-          href={href}
-          target="_blank"
-          rel="noreferrer"
-          data-citation=""
-          data-lit={lit ? "" : undefined}
-          aria-label={name}
-          aria-describedby={describedBy}
-          onPointerEnter={() => store.point("hovered", id, "mark")}
-          onPointerLeave={() => store.release("hovered", id, "mark")}
-          onFocus={() => store.point("focused", id, "mark")}
-          onBlur={() => store.release("focused", id, "mark")}
-          className={MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
-        >
-          <span aria-hidden="true" className={look}>{n}</span>
-          <span id={describedBy} className="sr-only">
-            {site ? `${site}, opens in a new tab` : "Opens in a new tab"}
-          </span>
-        </a>
-      </HoverCardTrigger>
+      {/* The link is a box of its own, and a line may break after one even before a comma; this wrapper stops that. */}
+      <span className="whitespace-nowrap">
+        <HoverCardTrigger>
+          <a
+            ref={setEl}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            data-citation=""
+            data-lit={lit ? "" : undefined}
+            aria-label={name}
+            aria-describedby={describedBy}
+            onPointerEnter={() => store.point("hovered", id, "mark")}
+            onPointerLeave={() => store.release("hovered", id, "mark")}
+            onFocus={() => store.point("focused", id, "mark")}
+            onBlur={() => store.release("focused", id, "mark")}
+            className={MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
+          >
+            <span aria-hidden="true" className={look}>{n}</span>
+            <span id={describedBy} className="sr-only">
+              {site ? `${site}, opens in a new tab` : "Opens in a new tab"}
+            </span>
+          </a>
+        </HoverCardTrigger>
+      </span>
       <HoverCardContent size="md">
         <SourcePreview source={source} />
       </HoverCardContent>

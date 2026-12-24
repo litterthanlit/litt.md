@@ -7,7 +7,8 @@
  *   footer the confirm is framed at the title weight. A press thickens the line to 3px (tokens.css), at once.
  * - The brackets are the word's own color (currentColor), drawn as a background, so they move nothing.
  * - The height is the control scale's, so the hit area holds (WCAG 2.5.8), with no side padding: the words line up
- *   with the text around them, and the brackets stand just outside them.
+ *   with the text around them, and the brackets stand just outside them. An icon alone holds them inside its own square,
+ *   so they never cross the frame it sits in.
  * - Disabled is --fg-disabled with no brackets. Focus is the --focus outline.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
@@ -21,7 +22,7 @@ const base =
 
 /* Four corner marks, each two 1px bars 6px long, in the word's color. */
 const brackets =
-  "pointer-events-none absolute -inset-x-2.5 inset-y-1.5 bg-no-repeat " +
+  "pointer-events-none absolute bg-no-repeat " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:6px_1px,1px_6px,6px_1px,1px_6px,6px_1px,1px_6px,6px_1px,1px_6px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom] " +
@@ -44,7 +45,7 @@ const variants: Record<ButtonVariant, string> = {
 /* The brackets mark the main action alone. A dialog's danger confirm is one. */
 const framed: Record<ButtonVariant, string> = { primary: "", secondary: "hidden", ghost: "hidden", danger: "hidden in-[[data-dialog-footer]]:block" };
 
-export function ButtonPlainBody({ variant, size, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
+export function ButtonPlainBody({ variant, size, iconOnly, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
   return (
     <button
@@ -53,7 +54,7 @@ export function ButtonPlainBody({ variant, size, shapeClass, className, fun, chi
       className={[base, sizes[size], variants[variant], "disabled:text-fg-disabled", shapeClass, className].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
-      <span aria-hidden="true" className={brackets + " " + framed[variant]} />
+      <span aria-hidden="true" className={brackets + (iconOnly ? " inset-1 " : " -inset-x-2.5 inset-y-1.5 ") + framed[variant]} />
       {children}
     </button>
   );

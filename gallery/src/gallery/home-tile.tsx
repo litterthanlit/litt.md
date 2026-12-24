@@ -23,7 +23,7 @@ import { scenesOf } from "./systems";
 
 /* The wall's small versions of tall and wide parts (home-small.tsx), loaded when one comes near. */
 const Small = lazy(() => import("./home-small"));
-const SMALL = ["accordion", "app-shell", "checkpoints", "cohort-grid", "details", "file-changes", "form", "header", "kbd", "legend", "list", "message", "parallel-agents", "price", "product-card", "resizable", "rule-builder", "sparkline", "table", "time-scrubber"];
+const SMALL = ["accordion", "app-shell", "checkpoints", "cohort-grid", "composer", "details", "file-changes", "form", "header", "kbd", "legend", "list", "log-view", "message", "parallel-agents", "price", "product-card", "resizable", "rule-builder", "scroll-area", "shopify", "sparkline", "table", "thinking", "time-scrubber", "tree"];
 
 /* Where a page's own demo is more than a tile holds, or shows nothing at rest, the wall draws the part itself. */
 const OWN: Record<string, ReactNode> = {

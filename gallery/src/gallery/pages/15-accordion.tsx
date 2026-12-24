@@ -565,7 +565,6 @@ export default function AccordionPage() {
         title="Studio questions"
         tier="responsive"
         size="lg"
-        align="start"
         code="StudioQuestionsDemo"
         byWorld={{ flat: { demo: <ReaderQuestionsDemo />, title: "Reader questions", code: "ReaderQuestionsDemo" }, device: { demo: <RecorderQuestionsDemo />, title: "Recorder questions", code: "RecorderQuestionsDemo" } }}
         caption="Press a question. Its title takes the weight, its chevron turns to point down, and its answer appears under it, pushing the questions below down. Opening another closes this one. The answer that starts open is simply there: nothing animates on first paint."

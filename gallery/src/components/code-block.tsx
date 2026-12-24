@@ -71,12 +71,10 @@ const SYNTAX =
    in its column says it, on the body. */
 const BAND = "bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=device]]:bg-transparent";
 
-/* Matte's Copy takes the colour of what it sits on: white paper, or the grey well a block is inside other paper. */
-const MATTE_COPY = "in-[[data-material=matte]]:bg-surface-1 [[data-material=matte]_:is(.matter-raised,.matter-paper)_.matter-paper_&]:bg-surface-2";
-
-/* Depth's box is as grey as the well, so there too the block is paper, and a grey well again inside other paper. */
-const DEPTH_PAPER = "matter-paper bg-surface-1 in-[.matter-paper,.matter-raised]:bg-surface-2 in-[.matter-paper,.matter-raised]:shadow-none";
-const DEPTH_COPY = "bg-surface-1 [:is(.matter-paper,.matter-raised)_.matter-paper_&]:bg-surface-2";
+/* Depth's box, and Matte's grey ground, are as grey as the well, so there the block is paper, and a grey well again
+   inside other paper. Copy takes the colour of whichever it sits on. */
+const PAPER = "matter-paper bg-surface-1 in-[.matter-paper,.matter-raised]:bg-surface-2 in-[.matter-paper,.matter-raised]:shadow-none";
+const PAPER_COPY = "bg-surface-1 [:is(.matter-paper,.matter-raised)_.matter-paper_&]:bg-surface-2";
 
 const HIGHLIGHT: Partial<Record<Lang, "typescript" | "javascript">> = {
   tsx: "typescript",
@@ -178,6 +176,7 @@ export function CodeBlock({
   const [state, copy] = useCopy();
   const { coarse } = useDevice();
   const material = useMaterial();
+  const paper = material === "flat" || material === "matte";
   const diff = lang === "diff";
 
   const rows = useMemo<Row[]>(() => {
@@ -200,7 +199,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div className={"relative rounded-surface forced-colors:border " + (material === "flat" ? DEPTH_PAPER : material === "matte" ? "bg-surface-2 matter-paper" : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
+      <div className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}
@@ -246,7 +245,7 @@ export function CodeBlock({
               variant="ghost"
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className={`${material === "flat" ? DEPTH_COPY : "bg-surface-2 " + MATTE_COPY} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
+              className={`${paper ? PAPER_COPY : "bg-surface-2"} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
               onClick={() => copy(code)}
             />
           </Tooltip>

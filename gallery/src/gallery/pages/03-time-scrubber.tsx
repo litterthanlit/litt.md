@@ -256,7 +256,6 @@ export default function TimeScrubberPage() {
       <Stage
         title="Replay a build"
         tier="responsive"
-        align="start"
         code="ReplayDemo"
         caption="Drag the ruler and the log shows the run up to the needle. It follows the pointer one to one; let go and it settles on the nearest second, or on an event let go within half a step of it, on the responsive tier. Press the ruler to go to the time under the pointer. Tab to it, then Page Up and Page Down go from the warning to the failure to the deploy."
         byWorld={{

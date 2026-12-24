@@ -8,7 +8,9 @@ import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { Checkpoints } from "@/components/checkpoints";
 import { CohortGrid } from "@/components/cohort-grid";
+import { Composer } from "@/components/composer";
 import { Details, DetailsItem } from "@/components/details";
+import { ChevronDownIcon } from "@/components/icons";
 import { FileChanges } from "@/components/file-changes";
 import { Form } from "@/components/form";
 import { Header } from "@/components/header";
@@ -16,15 +18,20 @@ import { TextField } from "@/components/input";
 import { Kbd } from "@/components/kbd";
 import { Legend } from "@/components/legend";
 import { List } from "@/components/list";
+import { LogView } from "@/components/log-view";
 import { Message, MessageText } from "@/components/message";
 import { ParallelAgents } from "@/components/parallel-agents";
 import { Price } from "@/components/price";
 import { ProductCard } from "@/components/product-card";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/resizable";
 import { RuleBuilder } from "@/components/rule-builder";
+import { ScrollArea } from "@/components/scroll-area";
 import { Sparkline } from "@/components/sparkline";
 import { Table } from "@/components/table";
+import { Thinking } from "@/components/thinking";
 import { TimeScrubber } from "@/components/time-scrubber";
+import { Tree } from "@/components/tree";
+import { useMaterial } from "@/motion";
 import { TESTER } from "./crew-task";
 import { eur, PLATES, PRODUCTS, PrintCover } from "./shop";
 
@@ -79,17 +86,19 @@ const SMALL: Record<string, () => ReactNode> = {
       ]}
     />
   ),
-  "cohort-grid": () => (
-    <CohortGrid
+  "cohort-grid": () => <Cohorts />,
+  /* An empty draft, so Send rests: a wall spends its one accent elsewhere. */
+  composer: () => (
+    <Composer
       className="w-full"
-      label="Weekly return"
-      periods={["Week 0", "Week 1"]}
-      average={false}
-      cohorts={[
-        { label: "7 Sep", size: 455, values: [100, 55] },
-        { label: "14 Sep", size: 501, values: [100, 63] },
-        { label: "21 Sep", size: 476, values: [100, 60] },
-      ]}
+      placeholder="Message Matter"
+      files={[{ id: "brief", name: "northwind-brief.pdf" }]}
+      tools={
+        <Button size="sm" variant="ghost" type="button" aria-label="Model: Matter">
+          Matter
+          <ChevronDownIcon />
+        </Button>
+      }
     />
   ),
   details: () => (
@@ -154,9 +163,8 @@ const SMALL: Record<string, () => ReactNode> = {
   ),
   message: () => (
     <div className="grid w-full gap-4">
-      <Message from="user">
-        <MessageText>Why did the build fail?</MessageText>
-      </Message>
+      {/* Words given straight to the turn are its bubble; a MessageText would sit above one. */}
+      <Message from="user">Why did the build fail?</Message>
       <Message>
         <MessageText>One image is too large.</MessageText>
       </Message>
@@ -184,7 +192,7 @@ const SMALL: Record<string, () => ReactNode> = {
     </div>
   ),
   resizable: () => (
-    <div className="h-40 w-full overflow-hidden rounded-surface border border-line">
+    <div className="matter-paper h-40 w-full overflow-hidden rounded-surface border border-line bg-surface-1">
       <ResizablePanelGroup className="h-full">
         <ResizablePanel defaultSize={40} minSize={25}>
           <p className="p-3 text-small text-fg-muted">Files</p>
@@ -202,6 +210,42 @@ const SMALL: Record<string, () => ReactNode> = {
       fields={[{ id: "plan", label: "Plan", type: "choice", options: [{ value: "team", label: "Team" }, { value: "solo", label: "Solo" }] }]}
       defaultValue={{ kind: "group", id: "root", join: "and", children: [{ kind: "condition", id: "plan", field: "plan", operator: "is", value: "team", locked: true }] }}
     />
+  ),
+  "log-view": () => (
+    <LogView
+      className="w-full"
+      label="Build log"
+      lineNumbers={false}
+      height="auto"
+      lines={[
+        { time: "12:04", text: "Installing packages" },
+        { time: "12:05", level: "warn", text: "og.png is large" },
+        { time: "12:06", level: "success", text: "Built in 31s" },
+      ]}
+    />
+  ),
+  "scroll-area": () => (
+    <div className="matter-raised w-full max-w-56 overflow-hidden rounded-surface">
+      <ScrollArea label="Deploy steps" className="h-31">
+        <ol className="grid gap-2 p-4 text-small text-fg">
+          {["Cloned halo-site", "Installed packages", "Built 24 pages", "Uploaded 61 files", "Assigned halo.studio", "Live"].map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </ScrollArea>
+    </div>
+  ),
+  shopify: () => (
+    <div className="grid w-full justify-items-center">
+      <ProductCard
+        as="div"
+        className="w-full max-w-36"
+        ratio="1/1"
+        product={PRODUCTS[1]!}
+        href="#shopify"
+        cover={<PrintCover plate={PLATES[PRODUCTS[1]!.id]!} frame="Natural oak" />}
+      />
+    </div>
   ),
   sparkline: () => (
     <Sparkline className="w-full max-w-56" label="Deploys, last 14 days" height={72} values={[4, 6, 3, 7, 5, 6, 8, 5, 9, 7, 6, 10, 8, 11]} />
@@ -221,8 +265,57 @@ const SMALL: Record<string, () => ReactNode> = {
       ]}
     />
   ),
+  thinking: () => <Thought />,
   "time-scrubber": () => <Scrubber />,
+  tree: () => (
+    <Tree
+      label="Project files"
+      className="w-full max-w-56"
+      defaultExpanded={["src"]}
+      defaultSelected="tree"
+      items={[
+        {
+          id: "src",
+          label: "src",
+          children: [
+            { id: "main", label: "main.tsx" },
+            { id: "tree", label: "tree.tsx" },
+          ],
+        },
+        { id: "pack", label: "package.json" },
+      ]}
+    />
+  ),
 };
+
+/* The grid in the hue its page's lead draws: none where the world has a ramp or an ink of its own. */
+function Cohorts() {
+  const world = useMaterial();
+  return (
+    <CohortGrid
+      className="w-full"
+      label="Weekly return"
+      hue={world === "flat" || world === "device" ? undefined : "teal"}
+      periods={["Week 0", "Week 1"]}
+      average={false}
+      cohorts={[
+        { label: "7 Sep", size: 455, values: [100, 55] },
+        { label: "14 Sep", size: 501, values: [100, 63] },
+        { label: "21 Sep", size: 476, values: [100, 60] },
+      ]}
+    />
+  );
+}
+
+/* Open, so the reasoning shows, and still the reader's to fold. */
+function Thought() {
+  const [open, setOpen] = useState(true);
+  return (
+    <Thinking className="w-full" open={open} onOpenChange={setOpen}>
+      <p>The build stops at the image step. One picture is too large to resize.</p>
+    </Thinking>
+  );
+}
 
 function Scrubber() {
   const [at, setAt] = useState(31);

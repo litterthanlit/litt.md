@@ -23,7 +23,7 @@ const PAPER =
 
 /* No frame inside the composer: the ask sits on the paper, and the focus ring goes around the paper, as every other world's does. */
 const AREA =
-  "field-sizing-content block min-h-13 -mx-1.5 w-[calc(100%+12px)] min-w-0 resize-none overflow-y-hidden rounded-control border-0 bg-transparent px-1.5 py-0 text-body text-fg " +
+  "field-sizing-content block min-h-13 -mx-1.5 w-[calc(100%+12px)] min-w-0 resize-none overflow-y-hidden rounded-none border-0 bg-transparent px-1.5 py-0 text-body text-fg " +
   "outline-none placeholder:text-fg-muted pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 

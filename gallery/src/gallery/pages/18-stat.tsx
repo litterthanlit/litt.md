@@ -3,6 +3,7 @@ import { Segmented } from "@/components/segmented";
 import { Sparkline } from "@/components/sparkline";
 import { Button } from "@/components/button";
 import { RollingNumber, Stat, StatGroup } from "@/components/stat";
+import { useMaterial } from "@/motion";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 import { useSelfRun } from "../self-run";
 
@@ -165,13 +166,16 @@ function NarrowDemo() {
 const TILE_DEPLOYS = [5, 7, 4, 9, 6, 1, 0, 6, 8, 5, 9, 7, 2, 1];
 
 function StatTile() {
+  /* Matte and Plain draw one series in ink, as their charts do. */
+  const world = useMaterial();
+  const hue = world === "matte" || world === "plain" ? undefined : "blue";
   return (
     <div className="w-full max-w-xs">
       <Stat
         label="Deploys this week"
         value={38}
         change="Up 12% on last week"
-        trend={<Sparkline label="Deploys per day, last 14 days" values={TILE_DEPLOYS} hue="blue" />}
+        trend={<Sparkline label="Deploys per day, last 14 days" values={TILE_DEPLOYS} hue={hue} />}
       />
     </div>
   );

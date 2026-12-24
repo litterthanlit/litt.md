@@ -29,7 +29,7 @@
  * - Group: a description list that measures itself, not the window: the shell takes 240px of a laptop screen, so the
  *   window is the wrong measure. A grid, two across, four across from 40rem and one below 20rem; in Depth, Matte and
  *   Plain the large first tile takes a row and the others share the rows under it, so none leaves a hole. Tiles in a
- *   row share the row's height.
+ *   row share the row's height. Columns named in `className` (grid-cols-3) are kept in every world.
  * - Semantics: each tile is a term (the label) and its description (the value), so a screen reader reads
  *   "Active projects, 12". A Stat outside a group wraps itself in its own list.
  * - Motion: a figure rolls to its new value, and that is how it changes. In Press (a number) only the changed digits move,
@@ -164,8 +164,13 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   /* Where the first tile is the large one it takes a row of its own, and the rest share the rows under it, so three tiles
      or five leave no hole. Where every tile is the same rank they stand in the grid. */
   const lead = byWorld(useMaterial(), { press: false, flat: true, plain: true, matte: true });
+  /* A caller who names columns gets a grid of them, with the large tile across the top. The default of two is :where(),
+     so theirs wins whatever its number. */
+  const columns = className.includes("grid-cols-");
   const layout = lead
-    ? "flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_9.5rem] "
+    ? columns
+      ? "grid gap-4 [:where(&)]:grid-cols-2 *:min-w-0 *:first:not-only:col-span-full "
+      : "flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_9.5rem] "
     : "grid grid-cols-2 gap-4 @max-[20rem]:grid-cols-1 @min-[40rem]:grid-cols-4 ";
   return (
     <InGroup.Provider value>

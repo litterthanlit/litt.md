@@ -94,7 +94,8 @@ const ROW_BUTTON =
 /* Only a row that opens something brightens: a plain row has nothing to answer. A press does the same on a finger. */
 const BRIGHTEN = "matter-press group-hover/row:text-fg group-focus-visible/row:text-fg pointer-coarse:group-active/row:text-fg";
 
-/* A row that opens keeps room at its end for the chevron, which is pinned to the first line: a row that wraps never leaves it alone below. */
+/* A row that opens keeps room at its end for the chevron, which is pinned to the first line: a row that wraps never leaves it alone
+   below. A row that does not open keeps the same room, so the status words end on one edge. */
 const ENDS = " relative pe-6";
 
 /** The chevron's slot, always 16px wide at the end of the row's first line. It shows when the row is reached for (and on a touch screen), and turns a quarter when open. */
@@ -202,7 +203,7 @@ export function ToolCall({ status = "done", action, target, result, children, cl
           {content}
         </button>
       ) : (
-        <div className={ROW}>{content}</div>
+        <div className={ROW + " pe-6"}>{content}</div>
       )}
       {!inGroup && (
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">

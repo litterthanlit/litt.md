@@ -535,7 +535,6 @@ export default function SourcesPage() {
         title="An answer and its sources"
         tier="instant"
         size="lg"
-        align="start"
         code="CitedDemo"
         byWorld={{
           flat: {

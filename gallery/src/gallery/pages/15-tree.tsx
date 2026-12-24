@@ -115,7 +115,6 @@ export default function TreePage() {
       <Stage
         title="A project's files"
         tier="responsive"
-        align="start"
         code="FilesDemo"
         caption="Press a folder to open it, and a file to choose it. Tab in and try the arrows: right opens and goes in, left closes and goes out. Type a letter to jump to a name. A file's size shows when you reach for its row."
       >

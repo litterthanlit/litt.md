@@ -68,14 +68,16 @@ const TEXT: Record<Size, string> = {
   md: "text-small",
   lg: "text-body",
 };
-/* A quarter of the size: 6, 8 and 11px. The next avatar and its 2px ring cover that much of the left of this
-   one, so --cover says how much (8, 10 and 13px) and the initials are centered in what is left. */
+/* A quarter of the size: 6, 8 and 11px. */
 const LAP: Record<Size, string> = {
-  sm: "-ml-1.5 [--cover:8px]",
-  md: "-ml-2 [--cover:10px]",
-  lg: "-ml-[11px] [--cover:13px]",
+  sm: "-ml-1.5",
+  md: "-ml-2",
+  lg: "-ml-[11px]",
 };
-const UNCOVER = "pl-[var(--cover,0px)]";
+/* The next avatar and its 2px gap take that much of the right of a face (8, 10 and 13px), so --cover says how much and
+   the initials are centred in what is left. A face nothing covers has none. */
+const COVER: Record<Size, string> = { sm: "[--cover:8px]", md: "[--cover:10px]", lg: "[--cover:13px]" };
+const UNCOVER = "pr-[var(--cover,0px)]";
 /* The cut-outs are masks, so they work on any surface. A face behind the next one in a stack loses a circle 2px wider than
    the next face; centre and radius, in px, from this face's top left. The status dot cuts the same way from its own face. */
 const CUT_NEXT: Record<Size, string> = {
@@ -292,7 +294,7 @@ export function AvatarGroup({
             key={child.key ?? i}
             aria-hidden="true"
             style={{ zIndex: shown.length - i }}
-            className={`${wrap} ${i > 0 ? LAP[size] : ""} ${i < drawn - 1 ? CUT_NEXT[size] : ""}`}
+            className={`${wrap} ${i > 0 ? LAP[size] : ""} ${i < drawn - 1 ? `${CUT_NEXT[size]} ${COVER[size]}` : ""}`}
           >
             {child}
           </span>

@@ -68,9 +68,9 @@ export type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "child
 };
 
 /* The action: a ghost Button, words alone at rest, on the sentence's line. It is 32px tall (44px on a coarse pointer)
-   as its own box, and its negative margins give the room back to the line, so the line keeps its height. */
-const ACTION = "ml-1 -my-1 align-baseline pointer-coarse:-my-2.5 pointer-coarse:h-control-md";
-
+   as its own box, and its negative margins give the room back to the line, so the line keeps its height. Its side
+   padding is given back too, so where it wraps its words start under the sentence's. */
+const ACTION = "-mx-3 px-3! -my-1 align-baseline pointer-coarse:-my-2.5 pointer-coarse:h-control-md";
 /** A note with no box: a status mark, one sentence in ink, an optional grey line, one optional text action, and an optional ×. */
 export function Callout({ tone = "neutral", title, children, action, onDismiss, className = "", ...rest }: CalloutProps) {
   const id = useId();
@@ -84,6 +84,8 @@ export function Callout({ tone = "neutral", title, children, action, onDismiss, 
         <p className="text-fg">
           {SAID[tone] && <span className="sr-only">{SAID[tone]}</span>}
           <span id={titleId}>{title}</span>
+          {/* A wide space, not a margin: it is dropped where the action wraps. */}
+          {action && <span className="[word-spacing:8px]"> </span>}
           {action && (
             <Button size="sm" variant="ghost" onClick={action.onClick} className={ACTION}>
               {action.label}

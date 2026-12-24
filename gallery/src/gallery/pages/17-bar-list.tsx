@@ -82,7 +82,7 @@ import { Kbd } from "@/components/kbd";
 function ShortcutsDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Most-used shortcuts"
       unit={["time", "times"]}
       hue="blue"
@@ -140,7 +140,7 @@ function ReposDemo() {
 function PagesDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Pages by visits"
       unit={["visit", "visits"]}
       items={[
@@ -205,7 +205,7 @@ function BarListTile() {
 function RecorderKeysDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Most-used keys on the recorder"
       unit={["press", "presses"]}
       items={[
@@ -263,7 +263,7 @@ function ScenesDemo() {
 function TakePlaysDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Takes by plays in the library"
       unit={["play", "plays"]}
       items={[
@@ -333,7 +333,7 @@ const MOST_READ = [
 ];
 
 function MostReadDemo() {
-  return <BarList className="max-w-xl" label="Most-read posts this week" unit={["read", "reads"]} hue="blue" items={MOST_READ} />;
+  return <BarList className="w-full max-w-xl" label="Most-read posts this week" unit={["read", "reads"]} hue="blue" items={MOST_READ} />;
 }
 
 function MostReadTile() {
@@ -349,7 +349,6 @@ export default function BarListPage() {
     <Page meta={meta} docs={docs} tile={<BarListTile />} tileByWorld={{ device: <RecorderKeysTile />, flat: <MostReadTile /> }}>
       <Stage
         title="Most-used shortcuts"
-        align="start"
         code="ShortcutsDemo"
         byWorld={{
           flat: {

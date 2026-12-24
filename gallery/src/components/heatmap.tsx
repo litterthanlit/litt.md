@@ -18,10 +18,11 @@
  *   every second row shows its label and its total, counted from the first, like the chart's every nth axis
  *   label; every row keeps its name and its total for a screen reader.
  * - Fit: dots keep their size. The label and total columns stay put and the dots between them scroll sideways
- *   inside their own box, starting at the end so the latest column shows, and staying at the end when the box
- *   is resized. The page itself never scrolls sideways. Padding inside the scroll box keeps the focus ring
- *   from being clipped, and an 8px fade on an edge with more dots beyond it (a mask, static) says which way
- *   to scroll, so a clipped dot is not left half drawn.
+ *   inside their own box, starting at the end so the latest column shows, and staying there when the box is
+ *   resized. Where a row stops before the first column that view would show (this month, not over yet), it
+ *   starts further back, so every row opens with dots in it. The page itself never scrolls sideways. Padding
+ *   inside the scroll box keeps the focus ring from being clipped. An edge with more dots beyond it shows whole
+ *   columns only: the last one is drawn fainter and anything half in view is left out (a mask, static).
  * - Interaction: one pointer layer covers the dots, as in the chart, because a 12px dot is far smaller than a
  *   finger. The dot under a mouse is ringed with a 1px fg outline and shows the Tooltip's look above it (solid
  *   surface-3, shadow-tooltip): the name in fg-muted and the value in tabular figures, kept inside the heatmap and
@@ -99,7 +100,8 @@ const LABEL_H = 16; // a row label needs this much height
 const TICK_H = 16; // the row of column ticks
 const TICK_GAP = 8; // between the ticks and the first row
 const FIGURE = 7.2; // advance of a 12px tabular figure in Geist (letters run narrower)
-const FADE = 8; // the soft edge where more dots lie beyond the scroll box
+const PAD = 4; // the scroll box's own padding (px-1), so a focus ring is not clipped
+const DIM = "color-mix(in srgb, black 35%, transparent)"; // the mask over the last whole column where more dots lie beyond
 
 /* Fun mode's lens: how far it reaches, in dots, how much the centre swells and how far neighbours step aside, in px. */
 const LENS_REACH = 2.6;
@@ -424,22 +426,37 @@ export function Heatmap({
     return { r: 0, c: Math.max(0, c) };
   }, [rows, tab]);
 
-  /* Sideways scroll: start at the end, and stay there on resize until the person scrolls away. */
+  /* Sideways scroll: open on the latest dots, and stay there on resize until the person scrolls away. */
   const stick = useRef(true);
+  const opened = useRef(0);
   const [overflowing, setOverflowing] = useState(false);
-  /* Which edges have more dots beyond them: those edges fade, so a half-clipped dot reads as "more this way". */
-  const [edges, setEdges] = useState({ start: false, end: false });
+  /* The column that the shortest row's data ends on: it has to be in view as the grid opens. */
+  const latest = Math.min(...rows.map((r) => r.values.reduce<number>((last, v, c) => (v === null ? last : c), -1)).filter((c) => c >= 0));
+  /* Edges with more dots beyond them: the last whole column there is drawn fainter, and a half one not at all. */
+  const [mask, setMask] = useState<string>();
   const [tick, setTick] = useState(0);
   const readEdges = (el: HTMLElement) => {
-    const start = el.scrollLeft > 1;
-    const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    const left = el.scrollLeft;
+    const start = left > 1;
+    const end = left + el.clientWidth < el.scrollWidth - 1;
+    if (!start && !end) return setMask(undefined);
+    const first = PAD + Math.ceil((left - PAD - 0.5) / pitch) * pitch - left;
+    const last = PAD + Math.floor((left + el.clientWidth - PAD - cell + 0.5) / pitch) * pitch - left;
+    const head = start ? `transparent ${first}px, ${DIM} ${first}px ${first + cell}px, black ${first + cell}px` : "black 0";
+    const tail = end ? `black ${last}px, ${DIM} ${last}px ${last + cell}px, transparent ${last + cell}px` : "black 100%";
+    setMask(`linear-gradient(to right, ${head}, ${tail})`);
   };
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const sync = () => {
-      if (stick.current) el.scrollLeft = el.scrollWidth;
+      if (stick.current) {
+        const end = el.scrollWidth - el.clientWidth;
+        const half = Math.floor(el.clientWidth / pitch / 2);
+        const back = PAD + (latest + half) * pitch + cell + PAD - el.clientWidth;
+        el.scrollLeft = PAD + latest * pitch < end ? Math.max(0, Math.min(end, back)) : end;
+        opened.current = el.scrollLeft;
+      }
       setOverflowing(el.scrollWidth > el.clientWidth + 1);
       readEdges(el);
       setTick((t) => t + 1);
@@ -450,11 +467,11 @@ export function Heatmap({
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, [gridW]);
+  }, [gridW, latest]);
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    stick.current = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    stick.current = Math.abs(el.scrollLeft - opened.current) < 2;
     readEdges(el);
     if (active) setTick((t) => t + 1);
   };
@@ -595,13 +612,7 @@ export function Heatmap({
         ref={scrollRef}
         onScroll={onScroll}
         className="min-w-0 scroll-px-3 overflow-x-auto overflow-y-hidden px-1 py-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]"
-        style={
-          edges.start || edges.end
-            ? {
-                maskImage: `linear-gradient(to right, ${edges.start ? "transparent" : "black"} 0, black ${FADE}px, black calc(100% - ${FADE}px), ${edges.end ? "transparent" : "black"} 100%)`,
-              }
-            : undefined
-        }
+        style={mask ? { maskImage: mask } : undefined}
       >
         <div className="relative" style={{ width: gridW }}>
           {hasTicks && (

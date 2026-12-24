@@ -419,7 +419,8 @@ function FileChangesPressBody({
       </div>
       {onDecide &&
         (review.pending > 0 ? (
-          <div className="flex shrink-0 items-center gap-2">
+          /* Plain's brackets stand 10px outside Keep all's word, so there the pair keeps further apart. */
+          <div className="flex shrink-0 items-center gap-2 in-[[data-material=plain]]:gap-5">
             <Button size={control} variant="primary" onClick={(e) => press(pendingIds, "kept", true, e)}>
               {decidedCount ? "Keep the rest" : "Keep all"}
             </Button>
