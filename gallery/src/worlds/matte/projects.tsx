@@ -1,0 +1,283 @@
+/**
+ * Projects, the Matte body: every project on one card, on the page's ground.
+ *
+ * - The loud thing is the count of projects in words, which follows what is shown, with how many are live under it.
+ *   New project is the one accent button.
+ * - Search is an icon until it is pressed. Then the field opens beside it, Escape closes it and focus goes back.
+ * - One card, a row a project: its picture, name, client and status. Live is in ink and the rest is grey.
+ * - New project opens a field as the card's last row. Select, under the card, puts a box on each row and brings up the
+ *   action bar; Archive is undone from the toast.
+ *
+ * Nothing animates on opening. The data, the search and what adding and archiving do are the block's (blocks/projects.tsx).
+ */
+import { count, NoMatch, useProjects, type ProjectsProps } from "@/blocks/projects";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { ActionBar } from "@/components/action-bar";
+import { Button } from "@/components/button";
+import { Heading } from "@/components/framed";
+import { ArchiveIcon, SearchIcon } from "@/components/icons";
+import { Input, TextField } from "@/components/input";
+import type { Project, ProjectStatus } from "@/components/list";
+import { ProjectCover } from "@/components/list-cover";
+import { toast } from "@/components/toast";
+import { inWords, sentence } from "@/motion/words";
+
+const STATUS: Record<ProjectStatus, string> = { live: "Live", review: "In review", draft: "Draft", idea: "Idea" };
+
+const focusInset = "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
+const pressable =
+  "matter-press min-w-0 cursor-pointer text-start [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--fg)_3%,transparent)] " + focusInset;
+const inset = "px-4 @min-[36rem]:px-8";
+const row = "flex w-full flex-wrap items-center gap-x-4 gap-y-2 py-3.5 " + inset;
+
+const liveLine = (n: number) => (n === 0 ? "None are live." : `${sentence(inWords(n))} ${n === 1 ? "is" : "are"} live.`);
+
+/** The row's picture: the one given, else the project's drawn cover. */
+function Thumb({ project, image }: { project: Project; image: Project["image"] }) {
+  return (
+    <span className="relative block h-[2.625rem] w-14 shrink-0 overflow-hidden rounded-control bg-surface-2 @min-[36rem]:h-12 @min-[36rem]:w-18">
+      {image ? (
+        <img src={image.src} srcSet={image.srcSet} sizes="4.5rem" alt={image.alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+      ) : (
+        project.cover && <ProjectCover name={project.cover} />
+      )}
+    </span>
+  );
+}
+
+export function ProjectsMatteBody({ pictures }: ProjectsProps) {
+  const { projects, setProjects, found, query, setQuery, selected, setSelected, archive, add } = useProjects();
+  const [searching, setSearching] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [name, setName] = useState("");
+  const [why, setWhy] = useState("");
+  const [added, setAdded] = useState("");
+  const [selecting, setSelecting] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
+  const searchKey = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const newKey = useRef<HTMLButtonElement>(null);
+  const selectKey = useRef<HTMLButtonElement>(null);
+  /* Where focus goes once the next render has drawn it. */
+  const next = useRef<HTMLElement | null>(null);
+
+  const searched = query.trim();
+  const live = found.filter((p) => p.status === "live").length;
+
+  useEffect(() => {
+    if (searching) search.current?.focus();
+  }, [searching]);
+  useEffect(() => {
+    if (adding) field.current?.querySelector("input")?.focus();
+  }, [adding]);
+  useEffect(() => {
+    next.current?.focus();
+    next.current = null;
+  });
+
+  const closeSearch = () => {
+    setSearching(false);
+    setQuery("");
+    searchKey.current?.focus();
+  };
+  const closeAdd = () => {
+    setAdding(false);
+    setName("");
+    setWhy("");
+    next.current = newKey.current;
+  };
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const typed = name.trim();
+    if (!typed) return;
+    const refused = add(typed) ?? "";
+    setWhy(refused);
+    setAdded(refused ? "" : `${typed} added.`);
+    if (!refused) setName("");
+    field.current?.querySelector("input")?.focus();
+  };
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected([]);
+    next.current = selectKey.current;
+  };
+  const archiveSelected = () => {
+    const before = projects;
+    const gone = before.filter((p) => selected.includes(p.id));
+    archive();
+    stopSelecting();
+    if (gone.length === before.length) next.current = newKey.current;
+    toast({
+      message: gone.length === 1 ? `${gone[0]!.name} archived` : `${count(gone.length, "project")} archived`,
+      /* Back in their old places, with anything made since at the foot. */
+      action: {
+        label: "Undo",
+        keys: "⌘Z",
+        onClick: () =>
+          setProjects((all) => [...before.filter((p) => gone.includes(p) || all.some((a) => a.id === p.id)), ...all.filter((a) => !before.some((p) => p.id === a.id))]),
+      },
+    });
+  };
+
+  /* Escape leaves selecting. With cards ticked it is the action bar's, which clears them first. */
+  const escape = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && selecting && !selected.length && !e.defaultPrevented) stopSelecting();
+  };
+
+  return (
+    <div onKeyDown={escape} data-body="matte" className="@container grid w-full max-w-[48rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-2 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
+        <div className="grid min-w-0 gap-2">
+          <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
+            {found.length ? count(found.length, "project") : "No projects"}
+          </Heading>
+          {found.length ? (
+            <p className="text-body text-fg-muted">{liveLine(live)}</p>
+          ) : (
+            !projects.length && <p className="text-body text-fg-muted">A new project starts as a draft.</p>
+          )}
+        </div>
+        <div className={"ms-auto flex max-w-full items-center justify-end gap-2 " + (searching ? "flex-wrap @max-[36rem]:w-full" : "")}>
+          {searching && (
+            <Input
+              ref={search}
+              type="search"
+              aria-label="Search projects"
+              placeholder="Search projects"
+              value={query}
+              onValueChange={setQuery}
+              onKeyDown={(e) => {
+                if (e.key !== "Escape") return;
+                e.preventDefault();
+                e.stopPropagation();
+                closeSearch();
+              }}
+              className="min-w-0 flex-[1_1_8rem] @min-[36rem]:w-56 @min-[36rem]:flex-none"
+            />
+          )}
+          <Button
+            ref={searchKey}
+            variant="ghost"
+            size="lg"
+            className="w-11!"
+            icon={<SearchIcon />}
+            aria-label="Search projects"
+            aria-expanded={searching}
+            onClick={() => (searching ? closeSearch() : setSearching(true))}
+          />
+          <Button ref={newKey} variant="primary" size="lg" aria-label="New project" aria-expanded={adding} onClick={() => (adding ? field.current?.querySelector("input")?.focus() : setAdding(true))}>
+            <span className="@min-[36rem]:hidden">New</span>
+            <span className="@max-[36rem]:hidden">New project</span>
+          </Button>
+        </div>
+      </header>
+      <p role="status" className="sr-only">
+        {searched ? (found.length ? `${count(found.length, "project")} found.` : "No projects found.") : added}
+      </p>
+
+      {searched && !found.length && <NoMatch query={query} onClear={() => (setQuery(""), search.current?.focus())} />}
+
+      {(found.length > 0 || adding) && (
+        <div className="matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border">
+          {found.length > 0 && (
+            <ul aria-label="Projects" className="divide-y divide-line">
+              {found.map((p) => {
+                const body = (
+                  <>
+                    <Thumb project={p} image={p.image ?? pictures?.[p.id]} />
+                    <span className="grid min-w-0 flex-[1_1_6rem] gap-0.5 [overflow-wrap:anywhere]">
+                      <span className="text-body font-title text-fg">{p.name}</span>
+                      <span className="text-small text-fg-muted">{p.client}</span>
+                    </span>
+                    <span className={"ms-auto text-body " + (p.status === "live" ? "text-fg" : "text-fg-muted")}>{STATUS[p.status]}</span>
+                  </>
+                );
+                const shape = pressable + " rounded-none in-[li:first-child]:rounded-t-surface [li:last-child>&]:rounded-b-surface " + row;
+                return (
+                  <li key={p.id}>
+                    {selecting ? (
+                      <label className={"flex w-full cursor-pointer items-center gap-4 has-checked:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " + inset}>
+                        <input
+                          type="checkbox"
+                          checked={selected.includes(p.id)}
+                          onChange={(e) => setSelected((s) => (e.target.checked ? [...s, p.id] : s.filter((x) => x !== p.id)))}
+                          aria-label={`Select ${p.name}`}
+                          className="size-4 shrink-0 cursor-pointer accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                        />
+                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-3.5">{body}</span>
+                      </label>
+                    ) : p.href ? (
+                      <a href={p.href} className={shape}>
+                        {body}
+                      </a>
+                    ) : (
+                      <button type="button" className={shape}>
+                        {body}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {adding && (
+            <div ref={field} className={"py-4 " + inset}>
+              <form
+                noValidate
+                aria-label="New project"
+                onSubmit={submit}
+                onKeyDown={(e) => {
+                  if (e.key !== "Escape") return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  closeAdd();
+                }}
+                className="flex flex-wrap items-start gap-3"
+              >
+                <div className="min-w-0 flex-[1_1_12rem]">
+                  <TextField
+                    label="Project name"
+                    hint="Enter adds it. Escape closes."
+                    error={why || undefined}
+                    autoComplete="off"
+                    enterKeyHint="done"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setWhy("");
+                    }}
+                  />
+                </div>
+                <div className="ms-auto flex gap-2 self-center">
+                  <Button variant="ghost" onClick={closeAdd}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Add</Button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      )}
+
+      {found.length > 0 && (
+        <div className="flex justify-end px-2 @min-[36rem]:px-8">
+          <button
+            ref={selectKey}
+            type="button"
+            onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+            className="matter-press matter-target relative min-h-11 cursor-pointer rounded-control text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+          >
+            {selecting ? "Done" : "Select"}
+          </button>
+        </div>
+      )}
+
+      <ActionBar count={selected.length} noun="projects" onClear={() => setSelected([])}>
+        <Button variant="ghost" icon={<ArchiveIcon />} onClick={archiveSelected}>
+          Archive
+        </Button>
+      </ActionBar>
+    </div>
+  );
+}
