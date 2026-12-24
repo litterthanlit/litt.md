@@ -623,7 +623,7 @@ export default function ButtonPage() {
         <LoadingDemo />
       </Stage>
 
-      <Stage title="Icons" tier="instant" caption="16px solid icons, 8px from the label. Pass one as the icon prop, or as a child before the label, as shadcn writes it: both sit the same. Icon-only buttons are round and labelled for screen readers. An arrow appears only when a button leaves the site." code="IconsDemo" byWorld={{ flat: { demo: <PostIconsDemo />, code: "PostIconsDemo" }, device: { demo: <TakeIconsDemo />, code: "TakeIconsDemo" }, rack: { demo: <TrackIconsDemo />, code: "TrackIconsDemo" }, heat: { demo: <GarageIconsDemo />, code: "GarageIconsDemo" } }}>
+      <Stage title="Icons" tier="instant" caption="16px icons, 8px from the label. Pass one as the icon prop, or as a child before the label, as shadcn writes it: both sit the same. Icon-only buttons are round and labelled for screen readers. An arrow appears only when a button leaves the site." code="IconsDemo" byWorld={{ flat: { demo: <PostIconsDemo />, code: "PostIconsDemo" }, device: { demo: <TakeIconsDemo />, code: "TakeIconsDemo" }, rack: { demo: <TrackIconsDemo />, code: "TrackIconsDemo" }, heat: { demo: <GarageIconsDemo />, code: "GarageIconsDemo" } }}>
         <IconsDemo />
       </Stage>
 

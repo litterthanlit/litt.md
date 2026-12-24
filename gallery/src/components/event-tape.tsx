@@ -7,6 +7,7 @@
  */
 import { useId, useState, type KeyboardEvent } from "react";
 import { useSound } from "@/motion/sound";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 export type EventTapeStatus = "done" | "running" | "waiting" | "failed";
 export type EventTapeKind = "run" | "gate" | "file";
@@ -346,9 +347,7 @@ export function EventTape({
                 onClick={() => step(-1)}
                 className={KEY + " " + KEY_TONE.quiet + " w-7 pointer-coarse:w-11"}
               >
-                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                  <path d="M10 3.5 5.5 8l4.5 4.5" />
-                </svg>
+                <ChevronLeftIcon size={14} />
               </button>
               <button
                 type="button"
@@ -359,9 +358,7 @@ export function EventTape({
                 onClick={() => step(1)}
                 className={KEY + " " + KEY_TONE.quiet + " w-7 pointer-coarse:w-11"}
               >
-                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                  <path d="M6 3.5 10.5 8 6 12.5" />
-                </svg>
+                <ChevronRightIcon size={14} />
               </button>
               <button
                 type="button"

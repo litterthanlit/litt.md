@@ -12,6 +12,7 @@ import { count, InviteDialog, ROLES, SEATS, useTeam, type Member } from "@/block
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Avatar } from "@/components/avatar";
 import { Heading } from "@/components/framed";
+import { ChevronDownIcon } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 
 /** The sample says when briefly, for a table's column. A row has room for the words. */
@@ -33,9 +34,7 @@ const once = (e: KeyboardEvent) => {
   e.stopPropagation();
 };
 const chevron = (
-  <svg className="size-3 shrink-0" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="m3 4.5 3 3 3-3" />
-  </svg>
+  <ChevronDownIcon size={12} className="shrink-0" />
 );
 
 export function TeamMatteBody() {

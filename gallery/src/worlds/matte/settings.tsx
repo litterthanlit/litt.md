@@ -14,6 +14,7 @@ import { EMAIL, EMAIL_NOTE, ROLES, SAVED, STUDIO, useDeleteStudio, useLeave } fr
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
+import { ChevronDownIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Menu, MenuRadioGroup, MenuRadioItem } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
@@ -77,9 +78,7 @@ export function SettingsMatteBody() {
               >
                 <span className="sr-only">Role: </span>
                 {ROLES.find((r) => r.value === saved.role)?.label}
-                <svg className="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m3 4.5 3 3 3-3" />
-                </svg>
+                <ChevronDownIcon size={12} className="shrink-0" />
               </button>
             }
           >

@@ -22,6 +22,7 @@ import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react"
 import { CopyButtonPressBody, type ButtonBodyProps, type ButtonVariant, type CopyButtonBodyProps } from "@/components/button";
 import { useFinish } from "@/motion";
 import { useSound } from "@/motion/sound";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 
 const base =
   "matter-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title " +
@@ -169,13 +170,8 @@ function PlainFace({ label, shown, state, onPress, className }: CopyButtonBodyPr
         }
       >
         <span aria-hidden="true" className="grid place-items-center">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" className={glyph + (done ? " scale-50 opacity-0" : " scale-100 opacity-100")}>
-            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-            <path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" />
-          </svg>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={glyph + (done ? " scale-100 opacity-100" : " scale-50 opacity-0")}>
-            <path d="m3 8.5 3.2 3L13 4.5" />
-          </svg>
+          <CopyIcon className={glyph + (done ? " scale-50 opacity-0" : " scale-100 opacity-100")} />
+          <CheckIcon className={glyph + (done ? " scale-100 opacity-100" : " scale-50 opacity-0")} />
         </span>
         <span aria-hidden="true">{done ? "Copied" : "Copy"}</span>
       </button>

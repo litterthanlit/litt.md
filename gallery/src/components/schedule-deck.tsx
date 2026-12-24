@@ -13,6 +13,7 @@
  */
 import { useId, useState } from "react";
 import { useSound } from "@/motion/sound";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 export type ScheduledJobMode = "auto" | "ask" | "paused" | "running";
 
@@ -191,9 +192,7 @@ export function ScheduleDeck({
               onClick={() => stepMonth(-1)}
               className={MICRO_KEY + " w-7 px-0"}
             >
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M10 3.5 5.5 8 10 12.5" />
-              </svg>
+              <ChevronLeftIcon size={14} />
             </button>
             <button
               type="button"
@@ -202,9 +201,7 @@ export function ScheduleDeck({
               onClick={() => stepMonth(1)}
               className={MICRO_KEY + " w-7 px-0"}
             >
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M6 3.5 10.5 8 6 12.5" />
-              </svg>
+              <ChevronRightIcon size={14} />
             </button>
           </div>
         </div>

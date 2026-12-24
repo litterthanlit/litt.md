@@ -55,7 +55,7 @@ import { byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, us
 import { MATTE_GROW, GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
 import { Button } from "./button";
-import { SearchIcon } from "./icons";
+import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from "./icons";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
 import { MATTE_SHELL, MATTE_SCRIM, CommandPanelMatteBody } from "@/worlds/matte/command-menu";
 
@@ -487,18 +487,14 @@ function CommandPanelDefaultBody({
         >
           <div className="flex items-center gap-1.5">
             <button type="button" tabIndex={-1} aria-label="Previous result" data-part="key" onClick={() => move(-1)} className={DEVICE_CAP_KEY + " w-7"}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
-              </svg>
+              <ArrowUpIcon size={14} />
             </button>
             <button type="button" tabIndex={-1} aria-label="Next result" data-part="key" onClick={() => move(1)} className={DEVICE_CAP_KEY + " w-7"}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" />
-              </svg>
+              <ArrowDownIcon size={14} />
             </button>
             <button type="button" tabIndex={-1} aria-label="Run selected command" data-part="key" onClick={runActive} className={DEVICE_CAP_KEY + " w-7"}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M12.5 3.5v5a1.5 1.5 0 0 1-1.5 1.5H3.5M6.5 7l-3 3 3 3" />
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.2]">
+                <path d="M20 4.5V12Q20 14.5 17.5 14.5H4.5M9.5 9.5L4.75 14.25Q4.5 14.5 4.75 14.75L9.5 19.5" />
               </svg>
             </button>
             <button
@@ -524,10 +520,7 @@ function CommandPanelDefaultBody({
               {status ? (
                 <span data-part="light" className="size-2 rounded-pill bg-signal" />
               ) : (
-                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 fill-none stroke-current [stroke-linecap:round] [stroke-width:1.8]">
-                  <circle cx="7" cy="7" r="4" />
-                  <path d="m10 10 3 3" />
-                </svg>
+                <SearchIcon size={12} />
               )}
             </span>
             <span className="min-w-0 truncate">

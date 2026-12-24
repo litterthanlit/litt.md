@@ -4,10 +4,10 @@ import * as Icons from "@/components/icons";
 import {
   AlertIcon,
   BuildingIcon,
-  CalendarIcon,
   CheckCircleIcon,
   CheckIcon,
   CopyIcon,
+  GridIcon,
   MailIcon,
   MoreIcon,
   SearchIcon,
@@ -27,7 +27,7 @@ export const meta: PageMeta = {
   group: "Actions",
   verbs: ["select"],
   summary:
-    "Ninety-nine icons and the status mark, solid, drawn by hand on a 16-unit grid in the text color. A shape that encloses something is filled and its details are cut out of it, and a mark that is only a line is a 1.5 stroke with round caps and joins, so an icon weighs what a 14px word weighs. Each one fits one of four keylines, so a circle, a square and a box read the same size in a row. They are still: an icon never spins, pulses or draws itself in.",
+    "Ninety-nine icons and the status mark, drawn by hand on a 24-unit grid in the text color. Each is one line, 2.2 units wide with round ends and round corners, so an icon weighs what the words beside it weigh. Arrowheads bend less, so they still point. A done or failed step is solid, so its state reads before its shape. Each icon starts from one of four keylines, so a circle, a square and a box read the same size in a row. They are still: an icon never spins, pulses or draws itself in.",
   tiers: [],
 };
 
@@ -219,41 +219,41 @@ const matches = (e: Entry, q: string) => {
   return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
 };
 
-/** The 16-unit grid with every fourth line stronger, and the keylines dashed over it. */
+/** The 24-unit grid with every fourth line stronger, and the keylines dashed over it. */
 function GridLines({ keyline }: { keyline?: "circle" | "square" | "landscape" | "portrait" }) {
-  const lines = Array.from({ length: 15 }, (_, i) => i + 1);
-  /* In grid units, like the drawing: a hairline with quarter-unit dashes at every size. */
+  const lines = Array.from({ length: 23 }, (_, i) => i + 1);
+  /* In grid units, like the drawing: a hairline with short dashes at every size. */
   const dashed = { stroke: "var(--fg-subtle)" };
   const all = keyline === undefined;
   return (
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false" className="absolute inset-0 size-full">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" className="absolute inset-0 size-full">
       {lines.map((i) => (
         <path
           key={i}
-          d={`M${i} 0V16M0 ${i}H16`}
+          d={`M${i} 0V24M0 ${i}H24`}
           vectorEffect="non-scaling-stroke"
           style={{ stroke: i % 4 ? "var(--line)" : "var(--line-strong)" }}
         />
       ))}
-      <g style={dashed} strokeWidth={0.05} strokeDasharray="0.25 0.25" opacity={all ? 0.6 : 1}>
-        {(all || keyline === "circle") && <circle cx="8" cy="8" r="6.25" />}
-        {(all || keyline === "square") && <rect x="2.25" y="2.25" width="11.5" height="11.5" />}
-        {(all || keyline === "landscape") && <rect x="1.75" y="3.25" width="12.5" height="9.5" />}
-        {(all || keyline === "portrait") && <rect x="3.25" y="1.75" width="9.5" height="12.5" />}
+      <g style={dashed} strokeWidth={0.08} strokeDasharray="0.4 0.4" opacity={all ? 0.6 : 1}>
+        {(all || keyline === "circle") && <circle cx="12" cy="12" r="10.1" />}
+        {(all || keyline === "square") && <rect x="2.9" y="2.9" width="18.2" height="18.2" />}
+        {(all || keyline === "landscape") && <rect x="1.9" y="3.4" width="20.2" height="17.2" />}
+        {(all || keyline === "portrait") && <rect x="3.9" y="1.9" width="16.2" height="20.2" />}
       </g>
     </svg>
   );
 }
 
-/** An icon drawn at the size of its box, over the grid, with its paths traced in the canvas color. */
+/** An icon drawn at the size of its box, over the grid, with the middle of its line traced in the canvas color. */
 function Board({ name, keyline }: { name: string; keyline?: "circle" | "square" | "landscape" | "portrait" }) {
   const Icon = SET[name]!;
   return (
     <div className="relative aspect-square w-full overflow-hidden rounded-control bg-canvas shadow-[inset_0_0_0_1px_var(--line)]">
       <GridLines keyline={keyline} />
       <Icon className="absolute inset-0 size-full text-fg" />
-      {/* The skeleton: the same paths unfilled at a hairline, so you can see each shape's edge and where each line is centred. */}
-      <Icon className="absolute inset-0 size-full text-canvas [&>path]:fill-none [&>path]:[stroke-width:0.06]" />
+      {/* The skeleton: the same paths at a hairline, so you can see where the line is centred. */}
+      <Icon className="absolute inset-0 size-full text-canvas [&>path]:fill-none [&>path]:[stroke-width:0.09]" />
     </div>
   );
 }
@@ -434,10 +434,10 @@ function SetDemo() {
 }
 
 const KEYLINES = [
-  { keyline: "circle", name: "AlertIcon", label: "Circle", size: "radius 6.25" },
-  { keyline: "square", name: "CalendarIcon", label: "Square", size: "11.5 by 11.5" },
-  { keyline: "landscape", name: "MailIcon", label: "Landscape", size: "12.5 by 9.5" },
-  { keyline: "portrait", name: "BuildingIcon", label: "Portrait", size: "9.5 by 12.5" },
+  { keyline: "circle", name: "AlertIcon", label: "Circle", size: "radius 10.1" },
+  { keyline: "square", name: "GridIcon", label: "Square", size: "18.2 by 18.2" },
+  { keyline: "landscape", name: "MailIcon", label: "Landscape", size: "20.2 by 17.2" },
+  { keyline: "portrait", name: "BuildingIcon", label: "Portrait", size: "16.2 by 20.2" },
 ] as const;
 
 function KeylinesDemo() {
@@ -454,7 +454,7 @@ function KeylinesDemo() {
       ))}
       <div className="col-span-full flex items-center gap-6 text-fg" aria-label="The four in a row at 16px" role="img">
         <AlertIcon />
-        <CalendarIcon />
+        <GridIcon />
         <MailIcon />
         <BuildingIcon />
       </div>
@@ -516,14 +516,14 @@ export default function IconsPage() {
         title="The set"
         size="lg"
         align="start"
-        caption="Search by name, meaning or what people call it. Pick one, or move with the arrow keys, to see it on its 16-unit grid with its paths traced, and at 16, 24 and 32. Copy puts the JSX on the clipboard."
+        caption="Search by name, meaning or what people call it. Pick one, or move with the arrow keys, to see it on its 24-unit grid with its line traced, and at 16, 24 and 32. Copy puts the JSX on the clipboard."
       >
         <SetDemo />
       </Stage>
       <Stage
         title="Four keylines"
         code="KeylinesDemo"
-        caption="Every icon fits one of four shapes. A circle is drawn larger than a square because it covers less of its box, and a box is wide or tall rather than square. In a row at 16px the four read as one size."
+        caption="Every icon starts from one of four shapes. A circle is drawn larger than a square because it covers less of its box, and a box is wide or tall rather than square. In a row at 16px the four read as one size."
       >
         <KeylinesDemo />
       </Stage>

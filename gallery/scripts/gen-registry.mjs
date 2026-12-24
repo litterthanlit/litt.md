@@ -1020,7 +1020,7 @@ const COPY = {
   },
   icons: {
     title: "Icons",
-    description: "99 solid icons and a status mark on one 16-unit grid: filled shapes with their details cut out, lines at 1.5, four keylines, in the text color.",
+    description: "99 line icons and a status mark on one 24-unit grid: one 2.2 line with round ends and corners, four keylines, in the text color.",
     docs: "Import the icons you need from components/matter/icons. They are decorative unless you label them. Draw a missing one on the same grid, never from another set.",
   },
   tooltip: {

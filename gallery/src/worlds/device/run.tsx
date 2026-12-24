@@ -10,17 +10,10 @@
  * - Still at rest (R4): nothing moves but the real state.
  */
 import type { RunBodyProps } from "@/components/run";
+import { CheckIcon } from "@/components/icons";
 
 const KEY =
   "matter-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 py-2 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] matter-press hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border";
-
-function Check() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 8.5l3 3 6-7" />
-    </svg>
-  );
-}
 
 /** Device: steps and the answer on the body, then the state and a Stop key. */
 export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
@@ -39,7 +32,7 @@ export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, 
                   key={s.id}
                   className={"flex min-h-9 min-w-0 items-center gap-2.5 rounded-control px-2.5 text-small " + (running ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg")}
                 >
-                  <Check />
+                  <CheckIcon className="shrink-0" />
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 py-1.5">
                     <span className="min-w-0 grow wrap-anywhere">{s.text}</span>
                     {s.detail && <span className={"min-w-0 font-mono text-caption tabular-nums wrap-anywhere " + (running ? "text-select-ink" : "text-fg-subtle")}>{s.detail}</span>}

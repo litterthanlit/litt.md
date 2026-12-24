@@ -59,6 +59,7 @@ import { ButtonPlainBody } from "@/worlds/plain/button";
 import { ButtonMatteBody } from "@/worlds/matte/button";
 import { ButtonRackBody } from "@/worlds/rack/button";
 import { ButtonHeatBody } from "@/worlds/heat/button";
+import { CopyIcon } from "./icons";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
@@ -569,12 +570,9 @@ export function CopyButtonPressBody({ label, shown, state, onPress, className }:
         }
       >
         <span aria-hidden="true" className="grid place-items-center">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.3} strokeLinejoin="round" className={glyph + (done ? " scale-95 opacity-0" : " scale-100 opacity-100")}>
-            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-            <path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" />
-          </svg>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className={glyph + (done ? " scale-100 opacity-100" : " scale-95 opacity-0")}>
-            <path ref={check} d="m3 8.5 3.2 3L13 4.5" pathLength={1} strokeDasharray={1} strokeDashoffset={1} />
+          <CopyIcon className={glyph + (done ? " scale-95 opacity-0" : " scale-100 opacity-100")} />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className={glyph + (done ? " scale-100 opacity-100" : " scale-95 opacity-0")}>
+            <path ref={check} d="M4 12.5L8.98 17.48Q9.5 18 9.99 17.46L20 6.5" pathLength={1} strokeDasharray={1} strokeDashoffset={1} />
           </svg>
         </span>
       </button>
