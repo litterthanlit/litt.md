@@ -20,7 +20,7 @@
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
  * - a world's pages (#<world>, #<world>/about, #<world>/components, #<world>/button) link to no other world at rest
  *   (but for the components wall's row of worlds, in order with its own marked),
- *   but for the components wall's row of worlds, in order with its own marked, have a Home link (/, /systems/, or matterui.dev/systems/), draw no component sidebar, list all parts beside them, mark the current page
+ *   have a Home link (/, /systems/, or matterui.dev/systems/), draw no component sidebar, list all parts beside them, mark the current page
  *   with aria-current="page", and wear only their world,
  * - each world opens on Button with Button marked current, while /<world>/about keeps its distinct live hero frame,
  * - the All parts search narrows the names and restores them on Esc, Enter opens the first match, the sheet marks the
