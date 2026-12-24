@@ -2,7 +2,7 @@ import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Details, DetailsItem, DetailsLink } from "@/components/details";
 import { Tag } from "@/components/tag";
-import { Page, Stage, TryIt, type PageDocs, type PageMeta, useDemoHref } from "../kit";
+import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "details",
@@ -181,14 +181,13 @@ function NarrowDemo() {
 /* ---------- Device's own (plans/024, phase 3): a take, a recorder, a take that loads and an export that failed ---------- */
 
 function TakeDetailsDemo() {
-  const here = useDemoHref("details");
   return (
     <Details title="take_04.wav" description="Scene 12, kept" action={<Button size="sm">Play</Button>} className="w-full max-w-lg">
       <DetailsItem label="Status">
         <Tag status="success">Backed up</Tag>
       </DetailsItem>
       <DetailsItem label="Library" copy="library/scene-12/take_04">
-        <DetailsLink href={here}>library/scene-12/take_04</DetailsLink>
+        <DetailsLink href="#details">library/scene-12/take_04</DetailsLink>
       </DetailsItem>
       <DetailsItem label="Timecode" mono copy="10:42:17:06">
         10:42:17:06

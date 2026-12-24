@@ -191,7 +191,7 @@ function DeploymentPressBody({ project, state, at, lines, cancel, redeploy, visi
                   status={past ? "done" : current ? (state === "Failed" ? "failed" : state === "Cancelled" ? "skipped" : "running") : "pending"}
                   size={14}
                   aria-hidden="true"
-                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-fg-muted" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-fg") : "text-fg-subtle")}
+                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-done-mark" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-now-mark") : "text-fg-subtle")}
                 />
                 <span className={past ? "text-fg" : current ? "font-title text-fg" : "text-fg-subtle"}>{step.label}</span>
                 <span className="sr-only">{past ? ", done" : current ? (state === "Failed" ? ", failed" : state === "Cancelled" ? ", stopped" : ", now") : ", waiting"}</span>

@@ -263,7 +263,13 @@ export function useRoute(): string {
       /* <base href> would send a bare hash to the site root, where it reads as an old #part address. */
       if (href && isBareHash(href)) {
         e.preventDefault();
-        document.getElementById(href.slice(1))?.scrollIntoView();
+        const id = href.slice(1);
+        const place = document.getElementById(id);
+        if (place) return place.scrollIntoView();
+        /* A demo's own link, such as "#card", opens that part in the world you are in, so the code you copy stays plain. */
+        const [world, page] = readRoute().split("/");
+        const part = `${world}/${id}`;
+        if (page && WORLDS.includes(world!) && isKnownRoute(part)) navigate(part);
         return;
       }
       const target = routeFromHref(href);
