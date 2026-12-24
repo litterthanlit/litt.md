@@ -288,7 +288,7 @@ export function Inspector<T>({
       </div>
 
       {open && (
-        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-[inherit]">
+        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-surface">
           <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select
