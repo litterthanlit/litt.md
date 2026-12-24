@@ -112,7 +112,8 @@ export const selectOnEnter = {
     if (e.button === 0 && el.ownerDocument.activeElement !== el) entering.set(el, e.clientX);
     else entering.delete(el);
   },
-  /* A press selects on its click, after the browser has placed its caret. */
+  /* A press selects a frame after its click. Going back into a field that still holds its last selection, the browser
+     places its caret late, and a select() made during the click changes nothing and is then collapsed. */
   onFocus: (e: FocusEvent<HTMLInputElement>) => {
     const el = e.currentTarget;
     if (!away.delete(el) && !entering.has(el)) el.select();
@@ -121,7 +122,10 @@ export const selectOnEnter = {
     const el = e.currentTarget;
     const from = entering.get(el);
     entering.delete(el);
-    if (from !== undefined && Math.abs(e.clientX - from) < 4) el.select();
+    if (from !== undefined && Math.abs(e.clientX - from) < 4)
+      requestAnimationFrame(() => {
+        if (el.ownerDocument.activeElement === el) el.select();
+      });
   },
   onBlur: (e: FocusEvent<HTMLInputElement>) => {
     const el = e.currentTarget;

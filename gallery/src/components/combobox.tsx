@@ -497,7 +497,11 @@ export function Combobox<Multiple extends boolean = false>({
       {...selectOnEnter}
       onClick={(e) => {
         selectOnEnter.onClick(e);
-        if (!open) openList("chevron");
+        if (open) return;
+        /* The field kept focus after a pick, so this press is not an entry: typing must still replace the old value. */
+        const el = e.currentTarget;
+        if (query === null && el.selectionStart === el.selectionEnd) el.select();
+        openList("chevron");
       }}
       className={
         "min-w-0 flex-1 truncate bg-transparent text-field-ink outline-none " +
