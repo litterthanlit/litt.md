@@ -650,10 +650,10 @@ export default function StatesPage() {
             demo: <MixesListDemo key={listKey} />,
             code: "MixesListDemo",
             caption:
-              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are a static surface-2. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load mixes and the rows arrive in the page's one expressive cascade.",
+              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load mixes and the rows arrive in the page's one expressive cascade.",
           },
         }}
-        caption="The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are a static surface-2. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade."
+        caption="The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade."
       >
         <LoadingListDemo key={listKey} />
       </Stage>

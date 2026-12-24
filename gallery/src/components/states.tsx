@@ -95,8 +95,11 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
   className?: string;
 };
 
+/* Matte's surface-2 is all but its ground by day, so its blocks take the track grey there; night is surface-2 as before. */
+const FILL = "bg-surface-2 in-[[data-material=matte]]:bg-[light-dark(color-mix(in_oklab,var(--fg)_8%,transparent),var(--surface-2))]";
+
 /**
- * A placeholder at the real content's dimensions, filled with surface-2. Static, and hidden from
+ * A placeholder at the real content's dimensions, filled with surface-2 (Matte's track grey by day). Static, and hidden from
  * screen readers: wrap blocks in Loading to say what is loading.
  */
 export function Skeleton({ text, radius = "control", className = "", ...rest }: SkeletonProps) {
@@ -109,7 +112,7 @@ export function Skeleton({ text, radius = "control", className = "", ...rest }: 
         className={`flex h-lh items-center ${TEXT[text]} ${className}`}
         {...rest}
       >
-        <div className={`h-[0.75em] w-full bg-surface-2 ${RADIUS[radius]}`} />
+        <div className={`h-[0.75em] w-full ${FILL} ${RADIUS[radius]}`} />
       </div>
     );
   }
@@ -118,7 +121,7 @@ export function Skeleton({ text, radius = "control", className = "", ...rest }: 
       data-depth-part="states"
       data-states-kind="skeleton"
       aria-hidden="true"
-      className={`bg-surface-2 ${RADIUS[radius]} ${className}`}
+      className={`${FILL} ${RADIUS[radius]} ${className}`}
       {...rest}
     />
   );
