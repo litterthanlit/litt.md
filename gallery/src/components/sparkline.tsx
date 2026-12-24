@@ -10,7 +10,9 @@
  *   curves in), and the latest value a raised bead
  *   (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
  *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
- *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it.
+ *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it. Matte
+ *   (worlds/matte/sparkline.tsx) is an ink line with a small dot on the paper. Plain (worlds/plain/sparkline.tsx) is a
+ *   1.5px ink line with a square on the latest value.
  * - Marks (Flat): a 2px line with round joins and caps, and a dot on the latest point so today is the strongest mark, as
  *   in the Chart. The dot is 4px in radius (8px across) on a 2px ring in the surface color, so it reads on a busy row and
  *   the line does not run into it. No area fill, no gradient, no glow (R2). Press keeps the line and swaps the dot for
@@ -45,6 +47,8 @@ import { SparklineFlatBody } from "@/worlds/flat/sparkline";
 import { SparklineDeviceBody } from "@/worlds/device/sparkline";
 import { SparklineRackBody } from "@/worlds/rack/sparkline";
 import { SparklineHeatBody } from "@/worlds/heat/sparkline";
+import { SparklinePlainBody } from "@/worlds/plain/sparkline";
+import { SparklineMatteBody } from "@/worlds/matte/sparkline";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type SparklineHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -269,7 +273,7 @@ export function Sparkline({
         : `${label}: from ${fmt(data[0]!)} to ${fmt(data[n - 1]!)}, low ${fmt(Math.min(...data))}, high ${fmt(Math.max(...data))}` +
           (goal === undefined ? "" : `, baseline ${fmt(goal)}`));
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: SparklineFlatBody, device: SparklineDeviceBody, rack: SparklineRackBody, heat: SparklineHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: SparklineFlatBody, device: SparklineDeviceBody, rack: SparklineRackBody, heat: SparklineHeatBody, plain: SparklinePlainBody, matte: SparklineMatteBody });
 
   return (
     <Body

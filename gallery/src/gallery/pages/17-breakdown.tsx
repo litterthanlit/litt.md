@@ -47,7 +47,7 @@ export const docs: PageDocs = {
 <Breakdown
   layout="legend"
   label="Storage"
-  items={[{ label: "Images", value: 24, hue: "teal" }, { label: "Fonts", value: 3, hue: "amber" }]}
+  items={[{ label: "Images", value: 24, hue: "rose" }, { label: "Fonts", value: 3, hue: "amber" }]}
 />`,
   use: [
     "One whole is the point, and its parts add up to it: storage by file type, credits by feature, time by project, spend by client.",
@@ -84,7 +84,7 @@ function StorageDemo() {
       formatValue={gb}
       items={[
         { label: "Video", value: 58, hue: "violet" },
-        { label: "Images", value: 24, hue: "teal" },
+        { label: "Images", value: 24, hue: "rose" },
         { label: "Documents", value: 6, hue: "blue" },
         { label: "Fonts", value: 3, hue: "amber" },
       ]}
@@ -126,7 +126,7 @@ function TileDemo() {
           formatValue={gb}
           items={[
             { label: "Video", value: 58, hue: "violet" },
-            { label: "Images", value: 24, hue: "teal" },
+            { label: "Images", value: 24, hue: "rose" },
             { label: "Documents", value: 6, hue: "blue" },
             { label: "Fonts", value: 3, hue: "amber" },
           ]}
@@ -137,7 +137,7 @@ function TileDemo() {
 }
 
 /** Each kind of file has one hue on this page, wherever it shows up. */
-const KIND_HUE: Record<string, BreakdownHue> = { Video: "violet", Images: "teal", Documents: "blue", Fonts: "amber" };
+const KIND_HUE: Record<string, BreakdownHue> = { Video: "violet", Images: "rose", Documents: "blue", Fonts: "amber" };
 const kind = (label: string, value: number): BreakdownItem => ({ label, value, hue: KIND_HUE[label] });
 
 function PinnedDemo() {
@@ -172,7 +172,7 @@ function SiteStorageDemo() {
       formatValue={gb}
       items={[
         { label: "Pictures", value: 5.1, hue: "violet" },
-        { label: "Smaller copies for the letter", value: 1.4, hue: "teal" },
+        { label: "Smaller copies for the letter", value: 1.4, hue: "rose" },
         { label: "Drafts", value: 0.4, hue: "blue" },
         { label: "Past letters", value: 0.3, hue: "amber" },
       ]}
@@ -243,7 +243,7 @@ export default function BreakdownPage() {
       <Stage
         title="Set hues"
         code="PinnedDemo"
-        caption="Pin a hue to a kind and it keeps its color wherever it shows up. Images are teal in both Breakdowns, even though the second has no video. Without the pins, images would take blue there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue."
+        caption="Pin a hue to a kind and it keeps its color wherever it shows up. Images keep one hue in both Breakdowns, even though the second has no video. Without the pins, images would take blue there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue."
       >
         <PinnedDemo />
       </Stage>

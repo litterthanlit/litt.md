@@ -6,7 +6,7 @@
  *   set into it reads as the grey bubble.
  * - The label is small and grey. The figure is the ink at the title weight with tabular figures: --type-figure-size
  *   (28px) for the first tile of a group, or a Stat on its own, and a row-sized value (h3) for every tile after the first.
- *   One loud figure per object: the first tile also spans the group's row, so the others sit under it.
+ *   One loud figure per object: the first tile also takes a row of the group, so the others sit under it.
  * - The change is grey words at the small size, after an arrow mark drawn from the words ("Up 4 since 9:00").
  * - The figure rolls, after the components repo's number ticker: when the value changes, each digit turns on its own
  *   spring to its new figure, the rightmost first, forward through nine to nought when the count goes up (as a counter
@@ -27,7 +27,7 @@ export function StatFlatBody({ label, text, figure, change, mark, trend, classNa
       data-depth-part="stat"
       data-body="flat"
       data-part="paper"
-      className={"group/stat matter-paper flex h-full min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 first:not-only:col-span-full forced-colors:border " + className}
+      className={"group/stat matter-paper flex min-w-0 flex-col gap-1 rounded-surface bg-surface-1 p-5 first:not-only:basis-full forced-colors:border " + className}
     >
       <dt className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex flex-1 flex-col gap-1">

@@ -99,7 +99,6 @@ export default function DistributionPage() {
       <Stage
         title="Readers by browser"
         tier="instant"
-        align="start"
         code="BrowsersDemo"
         caption="The biggest share is named large above one bar. The parts are shades of one data colour, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and the lightest. Every value is written under the bar, with nothing to hover."
       >
@@ -109,7 +108,6 @@ export default function DistributionPage() {
       <Stage
         title="In your own unit"
         tier="instant"
-        align="start"
         code="StorageDemo"
         caption="format turns a value into the words you want, here gigabytes. The part you named Other stays the last part and keeps its place at the end however big it is."
       >
@@ -119,7 +117,6 @@ export default function DistributionPage() {
       <Stage
         title="On a phone"
         tier="instant"
-        align="start"
         code="NarrowDemo"
         caption="The bar fills its container and the legend wraps, so a narrow screen loses nothing and a long name truncates before it pushes a value off."
       >
