@@ -8,7 +8,7 @@
  * - The part is held still until a pointer, a press or focus reaches it, and nothing runs by itself. Far off screen its
  *   effects are torn down (Activity) and its state kept.
  */
-import { Activity, Suspense, use, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { Activity, Fragment, Suspense, use, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Progress } from "@/components/progress";
 import { Segmented } from "@/components/segmented";
@@ -71,7 +71,35 @@ function useOnScreen(ref: React.RefObject<HTMLElement | null>): [boolean, number
   return [on, held];
 }
 
-export function HomeTile({ page, href }: { page: PageEntry; href: string }) {
+/* A part taller than its tile is drawn smaller to stand whole. Past three fifths its words stop reading, so the tallest show their top instead. */
+function FitTile({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ scale: 1, pull: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    const stage = el?.closest<HTMLElement>("[data-tile-stage]");
+    if (!el || !stage) return;
+    const measure = () => {
+      const pad = getComputedStyle(stage);
+      const room = stage.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom);
+      const tall = el.offsetHeight;
+      const scale = tall > room ? Math.max(0.62, room / tall) : 1;
+      setFit({ scale, pull: tall * scale > room + 1 ? tall - room : tall * (1 - scale) });
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="w-full min-w-0 origin-top" style={fit.scale < 1 ? { transform: `scale(${fit.scale})`, marginBottom: -fit.pull } : undefined}>
+      {children}
+    </div>
+  );
+}
+
+export function HomeTile({ page, href, fit }: { page: PageEntry; href: string; /** Every tile one height: a part too tall for it is drawn smaller, whole. */ fit?: boolean }) {
+  const Fit = fit ? FitTile : Fragment;
   const ref = useRef<HTMLDivElement>(null);
   const [on, held] = useOnScreen(ref);
   const [mounted, setMounted] = useState(false);
@@ -92,12 +120,12 @@ export function HomeTile({ page, href }: { page: PageEntry; href: string }) {
         onPointerDown={() => setAwake(true)}
         onFocus={() => setAwake(true)}
         style={!on && held ? { minHeight: held } : undefined}
-        className={"@container grid min-h-48 min-w-0 place-items-center " + room}
+        className={"@container grid min-w-0 place-items-center " + (fit ? "h-60 overflow-hidden " : "min-h-48 ") + room}
       >
         {mounted && (
           <Activity mode={on ? "visible" : "hidden"}>
             <StillMotion active={!awake}>
-              <div data-tile-part="" className="grid w-full min-w-0 place-items-center [&>*]:min-w-0 [&>*]:max-w-[min(100%,20rem)]">
+              <Fit><div data-tile-part="" className="grid w-full min-w-0 place-items-center [&>*]:min-w-0 [&>*]:max-w-[min(100%,20rem)]">
                 {OWN[page.id] ?? (
                   <PreviewContext.Provider value="tile">
                     <Suspense fallback={null}>
@@ -105,7 +133,7 @@ export function HomeTile({ page, href }: { page: PageEntry; href: string }) {
                     </Suspense>
                   </PreviewContext.Provider>
                 )}
-              </div>
+              </div></Fit>
             </StillMotion>
           </Activity>
         )}

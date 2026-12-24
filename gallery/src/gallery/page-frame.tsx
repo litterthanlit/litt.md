@@ -139,7 +139,7 @@ export function PrevNextNav({
   );
 }
 
-const TOC_QUERY = "(min-width: 1180px)";
+const TOC_QUERY = "(min-width: 1240px)";
 
 function useWideToc(): boolean {
   return useSyncExternalStore(

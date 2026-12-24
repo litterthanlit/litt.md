@@ -38,6 +38,7 @@ import { ShowcaseView } from "./showcase";
 import { SiteHeader } from "./site-header";
 import { SoundPage } from "./sound-page";
 import { World, WorldAboutRailExtra } from "./world";
+import { PartsList } from "./parts-list";
 import { WorldGallery } from "./world-gallery";
 import type { WorldHere } from "./world-switcher";
 import { SoundProvider } from "@/motion/sound";
@@ -237,6 +238,7 @@ export function WorldSite({ material }: { material: Material }) {
     );
   }
 
+  const toc = here === "about" || (here !== "components" && !index && !page?.block);
   const activeRouteStr = sub ? `${material}/${sub}` : material;
 
   return (
@@ -244,7 +246,7 @@ export function WorldSite({ material }: { material: Material }) {
       <div
         data-world={material}
         className={
-          "min-h-dvh text-fg " +
+          "site-page min-h-dvh text-fg " +
           (material === "flat" && here === "components"
             ? "flat-home"
             : material === "flat" && ((page && !page.block && !index) || studyEntry)
@@ -272,14 +274,19 @@ export function WorldSite({ material }: { material: Material }) {
           showMute={sounds}
         />
 
-        <div className="mx-auto w-full max-w-wide px-gutter pb-6">
+        <div className="mx-auto w-full max-w-[90rem] px-gutter pb-6">
           <div
+            data-library=""
             className={
-              here === "about"
-                ? "mx-auto grid max-w-288 grid-cols-[minmax(0,1fr)] gap-10 min-[1180px]:grid-cols-[minmax(0,1fr)_196px]"
-                : "mx-auto grid grid-cols-[minmax(0,1fr)] " + (here === "components" || page?.block || index ? "max-w-310" : "max-w-208")
+              "mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-14 min-[1024px]:grid-cols-[13.5rem_minmax(0,1fr)] " +
+              (toc ? "min-[1240px]:grid-cols-[13.5rem_minmax(0,1fr)_10rem]" : "")
             }
           >
+            <aside aria-label="Library" className="hidden min-w-0 min-[1024px]:block">
+              <nav aria-label="All parts" className="sticky top-14 -mx-2 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain px-2 pt-6 pb-12 [scrollbar-width:none]">
+                <PartsList material={material} currentId={partId} rail />
+              </nav>
+            </aside>
             <div className="min-w-0 pt-6">
               <main ref={main} id="main" tabIndex={-1} className="min-w-0 outline-none">
                 <WorldContext.Provider value={material}>
@@ -291,7 +298,7 @@ export function WorldSite({ material }: { material: Material }) {
               </main>
               <PrevNextNav material={material} currentId={partId} activeRoute={activeRouteStr} pageTitle={page?.title} />
             </div>
-            {here === "about" && <PageToc mainRef={main} routeKey={route} footer={<WorldAboutRailExtra material={material} />} />}
+            {toc && <PageToc mainRef={main} routeKey={route} footer={here === "about" ? <WorldAboutRailExtra material={material} /> : undefined} />}
           </div>
         </div>
       </div>

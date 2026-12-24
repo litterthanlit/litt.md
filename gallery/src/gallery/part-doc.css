@@ -182,3 +182,8 @@
   }
 }
 
+
+/* On this page stands beside the part where there is room, so the jump row would say it twice. */
+@media (width >= 1240px) { [data-library] .part-doc [data-jump] { display: none; } }
+
+@media (width >= 1024px) { [data-library] .part-doc:not([data-screen]) { max-width: none; [data-arrive="stage"]:first-of-type [data-demo-box] { min-height: 27rem; } } }

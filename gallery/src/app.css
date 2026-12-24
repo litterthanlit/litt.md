@@ -151,11 +151,14 @@
 /* The ground under a shown part (stageGround in kit.tsx). A step off the page in most worlds. Depth's page is white and
    its well is too, so its ground is one soft grey its glass and its tracks both show on, no darker, or a Tag's words fall under 4.5:1; Matte's parts are drawn for
    paper, so theirs is a lifted sheet, or the darker grey under a part that is paper itself; Plain has lines, not fills. */
-.stage-ground { background-color: var(--well); }
-[data-material="flat"] .stage-ground { background-color: color-mix(in oklab, var(--canvas), var(--fg) 4%); }
-[data-material="matte"] .stage-ground { background-color: var(--surface-1); box-shadow: var(--block-lift); }
-[data-material="matte"] :is(.stage-ground-paper, [data-block-ground]:has(.matter-paper)) { background-color: color-mix(in oklab, var(--canvas), var(--fg) 5%); box-shadow: none; }
-[data-material="plain"] .stage-ground { background-color: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+body { --world-canvas: var(--canvas); --world-well: var(--well); --world-surface-1: var(--surface-1); --world-surface-2: var(--surface-2); --world-surface-3: var(--surface-3); --world-line: var(--line); }
+.stage-ground { --canvas: var(--world-canvas); --surface-1: var(--world-surface-1); --surface-2: var(--world-surface-2); --surface-3: var(--world-surface-3); --line: var(--world-line); background-color: var(--world-canvas); }
+[data-material="flat"] .stage-ground { background-color: color-mix(in oklab, var(--world-canvas), var(--fg) 4%); }
+[data-material="plain"] .stage-ground { background-color: color-mix(in oklab, var(--world-canvas), var(--fg) 3%); }
+/* The site's own page is white by day in every world, so the world is what stands in the box. By night it stays the world's. */
+:root:not([data-theme="dark"]) .site-page { --canvas: #fff; --surface-1: #fff; --surface-2: #f3f3f3; --surface-3: #f6f6f6; --line: #ebebeb; --flat-study-ground: #fff; background-color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .site-page { --canvas: var(--world-canvas); --surface-1: var(--world-surface-1); --surface-2: var(--world-surface-2); --surface-3: var(--world-surface-3); --line: var(--world-line); --flat-study-ground: var(--world-canvas); background-color: var(--world-canvas); } }
+:root[data-theme="dark"] .stage-ground, .dark-ground { background-color: var(--world-well); }
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. */
