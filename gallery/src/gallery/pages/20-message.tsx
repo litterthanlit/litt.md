@@ -211,10 +211,26 @@ function Frame({ className = "", children }: { className?: string; children: Rea
   );
 }
 
-const noop = () => {};
-
 /** How long a word takes to arrive in a demo, in ms. Only a stand-in for a model. */
 const WORD_MS = 60;
+
+/** A finished turn whose Retry writes the answer again, a word at a time, as a model would. */
+function Turn({ blocks, name, busy = false }: { blocks: Block[]; name?: string; busy?: boolean }) {
+  const count = total(blocks);
+  const [shown, setShown] = useState<number>();
+  const again = shown !== undefined && shown < count;
+  useEffect(() => {
+    if (!again) return;
+    const t = window.setTimeout(() => setShown(shown + 1), WORD_MS);
+    return () => window.clearTimeout(t);
+  }, [again, shown]);
+  return (
+    <Message name={name} streaming={busy || again}>
+      <Answer blocks={again ? reveal(blocks, shown) : blocks} />
+      <MessageActions copyText={markdownOf(blocks)} onRetry={() => setShown(1)} />
+    </Message>
+  );
+}
 
 /* ---------------------------------------------------------------- demos */
 
@@ -225,17 +241,11 @@ function ThreadDemo() {
         <Message from="user">
           Why did the Halo site build fail this morning?
         </Message>
-        <Message>
-          <Answer blocks={ANSWER.slice(0, 2)} />
-          <MessageActions copyText={markdownOf(ANSWER.slice(0, 2))} onRetry={noop} />
-        </Message>
+        <Turn blocks={ANSWER.slice(0, 2)} />
         <Message from="user">
           Compress the loop and run the build again.
         </Message>
-        <Message>
-          <Answer blocks={DONE} />
-          <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
-        </Message>
+        <Turn blocks={DONE} />
       </Conversation>
     </Frame>
   );
@@ -249,17 +259,11 @@ function TakeThreadDemo() {
         <Message from="user">
           Why does take_04 clip at 00M 41S?
         </Message>
-        <Message>
-          <Answer blocks={TAKE_ANSWER.slice(0, 2)} />
-          <MessageActions copyText={markdownOf(TAKE_ANSWER.slice(0, 2))} onRetry={noop} />
-        </Message>
+        <Turn blocks={TAKE_ANSWER.slice(0, 2)} />
         <Message from="user">
           Swap in the safety track and normalize it.
         </Message>
-        <Message>
-          <Answer blocks={TAKE_DONE} />
-          <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
-        </Message>
+        <Turn blocks={TAKE_DONE} />
       </Conversation>
     </Frame>
   );
@@ -294,7 +298,7 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
           {started && (
             <Message streaming={streaming}>
               <Answer blocks={reveal(ANSWER, shown)} />
-              <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
+              <MessageActions copyText={markdownOf(ANSWER)} onRetry={() => setShown(1)} />
             </Message>
           )}
         </Conversation>
@@ -522,10 +526,7 @@ function LongDemo() {
                 {t.text}
               </Message>
             ) : (
-              <Message key={t.id} streaming={busy && t.id === last.id}>
-                <MessageText>{t.text}</MessageText>
-                <MessageActions copyText={t.text} onRetry={noop} />
-              </Message>
+              <Turn key={t.id} blocks={[{ p: [t.text] }]} busy={busy && t.id === last.id} />
             ),
           )}
         </Conversation>
@@ -546,15 +547,9 @@ function PhoneDemo() {
         <Frame className="h-176">
           <Conversation label="Halo build thread on a phone" className="flex-1">
             <Message from="user">Why did the Halo site build fail this morning?</Message>
-            <Message>
-              <Answer blocks={ANSWER} />
-              <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
-            </Message>
+            <Turn blocks={ANSWER} />
             <Message from="user">Compress the loop and run the build again.</Message>
-            <Message>
-              <Answer blocks={DONE} />
-              <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
-            </Message>
+            <Turn blocks={DONE} />
           </Conversation>
         </Frame>
       </div>
@@ -593,7 +588,7 @@ function TakeStreamDemo({ replayed = false }: { replayed?: boolean }) {
           {started && (
             <Message streaming={streaming}>
               <Answer blocks={reveal(TAKE_ANSWER, shown)} />
-              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
+              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={() => setShown(1)} />
             </Message>
           )}
         </Conversation>
@@ -819,10 +814,7 @@ function ShootLongDemo() {
                 {t.text}
               </Message>
             ) : (
-              <Message key={t.id} streaming={busy && t.id === last.id}>
-                <MessageText>{t.text}</MessageText>
-                <MessageActions copyText={t.text} onRetry={noop} />
-              </Message>
+              <Turn key={t.id} blocks={[{ p: [t.text] }]} busy={busy && t.id === last.id} />
             ),
           )}
         </Conversation>
@@ -843,15 +835,9 @@ function TakePhoneDemo() {
         <Frame className="h-176">
           <Conversation label="take_04 thread on a phone" className="flex-1">
             <Message from="user">Why does take_04 clip at 00M 41S?</Message>
-            <Message>
-              <Answer blocks={TAKE_ANSWER} />
-              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
-            </Message>
+            <Turn blocks={TAKE_ANSWER} />
             <Message from="user">Swap in the safety track and normalize it.</Message>
-            <Message>
-              <Answer blocks={TAKE_DONE} />
-              <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
-            </Message>
+            <Turn blocks={TAKE_DONE} />
           </Conversation>
         </Frame>
       </div>
@@ -881,17 +867,11 @@ function LetterThreadDemo() {
         <Message from="user">
           Why did three readers not get issue 13?
         </Message>
-        <Message>
-          <Answer blocks={BOUNCE_ANSWER.slice(0, 2)} />
-          <MessageActions copyText={markdownOf(BOUNCE_ANSWER.slice(0, 2))} onRetry={noop} />
-        </Message>
+        <Turn blocks={BOUNCE_ANSWER.slice(0, 2)} />
         <Message from="user">
           Move Tomas to his new address and send it to him again.
         </Message>
-        <Message>
-          <Answer blocks={BOUNCE_DONE} />
-          <MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />
-        </Message>
+        <Turn blocks={BOUNCE_DONE} />
       </Conversation>
     </Frame>
   );
@@ -905,10 +885,7 @@ function NamesDemo() {
         <Message from="user" name="Ines Duarte">
           Can you check the Northwind site too?
         </Message>
-        <Message name="Matter">
-          <MessageText>Northwind built this morning in 41 seconds. No file in its folders is over the limit.</MessageText>
-          <MessageActions copyText="Northwind built this morning in 41 seconds. No file in its folders is over the limit." onRetry={noop} />
-        </Message>
+        <Turn name="Matter" blocks={[{ p: ["Northwind built this morning in 41 seconds. No file in its folders is over the limit."] }]} />
         <Message from="user" name="Nick">
           Good. Leave it as it is.
         </Message>

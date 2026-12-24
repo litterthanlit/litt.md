@@ -44,6 +44,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
   type Ref,
+  type MouseEvent,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Avatar } from "@/components/avatar";
@@ -455,6 +456,18 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  /* A Retry that starts the turn again takes its own button away: the thread takes focus, not the page. */
+  const home = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!quiet || !home.current) return;
+    if (!document.activeElement || document.activeElement === document.body) home.current.focus({ preventScroll: true });
+    home.current = null;
+  }, [quiet]);
+  const retry = (e: MouseEvent<HTMLButtonElement>) => {
+    home.current = e.currentTarget === document.activeElement ? e.currentTarget.closest<HTMLElement>('[role="region"]') : null;
+    onRetry?.();
+  };
+
   async function copy() {
     if (copyText === undefined) return;
     const ok = await writeClipboard(copyText);
@@ -493,7 +506,7 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
       )}
       {onRetry && (
         <Tooltip content="Retry">
-          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label="Retry" onClick={onRetry} />
+          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label="Retry" onClick={retry} />
         </Tooltip>
       )}
       {children}

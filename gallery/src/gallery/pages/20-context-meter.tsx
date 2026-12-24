@@ -45,7 +45,7 @@ function ContextDemo() {
   }, { every: 3000, first: 1000 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <ContextMeter sources={task.sources} limit={128000} onCompact={() => {}} />
+      <ContextMeter sources={task.sources} limit={128000} />
     </div>
   );
 }
@@ -77,7 +77,7 @@ function FullDemo() {
 export default function ContextMeterPage() {
   return (
     <Page meta={meta} docs={docs} tile={<ContextDemo />}>
-      <Stage title="Filling up" code="ContextDemo" caption="As the crew works, the percent and the parts under it follow. Hover for Compact.">
+      <Stage title="Filling up" code="ContextDemo" caption="As the crew works, the percent and the parts under it follow.">
         <ContextDemo />
       </Stage>
       <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
