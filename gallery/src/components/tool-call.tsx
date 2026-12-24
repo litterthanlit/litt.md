@@ -219,7 +219,9 @@ export function ToolCall({ status = "done", action, target, result, children, cl
               aria-label={name ? `Details of ${name}` : "Details"}
               className={
                 "max-h-64 overflow-auto rounded-[calc(var(--radius-surface)-4px)] bg-surface-2 p-3 font-mono text-caption font-normal text-fg " +
-                "whitespace-pre-wrap [overflow-wrap:anywhere] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 " +
+                "whitespace-pre-wrap [overflow-wrap:anywhere] in-[[data-material=flat]]:bg-surface-3 " +
+                /* Matte's grey well is as grey as its ground; the track's shade shows on the ground and on paper. */
+                "in-[[data-material=matte]]:bg-(--slot) " +
                 "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               }
             >

@@ -105,6 +105,8 @@ export type FileChangesProps = {
   onDecide?: (ids: string[], decision: FileDecision) => void;
   /** Shows the header: how many files changed, the lines in words, how many are left to review, and Keep all and Undo all. Turn it off for one file in an edit call's details, where the call's row says the rest. */
   summary?: boolean;
+  /** Draws the header's Keep as a secondary button, for a view whose one primary is elsewhere, such as a message ready to send. */
+  quiet?: boolean;
   /** Called with the change and whether its diff is now open, when the person opens or closes a row. With it a change with no diff opens too and says "Loading the diff" until you pass one. */
   onOpenChange?: (change: FileChange, open: boolean) => void;
   /** Extra classes for the review, such as a top margin. It fills its container. */
@@ -301,6 +303,7 @@ export function FileChanges(props: FileChangesProps) {
 function FileChangesPressBody({
   onDecide,
   summary = true,
+  quiet = false,
   onOpenChange,
   className = "",
   review,
@@ -421,7 +424,7 @@ function FileChangesPressBody({
         (review.pending > 0 ? (
           /* Plain's brackets stand 10px outside Keep all's word, so there the pair keeps further apart. */
           <div className="flex shrink-0 items-center gap-2 in-[[data-material=plain]]:gap-5">
-            <Button size={control} variant="primary" onClick={(e) => press(pendingIds, "kept", true, e)}>
+            <Button size={control} variant={quiet ? "secondary" : "primary"} onClick={(e) => press(pendingIds, "kept", true, e)}>
               {decidedCount ? "Keep the rest" : "Keep all"}
             </Button>
             <Button size={control} variant="ghost" onClick={(e) => press(pendingIds, "undone", true, e)}>

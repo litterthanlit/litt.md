@@ -10,7 +10,7 @@
  * - Semantics: a group named "Run". The fold is a button with `aria-expanded` controlling the steps list. The state
  *   is said in a polite status when it changes.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
 import type { CrewState } from "@/components/agent-crew";
@@ -62,6 +62,8 @@ export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
     /** The polite status: what the state became. */
     said: string;
+    /** Put on the body's root, so focus has somewhere to go when Stop leaves. */
+    rootRef: RefObject<HTMLDivElement | null>;
   };
 
 const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", waiting: "Needs you", done: "Done", stopped: "Stopped", failed: "Didn't finish" };
@@ -84,11 +86,29 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
   }, [state]);
 
   const fold = `${steps.length} ${steps.length === 1 ? "step" : "steps"}${elapsed === undefined ? "" : ` · ${took(elapsed)}`}`;
+  /* Stop leaves with the work. If it, or the run, held focus, the steps line takes it, or the run itself: never the page. */
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stopped = useRef(false);
+  const stop =
+    onStop &&
+    (() => {
+      stopped.current = !!rootRef.current?.contains(document.activeElement);
+      onStop();
+    });
+  useEffect(() => {
+    if (working || !stopped.current) return;
+    stopped.current = false;
+    const root = rootRef.current;
+    if (!root || (document.activeElement && document.activeElement !== document.body)) return;
+    const fold = root.querySelector<HTMLElement>("button[aria-expanded]");
+    if (!fold) root.tabIndex = -1;
+    (fold ?? root).focus({ preventScroll: true });
+  });
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "Escape" || !working) return;
     e.preventDefault();
     e.stopPropagation();
-    onStop?.();
+    stop?.();
   };
 
   return (
@@ -96,7 +116,7 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
       steps={steps}
       answer={answer}
       state={state}
-      onStop={working ? onStop : undefined}
+      onStop={working ? stop : undefined}
       className={className}
       word={WORD[state]}
       fold={fold}
@@ -105,14 +125,15 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
       listId={listId}
       onKeyDown={onKeyDown}
       said={said}
+      rootRef={rootRef}
     />
   );
 }
 
 /** Press: a raised card with its state, the steps folded under one line, and the answer. */
-function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
   return (
-    <div role="group" aria-label="Run" data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
+    <div ref={rootRef} role="group" aria-label="Run" data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
       <div className="flex min-w-0 items-baseline justify-between gap-3">
         <p className="m-0 min-w-0 truncate text-body font-title">Run</p>
         <p className="m-0 shrink-0 text-small text-fg-muted">{word}</p>

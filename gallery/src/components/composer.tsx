@@ -14,7 +14,7 @@
  * - Keys: in Depth, Cmd+Enter or Ctrl+Enter sends and Enter is a new line. Elsewhere Enter sends and Shift+Enter is a
  *   new line; on a touch screen Return is a new line and Send sends. Enter while an input method is composing never sends.
  *   Esc stops a streaming answer while the field has focus. While streaming, Enter sends nothing: the person can draft the next
- *   message, and Send is Stop.
+ *   message, and Send is Stop. Up in an empty field, with no list open, brings back the last message sent from it.
  * - Files: pass `onFiles` and there is an add button; a drop on the composer and a paste arrive the same way.
  * - "@" and "/": pass `suggest` and typing either offers names above the field. Up and Down choose, Enter or Tab writes
  *   the name, Esc closes. `voice` puts a microphone in the row; the app listens and puts the words in `value`.
@@ -22,7 +22,7 @@
  * - Send: one Button, named "Send" (an ArrowUp icon in the worlds that draw it as a key), primary: the view's one accent fill
  *   (R6). It is disabled while the trimmed text is empty or the composer is `disabled`. While `streaming` the same button
  *   becomes Stop, secondary. It is one element, so the swap is at once and focus stays on it. After a send or a stop focus goes
- *   back to the field.
+ *   back to the field, unless a tap asked: then it is left alone, so the keyboard does not open.
  * - Files: chips for `files`, which the caller owns. A file with `onRemove` shows a remove button; without it the chip is a plain
  *   label. A chip enters on the responsive tier and leaves on the exit token. Removing one moves focus to the next chip, or to
  *   the field.
@@ -234,6 +234,8 @@ export type ComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "c
   streaming?: boolean;
   /** Called when Stop is pressed, or Esc is pressed in the field, while streaming. */
   onStop?: () => void;
+  /** Draws Send and the other primary keys as secondary ones, for a view whose one primary is elsewhere, such as a question waiting for its answer. */
+  quiet?: boolean;
   /** Extra classes for the composer. */
   className?: string;
   /** The underlying <textarea>, for focus or a form library. */
@@ -270,10 +272,12 @@ export type ComposerBodyProps = {
   send: {
     ref: Ref<HTMLButtonElement>;
     streaming: boolean;
+    /** The view's primary is elsewhere: draw no accent fill. */
+    quiet: boolean;
     disabled: boolean;
     onFocus: () => void;
     onBlur: () => void;
-    onClick: () => void;
+    onClick: (event: MouseEvent) => void;
   };
   /** The polite live region, for the body to set last. */
   status: ReactNode;
@@ -331,7 +335,7 @@ function PressBody({ className, disabled, big, chips, label, areaId, area, tools
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
+            variant={send.streaming || send.quiet ? "secondary" : "primary"}
             size={big ? "md" : "sm"}
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}
@@ -364,6 +368,7 @@ export function Composer({
   tools,
   streaming = false,
   onStop,
+  quiet: calm = false,
   className = "",
   ref,
   value: valueProp,
@@ -481,9 +486,12 @@ export function Composer({
   const trimmed = value.trim();
   const canSend = !disabled && !streaming && trimmed !== "";
 
+  /* The last message sent from here, for Up in an empty field. */
+  const last = useRef("");
   function send() {
     if (!canSend) return;
     if (voice?.listening) voice.onDone();
+    last.current = trimmed;
     onSend?.(trimmed);
     setInner("");
   }
@@ -508,14 +516,18 @@ export function Composer({
     if (!sign) setShut("");
   }, [sign]);
 
+  /* Written as if typed, so a controlled value hears about it through onChange. */
+  function write(el: HTMLTextAreaElement, next: string) {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(el, next);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
   function choose(s: ComposerSuggestion) {
     const el = area.current;
     if (!el) return;
-    /* Written as if typed, so a controlled value hears about it through onChange. */
     const rest = value.slice(caret);
     const next = `${value.slice(0, start)}${s.name}${rest.startsWith(" ") ? "" : " "}${rest}`;
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(el, next);
-    el.dispatchEvent(new Event("input", { bubbles: true }));
+    write(el, next);
     const to = start + s.name.length + 1;
     el.focus();
     window.requestAnimationFrame(() => {
@@ -580,7 +592,10 @@ export function Composer({
       else if (e.key === "Enter" || e.key === "Tab") choose(offers[at]!);
       if (move || e.key === "Enter" || e.key === "Tab") return e.preventDefault();
     }
-    if (e.key === "Escape" && streaming) {
+    if (e.key === "ArrowUp" && !value && last.current && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      write(e.currentTarget, last.current);
+    } else if (e.key === "Escape" && streaming) {
       e.preventDefault();
       onStop?.();
     } else if (e.key === "Enter" && !e.shiftKey && (enterSends || e.metaKey || e.ctrlKey)) {
@@ -699,6 +714,7 @@ export function Composer({
       send={{
         ref: action,
         streaming,
+        quiet: calm,
         disabled: streaming ? disabled : !canSend,
         onFocus: () => {
           actionFocused.current = true;
@@ -706,10 +722,11 @@ export function Composer({
         onBlur: () => {
           actionFocused.current = false;
         },
-        onClick: () => {
+        onClick: (e) => {
           if (streaming) onStop?.();
           else send();
-          area.current?.focus();
+          /* After a tap the field is left alone, so the keyboard does not open. */
+          if (!coarse || e.detail === 0) area.current?.focus();
         },
       }}
       status={

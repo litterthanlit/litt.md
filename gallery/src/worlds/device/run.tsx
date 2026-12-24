@@ -16,11 +16,11 @@ const KEY =
   "matter-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 py-2 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] matter-press hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border";
 
 /** Device: steps and the answer on the body, then the state and a Stop key. */
-export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
   const working = state === "working";
   const shown = open || !answer;
   return (
-    <div role="group" aria-label="Run" data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
+    <div ref={rootRef} role="group" aria-label="Run" data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
       <p className="m-0 text-small font-title text-fg [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)]">Run</p>
       <div className="relative min-w-0">
         {shown && steps.length > 0 && (

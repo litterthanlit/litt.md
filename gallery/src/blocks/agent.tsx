@@ -14,6 +14,9 @@
  * The one accent fill is the answer to the question while it waits; Send when there is something to send; and Keep all
  * while the changed files are on the stage and nothing waits for you.
  *
+ * Under Matte the message field is the Composer: model, files, voice, and the "@" and "/" lists. The other worlds keep a
+ * one-line field. The models, the names and the voice here are samples: put your own in their place.
+ *
  * The run is a script (below), so every state of a turn shows without a model. Keeping or undoing a file is the
  * person's, not the script's: one decision per file, held in React state beside the script. To wire in your own agent,
  * keep MatterTurn and Screen, and replace useRun with your stream: a View is what the screen shows at one moment. The
@@ -39,6 +42,7 @@ import {
 } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
 import { Button, type ButtonProps } from "@/components/button";
+import { Composer, FileChip, ModelPicker, type ComposerFile } from "@/components/composer";
 import { FileChanges, type FileChange, type FileDecision } from "@/components/file-changes";
 import type { StepStatus } from "@/components/icons";
 import { ArrowUpIcon, ChevronDownIcon, StopIcon, XIcon } from "@/components/icons";
@@ -50,7 +54,7 @@ import { Popover } from "@/components/popover";
 import { Citation, SourceList, Sources, unlinkCitations, type Source } from "@/components/sources";
 import { Thinking } from "@/components/thinking";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
-import { readDismiss, useDevice, useTransition, useVisibleScreen } from "@/motion";
+import { readDismiss, useDevice, useMaterial, useTransition, useVisibleScreen } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
 /* ---------------------------------------------------------------- the script
@@ -486,8 +490,15 @@ type Ui = {
   receipt: boolean;
   /** The message being written, kept when the frame changes its layout. */
   draft: string;
+  /** Files added to the message being written. */
+  attached: Attached[];
+  model: string;
+  effort: string;
 };
-const UI: Ui = { up: false, runs: false, files: false, receipt: false, draft: "" };
+type Attached = Pick<ComposerFile, "id" | "name" | "size" | "preview">;
+/** A message the person sent after the first ask. */
+type Sent = { text: string; files: Attached[] };
+const UI: Ui = { up: false, runs: false, files: false, receipt: false, draft: "", attached: [], model: "Matter", effort: "Medium" };
 
 /** What Matter is doing at this moment. */
 const doing = (view: View): string => (view.thinking || !view.plan ? "thinking" : (DOING[view.steps.indexOf("running")] ?? "writing the answer"));
@@ -506,8 +517,8 @@ type Chat = {
   frozen: boolean;
   review: Review;
   /** What the person said after the first ask. */
-  asked: string[];
-  send?: (text: string) => void;
+  asked: Sent[];
+  send?: (text: string, files: Attached[]) => void;
   stop?: () => void;
   allow?: () => void;
   deny?: () => void;
@@ -571,10 +582,17 @@ function found({ shows, target }: CallSpec, written: number | null): ReactNode {
 }
 
 /** Everything behind the answer in one grey line that opens: why it broke, the thought, the plan and the calls. */
-function Work({ view, stopped }: { view: View; stopped: boolean }) {
+function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: boolean }) {
   const { coarse } = useDevice();
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [chosen, setOpen] = useState<boolean>();
+  /* On a phone the work is all there is until something is made, so the line stands open and then folds. */
+  const open = chosen ?? (phone && made(view) === "none");
+  const thought = THOUGHT.map((words, i) => (
+    <p key={i} className="m-0 empty:hidden">
+      <Runs runs={reveal([words], view.thought - total(THOUGHT.slice(0, i)))} />
+    </p>
+  ));
   const line = view.approval !== "none" ? DID : stopped ? "The work so far" : sentence(doing(view));
   return (
     <div className="min-w-0">
@@ -602,13 +620,8 @@ function Work({ view, stopped }: { view: View; stopped: boolean }) {
             <SourceList />
           </Sources>
         )}
-        <Thinking active={view.thinking}>
-          {THOUGHT.map((words, i) => (
-            <p key={i} className="empty:hidden">
-              <Runs runs={reveal([words], view.thought - total(THOUGHT.slice(0, i)))} />
-            </p>
-          ))}
-        </Thinking>
+        {/* While the line above already says "Thinking", the words stand under it without saying it twice. */}
+        {phone && !view.plan ? <div className="grid gap-2 text-small text-fg-muted">{thought}</div> : <Thinking active={view.thinking}>{thought}</Thinking>}
         {view.plan && <Plan label="Plan" steps={PLAN.map((label, i) => ({ label, status: view.steps[i]! }))} />}
         {view.calls.length > 0 && (
           <ToolCallGroup>
@@ -663,14 +676,14 @@ function Question({ run, say }: { run: Chat; say: string }) {
 }
 
 /** What Matter did in this turn: the work in one line, one sentence, and the one thing to do. Once answered, the sentence leads. */
-function MatterTurn({ run, question, files }: { run: Chat; question: ReactNode; files?: ReactNode }) {
+function MatterTurn({ run, question, files, phone = false }: { run: Chat; question: ReactNode; files?: ReactNode; phone?: boolean }) {
   const { view, stopped, frozen } = run;
   const { coarse } = useDevice();
   const answered = view.approval === "allowed" || view.approval === "denied";
   const closing = view.approval === "denied" ? LEFT : LIVE;
   const undo = answered && !frozen && !stopped;
 
-  const work = <Work key="work" view={view} stopped={stopped} />;
+  const work = <Work key="work" view={view} stopped={stopped} phone={phone} />;
   const says = view.approval !== "none" && (
     <MessageText key="says">
       <p className={view.words ? "text-fg" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
@@ -700,7 +713,7 @@ function MatterTurn({ run, question, files }: { run: Chat; question: ReactNode; 
 }
 
 /** The whole conversation, the same in every layout: even gaps, on the screen's own margin. */
-function Turns({ run, label, question, files }: { run: Chat; label: string; question: ReactNode; files?: ReactNode }) {
+function Turns({ run, label, question, files, phone }: { run: Chat; label: string; question: ReactNode; files?: ReactNode; phone?: boolean }) {
   const { coarse } = useDevice();
   return (
     <Conversation
@@ -714,10 +727,15 @@ function Turns({ run, label, question, files }: { run: Chat; label: string; ques
       }
     >
       <Message from="user">{ASK}</Message>
-      <MatterTurn run={run} question={question} files={files} />
-      {run.asked.map((text, i) => (
+      <MatterTurn run={run} question={question} files={files} phone={phone} />
+      {run.asked.map(({ text, files: sent }, i) => (
         <Fragment key={i}>
-          <Message from="user">{text}</Message>
+          <Message from="user">
+            {sent.map((file) => (
+              <FileChip key={file.id} name={file.name} size={file.size} preview={file.preview} />
+            ))}
+            {text}
+          </Message>
           <Message>
             <MessageText>{REPLY}</MessageText>
           </Message>
@@ -727,15 +745,134 @@ function Turns({ run, label, question, files }: { run: Chat; label: string; ques
   );
 }
 
+type FieldProps = Pick<ScreenProps, "run" | "ui" | "setUi"> & { quiet?: boolean; onFocus?: () => void };
+
+function Field(props: FieldProps) {
+  return useMaterial() === "matte" ? <FullField {...props} /> : <LineField {...props} />;
+}
+
+const MODELS = [
+  { name: "Matter", note: "Everyday work" },
+  { name: "Matter Fast", note: "Quick answers" },
+  { name: "Matter Deep", note: "Long, hard tasks" },
+];
+
+/** What "@" and "/" offer in this project. */
+const SUGGEST = {
+  "@": [
+    { name: "layout.tsx", note: "src/app" },
+    { name: "package.json", note: "Project root" },
+    { name: "Halo site", note: "Project" },
+  ],
+  "/": [
+    { name: "review", note: "Read the changes" },
+    { name: "test", note: "Write and run tests" },
+    { name: "deploy", note: "Put it live" },
+  ],
+};
+
+/** What the sample hears. A real app opens the microphone here and puts what it hears in the field. */
+const HEARD = "Check the other sites for the same font import.".split(" ");
+
+function useSampleVoice(text: string, setText: (text: string) => void) {
+  const [listening, setListening] = useState(false);
+  const [level, setLevel] = useState(0);
+  const before = useRef("");
+  useEffect(() => {
+    if (!listening) return;
+    let beat = 0;
+    const timer = window.setInterval(() => {
+      beat++;
+      const words = Math.floor(beat / 3);
+      const speaking = words <= HEARD.length;
+      setLevel(speaking ? 0.25 + 0.6 * Math.abs(Math.sin(beat * 1.7) * Math.cos(beat * 0.6)) : 0);
+      if (speaking) setText([before.current, ...HEARD.slice(0, words)].filter(Boolean).join(" "));
+    }, 90);
+    return () => window.clearInterval(timer);
+  }, [listening]);
+  return {
+    listening,
+    level,
+    onStart: () => {
+      before.current = text;
+      setListening(true);
+    },
+    onDone: () => setListening(false),
+    onCancel: () => {
+      setListening(false);
+      setText(before.current);
+    },
+  };
+}
+
+/** Matte's field: the Composer, whose draft, files and model the screen keeps across its layouts. */
+function FullField({ run, ui, setUi, quiet = false, onFocus }: FieldProps) {
+  const { model, effort, attached } = ui;
+  const voice = useSampleVoice(ui.draft, (draft) => setUi({ draft }));
+  const next = useRef(0);
+  const uid = useId();
+  const add = (picked: File[]) =>
+    setUi({
+      attached: [
+        ...attached,
+        ...picked.map((file) => ({
+          id: `${uid}-${next.current++}`,
+          name: file.name,
+          size: file.size,
+          preview: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+        })),
+      ],
+    });
+  const files = attached.map((file) => ({
+    ...file,
+    onRemove: () => {
+      if (file.preview) URL.revokeObjectURL(file.preview);
+      setUi({ attached: attached.filter((f) => f.id !== file.id) });
+    },
+  }));
+  return (
+    <Composer
+      aria-label="Message Matter"
+      placeholder="Message Matter"
+      autoComplete="off"
+      disabled={run.frozen}
+      quiet={quiet}
+      value={ui.draft}
+      onChange={(e) => setUi({ draft: e.target.value })}
+      onFocus={onFocus}
+      streaming={working(run)}
+      onStop={run.stop}
+      onSend={(text) => {
+        run.send?.(text, attached);
+        setUi({ draft: "", attached: [], receipt: false });
+      }}
+      files={files}
+      onFiles={add}
+      suggest={SUGGEST}
+      voice={run.frozen ? undefined : voice}
+      tools={
+        run.frozen ? undefined : (
+          <ModelPicker
+            models={MODELS}
+            value={model}
+            onValueChange={(model) => setUi({ model })}
+            effort={{ levels: ["Low", "Medium", "High"], value: effort, onValueChange: (effort) => setUi({ effort }) }}
+          />
+        )
+      }
+    />
+  );
+}
+
 /** The message field: one line at rest, taller as the words wrap, with Send or Stop in its end corner. */
-function Field({ run, ui, setUi, quiet = false, onFocus }: Pick<ScreenProps, "run" | "ui" | "setUi"> & { quiet?: boolean; onFocus?: () => void }) {
+function LineField({ run, ui, setUi, quiet = false, onFocus }: FieldProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const streaming = working(run);
   const text = ui.draft.trim();
   const ready = !streaming && !run.frozen && text !== "";
   const send = () => {
     if (!ready) return;
-    run.send?.(text);
+    run.send?.(text, []);
     setUi({ draft: "", receipt: false });
   };
   return (
@@ -857,7 +994,9 @@ function Strip({ stage, changed }: { stage: Stage; changed: number }) {
  * The work on its ground: the site, or the changed files with nothing drawn around them. A decision on a file keeps the
  * files in view when the preview arrives, and while the question waits there is no Keep all, so the answer stays the one accent.
  */
-function Ground({ run, setUi, shown, className, children }: Pick<ScreenProps, "run" | "setUi" | "shown"> & { className: string; children?: ReactNode }) {
+function Ground({ run, ui, setUi, shown, className, children }: Pick<ScreenProps, "run" | "ui" | "setUi" | "shown"> & { className: string; children?: ReactNode }) {
+  /* A message ready to send takes the one ink button, so Keep steps back. */
+  const ready = useMaterial() === "matte" && !working(run) && ui.draft.trim() !== "";
   if (shown === "site") return <Site />;
   const { decide, changes } = run.review;
   return (
@@ -876,6 +1015,7 @@ function Ground({ run, setUi, shown, className, children }: Pick<ScreenProps, "r
             })
           }
           summary={run.view.approval !== "pending"}
+          quiet={ready}
         />
       </div>
     </div>
@@ -1219,7 +1359,7 @@ function Phone(screen: ScreenProps) {
               className="flex min-h-0 flex-1 flex-col"
               onFocus={() => !ui.up && setUi({ up: true })}
             >
-              <Turns run={run} label={label} question={question} files={files} />
+              <Turns run={run} label={label} question={question} files={files} phone />
             </div>
           </motion.div>
         </div>
@@ -1358,8 +1498,8 @@ export function AgentChat({ finished = false, label = "Conversation with Matter"
 function LiveChat({ label, again, restart }: { label: string; again: boolean; restart: () => void }) {
   const { view, stopped, allow, deny, undo, stop } = useRun();
   const review = useReview();
-  const [asked, setAsked] = useState<string[]>([]);
-  const send = (text: string) => setAsked((all) => [...all, text]);
+  const [asked, setAsked] = useState<Sent[]>([]);
+  const send = (text: string, files: Attached[]) => setAsked((all) => [...all, { text, files }]);
   return <Screen label={label} again={again} run={{ view, stopped, frozen: false, review, asked, send, stop, allow, deny, undo, restart }} />;
 }
 

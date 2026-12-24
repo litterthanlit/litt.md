@@ -74,6 +74,7 @@ const screen = useVisibleScreen(compact);
     [["⌘Enter", "Ctrl+Enter"], "Sends from the field. While the answer streams it sends nothing."],
     [["Enter"], "Sends where this world sends on Enter, and otherwise adds a new line. While the answer streams it sends nothing."],
     [["Shift+Enter"], "Starts a new line."],
+    [["ArrowUp"], "In an empty field with no list open, brings back the last message sent."],
     [["@", "/"], "Offers files or skills above the field. Up and Down choose, Enter or Tab writes the name, and Esc closes the list."],
     [["Esc"], "Stops the answer while it streams and the field has focus."],
     [["Tab"], "Moves through each chip's remove button, the field, your tools and Send. A disabled Send is skipped."],
@@ -81,7 +82,7 @@ const screen = useVisibleScreen(compact);
   ],
   a11y: [
     "The field is a real textarea with a visually hidden label (the aria-label prop, \"Message\" by default). The placeholder is never the name.",
-    "Send and Stop are one button whose name changes, so focus stays on it when they swap. After Send or Stop is pressed, focus goes back to the field. If the answer ends while Stop has focus, focus moves to the field instead of falling to the page.",
+    "Send and Stop are one button whose name changes, so focus stays on it when they swap. After Send or Stop is pressed from the keyboard or a mouse, focus goes back to the field; after a tap it is left alone, so the keyboard does not open. If the answer ends while Stop has focus, focus moves to the field instead of falling to the page.",
     "A disabled Send is out of the Tab order and says nothing about why, so say it next to the composer: an approval is waiting, the thread is archived.",
     "Enter never sends while an input method is composing (isComposing, or the keyCode 229 that Safari reports), so confirming a candidate in Japanese or Chinese does not send half a word.",
     "The chips are a list, and each remove button is named for its file (\"Remove brief.pdf\"). A polite message says \"Attached\" and \"Removed\". An upload's percent is read with the chip (\"uploading 64 percent\") and is not announced on every change.",

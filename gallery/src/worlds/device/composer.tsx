@@ -63,7 +63,7 @@ export function ComposerDeviceBody({ className, disabled, big, chips, label, are
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
+            variant={send.streaming || send.quiet ? "secondary" : "primary"}
             size={size}
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}

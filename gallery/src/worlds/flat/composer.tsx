@@ -50,7 +50,7 @@ export function ComposerFlatBody({ className, disabled, big, chips, label, areaI
             {tools}
             <Button
               ref={send.ref}
-              variant={send.streaming ? "secondary" : "primary"}
+              variant={send.streaming || send.quiet ? "secondary" : "primary"}
               size={size}
               type="button"
               icon={send.streaming ? <StopIcon /> : undefined}
