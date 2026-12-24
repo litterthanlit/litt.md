@@ -19,6 +19,8 @@
  *   Every cover shares one shape, so the rows stay even.
  * - Never a second picture on hover, a badge over the picture, or a picture that zooms.
  * - Motion: none of its own. The Card's fill fades on the instant tier.
+ * - PrintFrame: a print on a store's screens, the art under a white mat in a thin frame that hangs on the page. The
+ *   frame's colour and the art are the product's, so forced colors leaves them alone.
  */
 import type { ReactNode } from "react";
 import { Card, CardBody, CardCover, CardLink, CardTitle } from "@/components/card";
@@ -113,6 +115,48 @@ export function optionsFor(product: Product, picks: Record<string, string>): Pro
       }),
     ),
   }));
+}
+
+/* ----------------------------------------------------------------- a framed print */
+
+/** The frame a print hangs in when its product names no colour. */
+const FRAME = "#1c1b1a"; // matter-allow: user data, a frame's color
+
+/** The colour of the frame picked: the swatch of the pick in an option named for the frame, else of its first value. */
+export function frameColor(product: Product, picks: Record<string, string> = {}): string | undefined {
+  const option = product.options.find((o) => /frame/i.test(o.name));
+  return (option?.values.find((v) => v.value === picks[option.name]) ?? option?.values[0])?.swatch?.color;
+}
+
+/** The `sizes` of a picture cropped to a square `wide` pixels across (`narrow` vw on a small screen): a picture wider than it is tall is fetched wider, so the crop stays sharp. */
+export function squareSizes(image: ProductImage, wide: number, narrow: number): string {
+  const by = image.width && image.height ? Math.max(1, image.width / image.height) : 1;
+  return `(min-width: 52rem) ${Math.round(wide * by)}px, ${Math.round(narrow * by)}vw`;
+}
+
+export type PrintFrameProps = {
+  /** The frame's colour, any CSS colour. Black by default. */
+  color?: string;
+  /** The art, square: a Media at 1/1 with no radius. */
+  children: ReactNode;
+  /** Extra classes for the frame, such as a width. */
+  className?: string;
+};
+
+/** A print: the art under a white mat, in a thin frame. It takes the width of where it sits. Give it the shadow it hangs on. */
+export function PrintFrame({ color = FRAME, children, className = "" }: PrintFrameProps) {
+  return (
+    <span
+      className={
+        "block w-full p-[2.4%] forced-color-adjust-none forced-colors:outline " +
+        className
+      }
+      style={{ backgroundColor: color }}
+    >
+      {/* The mat is paper in the picture, so it stays white in the dark too. */}
+      <span className="block bg-[color-mix(in_srgb,white_70%,linen)] px-[11%] pt-[11%] pb-[13%]">{children}</span>
+    </span>
+  );
 }
 
 /* ----------------------------------------------------------------- the card */

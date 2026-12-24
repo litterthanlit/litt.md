@@ -1550,13 +1550,13 @@ const COPY = {
   },
   product: {
     title: "Product block",
-    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox.",
-    docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Mount the Toaster once near your root.",
+    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colours and Add to cart.",
+    docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Or pass your own as product; under Matte its pictures are the art alone, since the page draws the frame. Mount the Toaster once near your root.",
   },
   collection: {
     title: "Collection block",
-    description: "A store's products as a grid: the title and the count, a filter row with what to show and the order, product cards with no buy buttons (two across on a phone), an empty state for a filter with nothing in it, and the cart as a sheet.",
-    docs: "Import Collection from components/matter-blocks/collection and render it as a page's content. The products sit at the top of the file: replace them with yours, or with the ones the shopify item's toProduct maps from a collection.",
+    description: "A store's products as a grid: the title and the count, a filter row with what to show and the order, product cards with no buy buttons (two across on a phone), an empty state for a filter with nothing in it, and the cart as a sheet. Under Matte it is the count of prints in words over a wall of framed prints, with one menu for what to show and the order.",
+    docs: "Import Collection from components/matter-blocks/collection and render it as a page's content. The products sit at the top of the file: replace them with yours, or with the ones the shopify item's toProduct maps from a collection. Or pass your own as products; under Matte each first picture is the art alone, since the page draws the frame.",
   },
   "case-study": {
     title: "Case study block",

@@ -22,6 +22,8 @@
  * - Empty: the Empty state, "Your cart is empty", and one secondary action back to the products. No Check out.
  * - CartButton: the header's way in, a ghost button with the bag icon and the count in tabular figures, named "Cart, 3 items".
  *   The count is a Rolling number, so an add is seen where the cart lives.
+ *   With `word` it is the quiet word "Cart" in grey, the count said in words once something is in it ("Cart, two items"),
+ *   for a page where the bag and a figure would be too much.
  * - AddToCart: the product's primary action. While the add is in flight the Button is pending (in Press it stays down; elsewhere it spins); then it says
  *   "Added" with a check for 2s, colors and the label only (the box never changes size, both labels share one cell).
  *   Sold out, it is a disabled "Sold out". The page fires its own toast ("Added Open water", with View cart); the cart
@@ -39,6 +41,7 @@ import { NumberField } from "@/components/number-field";
 import { formatMoney, multiplyMoney, sumMoney, Price, type Money } from "@/components/price";
 import type { ProductImage } from "@/components/product-card";
 import { RollingNumber } from "@/components/stat";
+import { inWords } from "@/motion/words";
 import { Empty } from "@/components/states";
 import { toast } from "@/components/toast";
 
@@ -329,11 +332,30 @@ export type CartButtonProps = {
   onClick: () => void;
   /** sm in a header (the default), md beside md controls. */
   size?: Exclude<ButtonSize, "lg">;
+  /** The quiet word "Cart" in place of the bag, with the count in words once something is in it. */
+  word?: boolean;
   className?: string;
 };
 
 /** The header's way into the cart: the bag and the count, which rolls when it changes. */
-export function CartButton({ count, onClick, size = "sm", className = "" }: CartButtonProps) {
+export function CartButton({ count, onClick, size = "sm", word = false, className = "" }: CartButtonProps) {
+  if (word) {
+    return (
+      <button
+        type="button"
+        aria-label={count ? undefined : "Cart, no items"}
+        aria-haspopup="dialog"
+        onClick={onClick}
+        className={
+          "matter-press matter-target relative min-h-11 min-w-11 cursor-pointer rounded-control text-end text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+          className
+        }
+      >
+        {count ? `Cart, ${inWords(count)} ${count === 1 ? "item" : "items"}` : "Cart"}
+      </button>
+    );
+  }
   return (
     <Button
       variant="ghost"

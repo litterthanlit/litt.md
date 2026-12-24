@@ -92,7 +92,7 @@
     },
     "cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "case-study": {
       "version": "2027.03.17",
@@ -132,7 +132,7 @@
     },
     "collection": {
       "version": "2027.03.18",
-      "hash": "034776f10d33a08f"
+      "hash": "49e6e7856a2abb9e"
     },
     "color-picker": {
       "version": "2027.03.11",
@@ -284,7 +284,7 @@
     },
     "device-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "device-chart": {
       "version": "2027.03.18",
@@ -499,8 +499,8 @@
       "hash": "207deac69497e0bc"
     },
     "device-product-card": {
-      "version": "2026.12.29",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "device-progress": {
       "version": "2027.03.11",
@@ -748,7 +748,7 @@
     },
     "flat-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "flat-chart": {
       "version": "2027.03.18",
@@ -963,8 +963,8 @@
       "hash": "207deac69497e0bc"
     },
     "flat-product-card": {
-      "version": "2026.12.28",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "flat-progress": {
       "version": "2027.03.11",
@@ -1204,7 +1204,7 @@
     },
     "heat-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "heat-chart": {
       "version": "2027.03.18",
@@ -1403,8 +1403,8 @@
       "hash": "207deac69497e0bc"
     },
     "heat-product-card": {
-      "version": "2026.12.29",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "heat-progress": {
       "version": "2027.03.11",
@@ -1652,7 +1652,7 @@
     },
     "matte-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "matte-chart": {
       "version": "2027.03.18",
@@ -1847,8 +1847,8 @@
       "hash": "207deac69497e0bc"
     },
     "matte-product-card": {
-      "version": "2026.12.28",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "matte-progress": {
       "version": "2027.03.11",
@@ -2080,7 +2080,7 @@
     },
     "plain-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "plain-chart": {
       "version": "2027.03.18",
@@ -2275,8 +2275,8 @@
       "hash": "207deac69497e0bc"
     },
     "plain-product-card": {
-      "version": "2026.12.29",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "plain-progress": {
       "version": "2027.03.11",
@@ -2472,7 +2472,7 @@
     },
     "press-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "press-chart": {
       "version": "2027.03.18",
@@ -2671,8 +2671,8 @@
       "hash": "207deac69497e0bc"
     },
     "press-product-card": {
-      "version": "2026.12.29",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "press-progress": {
       "version": "2027.03.11",
@@ -2803,12 +2803,12 @@
       "hash": "207deac69497e0bc"
     },
     "product": {
-      "version": "2027.03.17",
-      "hash": "09df3654770dd504"
+      "version": "2027.03.18",
+      "hash": "ab9b2baf22e3e2d0"
     },
     "product-card": {
-      "version": "2026.12.29",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "progress": {
       "version": "2027.03.11",
@@ -2884,7 +2884,7 @@
     },
     "rack-cart": {
       "version": "2027.03.18",
-      "hash": "4f83b1657d5e35d7"
+      "hash": "e92c09f18cc8dfd1"
     },
     "rack-chart": {
       "version": "2027.03.18",
@@ -3087,8 +3087,8 @@
       "hash": "207deac69497e0bc"
     },
     "rack-product-card": {
-      "version": "2026.12.29",
-      "hash": "7d7d391ed10df43d"
+      "version": "2027.03.18",
+      "hash": "6cc897caf0f1c38c"
     },
     "rack-progress": {
       "version": "2027.03.11",
