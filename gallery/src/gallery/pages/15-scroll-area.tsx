@@ -221,8 +221,8 @@ function ClientPanelDemo() {
                     aria-current={current || undefined}
                     onClick={() => setPicked(c.name)}
                     className={
-                      "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small " +
-                      "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+                      "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small matter-press matter-press-wide " +
+                      "[-webkit-tap-highlight-color:transparent] " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
                       "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")
@@ -411,8 +411,8 @@ function CrewPanelDemo() {
                     aria-current={current || undefined}
                     onClick={() => setPicked(c.name)}
                     className={
-                      "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small " +
-                      "[-webkit-tap-highlight-color:transparent] transition-colors duration-(--dur-instant) ease-matter " +
+                      "flex h-control-md w-full cursor-pointer items-center gap-3 rounded-control px-3 text-left text-small matter-press matter-press-wide " +
+                      "[-webkit-tap-highlight-color:transparent] " +
                       "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
                       "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
                       (current ? "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] text-fg" : "text-fg-muted hover:text-fg")

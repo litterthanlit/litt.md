@@ -159,13 +159,13 @@ const rowFill =
   PRESS_FILL;
 
 const rowOpen =
-  "flex min-h-14 min-w-0 flex-1 cursor-pointer matter-press matter-press-wide items-center gap-4 rounded-control px-4 py-2 text-left " +
+  "flex min-h-14 min-w-0 flex-[1_1_6.5rem] cursor-pointer matter-press matter-press-wide flex-wrap items-center gap-x-4 gap-y-0.5 rounded-control px-4 py-2 text-left " +
   "[-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function RowText({ item }: { item: ListItem }) {
   return (
     <>
-      <span className="grid min-w-0 flex-1 gap-0.5">
+      <span className="grid min-w-0 flex-[1_1_5rem] gap-0.5">
         <span className="truncate text-body font-title text-fg">{item.title}</span>
         {item.line && <span className="truncate text-caption font-normal text-fg-subtle">{item.line}</span>}
       </span>
@@ -186,7 +186,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", childr
   return (
     <ul data-depth-part="list" data-list-rows="" aria-label={label} className={"grid w-full " + className}>
       {items.map((item) => (
-        <li key={item.id} className={"group/row flex items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
+        <li key={item.id} className={"group/row flex flex-wrap items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
           {item.href ? (
             <a href={item.href} className={rowOpen}>
               <RowText item={item} />

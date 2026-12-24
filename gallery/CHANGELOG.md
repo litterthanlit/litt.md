@@ -8,6 +8,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 - **changed** `card`, `scroll-area`, `press-card`, `flat-card`, `device-card`, `plain-card`, `rack-card`, `heat-card`, `matte-card`, `press-scroll-area`, `flat-scroll-area`, `device-scroll-area`, `plain-scroll-area`, `rack-scroll-area`, `heat-scroll-area`, `matte-scroll-area`: Plain draws its own, and other worlds look as before. A card is a square sheet inside a hairline with no fill on the cover or on hover and an underlined link for a title, and the scroll thumb is a solid square bar. Nothing to change in your code.
 - **fixed** `card`, `matte-card`: In Matte a `lit` card or cover was drawn as the black key, so its words could not be read. It is now paper like any other. Nothing to change in your code.
+- **fixed** `list`, `details`, `rule-builder`, `press-list`, `press-details`, `press-rule-builder`, `flat-list`, `flat-details`, `flat-rule-builder`, `device-list`, `device-details`, `device-rule-builder`, `plain-list`, `plain-details`, `plain-rule-builder`, `rack-list`, `rack-details`, `rack-rule-builder`, `heat-list`, `heat-details`, `heat-rule-builder`, `matte-list`, `matte-details`, `matte-rule-builder`: At large text on a phone, a list row puts its value and its action under the name, a details card puts its action under the title, and a narrow rule puts its field on a line of its own. Normal sizes look as before.
 
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
