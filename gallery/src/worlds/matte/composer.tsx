@@ -54,7 +54,7 @@ export function ComposerMatteBody({ className, disabled, big, chips, label, area
           <div className="flex min-w-0 items-center gap-3">
             <Button variant="ghost" size={size} type="button" icon={<XIcon />} aria-label="Cancel" onClick={voice.onCancel} />
             <Voice level={voice.level ?? 0} />
-            <Button ref={voice.done} variant="primary" size={size} type="button" icon={<CheckIcon />} aria-label="Use these words" className="rounded-pill!" onClick={voice.onDone} />
+            <Button ref={voice.done} variant={send.quiet ? "secondary" : "primary"} size={size} type="button" icon={<CheckIcon />} aria-label="Use these words" className="rounded-pill!" onClick={voice.onDone} />
           </div>
         ) : (
           <div className="flex min-w-0 flex-wrap items-center gap-1">
@@ -64,7 +64,7 @@ export function ComposerMatteBody({ className, disabled, big, chips, label, area
               {voice && !send.streaming && <Button ref={voice.start} variant="ghost" size={size} type="button" icon={<MicIcon />} aria-label="Speak" disabled={disabled} onClick={voice.onStart} />}
               <Button
                 ref={send.ref}
-                variant={send.streaming ? "secondary" : "primary"}
+                variant={send.streaming || send.quiet ? "secondary" : "primary"}
                 size={size}
                 type="button"
                 icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
