@@ -13,6 +13,7 @@ import { Details, DetailsItem } from "@/components/details";
 import { ChevronDownIcon } from "@/components/icons";
 import { FileChanges } from "@/components/file-changes";
 import { Form } from "@/components/form";
+import { Funnel } from "@/components/funnel";
 import { Header } from "@/components/header";
 import { TextField } from "@/components/input";
 import { Kbd } from "@/components/kbd";
@@ -23,6 +24,7 @@ import { Message, MessageText } from "@/components/message";
 import { ParallelAgents } from "@/components/parallel-agents";
 import { Price } from "@/components/price";
 import { ProductCard } from "@/components/product-card";
+import { RangeChart, type RangeChartBar } from "@/components/range-chart";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/resizable";
 import { RuleBuilder } from "@/components/rule-builder";
 import { ScrollArea } from "@/components/scroll-area";
@@ -45,6 +47,9 @@ function Narrow({ className, children }: { className: string; children: ReactNod
     </div>
   );
 }
+
+/* Twelve weeks of visitors, with a launch in the fifth. */
+const WEEKS: RangeChartBar[] = [820, 870, 910, 890, 2400, 1900, 1500, 1320, 1240, 1280, 1350, 1410].map((value, i) => ({ label: `Week ${i + 1}`, value }));
 
 const SMALL: Record<string, () => ReactNode> = {
   accordion: () => (
@@ -139,6 +144,18 @@ const SMALL: Record<string, () => ReactNode> = {
       />
     </div>
   ),
+  funnel: () => (
+    <Funnel
+      className="w-full"
+      label="Store, this month"
+      steps={[
+        { label: "Visited", value: 18240 },
+        { label: "Signed up", value: 6930 },
+        { label: "Paid", value: 748 },
+      ]}
+    />
+  ),
+  "range-chart": () => <RangeChart className="w-full" label="Visitors" unit="visitors" bars={WEEKS} defaultValue={[4, 7]} height={36} />,
   kbd: () => (
     <div className="flex flex-wrap items-center justify-center gap-2">
       <span className="flex gap-1">
