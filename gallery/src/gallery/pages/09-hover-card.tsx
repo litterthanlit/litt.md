@@ -1,7 +1,7 @@
 import { Avatar } from "@/components/avatar";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/hover-card";
 import { Tag } from "@/components/tag";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, type PageDocs, type PageMeta, useDemoHref } from "../kit";
 
 export const meta: PageMeta = {
   id: "hover-card",
@@ -57,12 +57,13 @@ const link =
   "inline-flex min-h-6 items-center rounded-control text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:decoration-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 function PersonDemo() {
+  const here = useDemoHref("hover-card");
   return (
     <p className="max-w-lg text-center text-reading text-balance text-fg-muted">
       Deployed to production by{" "}
       <HoverCard>
         <HoverCardTrigger>
-          <a href="#hover-card" className={link}>
+          <a href={here} className={link}>
             Ines Duarte
           </a>
         </HoverCardTrigger>
@@ -92,13 +93,14 @@ const PROJECTS = [
 ] as const;
 
 function ProjectsDemo() {
+  const here = useDemoHref("hover-card");
   return (
     <ul aria-label="Projects" className="grid w-full max-w-md">
       {PROJECTS.map((p) => (
         <li key={p.id} className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
           <HoverCard>
             <HoverCardTrigger>
-              <a href="#hover-card" className={link + " text-small"}>
+              <a href={here} className={link + " text-small"}>
                 {p.name}
               </a>
             </HoverCardTrigger>
@@ -123,12 +125,13 @@ function ProjectsDemo() {
 /* ---------- Device's own (plans/024, phase 3): who recorded a take, and each take behind its name ---------- */
 
 function RecordistDemo() {
+  const here = useDemoHref("hover-card");
   return (
     <p className="max-w-lg text-center text-reading text-balance text-fg-muted">
       take_04.wav was recorded by{" "}
       <HoverCard>
         <HoverCardTrigger>
-          <a href="#hover-card" className={link}>
+          <a href={here} className={link}>
             Ines Duarte
           </a>
         </HoverCardTrigger>
@@ -158,13 +161,14 @@ const TAKES = [
 ] as const;
 
 function TakesDemo() {
+  const here = useDemoHref("hover-card");
   return (
     <ul aria-label="Takes" className="grid w-full max-w-md">
       {TAKES.map((t) => (
         <li key={t.id} className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
           <HoverCard>
             <HoverCardTrigger>
-              <a href="#hover-card" className={link + " text-small"}>
+              <a href={here} className={link + " text-small"}>
                 {t.name}
               </a>
             </HoverCardTrigger>
@@ -189,12 +193,13 @@ function TakesDemo() {
 /* ---------- Flat's own (plans/024, phase 3): a reader behind their reply ---------- */
 
 function ReaderDemo() {
+  const here = useDemoHref("hover-card");
   return (
     <p className="max-w-lg text-center text-reading text-balance text-fg-muted">
       A reply to issue 13 from{" "}
       <HoverCard>
         <HoverCardTrigger>
-          <a href="#hover-card" className={link}>
+          <a href={here} className={link}>
             Mara Lindqvist
           </a>
         </HoverCardTrigger>

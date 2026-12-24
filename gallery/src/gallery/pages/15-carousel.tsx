@@ -4,7 +4,7 @@ import { Carousel, CarouselContent, CarouselControls, CarouselItem } from "@/com
 import { Lightbox } from "@/components/lightbox";
 import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Media } from "@/components/media";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, type PageDocs, type PageMeta, useDemoHref } from "../kit";
 import { SERIES } from "../plates";
 
 export const meta: PageMeta = {
@@ -102,6 +102,7 @@ const WORK: { id: string; name: string; note: string; cover: CoverName }[] = [
 ];
 
 function CardsDemo() {
+  const here = useDemoHref("carousel");
   return (
     <Carousel label="Recent work" perView="three" className="w-full">
       <CarouselContent>
@@ -113,7 +114,7 @@ function CardsDemo() {
               </CardCover>
               <CardBody>
                 <CardTitle>
-                  <CardLink href="#carousel">{work.name}</CardLink>
+                  <CardLink href={here}>{work.name}</CardLink>
                 </CardTitle>
                 <CardDescription>{work.note}</CardDescription>
               </CardBody>
@@ -185,6 +186,7 @@ const DAY_TAKES: { id: string; name: string; note: string; seed: number }[] = [
 ];
 
 function TakesStripDemo() {
+  const here = useDemoHref("carousel");
   return (
     <Carousel label="Today's takes" perView="three" className="w-full">
       <CarouselContent>
@@ -196,7 +198,7 @@ function TakesStripDemo() {
               </CardCover>
               <CardBody>
                 <CardTitle>
-                  <CardLink href="#carousel">{take.name}</CardLink>
+                  <CardLink href={here}>{take.name}</CardLink>
                 </CardTitle>
                 <CardDescription>{take.note}</CardDescription>
               </CardBody>
@@ -236,6 +238,7 @@ const POSTS: { id: string; name: string; note: string }[] = [
 ];
 
 function PostStripDemo() {
+  const here = useDemoHref("carousel");
   return (
     <Carousel label="Recent posts" perView="three" className="w-full">
       <CarouselContent>
@@ -249,7 +252,7 @@ function PostStripDemo() {
                 </CardCover>
                 <CardBody>
                   <CardTitle>
-                    <CardLink href="#carousel">{post.name}</CardLink>
+                    <CardLink href={here}>{post.name}</CardLink>
                   </CardTitle>
                   <CardDescription>{post.note}</CardDescription>
                 </CardBody>

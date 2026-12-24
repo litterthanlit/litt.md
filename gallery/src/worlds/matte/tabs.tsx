@@ -9,7 +9,7 @@ import type { TabsListBodyProps, TabsTriggerBodyProps } from "@/components/tabs"
 /** The list is a hairline under a scrolling row. */
 export function TabsListMatteBody({ className, rootProps }: TabsListBodyProps) {
   return (
-    <div data-body="matte" className="relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-(--matte-ring-w) after:bg-(--line)">
+    <div data-body="matte" className="relative before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-(--matte-ring-w) before:bg-(--line)">
       <TabsPrimitive.List className={"flex w-full gap-1 overflow-x-auto [scrollbar-width:none] " + className} {...rootProps} />
     </div>
   );

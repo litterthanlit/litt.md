@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { BarList, type BarListItem } from "@/components/bar-list";
 import { Kbd } from "@/components/kbd";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, type PageDocs, type PageMeta, useDemoHref } from "../kit";
 
 export const meta: PageMeta = {
   id: "bar-list",
@@ -138,17 +138,18 @@ function ReposDemo() {
 }
 
 function PagesDemo() {
+  const here = useDemoHref("bar-list");
   return (
     <BarList
       className="w-full max-w-xl"
       label="Pages by visits"
       unit={["visit", "visits"]}
       items={[
-        { label: "/", value: 18240, href: "#bar-list" },
-        { label: "/work", value: 9870, href: "#bar-list" },
-        { label: "/work/halden-gallery", value: 6415, href: "#bar-list" },
-        { label: "/journal", value: 4102, href: "#bar-list" },
-        { label: "/contact", value: 1236, href: "#bar-list" },
+        { label: "/", value: 18240, href: here },
+        { label: "/work", value: 9870, href: here },
+        { label: "/work/halden-gallery", value: 6415, href: here },
+        { label: "/journal", value: 4102, href: here },
+        { label: "/contact", value: 1236, href: here },
       ]}
     />
   );
@@ -261,17 +262,18 @@ function ScenesDemo() {
 }
 
 function TakePlaysDemo() {
+  const here = useDemoHref("bar-list");
   return (
     <BarList
       className="w-full max-w-xl"
       label="Takes by plays in the library"
       unit={["play", "plays"]}
       items={[
-        { label: "take_04.wav", value: 1824, href: "#bar-list" },
-        { label: "Mix · take_04", value: 987, href: "#bar-list" },
-        { label: "dawn_chorus.wav", value: 641, href: "#bar-list" },
-        { label: "room_tone_01.wav", value: 410, href: "#bar-list" },
-        { label: "take_05.wav", value: 123, href: "#bar-list" },
+        { label: "take_04.wav", value: 1824, href: here },
+        { label: "Mix · take_04", value: 987, href: here },
+        { label: "dawn_chorus.wav", value: 641, href: here },
+        { label: "room_tone_01.wav", value: 410, href: here },
+        { label: "take_05.wav", value: 123, href: here },
       ]}
     />
   );

@@ -11,7 +11,7 @@ import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
-import { takeAddress } from "./route";
+import { routeHref, takeAddress } from "./route";
 import { UsedIn } from "./used-in";
 import { isScreen } from "./sections";
 import { Segmented } from "@/components/segmented";
@@ -508,6 +508,12 @@ export function PageTitle({ id, title, lede, className = "" }: { id: string; tit
       <p className="text-fg-subtle">{lede}</p>
     </div>
   );
+}
+
+/** Where a demo's own link goes: a real page of the current world, since a bare "#id" names nothing and opens nothing. */
+export function useDemoHref(id: string): string {
+  const world = useContext(WorldContext);
+  return routeHref(world ? `${world}/${id}` : id);
 }
 
 /** A block's links point at an app's routes. In the gallery they go nowhere, and must not move its own hash. */

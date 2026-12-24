@@ -8,7 +8,7 @@ import { Stat } from "@/components/stat";
 import { Tag } from "@/components/tag";
 import { toast, Toaster } from "@/components/toast";
 import { GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, type Plate } from "@/gallery/plates";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, type PageDocs, type PageMeta, useDemoHref } from "../kit";
 
 export const meta: PageMeta = {
   id: "card",
@@ -150,6 +150,7 @@ const SITES: Site[] = [
 /* ---------- (a) Linked cards ---------- */
 
 function SiteCard({ site }: { site: Site }) {
+  const here = useDemoHref("card");
   return (
     <Card as="li" cover="inset">
       <CardCover>
@@ -157,7 +158,7 @@ function SiteCard({ site }: { site: Site }) {
       </CardCover>
       <CardBody>
         <CardTitle>
-          <CardLink href="#card">{site.name}</CardLink>
+          <CardLink href={here}>{site.name}</CardLink>
         </CardTitle>
         <CardDescription>{site.note}</CardDescription>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-4">
@@ -200,6 +201,7 @@ function OneCardDemo() {
 /* ---------- (b) Cover styles ---------- */
 
 function CoverStylesDemo() {
+  const here = useDemoHref("card");
   return (
     <div className="@container w-full">
       <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
@@ -209,7 +211,7 @@ function CoverStylesDemo() {
           </CardCover>
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Inset cover</CardLink>
+              <CardLink href={here}>Inset cover</CardLink>
             </CardTitle>
             <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
           </CardBody>
@@ -221,7 +223,7 @@ function CoverStylesDemo() {
           </CardCover>
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Full-bleed cover</CardLink>
+              <CardLink href={here}>Full-bleed cover</CardLink>
             </CardTitle>
             <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
           </CardBody>
@@ -230,7 +232,7 @@ function CoverStylesDemo() {
         <Card as="li">
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">INV-0412</CardLink>
+              <CardLink href={here}>INV-0412</CardLink>
             </CardTitle>
             <CardDescription>Halden Gallery, due 24 Oct</CardDescription>
             <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€4,800.00</p>
@@ -247,6 +249,7 @@ function CoverStylesDemo() {
 /* ---------- (c) Light, and a card that is not a link ---------- */
 
 function LightDemo() {
+  const here = useDemoHref("card");
   return (
     <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" lit>
@@ -265,7 +268,7 @@ function LightDemo() {
         <CardCover lit />
         <CardBody>
           <CardTitle>
-            <CardLink href="#card">Motion study: light</CardLink>
+            <CardLink href={here}>Motion study: light</CardLink>
           </CardTitle>
           <CardDescription>The cover carries the light. It falls from the top and never moves.</CardDescription>
         </CardBody>
@@ -401,6 +404,7 @@ const POSTS: { id: string; name: string; note: string; status: string; tone: Sit
 ];
 
 function PostCard({ post, plate }: { post: (typeof POSTS)[number]; plate: Plate }) {
+  const here = useDemoHref("card");
   return (
     <Card as="li" cover="inset">
       <CardCover>
@@ -408,7 +412,7 @@ function PostCard({ post, plate }: { post: (typeof POSTS)[number]; plate: Plate 
       </CardCover>
       <CardBody>
         <CardTitle>
-          <CardLink href="#card">{post.name}</CardLink>
+          <CardLink href={here}>{post.name}</CardLink>
         </CardTitle>
         <CardDescription>{post.note}</CardDescription>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-4">
@@ -447,6 +451,7 @@ function FlatOneCardDemo() {
 }
 
 function FlatCoverStylesDemo() {
+  const here = useDemoHref("card");
   return (
     <div className="@container w-full">
       <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
@@ -456,7 +461,7 @@ function FlatCoverStylesDemo() {
           </CardCover>
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Inset cover</CardLink>
+              <CardLink href={here}>Inset cover</CardLink>
             </CardTitle>
             <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
           </CardBody>
@@ -468,7 +473,7 @@ function FlatCoverStylesDemo() {
           </CardCover>
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Full-bleed cover</CardLink>
+              <CardLink href={here}>Full-bleed cover</CardLink>
             </CardTitle>
             <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
           </CardBody>
@@ -477,7 +482,7 @@ function FlatCoverStylesDemo() {
         <Card as="li">
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Issue 13</CardLink>
+              <CardLink href={here}>Issue 13</CardLink>
             </CardTitle>
             <CardDescription>The letter of 7 November</CardDescription>
             <p className="mt-6 text-h4 font-normal tabular-nums text-fg">68% opened</p>
@@ -552,6 +557,7 @@ const TAKES: Take[] = [
 ];
 
 function TakeCard({ take }: { take: Take }) {
+  const here = useDemoHref("card");
   return (
     <Card as="li" cover="inset">
       <CardCover>
@@ -559,13 +565,13 @@ function TakeCard({ take }: { take: Take }) {
       </CardCover>
       <CardBody>
         <CardTitle>
-          <CardLink href="#card">{take.name}</CardLink>
+          <CardLink href={here}>{take.name}</CardLink>
         </CardTitle>
         <CardDescription>{take.note}</CardDescription>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-4">
           <Status tone={take.tone}>{take.status}</Status>
           <a
-            href="#card"
+            href={here}
             className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
           >
             Open in library
@@ -598,6 +604,7 @@ function TakeOneCardDemo() {
 }
 
 function TakeCoverStylesDemo() {
+  const here = useDemoHref("card");
   return (
     <div className="@container w-full">
       <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
@@ -607,7 +614,7 @@ function TakeCoverStylesDemo() {
           </CardCover>
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Inset cover</CardLink>
+              <CardLink href={here}>Inset cover</CardLink>
             </CardTitle>
             <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
           </CardBody>
@@ -619,7 +626,7 @@ function TakeCoverStylesDemo() {
           </CardCover>
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Full-bleed cover</CardLink>
+              <CardLink href={here}>Full-bleed cover</CardLink>
             </CardTitle>
             <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
           </CardBody>
@@ -628,7 +635,7 @@ function TakeCoverStylesDemo() {
         <Card as="li">
           <CardBody>
             <CardTitle>
-              <CardLink href="#card">Card A</CardLink>
+              <CardLink href={here}>Card A</CardLink>
             </CardTitle>
             <CardDescription>128 GB, recording at 48 kHz · 24 bit</CardDescription>
             <p className="mt-6 text-h4 font-normal tabular-nums text-fg">3H 12M left</p>
@@ -643,6 +650,7 @@ function TakeCoverStylesDemo() {
 }
 
 function TakeLightDemo() {
+  const here = useDemoHref("card");
   return (
     <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" lit>
@@ -660,7 +668,7 @@ function TakeLightDemo() {
         <CardCover lit />
         <CardBody>
           <CardTitle>
-            <CardLink href="#card">Scene 12, lit</CardLink>
+            <CardLink href={here}>Scene 12, lit</CardLink>
           </CardTitle>
           <CardDescription>The cover carries the light. It falls from the top and never moves.</CardDescription>
         </CardBody>

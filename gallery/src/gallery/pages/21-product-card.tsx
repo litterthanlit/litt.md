@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { ProductCard, ProductGrid } from "@/components/product-card";
 import { toast, Toaster } from "@/components/toast";
-import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, type PageDocs, type PageMeta, useDemoHref } from "../kit";
 import { PLATES, PRODUCTS, PrintCover } from "../shop";
 
 export const meta: PageMeta = {
@@ -57,36 +57,41 @@ export const docs: PageDocs = {
 
 /* No store here, so a press on a card says what it would open. */
 const opened = (e: MouseEvent) => {
-  const title = (e.target as Element).closest('a[href="#product-card"]')?.textContent;
-  if (title) toast({ message: `${title} would open its own page` });
+  const title = (e.target as Element).closest('a[href$="/product-card"]')?.textContent;
+  if (!title) return;
+  e.preventDefault();
+  toast({ message: `${title} would open its own page` });
 };
 
 /** The lead: three prints. The third steps out where only two fit across, so no row is left short. */
 function ThreePrintsDemo() {
+  const here = useDemoHref("product-card");
   return (
     <ProductGrid label="Three prints" className="w-full max-w-3xl">
       {PRODUCTS.slice(0, 3).map((product, i) => (
-        <ProductCard key={product.id} product={product} href="#product-card" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} className={i === 2 ? "@max-[44rem]:hidden" : ""} />
+        <ProductCard key={product.id} product={product} href={here} cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} className={i === 2 ? "@max-[44rem]:hidden" : ""} />
       ))}
     </ProductGrid>
   );
 }
 
 function PrintGridDemo() {
+  const here = useDemoHref("product-card");
   return (
     <ProductGrid label="Prints" className="w-full">
       {PRODUCTS.slice(0, 6).map((product) => (
-        <ProductCard key={product.id} product={product} href="#product-card" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} />
+        <ProductCard key={product.id} product={product} href={here} cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} />
       ))}
     </ProductGrid>
   );
 }
 
 function PhotoCardsDemo() {
+  const here = useDemoHref("product-card");
   return (
     <ProductGrid label="Details" className="w-full max-w-3xl">
       {PRODUCTS.slice(5, 8).map((product) => (
-        <ProductCard key={product.id} product={product} href="#product-card" ratio="1/1" />
+        <ProductCard key={product.id} product={product} href={here} ratio="1/1" />
       ))}
     </ProductGrid>
   );

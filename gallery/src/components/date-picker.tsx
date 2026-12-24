@@ -200,9 +200,10 @@ const FILLER = new Set(["the", "of", "on"]);
  * A day typed in any common form, as YYYY-MM-DD, or null when it cannot be read: "today", "tomorrow", "yesterday",
  * "2027-01-20", "20/1", "20.1.27", "20 jan", "jan 20", "Tue 20 January 2027", "20th Jan". Numbers put the day first,
  * as en-GB writes them. With no year it is the next such day from today that min and max allow, else the last one
- * before today; pass `from` to count from another day, as a range's end does from its start.
+ * before today; pass `from` to count from another day, as a range's end does from its start. Pass `year` to read such a
+ * day in that year instead (the year of the value the field shows), when min, max and `from` allow it.
  */
-export function parseDay(text: string, today: string, { min, max, from = today }: { min?: string; max?: string; from?: string } = {}): string | null {
+export function parseDay(text: string, today: string, { min, max, from = today, year: shown }: { min?: string; max?: string; from?: string; year?: number } = {}): string | null {
   const s = text.trim().toLowerCase().replace(/,/g, " ").replace(/(\d)(st|nd|rd|th)\b/g, "$1");
   if (!s) return null;
   if (s === "today") return today;
@@ -215,6 +216,10 @@ export function parseDay(text: string, today: string, { min, max, from = today }
     if (y !== undefined) {
       const iso = at(y < 100 ? 2000 + y : y);
       return isDate(iso) ? iso : null;
+    }
+    if (shown !== undefined) {
+      const iso = at(shown);
+      if (isDate(iso) && (!min || iso >= min) && (!max || iso <= max) && (from === today || iso >= from)) return iso;
     }
     /* Eight years each way, so 29 February finds a leap year. */
     const real = Array.from({ length: 17 }, (_, i) => at(year0 - 8 + i)).filter(isDate);
@@ -241,12 +246,19 @@ export function parseDay(text: string, today: string, { min, max, from = today }
 }
 
 /** What is typed in the field read as a value: one day, or in a range two days with "to" (or a dash) between. */
-function parseTyped(text: string, range: boolean, today: string, limits: { min?: string; max?: string }): { start: string; end: string } | null {
+function parseTyped(text: string, range: boolean, today: string, limits: { min?: string; max?: string }, shown: { start?: string | null; end?: string | null }): { start: string; end: string } | null {
+  const yearOf = (date: string | null | undefined) => (date ? Number(date.slice(0, 4)) : undefined);
   const parts = range ? text.split(/\s+(?:to|until|-|–|—)\s+|\s*[–—]\s*/i) : [text];
   if (parts.length > 2) return null;
-  const a = parseDay(parts[0]!, today, limits);
+  const a = parseDay(parts[0]!, today, { ...limits, year: yearOf(shown.start) });
   if (!a) return null;
-  const b = parts.length > 1 ? parseDay(parts[1]!, today, { ...limits, from: a }) : a;
+  const end = yearOf(shown.end);
+  /* A shown end that falls before the new start belongs to the year after it, which `from` finds. */
+  let b: string | null = a;
+  if (parts.length > 1) {
+    const inShown = parseDay(parts[1]!, today, { ...limits, from: a, year: end });
+    b = inShown && inShown >= a ? inShown : parseDay(parts[1]!, today, { ...limits, from: a });
+  }
   if (!b) return null;
   return a <= b ? { start: a, end: b } : { start: b, end: a };
 }
@@ -811,7 +823,9 @@ export function DatePicker<M extends CalendarMode = "single">({
     const typed = draft.trim();
     setDraft(null);
     if (!typed) return setNote(null); // empty: back to the last date
-    const read = parseTyped(typed, range, today ?? getToday(), { min, max });
+    /* The words as they stood: reading them again could move a day whose year they leave out. */
+    if (typed === fieldText(value, today)) return setNote(null);
+    const read = parseTyped(typed, range, today ?? getToday(), { min, max }, picked);
     if (!read) return setNote(range ? "Try dates like 3 Oct to 17 Oct" : "Try a date like 14 Jan");
     const why = refuse(read.start) ?? (read.end !== read.start ? refuse(read.end) : null);
     if (why) return setNote(why);

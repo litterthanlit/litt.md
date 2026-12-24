@@ -45,7 +45,7 @@
  *   compact screens it docks at the top edge, --space-2 below the safe-area inset where
  *   the command menu sits; it arrives from above, older toasts peek below the newest,
  *   and a timeout lifts it by --travel. Wider screens have the sheet on the right, so it
- *   docks bottom left. A toast already up moves when a sheet opens, and stays where it is
+ *   docks bottom left, no wider than the room beside the sheet. A toast already up moves when a sheet opens, and stays where it is
  *   until the stack empties, so it never jumps back when the sheet closes. Pressing a
  *   toast never closes the dialog under it.
  * - coarse (a finger): the front toast follows a sideways drag one to one, through
@@ -424,7 +424,8 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
           ? "inset-x-gutter top-[calc(var(--space-2)+env(safe-area-inset-top,0px))] mx-auto max-w-[40rem] "
           : compact
             ? "inset-x-gutter bottom-[calc(var(--space-4)+env(safe-area-inset-bottom,0px))] mx-auto max-w-[40rem] "
-            : (docked ? "left-6 " : "right-6 ") + "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] w-90 ") +
+            : /* Docked, it also stops short of the 25rem sheet, which on a narrow window reaches past the usual width. */
+            (docked ? "left-6 w-[min(22.5rem,calc(100vw-25rem-2.5rem))] " : "right-6 w-90 ") + "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] ") +
         /* A modal dialog turns the body's pointer events off; the toast's action still has to be pressed. */
         (count === 0 ? "pointer-events-none" : "pointer-events-auto")
       }

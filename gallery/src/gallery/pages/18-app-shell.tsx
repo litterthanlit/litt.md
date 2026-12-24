@@ -193,7 +193,7 @@ function IconsDemo() {
     <Frame label="Studio dashboard, with icons" className="[--gutter:var(--space-8)] h-96">
       <AppShell
         viewportHeight="24rem"
-        wordmark={<a href="#overview">matterui.dev</a>}
+        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>matterui.dev</a>}
         nav={<StudioNav page={page} onPage={setPage} icons />}
       >
         <DemoPage page={page} />
@@ -323,7 +323,7 @@ function LibraryIconsDemo() {
   const [page, setPage] = useState<LibraryPage>("Takes");
   return (
     <Frame label="Recorder library, with icons" className="[--gutter:var(--space-8)] h-96">
-      <AppShell viewportHeight="24rem" wordmark={<a href="#overview">Library</a>} nav={<LibraryNav page={page} onPage={setPage} icons />}>
+      <AppShell viewportHeight="24rem" wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>Library</a>} nav={<LibraryNav page={page} onPage={setPage} icons />}>
         <LibraryDemoPage page={page} />
       </AppShell>
     </Frame>

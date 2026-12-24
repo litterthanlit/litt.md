@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["press"],
   summary:
-    "One picture in a frame with a fixed shape, so the page never jumps when it arrives. While it loads the frame is still surface-2, then the image fades in on the instant tier; if it fails, the frame keeps its size and says so. A hairline lies over every image, and with onOpen the frame becomes a button that opens a Lightbox.",
+    "One picture in a frame with a fixed shape, so the page never jumps when it arrives. While it loads the frame is a still grey fill, then the image fades in on the instant tier; if it fails, the frame keeps its size and says so. A hairline lies over every image, and with onOpen the frame becomes a button that opens a Lightbox.",
   tiers: ["instant"],
 };
 
@@ -154,7 +154,7 @@ export default function MediaPage() {
         tier="instant"
         align="start"
         code="StatesDemo"
-        caption="Press Load again. Until the image arrives the frame is a still surface-2, the skeleton's look, with no pulse and no shimmer; then it fades in on the instant tier. The second image is broken, so its frame keeps its size and says so beside an image mark. Its alt text still names it for a screen reader."
+        caption="Press Load again. Until the image arrives the frame is a still grey fill, the skeleton's look, with no pulse and no shimmer; then it fades in on the instant tier. The second image is broken, so its frame keeps its size and says so beside an image mark. Its alt text still names it for a screen reader."
       >
         <StatesDemo />
       </Stage>
