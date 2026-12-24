@@ -108,20 +108,18 @@ export function PartsList({
   );
 
   /* Once per page: the rail scrolls itself, never the page, to the part you are on. */
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null); // the rail's names, which scroll under its search
   useEffect(() => {
     const on = rail ? box.current?.querySelector<HTMLElement>('[aria-current="page"]') : null;
-    const view = on?.closest("nav");
+    const view = box.current;
     if (!on || !view) return;
     const at = on.getBoundingClientRect().top - view.getBoundingClientRect().top;
-    /* The top 80px are under the search. */
-    if (at < 80 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
+    if (at < 0 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
   }, [rail, currentId]);
 
   return (
-    <div ref={box} className={"@container grid w-full min-w-0 content-start " + (rail ? "gap-5" : "gap-8")}>
-      {/* Beside a page the search stays at the top while the names scroll under it. */}
-      <div className={"grid gap-2 " + (rail ? "sticky top-0 z-10 -mb-2 bg-canvas pt-6 pb-2" : "")}>
+    <div className={"@container w-full min-w-0 " + (rail ? "flex min-h-0 flex-col gap-2" : "grid content-start gap-8")}>
+      <div className={"grid gap-2 " + (rail ? "shrink-0 pt-6" : "")}>
         <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control px-3 " + (rail ? "bg-surface-2 " : "bg-surface-1 outline-1 -outline-offset-1 outline-line-control ") + "focus-within:outline-(length:--focus-width) focus-within:-outline-offset-(--focus-width) focus-within:outline-focus"}>
           <SearchIcon size={16} aria-hidden="true" className="shrink-0 text-fg-subtle" />
           <input
@@ -164,6 +162,8 @@ export function PartsList({
         </div>
       </div>
 
+      {/* Beside a page the search stays put and the names scroll under it. */}
+      <div ref={box} className={rail ? "-mx-2 grid min-h-0 content-start gap-5 overflow-y-auto overscroll-contain px-2 pt-2 pb-12 [scrollbar-width:none]" : "contents"}>
       {!shown.length && <p className="text-small text-fg-muted">No matches for {query.trim()}.</p>}
       {shown.map((section) => {
         const titleId = `${id}-${section.id}`;
@@ -187,6 +187,7 @@ export function PartsList({
           </section>
         );
       })}
+      </div>
     </div>
   );
 }
