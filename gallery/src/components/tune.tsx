@@ -25,7 +25,7 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Transition } from "motion/react";
-import { surfaceRadius, useDevice, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { useDevice, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { cornerRule, RADIUS_PILL, SPACE_SCALE, spaceRule, springRules, type RuleRow, type SpringTier } from "@/motion/rules";
 import { toCss, type Spring } from "@/motion/spring";
 import type { Material } from "@/motion/deal";
@@ -149,7 +149,8 @@ const field = <Out,>(s: Spec): TuneField<Out> => ({ spec: s });
 /** The builders, against the locked tokens and the world's own rules (Flat's expressive bounce cap, R4). */
 function makeKinds(locked: Locked, material: Material): TuneKinds {
   const control = locked.radius;
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
+  const corner = { control, surface };
   return {
     radius(initial = "surface", named) {
       const corners = { square: 0, control, surface, pill: RADIUS_PILL };
@@ -164,8 +165,8 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
           return {
             raw: r,
             read: () => css(r),
-            rules: (label) => [cornerRule(r, label)],
-            copy: ({ token }) => ({ css: [`${token}: ${css(r)};${cornerRule(r, "").ok ? "" : " /* off Matter UI's corners */"}`] }),
+            rules: (label) => [cornerRule(r, label, corner)],
+            copy: ({ token }) => ({ css: [`${token}: ${css(r)};${cornerRule(r, "", corner).ok ? "" : " /* off Matter UI's corners */"}`] }),
             control: (label, onChange) => (
               <Slider
                 label={label}

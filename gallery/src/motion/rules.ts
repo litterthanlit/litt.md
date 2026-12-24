@@ -183,16 +183,17 @@ export const DEVICE_RADII_EM = { plate: 1.25, well: 1.05, key: 0.7, chip: 0.4 } 
  * "device", with `em`, the part's font size in px) the four em radii at that size fit too, within half a pixel; in any
  * other world they are off the scale.
  */
-export function cornerRule(px: number, subject: string, at?: { world?: Material; em?: number }): RuleRow {
-  const surface = surfaceRadius(LIMITS.control);
+export function cornerRule(px: number, subject: string, at?: { world?: Material; em?: number; control?: number; surface?: number }): RuleRow {
+  const control = at?.control ?? LIMITS.control;
+  const surface = at?.surface ?? surfaceRadius(control);
   const device = at?.world === "device" && at.em ? Object.entries(DEVICE_RADII_EM).find(([, e]) => Math.abs(e * at.em! - px) <= 0.5) : undefined;
-  const scale = px === 0 || px === LIMITS.control || px === surface || px === RADIUS_PILL;
+  const scale = px === 0 || px === control || px === surface || px === RADIUS_PILL;
   return {
     ok: scale || !!device,
     text:
       at?.world === "device"
-        ? `${subject} on Device's corners, 0, ${LIMITS.control}px, ${surface}px, the pill or its em radii (${Object.values(DEVICE_RADII_EM).join(", ")}em): ${device ? `${device[1]}em, the ${device[0]}` : px === RADIUS_PILL ? "the pill" : `${px}px`}`
-        : `${subject} on Matter UI's corners, 0, ${LIMITS.control}px, ${surface}px or the pill: ${px === RADIUS_PILL ? "the pill" : `${px}px`}`,
+        ? `${subject} on Device's corners, 0, ${control}px, ${surface}px, the pill or its em radii (${Object.values(DEVICE_RADII_EM).join(", ")}em): ${device ? `${device[1]}em, the ${device[0]}` : px === RADIUS_PILL ? "the pill" : `${px}px`}`
+        : `${subject} on Matter UI's corners, 0, ${control}px, ${surface}px or the pill: ${px === RADIUS_PILL ? "the pill" : `${px}px`}`,
   };
 }
 
