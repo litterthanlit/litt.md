@@ -20,6 +20,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.join(root, "src");
 const outFile = path.join(src, "generated", "parts.ts");
 const HELPERS = new Set(["framed", "icons"]);
+/* Blocks a world draws whole, with no part in them: Matte's Usage is a number and a line of its own. */
+const NO_PARTS = new Set(["matte/usage"]);
 const read = (f) => fs.readFileSync(f, "utf8");
 
 /** A page's meta, read as data: what vite.config.ts does. */
@@ -153,7 +155,9 @@ function madeWith() {
       const file = pageFiles.get(m.id);
       const count = new Map();
       walk(file, pageComponent(file), world, new Set(), count);
-      if (!count.size) throw new Error(`gen-parts: ${path.relative(root, file)} draws no part in ${world}`);
+      const none = NO_PARTS.has(`${world}/${m.id}`);
+      if (!count.size && !none) throw new Error(`gen-parts: ${path.relative(root, file)} draws no part in ${world}`);
+      if (count.size && none) throw new Error(`gen-parts: ${path.relative(root, file)} draws ${[...count.keys()]} in ${world}; take it out of NO_PARTS`);
       return [m.id, count];
     });
     /* The fewer blocks draw a part, the more it says about the one that does. */

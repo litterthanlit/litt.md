@@ -171,8 +171,8 @@
       "hash": "ac5d612e09f0bb23"
     },
     "deployment": {
-      "version": "2027.03.17",
-      "hash": "9a7243e36a66518a"
+      "version": "2027.03.18",
+      "hash": "4ff9770afab761c9"
     },
     "depth-composer": {
       "version": "2027.03.18",
@@ -3380,7 +3380,7 @@
     },
     "usage": {
       "version": "2027.03.18",
-      "hash": "07cece18d6ccb4fd"
+      "hash": "a23ee8ec3ec0e846"
     },
     "vu-meter": {
       "version": "2027.01.24",

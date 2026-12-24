@@ -8,19 +8,24 @@
  * position or colour alone. Logs is a ghost button that opens the build log under the steps; Cancel is secondary while
  * it builds. When it is live, Cancel gives way to Redeploy and Visit site, the one primary; after a failure Redeploy is
  * what is left.
+ *
+ * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the title is the news, one thin line runs
+ * while it builds, and one button is Cancel, then Visit site or Try again.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";
 import { ArrowUpRightIcon, StatusIcon } from "@/components/icons";
 import { LogView, type LogLine } from "@/components/log-view";
+import { byWorld, useMaterial } from "@/motion";
+import { DeploymentMatteBody } from "@/worlds/matte/deployment";
 
 /* ----------------------------------------------------------------- data */
 
 /** The deploy. Point the links at your routes. */
 const DEPLOY = { id: "8f2ka1c", project: "Halo site", domain: "halo.studio" };
 
-/** Set to a line of SCRIPT to play a build that fails there instead of finishing. */
-const FAILS_AT: number | undefined = undefined;
+/** Why a build failed, in one sentence, as Matte says it. Take yours from the error. */
+const REASON = "An image is missing on the home page.";
 
 /** The steps, each one the lines of the script it covers: [first line, one past the last]. */
 const STEPS = [
@@ -47,13 +52,13 @@ const SCRIPT: LogLine[] = [
   { text: "Build completed in 29s. halo.studio is live.", level: "success" },
 ];
 
-/** What the build writes: the whole script, or up to the line it fails at and the error. */
-const PLAYED: LogLine[] = FAILS_AT === undefined ? SCRIPT : [...SCRIPT.slice(0, FAILS_AT), { text: "Build failed. See the lines above.", level: "error" }];
+/** What the build writes when it fails: the script up to that line, then the error. */
+const failing = (at: number): LogLine[] => [...SCRIPT.slice(0, at), { text: "Error: /public/hero.png was not found.", level: "error" }];
 
 /* ----------------------------------------------------------------- the run */
 
 /** Plays the script a line at a time, unevenly, as a real build writes, until it is stopped. Replace it with your build's stream. */
-function useBuild(run: number, stopped: boolean) {
+function useBuild(run: number, stopped: boolean, script: LogLine[]) {
   const [lines, setLines] = useState<LogLine[]>([]);
   const played = useRef({ n: 0, t: 0 });
   useEffect(() => {
@@ -65,7 +70,7 @@ function useBuild(run: number, stopped: boolean) {
     let timer = 0;
     const next = () => {
       const at = played.current;
-      const line = PLAYED[at.n];
+      const line = script[at.n];
       if (!line) return;
       at.t += 0.8 + (at.n % 3) * 1.4;
       const written: LogLine = { ...line, id: at.n, time: `+${at.t.toFixed(1)}s` };
@@ -75,7 +80,7 @@ function useBuild(run: number, stopped: boolean) {
     };
     timer = window.setTimeout(next, 500);
     return () => window.clearTimeout(timer);
-  }, [run, stopped]);
+  }, [run, stopped, script]);
   return lines;
 }
 
@@ -91,26 +96,73 @@ function StateMark({ state }: { state: State }) {
   return <StatusIcon status="skipped" size={14} aria-hidden="true" className="shrink-0 text-fg-subtle forced-colors:text-[CanvasText]" />;
 }
 
-export function Deployment() {
-  const logsId = useId();
+export type DeploymentProps = {
+  /** Makes the sample's first build fail after this many lines. The next one finishes. */
+  failsAt?: number;
+};
+
+export type DeploymentBodyProps = {
+  project: string;
+  /** Where it goes live. */
+  domain: string;
+  /** Why it failed, in one sentence. */
+  reason: string;
+  state: State;
+  /** The step it is in, by its place in STEPS. */
+  at: number;
+  /** That step's name. */
+  step: string;
+  /** How much of the build is behind it, 0 to 1. */
+  progress: number;
+  lines: LogLine[];
+  cancel: () => void;
+  redeploy: () => void;
+  visit: () => void;
+};
+
+export function Deployment({ failsAt }: DeploymentProps) {
   const [run, setRun] = useState(0);
   const [stopped, setStopped] = useState(false);
-  const [showLogs, setShowLogs] = useState(false);
-  const lines = useBuild(run, stopped);
-  const finished = lines.length === PLAYED.length;
-  const state: State = finished ? (FAILS_AT === undefined ? "Ready" : "Failed") : stopped ? "Cancelled" : "Building";
+  const fails = failsAt !== undefined && run === 0;
+  const script = useMemo(() => (fails ? failing(failsAt) : SCRIPT), [fails, failsAt]);
+  const lines = useBuild(run, stopped, script);
+  const finished = lines.length === script.length;
+  const state: State = finished ? (fails ? "Failed" : "Ready") : stopped ? "Cancelled" : "Building";
   /* The step the build is in: the first one not yet written out. A finished build has none; a failed one stops in its step. */
   const at = state === "Ready" ? STEPS.length : Math.max(0, STEPS.findIndex((step) => lines.length < step.to));
   const redeploy = () => {
     setStopped(false);
     setRun((r) => r + 1);
   };
+  const Body = byWorld(useMaterial(), { press: DeploymentPressBody, matte: DeploymentMatteBody });
+
+  return (
+    <Body
+      project={DEPLOY.project}
+      domain={DEPLOY.domain}
+      reason={REASON}
+      state={state}
+      at={at}
+      step={STEPS[at]?.label ?? ""}
+      progress={lines.length / script.length}
+      lines={lines}
+      cancel={() => setStopped(true)}
+      redeploy={redeploy}
+      /* Open your site here. */
+      visit={() => {}}
+    />
+  );
+}
+
+function DeploymentPressBody({ project, state, at, lines, cancel, redeploy, visit }: DeploymentBodyProps) {
+  const logsId = useId();
+  const [showLogs, setShowLogs] = useState(false);
 
   return (
     <section aria-label="Deploy" className="@container w-full max-w-lg min-w-0">
       <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 className="min-w-0 truncate text-h3 text-fg">{DEPLOY.project}</h2>
+          <h2 className="min-w-0 truncate text-h3 text-fg">{project}</h2>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-small text-fg-subtle">
             <StateMark state={state} />
             {state}
@@ -146,7 +198,7 @@ export function Deployment() {
           </Button>
           <div className="flex items-center gap-2">
             {state === "Building" ? (
-              <Button size="sm" onClick={() => setStopped(true)}>
+              <Button size="sm" onClick={cancel}>
                 Cancel
               </Button>
             ) : (
@@ -155,7 +207,7 @@ export function Deployment() {
                   Redeploy
                 </Button>
                 {state === "Ready" && (
-                  <Button size="sm" variant="primary" icon={<ArrowUpRightIcon />}>
+                  <Button size="sm" variant="primary" icon={<ArrowUpRightIcon />} onClick={visit}>
                     Visit site
                   </Button>
                 )}
