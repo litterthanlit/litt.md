@@ -9,6 +9,7 @@ import { Button } from "@/components/button";
 import { Checkpoints } from "@/components/checkpoints";
 import { CohortGrid } from "@/components/cohort-grid";
 import { Composer, ModelPicker } from "@/components/composer";
+import { ClaudeLogo } from "@/components/model-logos";
 import { Details, DetailsItem } from "@/components/details";
 import { FileChanges } from "@/components/file-changes";
 import { Form } from "@/components/form";
@@ -98,7 +99,7 @@ const SMALL: Record<string, () => ReactNode> = {
       placeholder="Ask anything"
       onFiles={() => {}}
       voice={{ listening: false, onStart: () => {}, onDone: () => {}, onCancel: () => {} }}
-      tools={<ModelPicker models={[{ name: "Matter" }]} value="Matter" onValueChange={() => {}} />}
+      tools={<ModelPicker models={[{ name: "Claude Opus 5.6", short: "Opus 5.6", logo: <ClaudeLogo /> }]} value="Claude Opus 5.6" onValueChange={() => {}} />}
     />
   ),
   details: () => (

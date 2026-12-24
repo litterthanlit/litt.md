@@ -56,7 +56,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
 import { ArrowUpIcon, ChevronDownIcon, FileIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
-import { Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "@/components/menu";
+import { Menu, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSub } from "@/components/menu";
 import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { ComposerFlatBody, FileChipFlatBody } from "@/worlds/flat/composer";
@@ -787,33 +787,57 @@ export function Composer({
 
 /* --------------------------------------------------------------- ModelPicker */
 
+export type ModelChoice = {
+  /** Its real name, such as "Claude Opus 5.6". */
+  name: string;
+  /** What the button says when the logo already names the maker, such as "Opus 5.6". */
+  short?: string;
+  /** What it is good for, in a few grey words. */
+  note?: string;
+  /** Its maker's mark, from model-logos.tsx. */
+  logo?: ReactNode;
+  /** The thinking levels it really has, least first, such as Low to Max. Leave it out for a model that has none. */
+  thinking?: string[];
+};
+
 export type ModelPickerProps = {
-  /** The models, the usual one first: a name and what it is good for in a few words. */
-  models: ComposerSuggestion[];
+  /** The models you offer, the usual one first. */
+  models: ModelChoice[];
   /** The chosen model's name. */
   value: string;
   /** Called with the name of the model that was picked. */
   onValueChange: (name: string) => void;
-  /** How hard it thinks, if the person can say: the levels, the chosen one, and what to call with a new one. */
-  effort?: { levels: string[]; value: string; onValueChange: (level: string) => void };
+  /** How hard it thinks: the chosen level, and what to call with a new one. It is also called when the model picked next has no such level. */
+  thinking?: { value: string; onValueChange: (level: string) => void };
 };
 
 /** Which model answers, and how hard it thinks, behind one quiet button. Pass it in the composer's `tools`. */
-export function ModelPicker({ models, value, onValueChange, effort }: ModelPickerProps) {
+export function ModelPicker({ models, value, onValueChange, thinking }: ModelPickerProps) {
   const { compact, coarse } = useDevice();
+  const chosen = models.find((m) => m.name === value);
+  const levels = (thinking && chosen?.thinking) || [];
+  const level = levels.length > 0 ? thinking!.value : undefined;
+  const pick = (name: string) => {
+    onValueChange(name);
+    const next = models.find((m) => m.name === name)?.thinking ?? [];
+    /* A level the next model lacks was past its last one, unless it was the first the old model had. */
+    if (thinking && next.length > 0 && !next.includes(thinking.value)) thinking.onValueChange(levels.indexOf(thinking.value) === 0 ? next[0]! : next[next.length - 1]!);
+  };
   return (
     <Menu
       trigger={
-        <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" aria-label={`Model: ${value}${effort ? `, ${effort.value} effort` : ""}`}>
-          {value}
-          {effort && <span className="matter-trim text-fg-muted @max-[24rem]/composer:hidden">{effort.value}</span>}
+        <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" className={compact ? "px-2!" : undefined} aria-label={`Model: ${value}${level ? `, thinking ${level}` : ""}`}>
+          {chosen?.logo}
+          {chosen?.short ?? value}
+          {/* A phone keeps the row for the name, the voice and Send. The level is in the menu and in the label. */}
+          {level && !compact && <span className="matter-trim text-fg-muted @max-[26rem]/composer:hidden">{level}</span>}
           <ChevronDownIcon size={12} />
         </Button>
       }
     >
-      <MenuRadioGroup value={value} onValueChange={onValueChange}>
+      <MenuRadioGroup value={value} onValueChange={pick}>
         {models.map((m) => (
-          <MenuRadioItem key={m.name} value={m.name}>
+          <MenuRadioItem key={m.name} value={m.name} icon={m.logo}>
             {m.name}
             {m.note && (
               <span className="ms-2 text-fg-muted">
@@ -824,17 +848,18 @@ export function ModelPicker({ models, value, onValueChange, effort }: ModelPicke
           </MenuRadioItem>
         ))}
       </MenuRadioGroup>
-      {effort && (
+      {thinking && level && (
         <>
           <MenuSeparator />
-          <MenuLabel>Effort</MenuLabel>
-          <MenuRadioGroup value={effort.value} onValueChange={effort.onValueChange}>
-            {effort.levels.map((l) => (
-              <MenuRadioItem key={l} value={l}>
-                {l}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
+          <MenuSub label="Thinking" value={level}>
+            <MenuRadioGroup value={level} onValueChange={thinking.onValueChange}>
+              {levels.map((l) => (
+                <MenuRadioItem key={l} value={l}>
+                  {l}
+                </MenuRadioItem>
+              ))}
+            </MenuRadioGroup>
+          </MenuSub>
         </>
       )}
     </Menu>

@@ -20,7 +20,7 @@
     },
     "agent": {
       "version": "2027.03.18",
-      "hash": "2a64d49addf5dcf8"
+      "hash": "b90504f3e6b40fc2"
     },
     "agent-mark": {
       "version": "2027.03.11",
@@ -32,7 +32,7 @@
     },
     "agent-workspace": {
       "version": "2027.03.18",
-      "hash": "8e7c5de0999daee0"
+      "hash": "1f8f22bf1fadc50a"
     },
     "app-shell": {
       "version": "2027.03.18",
@@ -148,7 +148,7 @@
     },
     "composer": {
       "version": "2027.03.18",
-      "hash": "677eb2b3a44ff771"
+      "hash": "0f15699f8d7def59"
     },
     "confirm": {
       "version": "2027.03.18",
@@ -164,7 +164,7 @@
     },
     "dashboard": {
       "version": "2027.03.18",
-      "hash": "13486f558bc7acbf"
+      "hash": "ebf96f8502aebb99"
     },
     "date-picker": {
       "version": "2027.03.18",
@@ -176,7 +176,7 @@
     },
     "depth-composer": {
       "version": "2027.03.18",
-      "hash": "46eb5e88ac0bba31"
+      "hash": "e272ef733e1a04ed"
     },
     "depth-context": {
       "version": "2027.02.24",
@@ -328,7 +328,7 @@
     },
     "device-composer": {
       "version": "2027.03.18",
-      "hash": "5dd1a048fc22a81e"
+      "hash": "2d4c5fff9cb81a43"
     },
     "device-confirm": {
       "version": "2027.03.12",
@@ -456,11 +456,15 @@
     },
     "device-menu": {
       "version": "2027.03.18",
-      "hash": "610a70c1d6e0b64e"
+      "hash": "6765a53b673fd3f8"
     },
     "device-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "device-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "device-motion": {
       "version": "2027.03.18",
@@ -788,7 +792,7 @@
     },
     "flat-composer": {
       "version": "2027.03.18",
-      "hash": "f1b596c7d096a277"
+      "hash": "c67ead75f2aabb79"
     },
     "flat-confirm": {
       "version": "2027.03.18",
@@ -920,11 +924,15 @@
     },
     "flat-menu": {
       "version": "2027.03.18",
-      "hash": "610a70c1d6e0b64e"
+      "hash": "6765a53b673fd3f8"
     },
     "flat-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "flat-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "flat-motion": {
       "version": "2027.03.18",
@@ -1240,7 +1248,7 @@
     },
     "heat-composer": {
       "version": "2027.03.18",
-      "hash": "d39b9f4629b37f39"
+      "hash": "13bb0f356bda9b4d"
     },
     "heat-confirm": {
       "version": "2027.03.12",
@@ -1360,11 +1368,15 @@
     },
     "heat-menu": {
       "version": "2027.03.18",
-      "hash": "610a70c1d6e0b64e"
+      "hash": "6765a53b673fd3f8"
     },
     "heat-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "heat-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "heat-motion": {
       "version": "2027.03.18",
@@ -1688,7 +1700,7 @@
     },
     "matte-composer": {
       "version": "2027.03.18",
-      "hash": "00ca56e01d637b80"
+      "hash": "a41add92636846d4"
     },
     "matte-confirm": {
       "version": "2027.03.12",
@@ -1804,11 +1816,15 @@
     },
     "matte-menu": {
       "version": "2027.03.18",
-      "hash": "d5f0285cf0ee0dcb"
+      "hash": "c96e1a28c4995d2c"
     },
     "matte-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "matte-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "matte-motion": {
       "version": "2027.03.18",
@@ -1988,11 +2004,15 @@
     },
     "menu": {
       "version": "2027.03.18",
-      "hash": "47a21f325f1eb12c"
+      "hash": "2aff0d77d9c9ffdb"
     },
     "message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "motion": {
       "version": "2027.03.18",
@@ -2116,7 +2136,7 @@
     },
     "plain-composer": {
       "version": "2027.03.18",
-      "hash": "1abdcef43678f70a"
+      "hash": "299eb423e08c3dd3"
     },
     "plain-confirm": {
       "version": "2027.03.12",
@@ -2232,11 +2252,15 @@
     },
     "plain-menu": {
       "version": "2027.03.18",
-      "hash": "610a70c1d6e0b64e"
+      "hash": "6765a53b673fd3f8"
     },
     "plain-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "plain-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "plain-motion": {
       "version": "2027.03.18",
@@ -2508,7 +2532,7 @@
     },
     "press-composer": {
       "version": "2027.03.18",
-      "hash": "1abdcef43678f70a"
+      "hash": "299eb423e08c3dd3"
     },
     "press-confirm": {
       "version": "2027.03.12",
@@ -2628,11 +2652,15 @@
     },
     "press-menu": {
       "version": "2027.03.18",
-      "hash": "610a70c1d6e0b64e"
+      "hash": "6765a53b673fd3f8"
     },
     "press-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "press-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "press-motion": {
       "version": "2027.03.18",
@@ -2924,7 +2952,7 @@
     },
     "rack-composer": {
       "version": "2027.03.18",
-      "hash": "01b15880ef52c1a5"
+      "hash": "4bfa14ab3b3f32a9"
     },
     "rack-confirm": {
       "version": "2027.03.12",
@@ -3044,11 +3072,15 @@
     },
     "rack-menu": {
       "version": "2027.03.18",
-      "hash": "610a70c1d6e0b64e"
+      "hash": "6765a53b673fd3f8"
     },
     "rack-message": {
       "version": "2027.03.18",
       "hash": "971ef9fee0f8b5f6"
+    },
+    "rack-model-logos": {
+      "version": "2027.03.18",
+      "hash": "e2da8023c6cabf90"
     },
     "rack-motion": {
       "version": "2027.03.18",

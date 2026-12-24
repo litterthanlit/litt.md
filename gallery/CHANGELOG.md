@@ -29,6 +29,10 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: After a toast's action, focus returns to what had it before.
 - **fixed** `list`: A project card with nothing listening for selection has no checkbox.
 - **fixed** `details`: A long email address breaks after the @.
+- **added** `model-logos`, `press-model-logos`, `flat-model-logos`, `device-model-logos`, `plain-model-logos`, `rack-model-logos`, `heat-model-logos`, `matte-model-logos`: the marks of Claude, OpenAI, Gemini and Grok, for naming a model.
+- **changed** `composer`, `agent`: the model picker offers real models with their makers' logos, and a Thinking row with only the levels the chosen model has. A model that lacks your level takes its nearest. `ModelPicker` takes `thinking` in place of `effort`, and each model names its own levels. On a phone the button keeps to one row.
+- **changed** `menu`: a radio row can carry an icon, with its check at the end, and a submenu's row can say what is chosen inside.
+- **changed** `dashboard`, `agent-workspace`: Depth names real models, with the prices their maker lists.
 - **changed** `agent`: Matte's agent screen is white, the chat and the changed files both, and the gallery shows it as a window on a grey mat.
 - **changed** `composer`, `matte-composer`: Matte's composer wears the fine edge of Matte's fields, so it shows on white.
 - **changed** `agent`: Matte's agent screen uses the Composer, with model, files, voice and Stop, and a phone keeps the work line open until there are files.

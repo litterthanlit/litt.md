@@ -251,7 +251,7 @@ export function Review() {
 
 export function Composer() {
   const [prompt, write] = useState("Find out why checkout times out and suggest a fix.");
-  const [model, pick] = useState("Sonnet 4");
+  const [model, pick] = useState("Sonnet 5.6");
   const [policy, select] = useState("Ask first");
   const [state, set] = useState<"Draft" | "Working" | "Preview">("Draft");
   useEffect(() => {
@@ -268,7 +268,7 @@ export function Composer() {
         onKeyDown={e => { if (draft && prompt.trim() && e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); set("Working"); } }} />
       <div className="study-actions">
         <select aria-label="Model" value={model} disabled={!draft} onChange={e => pick(e.target.value)}>
-          <option>Sonnet 4</option><option>Opus 4</option><option>GPT-5</option>
+          <option>Sonnet 5.6</option><option>Opus 5.6</option><option>GPT-6.3 Astra</option>
         </select>
         <select aria-label="Autonomy" value={policy} disabled={!draft} onChange={e => select(e.target.value)}>
           <option>Ask first</option><option>Plan only</option><option>Auto edit</option>

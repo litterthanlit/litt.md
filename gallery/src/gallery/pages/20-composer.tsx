@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Composer, ModelPicker, type ComposerFile } from "@/components/composer";
+import { Composer, ModelPicker, type ComposerFile, type ModelChoice } from "@/components/composer";
+import { ClaudeLogo, GeminiLogo, GrokLogo, OpenAILogo } from "@/components/model-logos";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -20,17 +21,19 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["composer"],
+  components: ["composer", "model-logos"],
   exports: ["Composer", "ModelPicker", "FileChip"],
   usage: `import { useState } from "react";
 import { Composer, ModelPicker, type ComposerFile } from "@/components/composer";
+import { ClaudeLogo, OpenAILogo } from "@/components/model-logos";
 import { useDevice, useVisibleScreen } from "@/motion";
 
 const [files, setFiles] = useState<ComposerFile[]>([
   { id: "plans", name: "plans.ts", onRemove: () => setFiles((all) => all.filter((f) => f.id !== "plans")) },
 ]);
 const [streaming, setStreaming] = useState(false);
-const [model, setModel] = useState("Matter");
+const [model, setModel] = useState("Claude Opus 5.6");
+const [thinking, setThinking] = useState("Medium");
 
 // Send turns into Stop while streaming. The field clears itself after onSend.
 <Composer
@@ -47,7 +50,17 @@ const [model, setModel] = useState("Matter");
   files={files}
   onFiles={(picked) => upload(picked)}
   suggest={{ "@": [{ name: "checkout.tsx", note: "src/pages" }], "/": [{ name: "review", note: "Read the changes" }] }}
-  tools={<ModelPicker models={[{ name: "Matter", note: "Everyday work" }]} value={model} onValueChange={setModel} />}
+  tools={
+    <ModelPicker
+      models={[
+        { name: "Claude Opus 5.6", short: "Opus 5.6", note: "Hard work", logo: <ClaudeLogo />, thinking: ["Low", "Medium", "High", "Extra high", "Max"] },
+        { name: "GPT-6.3 Astra", logo: <OpenAILogo />, thinking: ["Low", "Medium", "High", "Extra high", "Max"] },
+      ]}
+      value={model}
+      onValueChange={setModel}
+      thinking={{ value: thinking, onValueChange: setThinking }}
+    />
+  }
 />
 
 // A phone: its keyboard has no Shift, so Return adds a line and Send sends. Keep the composer
@@ -93,10 +106,15 @@ const screen = useVisibleScreen(compact);
   ],
 };
 
-const MODELS = [
-  { name: "Matter", note: "Everyday work" },
-  { name: "Matter Fast", note: "Quick answers" },
-  { name: "Matter Deep", note: "Long, hard tasks" },
+/** Real models with the thinking levels each one has. Names move fast: check the maker's page before you ship yours. */
+const DEEP = ["Low", "Medium", "High", "Extra high"];
+const MODELS: ModelChoice[] = [
+  { name: "Claude Opus 5.6", short: "Opus 5.6", logo: <ClaudeLogo />, thinking: [...DEEP, "Max"] },
+  { name: "Claude Sonnet 5.6", short: "Sonnet 5.6", logo: <ClaudeLogo />, thinking: [...DEEP, "Max"] },
+  { name: "Claude Haiku 5.5", short: "Haiku 5.5", logo: <ClaudeLogo />, thinking: ["Off", ...DEEP, "Max"] },
+  { name: "GPT-6.3 Astra", logo: <OpenAILogo />, thinking: [...DEEP, "Max"] },
+  { name: "Gemini Neon", logo: <GeminiLogo />, thinking: DEEP },
+  { name: "Grok 4.7", logo: <GrokLogo />, thinking: DEEP },
 ];
 
 const SUGGEST = {
@@ -113,11 +131,11 @@ const SUGGEST = {
   ],
 };
 
-/** The model and its effort, as the app would hold them. */
+/** The model and how hard it thinks, as the app would hold them. */
 function Model() {
-  const [model, setModel] = useState("Matter");
+  const [model, setModel] = useState("Claude Opus 5.6");
   const [level, setLevel] = useState("Medium");
-  return <ModelPicker models={MODELS} value={model} onValueChange={setModel} effort={{ levels: ["Low", "Medium", "High"], value: level, onValueChange: setLevel }} />;
+  return <ModelPicker models={MODELS} value={model} onValueChange={setModel} thinking={{ value: level, onValueChange: setLevel }} />;
 }
 
 /** Files as the app would hold them: each goes up a little at a time, and a picture shows itself. */
@@ -205,7 +223,7 @@ function StudioDemo() {
   useEffect(() => () => window.clearTimeout(answer.current), []);
 
   return (
-    <div className="w-full max-w-2xl">
+    <div className="w-full max-w-2xl max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:-mx-5">
       <p role="status" className="sr-only">
         {note}
       </p>
@@ -243,7 +261,7 @@ function FilesDemo() {
   const [names, setNames] = useState(["northwind-brief.pdf", "atlas-moodboard.pdf"]);
   const files: ComposerFile[] = names.map((name, i) => ({ id: name, name, ...(i === 1 ? { progress: 64 } : { size: 2516582 }), onRemove: () => setNames((all) => all.filter((x) => x !== name)) }));
   return (
-    <div className="grid w-full max-w-md">
+    <div className="grid w-full max-w-md max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:-mx-5">
       <Composer aria-label="Ask about these files" placeholder="Ask about these files" files={files} tools={<Model />} />
     </div>
   );

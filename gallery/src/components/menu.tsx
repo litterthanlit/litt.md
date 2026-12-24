@@ -424,9 +424,12 @@ export function MenuRadioGroup({
 
 /** One choice inside a MenuRadioGroup. It shows the check when its value matches the group's value. */
 export function MenuRadioItem({
+  icon,
   value,
   children,
 }: {
+  /** 16px icon before the label, such as a logo. The check then stands at the end of the row. */
+  icon?: ReactNode;
   /** What this row stands for. It is passed to onValueChange when the row is picked. */
   value: string;
   /** The choice label. It truncates with an ellipsis instead of wrapping. */
@@ -436,6 +439,11 @@ export function MenuRadioItem({
   const { glide } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
+  const check = (
+    <P.ItemIndicator forceMount className={look.indicator}>
+      <CheckIcon />
+    </P.ItemIndicator>
+  );
   return (
     <P.RadioItem
       {...glideRow}
@@ -447,10 +455,9 @@ export function MenuRadioItem({
       onFocus={(e) => glide.focusRow(e.currentTarget)}
       className={rowOf(look, look.tone)}
     >
-      <P.ItemIndicator forceMount className={look.indicator}>
-        <CheckIcon />
-      </P.ItemIndicator>
+      {icon !== undefined ? <Cell>{icon}</Cell> : check}
       <Label>{children}</Label>
+      {icon !== undefined && <span className="ml-auto shrink-0 pl-4">{check}</span>}
     </P.RadioItem>
   );
 }
@@ -487,6 +494,7 @@ export function MenuSeparator() {
 type SubProps = {
   icon?: ReactNode;
   label: string;
+  value?: string;
   children: ReactNode;
 };
 
@@ -494,29 +502,47 @@ type SubProps = {
 export function MenuSub({
   icon,
   label,
+  value,
   children,
 }: {
   /** 16px icon in a fixed cell before the label, like MenuItem. */
   icon?: ReactNode;
   /** Text of the row that opens the submenu. */
   label: string;
+  /** What is chosen inside now, in grey before the arrow, such as "Medium". */
+  value?: string;
   /** The submenu rows. Use the same parts as Menu. */
   children: ReactNode;
 }) {
   const { drill } = usePanel();
   return drill ? (
-    <DrillSub drill={drill} icon={icon} label={label}>
+    <DrillSub drill={drill} icon={icon} label={label} value={value}>
       {children}
     </DrillSub>
   ) : (
-    <FlySub icon={icon} label={label}>
+    <FlySub icon={icon} label={label} value={value}>
       {children}
     </FlySub>
   );
 }
 
+/** The end of a row that opens a submenu: what is chosen inside, then the arrow. */
+function SubEnd({ value }: { value?: string }) {
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-4 text-fg-subtle">
+      {value && (
+        <span className="matter-trim text-fg-muted">
+          <span className="sr-only">, </span>
+          {value}
+        </span>
+      )}
+      <ChevronRightIcon />
+    </span>
+  );
+}
+
 /** The wide-screen submenu: a solid panel that flies out beside its row. */
-function FlySub({ icon, label, children }: SubProps) {
+function FlySub({ icon, label, value, children }: SubProps) {
   const P = useParts();
   const overlayRoot = useOverlayRoot();
   const parent = usePanel();
@@ -540,9 +566,7 @@ function FlySub({ icon, label, children }: SubProps) {
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
-        <span className="ml-auto shrink-0 text-fg-subtle">
-          <ChevronRightIcon />
-        </span>
+        <SubEnd value={value} />
       </P.SubTrigger>
       <AnimatePresence>
         {open && (
@@ -560,7 +584,7 @@ function FlySub({ icon, label, children }: SubProps) {
  * rows render into the panel's slot, as a list of their own with a Back row first. They stay
  * children of this component, so state in them stays live while another list shows.
  */
-function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill }) {
+function DrillSub({ drill, icon, label, value, children }: SubProps & { drill: Drill }) {
   const P = useParts();
   const { glide } = usePanel();
   const look = useLook();
@@ -593,9 +617,7 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
-        <span className="ml-auto shrink-0 text-fg-subtle">
-          <ChevronRightIcon />
-        </span>
+        <SubEnd value={value} />
       </P.Item>
       {drill.slot &&
         createPortal(

@@ -60,9 +60,9 @@ const RELEASE = [
 type Weights = { spend: number; tokens: number; runs: number };
 
 const MODELS: (Weights & { id: string; name: string; job: string; cached: number; typical: string; slowest: string; input: string; output: string; weeks: number[] })[] = [
-  { id: "opus", name: "Claude Opus", job: "Plans and architecture", spend: 359, tokens: 42.8, runs: 2040, cached: 68, typical: "2.1 s", slowest: "4.6 s", input: "$15", output: "$75", weeks: [18, 22, 20, 26, 24, 31, 29, 34, 32, 30, 28, 33] },
-  { id: "sonnet", name: "Claude Sonnet", job: "Reviews and interface work", spend: 294, tokens: 58.4, runs: 1710, cached: 71, typical: "1.2 s", slowest: "2.4 s", input: "$3", output: "$15", weeks: [24, 23, 28, 26, 30, 35, 33, 38, 36, 40, 39, 42] },
-  { id: "haiku", name: "Claude Haiku", job: "Sweeps and triage", spend: 114, tokens: 28.1, runs: 842, cached: 54, typical: "0.4 s", slowest: "0.9 s", input: "$0.80", output: "$4", weeks: [11, 14, 13, 15, 19, 17, 20, 18, 21, 23, 22, 25] },
+  { id: "opus", name: "Claude Opus 5.6", job: "Plans and architecture", spend: 359, tokens: 42.8, runs: 2040, cached: 68, typical: "2.1 s", slowest: "4.6 s", input: "$4", output: "$20", weeks: [18, 22, 20, 26, 24, 31, 29, 34, 32, 30, 28, 33] },
+  { id: "sonnet", name: "Claude Sonnet 5.6", job: "Reviews and interface work", spend: 294, tokens: 58.4, runs: 1710, cached: 71, typical: "1.2 s", slowest: "2.4 s", input: "$2", output: "$10", weeks: [24, 23, 28, 26, 30, 35, 33, 38, 36, 40, 39, 42] },
+  { id: "haiku", name: "Claude Haiku 5.5", job: "Sweeps and triage", spend: 114, tokens: 28.1, runs: 842, cached: 54, typical: "0.4 s", slowest: "0.9 s", input: "From $0.10", output: "From $0.50", weeks: [11, 14, 13, 15, 19, 17, 20, 18, 21, 23, 22, 25] },
   { id: "index", name: "Context index", job: "Finding files and docs", spend: 49, tokens: 13.3, runs: 220, cached: 82, typical: "0.2 s", slowest: "0.4 s", input: "$0.10", output: "None", weeks: [6, 7, 7, 8, 9, 8, 8, 9, 10, 9, 9, 10] },
 ];
 
@@ -359,7 +359,7 @@ function Budgets({ sub, saved, onSave }: { sub: Sub; saved: number; onSave: (cap
       <Section title="As it runs low" level={sub}>
         <Switch label="Tell #ops at 75%" description="Posts the day's spend to Slack." checked={warn} onCheckedChange={setWarn} />
         <Switch label="Pause background work at 90%" description="Chats keep running." checked={pause} onCheckedChange={setPause} />
-        <Switch label="Send nightly audits to Claude Haiku" description={`Takes about ${usd(saving)} off the month.`} checked={route} onCheckedChange={setRoute} />
+        <Switch label="Send nightly audits to Claude Haiku 5.5" description={`Takes about ${usd(saving)} off the month.`} checked={route} onCheckedChange={setRoute} />
       </Section>
     </div>
   );

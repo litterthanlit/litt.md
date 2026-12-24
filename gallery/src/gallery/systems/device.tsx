@@ -125,9 +125,9 @@ function Controls() {
           value={model}
           onValueChange={setModel}
           options={[
-            { value: "haiku", label: "Haiku" },
-            { value: "sonnet", label: "Sonnet" },
-            { value: "opus", label: "Opus" },
+            { value: "haiku", label: "Haiku 5.5" },
+            { value: "sonnet", label: "Sonnet 5.6" },
+            { value: "opus", label: "Opus 5.6" },
           ]}
         />
       </div>

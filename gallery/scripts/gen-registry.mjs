@@ -1058,6 +1058,11 @@ const COPY = {
     description: "Whether a whole screen stands alone or sits inside a page that has its own main landmark and h1. Inside Framed, a block's Main is a div and its headings drop one level, so the page keeps one main, one h1 and an outline that never skips.",
     docs: "Import Framed from components/matter/framed and wrap a block's preview in it, such as a screen shown in a docs page. A block rendered as your page needs nothing.",
   },
+  "model-logos": {
+    title: "Model logos",
+    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colours, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
+    docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
+  },
   "list-cover": {
     title: "List cover",
     description: "The generated cover art used by project rows and cards.",

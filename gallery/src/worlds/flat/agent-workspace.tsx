@@ -116,8 +116,8 @@ function PhaseLine({
 /* ---------- Shared workspace data ---------- */
 
 const MODELS = [
-  { value: "sonnet", label: "Sonnet" },
-  { value: "opus", label: "Opus" },
+  { value: "sonnet", label: "Sonnet 5.6" },
+  { value: "opus", label: "Opus 5.6" },
 ];
 
 type ContextChip = { id: string; label: string };

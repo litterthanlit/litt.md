@@ -42,13 +42,14 @@ import {
 } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent } from "motion/react";
 import { Button, type ButtonProps } from "@/components/button";
-import { Composer, FileChip, ModelPicker, type ComposerFile } from "@/components/composer";
+import { Composer, FileChip, ModelPicker, type ComposerFile, type ModelChoice } from "@/components/composer";
 import { FileChanges, type FileChange, type FileDecision } from "@/components/file-changes";
 import type { StepStatus } from "@/components/icons";
 import { ArrowUpIcon, ChevronDownIcon, StopIcon, XIcon } from "@/components/icons";
 import { Textarea } from "@/components/input";
 import { LogView, type LogLine } from "@/components/log-view";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
+import { ClaudeLogo, GeminiLogo, GrokLogo, OpenAILogo } from "@/components/model-logos";
 import { Plan } from "@/components/plan";
 import { Popover } from "@/components/popover";
 import { Citation, SourceList, Sources, unlinkCitations, type Source } from "@/components/sources";
@@ -493,12 +494,12 @@ type Ui = {
   /** Files added to the message being written. */
   attached: Attached[];
   model: string;
-  effort: string;
+  thinking: string;
 };
 type Attached = Pick<ComposerFile, "id" | "name" | "size" | "preview">;
 /** A message the person sent after the first ask. */
 type Sent = { text: string; files: Attached[] };
-const UI: Ui = { up: false, runs: false, files: false, receipt: false, draft: "", attached: [], model: "Matter", effort: "Medium" };
+const UI: Ui = { up: false, runs: false, files: false, receipt: false, draft: "", attached: [], model: "Claude Opus 5.6", thinking: "Medium" };
 
 /** What Matter is doing at this moment. */
 const doing = (view: View): string => (view.thinking || !view.plan ? "thinking" : (DOING[view.steps.indexOf("running")] ?? "writing the answer"));
@@ -751,10 +752,15 @@ function Field(props: FieldProps) {
   return useMaterial() === "matte" ? <FullField {...props} /> : <LineField {...props} />;
 }
 
-const MODELS = [
-  { name: "Matter", note: "Everyday work" },
-  { name: "Matter Fast", note: "Quick answers" },
-  { name: "Matter Deep", note: "Long, hard tasks" },
+/** Real models with the thinking levels each one has. Names move fast: check the maker's page before you ship yours. */
+const DEEP = ["Low", "Medium", "High", "Extra high"];
+const MODELS: ModelChoice[] = [
+  { name: "Claude Opus 5.6", short: "Opus 5.6", logo: <ClaudeLogo />, thinking: [...DEEP, "Max"] },
+  { name: "Claude Sonnet 5.6", short: "Sonnet 5.6", logo: <ClaudeLogo />, thinking: [...DEEP, "Max"] },
+  { name: "Claude Haiku 5.5", short: "Haiku 5.5", logo: <ClaudeLogo />, thinking: ["Off", ...DEEP, "Max"] },
+  { name: "GPT-6.3 Astra", logo: <OpenAILogo />, thinking: [...DEEP, "Max"] },
+  { name: "Gemini Neon", logo: <GeminiLogo />, thinking: DEEP },
+  { name: "Grok 4.7", logo: <GrokLogo />, thinking: DEEP },
 ];
 
 /** What "@" and "/" offer in this project. */
@@ -807,7 +813,7 @@ function useSampleVoice(text: string, setText: (text: string) => void) {
 
 /** Matte's field: the Composer, whose draft, files and model the screen keeps across its layouts. */
 function FullField({ run, ui, setUi, quiet = false, onFocus }: FieldProps) {
-  const { model, effort, attached } = ui;
+  const { model, thinking, attached } = ui;
   const voice = useSampleVoice(ui.draft, (draft) => setUi({ draft }));
   const next = useRef(0);
   const uid = useId();
@@ -856,7 +862,7 @@ function FullField({ run, ui, setUi, quiet = false, onFocus }: FieldProps) {
             models={MODELS}
             value={model}
             onValueChange={(model) => setUi({ model })}
-            effort={{ levels: ["Low", "Medium", "High"], value: effort, onValueChange: (effort) => setUi({ effort }) }}
+            thinking={{ value: thinking, onValueChange: (thinking) => setUi({ thinking }) }}
           />
         )
       }
