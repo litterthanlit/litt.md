@@ -11,11 +11,11 @@
  * Nothing animates on opening a field. The data and the dialog are the block's (blocks/settings.tsx).
  */
 import { EMAIL, EMAIL_NOTE, ROLES, SAVED, STUDIO, useDeleteStudio, useLeave } from "@/blocks/settings";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
 import { ChevronDownIcon } from "@/components/icons";
-import { Input } from "@/components/input";
+import { Input, selectOnEnter } from "@/components/input";
 import { Menu, MenuRadioGroup, MenuRadioItem } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
@@ -138,6 +138,11 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
   const up = useRef(false);
   const back = useRef(false);
   const field = useRef<HTMLInputElement>(null);
+  /* autoFocus runs before React listens, so the value is taken here. */
+  const editing = draft !== null;
+  useEffect(() => {
+    if (editing) field.current?.select();
+  }, [editing]);
   const close = (refocus: boolean) => {
     up.current = false;
     back.current = refocus;
@@ -199,6 +204,7 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
         <Input
           ref={field}
           autoFocus
+          {...selectOnEnter}
           aria-label={label}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? note : undefined}

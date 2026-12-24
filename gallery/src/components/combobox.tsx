@@ -22,6 +22,7 @@
  *   (bg-surface-2 + shadow-float), found from the DOM when it opens.
  * - Behavior: the combobox and listbox pattern. Focus stays in the field and aria-activedescendant names the lit
  *   option; rows never take focus (the panel prevents mousedown). With an empty query the picked option is lit.
+ *   A click in the field opens the list, and going into the field selects the picked label, so typing replaces it.
  *   ArrowDown opens or moves, ArrowUp moves, both wrap and skip disabled options, and Enter picks the lit option. Esc
  *   closes the list first (the list is a Radix layer, so inside a dialog it closes only the list), then puts back the
  *   picked option's label. Leaving the field closes the list and puts the label back, so the field never holds text
@@ -62,6 +63,7 @@ import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { Tag, TagRemove } from "@/components/tag";
+import { selectOnEnter } from "@/components/input";
 import { GLIDE_ROW, useGlide, type GlideSource } from "@/components/glide";
 
 export type ComboboxOption = {
@@ -492,6 +494,11 @@ export function Combobox<Multiple extends boolean = false>({
       spellCheck={false}
       onChange={onChange}
       onKeyDown={onKeyDown}
+      {...selectOnEnter}
+      onClick={(e) => {
+        selectOnEnter.onClick(e);
+        if (!open) openList("chevron");
+      }}
       className={
         "min-w-0 flex-1 truncate bg-transparent text-field-ink outline-none " +
         "disabled:cursor-not-allowed disabled:text-fg-disabled " +
@@ -530,6 +537,7 @@ export function Combobox<Multiple extends boolean = false>({
               if (disabled || (e.target as HTMLElement).closest("button, input")) return;
               e.preventDefault();
               inputRef.current?.focus();
+              if (!open) openList("chevron");
             }}
             onBlur={(e) => {
               if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; // moving inside the field
