@@ -651,7 +651,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
 const FLOATING = "fixed top-0 right-0 z-50 w-88 p-4 max-h-dvh overflow-y-auto overscroll-contain";
 /* On a phone the column spans the gutters at the bottom, as toasts do, and every panel starts folded, so the component stays in view. */
 const FLOATING_COMPACT =
-  "fixed inset-x-0 bottom-[env(safe-area-inset-bottom,0px)] z-50 mx-auto max-w-[calc(40rem+2*var(--spacing-gutter))] px-gutter py-4 max-h-[calc(50dvh+2rem)] overflow-y-auto overscroll-contain";
+  "fixed inset-x-0 bottom-[env(safe-area-inset-bottom,0px)] z-50 mx-auto max-w-[calc(40rem+2*var(--gutter))] px-gutter py-4 max-h-[calc(50dvh+2rem)] overflow-y-auto overscroll-contain";
 
 /** Every panel of one root, in the order their components arrived: in place, or floating over the page. */
 function Dock({ store, floating, className }: { store: TuneStore; floating: boolean; className: string }) {
