@@ -123,7 +123,7 @@ Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device
 
 ## Crew family
 
-The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. The one that needs you is a lifted row (a soft fill, not a frame) with its question and actions inline. Others are quiet rows with an icon for status. Name in ink, role in grey.
+The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. The one that needs you comes first, with no fill, its question and actions inline. Others are quiet rows with an icon for status. Name in ink, role in grey.
 
 ## Matte and shadcn
 

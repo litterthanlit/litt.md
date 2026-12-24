@@ -44,7 +44,7 @@ function QuietRow({ agent }: { agent: CrewRow }) {
 
 /** Heat: what needs you on a square striped slab, the rest folded into one grey line. */
 export function ParallelAgentsHeatBody({ roster, className = "" }: ParallelAgentsBodyProps) {
-  const { asking, others, summary, said, rowRef, anchorRef, answer } = roster;
+  const { asking, others, summary, said, rowRef, anchorRef, answerable, answer } = roster;
   const listId = useId();
   const [open, setOpen] = useState(false);
   const alone = asking.length === 0 && others.length === 1;
@@ -73,14 +73,16 @@ export function ParallelAgentsHeatBody({ roster, className = "" }: ParallelAgent
               <span className="sr-only">, {STATE_WORD.waiting}</span>
             </span>
           </div>
-          <div className="flex justify-end gap-2">
-            <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
-              Deny
-            </Button>
-            <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
-              Allow
-            </Button>
-          </div>
+          {answerable && (
+            <div className="flex justify-end gap-2">
+              <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
+                Deny
+              </Button>
+              <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
+                Allow
+              </Button>
+            </div>
+          )}
         </div>
       ))}
 

@@ -948,7 +948,7 @@
     },
     "flat-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "cef2e7903b495d09"
+      "hash": "bc12a00f3bd591a1"
     },
     "flat-plan": {
       "version": "2027.03.18",
@@ -1388,7 +1388,7 @@
     },
     "heat-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "10f6c01780640c93"
+      "hash": "319c6fc6f2673f82"
     },
     "heat-plan": {
       "version": "2027.03.18",
@@ -1832,7 +1832,7 @@
     },
     "matte-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "cef2e7903b495d09"
+      "hash": "bc12a00f3bd591a1"
     },
     "matte-plan": {
       "version": "2027.03.18",
@@ -2016,7 +2016,7 @@
     },
     "parallel-agents": {
       "version": "2027.03.18",
-      "hash": "d84600c18cfdcd15"
+      "hash": "c069b10bd2edd650"
     },
     "plain-accordion": {
       "version": "2027.02.24",
@@ -2260,7 +2260,7 @@
     },
     "plain-parallel-agents": {
       "version": "2027.03.18",
-      "hash": "fb5e40492438c37b"
+      "hash": "312f6f4d4062a775"
     },
     "plain-plan": {
       "version": "2027.03.18",

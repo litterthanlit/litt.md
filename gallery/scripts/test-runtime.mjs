@@ -165,7 +165,7 @@ try {
     window.answers = [];
     show(parts.ParallelAgents, {
       agents: [
-        { name: "Agent0", hue: "sky", state: "done", line: "Done it", progress: 1 },
+        { name: "Agent0", hue: "sky", state: "done", line: "Done it" },
         { name: "Agent1", hue: "violet", state: "waiting", question: "wants to run a migration" },
       ],
       onAnswer: (agent, answer) => answers.push(agent.name + " " + answer),

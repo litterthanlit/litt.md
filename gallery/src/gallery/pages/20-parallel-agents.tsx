@@ -16,7 +16,7 @@ export const meta: PageMeta = {
   summary:
     "A crew of agents. What needs you goes first, with no fill: its question and its own Deny and Allow. Two or more asking stack, oldest first, and only the first Allow is the primary. Everyone else folds into one grey line (\"Three others working\") that opens to quiet rows, and with nothing asking the whole crew is one line (\"Four agents working\"). No times, no bars and no figures.",
   tiers: ["instant", "responsive"],
-  mechanism: "Nothing moves at rest. The fold opens on the responsive tier, and the working mark moves only on an agent that is working. A press follows the world's press tokens on the instant tier.",
+  mechanism: "Nothing moves at rest. In Depth and Matte the fold opens on the responsive tier; elsewhere it opens at once. A press follows the world's press tokens on the instant tier.",
 };
 
 export const docs: PageDocs = {

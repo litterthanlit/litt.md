@@ -62,7 +62,7 @@ function QuietRow({ agent }: { agent: CrewRow }) {
 
 /** Depth: what needs you on the paper, the rest folded into one grey line. */
 export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgentsBodyProps) {
-  const { asking, others, summary, said, rowRef, anchorRef, answer } = roster;
+  const { asking, others, summary, said, rowRef, anchorRef, answerable, answer } = roster;
   const listId = useId();
   const [open, setOpen] = useState(false);
   const alone = asking.length === 0 && others.length === 1;
@@ -89,14 +89,16 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
               <span className="sr-only">, {STATE_WORD.waiting}</span>
             </span>
           </div>
-          <div className="-me-2 flex justify-end gap-2">
-            <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
-              Deny
-            </Button>
-            <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
-              Allow
-            </Button>
-          </div>
+          {answerable && (
+            <div className="-me-2 flex justify-end gap-2">
+              <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
+                Deny
+              </Button>
+              <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
+                Allow
+              </Button>
+            </div>
+          )}
         </div>
       ))}
 
