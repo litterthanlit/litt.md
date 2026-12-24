@@ -33,7 +33,7 @@ export type LogLine = {
   id?: string | number;
   /** When it was written, as you want it shown: "12:04:31", "+3.2s". */
   time?: string;
-  /** How it reads: debug is quiet, info is the default, success, warn and error take their status color and words. */
+  /** How it reads: debug is quiet, info is the default, success, warn and error get a mark, and warn and error a hidden word too. */
   level?: LogLevel;
   /** The line itself. */
   text: string;
@@ -186,7 +186,7 @@ export function LogView({
             {lines.map((line, i) => {
               const level = line.level ?? "info";
               return (
-                <li key={line.id ?? firstNumber + i} className="flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1.25rem] [content-visibility:auto]">
+                <li key={line.id ?? firstNumber + i} className="flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]">
                   {/* The gutter: the number, then a 12px cell for the level's mark. */}
                   <span aria-hidden="true" className="flex shrink-0 items-baseline gap-1.5 select-none">
                     {lineNumbers && <span className="w-(--log-gutter) text-right text-caption text-fg-subtle tabular-nums">{firstNumber + i}</span>}

@@ -88,8 +88,8 @@ function useRunLog(all: LogLine[], live: boolean) {
   return settled().slice(0, count);
 }
 
-/* Sixteen lines fit this height whole, so nothing is cut at rest. */
-const RUN_HEIGHT = "22rem";
+/* Shorter than the sixteen lines, so there is something to scroll back to; it ends on a whole line. */
+const RUN_HEIGHT = "14.5rem";
 
 function BuildDemo({ live = false }: { live?: boolean }) {
   return <LogView label="Build log" lines={useRunLog(BUILD, live)} height={RUN_HEIGHT} className="w-full max-w-3xl" />;
@@ -195,7 +195,7 @@ export default function LogViewPage() {
               "Press Replay and the lines arrive unevenly, as a real copy writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and a hidden word, and the last line says the card is safe to format in its own words.",
           },
         }}
-        caption="Press Replay and the lines arrive unevenly, as a real build writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning is in the warning color, with an alert mark and a hidden word, and the last line says the build is live in its own words."
+        caption="Press Replay and the lines arrive unevenly, as a real build writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and a hidden word, and the last line says the build is live in its own words."
       >
         <BuildDemo key={run} live={run > 0} />
       </Stage>
@@ -212,7 +212,7 @@ export default function LogViewPage() {
               "Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors start with a hidden “Error:” and an alert mark, so nothing rests on the ink alone. The view is as tall as its lines, so nothing scrolls.",
           },
         }}
-        caption="Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors are in the danger color and start with a hidden “Error:”, so a screen reader hears what color says. The view is as tall as its lines, so nothing scrolls."
+        caption="Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors have an alert mark and start with a hidden “Error:”, so a screen reader hears what the mark says. The view is as tall as its lines, so nothing scrolls."
       >
         <FailedDemo />
       </Stage>
