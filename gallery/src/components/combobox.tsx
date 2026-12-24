@@ -589,8 +589,8 @@ export function Combobox<Multiple extends boolean = false>({
                     </AnimatePresence>
                   </ul>
                 )}
-                {/* A disabled field takes no text, so its query does not claim a line of its own after the Tags. */}
-                <motion.div layout="position" transition={instant ? AT_ONCE : enter} className={"flex flex-1 " + (disabled && picked.length ? "min-w-1" : "min-w-[8ch]")}>
+                {/* With picks and nothing typed, the query claims no line of its own after the Tags. */}
+                <motion.div layout="position" transition={instant ? AT_ONCE : enter} className={"flex flex-1 " + (picked.length && !text ? "-ms-2 min-w-1" : "min-w-[8ch]")}>
                   {input}
                 </motion.div>
               </div>
