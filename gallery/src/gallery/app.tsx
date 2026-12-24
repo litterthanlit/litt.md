@@ -37,7 +37,7 @@ class PageErrorBoundary extends Component<{ resetKey: string; children: ReactNod
       <div role="alert" className="mx-auto grid max-w-reading gap-4 px-gutter py-16 text-body text-fg">
         <h1 className="text-h2 font-title text-fg">This page could not load</h1>
         <p className="text-body text-fg-muted">
-          A script for this view failed to download. Check your connection and reload the page.
+          Something in this view failed. Reload the page to try again.
         </p>
         <div>
           <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>
