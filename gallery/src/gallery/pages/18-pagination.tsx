@@ -89,8 +89,8 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
-      { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}
     rows={rows.map((d) => ({ ...d, id: String(d.id) }))}
@@ -153,8 +153,8 @@ function TakesDemo() {
       <Table aria-label="Takes on Card A"
     columns={[
       { id: "take", label: "Take", cell: (t) => t.name },
-      { id: "scene", label: "Scene", cell: (t) => t.scene },
       { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{t.status}</Tag> },
+      { id: "scene", label: "Scene", cell: (t) => t.scene },
       { id: "recorded", label: "Recorded", numeric: true, cell: (t) => t.at },
     ]}
     rows={rows.map((t) => ({ ...t, id: String(t.id) }))}
@@ -216,8 +216,8 @@ function PostsDemo() {
       <Table aria-label="Every post"
     columns={[
       { id: "post", label: "Post", cell: (p) => p.name },
-      { id: "series", label: "Series", cell: (p) => p.series },
       { id: "status", label: "Status", cell: (p) => <Tag status={POST_TONE[p.status]}>{POST_WORD[p.status]}</Tag> },
+      { id: "series", label: "Series", cell: (p) => p.series },
       { id: "readers", label: "Readers", numeric: true, cell: (p) => p.status === "draft" ? "Not yet" : `${p.read} readers` },
     ]}
     rows={rows.map((p) => ({ ...p, id: String(p.id) }))}

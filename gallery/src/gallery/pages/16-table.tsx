@@ -34,10 +34,10 @@ const [sort, setSort] = useState<TableSort | null>({ column: "seconds", directio
   className="max-h-96"
   columns={[
     { id: "site", label: "Site", sortable: true },
-    { id: "env", label: "Environment" },
     { id: "status", label: "Status", cell: (d) => (
       <span className="inline-flex items-center gap-2"><StatusDot tone={d.ok ? "success" : "danger"} />{d.ok ? "Ready" : "Failed"}</span>
     ) },
+    { id: "env", label: "Environment" },
     { id: "seconds", label: "Build time", numeric: true, sortable: true, cell: (d) => \`\${d.seconds} s\` },
   ]}
   rows={sorted}
@@ -123,8 +123,8 @@ function Status({ ok }: { ok: boolean }) {
 
 const COLUMNS: TableColumn<Deploy>[] = [
   { id: "site", label: "Site", sortable: true },
-  { id: "env", label: "Environment" },
   { id: "status", label: "Status", cell: (d) => <Status ok={d.ok} /> },
+  { id: "env", label: "Environment" },
   { id: "seconds", label: "Build time", numeric: true, sortable: true, cell: (d) => `${d.seconds} s` },
   { id: "at", label: "Deployed", numeric: true, sortable: true, cell: (d) => <time dateTime={d.at}>{shortDate(d.at)}</time> },
 ];
