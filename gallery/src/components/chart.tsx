@@ -280,7 +280,7 @@ function ChartCore({
   const height = HEIGHT;
   const material = useMaterial();
   /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
-  const slots = byWorld(material, { press: 5, flat: 8 });
+  const slots = byWorld(material, { press: 5, flat: 8, matte: 5 });
   const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots), [series, material, stacked, slots]);
   /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
   const named = series.some((s) => s.hue);
