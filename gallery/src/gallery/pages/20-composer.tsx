@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/button";
-import { ChevronDownIcon } from "@/components/icons";
-import { Composer, type ComposerFile } from "@/components/composer";
+import { Composer, ModelPicker, type ComposerFile } from "@/components/composer";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -15,6 +13,7 @@ export const meta: PageMeta = {
   summary:
     "Where the person writes to an agent: what you write sits on one paper with no frame inside it, the context chips are quiet, the model is a ghost button and Send is the one primary action, with its key. Send turns into Stop while the agent answers. Only colors and the edge fade, on the instant tier, and a context chip enters on the responsive tier.",
   summaryByWorld: {
+    matte: "One sheet of white paper you write on. Click anywhere on it and type; nothing lights up, and the ring is for the keyboard. Under the words are add, the model, your voice and Send. Files can be picked, dropped or pasted, @ offers files and / offers skills. Speaking turns the row into your voice as a line of bars while the words arrive in the field.",
     device: "Where the person writes to an agent: a prompt typed in one well cut into the body, the files as chips in it, and a row of keys along its foot, where Send is the accent key and turns into Stop while the agent answers. Focus rings the well in steps on the instant tier, and the box never moves.",
   },
   tiers: ["instant", "responsive"],
@@ -22,15 +21,16 @@ export const meta: PageMeta = {
 
 export const docs: PageDocs = {
   components: ["composer"],
-  exports: ["Composer", "FileChip"],
+  exports: ["Composer", "ModelPicker", "FileChip"],
   usage: `import { useState } from "react";
-import { Composer, type ComposerFile } from "@/components/composer";
+import { Composer, ModelPicker, type ComposerFile } from "@/components/composer";
 import { useDevice, useVisibleScreen } from "@/motion";
 
 const [files, setFiles] = useState<ComposerFile[]>([
   { id: "plans", name: "plans.ts", onRemove: () => setFiles((all) => all.filter((f) => f.id !== "plans")) },
 ]);
 const [streaming, setStreaming] = useState(false);
+const [model, setModel] = useState("Matter");
 
 // Send turns into Stop while streaming. The field clears itself after onSend.
 <Composer
@@ -45,7 +45,9 @@ const [streaming, setStreaming] = useState(false);
     setStreaming(false);
   }}
   files={files}
-  tools={<Button size="sm" variant="ghost" type="button">Matter <ChevronDownIcon /></Button>}
+  onFiles={(picked) => upload(picked)}
+  suggest={{ "@": [{ name: "checkout.tsx", note: "src/pages" }], "/": [{ name: "review", note: "Read the changes" }] }}
+  tools={<ModelPicker models={[{ name: "Matter", note: "Everyday work" }]} value={model} onValueChange={setModel} />}
 />
 
 // A phone: its keyboard has no Shift, so Return adds a line and Send sends. Keep the composer
@@ -72,6 +74,7 @@ const screen = useVisibleScreen(compact);
     [["⌘Enter", "Ctrl+Enter"], "Sends from the field. While the answer streams it sends nothing."],
     [["Enter"], "Sends where this world sends on Enter, and otherwise adds a new line. While the answer streams it sends nothing."],
     [["Shift+Enter"], "Starts a new line."],
+    [["@", "/"], "Offers files or skills above the field. Up and Down choose, Enter or Tab writes the name, and Esc closes the list."],
     [["Esc"], "Stops the answer while it streams and the field has focus."],
     [["Tab"], "Moves through each chip's remove button, the field, your tools and Send. A disabled Send is skipped."],
     [["Enter", "Space"], "On a button, presses it. Removing a chip moves focus to the next chip, or to the field."],
@@ -89,22 +92,97 @@ const screen = useVisibleScreen(compact);
   ],
 };
 
-/** The model picker: a ghost button in the quiet row. */
-function ModelPicker() {
-  return (
-    <Button size="sm" variant="ghost" type="button" aria-label="Model: Matter">
-      Matter
-      <ChevronDownIcon />
-    </Button>
-  );
+const MODELS = [
+  { name: "Matter", note: "Everyday work" },
+  { name: "Matter Fast", note: "Quick answers" },
+  { name: "Matter Deep", note: "Long, hard tasks" },
+];
+
+const SUGGEST = {
+  "@": [
+    { name: "checkout.tsx", note: "src/pages" },
+    { name: "pay.ts", note: "src/lib" },
+    { name: "Northwind brief", note: "Document" },
+    { name: "Halo site", note: "Project" },
+  ],
+  "/": [
+    { name: "review", note: "Read the changes" },
+    { name: "test", note: "Write and run tests" },
+    { name: "deploy", note: "Put it live" },
+  ],
+};
+
+/** The model and its effort, as the app would hold them. */
+function Model() {
+  const [model, setModel] = useState("Matter");
+  const [level, setLevel] = useState("Medium");
+  return <ModelPicker models={MODELS} value={model} onValueChange={setModel} effort={{ levels: ["Low", "Medium", "High"], value: level, onValueChange: setLevel }} />;
+}
+
+/** Files as the app would hold them: each goes up a little at a time, and a picture shows itself. */
+function useFiles() {
+  const [files, setFiles] = useState<ComposerFile[]>([]);
+  const next = useRef(0);
+  const uploading = files.some((f) => (f.progress ?? 100) < 100);
+  useEffect(() => {
+    if (!uploading) return;
+    const timer = window.setInterval(() => setFiles((all) => all.map((f) => ((f.progress ?? 100) < 100 ? { ...f, progress: (f.progress ?? 0) + 10 } : f))), 120);
+    return () => window.clearInterval(timer);
+  }, [uploading]);
+  const add = (picked: File[]) =>
+    setFiles((all) => [
+      ...all,
+      ...picked.map((file) => {
+        const id = `file-${next.current++}`;
+        const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined;
+        const onRemove = () => {
+          if (preview) URL.revokeObjectURL(preview);
+          setFiles((now) => now.filter((f) => f.id !== id));
+        };
+        return { id, name: file.name, size: file.size, progress: 0, preview, onRemove };
+      }),
+    ]);
+  return { files, add, clear: () => setFiles([]) };
+}
+
+/** What the sample hears. A real app opens the microphone here and puts what it hears in the field. */
+const HEARD = "The last step of checkout feels slow. Can you find out why and fix it?".split(" ");
+
+function useSampleVoice(text: string, setText: (text: string) => void) {
+  const [listening, setListening] = useState(false);
+  const [level, setLevel] = useState(0);
+  const before = useRef("");
+  useEffect(() => {
+    if (!listening) return;
+    let beat = 0;
+    const timer = window.setInterval(() => {
+      beat++;
+      const words = Math.floor(beat / 3);
+      const speaking = words <= HEARD.length;
+      setLevel(speaking ? 0.25 + 0.6 * Math.abs(Math.sin(beat * 1.7) * Math.cos(beat * 0.6)) : 0);
+      if (speaking) setText([before.current, ...HEARD.slice(0, words)].filter(Boolean).join(" "));
+    }, 90);
+    return () => window.clearInterval(timer);
+  }, [listening, setText]);
+  return {
+    listening,
+    level,
+    onStart: () => {
+      before.current = text;
+      setListening(true);
+    },
+    onDone: () => setListening(false),
+    onCancel: () => {
+      setListening(false);
+      setText(before.current);
+    },
+  };
 }
 
 function StudioDemo() {
-  const drop = (id: string) => () => setFiles((all) => all.filter((f) => f.id !== id));
-  const [files, setFiles] = useState<ComposerFile[]>(() => [
-    { id: "brief", name: "northwind-brief.pdf", size: 2516582, onRemove: drop("brief") },
-    { id: "moodboard", name: "atlas-moodboard.png", progress: 64, onRemove: drop("moodboard") },
-  ]);
+  const { files, add, clear } = useFiles();
+  const [text, setText] = useState("");
+  const voice = useSampleVoice(text, setText);
   const [streaming, setStreaming] = useState(false);
   const [note, setNote] = useState("");
   const answer = useRef<number | undefined>(undefined);
@@ -116,12 +194,15 @@ function StudioDemo() {
         {note}
       </p>
       <Composer
-        placeholder="Message Matter"
-        defaultValue="Turn the brief into a one-page plan"
+        placeholder="Ask anything, or / for skills"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
         streaming={streaming}
-        onSend={(text) => {
+        onSend={(sent) => {
+          setText("");
+          clear();
           setStreaming(true);
-          setNote(`Matter is answering: “${text}”`);
+          setNote(`Matter is answering: “${sent}”`);
           answer.current = window.setTimeout(() => {
             setStreaming(false);
             setNote("Matter answered. Send another message.");
@@ -133,24 +214,21 @@ function StudioDemo() {
           setNote("Stopped. Matter keeps what it had written.");
         }}
         files={files}
-        tools={<ModelPicker />}
+        onFiles={add}
+        suggest={SUGGEST}
+        voice={voice}
+        tools={<Model />}
       />
     </div>
   );
 }
 
-function CrewAskDemo() {
-  const [chips, setChips] = useState<string[]>(["plans.ts", "tax.ts", "Stripe docs"]);
-  const files: ComposerFile[] = chips.map((name) => ({ id: name, name, onRemove: () => setChips((all) => all.filter((x) => x !== name)) }));
+function FilesDemo() {
+  const [names, setNames] = useState(["northwind-brief.pdf", "atlas-moodboard.pdf"]);
+  const files: ComposerFile[] = names.map((name, i) => ({ id: name, name, ...(i === 1 ? { progress: 64 } : { size: 2516582 }), onRemove: () => setNames((all) => all.filter((x) => x !== name)) }));
   return (
     <div className="grid w-full max-w-md">
-      <Composer
-        aria-label="Ask the crew"
-        placeholder="Ask the crew to change something…"
-        defaultValue="Make checkout retry on network errors, and add a test for it"
-        files={files}
-        tools={<ModelPicker />}
-      />
+      <Composer aria-label="Ask about these files" placeholder="Ask about these files" files={files} tools={<Model />} />
     </div>
   );
 }
@@ -178,7 +256,7 @@ function PhoneChat() {
         <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">The Halo build failed again. Can you look?</p>
       </div>
       <div className="px-4 pb-4">
-        <Composer placeholder="Message Matter" files={files} tools={<ModelPicker />} />
+        <Composer placeholder="Message Matter" files={files} tools={<Model />} />
       </div>
     </div>
   );
@@ -200,18 +278,18 @@ export default function ComposerPage() {
         title="Message Matter"
         tier="instant"
         code="StudioDemo"
-        caption="A message to Matter in the studio, with two files the ask is about; one is still uploading at 64%. Send stays off while the field is empty. Send the message and it becomes Stop for a few seconds, or press Esc in the field to stop it. The two swap at once. Remove a chip and it fades out on the exit token. The field grows a line at a time and snaps, never eases."
+        caption="Click and write. The plus takes files, and so does a drop or a paste; a picture shows as a picture. Type @ for a file or / for a skill, and choose with the arrows and Enter. The model button also sets how hard it thinks. The microphone plays a sample here: the words arrive in the field and you keep them or go back. Send becomes Stop while Matter answers."
       >
         <StudioDemo />
       </Stage>
 
       <Stage
-        title="Ask the crew"
+        title="With files"
         tier="instant"
-        code="CrewAskDemo"
-        caption="The same field for a crew: the ask, quiet context chips, the model as a ghost button in the tools, and Send."
+        code="FilesDemo"
+        caption="Two files the ask is about, one still on its way up. Point at one, or Tab to it, for its remove button."
       >
-        <CrewAskDemo />
+        <FilesDemo />
       </Stage>
 
       <Stage

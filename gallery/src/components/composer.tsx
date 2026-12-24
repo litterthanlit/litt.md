@@ -11,10 +11,14 @@
  * - Text: the body size (16px on coarse pointers, so iOS never zooms) in --fg, the placeholder in --fg-subtle. It starts
  *   one line tall and grows a line at a time up to eight lines, then scrolls inside. The height is set in a layout effect, so
  *   it snaps with the text and is never animated. A visually hidden label names it ("Message", or the `aria-label` you pass).
- * - Keys: in Depth and Matte, Cmd+Enter or Ctrl+Enter sends and Enter is a new line. Elsewhere Enter sends and Shift+Enter is a
+ * - Keys: in Depth, Cmd+Enter or Ctrl+Enter sends and Enter is a new line. Elsewhere Enter sends and Shift+Enter is a
  *   new line; on a touch screen Return is a new line and Send sends. Enter while an input method is composing never sends.
  *   Esc stops a streaming answer while the field has focus. While streaming, Enter sends nothing: the person can draft the next
  *   message, and Send is Stop.
+ * - Files: pass `onFiles` and there is an add button; a drop on the composer and a paste arrive the same way.
+ * - "@" and "/": pass `suggest` and typing either offers names above the field. Up and Down choose, Enter or Tab writes
+ *   the name, Esc closes. `voice` puts a microphone in the row; the app listens and puts the words in `value`.
+ * - ModelPicker is which model answers and how hard it thinks, behind one ghost button for `tools`.
  * - Send: one Button, named "Send" (an ArrowUp icon in the worlds that draw it as a key), primary: the view's one accent fill
  *   (R6). It is disabled while the trimmed text is empty or the composer is `disabled`. While `streaming` the same button
  *   becomes Stop, secondary. It is one element, so the swap is at once and focus stays on it. After a send or a stop focus goes
@@ -40,17 +44,25 @@ import {
   type MouseEvent,
   type ReactNode,
   type Ref,
+  type RefObject,
   type CSSProperties,
+  type ClipboardEvent,
+  type DragEvent,
+  type FocusEvent,
+  type HTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
-import { ArrowUpIcon, FileIcon, StopIcon, XIcon } from "@/components/icons";
-import { byWorld, useDevice, useExit, useMaterial, useTransition } from "@/motion";
+import { ArrowUpIcon, ChevronDownIcon, FileIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
+import { Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "@/components/menu";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { ComposerFlatBody, FileChipFlatBody } from "@/worlds/flat/composer";
 import { ComposerHeatBody, FileChipHeatBody } from "@/worlds/heat/composer";
 import { ComposerDeviceBody, FileChipDeviceBody } from "@/worlds/device/composer";
+import { ComposerMatteBody, FileChipMatteBody } from "@/worlds/matte/composer";
 import { ComposerRackBody, FileChipRackBody } from "@/worlds/rack/composer";
 
 /** A file shown as a chip above the text. The caller owns the list: add it when a file is picked, update its progress, and give it onRemove to make its chip removable. */
@@ -63,8 +75,32 @@ export type ComposerFile = {
   size?: number | string;
   /** Upload progress from 0 to 100. While it is below 100 the chip shows the percent in place of the size. */
   progress?: number;
+  /** A picture's address. Matte shows it as a small picture in place of the name. */
+  preview?: string;
   /** Called when the chip's remove button is pressed. Leave it out and the chip has no button. */
   onRemove?: () => void;
+};
+
+/** One thing "@" or "/" offers. */
+export type ComposerSuggestion = {
+  /** What is written in the message after the "@" or "/", such as "checkout.tsx" or "review". */
+  name: string;
+  /** What it is, in a few grey words. */
+  note?: string;
+};
+
+/** Speaking in place of typing. You own the microphone and the words: put what you hear in `value`. */
+export type ComposerVoice = {
+  /** True while you listen. */
+  listening: boolean;
+  /** How loud the voice is now, 0 to 1. Matte draws it as bars. */
+  level?: number;
+  /** Speak was pressed: open the microphone. */
+  onStart: () => void;
+  /** Keep the words. */
+  onDone: () => void;
+  /** Stop, and put back what was there before. */
+  onCancel: () => void;
 };
 
 const MAX_ROWS = 8;
@@ -86,6 +122,8 @@ export type FileChipProps = {
   size?: number | string;
   /** Upload progress from 0 to 100. While it is below 100 the chip shows the percent in place of the size. */
   progress?: number;
+  /** A picture's address. Matte shows it as a small picture in place of the name. */
+  preview?: string;
   /** Called when the remove button is pressed, with the click. Leave it out for a file that was already sent and the chip has no button. */
   onRemove?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Extra classes for the chip. */
@@ -101,6 +139,7 @@ export type FileChipBodyProps = {
   uploading: boolean;
   /** The rounded percent, 0 to 100. */
   percent: number;
+  preview: string | undefined;
   /** The remove handler; undefined for a file that was already sent, which has no button. */
   onRemove: ((event: MouseEvent<HTMLButtonElement>) => void) | undefined;
   className: string;
@@ -160,8 +199,8 @@ function ChipPressBody({ name, sizeText, uploading, percent, onRemove, className
  * "Remove brief.pdf". With onRemove it is a raised block, a file you can lift out of the composer. With no
  * onRemove it lies flat, a plain label for the files of a message already sent.
  */
-export function FileChip({ name, size, progress, onRemove, className = "" }: FileChipProps) {
-  const Body = byWorld(useMaterial(), { press: ChipPressBody, flat: FileChipFlatBody, device: FileChipDeviceBody, rack: FileChipRackBody, heat: FileChipHeatBody });
+export function FileChip({ name, size, progress, preview, onRemove, className = "" }: FileChipProps) {
+  const Body = byWorld(useMaterial(), { press: ChipPressBody, flat: FileChipFlatBody, device: FileChipDeviceBody, rack: FileChipRackBody, heat: FileChipHeatBody, matte: FileChipMatteBody });
   const percent = Math.round(Math.min(100, Math.max(0, progress ?? 100)));
   return (
     <Body
@@ -169,6 +208,7 @@ export function FileChip({ name, size, progress, onRemove, className = "" }: Fil
       sizeText={size !== undefined ? formatSize(size) : null}
       uploading={progress !== undefined && progress < 100}
       percent={percent}
+      preview={preview}
       onRemove={onRemove}
       className={className}
     />
@@ -182,7 +222,13 @@ export type ComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "c
   onSend?: (text: string) => void;
   /** The context chips, on the tools row, such as the files the ask is about. The caller owns the list; a file with `onRemove` shows a remove button. */
   files?: ComposerFile[];
-  /** Controls in the quiet row before Send, such as a model Select at sm. Keep them sm: Button and Select grow to 44px on a finger themselves. */
+  /** Called with the files a person picks with the add button, drops on the composer or pastes. Pass it and the add button is there. Put them in `files`. */
+  onFiles?: (files: File[]) => void;
+  /** What typing "@" (a file, a person) and "/" (a skill) offers. Choosing one writes its name in the message. */
+  suggest?: { "@"?: ComposerSuggestion[]; "/"?: ComposerSuggestion[] };
+  /** Pass it and there is a microphone. */
+  voice?: ComposerVoice;
+  /** Controls in the quiet row before Send, such as a ModelPicker, or a Select at sm. Keep them sm: Button and Select grow to 44px on a finger themselves. */
   tools?: ReactNode;
   /** True while the agent answers. Send becomes Stop, Esc stops, and the send key sends nothing. */
   streaming?: boolean;
@@ -210,8 +256,16 @@ export type ComposerBodyProps = {
   areaId: string;
   /** Everything the text area needs, ref and handlers included, but not its look. */
   area: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref: (el: HTMLTextAreaElement | null) => void };
-  /** The caller's tools. */
+  /** The caller's tools, after the add button and the microphone unless the body draws those itself (Matte's). */
   tools: ReactNode;
+  /** Opens the file picker; undefined when the composer takes no files. */
+  add: (() => void) | undefined;
+  /** The microphone, with refs that keep focus on it as the row changes; undefined when there is none. */
+  voice: (ComposerVoice & { start: Ref<HTMLButtonElement>; done: Ref<HTMLButtonElement> }) | undefined;
+  /** True while a file is held over the composer. */
+  dropping: boolean;
+  /** The drag handlers, for the box a file can be dropped on. */
+  drop: Pick<HTMLAttributes<HTMLElement>, "onDragOver" | "onDragLeave" | "onDrop">;
   /** The Send and Stop button: one element, so the swap is at once and focus stays on it. */
   send: {
     ref: Ref<HTMLButtonElement>;
@@ -299,11 +353,14 @@ function PressBody({ className, disabled, big, chips, label, areaId, area, tools
 
 /**
  * The composer: a growing text field, context chips, a row for your tools and Send, which becomes Stop while the agent
- * answers. Call your agent in onSend. In Depth and Matte Cmd+Enter sends and Enter starts a new line; elsewhere Enter sends.
+ * answers. Call your agent in onSend. In Depth Cmd+Enter sends and Enter starts a new line; elsewhere Enter sends.
  */
 export function Composer({
   onSend,
   files = [],
+  onFiles,
+  suggest,
+  voice,
   tools,
   streaming = false,
   onStop,
@@ -313,6 +370,10 @@ export function Composer({
   defaultValue,
   onChange,
   onKeyDown: onKeyDownProp,
+  onFocus,
+  onBlur,
+  onPaste,
+  onSelect,
   placeholder = "Message",
   disabled = false,
   "aria-label": label = "Message",
@@ -328,8 +389,8 @@ export function Composer({
   const { compact, coarse } = useDevice();
   const big = compact || coarse;
   const material = useMaterial();
-  /* Depth and Matte take the crew's composer: Enter breaks the line and Cmd+Enter sends. */
-  const enterSends = !coarse && material !== "flat" && material !== "matte";
+  /* Depth is the crew's composer: Enter breaks the line and Cmd+Enter sends. */
+  const enterSends = !coarse && material !== "flat";
   const om = useOverlayMotion();
   /* Rack cuts a chip in and out in place (opacity alone on the instant tier); the other worlds grow it and slide its neighbors. */
   const cuts = material === "rack" && om.switches;
@@ -426,11 +487,89 @@ export function Composer({
     setInner("");
   }
 
+  /* What "@" or "/" offers at the caret. */
+  const [caret, setCaret] = useState(0);
+  const [shut, setShut] = useState("");
+  const [pick, setPick] = useState(0);
+  const [here, setHere] = useState(false);
+  const asked = here && suggest ? /(?:^|\s)([@/])([^\s@]*)$/.exec(value.slice(0, caret)) : null;
+  const sign = asked?.[1] as "@" | "/" | undefined;
+  const query = asked?.[2] ?? "";
+  const start = caret - query.length;
+  const offers = sign && shut !== `${sign}${start}` ? (suggest?.[sign] ?? []).filter((s) => s.name.toLowerCase().includes(query.toLowerCase())).slice(0, 6) : [];
+  const offering = offers.length > 0;
+  const at = Math.min(pick, offers.length - 1);
+  const listId = `${uid}-offers`;
+  const overlay = useOverlayRoot();
+  useEffect(() => setPick(0), [sign, query]);
+
+  function choose(s: ComposerSuggestion) {
+    const el = area.current;
+    if (!el) return;
+    /* Written as if typed, so a controlled value hears about it through onChange. */
+    const rest = value.slice(caret);
+    const next = `${value.slice(0, start)}${s.name}${rest.startsWith(" ") ? "" : " "}${rest}`;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")?.set?.call(el, next);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    const to = start + s.name.length + 1;
+    el.focus();
+    window.requestAnimationFrame(() => {
+      el.setSelectionRange(to, to);
+      setCaret(to);
+    });
+  }
+
+  /* Files: picked, dropped or pasted. */
+  const picker = useRef<HTMLInputElement>(null);
+  const [dropping, setDropping] = useState(false);
+  const take = (list: FileList | null) => {
+    if (list?.length && onFiles && !disabled) onFiles([...list]);
+  };
+  const holds = (e: DragEvent) => !!onFiles && !disabled && e.dataTransfer.types.includes("Files");
+  const drop: ComposerBodyProps["drop"] = {
+    onDragOver: (e) => {
+      if (!holds(e)) return;
+      e.preventDefault();
+      setDropping(true);
+    },
+    onDragLeave: (e) => {
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false);
+    },
+    onDrop: (e) => {
+      if (!holds(e)) return;
+      e.preventDefault();
+      setDropping(false);
+      take(e.dataTransfer.files);
+      area.current?.focus();
+    },
+  };
+  const add = onFiles ? () => picker.current?.click() : undefined;
+
+  /* The microphone's row takes the button that opened it away, so focus goes to the one that took its place. */
+  const startRef = useRef<HTMLButtonElement>(null);
+  const doneRef = useRef<HTMLButtonElement>(null);
+  const listening = voice?.listening ?? false;
+  const heard = useRef(listening);
+  useEffect(() => {
+    if (heard.current === listening) return;
+    heard.current = listening;
+    setSaid(listening ? "Listening" : "Stopped listening");
+    if (listening) doneRef.current?.focus();
+    else area.current?.focus();
+  }, [listening]);
+
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     onKeyDownProp?.(e);
     if (e.defaultPrevented) return;
     // An input method confirms its text with Enter. Safari reports that Enter after compositionend, as keyCode 229.
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (offering) {
+      const move = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (move) setPick((at + move + offers.length) % offers.length);
+      else if ((e.key === "Enter" && !e.shiftKey && !e.metaKey && !e.ctrlKey) || e.key === "Tab") choose(offers[at]!);
+      else if (e.key === "Escape") setShut(`${sign}${start}`);
+      if (move || ["Enter", "Tab", "Escape"].includes(e.key)) return e.preventDefault();
+    }
     if (e.key === "Escape" && streaming) {
       e.preventDefault();
       onStop?.();
@@ -449,10 +588,35 @@ export function Composer({
     if (how === "key" || !coarse) after.current = next ? next.id : "field";
   }
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: ComposerFlatBody, device: ComposerDeviceBody, rack: ComposerRackBody, heat: ComposerHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: ComposerFlatBody, device: ComposerDeviceBody, rack: ComposerRackBody, heat: ComposerHeatBody, matte: ComposerMatteBody });
+  const own = material === "matte";
+  const grow = big ? "md" : "sm";
+  const quiet = own ? (
+    tools
+  ) : (
+    <>
+      {add && <Button size={grow} variant="ghost" type="button" icon={<PlusIcon />} aria-label="Add files" disabled={disabled} onClick={add} />}
+      {voice && <Button size={grow} variant="ghost" type="button" icon={<MicIcon />} aria-label="Speak" aria-pressed={listening} disabled={disabled} onClick={listening ? voice.onDone : voice.onStart} />}
+      {tools}
+    </>
+  );
 
   return (
-    <Body
+    <PopoverPrimitive.Root open={offering}>
+      {onFiles && (
+        <input
+          ref={picker}
+          type="file"
+          multiple
+          hidden
+          onChange={(e) => {
+            take(e.target.files);
+            e.target.value = "";
+          }}
+        />
+      )}
+      <PopoverPrimitive.Anchor virtualRef={area as RefObject<HTMLTextAreaElement>} />
+      <Body
       className={className}
       disabled={disabled}
       coarse={coarse}
@@ -475,6 +639,7 @@ export function Composer({
             name={file.name}
             size={file.size}
             progress={file.progress}
+            preview={file.preview}
             onRemove={file.onRemove && !disabled ? (e) => removeFile(file, e.detail === 0 ? "key" : "pointer") : undefined}
           />
         </motion.li>
@@ -488,13 +653,38 @@ export function Composer({
         placeholder,
         disabled,
         enterKeyHint: enterSends ? "send" : "enter",
+        ...(offering && { "aria-autocomplete": "list", "aria-controls": listId, "aria-activedescendant": `${listId}-${at}` }),
+        onFocus: (e: FocusEvent<HTMLTextAreaElement>) => {
+          setHere(true);
+          onFocus?.(e);
+        },
+        onBlur: (e: FocusEvent<HTMLTextAreaElement>) => {
+          setHere(false);
+          onBlur?.(e);
+        },
+        onSelect: (e) => {
+          setCaret(e.currentTarget.selectionStart);
+          onSelect?.(e);
+        },
+        onPaste: (e: ClipboardEvent<HTMLTextAreaElement>) => {
+          onPaste?.(e);
+          if (onFiles && !e.defaultPrevented && e.clipboardData.files.length) {
+            e.preventDefault();
+            take(e.clipboardData.files);
+          }
+        },
         onChange: (e) => {
+          setCaret(e.target.selectionStart);
           if (valueProp === undefined) setInner(e.target.value);
           onChange?.(e);
         },
         onKeyDown,
-      }}
-      tools={tools}
+      } as ComposerBodyProps["area"]}
+      tools={quiet}
+      add={add}
+      voice={voice && { ...voice, start: startRef, done: doneRef }}
+      dropping={dropping}
+      drop={drop}
       send={{
         ref: action,
         streaming,
@@ -517,5 +707,90 @@ export function Composer({
         </div>
       }
     />
+      <PopoverPrimitive.Portal container={overlay ?? undefined}>
+        <PopoverPrimitive.Content
+          side="top"
+          align="start"
+          sideOffset={8}
+          collisionPadding={12}
+          role="presentation"
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
+          className="matter-glass in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] z-50 w-[min(20rem,var(--radix-popover-trigger-width))] rounded-surface p-1 text-fg"
+        >
+          <ul id={listId} role="listbox" aria-label={sign === "/" ? "Skills" : "Mention"} className="m-0 list-none p-0">
+            {offers.map((s, i) => (
+              <li
+                key={s.name}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === at}
+                onPointerMove={() => setPick(i)}
+                onClick={() => choose(s)}
+                className={
+                  "flex min-h-control-md cursor-pointer items-center gap-3 rounded-control px-3 text-body [-webkit-tap-highlight-color:transparent] " +
+                  (i === at ? "bg-[color-mix(in_oklab,var(--fg)_7%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "text-fg")
+                }
+              >
+                <span className="min-w-0 truncate">{s.name}</span>
+                {s.note && <span className="ms-auto min-w-0 truncate text-small text-fg-muted">{s.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  );
+}
+
+/* --------------------------------------------------------------- ModelPicker */
+
+export type ModelPickerProps = {
+  /** The models, the usual one first: a name and what it is good for in a few words. */
+  models: ComposerSuggestion[];
+  /** The chosen model's name. */
+  value: string;
+  /** Called with the name of the model that was picked. */
+  onValueChange: (name: string) => void;
+  /** How hard it thinks, if the person can say: the levels, the chosen one, and what to call with a new one. */
+  effort?: { levels: string[]; value: string; onValueChange: (level: string) => void };
+};
+
+/** Which model answers, and how hard it thinks, behind one quiet button. Pass it in the composer's `tools`. */
+export function ModelPicker({ models, value, onValueChange, effort }: ModelPickerProps) {
+  const { compact, coarse } = useDevice();
+  return (
+    <Menu
+      trigger={
+        <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" aria-label={`Model: ${value}${effort ? `, ${effort.value} effort` : ""}`}>
+          {value}
+          {effort && <span className="matter-trim text-fg-muted @max-[24rem]/composer:hidden">{effort.value}</span>}
+          <ChevronDownIcon size={12} />
+        </Button>
+      }
+    >
+      <MenuRadioGroup value={value} onValueChange={onValueChange}>
+        {models.map((m) => (
+          <MenuRadioItem key={m.name} value={m.name}>
+            {m.name}
+            {m.note && <span className="ms-2 text-fg-muted">{m.note}</span>}
+          </MenuRadioItem>
+        ))}
+      </MenuRadioGroup>
+      {effort && (
+        <>
+          <MenuSeparator />
+          <MenuLabel>Effort</MenuLabel>
+          <MenuRadioGroup value={effort.value} onValueChange={effort.onValueChange}>
+            {effort.levels.map((l) => (
+              <MenuRadioItem key={l} value={l}>
+                {l}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        </>
+      )}
+    </Menu>
   );
 }

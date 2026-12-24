@@ -2822,6 +2822,14 @@
   --matte-on-accent: var(--primary-foreground, var(--matte-on-ink));
 }
 
+/* The blue ring is for the keyboard. A click into a field, or a menu that hands focus back after a click, lights nothing
+   up: the caret and the field's edge say where you are, and the next Tab or arrow brings the ring back. data-hand is on
+   <html>, written by motion/deal.ts. In forced colors a transparent outline is drawn, so the ring stays there. */
+:root[data-material="matte"][data-hand="pointer"],
+:root[data-hand="pointer"] [data-material="matte"] {
+  --focus: transparent;
+}
+
 /* A low-resolution screen draws a 0.5px line at half a device pixel and loses it: the ring is 1px there, at the same alpha. */
 @media (max-resolution: 1dppx) {
   :root[data-material="matte"][data-material="matte"],

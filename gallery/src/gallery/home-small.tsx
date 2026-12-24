@@ -8,9 +8,8 @@ import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { Checkpoints } from "@/components/checkpoints";
 import { CohortGrid } from "@/components/cohort-grid";
-import { Composer } from "@/components/composer";
+import { Composer, ModelPicker } from "@/components/composer";
 import { Details, DetailsItem } from "@/components/details";
-import { ChevronDownIcon } from "@/components/icons";
 import { FileChanges } from "@/components/file-changes";
 import { Form } from "@/components/form";
 import { Funnel } from "@/components/funnel";
@@ -96,14 +95,10 @@ const SMALL: Record<string, () => ReactNode> = {
   composer: () => (
     <Composer
       className="w-full"
-      placeholder="Message Matter"
-      files={[{ id: "brief", name: "northwind-brief.pdf" }]}
-      tools={
-        <Button size="sm" variant="ghost" type="button" aria-label="Model: Matter">
-          Matter
-          <ChevronDownIcon />
-        </Button>
-      }
+      placeholder="Ask anything"
+      onFiles={() => {}}
+      voice={{ listening: false, onStart: () => {}, onDone: () => {}, onCancel: () => {} }}
+      tools={<ModelPicker models={[{ name: "Matter" }]} value="Matter" onValueChange={() => {}} />}
     />
   ),
   details: () => (

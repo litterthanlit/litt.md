@@ -1,7 +1,7 @@
 /**
  * Input, Matte's body: a field at the shared control size and corner. tokens.css's .matter-field gives it its look: by
  * day white with a fine edge that darkens under the pointer, by night a well a step below the surfaces with a lifted
- * edge, and grey when disabled or read-only. Focus takes a 2px blue ring (blue is only ever focus and links); an error
+ * edge, and grey when disabled or read-only. Focus from the keyboard takes a 2px blue ring (blue is only ever focus and links), and a click only firms the edge; an error
  * is a 1px red edge, and on focus 2px. The label is the title weight (450), the help words are muted, and an error is
  * red words that say what to fix.
  * The contract (props, ids, aria-invalid, aria-describedby) is input.tsx's.
@@ -14,7 +14,7 @@ const matteField =
   "shadow-[inset_0_0_0_var(--matte-ring-w)_var(--matte-ring)] " +
   "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-none focus-visible:bg-surface-1 " +
-  "focus-visible:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "focus-visible:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus),inset_0_0_0_1px_var(--fg-subtle)] " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "aria-invalid:focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--danger)_22%,transparent),inset_0_0_0_2px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:shadow-none " +

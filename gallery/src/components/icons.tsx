@@ -76,6 +76,7 @@ export const LinkIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M10.5 7.5L
 export const ShareIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12 15L12 3.5M7 8L11.75 3.25Q12 3 12.25 3.25L17 8M4 13L4 18.9Q4 20.5 5.6 20.5L18.4 20.5Q20 20.5 20 18.9L20 13" }} />;
 export const DownloadIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M12 3L12 14.5M7 10L11.75 14.75Q12 15 12.25 14.75L17 10M4 13L4 18.9Q4 20.5 5.6 20.5L18.4 20.5Q20 20.5 20 18.9L20 13" }} />;
 export const SendIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3.63 5.17Q3 3.2 4.87 4.08L19.88 11.19Q21.6 12 19.88 12.81L4.87 19.92Q3 20.8 3.63 18.83L5.71 12.27Q5.8 12 5.71 11.73ZM5.8 12L12.5 12" }} />;
+export const MicIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M8.7 6.3A3.3 3.3 0 0 1 15.3 6.3L15.3 11.2A3.3 3.3 0 0 1 8.7 11.2ZM5 11A7 7 0 0 0 19 11M12 18L12 21.5" }} />;
 export const PaperclipIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M20 11L11.7 19.3A4.91 4.91 0 0 1 4.75 12.35L13.2 3.9A3.3 3.3 0 0 1 17.85 8.55L9.6 16.8" }} />;
 export const TrashIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 7.4L21 7.4M9 7.4L9 4.3Q9 3 10.3 3L13.7 3Q15 3 15 4.3L15 7.4M5.2 11.2L5.2 19.7Q5.2 21 6.5 21L17.5 21Q18.8 21 18.8 19.7L18.8 11.2" }} />;
 export const ArchiveIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 5.6Q3 4 4.6 4L19.4 4Q21 4 21 5.6L21 7.4Q21 9 19.4 9L4.6 9Q3 9 3 7.4ZM5 9L5 18.4Q5 20 6.6 20L17.4 20Q19 20 19 18.4L19 9M10 13.5L14 13.5" }} />;

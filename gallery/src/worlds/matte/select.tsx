@@ -1,6 +1,6 @@
 /**
  * Select, Matte's body. The trigger is the input's grey well (44px, 14px corner, a 0.5px ring, no border); open or
- * focused it turns to paper under the 2px blue ring, and the chevron is a grey icon (--matte-icon). The list is a
+ * focused it turns to paper, under the 2px blue ring from the keyboard and a firmer edge from a click, and the chevron is a grey icon (--matte-icon). The list is a
  * paper popover at an 18px corner held by the pop shadow (a 0.5px ring and an inset top glow), rows 42px high at a 12px
  * corner (concentric with the 6px pad), the picked row in ink with an ink check. Keyboard, positioning and the gliding
  * highlight are the contract's (select.tsx).
@@ -18,9 +18,9 @@ const field =
   "[-webkit-tap-highlight-color:transparent] " +
   "matter-press " +
   "data-[state=open]:bg-surface-1 " +
-  "data-[state=open]:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "data-[state=open]:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus),inset_0_0_0_1px_var(--fg-subtle)] " +
   "focus-visible:outline-none focus-visible:bg-surface-1 " +
-  "focus-visible:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus)] " +
+  "focus-visible:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_0_0_3px_color-mix(in_oklab,var(--focus)_22%,transparent),inset_0_0_0_2px_var(--focus),inset_0_0_0_1px_var(--fg-subtle)] " +
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "aria-invalid:focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--danger)_22%,transparent),inset_0_0_0_2px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:shadow-none " +

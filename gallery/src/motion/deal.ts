@@ -488,8 +488,30 @@ listen();
    so a keyboard action appears at once and only a press moves (SKILL.md: never animate keyboard actions). */
 let hand: "keyboard" | "pointer" = "keyboard";
 if (typeof window !== "undefined") {
-  window.addEventListener("keydown", () => (hand = "keyboard"), true);
-  window.addEventListener("pointerdown", () => (hand = "pointer"), true);
+  /* The same, for the stylesheet, as data-hand on <html>. A click into a text field matches :focus-visible, and so does
+     focus a script moves after a click, so a world can keep its ring for the keyboard (Matte does, tokens.css). Writing in
+     a field is not finding your way by keys: there only Tab counts. */
+  const mark = (by: "keyboard" | "pointer") => {
+    if (document.documentElement.dataset.hand !== by) document.documentElement.dataset.hand = by;
+  };
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      hand = "keyboard";
+      const el = e.target as HTMLElement | null;
+      const writing = el?.isContentEditable || el?.matches?.("textarea, input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit])");
+      if (e.key === "Tab" || !(writing || e.metaKey || e.ctrlKey || e.altKey || e.key === "Shift")) mark("keyboard");
+    },
+    true,
+  );
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      hand = "pointer";
+      mark("pointer");
+    },
+    true,
+  );
 }
 
 /** Which hand made the last action on the page: "keyboard" or "pointer". Keyboard actions never animate. */

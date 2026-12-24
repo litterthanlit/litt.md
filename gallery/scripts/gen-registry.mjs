@@ -1020,7 +1020,7 @@ const COPY = {
   },
   icons: {
     title: "Icons",
-    description: "99 line icons and a status mark on one 24-unit grid: one 2.2 line with round ends and corners, four keylines, in the text color.",
+    description: "100 line icons and a status mark on one 24-unit grid: one 2.2 line with round ends and corners, four keylines, in the text color.",
     docs: "Import the icons you need from components/matter/icons. They are decorative unless you label them. Draw a missing one on the same grid, never from another set.",
   },
   tooltip: {
@@ -1257,8 +1257,8 @@ const COPY = {
   },
   composer: {
     title: "Composer",
-    description: "Where the person writes to an agent: a box on surface-1 with the Input's edge, a text field that grows a line at a time to eight rows, file chips, a toolbar for your controls and a round Send that turns into Stop while the agent answers. Send is the view's one accent fill. Enter sends, Shift+Enter starts a line, Esc stops, and Enter never sends mid-composition. Attach, paste and drop add files, suggestions fill the field, and a count shows near maxLength. FileChip is exported for a message that was already sent.",
-    docs: "Import Composer (and FileChip) from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. files draws the context chips (give a file onRemove to make its chip removable) and tools holds a model Select or ghost Button at sm. In Depth and Matte Cmd+Enter sends and Enter adds a line; on a touch screen Return adds a line and Send sends by itself. Keep the composer above the keyboard with useVisibleScreen.",
+    description: "Where the person writes to an agent: a field that grows a line at a time to eight rows, the files the ask is about, a row for the model, and Send, which turns into Stop while the agent answers. Files can be picked, dropped or pasted, @ and / offer names above the field, and a microphone stands ready when you pass one. ModelPicker is the model and its effort behind one quiet button. Under Matte it is one sheet of white paper: click anywhere and type, a picture shows as a picture, and speaking turns the row into your voice as a line of bars. FileChip is exported for a message that was already sent.",
+    docs: "Import Composer, ModelPicker and FileChip from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. onFiles hands you the files a person picks, drops or pastes; put them in files with an onRemove, a progress and, for a picture, a preview address. suggest lists what @ and / offer. voice puts a microphone in the row: you own the recording and put the words in value. Enter sends and Shift+Enter adds a line; in Depth Cmd+Enter sends and Enter adds a line, and on a touch screen Return adds a line. Keep the composer above the keyboard with useVisibleScreen.",
   },
   thinking: {
     title: "Thinking",
