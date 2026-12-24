@@ -590,9 +590,9 @@ export function Calendar<M extends CalendarMode = "single">({
               key={w.long}
               role="columnheader"
               aria-label={w.long}
-              className="grid h-6 w-full place-items-center text-caption text-fg-subtle"
+              className="@container grid h-6 w-full place-items-center text-caption text-fg-subtle"
             >
-              {w.short}
+              <Weekday name={w.short} />
             </div>
           ))}
         </div>
@@ -613,6 +613,16 @@ export function Calendar<M extends CalendarMode = "single">({
         </div>
       </div>
     </div>
+  );
+}
+
+/** A weekday over its column: two letters where three would run into the next, as with large text on a phone. */
+function Weekday({ name }: { name: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      {name.slice(0, 2)}
+      <span className="hidden @min-[2.75em]:inline">{name.slice(2)}</span>
+    </span>
   );
 }
 
@@ -1183,7 +1193,7 @@ export function BookingCalendar({
         aria-labelledby={headingId}
         data-depth-part="booking-calendar"
         data-part={depth ? "paper" : undefined}
-        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5"
+        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5 max-[26rem]:p-[min(1rem,3vw)]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {booked ? (
@@ -1262,8 +1272,10 @@ export function BookingCalendar({
                 <div role="grid" aria-label={`${BK_MONTHS[view.month]} ${view.year}`} onKeyDown={onGridKey} className="grid gap-0.5 @md:gap-1">
                   <div role="row" className="grid grid-cols-7 pb-0.5 text-center">
                     {BK_WEEKDAYS.map((w) => (
-                      <span key={w} role="columnheader" className="text-caption font-normal text-fg-subtle">
-                        {w}
+                      <span key={w} role="columnheader" aria-label={w} className="@container text-caption font-normal text-fg-subtle">
+                        {/* One letter where two would run into the next. */}
+                        {w[0]}
+                        <span className="hidden @min-[1.75em]:inline">{w[1]}</span>
                       </span>
                     ))}
                   </div>

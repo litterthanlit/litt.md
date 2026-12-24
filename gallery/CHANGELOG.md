@@ -4,6 +4,13 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-18 · Heat's token field, and units by their numbers
+
+- **changed** `token-input`, `press-token-input`, `flat-token-input`, `device-token-input`, `plain-token-input`, `rack-token-input`, `heat-token-input`, `matte-token-input`: In Heat the field is Heat's own: the flat square box of its Input, with amber corner brackets on focus. Other worlds look as before.
+- **fixed** `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `plain-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`: The unit follows the number. In Press, Plain, Rack and Heat it used to sit at the far end of the box. Nothing to change in your code.
+- **fixed** `code-input`, `press-code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`, `matte-code-input`: In Depth and Matte the cells keep at least 28px. In a narrow or shrink-to-fit parent they could close to a sliver or vanish.
+- **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: With large text on a phone the weekday names show two letters where three ran into each other, one in the booking calendar, whose card also keeps less padding there.
+
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
 - **changed** `activity`: Matte draws its own: Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, a comment's words in quotes, See why on a failed deploy, and each time shown on the row you point at or focus, and always on touch. The sample events gain `plain` and `why`, and each day a `date`. Other worlds look as before.
