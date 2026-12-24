@@ -5,6 +5,9 @@
  */
 import type { PartId } from "@/generated/parts";
 
+/** Misspellings too far off for one letter, read as the word meant. */
+export const MISSPELT: Readonly<Record<string, string>> = { calander: "calendar" };
+
 export const SYNONYMS: readonly (readonly [names: readonly string[], parts: readonly PartId[]])[] = [
   [["dropdown"], ["menu", "select", "combobox"]],
   [["context menu", "actions"], ["menu", "action-bar"]],
@@ -61,5 +64,41 @@ export const SYNONYMS: readonly (readonly [names: readonly string[], parts: read
   [["login", "auth"], ["sign-in"]],
   [["audio", "player"], ["audio-player", "vu-meter"]],
   [["dial"], ["knob"]],
+  [["popup", "overlay"], ["popover", "dialog", "menu"]],
+  [["loader", "activity indicator", "linear progress", "circular progress"], ["progress", "states"]],
+  [["money", "currency", "pricing"], ["price", "number-field"]],
+  [["profile", "user", "users"], ["avatar", "team", "hover-card"]],
+  [["multiselect"], ["token-input", "combobox"]],
+  [["date range", "date input"], ["date-picker"]],
+  [["pie chart", "donut chart"], ["breakdown", "gauge"]],
+  [["bottom sheet", "action sheet", "share sheet"], ["dialog", "menu"]],
+  [["alert dialog", "alert view", "confirmation"], ["dialog", "confirm"]],
+  [["aspect ratio"], ["media"]],
+  [["collapsible", "disclosure group", "expander"], ["accordion"]],
+  [["navigation menu", "app bar", "nav bar"], ["header", "menu"]],
+  [["menubar", "overflow menu", "kebab"], ["menu"]],
+  [["navigation drawer", "hamburger"], ["app-shell"]],
+  [["input otp", "verification code", "2fa"], ["code-input"]],
+  [["data table", "grid"], ["table", "cohort-grid"]],
+  [["empty", "empty state"], ["states"]],
+  [["fab", "cta"], ["button"]],
+  [["picker"], ["select", "date-picker", "color-picker"]],
+  [["listbox", "popup button"], ["select"]],
+  [["searchable select", "lookup"], ["combobox"]],
+  [["tag input"], ["token-input"]],
+  [["tab bar", "tab view"], ["tabs"]],
+  [["page control"], ["pagination", "carousel"]],
+  [["swipe"], ["carousel"]],
+  [["meter", "ring"], ["gauge", "progress", "context-meter"]],
+  [["timeline", "history"], ["checkpoints", "event-tape", "activity"]],
+  [["logs"], ["log-view"]],
+  [["snippet", "markdown"], ["code-block"]],
+  [["eyedropper", "swatches"], ["color-picker"]],
+  [["emoji", "rating"], ["reaction-bar"]],
+  [["tile", "panel", "container"], ["card", "card-picker"]],
+  [["histogram"], ["distribution"]],
+  [["conversion"], ["funnel"]],
+  [["retention"], ["cohort-grid"]],
+  [["contribution graph"], ["heatmap"]],
   [["easing", "bezier"], ["curve-editor", "spring-editor"]],
 ];

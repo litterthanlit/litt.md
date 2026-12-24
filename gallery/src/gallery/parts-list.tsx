@@ -39,6 +39,34 @@ const BOX_BUTTON =
 /* Depth's quiet button (depth-actions.css): no face until it is hovered or focused. */
 const QUIET = { "data-depth-part": "button", "data-variant": "ghost" };
 
+/** Where the names open: the current one in sight, and a row or a heading starting clean at the top edge. Read from
+    offsets, which a sheet's entrance does not bend. */
+function openingScroll(view: HTMLElement, on: HTMLElement, sheet: boolean): number {
+  /* The sheet's body scrolls too when there is little height, and its foot then covers the end of the names. */
+  let seen = view.clientHeight;
+  for (let up = view.parentElement; up; up = up.parentElement) {
+    if (up.scrollHeight > up.clientHeight && getComputedStyle(up).overflowY !== "visible") {
+      seen = Math.min(seen, up.getBoundingClientRect().top + up.clientHeight - view.getBoundingClientRect().top);
+      break;
+    }
+  }
+  const row = on.offsetHeight;
+  const at = on.offsetTop;
+  if (!sheet && at >= view.scrollTop && at + row <= view.scrollTop + seen) return view.scrollTop;
+  const most = view.scrollHeight - view.clientHeight;
+  const want = Math.min(most, Math.max(0, at - (sheet ? view.clientHeight / 4 : view.clientHeight / 2)));
+  const low = at - Math.max(0, sheet ? Math.min(view.clientHeight * 0.34 - row / 2, seen - row) : seen - row);
+  /* A heading a screen reader alone gets is positioned out of the flow, so it is no place to start. */
+  const starts = [...view.querySelectorAll<HTMLElement>("li, h2:not(.sr-only), h3:not(.sr-only), h4:not(.sr-only)")].filter(
+    (el) => el.offsetTop <= at && el.offsetTop <= most,
+  );
+  const near = starts.filter((el) => el.offsetTop >= low);
+  const nearest = (list: HTMLElement[]) => list.sort((a, b) => Math.abs(a.offsetTop - want) - Math.abs(b.offsetTop - want))[0];
+  /* At the list's end it cannot scroll far enough to meet `low`: the last place to start below that will do. */
+  const best = nearest(near.filter((el) => el.tagName !== "LI" && Math.abs(el.offsetTop - want) <= row * 2)) ?? nearest(near) ?? starts.at(-1);
+  return best ? best.offsetTop : want;
+}
+
 export function PartsList({
   material,
   currentId,
@@ -96,6 +124,12 @@ export function PartsList({
     return () => window.removeEventListener("keydown", clear, true);
   }, [filled]);
 
+  /* A result that is followed has done its job: the whole list comes back, open on where you went. */
+  const pick = () => {
+    setQuery("");
+    onPick?.();
+  };
+
   const onFieldKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing || !e.currentTarget.value.trim()) return;
     if (e.key === "ArrowDown") {
@@ -105,7 +139,7 @@ export function PartsList({
       const hit = findParts(material, e.currentTarget.value)[0];
       if (!hit) return;
       e.preventDefault();
-      onPick?.();
+      pick();
       navigate(hit.route);
     }
   };
@@ -129,7 +163,7 @@ export function PartsList({
           aria-current={item.id === currentId ? "page" : undefined}
           onPointerEnter={item.page ? () => prefetchPage(item.page!) : undefined}
           onFocus={item.page ? () => prefetchPage(item.page!) : undefined}
-          onClick={onPick}
+          onClick={pick}
           className={LINK + (word ? "flex-wrap justify-between gap-x-3 " : "") + (item.id === currentId ? CURRENT : "text-fg-muted hover:text-fg")}
         >
           <span className="min-w-0 break-words">{item.title}</span>
@@ -140,7 +174,8 @@ export function PartsList({
   };
 
   /* The rail and the sheet open on the part you are on: the rail moves only if it is out of sight, the sheet puts it in
-     its upper third. They scroll themselves, never the page. Matches are read from the top. */
+     its upper third. Either way the first thing under the search is whole. They scroll themselves, never the page.
+     Matches are read from the top. */
   useLayoutEffect(() => {
     const view = box.current;
     if (!view || !scrolls) return;
@@ -149,10 +184,7 @@ export function PartsList({
       return;
     }
     const on = view.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!on) return;
-    const at = on.getBoundingClientRect().top - view.getBoundingClientRect().top;
-    if (layout === "sheet") view.scrollTop += at - view.clientHeight / 4;
-    else if (at < 0 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
+    if (on) view.scrollTop = openingScroll(view, on, layout === "sheet");
   }, [layout, scrolls, currentId, needle]);
 
   return (

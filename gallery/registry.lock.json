@@ -144,7 +144,7 @@
     },
     "command-menu": {
       "version": "2027.03.18",
-      "hash": "faf15738c606bbe9"
+      "hash": "812e62c2dffc8cde"
     },
     "composer": {
       "version": "2027.03.18",
@@ -324,7 +324,7 @@
     },
     "device-command-menu": {
       "version": "2027.03.18",
-      "hash": "64e8434aa8da7603"
+      "hash": "d24d8bbf773e2ad7"
     },
     "device-composer": {
       "version": "2027.03.18",
@@ -784,7 +784,7 @@
     },
     "flat-command-menu": {
       "version": "2027.03.18",
-      "hash": "64e8434aa8da7603"
+      "hash": "d24d8bbf773e2ad7"
     },
     "flat-composer": {
       "version": "2027.03.18",
@@ -1236,7 +1236,7 @@
     },
     "heat-command-menu": {
       "version": "2027.03.18",
-      "hash": "64e8434aa8da7603"
+      "hash": "d24d8bbf773e2ad7"
     },
     "heat-composer": {
       "version": "2027.03.18",
@@ -1684,7 +1684,7 @@
     },
     "matte-command-menu": {
       "version": "2027.03.18",
-      "hash": "77f71f3134514350"
+      "hash": "ef15db2266e131e3"
     },
     "matte-composer": {
       "version": "2027.03.18",
@@ -2112,7 +2112,7 @@
     },
     "plain-command-menu": {
       "version": "2027.03.18",
-      "hash": "64e8434aa8da7603"
+      "hash": "d24d8bbf773e2ad7"
     },
     "plain-composer": {
       "version": "2027.03.18",
@@ -2504,7 +2504,7 @@
     },
     "press-command-menu": {
       "version": "2027.03.18",
-      "hash": "64e8434aa8da7603"
+      "hash": "d24d8bbf773e2ad7"
     },
     "press-composer": {
       "version": "2027.03.18",
@@ -2920,7 +2920,7 @@
     },
     "rack-command-menu": {
       "version": "2027.03.18",
-      "hash": "64e8434aa8da7603"
+      "hash": "d24d8bbf773e2ad7"
     },
     "rack-composer": {
       "version": "2027.03.18",

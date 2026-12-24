@@ -10,7 +10,7 @@ import { partOrder } from "./part-index";
 import { routeHref } from "./route";
 
 const LINK =
-  "matter-target relative inline-flex min-h-6 min-w-6 items-center rounded-control text-fg underline underline-offset-4 pointer-coarse:min-h-control-md " +
+  "matter-target relative inline-flex min-h-6 items-center rounded-control text-fg underline underline-offset-4 pointer-coarse:min-h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 export function UsedIn({ material, id }: { material: Material; id: string }) {

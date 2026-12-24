@@ -31,6 +31,8 @@
  *   the row and the number of matches announced, or ⌘K answers in another order than the list, at rest or typed,
  * - the phone's sheet does not open with the current part in its upper third, or puts focus in the search,
  * - Next, pressed from the first part, does not reach the last,
+ * - a title that is the query is not first, punctuation alone matches, or a name people type (NAMES_WANT) misses,
+ * - the list or the sheet opens with a row or heading sliced under the search, or, 330px high, the current row covered,
  * - a page shows two search boxes, or none: from 1024px where the list shows only the list's box, with Search
  *   everything in it; otherwise the header's Search,
  * - a Used in or Made with line points at a page that world does not have, names more than four, or none is drawn,
@@ -306,6 +308,10 @@ const PREV_NEXT_CLAIM = "Previous and Next follow the whole list in its order, a
 const WALK_CLAIM = "Next, pressed from the first part, reaches the last part";
 const SYNONYM_CLAIM = "another name finds the part, best first, says which name on the row, and the count is announced";
 const SAME_ORDER_CLAIM = "⌘K and the list give the same parts in the same order, at rest and typed";
+const FIRST_CLAIM = "a title that is the query, or its plural, is first, and punctuation alone finds nothing";
+const NAMES_CLAIM = "every other name finds its parts, in every world that has them, and a group's name lists its group";
+const WHOLE_CLAIM = "on load nothing under the search is sliced: a row or a heading starts clean at the top of the names";
+const SHORT_CLAIM = "at 330px high the sheet's current row is not under its foot";
 const SHEET_CLAIM = "the phone's sheet opens with the current part in its upper third, and the search not focused";
 const ONE_SEARCH_CLAIM = "each page has one search box: the list's from 1024px where it shows, else the header's Search";
 const USED_CLAIM = "a Used in or Made with line names at most four pages, each one that exists in the world";
@@ -324,13 +330,30 @@ const SYNONYM_WANT = [
   ["otp", ["Code input > otp"]],
   ["slider", ["Slider", "Carousel > slider"]],
   ["stepper", ["Steps > stepper", "Number field > stepper"]],
-  ["tags", ["Tag > tags", "Token input > tags"]],
+  ["tags", ["Tag", "Token input > tags"]],
   ["picker date", ["Date picker"]],
   ["drawer", ["Dialog > drawer"]],
   ["spinner", ["Empty and loading states > spinner", "Progress > spinner"]],
   ["upload", ["File drop > upload", "Composer > upload"]],
   ["sidebar", ["App shell > sidebar"]],
+  ["calander", ["Date picker > calendar"]],
 ];
+/** A title that is the query, or its plural, is first: the first row, whatever else follows. */
+const FIRST_WANT = [["card", "Card"], ["product", "Product"], ["menus", "Menu"], ["Menu", "Menu"], ["tag", "Tag"], ["?", null], ["-", null]];
+/** Names a designer or a developer would type, and the parts each must find in every world that has them. */
+const NAMES_WANT = {
+  popup: "popover dialog menu", loader: "progress states", money: "price number-field", currency: "price number-field",
+  profile: "avatar hover-card", multiselect: "token-input combobox", "date range": "date-picker", "pie chart": "breakdown gauge",
+  "bottom sheet": "dialog", calander: "date-picker", "alert dialog": "dialog confirm", "aspect ratio": "media", collapsible: "accordion",
+  "navigation menu": "header menu", "app bar": "header", menubar: "menu", kebab: "menu", "navigation drawer": "app-shell",
+  hamburger: "app-shell", "input otp": "code-input", "data table": "table", "empty state": "states", fab: "button", picker: "select date-picker color-picker",
+  listbox: "select", "popup button": "select", "searchable select": "combobox", "tag input": "token-input", "tab bar": "tabs",
+  "page control": "pagination carousel", "action sheet": "dialog menu", "activity indicator": "progress states", meter: "gauge context-meter",
+  timeline: "checkpoints", logs: "log-view", snippet: "code-block", eyedropper: "color-picker", emoji: "reaction-bar", panel: "card",
+  histogram: "distribution", conversion: "funnel", retention: "cohort-grid", "verification code": "code-input", snackbar: "toast",
+  "linear progress": "progress", sheet: "dialog", chips: "token-input tag", navigation: "breadcrumb header steps pagination tree app-shell",
+  overlays: "popover dialog tooltip",
+};
 
 /** The header's All parts sheet, or the phone's menu, open and waiting. */
 async function openParts(pg, phone = false) {
@@ -361,8 +384,10 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     await input.fill("select");
     await input.press("Enter");
     const opened = await pg.waitForFunction(() => location.pathname === "/depth/select", null, { timeout: 3000 }).then(() => true, () => false);
-    const ok = focused && beforeCount > 40 && filteredCount > 0 && filteredCount < beforeCount && afterCount === beforeCount && opened && current.join() === "/depth/button";
-    claim(RAIL_CLAIM, ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, after=${afterCount}, opened=${opened}, current=${JSON.stringify(current)}`);
+    /* A picked result leaves no filter behind. */
+    const cleared = await pg.waitForFunction(() => document.querySelector("aside input[data-sidebar-filter]").value === "", null, { timeout: 2000 }).then(() => true, () => false);
+    const ok = focused && beforeCount > 40 && filteredCount > 0 && filteredCount < beforeCount && afterCount === beforeCount && opened && cleared && current.join() === "/depth/button";
+    claim(RAIL_CLAIM, ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, after=${afterCount}, opened=${opened}, cleared=${cleared}, current=${JSON.stringify(current)}`);
     await ctx.close();
   }
 
@@ -522,6 +547,88 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
         claim(SAME_ORDER_CLAIM, start >= 0 && got.join() === list.join() ? null : `${world} at rest: differs at ${list.findIndex((t, i) => got[i] !== t)} (${got.length} of ${list.length})`);
         await closeMenu();
       }
+      await ctx.close();
+    }
+  }
+
+  if (!only || only === "first" || only === "names") {
+    for (const world of mutateMap.first || mutateMap.names ? [WORLDS.find((w) => w.id === "matte")] : WORLDS) {
+      const { ctx, pg } = await open(`${world.id}/button`, { width: 1440, height: 900 });
+      const input = pg.locator("aside input[data-sidebar-filter]");
+      await input.waitFor();
+      const have = await pg.locator("aside [data-part-names] a").evaluateAll((els) => els.map((a) => a.getAttribute("href").split("/").at(-1)));
+      const find = async (query) => {
+        await input.fill("");
+        await input.fill(query);
+        await pg.waitForTimeout(120); // the list is drawn a beat behind the field
+      };
+      const titles = () => pg.locator('aside ul[aria-label="Matches"] a').evaluateAll((els) => els.map((a) => a.children[0].textContent));
+      if (!only || only === "first") {
+        for (const [query, want] of FIRST_WANT) {
+          await find(query);
+          if (mutateMap.first) await pg.evaluate(mutateMap.first);
+          const got = await titles();
+          claim(FIRST_CLAIM, (want === null ? !got.length : got[0] === want) ? null : `${world.id} "${query}": ${got.length} matches, ${JSON.stringify(got.slice(0, 3))}`);
+        }
+      }
+      if (!only) {
+        /* An accent is folded away, not read as nothing. */
+        await find("e");
+        const plain = (await titles()).join();
+        await find("é");
+        claim(FIRST_CLAIM, (await titles()).join() === plain ? null : `${world.id}: "é" does not answer as "e"`);
+      }
+      if (!only || only === "names") {
+        for (const [query, ids] of Object.entries(NAMES_WANT)) {
+          await find(query);
+          if (mutateMap.names) await pg.evaluate(mutateMap.names);
+          const got = await pg.locator('aside ul[aria-label="Matches"] a').evaluateAll((els) => els.map((a) => a.getAttribute("href").split("/").at(-1)));
+          const missing = ids.split(" ").filter((id) => id && have.includes(id) && !got.includes(id));
+          claim(NAMES_CLAIM, !missing.length ? null : `${world.id} "${query}": missing ${missing.join(", ")} of ${got.slice(0, 6).join(", ")}`);
+          if (mutateMap.names) break;
+        }
+      }
+      await ctx.close();
+    }
+  }
+
+  /* The list and the sheet open on a whole row or heading */
+  if (!only || only === "whole") {
+    const routes = ["matte/menu", "flat/slider", "press/tooltip", "rack/table", "heat/date-picker", "device/toast", "plain/tree", "matte/card", "flat/settings", "press/combobox"];
+    for (const route of mutateMap.whole ? routes.slice(0, 1) : routes) {
+      for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
+        const phone = width < 640;
+        const { ctx, pg } = await open(route, { width, height, phone });
+        await pg.locator("main h1").first().waitFor();
+        const scope = phone ? await openParts(pg, true) : pg.locator("aside");
+        await scope.locator('a[aria-current="page"]').waitFor();
+        await pg.waitForTimeout(phone ? 700 : 150);
+        if (mutateMap.whole) await pg.evaluate(mutateMap.whole);
+        const cut = await scope.locator("[data-part-names]").evaluate((view) => {
+          const top = view.getBoundingClientRect().top;
+          return [...view.querySelectorAll("li, h2:not(.sr-only), h3:not(.sr-only), h4:not(.sr-only)")]
+            .filter((el) => el.getBoundingClientRect().top < top - 1 && el.getBoundingClientRect().bottom > top + 1)
+            .map((el) => el.textContent);
+        });
+        claim(WHOLE_CLAIM, cut.length ? `${route} at ${width}: ${cut.join(", ")} cut` : null);
+        await ctx.close();
+      }
+    }
+  }
+
+  if (!only || only === "short") {
+    for (const route of ["matte/menu", "device/slider"]) {
+      const { ctx, pg } = await open(route, { width: 390, height: 330, phone: true });
+      await pg.locator("main h1").first().waitFor();
+      const sheet = await openParts(pg, true);
+      await pg.waitForTimeout(700);
+      if (mutateMap.short) await pg.evaluate(mutateMap.short);
+      /* What is drawn at the middle of the row is the row. */
+      const clear = await sheet.locator('a[aria-current="page"]').evaluate((a) => {
+        const r = a.getBoundingClientRect();
+        return [r.top + 2, r.bottom - 2].every((y) => a.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+      });
+      claim(SHORT_CLAIM, clear ? null : `${route}: the current row is covered or out of sight`);
       await ctx.close();
     }
   }
@@ -776,6 +883,10 @@ if (selfTest) {
     [SHEET_CLAIM, "sheet", { sheet: () => { document.querySelector("[role=dialog] [data-part-names]").scrollTop = 0; } }],
     [ONE_SEARCH_CLAIM, "oneSearch", { oneSearch: () => document.querySelector("[data-header-search]")?.classList.remove("min-[1024px]:hidden") }],
     [USED_CLAIM, "used", { used: () => document.querySelector("main [data-used-in] a")?.setAttribute("href", "/matte/nope") }],
+    [FIRST_CLAIM, "first", { first: () => { const a = document.querySelector('aside ul[aria-label="Matches"] a span'); if (a) a.textContent = "Nope"; } }],
+    [NAMES_CLAIM, "names", { names: () => document.querySelectorAll('aside ul[aria-label="Matches"] a').forEach((a) => a.setAttribute("href", "/matte/nope")) }],
+    [WHOLE_CLAIM, "whole", { whole: () => { document.querySelector("aside [data-part-names]").scrollTop += 9; } }],
+    [SHORT_CLAIM, "short", { short: () => { document.querySelector("[role=dialog] [data-part-names]").scrollTop = 0; } }],
     [END_CLAIM, "end", { end: () => { const names = document.querySelector('aside nav[aria-label="All parts"] .overflow-y-auto'); names.classList.remove("relative"); [...names.querySelectorAll("li")].at(-1).append(Object.assign(document.createElement("span"), { className: "sr-only", textContent: "a hidden word" })); } }],
     [RAIL_CLAIM, "rail", { rail: () => document.querySelectorAll('aside a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
     [BESIDE_CLAIM, "beside", { beside: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],

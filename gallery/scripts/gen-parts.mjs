@@ -9,7 +9,7 @@
  * The walk starts at the block's page, so it reads what the page shows: a page that returns early for one world
  * (`if (material === "flat") return …`) shows that world no more. From there it goes into the block, takes only the
  * world's entry of a byWorld() call, and follows the declarations named into worlds/, blocks/ and the same file.
- * A page's own imports from components/ are its documentation chrome and do not count, nor do helpers (framed, icons).
+ * Only the page's first <Stage> counts, its main view. A page's own imports from components/ are its documentation chrome and do not count, nor do helpers (framed, icons).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -103,6 +103,11 @@ function walk(file, name, world, seen, count) {
   };
   const visit = (node) => {
     if (ts.isTypeNode(node)) return;
+    /* A page's first stage is its main view. What only the demos under it draw is not what a reader would notice. */
+    if (page && ts.isJsxElement(node) && node.openingElement.tagName.getText() === "Stage") {
+      if (seen.has("stage")) return;
+      seen.add("stage");
+    }
     if (ts.isBlock(node)) {
       for (const statement of node.statements) {
         const only = ts.isIfStatement(statement) && /^material === "(\w+)"$/.exec(statement.expression.getText())?.[1];

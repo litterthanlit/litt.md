@@ -4,8 +4,9 @@
  * - Loud: what you typed, then the first match, a soft fill. One field and one list: no tabs and no footer of key
  *   hints. Groups get a grey label. A row's shortcut sits grey on its right. The letters you typed show at the title
  *   weight in each row.
- * - A row's `note` is one grey word at its right, such as the other name that found it. Give `find` your own search
- *   and its groups are shown as they come while something is typed, best first; `hideHeading` makes them one list.
+ * - A row's `note` is one grey word at its right, such as the other name that found it. Give `groups` as a
+ *   function of the query for your own search: its groups are shown as they come, best first; `hideHeading` makes
+ *   them one list.
  * - Recent items (a group with `kind: "recent"`) show only before you type. When nothing matches, one grey line says
  *   so ("Nothing called teel") and a `kind: "fallback"` group offers the nearest thing with the query in it ("Search
  *   the docs for teel"); onSelect gets the query as its second argument.
@@ -86,16 +87,19 @@ export type CommandGroup = {
   hideHeading?: boolean;
 };
 
+/** What to search: the groups, or your own search, a function from the trimmed query ("" before typing) to the groups to show. */
+export type CommandGroups = CommandGroup[] | ((query: string) => CommandGroup[]);
+
 /** A shown row: the item, its index in the shown list, and whether it is a fallback that carries the query. */
 export type CommandRow = CommandItem & { index: number; fallback?: boolean };
 export type CommandSection = { id: string; heading: string; rows: CommandRow[]; hideHeading?: boolean };
 
 /**
  * Keeps the original order. Matches the label, ignoring case. Recent groups show only with an empty query; fallback
- * groups only when a query matches nothing else. `nothing` says a query found no match of its own. With `find`, a
- * query shows the groups it returns as they are, in its order, in place of the label match.
+ * groups only when a query matches nothing else. `nothing` says a query found no match of its own. Groups given as a
+ * function of the query are searched by their owner and shown as they come.
  */
-function filter(groups: CommandGroup[], query: string, find?: (query: string) => CommandGroup[]) {
+function filter(groups: CommandGroups, query: string) {
   const q = query.trim().toLowerCase();
   const flat: CommandItem[] = [];
   const sections: CommandSection[] = [];
@@ -103,13 +107,14 @@ function filter(groups: CommandGroup[], query: string, find?: (query: string) =>
     const rows = items.map((item) => ({ ...item, index: flat.push(item) - 1, fallback }));
     if (rows.length) sections.push({ id: g.id, heading: g.heading, rows, hideHeading: g.hideHeading });
   };
-  const own = q && find ? find(query.trim()) : null;
-  for (const g of own ?? groups) {
+  const own = typeof groups === "function";
+  const list = own ? groups(query.trim()) : groups;
+  for (const g of list) {
     if (g.kind === "fallback" || (q && g.kind === "recent")) continue;
     add(g, q && !own ? g.items.filter((item) => item.label.toLowerCase().includes(q)) : g.items);
   }
   const nothing = q !== "" && flat.length === 0;
-  if (nothing) for (const g of groups) if (g.kind === "fallback") add(g, g.items, true);
+  if (nothing) for (const g of list) if (g.kind === "fallback") add(g, g.items, true);
   return { sections, flat, nothing };
 }
 
@@ -141,8 +146,8 @@ const firstEnabled = (items: CommandItem[]) => items.findIndex((i) => !i.disable
 /* ----------------------------------------------------------------- panel */
 
 export type CommandPanelProps = {
-  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, note?, disabled? }. */
-  groups: CommandGroup[];
+  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, note?, disabled? }. Give a function of the query for your own search: its groups are shown as they come, best first, in place of matching the labels. */
+  groups: CommandGroups;
   /** The text in the search field. You own it, so you can preset or clear it. */
   query: string;
   /** Called with the new text on each keystroke, and with "" when Esc clears the field. */
@@ -157,8 +162,6 @@ export type CommandPanelProps = {
   autoFocus?: boolean;
   /** Called by the Cancel button beside the field, which shows on touch screens only. CommandMenu closes with it. Leave it out and no button shows. */
   onCancel?: () => void;
-  /** Your own search. While something is typed, the groups it returns are shown as they are, in its order, in place of matching the labels in `groups`. */
-  find?: (query: string) => CommandGroup[];
   /** Optional status readout for Device's footer line (e.g. `{ text: "Exported", detail: "take_04.wav" }`). */
   status?: { text: string; detail?: string } | null;
 };
@@ -170,13 +173,13 @@ const DEVICE_CAP_KEY =
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 /** Input, list and footer. The caller supplies the surface around it; CommandMenu wraps it in a dialog. */
-export function CommandPanel({ groups, query, onQueryChange, onSelect: onSelectItem, placeholder = "Search commands", initialSource = "keyboard", autoFocus, onCancel, status, find }: CommandPanelProps) {
+export function CommandPanel({ groups, query, onQueryChange, onSelect: onSelectItem, placeholder = "Search commands", initialSource = "keyboard", autoFocus, onCancel, status }: CommandPanelProps) {
   const material = useMaterial();
   const isDevice = material === "device";
   const { play } = useSound();
   const uid = useId();
   const listId = `${uid}-list`;
-  const { sections, flat, nothing } = useMemo(() => filter(groups, query, find), [groups, query, find]);
+  const { sections, flat, nothing } = useMemo(() => filter(groups, query), [groups, query]);
   const onSelect = (item: CommandItem) => onSelectItem(item, query.trim());
 
   /* The highlighted row. Null means "the first enabled row", which is where every
@@ -551,22 +554,20 @@ export type CommandMenuProps = {
   open: boolean;
   /** Called with false when the menu asks to close: Esc on an empty field, a click on the backdrop, or a chosen row. It never asks to open, so your trigger and useCommandShortcut set that. */
   onOpenChange: (open: boolean) => void;
-  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, note?, disabled? }. */
-  groups: CommandGroup[];
+  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, note?, disabled? }. Give a function of the query for your own search: its groups are shown as they come, best first, in place of matching the labels. */
+  groups: CommandGroups;
   /** Called with the chosen item, and the query for a fallback row ("Search the docs for teel"); then the menu closes itself. */
   onSelect: (item: CommandItem, query: string) => void;
   /** The hint in the empty search field, which also names it for a screen reader. Defaults to "Search commands". */
   placeholder?: string;
-  /** Your own search, as CommandPanel's `find`. */
-  find?: (query: string) => CommandGroup[];
 };
 
 /** The dialog form. Overlay, focus trap and Esc come from Radix Dialog, and the query starts empty on every open. */
-export function CommandMenu({ open, onOpenChange, groups, onSelect, placeholder, find }: CommandMenuProps) {
+export function CommandMenu({ open, onOpenChange, groups, onSelect, placeholder }: CommandMenuProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <AnimatePresence>
-        {open && <Body key="body" groups={groups} find={find} onSelect={onSelect} placeholder={placeholder} onClose={() => onOpenChange(false)} />}
+        {open && <Body key="body" groups={groups} onSelect={onSelect} placeholder={placeholder} onClose={() => onOpenChange(false)} />}
       </AnimatePresence>
     </Dialog.Root>
   );
@@ -575,13 +576,11 @@ export function CommandMenu({ open, onOpenChange, groups, onSelect, placeholder,
 /* Mounted once per open, so the query starts empty and survives the exit animation. */
 function Body({
   groups,
-  find,
   onSelect,
   placeholder,
   onClose,
 }: {
-  groups: CommandGroup[];
-  find?: (query: string) => CommandGroup[];
+  groups: CommandGroups;
   onSelect: (item: CommandItem, query: string) => void;
   placeholder?: string;
   onClose: () => void;
@@ -671,7 +670,6 @@ function Body({
             <Dialog.Title className="sr-only">Command menu</Dialog.Title>
             <CommandPanel
               groups={groups}
-              find={find}
               query={query}
               onQueryChange={setQuery}
               placeholder={placeholder}

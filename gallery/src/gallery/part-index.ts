@@ -6,7 +6,7 @@
 import { COMPONENT_GROUPS, componentGroup, DEPTH_STUDIES, isCoreComponent, itemMeta, type CatalogSection } from "./catalog";
 import { materialOf, type Material } from "./look";
 import { inWorld, pages, type PageEntry } from "./registry";
-import { SYNONYMS } from "./synonyms";
+import { MISSPELT, SYNONYMS } from "./synonyms";
 
 export type PartSectionId = "docs" | "components" | "instruments" | "blocks" | "screens";
 
@@ -151,7 +151,11 @@ export type PartMatch = PartItem & {
   word?: string;
 };
 
-const wordsOf = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/* "é" is typed for "e" often enough. */
+const fold = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+const wordsOf = (text: string) => fold(text).split(/[^a-z0-9]+/).filter(Boolean);
+/* "menus" is Menu and "step" is Steps: a title and a query are read without their last s. */
+const single = (text: string) => wordsOf(text).join(" ").replace(/s$/, "");
 
 /** Whether two words differ by one letter: one wrong, missing, extra, or two neighbours swapped. */
 function oneLetterOff(a: string, b: string): boolean {
@@ -167,13 +171,15 @@ function oneLetterOff(a: string, b: string): boolean {
 
 /**
  * A world's parts that answer to a query, best first. The names list, the phone's sheet and ⌘K all ask here.
- * In order: the title starts with it; a word of the title does (several words in any order); another name (synonyms.ts);
- * the title holds it. Only when none of those find anything, one letter wrong in a word of five letters or more.
+ * In order: the title is it, or its plural; the title starts with it; a word of the title does (several words in any
+ * order); another name (synonyms.ts); the title holds it. Only when none of those find anything, one letter wrong in a
+ * word of five letters or more, a whole title first. A group's name lists its group, after everything else.
  */
 export function findParts(material: Material, query: string): PartMatch[] {
-  const typed = wordsOf(query);
-  const q = query.trim().toLowerCase().replace(/\s+/g, " ");
-  if (!q) return [];
+  const trimmed = fold(query).trim().replace(/\s+/g, " ");
+  const q = MISSPELT[trimmed] ?? trimmed;
+  const typed = wordsOf(q);
+  if (!typed.length) return [];
   const all = partOrder(material);
   const others = (id: string) =>
     SYNONYMS.flatMap(([names, ids]) => {
@@ -185,8 +191,9 @@ export function findParts(material: Material, query: string): PartMatch[] {
   for (const item of all) {
     const title = item.title.toLowerCase();
     const own = wordsOf(title);
-    if (title.startsWith(q)) found.push({ item, score: 0 });
-    else if (typed.length && typed.every((t) => own.some((w) => w.startsWith(t)))) found.push({ item, score: 100 });
+    if (single(title) === single(q)) found.push({ item, score: -1 });
+    else if (title.startsWith(q)) found.push({ item, score: 0 });
+    else if (typed.every((t) => own.some((w) => w.startsWith(t)))) found.push({ item, score: 100 });
     else {
       let best: { score: number; word: string } | undefined;
       for (const { name, rank } of others(item.id)) {
@@ -212,11 +219,26 @@ export function findParts(material: Material, query: string): PartMatch[] {
     for (const item of all) {
       const own = wordsOf(item.title);
       if (typed.every((t) => own.some((w) => near(t, w)))) {
-        found.push({ item, score: 400 });
+        found.push({ item, score: q.length >= 5 && oneLetterOff(q, fold(item.title)) ? 390 : 400 });
         continue;
       }
       const other = others(item.id).find(({ name }) => typed.every((t) => wordsOf(name).some((w) => near(t, w))));
       if (other) found.push({ item, score: 410 + other.rank, word: other.name });
+    }
+  }
+
+  /* A group's own name, whole or three letters of it, lists what is under it. */
+  const named = (group: string) => {
+    const name = wordsOf(group).join(" ");
+    return name === typed.join(" ") || single(name) === single(q) || (q.length >= 3 && name.startsWith(q));
+  };
+  for (const section of partSections(material)) {
+    for (const group of section.groups) {
+      const label = group.category ?? section.label;
+      if (section.id === "docs" || !named(label)) continue;
+      for (const item of group.items) {
+        if (!found.some((f) => f.item === item)) found.push({ item, score: 500, word: label.toLowerCase() });
+      }
     }
   }
 

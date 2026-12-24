@@ -42,7 +42,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
       ];
   const theme: CommandGroup = { id: "theme", heading: "Theme", items: actions };
 
-  const groups = useMemo<CommandGroup[]>(() => {
+  const resting = useMemo<CommandGroup[]>(() => {
     if (!open) return [];
     const all = partOrder(material);
     const recent = recentVisits()
@@ -56,13 +56,14 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     ];
   }, [open, material, shownTheme]);
 
-  const find = useCallback(
+  const groups = useCallback(
     (query: string): CommandGroup[] => {
+      if (!query) return resting;
       const q = query.toLowerCase();
       const rest = [...elsewhere, theme].flatMap((g) => g.items.filter((item) => item.label.toLowerCase().includes(q)));
       return [{ id: "results", heading: "Results", hideHeading: true, items: [...findParts(material, query).map(row), ...rest] }];
     },
-    [material, shownTheme],
+    [resting, material, shownTheme],
   );
 
   const select = (item: CommandItem) => {
@@ -75,5 +76,5 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     else navigate(part?.route ?? id);
   };
 
-  return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} find={find} onSelect={select} placeholder={world ? "Search components, screens and blocks" : "Search pages and actions"} />;
+  return <CommandMenu open={open} onOpenChange={onOpenChange} groups={groups} onSelect={select} placeholder={world ? "Search components, screens and blocks" : "Search pages and actions"} />;
 }

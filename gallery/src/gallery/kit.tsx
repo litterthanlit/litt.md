@@ -53,8 +53,6 @@ export type PageMeta = {
   order: number;
   /** The group in the names list. Overview and Playground have none. */
   group?: PageGroup;
-  /** Optional explicit catalog subcategory (e.g. "Foundations"), preferred over GROUP_TO_COMPONENT_CATEGORY in catalog.ts. */
-  category?: string;
   /** What a person does with the component, for the overview's filter. Leave it out for a static piece. */
   verbs?: Verb[];
   /** One sentence: what the component is and what its motion does. */
