@@ -24,8 +24,16 @@
  *   with aria-current="page", and wear only their world,
  * - each world opens on Button with Button marked current, while /<world>/about keeps its distinct live hero frame,
  * - the All parts search narrows the names and restores them on Esc, Enter opens the first match, the sheet marks the
- *   part on screen, the list beside the page does the same from 1024px, Previous and Next stay inside its group, only that list and On this page stand beside a part's column, the About page's
+ *   part on screen, the list beside the page does the same from 1024px, Previous and Next follow the whole list in its
+ *   order (Docs among themselves, a full-screen app stepped over), only that list and On this page stand beside a part's column, the About page's
  *   On this page rail exists at 1440 and not at 390, and an old /<world>#only-here anchor lands on /<world>/about,
+ * - another name for a part (dropdown, modal, toggle and the rest) does not find it, best first, with that name said on
+ *   the row and the number of matches announced, or ⌘K answers in another order than the list, at rest or typed,
+ * - the phone's sheet does not open with the current part in its upper third, or puts focus in the search,
+ * - Next, pressed from the first part, does not reach the last,
+ * - a page shows two search boxes, or none: from 1024px where the list shows only the list's box, with Search
+ *   everything in it; otherwise the header's Search,
+ * - a Used in or Made with line points at a page that world does not have, names more than four, or none is drawn,
  * - a page with the list beside it, short or long, scrolls past its own content (the names' hidden words once
  *   stretched it), at 1440 and 1024, light and dark,
  * - a world page scrolls sideways at 390 or at 320,
@@ -294,11 +302,35 @@ async function openPath(pathname, { width = 1440, height = 900, scheme = "light"
 const RAIL_CLAIM = "from 1024px the list beside the page takes / to its search, filters, restores on Esc, opens on Enter and marks the part on screen";
 const FILTER_CLAIM = "the All parts search narrows the names, restores them on Esc and opens the first match on Enter";
 const CURRENT_CLAIM = 'the All parts sheet marks the part on screen with aria-current="page"';
-const PREV_NEXT_CLAIM = "Previous and Next stay inside the part's group, in the names list's order";
+const PREV_NEXT_CLAIM = "Previous and Next follow the whole list in its order, across groups, Docs among themselves";
+const WALK_CLAIM = "Next, pressed from the first part, reaches the last part";
+const SYNONYM_CLAIM = "another name finds the part, best first, says which name on the row, and the count is announced";
+const SAME_ORDER_CLAIM = "⌘K and the list give the same parts in the same order, at rest and typed";
+const SHEET_CLAIM = "the phone's sheet opens with the current part in its upper third, and the search not focused";
+const ONE_SEARCH_CLAIM = "each page has one search box: the list's from 1024px where it shows, else the header's Search";
+const USED_CLAIM = "a Used in or Made with line names at most four pages, each one that exists in the world";
 const TOC_CLAIM = "the About page's On this page rail exists at 1440 and not at 390";
 const ANCHOR_CLAIM = "an old /<world>#only-here anchor lands on /<world>/about";
 const END_CLAIM = "a page with the list beside it does not scroll past its own content";
 const BESIDE_CLAIM = "beside a part's column stand only the list of parts on the left from 1024px and On this page on the right from 1240px";
+
+const FULL_APPS = ["/depth/agent-workspace", "/depth/dashboard", "/press/agent-workspace", "/device/agent-workspace"];
+const SYNONYM_WANT = [
+  ["dropdown", ["Menu > dropdown", "Select > dropdown", "Combobox > dropdown"]],
+  ["modal", ["Dialog > modal"]],
+  ["toggle", ["Switch > toggle", "Segmented control > toggle"]],
+  ["calender", ["Date picker > calendar"]],
+  ["calendar", ["Date picker > calendar"]],
+  ["otp", ["Code input > otp"]],
+  ["slider", ["Slider", "Carousel > slider"]],
+  ["stepper", ["Steps > stepper", "Number field > stepper"]],
+  ["tags", ["Tag > tags", "Token input > tags"]],
+  ["picker date", ["Date picker"]],
+  ["drawer", ["Dialog > drawer"]],
+  ["spinner", ["Empty and loading states > spinner", "Progress > spinner"]],
+  ["upload", ["File drop > upload", "Composer > upload"]],
+  ["sidebar", ["App shell > sidebar"]],
+];
 
 /** The header's All parts sheet, or the phone's menu, open and waiting. */
 async function openParts(pg, phone = false) {
@@ -382,27 +414,188 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
-  /* 3. Previous and Next stay inside the group */
+  /* 3. Previous and Next follow the whole list: the last of a group steps into the next group */
   if (!only || only === "prevNext") {
-    for (const route of ["flat/checkbox", "device/button"]) {
+    for (const route of ["flat/checkbox", "flat/kbd", "flat/reaction-bar", "device/button", "press/agent", "flat/about"]) {
       const { ctx, pg } = await open(route, { width: 900, height: 900 });
       await pg.locator("main h1").first().waitFor();
       await openParts(pg, true);
       if (mutateMap.prevNext) await pg.evaluate(mutateMap.prevNext);
-      const r = await pg.evaluate(() => {
+      const r = await pg.evaluate((apps) => {
         const at = document.querySelector('[role=dialog] a[aria-current="page"]');
-        const own = at ? [...at.closest("ul").querySelectorAll("a[href]")] : [];
-        /* A group of one walks its section. */
-        const links = own.length === 1 ? [...at.closest("section").querySelectorAll("a[href]")] : own;
+        const all = [...document.querySelectorAll("[role=dialog] [data-part-names] section")];
+        const docs = at?.closest("section") === all.at(-1);
+        const links = all.filter((s) => (s === all.at(-1)) === docs).flatMap((s) => [...s.querySelectorAll("a[href]")])
+          .filter((a) => a === at || !apps.includes(a.getAttribute("href")));
         const idx = links.indexOf(at);
         const wantPrev = links[idx - 1]?.getAttribute("href") ?? null;
         const wantNext = links[idx + 1]?.getAttribute("href") ?? null;
         const gotPrev = document.querySelector("[data-prev-page]")?.getAttribute("href") ?? null;
         const gotNext = document.querySelector("[data-next-page]")?.getAttribute("href") ?? null;
         return { idx, wantPrev, wantNext, gotPrev, gotNext };
-      });
+      }, FULL_APPS);
       const ok = r.idx >= 0 && r.gotPrev === r.wantPrev && r.gotNext === r.wantNext;
       claim(PREV_NEXT_CLAIM, ok ? null : `${route}: ${JSON.stringify(r)}`);
+      await ctx.close();
+    }
+  }
+
+  /* 3b. Next, pressed over and over, gets from the first part to the last */
+  if (!only || only === "walk") {
+    for (const world of ["matte", "press", "flat"]) {
+      const { ctx, pg } = await open(`${world}/button`, { width: 1440, height: 900 });
+      const rail = pg.locator("aside [data-part-names] section");
+      await rail.first().waitFor();
+      const want = await pg.evaluate((apps) => [...document.querySelectorAll("aside [data-part-names] section")].slice(0, -1)
+        .flatMap((s) => [...s.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"))).filter((h) => !apps.includes(h)), FULL_APPS);
+      await pg.locator(`aside a[href="${want[0]}"]`).click();
+      await pg.waitForFunction((h) => location.pathname === h, want[0]);
+      if (mutateMap.walk) await pg.evaluate(mutateMap.walk);
+      const seen = [want[0]];
+      while (seen.length <= want.length) {
+        const next = pg.locator("[data-next-page]");
+        const href = await next.getAttribute("href", { timeout: 1500 }).catch(() => null);
+        if (!href) break;
+        await next.click();
+        await pg.waitForFunction((h) => location.pathname === h, href);
+        await pg.waitForFunction((h) => document.querySelector("[data-next-page]")?.getAttribute("href") !== h, href);
+        seen.push(href);
+      }
+      const at = want.findIndex((h, i) => seen[i] !== h);
+      claim(WALK_CLAIM, at < 0 && seen.length === want.length ? null : `${world}: ${seen.length} of ${want.length} reached, last ${seen.at(-1)}`);
+      await ctx.close();
+    }
+  }
+
+  /* Another name for a part finds it, and ⌘K answers in the same order */
+  if (!only || only === "synonym" || only === "order") {
+    for (const world of ["matte", "flat"]) {
+      const { ctx, pg } = await open(`${world}/button`, { width: 1440, height: 900 });
+      const input = pg.locator("aside input[data-sidebar-filter]");
+      await input.waitFor();
+      const matches = () => pg.locator('aside ul[aria-label="Matches"] a').evaluateAll((els) => els.map((a) => [...a.children].map((c) => c.textContent).join(" > ")));
+      const menuRows = () => pg.locator("dialog[open] [role=option], [role=dialog] [role=option]").evaluateAll((els) => els.map((el) => el.innerText.replace("↵", "").trim().replace(/\s*\n\s*/g, " > ")));
+      const openMenu = async () => {
+        await pg.keyboard.press("Control+k");
+        await pg.getByRole("dialog").locator("[role=option]").first().waitFor();
+      };
+      const closeMenu = async () => {
+        await input.page().keyboard.press("Escape");
+        if (await pg.getByRole("dialog").count()) await pg.keyboard.press("Escape");
+        await pg.getByRole("dialog").waitFor({ state: "detached" });
+      };
+      if (!only || only === "synonym") {
+        for (const [query, want] of SYNONYM_WANT) {
+          await input.fill(query);
+          await pg.locator('aside ul[aria-label="Matches"] a').first().waitFor({ timeout: 2000 }).catch(() => {});
+          await pg.waitForTimeout(150);
+          if (mutateMap.synonym) await pg.evaluate(mutateMap.synonym);
+          const got = await matches();
+          claim(SYNONYM_CLAIM, got.join(" | ") === want.join(" | ") ? null : `${world} "${query}": ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+        }
+        await input.fill("dropdown");
+        const said = await pg.waitForFunction(() => [...document.querySelectorAll("aside [role=status]")].some((s) => s.textContent === "Three matches for dropdown"), null, { timeout: 2000 }).then(() => true, () => false);
+        claim(SYNONYM_CLAIM, said ? null : `${world}: the number of matches is not announced`);
+        await input.fill("");
+      }
+      if (!only || only === "order") {
+        for (const query of ["dropdown", "se", "da", "in", "ta", "calender"]) {
+          await input.fill(query);
+          await pg.locator('aside ul[aria-label="Matches"] a').first().waitFor();
+          await pg.waitForTimeout(150); // the list is drawn a beat behind the field
+          if (mutateMap.order) await pg.evaluate(mutateMap.order);
+          const list = await matches();
+          await openMenu();
+          await pg.keyboard.type(query);
+          await pg.waitForTimeout(150);
+          /* ⌘K also answers with other worlds, pages and themes, after the parts. */
+          const menu = (await menuRows()).slice(0, list.length);
+          claim(SAME_ORDER_CLAIM, menu.join(" | ") === list.join(" | ") ? null : `${world} "${query}": list ${JSON.stringify(list)}, ⌘K ${JSON.stringify(menu)}`);
+          await closeMenu();
+          await input.fill("");
+        }
+        const list = await pg.locator("aside [data-part-names] a").evaluateAll((els) => els.map((a) => a.children[0].textContent));
+        await openMenu();
+        const menu = await pg.getByRole("dialog").locator("[role=option]").evaluateAll((els) => els.map((el) => el.innerText.replace("↵", "").trim()));
+        const start = menu.indexOf(list[0]);
+        const got = menu.slice(start, start + list.length);
+        claim(SAME_ORDER_CLAIM, start >= 0 && got.join() === list.join() ? null : `${world} at rest: differs at ${list.findIndex((t, i) => got[i] !== t)} (${got.length} of ${list.length})`);
+        await closeMenu();
+      }
+      await ctx.close();
+    }
+  }
+
+  /* The phone's sheet opens where you are */
+  if (!only || only === "sheet") {
+    for (const route of ["matte/menu", "flat/slider", "press/tooltip", "rack/table"]) {
+      const { ctx, pg } = await open(route, { width: 390, height: 844, phone: true });
+      await pg.locator("main h1").first().waitFor();
+      const sheet = await openParts(pg, true);
+      await pg.waitForTimeout(700);
+      if (mutateMap.sheet) await pg.evaluate(mutateMap.sheet);
+      const r = await sheet.evaluate((el) => {
+        const view = el.querySelector("[data-part-names]");
+        const on = view.querySelector('a[aria-current="page"]').getBoundingClientRect();
+        const box = view.getBoundingClientRect();
+        return { at: ((on.top + on.bottom) / 2 - box.top) / box.height, typing: document.activeElement?.tagName === "INPUT", shown: on.bottom <= innerHeight };
+      });
+      claim(SHEET_CLAIM, r.at > 0 && r.at <= 0.34 && r.shown && !r.typing ? null : `${route}: ${JSON.stringify(r)}`);
+      await ctx.close();
+    }
+  }
+
+  /* One search box a page */
+  if (!only || only === "oneSearch") {
+    for (const [route, width, listed] of [
+      ["flat/button", 1440, true], ["matte/table", 1024, true], ["heat/blocks", 1440, true], ["device/about", 1440, true],
+      ["flat/button", 900, false], ["matte/table", 390, false], ["systems", 1440, false], ["showcase", 1440, false],
+    ]) {
+      const { ctx, pg } = await open(route, { width, height: 900 });
+      await pg.locator("main h1").first().waitFor({ state: "attached" });
+      await pg.locator("header").first().waitFor();
+      if (mutateMap.oneSearch) await pg.evaluate(mutateMap.oneSearch);
+      const seen = (selector) => pg.locator(selector).evaluateAll((els) => els.filter((el) => el.getClientRects().length).length);
+      const inHeader = await seen('header [data-header-search] button');
+      const inRail = await seen("aside input[data-sidebar-filter]");
+      const everything = await seen('aside button[aria-label="Search everything"]');
+      const ok = listed ? inHeader === 0 && inRail === 1 && everything === 1 : inHeader === 1 && inRail === 0;
+      claim(ONE_SEARCH_CLAIM, ok ? null : `${route} at ${width}: header ${inHeader}, rail ${inRail}, Search everything ${everything}`);
+      if (listed && ok) {
+        await pg.locator('aside button[aria-label="Search everything"]').click();
+        const opened = await pg.getByRole("dialog").waitFor({ timeout: 2000 }).then(() => true, () => false);
+        claim(ONE_SEARCH_CLAIM, opened ? null : `${route} at ${width}: Search everything opens nothing`);
+      }
+      await ctx.close();
+    }
+  }
+
+  /* Used in and Made with point only at pages that exist */
+  if (!only || only === "used") {
+    for (const world of mutateMap.used ? [WORLDS.find((w) => w.id === "matte")] : WORLDS) {
+      const { ctx, pg } = await open(`${world.id}/button`, { width: 1440, height: 900 });
+      await pg.locator("aside [data-part-names] a").first().waitFor();
+      const hrefs = await pg.locator("aside [data-part-names] a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+      /* Docs is the last section, and some of its pages are the gallery's own. */
+      const parts = await pg.locator("aside [data-part-names] section").evaluateAll((els) => els.slice(0, -1).flatMap((s) => [...s.querySelectorAll("a")].map((a) => a.getAttribute("href"))));
+      let lines = 0;
+      for (const href of parts.filter((h) => !FULL_APPS.includes(h))) {
+        /* Followed in the list, as a reader would, so the page is not loaded anew each time. */
+        await pg.locator(`aside [data-part-names] a[href="${href}"]`).evaluate((a) => a.click());
+        await pg.waitForFunction((h) => location.pathname === h && document.querySelector(`aside a[aria-current="page"]`)?.getAttribute("href") === h && document.querySelector("main h1"), href);
+        if (mutateMap.used) await pg.evaluate(mutateMap.used);
+        const line = await pg.evaluate(() => {
+          const nav = document.querySelector("main [data-used-in]");
+          return nav && { label: nav.getAttribute("aria-label"), to: [...nav.querySelectorAll("a")].map((a) => a.getAttribute("href")) };
+        });
+        if (!line) continue;
+        lines++;
+        const bad = line.to.filter((h) => !hrefs.includes(h));
+        const ok = !bad.length && line.to.length >= 1 && line.to.length <= 4 && ["Used in", "Made with"].includes(line.label);
+        claim(USED_CLAIM, ok ? null : `${href}: ${JSON.stringify(line)}`);
+        if (mutateMap.used) break;
+      }
+      claim(USED_CLAIM, lines ? null : `${world.id}: no page draws a line`);
       await ctx.close();
     }
   }
@@ -577,6 +770,12 @@ if (selfTest) {
     [TOC_CLAIM, "toc", { tocPhone: () => { const n = document.createElement("nav"); n.setAttribute("aria-label", "On this page"); document.body.append(n); } }],
     [TOC_CLAIM, "toc", { tocDesktop: () => document.querySelectorAll('nav[aria-label="On this page"]').forEach((el) => el.remove()) }],
     [ANCHOR_CLAIM, "anchor", { anchor: () => document.querySelector("section#only-here")?.remove() }],
+    [WALK_CLAIM, "walk", { walk: () => new MutationObserver(() => { if (location.pathname.endsWith("/input")) document.querySelector("[data-next-page]")?.removeAttribute("data-next-page"); }).observe(document.body, { subtree: true, childList: true, attributes: true }) }],
+    [SYNONYM_CLAIM, "synonym", { synonym: () => { document.querySelector('aside ul[aria-label="Matches"] a span').textContent = "Nope"; } }],
+    [SAME_ORDER_CLAIM, "order", { order: () => { const ul = document.querySelector('aside ul[aria-label="Matches"]'); if (ul.children.length > 1) ul.prepend(ul.lastElementChild); } }],
+    [SHEET_CLAIM, "sheet", { sheet: () => { document.querySelector("[role=dialog] [data-part-names]").scrollTop = 0; } }],
+    [ONE_SEARCH_CLAIM, "oneSearch", { oneSearch: () => document.querySelector("[data-header-search]")?.classList.remove("min-[1024px]:hidden") }],
+    [USED_CLAIM, "used", { used: () => document.querySelector("main [data-used-in] a")?.setAttribute("href", "/matte/nope") }],
     [END_CLAIM, "end", { end: () => document.querySelector('aside nav[aria-label="All parts"] .overflow-y-auto').classList.remove("relative") }],
     [RAIL_CLAIM, "rail", { rail: () => document.querySelectorAll('aside a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
     [BESIDE_CLAIM, "beside", { beside: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],

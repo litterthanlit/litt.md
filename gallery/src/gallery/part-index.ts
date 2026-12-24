@@ -129,12 +129,17 @@ export function partOrder(material: Material): PartItem[] {
   return result;
 }
 
-/** The parts either side of one in the whole list, first part to last. Docs pages step among themselves. */
+/** The apps that fill the window in a world, with no header, list or foot around them (world-site.tsx). */
+export const fullScreenApp = (material: Material, id: string) =>
+  (id === "agent-workspace" && (material === "flat" || material === "press" || material === "device")) || (id === "dashboard" && material === "flat");
+
+/** The parts either side of one in the whole list, first part to last. Docs pages step among themselves, and a
+    full-screen app, which has no foot to step on from, is passed over. */
 export function neighbours(material: Material, id: string): { prev?: PartItem; next?: PartItem } {
   const all = partOrder(material);
   const here = all.find((item) => item.id === id);
   if (!here) return {};
-  const run = all.filter((item) => (item.section === "docs") === (here.section === "docs"));
+  const run = all.filter((item) => item === here || ((item.section === "docs") === (here.section === "docs") && !fullScreenApp(material, item.id)));
   const at = run.indexOf(here);
   return { prev: run[at - 1], next: run[at + 1] };
 }
@@ -216,5 +221,10 @@ export function findParts(material: Material, query: string): PartMatch[] {
   }
 
   /* Ties keep the list's order. */
-  return found.sort((a, b) => a.score - b.score).map(({ item, word }) => (word ? { ...item, word } : item));
+  const hits = found.sort((a, b) => a.score - b.score).map(({ item, word }): PartMatch => (word ? { ...item, word } : item));
+  /* Two parts can share a title across kinds (Depth's Context meter and its study), and matches have no heading to tell
+     them apart. */
+  return hits.map((hit) =>
+    !hit.word && hit.route.includes("/study/") && hits.some((o) => o !== hit && o.title === hit.title) ? { ...hit, word: "study" } : hit,
+  );
 }

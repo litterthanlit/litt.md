@@ -20,7 +20,7 @@ import { useFinishSync } from "./finish";
 import { WorldContext } from "./kit";
 import { materialOf, type Material } from "./look";
 import { useMuted, useMuteKey } from "./mute";
-import { partOrder, type PartSectionId } from "./part-index";
+import { fullScreenApp, partOrder, type PartSectionId } from "./part-index";
 import { noteVisit } from "./recent";
 import { Breadcrumb, PageToc, PrevNextNav, type Crumb } from "./page-frame";
 import { inWorld, pages } from "./registry";
@@ -185,10 +185,7 @@ export function WorldSite({ material }: { material: Material }) {
       </section>
     );
 
-  const fullApp =
-    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "dashboard")) ||
-    (material === "press" && here === "page" && sub === "agent-workspace") ||
-    (material === "device" && here === "page" && sub === "agent-workspace");
+  const fullApp = here === "page" && fullScreenApp(material, sub);
 
   const partId =
     here === "about"

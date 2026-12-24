@@ -65,10 +65,6 @@ export function PartsList({
   const openSearch = useOpenSearch();
   const sections = useMemo(() => partSections(material), [material]);
   const matches = useMemo(() => findParts(material, needle), [material, needle]);
-  /* Two parts can share a title across kinds (Depth's Context meter and its study), and a flat list has no heading to
-     tell them apart. */
-  const twice = new Set(matches.filter((m) => matches.some((o) => o !== m && o.title === m.title)).map((m) => m.title));
-
   /* Said once typing pauses, not on every key. */
   useEffect(() => {
     if (!needle) return setAnnouncement("");
@@ -122,7 +118,7 @@ export function PartsList({
   };
 
   const link = (item: PartItem & Partial<PartMatch>) => {
-    const word = item.word ?? (twice.has(item.title) && item.route.includes("/study/") ? "study" : undefined);
+    const { word } = item;
     return (
       <li key={`${item.section}-${item.id}`} className="min-w-0">
         <a

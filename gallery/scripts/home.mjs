@@ -15,7 +15,8 @@
  *   wrap, or the Progress tile shows no bar,
  * - two links or buttons in the header touch between 760 and 1280 wide, or the home page's header offers the worlds,
  * - tabbing along the world row moves the page, or focus on the way back up lands under it,
- * - a page draws the old sidebar, or a part's page has no way to all parts, Previous and Next, or the other worlds,
+ * - a page draws the old sidebar, or a part's page has no way to all parts, Previous and Next, or the other worlds (below
+ *   1024px at its foot; from there the list and the header hold them, and the foot does not say them twice),
  * - the header offers Customize or the overview a deck, or a saved look or a link's (?look=) changes anything: the
  *   gallery stays Flat in its own accent, shape and Calm (plans/019: nothing is customized),
  * - a hovered Select's placeholder in Press or Flat (#press/select, #flat/select) is under 4.5:1 on its fill, or a
@@ -596,10 +597,14 @@ for (const routePath of ["/blocks", "/screens", "/instruments", "/showcase"]) {
   await pg.waitForFunction(el => el === document.activeElement, await trigger.elementHandle());
   check(true, "Esc closes All parts and returns focus to the button that opened it");
 
-  await pg.setViewportSize({ width: 1440, height: 900 });
   const foot = pg.locator("[data-foot-ways]");
-  check(await pg.locator("nav[aria-label=Pagination] a").count() >= 1 && await foot.getByRole("button", { name: "All parts" }).isVisible()
-    && await foot.getByRole("button", { name: /switch world/i }).isVisible(), "the foot has Previous or Next, All parts and the other worlds");
+  const ways = async () => [await foot.getByRole("button", { name: "All parts" }).isVisible(), await foot.getByRole("button", { name: /switch world/i }).isVisible()];
+  check(await pg.locator("nav[aria-label=Pagination] a").count() >= 1 && (await ways()).every(Boolean), "below 1024px the foot has Previous or Next, All parts and the other worlds");
+
+  await pg.setViewportSize({ width: 1440, height: 900 });
+  check(await pg.locator("nav[aria-label=Pagination] a").count() >= 1 && (await ways()).every((on) => !on)
+    && await beside.isVisible() && await pg.locator("header").getByRole("button", { name: /switch world/i }).first().isVisible(),
+    "from 1024px the foot keeps Previous and Next, and leaves All parts and the worlds to the list and header in view");
 
   await pg.keyboard.press("Control+k");
   await pg.getByRole("dialog").waitFor();
