@@ -88,9 +88,8 @@ function PricesDemo() {
 function ProductPriceDemo() {
   return (
     <div className="grid w-full justify-items-center gap-1 text-center">
-      <p className="text-caption font-normal text-fg-subtle">Field studies</p>
-      <h3 className="text-h1 text-fg">Dusk tide</h3>
-      <Price price={eur(108.75)} compareAt={eur(145)} saving className="text-body" />
+      <h3 className="text-body font-normal text-fg-muted">Dusk tide</h3>
+      <Price price={eur(108.75)} compareAt={eur(145)} saving className="text-[length:1.125rem]" />
     </div>
   );
 }

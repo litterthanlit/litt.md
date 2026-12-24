@@ -4,33 +4,18 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2027-03-18 · Normal text size looks as it did
+## 2027-03-18 · Every part finished, in every world
 
 - **fixed** `usage`, `collection`, `segmented`, `matte-segmented`, `activity`: Usage's three facts share a row again on a phone and its figure stays inside its card at large text; Collection's cart stays beside the title; Matte's segmented control gives up side padding before it wraps; and in Matte's activity a held Enter opens See why once, and each See why is described by its sentence. Nothing to change in your code.
-
-## 2027-03-18 · Plain's own tag, Matte's chip on grey, menus at large text
-
 - **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu is never wider than the screen, as with large text on a phone. In Matte its rows are 44px on a touch screen. Nothing to change in your code.
 - **fixed** `command-menu`, `matte-command-menu`: In Matte the rows are 44px on a touch screen. Nothing to change in your code.
 - **changed** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: Plain draws its own tag, the word inside one square hairline with no fill, where it used to borrow Press's block. Matte's chip is the ink at 6%, so it shows on white paper and on a grey ground alike. Nothing to change in your code.
-
-## 2027-03-18 · Matte's and Plain's own legend, stat, chart and sparkline
-
 - **changed** `legend`, `press-legend`, `flat-legend`, `device-legend`, `plain-legend`, `rack-legend`, `heat-legend`, `matte-legend`, `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`, `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `sparkline`, `press-sparkline`, `flat-sparkline`, `device-sparkline`, `plain-sparkline`, `rack-sparkline`, `heat-sparkline`, `matte-sparkline`: Matte and Plain draw their own instead of Depth's and Press's. Matte: white paper, the one large figure at 380, ink lines and bars, the latest bar in ink. Plain: hairlines, ink and white, square marks. In both, a chart's single plain series is ink rather than the data colour.
 - **fixed** `stat`, `flat-stat`, `matte-stat`, `plain-stat`: In Depth, Matte and Plain the large first tile of a group takes a row and the others share the rows under it, so three tiles no longer leave a hole. Nothing to change in your code.
-
-## 2027-03-18 · The crew in Heat and Plain, and agent parts at rest
-
 - **changed** `parallel-agents`, `run-list`, `plan`, `press-parallel-agents`, `press-run-list`, `press-plan`, `flat-parallel-agents`, `flat-run-list`, `flat-plan`, `device-parallel-agents`, `device-run-list`, `device-plan`, `plain-parallel-agents`, `plain-run-list`, `plain-plan`, `rack-parallel-agents`, `rack-run-list`, `rack-plan`, `heat-parallel-agents`, `heat-run-list`, `heat-plan`, `matte-parallel-agents`, `matte-run-list`, `matte-plan`, `composer`, `flat-composer`, `matte-composer`, `tool-call`, `press-tool-call`, `flat-tool-call`, `device-tool-call`, `plain-tool-call`, `rack-tool-call`, `heat-tool-call`, `matte-tool-call`: Heat and Plain draw their own crew instead of Press's: what needs you first with its Deny and Allow, the others folded into one line, and no bars. A run that needs you wears the amber mark. Plan takes `defaultOpen` to start with its list open. In Depth and Matte the file chips take their own line in a narrow column instead of being squeezed to a letter. The chevron stays on the first line of a row that wraps.
-
-## 2027-03-18 · The cart's lines, and Matte's code block on a grey ground
-
-- **changed** `code-block`, `press-code-block`, `flat-code-block`, `device-code-block`, `plain-code-block`, `rack-code-block`, `heat-code-block`, `matte-code-block`: in Matte, a block that sits on the page's ground is white paper with Matte's soft shadow, as the log view is, because a grey well on grey all but disappeared. Inside a card it stays a grey well. The other worlds look as before.
+- **changed** `code-block`, `press-code-block`, `flat-code-block`, `device-code-block`, `plain-code-block`, `rack-code-block`, `heat-code-block`, `matte-code-block`: in Matte and Depth, a block that sits on the page's ground is white paper with the world's own shadow, as the log view is, because a grey well on grey all but disappeared. Inside a card it stays a grey well. The other worlds look as before.
 - **fixed** `cart`, `press-cart`, `flat-cart`, `device-cart`, `plain-cart`, `rack-cart`, `heat-cart`, `matte-cart`: a line's picture stays square, where it stretched to the height of the line, and in Depth it takes the well's corners, where the control radius cut it to a capsule.
 - **fixed** `cart`, `press-cart`, `flat-cart`, `device-cart`, `plain-cart`, `rack-cart`, `heat-cart`, `matte-cart`: on a narrow phone a line's price stays at the right edge, with the name wrapping beside it. A sale price used to drop under the name, to the left. With large text the price may still take its own line, at the right, and the quantity no longer runs past the line.
-
-## 2027-03-18 · Plain's cards and scroll area, and Matte's lit card
-
 - **changed** `card`, `scroll-area`, `press-card`, `flat-card`, `device-card`, `plain-card`, `rack-card`, `heat-card`, `matte-card`, `press-scroll-area`, `flat-scroll-area`, `device-scroll-area`, `plain-scroll-area`, `rack-scroll-area`, `heat-scroll-area`, `matte-scroll-area`: Plain draws its own, and other worlds look as before. A card is a square sheet inside a hairline with no fill on the cover or on hover and an underlined link for a title, and the scroll thumb is a solid square bar. Nothing to change in your code.
 - **fixed** `card`, `matte-card`: In Matte a `lit` card or cover was drawn as the black key, so its words could not be read. It is now paper like any other. Nothing to change in your code.
 - **fixed** `list`, `details`, `rule-builder`, `press-list`, `press-details`, `press-rule-builder`, `flat-list`, `flat-details`, `flat-rule-builder`, `device-list`, `device-details`, `device-rule-builder`, `plain-list`, `plain-details`, `plain-rule-builder`, `rack-list`, `rack-details`, `rack-rule-builder`, `heat-list`, `heat-details`, `heat-rule-builder`, `matte-list`, `matte-details`, `matte-rule-builder`: At large text on a phone, a list row puts its value and its action under the name, a details card puts its action under the title, and a narrow rule puts its field on a line of its own. Normal sizes look as before.

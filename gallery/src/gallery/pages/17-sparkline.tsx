@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
 import { Table } from "@/components/table";
@@ -314,9 +315,12 @@ function SiteWeekDemo() {
 /* The lead: one figure and its line. */
 
 function OneFigureDemo() {
+  /* Matte and Plain draw one series in ink, as their charts do. */
+  const world = useMaterial();
+  const hue = world === "matte" || world === "plain" ? undefined : "blue";
   return (
     <div className="w-full max-w-xs">
-      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" height={48} />} />
+      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
     </div>
   );
 }
