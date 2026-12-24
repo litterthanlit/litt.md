@@ -679,9 +679,10 @@ const ROW =
   "@max-[30rem]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] @max-[22rem]:grid-cols-[auto_minmax(0,1fr)_auto]";
 /* Under 352px the operator, the value and an error each span the row and take the next free line, so a locked row
    (no operator) closes up. */
-const FIELD_CELL = "min-w-0 col-start-2 row-start-1";
+const FIELD_CELL = "min-w-0 col-start-2 row-start-1 @max-[11rem]:col-span-full @max-[11rem]:row-start-auto";
 const OPERATOR_CELL = "min-w-0 col-start-3 row-start-1 @max-[22rem]:col-span-full @max-[22rem]:row-start-auto";
-const WORDS_CELL = "min-w-0 col-span-2 col-start-2 row-start-1 @max-[22rem]:col-span-1 @max-[22rem]:col-start-2";
+const WORDS_CELL =
+  "min-w-0 col-span-2 col-start-2 row-start-1 @max-[22rem]:col-span-1 @max-[22rem]:col-start-2 @max-[11rem]:col-span-full @max-[11rem]:row-start-auto";
 const VALUE_CELL =
   "min-w-0 col-start-4 row-start-1 @max-[30rem]:col-span-2 @max-[30rem]:col-start-2 @max-[30rem]:row-start-2 " +
   "@max-[22rem]:col-span-full @max-[22rem]:row-start-auto";

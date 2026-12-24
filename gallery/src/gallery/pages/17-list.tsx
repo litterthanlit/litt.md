@@ -115,16 +115,16 @@ const FRESH: Pick<Project, "name" | "client" | "description" | "tags">[] = [
 ];
 
 function RowsDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   const [archived, setArchived] = useState<string[]>([]);
-  const items = PROJECTS.filter((p) => !archived.includes(p.id)).map((p) => ({
+  const items = PROJECTS.slice(0, 5).filter((p) => !archived.includes(p.id)).map((p) => ({
     ...projectItem(p),
     action: { label: "Archive", onClick: () => { setArchived((a) => [...a, p.id]); setLast(`Archived ${p.name}`); } },
   }));
   return (
-    <div className="grid w-full max-w-3xl gap-4">
+    <div className="relative w-full max-w-xl">
       <List label="Projects" items={items} onOpen={(item) => setLast(`Opened ${item.title}`)} empty="Everything is archived." />
-      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+      <p role="status" className="absolute inset-x-0 top-full mt-3 px-4 text-caption font-normal text-fg-subtle">{last}</p>
     </div>
   );
 }
@@ -222,11 +222,11 @@ const FRESH_RECORDINGS: Pick<Project, "name" | "client" | "description" | "tags"
 ];
 
 function RecordingsRowsDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   return (
-    <div className="grid w-full max-w-3xl gap-4">
-      <List label="Recordings" items={RECORDINGS.map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
-      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    <div className="relative w-full max-w-xl">
+      <List label="Recordings" items={RECORDINGS.slice(0, 5).map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
+      <p role="status" className="absolute inset-x-0 top-full mt-3 px-4 text-caption font-normal text-fg-subtle">{last}</p>
     </div>
   );
 }
@@ -314,11 +314,11 @@ const POSTS: Project[] = [
 ];
 
 function PostsRowsDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   return (
-    <div className="grid w-full max-w-3xl gap-4">
-      <List label="Posts" items={POSTS.map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
-      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    <div className="relative w-full max-w-xl">
+      <List label="Posts" items={POSTS.slice(0, 5).map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
+      <p role="status" className="absolute inset-x-0 top-full mt-3 px-4 text-caption font-normal text-fg-subtle">{last}</p>
     </div>
   );
 }
@@ -332,7 +332,6 @@ export default function ListPage() {
       <Stage
         title="Rows"
         tier="instant"
-        align="start"
         code="RowsDemo"
         byWorld={{ flat: { demo: <PostsRowsDemo key={listKey} />, title: "Posts", code: "PostsRowsDemo" }, device: { demo: <RecordingsRowsDemo key={listKey} />, title: "Recordings", code: "RecordingsRowsDemo" } }}
         onReplay={replayList}

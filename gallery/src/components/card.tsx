@@ -40,6 +40,7 @@ import { Light } from "@/motion/light";
 import { Progress } from "@/components/progress";
 import { CardProgressDeviceBody } from "@/worlds/device/card";
 import { CardProgressMatteBody } from "@/worlds/matte/card";
+import { cardPlainLook } from "@/worlds/plain/card";
 
 /** How a cover sits in its card. "none" is a card with no cover. */
 type CoverStyle = "none" | "inset" | "bleed";
@@ -58,8 +59,21 @@ const cardPadding: Record<CoverStyle, string> = {
 const card =
   "matter-raised group/card relative flex min-w-0 flex-col rounded-surface " +
   // One list for the card's own hover fade and a one-job card's tint. The last two take no time until the card is one.
-  "transition-[background-color,background-size,--card-fill-alpha] duration-[var(--dur-instant),var(--card-fill-size-dur),var(--card-fill-alpha-dur)] ease-[var(--ease-out),var(--card-fill-size-ease),var(--card-fill-alpha-ease)] " + /* matter-allow: matte-principles, the card that fills: its tint moves as a background, which takes no transform, and each property has its own time */
-  "has-[[data-card-link]]:hover:bg-surface-2";
+  "transition-[background-color,background-size,--card-fill-alpha] duration-[var(--dur-instant),var(--card-fill-size-dur),var(--card-fill-alpha-dur)] ease-[var(--ease-out),var(--card-fill-size-ease),var(--card-fill-alpha-ease)]"; /* matter-allow: matte-principles, the card that fills: its tint moves as a background, which takes no transform, and each property has its own time */
+
+/* What a world may draw its own way: the card's answer to the pointer, the cover's ground and the link's words. */
+const look = {
+  card: "has-[[data-card-link]]:hover:bg-surface-2",
+  cover: "bg-surface-2 transition-[background-color] duration-(--dur-instant) ease-matter group-has-[[data-card-link]]/card:group-hover/card:bg-surface-3",
+  link: "",
+  /* The card's own light, for `lit`. */
+  lit: "matter-lit matter-grain",
+};
+
+function useCardLook(): typeof look {
+  /* Matte reads .matter-lit as its black key (tokens.css), so a lit card there is paper like any other. */
+  return byWorld(useMaterial(), { press: look, plain: cardPlainLook, matte: { ...look, lit: "" } });
+}
 
 export type CardProps = HTMLAttributes<HTMLElement> & {
   /** The element. Use li when the card sits in a list or grid of ul, and keep article when it stands alone. */
@@ -79,12 +93,15 @@ export type CardProps = HTMLAttributes<HTMLElement> & {
 /** A raised card. A linked card holds a CardLink; its whole surface is the target and its fill steps on hover. */
 export function Card({ as: Tag = "article", cover, lit = false, tone, className = "", children, ...rest }: CardProps) {
   const style: CoverStyle = cover ?? "none";
+  const material = useMaterial();
+  const own = useCardLook();
   return (
     <CoverContext.Provider value={style}>
       <Tag
         data-depth-part="card"
+        data-body={material}
         data-card-surface={tone === "ink" ? "ink" : "paper"}
-        className={[card, cardPadding[style], lit ? "matter-lit matter-grain" : "", tone === "ink" ? "matter-ink" : "", className].join(" ")}
+        className={[card, own.card, cardPadding[style], lit ? own.lit : "", tone === "ink" ? "matter-ink" : "", className].join(" ")}
         {...rest}
       >
         {children}
@@ -133,16 +150,16 @@ export type CardCoverProps = {
 /** The picture at the top of a card. It fills surface-2, and steps to surface-3 when its linked card is hovered. */
 export function CardCover({ children, ratio = "8/5", lit = false, className = "" }: CardCoverProps) {
   const style = useContext(CoverContext);
+  const own = useCardLook();
   return (
     <div
       data-card-cover=""
       className={[
-        "relative shrink-0 overflow-hidden bg-surface-2",
-        "transition-[background-color] duration-(--dur-instant) ease-matter",
-        "group-has-[[data-card-link]]/card:group-hover/card:bg-surface-3",
+        "relative shrink-0 overflow-hidden",
+        own.cover,
         coverShape[style],
         ratios[ratio],
-        lit ? "matter-lit matter-grain" : "",
+        lit ? own.lit : "",
         className,
       ].join(" ")}
     >
@@ -222,9 +239,10 @@ export type CardLinkProps = Omit<ComponentProps<"a">, "ref" | "href"> & {
  * whole card, so the card is the target and the title is the name. It must sit inside a Card.
  */
 export function CardLink({ href, className = "", children, ...rest }: CardLinkProps) {
+  const own = useCardLook();
   if (href !== undefined) {
     return (
-      <a href={href} data-card-link="" className={link + " " + className} {...rest}>
+      <a href={href} data-card-link="" className={[link, own.link, className].join(" ")} {...rest}>
         {children}
       </a>
     );
@@ -233,7 +251,7 @@ export function CardLink({ href, className = "", children, ...rest }: CardLinkPr
     <button
       type="button"
       data-card-link=""
-      className={link + " " + className}
+      className={[link, own.link, className].join(" ")}
       {...(rest as ComponentProps<"button">)}
     >
       {children}

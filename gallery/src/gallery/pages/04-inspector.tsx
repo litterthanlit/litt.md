@@ -585,7 +585,7 @@ function AutoFilterInspectorDemo() {
   ];
   return (
     <div className="@container w-full">
-      <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
+      <div className="grid w-full items-center gap-6 @2xl:grid-cols-[1fr_auto]">
         <div className="mx-auto grid w-full max-w-xs gap-2 rounded-surface border border-line-strong bg-surface-1 p-3 forced-colors:border">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-small font-title text-fg">Auto filter</p>
@@ -633,7 +633,7 @@ function AutoFilterInspectorDemo() {
             <Slider label="Frequency" value={f.freq} onValueChange={(freq) => set({ freq })} range={{ min: 100, max: 12000, step: 100 }} format={hz} />
             <Slider label="Resonance" value={f.res} onValueChange={(res) => set({ res })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>
-          <InspectorGroup title="Modulation" summary={`LFO ${pct(f.lfo)}`}>
+          <InspectorGroup title="Modulation" summary={`LFO ${pct(f.lfo)}`} defaultOpen={false}>
             <Slider label="LFO amount" value={f.lfo} onValueChange={(lfo) => set({ lfo })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>
           <InspectorGroup title="Output" summary={`${pct(f.mix)} wet${f.on ? "" : ", off"}`} defaultOpen={false}>
@@ -646,6 +646,62 @@ function AutoFilterInspectorDemo() {
   );
 }
 
+/* ---------- the lead: the same toast, its shape alone ---------- */
+
+/** A small inspector that fits one screen: two sliders, one fold, a rule each way and the tokens. The preview follows. */
+function ShapeInspector({ title, mark, message }: { title: string; mark: string; message: string }) {
+  const { locked } = useMotionDial();
+  const material = useMaterial();
+  const matter = useMatterToast();
+  const surface = surfaceRadius(locked.radius);
+  const presets: InspectorVersion<ToastLook>[] = [{ label: "Matter UI's", value: matter }];
+  const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16 });
+  const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
+
+  return (
+    <div className="@container w-full">
+      <div className="grid w-full items-center justify-items-center gap-6 @2xl:grid-cols-[1fr_auto]">
+        <div
+          className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+          style={{ borderRadius: look.radius, padding: look.padding }}
+        >
+          <CheckCircleIcon className={"shrink-0 " + mark} />
+          <p className="text-small text-fg">{message}</p>
+        </div>
+        <Inspector
+          title={title}
+          value={look}
+          onValueChange={setLook}
+          defaultValue={matter}
+          presets={presets}
+          checks={(v) => toastChecks(v, surface, material).slice(0, 2)}
+          tokens={toastTokens}
+        >
+          <InspectorGroup title="Shape" summary={`${look.radius}px, ${look.padding}px in`}>
+            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
+          </InspectorGroup>
+          <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"} defaultOpen={false}>
+            <Switch label="Float shadow" checked={look.float} onCheckedChange={(float) => set({ float })} />
+          </InspectorGroup>
+        </Inspector>
+      </div>
+    </div>
+  );
+}
+
+function ToastShapeDemo() {
+  return <ShapeInspector title="Toast" mark="text-success-mark" message="Invoice sent to Atelier Nord." />;
+}
+
+function NoticeShapeDemo() {
+  return <ShapeInspector title="Export notice" mark="text-fg" message="take_04.wav exported to card A." />;
+}
+
+function SentNoteShapeDemo() {
+  return <ShapeInspector title="Sent note" mark="text-success-mark" message="Issue 14 went out to 412 subscribers." />;
+}
+
 export default function InspectorPage() {
   return (
     <Page meta={meta} docs={docs} tile={<InspectorTile />} tileByWorld={{ device: <TakeCardInspectorTile />, flat: <PostCardInspectorTile />, rack: <TrackInspectorTile /> }}>
@@ -653,31 +709,43 @@ export default function InspectorPage() {
         <Stage
           title="Tune a toast"
           tier="responsive"
+          code="ToastShapeDemo"
+          caption="The toast follows its panel as you drag. Corner radius and Padding are Sliders in the Shape group, Depth starts folded with the float shadow in it, and each rule says Fits or Change in words. Save keeps a version of your own, Reset goes back to Matter UI's, and Copy tokens hands over CSS custom properties."
+          byWorld={{
+            flat: { demo: <SentNoteShapeDemo />, title: "Tune a sent note", code: "SentNoteShapeDemo" },
+            device: { demo: <NoticeShapeDemo />, title: "Tune an export notice", code: "NoticeShapeDemo" },
+            rack: {
+              demo: <AutoFilterInspectorDemo />,
+              title: "Set a device",
+              code: "AutoFilterInspectorDemo",
+              caption:
+                "Every parameter of the Auto filter on the synth track in one panel: its type on a Segmented control, its frequency and resonance on Sliders, and the LFO's amount and Dry/Wet in groups that start folded. The device beside it shows each value in words as you set it. Init and Sweep into the drop are its presets, Save keeps a version of your own, and Reset goes back to Init. The Rules group says Fits or Change for each rule: push Resonance past 90% and the filter rings. A group cuts open, and nothing animates its height.",
+            },
+          }}
+        >
+          <ToastShapeDemo />
+        </Stage>
+
+        <Stage
+          title="Every value of a toast"
+          tier="responsive"
           code="ToastInspectorDemo"
           size="lg"
-          align="start"
           caption="Every value of the toast in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the toast leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's toast from the version list and every row fits. Copy tokens hands over CSS custom properties, and the Tokens group shows them. The chevrons turn on the responsive tier; a group snaps open and fades in, and nothing animates its height."
           byWorld={{
             flat: {
               demo: <SentNoteInspectorDemo />,
-              title: "Tune a sent note",
+              title: "Every value of a sent note",
               code: "SentNoteInspectorDemo",
               caption:
                 "Every value of the note a small site shows when an issue goes out, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the note leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's note from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
             },
             device: {
               demo: <NoticeInspectorDemo />,
-              title: "Tune an export notice",
+              title: "Every value of an export notice",
               code: "NoticeInspectorDemo",
               caption:
                 "Every value of the notice a recorder's app shows when a take is exported, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the notice leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's notice from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
-            },
-            rack: {
-              demo: <AutoFilterInspectorDemo />,
-              title: "Set a device",
-              code: "AutoFilterInspectorDemo",
-              caption:
-                "Every parameter of the Auto filter on the synth track in one panel: its type on a Segmented control, its frequency and resonance on Sliders, the LFO's amount, and Dry/Wet and the device's power under Output, which starts folded. The device beside it shows each value in words as you set it. Init and Sweep into the drop are its presets, Save keeps a version of your own, and Reset goes back to Init. The Rules group says Fits or Change for each rule: push Resonance past 90% and the filter rings. A group cuts open, and nothing animates its height.",
             },
           }}
         >
@@ -688,7 +756,6 @@ export default function InspectorPage() {
           title="Versions you keep"
           tier="responsive"
           code="CardVersionsDemo"
-          align="start"
           caption="Save keeps the current value as Version 1, Version 2 and so on, and the version list puts any of them back; while the value matches none, it says Unsaved changes. This panel passes a storageKey, so its versions are still here after a reload. A picked version can be deleted with the trash button, and a toast offers Undo. The groups start folded, with their summaries in the rows, and the chevron in the header folds the whole panel to its title."
           byWorld={{ device: { demo: <TakeCardVersionsDemo />, code: "TakeCardVersionsDemo" } }}
         >

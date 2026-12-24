@@ -153,7 +153,6 @@ const KNOWN = [
     "plain/date-picker": ["slides"],
     "plain/dialog": ["fades", "expressive", "rises", "settles"],
     "plain/file-changes": ["settles", "fades"],
-    "plain/inspector": ["settles"],
     "plain/lightbox": ["rises", "settles", "expressive"],
     "plain/media": ["fades"],
     "plain/message": ["fades"],
