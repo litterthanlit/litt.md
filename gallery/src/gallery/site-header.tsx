@@ -2,10 +2,10 @@
  * Unified sticky top navigation header shared by Shell (app.tsx) and WorldSite (world-site.tsx).
  *
  * - >= 1024px: single-line bar with Logo / World picker ▾ · Components · Blocks · Screens · Showcase · All parts ·
- *   Search ⌘K · Theme.
+ *   Search ⌘K · Theme. Where the names list stands beside the page, All parts and Search are in it and not here.
  * - < 1024px: collapses to Logo / World picker ▾ · Search · Menu.
- * - All parts and Menu open one sheet: every part's name with its search (parts-list.tsx), and below 1024px the primary
- *   links and the theme too.
+ * - All parts and Menu open one sheet: every part's name with its search (parts-list.tsx), open at the part you are on,
+ *   and below 1024px the primary links and the theme too.
  * - The home page has no world picker here (noWorlds): its own row is the picker.
  * - Picking a name closes the sheet and moves focus to the page h1; closing it any other way returns focus to whichever
  *   control opened it.
@@ -129,6 +129,7 @@ export function SiteHeader({
   muted = false,
   onToggleMute,
   showMute = false,
+  listed = false,
 }: {
   material?: Material;
   here?: WorldHere;
@@ -142,6 +143,8 @@ export function SiteHeader({
   muted?: boolean;
   onToggleMute?: () => void;
   showMute?: boolean;
+  /** The page has the names list beside it from 1024px, whose box opens search, so the header offers it only below that. */
+  listed?: boolean;
 }): ReactElement {
   const [menuOpen, setMenuOpen] = useState(false);
   /* Where focus goes when the sheet closes: the control that opened it, or nowhere once a pick has moved on. */
@@ -230,7 +233,9 @@ export function SiteHeader({
               <span className="max-xl:sr-only">All parts</span>
             </Button>
           </div>
-          <SearchButton place="header" />
+          <div data-header-search="" className={"items-center " + (listed ? "flex min-[1024px]:hidden" : "flex")}>
+            <SearchButton place="header" />
+          </div>
           {showMute && material === "device" && (
             <div className="hidden items-center lg:flex">
               <FinishKey />
@@ -271,8 +276,10 @@ export function SiteHeader({
                   <Button icon={<XIcon />} size="sm" variant="ghost" aria-label="Close" />
                 </RadixDialog.Close>
               </div>
-              <div style={{ gridArea: "body" }} className="grid content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-4">
-                <nav aria-label="Sections" className="flex flex-wrap gap-1 lg:hidden">
+              {/* The section links and the search stay put and the names scroll under them. Where large text or a short
+                  screen leaves the names no room, the whole body scrolls instead. */}
+              <div style={{ gridArea: "body" }} className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-1">
+                <nav aria-label="Sections" className="flex shrink-0 flex-wrap gap-1 lg:hidden">
                   {PRIMARY_NAV.map((item) => {
                     const active = activeKey === item.key;
                     return (
@@ -288,8 +295,8 @@ export function SiteHeader({
                     );
                   })}
                 </nav>
-                <nav aria-label="All parts">
-                  <PartsList material={effectiveMaterial} currentId={currentId} onPick={pickFromSheet} />
+                <nav aria-label="All parts" className="flex min-h-0 flex-1 flex-col">
+                  <PartsList material={effectiveMaterial} currentId={currentId} onPick={pickFromSheet} layout="sheet" />
                 </nav>
               </div>
               <div

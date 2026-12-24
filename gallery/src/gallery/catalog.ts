@@ -57,20 +57,15 @@ export const SECTION_LABELS: Record<CatalogSection, string> = {
   instruments: "Instruments",
 };
 
+/**
+ * The ten groups of the Components section, in the order the names list shows them. The list, ⌘K, the breadcrumb's
+ * sections and Previous and Next all read them through part-index.ts, so a group has one name everywhere.
+ */
+export const COMPONENT_GROUPS = ["Actions", "Inputs", "Selection", "Overlays", "Navigation", "Layout", "Data", "Charts", "Commerce", "AI & Agents"] as const;
+export type ComponentGroup = (typeof COMPONENT_GROUPS)[number];
+
 const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
-  components: [
-    "Foundations",
-    "Buttons",
-    "Inputs",
-    "Selection",
-    "Overlays & Menus",
-    "Navigation",
-    "Layout",
-    "Feedback",
-    "Data & Tables",
-    "Charts",
-    "Commerce",
-  ],
+  components: COMPONENT_GROUPS,
   blocks: ["Status & Activity"],
   screens: ["Workspace", "Account", "Public site"],
   instruments: ["AI & Agents", "Hardware & Audio", "Surfaces & Motion"],
@@ -141,19 +136,34 @@ const MOVED_TO_INSTRUMENTS: ReadonlySet<string> = new Set([
 /** Whether a page belongs in the core Components list (the names list's Components section and a world's Components index). */
 export const isCoreComponent = (page: Pick<PageEntry, "id">): boolean => !MOVED_TO_INSTRUMENTS.has(page.id);
 
-const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {
-  Actions: "Buttons",
+/* A page's own group (meta.group) decides where it sits; these few sit elsewhere. */
+const GROUP_TO_COMPONENT_GROUP: Record<string, ComponentGroup> = {
+  Actions: "Actions",
   Inputs: "Inputs",
   Selection: "Selection",
-  Overlays: "Overlays & Menus",
+  Overlays: "Overlays",
   Navigation: "Navigation",
   Layout: "Layout",
-  Feedback: "Feedback",
-  Data: "Data & Tables",
-  Tools: "Data & Tables",
+  Feedback: "Data",
+  Data: "Data",
+  Tools: "Data",
   Charts: "Charts",
+  Agents: "AI & Agents",
   Commerce: "Commerce",
 };
+
+const PLACED: Record<string, ComponentGroup> = {
+  "action-bar": "Actions",
+  confirm: "Actions",
+  form: "Inputs",
+  "time-scrubber": "Selection",
+  icons: "Layout",
+  "audio-player": "Layout",
+};
+
+/** The group of the Components section a core part sits in. */
+export const componentGroup = (page: Pick<PageEntry, "id" | "group">): ComponentGroup =>
+  PLACED[page.id] ?? (page.group && GROUP_TO_COMPONENT_GROUP[page.group]) ?? "Layout";
 
 /** Whether a registry page belongs in the component/block/screen/instruments catalog (excludes worlds and wall pages). */
 function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boolean {
@@ -161,8 +171,8 @@ function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boole
 }
 
 /** Maps any catalog page to its section and subcategory. */
-export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "block" | "worlds">): CatalogItemMeta {
-  const { id, group, category } = page;
+export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "worlds">): CatalogItemMeta {
+  const { id, group } = page;
 
   if (isScreen(id)) {
     return {
@@ -207,7 +217,7 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "bl
   return {
     id,
     section: "components",
-    category: category ?? ((group && GROUP_TO_COMPONENT_CATEGORY[group]) || "Layout"),
+    category: componentGroup({ id, group }),
   };
 }
 

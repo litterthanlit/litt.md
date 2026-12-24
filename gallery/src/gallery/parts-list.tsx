@@ -1,126 +1,196 @@
 /**
- * Every part's name in a plain list, with a search above it that filters as you type and opens the first match with
- * Enter. One list, in three places: under the wall on the home page, beside every page of a world from 1024px (`rail`),
- * and in the header's All parts sheet, so a name is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
+ * Every part's name in a plain list, with a search above it. One list, in three places: under the wall on the home page
+ * (`page`), beside every page of a world from 1024px (`rail`), and in the header's All parts sheet (`sheet`), so a name
+ * is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
+ *
+ * - At rest: the groups and their names, all open. A group's heading is ink, the names grey, and the part on screen sits
+ *   on a soft fill. The rail and the sheet keep their search still and open with that part in view.
+ * - Typing: one flat list, best first (findParts), with the other name that found a row in grey at its right. Down moves
+ *   from the field into the names, Up from the first returns, Enter opens, and Esc clears before it closes anything.
+ * - The rail's box carries the ⌘K button, "Search everything", since the header leaves its own out there.
  */
-import { useDeferredValue, useEffect, useId, useMemo, useState, type KeyboardEvent, useRef } from "react";
-import { SearchIcon, XIcon } from "@/components/icons";
+import { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useState, type KeyboardEvent, useRef } from "react";
+import { CommandIcon, SearchIcon, XIcon } from "@/components/icons";
+import { Kbd } from "@/components/kbd";
+import { useDevice } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 import type { Material } from "./look";
-import { partSections, type PartItem } from "./part-index";
+import { findParts, partSections, type PartItem, type PartMatch } from "./part-index";
 import { prefetchPage } from "./registry";
 import { navigate, routeHref } from "./route";
+import { useOpenSearch } from "./search";
 
-/* The list sits in columns by its own width, so the sheet and the page share one set of rules. */
-/* One column under 16rem, so large text on a phone never pushes the page sideways. */
-const COLUMNS = "columns-1 gap-x-6 @min-[16rem]:columns-2 @min-[38rem]:columns-3 @min-[60rem]:columns-4";
+/* A group's names in columns by the list's own width, read across. One column under 16rem, so large text on a phone
+   never pushes the page sideways; the rail is narrower than that and always has one. */
+const COLUMNS = "grid grid-cols-1 content-start gap-x-6 @min-[16rem]:grid-cols-2 @min-[38rem]:grid-cols-3 @min-[60rem]:grid-cols-4";
 
 const LINK =
-  "matter-target relative flex min-h-8 items-center rounded-control px-2 text-small select-none pointer-coarse:min-h-control-md [-webkit-tap-highlight-color:transparent] " +
+  "matter-target relative flex min-h-7 items-center rounded-control px-2 text-small select-none pointer-coarse:min-h-control-md [-webkit-tap-highlight-color:transparent] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "hover:underline underline-offset-4 forced-colors:aria-[current=page]:border ";
+
+/* Plain has no grey to fill with, so its current part is underlined, as its header's section is. */
+const CURRENT = "bg-surface-2 font-title text-fg in-[[data-material=flat]]:bg-fg/8 in-[[data-material=plain]]:underline";
+
+const BOX_BUTTON =
+  "matter-target relative grid h-6 min-w-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle hover:text-fg " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus pointer-coarse:h-control-md pointer-coarse:min-w-11";
+
+/* Depth's quiet button (depth-actions.css): no face until it is hovered or focused. */
+const QUIET = { "data-depth-part": "button", "data-variant": "ghost" };
+
+/** Where the names open: the current one in sight, and a row or a heading starting clean at the top edge. Read from
+    offsets, which a sheet's entrance does not bend. */
+function openingScroll(view: HTMLElement, on: HTMLElement, sheet: boolean): number {
+  /* The sheet's body scrolls too when there is little height, and its foot then covers the end of the names. */
+  let seen = view.clientHeight;
+  for (let up = view.parentElement; up; up = up.parentElement) {
+    if (up.scrollHeight > up.clientHeight && getComputedStyle(up).overflowY !== "visible") {
+      seen = Math.min(seen, up.getBoundingClientRect().top + up.clientHeight - view.getBoundingClientRect().top);
+      break;
+    }
+  }
+  const row = on.offsetHeight;
+  const at = on.offsetTop;
+  if (!sheet && at >= view.scrollTop && at + row <= view.scrollTop + seen) return view.scrollTop;
+  const most = view.scrollHeight - view.clientHeight;
+  const want = Math.min(most, Math.max(0, at - (sheet ? view.clientHeight / 4 : view.clientHeight / 2)));
+  const low = at - Math.max(0, sheet ? Math.min(view.clientHeight * 0.34 - row / 2, seen - row) : seen - row);
+  /* A heading a screen reader alone gets is positioned out of the flow, so it is no place to start. */
+  const starts = [...view.querySelectorAll<HTMLElement>("li, h2:not(.sr-only), h3:not(.sr-only), h4:not(.sr-only)")].filter(
+    (el) => el.offsetTop <= at && el.offsetTop <= most,
+  );
+  const near = starts.filter((el) => el.offsetTop >= low);
+  const nearest = (list: HTMLElement[]) => list.sort((a, b) => Math.abs(a.offsetTop - want) - Math.abs(b.offsetTop - want))[0];
+  /* At the list's end it cannot scroll far enough to meet `low`: the last place to start below that will do. */
+  const best = nearest(near.filter((el) => el.tagName !== "LI" && Math.abs(el.offsetTop - want) <= row * 2)) ?? nearest(near) ?? starts.at(-1);
+  return best ? best.offsetTop : want;
+}
 
 export function PartsList({
   material,
   currentId,
   onPick,
   heading = "h3",
-  rail = false,
+  layout = "page",
 }: {
   material: Material;
   /** The part on screen, marked with aria-current. */
   currentId?: string;
   /** Called as a name is followed, for a sheet that has to close. */
   onPick?: () => void;
-  /** The level of a section's title; categories sit one under it. */
+  /** The level of a section's title; groups sit one under it. */
   heading?: "h2" | "h3" | "h4";
-  /** The list beside a page: one narrow column, that opens with the current part in view. */
-  rail?: boolean;
+  /** Where the list stands: in the page's flow, as the narrow column beside a page, or in the header's sheet. */
+  layout?: "page" | "rail" | "sheet";
 }) {
   const Heading = heading;
   const Sub = heading === "h2" ? "h3" : heading === "h3" ? "h4" : "h5";
+  const rail = layout === "rail";
+  const scrolls = layout !== "page";
   const [query, setQuery] = useState("");
   const [announcement, setAnnouncement] = useState("");
-  const needle = useDeferredValue(query).trim().toLowerCase();
+  const needle = useDeferredValue(query).trim();
   const id = useId();
+  const { coarse } = useDevice();
+  const openSearch = useOpenSearch();
   const sections = useMemo(() => partSections(material), [material]);
-  const shown = useMemo(
-    () =>
-      sections
-        .map((s) => ({
-          ...s,
-          groups: s.groups
-            .map((g) => ({ ...g, items: g.items.filter((i) => i.title.toLowerCase().includes(needle)) }))
-            .filter((g) => g.items.length),
-        }))
-        .filter((s) => s.groups.length),
-    [sections, needle],
-  );
-  const matches = shown.flatMap((s) => s.groups.flatMap((g) => g.items));
-
+  const matches = useMemo(() => findParts(material, needle), [material, needle]);
   /* Said once typing pauses, not on every key. */
   useEffect(() => {
     if (!needle) return setAnnouncement("");
     const said = matches.length ? `${sentence(inWords(matches.length))} ${matches.length === 1 ? "match" : "matches"}` : "No matches";
-    const timer = setTimeout(() => setAnnouncement(`${said} for ${query.trim()}`), 250);
+    const timer = setTimeout(() => setAnnouncement(`${said} for ${needle}`), 250);
     return () => clearTimeout(timer);
-  }, [needle, matches.length, query]);
+  }, [needle, matches.length]);
 
-  /* Esc in a filled search clears it first. The sheet the list is in hears keys on the document before the field does,
-     so this one is taken from the window. */
   const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null); // the names, which in the rail and the sheet scroll under the search
+  const links = () => [...(box.current?.querySelectorAll<HTMLAnchorElement>("a[href]") ?? [])];
+
+  /* Esc in a filled search, or on a name it found, clears it first. The sheet the list is in hears keys on the document
+     before the field does, so this one is taken from the window. */
   const filled = query !== "";
   useEffect(() => {
     if (!filled) return;
     const clear = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || e.target !== input.current) return;
+      if (e.key !== "Escape" || !(e.target === input.current || box.current?.contains(e.target as Node))) return;
       e.preventDefault();
       e.stopPropagation();
       setQuery("");
+      input.current?.focus();
     };
     window.addEventListener("keydown", clear, true);
     return () => window.removeEventListener("keydown", clear, true);
   }, [filled]);
 
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter" || e.nativeEvent.isComposing || !needle) return;
-    const first = e.currentTarget.value.trim().toLowerCase();
-    const hit = sections.flatMap((s) => s.groups.flatMap((g) => g.items)).find((i) => i.title.toLowerCase().includes(first));
-    if (!hit) return;
-    e.preventDefault();
+  /* A result that is followed has done its job: the whole list comes back, open on where you went. */
+  const pick = () => {
+    setQuery("");
     onPick?.();
-    navigate(hit.route);
   };
 
-  const link = (item: PartItem) => (
-    <li key={`${item.section}-${item.id}`} className="break-inside-avoid">
-      <a
-        href={routeHref(item.route)}
-        aria-current={item.id === currentId ? "page" : undefined}
-        onPointerEnter={item.page ? () => prefetchPage(item.page!) : undefined}
-        onFocus={item.page ? () => prefetchPage(item.page!) : undefined}
-        onClick={onPick}
-        className={LINK + (item.id === currentId ? "bg-surface-2 font-title text-fg" + (rail ? "" : " underline") : "text-fg-muted hover:text-fg")}
-      >
-        <span className="min-w-0">{item.title}</span>
-      </a>
-    </li>
-  );
+  const onFieldKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing || !e.currentTarget.value.trim()) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      links()[0]?.focus();
+    } else if (e.key === "Enter") {
+      const hit = findParts(material, e.currentTarget.value)[0];
+      if (!hit) return;
+      e.preventDefault();
+      pick();
+      navigate(hit.route);
+    }
+  };
 
-  /* Once per page: the rail scrolls itself, never the page, to the part you are on. */
-  const box = useRef<HTMLDivElement>(null); // the rail's names, which scroll under its search
-  useEffect(() => {
-    const on = rail ? box.current?.querySelector<HTMLElement>('[aria-current="page"]') : null;
+  const onNamesKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!needle || (e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    const all = links();
+    const at = all.indexOf(e.target as HTMLAnchorElement);
+    if (at < 0) return;
+    e.preventDefault();
+    if (e.key === "ArrowUp" && at === 0) input.current?.focus();
+    else all[at + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+  };
+
+  const link = (item: PartItem & Partial<PartMatch>) => {
+    const { word } = item;
+    return (
+      <li key={`${item.section}-${item.id}`} className="min-w-0">
+        <a
+          href={routeHref(item.route)}
+          aria-current={item.id === currentId ? "page" : undefined}
+          onPointerEnter={item.page ? () => prefetchPage(item.page!) : undefined}
+          onFocus={item.page ? () => prefetchPage(item.page!) : undefined}
+          onClick={pick}
+          className={LINK + (word ? "flex-wrap justify-between gap-x-3 " : "") + (item.id === currentId ? CURRENT : "text-fg-muted hover:text-fg")}
+        >
+          <span className="min-w-0 break-words">{item.title}</span>
+          {word && <span className="ml-auto min-w-0 font-normal break-words text-fg-subtle">{word}</span>}
+        </a>
+      </li>
+    );
+  };
+
+  /* The rail and the sheet open on the part you are on: the rail moves only if it is out of sight, the sheet puts it in
+     its upper third. Either way the first thing under the search is whole. They scroll themselves, never the page.
+     Matches are read from the top. */
+  useLayoutEffect(() => {
     const view = box.current;
-    if (!on || !view) return;
-    const at = on.getBoundingClientRect().top - view.getBoundingClientRect().top;
-    if (at < 0 || at > view.clientHeight - 48) view.scrollTop += at - view.clientHeight / 2;
-  }, [rail, currentId]);
+    if (!view || !scrolls) return;
+    if (needle) {
+      view.scrollTop = 0;
+      return;
+    }
+    const on = view.querySelector<HTMLElement>('[aria-current="page"]');
+    if (on) view.scrollTop = openingScroll(view, on, layout === "sheet");
+  }, [layout, scrolls, currentId, needle]);
 
   return (
-    <div className={"@container w-full min-w-0 " + (rail ? "flex min-h-0 flex-col gap-2" : "grid content-start gap-8")}>
-      <div className={"grid gap-2 " + (rail ? "shrink-0 pt-6" : "")}>
-        <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control px-3 " + (rail ? "bg-surface-2 " : "bg-surface-1 outline-1 -outline-offset-1 outline-line-control ") + "focus-within:outline-(length:--focus-width) focus-within:-outline-offset-(--focus-width) focus-within:outline-focus"}>
+    <div className={"@container w-full min-w-0 " + (scrolls ? "flex min-h-0 flex-1 flex-col gap-3" : "grid content-start gap-4")}>
+      <div className={"grid gap-2 " + (scrolls ? "shrink-0 " : "") + (rail ? "pt-6" : "")}>
+        <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control pl-3 " + (rail ? "bg-surface-2 pr-2 " : "bg-surface-1 pr-3 outline-1 -outline-offset-1 outline-line-control ") + "has-[input:focus]:outline-(length:--focus-width) has-[input:focus]:-outline-offset-(--focus-width) has-[input:focus]:outline-solid has-[input:focus]:outline-focus"}>
           <SearchIcon size={16} aria-hidden="true" className="shrink-0 text-fg-subtle" />
           <input
             ref={input}
@@ -128,7 +198,7 @@ export function PartsList({
             size={1}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
+            onKeyDown={onFieldKey}
             placeholder="Search parts"
             aria-label="Search parts"
             aria-keyshortcuts="/"
@@ -140,54 +210,78 @@ export function PartsList({
             data-sidebar-filter=""
             className="w-full min-w-0 flex-1 bg-transparent text-small text-fg outline-none placeholder:text-fg-subtle [&::-webkit-search-cancel-button]:appearance-none"
           />
-          {query && (
+          {query ? (
             <button
               type="button"
-              aria-label="Clear search"
-              onClick={(e) => {
+              aria-label={rail && !coarse ? "Clear search (esc)" : "Clear search"}
+              onClick={() => {
                 setQuery("");
-                e.currentTarget.parentElement?.querySelector("input")?.focus();
+                input.current?.focus();
               }}
-              className="matter-target relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus"
+              {...QUIET}
+              className={BOX_BUTTON}
             >
-              <XIcon size={12} aria-hidden="true" />
+              {rail && !coarse ? <Kbd>esc</Kbd> : <XIcon size={12} aria-hidden="true" />}
             </button>
+          ) : (
+            rail && (
+              <button type="button" {...QUIET} aria-label="Search everything" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={openSearch} className={BOX_BUTTON}>
+                {/* A keycap where there is a keyboard to press. */}
+                {coarse ? <CommandIcon size={16} aria-hidden="true" /> : <Kbd>⌘K</Kbd>}
+              </button>
+            )
           )}
         </div>
         <p id={`${id}-hint`} className="sr-only">
-          Enter opens the first match.
+          Down arrow moves into the matches. Enter opens the first.
         </p>
         <div role="status" aria-atomic="true" className="sr-only">
           {announcement}
         </div>
       </div>
 
-      {/* Beside a page the search stays put and the names scroll under it. Positioned, so the names' hidden words
-          scroll with it rather than stretching the page. */}
-      <div ref={box} className={rail ? "relative -mx-2 grid min-h-0 content-start gap-5 overflow-y-auto overscroll-contain px-2 pt-2 pb-12 [scrollbar-width:none]" : "contents"}>
-      {!shown.length && <p className="text-small text-fg-muted">No matches for {query.trim()}.</p>}
-      {shown.map((section) => {
-        const titleId = `${id}-${section.id}`;
-        const count = section.groups.reduce((n, g) => n + g.items.length, 0);
-        return (
-          <section key={section.id} aria-labelledby={titleId} className={rail ? "grid gap-2" : "grid gap-5 border-t border-line pt-4"}>
-            <Heading className={"flex items-baseline gap-2 px-2 font-title text-fg " + (rail ? "text-small" : "text-body")}>
-              <span id={titleId}>{section.label}</span>
-              <span aria-hidden="true" className="font-normal text-fg-subtle tabular-nums">{count}</span>
-              <span className="sr-only">, {inWords(count)}</span>
-            </Heading>
-            <div className={COLUMNS}>
-              {section.groups.map((g) => (
-                /* A group with a title stays in one column. A section without them (Docs) flows across the columns instead. */
-                <div key={g.category ?? section.id} className={(rail ? "mb-4" : "mb-8") + (g.category ? " grid break-inside-avoid-column gap-0.5" : "")}>
-                  {g.category && <Sub className={"px-2 pb-1 text-small " + (rail ? "text-fg-subtle" : "font-title text-fg")}>{g.category}</Sub>}
-                  <ul aria-label={g.category ?? section.label}>{g.items.map(link)}</ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        );
-      })}
+      {/* Positioned, so the names' hidden words scroll with them rather than stretching the page. */}
+      <div
+        ref={box}
+        onKeyDown={onNamesKey}
+        data-part-names=""
+        className={
+          scrolls
+            ? "relative -mx-2 flex flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2 pb-12 " +
+              (rail ? "min-h-0 pt-1 [scrollbar-width:none]" : "min-h-48 pt-1")
+            : "grid content-start gap-4"
+        }
+      >
+        {needle ? (
+          matches.length ? (
+            <ul aria-label="Matches" className="grid w-full max-w-100 content-start">
+              {matches.map(link)}
+            </ul>
+          ) : (
+            <p className="px-2 text-small text-fg-muted">No matches for {needle}.</p>
+          )
+        ) : (
+          sections.map((section) => {
+            const titleId = `${id}-${section.id}`;
+            /* The ten groups of Components carry their own headings, so the section's is for a screen reader. */
+            const grouped = section.groups.some((g) => g.category);
+            return (
+              <section key={section.id} aria-labelledby={titleId} className="grid shrink-0 content-start gap-4">
+                <Heading id={titleId} className={grouped ? "sr-only" : "-mb-3 px-2 text-small font-title text-fg"}>
+                  {section.label}
+                </Heading>
+                {section.groups.map((g) => (
+                  <div key={g.category ?? section.id} className="grid min-w-0 content-start gap-1">
+                    {g.category && <Sub className="px-2 text-small font-title text-fg">{g.category}</Sub>}
+                    <ul aria-label={g.category ?? section.label} className={COLUMNS}>
+                      {g.items.map(link)}
+                    </ul>
+                  </div>
+                ))}
+              </section>
+            );
+          })
+        )}
       </div>
     </div>
   );

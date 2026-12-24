@@ -3,7 +3,7 @@
  *
  * Every non-fullscreen page in a world shares one shell on a white page (by night the world's own): a sticky top bar, the
  * list of the world's parts on the left (from 1024px; below that the header's sheet holds it), one column in the middle
- * (breadcrumb above h1, the page, Previous and Next inside the part's group), and On this page on the right (from 1240px,
+ * (breadcrumb above h1, the page, Previous and Next through the list), and On this page on the right (from 1240px,
  * on a part's page and on About).
  *
  * - /<world>: renders the world's Button page directly inside the unified shell (keeping the URL clean).
@@ -20,7 +20,8 @@ import { useFinishSync } from "./finish";
 import { WorldContext } from "./kit";
 import { materialOf, type Material } from "./look";
 import { useMuted, useMuteKey } from "./mute";
-import { partOrder, type PartSectionId } from "./part-index";
+import { fullScreenApp, partOrder, type PartSectionId } from "./part-index";
+import { noteVisit } from "./recent";
 import { Breadcrumb, PageToc, PrevNextNav, type Crumb } from "./page-frame";
 import { inWorld, pages } from "./registry";
 import {
@@ -184,10 +185,7 @@ export function WorldSite({ material }: { material: Material }) {
       </section>
     );
 
-  const fullApp =
-    (material === "flat" && here === "page" && (sub === "agent-workspace" || sub === "dashboard")) ||
-    (material === "press" && here === "page" && sub === "agent-workspace") ||
-    (material === "device" && here === "page" && sub === "agent-workspace");
+  const fullApp = here === "page" && fullScreenApp(material, sub);
 
   const partId =
     here === "about"
@@ -199,6 +197,8 @@ export function WorldSite({ material }: { material: Material }) {
           : index
             ? undefined
             : page?.id;
+
+  useEffect(() => noteVisit(partId), [partId]);
 
   const partEntry = useMemo(
     () => (partId ? partOrder(material).find((item) => item.id === partId) : undefined),
@@ -269,6 +269,7 @@ export function WorldSite({ material }: { material: Material }) {
           muted={muted}
           onToggleMute={() => setMuted(!muted)}
           showMute={sounds}
+          listed
         />
 
         <div className="mx-auto w-full max-w-[90rem] px-gutter pb-6">
@@ -282,7 +283,7 @@ export function WorldSite({ material }: { material: Material }) {
           >
             <aside aria-label="Library" className="hidden min-w-0 min-[1024px]:block">
               <nav aria-label="All parts" className="sticky top-14 -mx-2 flex max-h-[calc(100dvh-3.5rem)] flex-col px-2">
-                <PartsList material={material} currentId={partId} heading="h2" rail />
+                <PartsList material={material} currentId={partId} heading="h2" layout="rail" />
               </nav>
             </aside>
             <div className="min-w-0 pt-6">

@@ -25,6 +25,7 @@
   }
   .doc-install-placeholder { width: 140px; height: var(--control-md); }
   .doc-lede { color: var(--doc-muted); line-height: 1.5; max-width: 62ch; font-size: 1rem; }
+  [data-used-in] { margin-top: 4px; }
   [data-jump] {
     margin: -20px 0 -18px;
     ul { margin: 0; gap: 6px; }
@@ -80,8 +81,8 @@
       > div { display: contents; }
       > div > * { order: 2; }
       > div > h1 { order: 0; flex-basis: 100%; }
-      .doc-lede, [data-fun-cue] { order: 1; flex-basis: 100%; }
-      a { padding-inline: 12px; }
+      .doc-lede, [data-used-in], [data-fun-cue] { order: 1; flex-basis: 100%; }
+      div a { padding-inline: 12px; }
     }
     [data-jump] {
       ul { flex-wrap: wrap; gap: 0 4px; }
@@ -134,7 +135,7 @@
 
   h1 { letter-spacing: -.045em; }
   h2 { letter-spacing: -.03em; }
-  > header a {
+  > header > div a {
     height: 40px;
     padding-inline: 16px;
     margin: 0;

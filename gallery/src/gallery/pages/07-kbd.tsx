@@ -10,7 +10,6 @@ export const meta: PageMeta = {
   lede: "The key cap for a real shortcut.",
   order: 1.03,
   group: "Actions",
-  category: "Foundations",
   summary:
     "The key cap for a real shortcut: the smallest key, 20px tall. It is a real <kbd>, it is static, and every shortcut hint in the gallery is this one component.",
   tiers: [],
