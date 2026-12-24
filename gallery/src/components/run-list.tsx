@@ -5,7 +5,7 @@
  *
  * - Header: the label in grey and a Segmented filter, All or Needs you. No count in the header and none in the filter. The
  *   filter is the list's own state: it is not controlled.
- * - Rows: the status mark (amber for a run that needs you), the title in ink, and one grey line under it (the run's `detail`). The status word starts that
+ * - Rows: the status mark (amber for a run that needs you), the title in ink, and one grey line under it (the run's `detail`, two lines at most). The status word starts that
  *   line only for a run that needs you ("Needs you · Approve npm run deploy") or one that failed ("Failed · Font file
  *   missing"); a running, done or stopped run says it with its mark and a hidden word. Nothing reads a clock: there are no times.
  * - The runs that need you come first, then the rest, each in the caller's order. `lift` is the one place the rule lives.
@@ -267,7 +267,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
                 </span>
                 {(look.word || run.detail) && (
-                  <span className={"relative min-w-0 truncate text-caption font-normal text-fg-subtle" + lit}>
+                  <span className={"relative line-clamp-2 min-w-0 text-caption font-normal text-fg-subtle [overflow-wrap:anywhere]" + lit}>
                     <Pause />
                     {look.word && <span className={look.needsYou ? "text-fg" : ""}>{look.word}</span>}
                     {look.word && run.detail && <span aria-hidden="true"> · </span>}

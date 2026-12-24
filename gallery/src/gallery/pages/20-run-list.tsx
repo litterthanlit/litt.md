@@ -338,6 +338,7 @@ export default function RunListPage() {
         title="Runs in order"
         tier="instant"
         size="lg"
+        align="start"
         code="SidebarDemo"
         onReplay={resetSidebar}
         replayLabel="Reset"
