@@ -73,9 +73,19 @@ function Divider() {
 }
 
 function Toolbar() {
+  const [last, setLast] = useState("");
   // Mount <TooltipProvider> once near the root, so the next tooltip opens at once while you sweep across.
   return (
-    <div role="group" aria-label="Project actions" className="flex flex-wrap items-center justify-center gap-1">
+    <div className="grid justify-items-center gap-4">
+    <div
+      role="group"
+      aria-label="Project actions"
+      className="flex flex-wrap items-center justify-center gap-1"
+      onClick={(e) => {
+        const name = (e.target as Element).closest("button")?.getAttribute("aria-label");
+        if (name) setLast(`${name} ran`);
+      }}
+    >
       <Tooltip content="Copy link" keys="⇧⌘C">
         <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy link" />
       </Tooltip>
@@ -93,6 +103,8 @@ function Toolbar() {
       <Tooltip content="Delete project" keys="⌫">
         <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete project" />
       </Tooltip>
+    </div>
+    <p className="min-h-lh text-caption font-normal text-fg-subtle" role="status">{last}</p>
     </div>
   );
 }
@@ -128,7 +140,7 @@ function CutOff() {
     <div className="grid w-full max-w-60 grid-cols-[minmax(0,1fr)] gap-3">
       <Tooltip content={name}>
         <Button variant="ghost" className="min-w-0 max-w-full justify-start [&_span]:min-w-0">
-          <span className="block truncate">{name}</span>
+          <span className="-my-1 block truncate py-1">{name}</span>
         </Button>
       </Tooltip>
     </div>
@@ -167,7 +179,7 @@ function TakeCutOff() {
     <div className="grid w-full max-w-60 grid-cols-[minmax(0,1fr)] gap-3">
       <Tooltip content={name}>
         <Button variant="ghost" className="min-w-0 max-w-full justify-start [&_span]:min-w-0">
-          <span className="block truncate">{name}</span>
+          <span className="-my-1 block truncate py-1">{name}</span>
         </Button>
       </Tooltip>
     </div>

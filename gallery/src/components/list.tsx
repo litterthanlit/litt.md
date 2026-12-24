@@ -231,7 +231,7 @@ export type ProjectCardProps = {
   project: Project;
   /** Whether the card is selected. You own this state. */
   selected?: boolean;
-  /** Called with the checkbox's new state. Leave it out and the checkbox cannot be changed. */
+  /** Called with the checkbox's new state. Leave it out and the card has no checkbox. */
   onSelectedChange?: (selected: boolean) => void;
   /** Called when the card is pressed anywhere except the checkbox. */
   onOpen?: (project: Project) => void;
@@ -248,12 +248,13 @@ export type ProjectCardProps = {
  * checkbox sits above it.
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
-  const select = (
+  /* A box that nothing listens to could not be ticked, so there is none. */
+  const select = onSelectedChange && (
     <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
       <input
         type="checkbox"
         checked={selected}
-        onChange={(e) => onSelectedChange?.(e.target.checked)}
+        onChange={(e) => onSelectedChange(e.target.checked)}
         aria-label={`Select ${project.name}`}
         className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       />
@@ -297,7 +298,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
       )}
 
       {/* Without a cover the select box sits in the card's corner, so the title keeps clear of it. */}
-      <div className={"grid gap-1 px-3 pt-4 " + (project.image || project.cover ? "" : "pr-12")}>
+      <div className={"grid gap-1 px-3 pt-4 " + (project.image || project.cover || !onSelectedChange ? "" : "pr-12")}>
         <h3 className="truncate text-body font-title text-fg">{project.name}</h3>
         {project.description && <p className="truncate text-small text-fg-subtle">{project.description}</p>}
       </div>
@@ -461,7 +462,7 @@ export function ProjectGrid({ projects, filter, selectedIds = [], onSelectedChan
               <ProjectCard
                 project={p}
                 selected={selectedIds.includes(p.id)}
-                onSelectedChange={(on) => onSelectedChange?.(p.id, on)}
+                onSelectedChange={onSelectedChange && ((on) => onSelectedChange(p.id, on))}
                 onOpen={onOpen}
               />
             </motion.div>

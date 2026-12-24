@@ -159,7 +159,7 @@ function OpenDemo() {
       <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
         Search
       </Button>
-      <p className="sr-only" role="status">{last}</p>
+      <p className={last ? "pt-4 text-caption font-normal text-fg-subtle" : "sr-only"} role="status">{last}</p>
       <CommandMenu
         open={open}
         onOpenChange={setOpen}
@@ -173,9 +173,13 @@ function OpenDemo() {
 /* The same panel body, without the dialog. A solid surface: it is not floating here. */
 function PanelDemo({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
+  const [last, setLast] = useState("");
   return (
-    <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[inset_0_0_0_1px_var(--line-control)]">
-      <CommandPanel groups={GROUPS} query={query} onQueryChange={setQuery} onSelect={() => {}} initialSource="pointer" />
+    <div className="grid w-full justify-items-center">
+      <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[inset_0_0_0_1px_var(--line-control)]">
+        <CommandPanel groups={GROUPS} query={query} onQueryChange={setQuery} onSelect={(item) => setLast(`Picked ${item.label}`)} initialSource="pointer" />
+      </div>
+      <p className={last ? "pt-4 text-caption font-normal text-fg-subtle" : "sr-only"} role="status">{last}</p>
     </div>
   );
 }
