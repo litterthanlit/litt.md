@@ -10,7 +10,7 @@ const picture = ({ src, srcSet, alt, width, height }: Plate): ProductImage => ({
 
 /* Blue hour is finely dithered, and its full size draws a lattice when it is scaled down to a frame. Its widths are
    said as larger than they are, so a frame takes the half size and only a full-screen view takes the full one. */
-const blueHour: ProductImage = { ...picture(BLUE_HOUR), src: BLUE_HOUR.src.replace("-1080", "-540"), srcSet: BLUE_HOUR.srcSet.replace("540w", "1440w").replace("1080w", "2880w") };
+const blueHour: ProductImage = { ...picture(BLUE_HOUR), src: BLUE_HOUR.src.replace("-1080", "-540"), srcSet: BLUE_HOUR.srcSet.replace("540w", "900w").replace("1080w", "1800w") };
 
 const SIZES = [
   { value: "A3", more: 0 },
