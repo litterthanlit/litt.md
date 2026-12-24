@@ -8,7 +8,11 @@
  * row makes one (AddRow), and with no projects yet it is the only thing under the toolbar. Every empty result says why
  * and offers the way back: a search with no match clears the search, and an empty status shows everything.
  * Cards ticked in the grid bring up the action bar at the bottom of the view, which says how many in words, with Archive for all of them at once.
- * Render it inside your app's shell (the dashboard block's AppShell, for one).
+ * Render it inside your app's shell (the dashboard block's AppShell, for one), and mount the Toaster once near your root
+ * for Matte's Undo.
+ *
+ * Under Matte it is a page of its own (worlds/matte/projects.tsx): the count in words over one white card with a
+ * picture on each row. The data, the search, what adding does and archiving are the ones here.
  */
 import { useState } from "react";
 import { ActionBar } from "@/components/action-bar";
@@ -20,7 +24,9 @@ import { List, ProjectFilters, ProjectGrid, ProjectsEmpty, matchesFilter, projec
 import { Segmented } from "@/components/segmented";
 import { Empty } from "@/components/states";
 import { Heading } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
+import { ProjectsMatteBody } from "@/worlds/matte/projects";
 
 /* ----------------------------------------------------------------- data */
 
@@ -35,7 +41,7 @@ const PROJECTS: Project[] = [
 ];
 
 /** "One project", "Six projects": the number in words, and the noun that goes with it. */
-const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
+export const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
 
 /** Does a project match what was typed? Its name, its client or a tag. */
 const matchesQuery = (p: Project, query: string) => {
@@ -43,18 +49,15 @@ const matchesQuery = (p: Project, query: string) => {
   return !q || [p.name, p.client, ...(p.tags ?? [])].some((s) => s.toLowerCase().includes(q));
 };
 
-/* ----------------------------------------------------------------- the screen */
+/* ----------------------------------------------------------------- the studio */
 
-export function Projects() {
+/** The projects and what can be done to them. Your requests go here. */
+export function useProjects() {
   const [projects, setProjects] = useState(PROJECTS);
-  const [filter, setFilter] = useState<ProjectFilter>("all");
   const [query, setQuery] = useState("");
-  const [view, setView] = useState("list");
   const [selected, setSelected] = useState<string[]>([]);
 
   const found = projects.filter((p) => matchesQuery(p, query));
-  const shown = found.filter((p) => matchesFilter(p, filter));
-  const live = projects.filter((p) => p.status === "live").length;
 
   /* Archiving takes the selected projects off the screen and ends the selection. */
   const archive = () => {
@@ -62,13 +65,40 @@ export function Projects() {
     setSelected([]);
   };
 
-  /* A new project is a draft at the foot, above the row that made it. Live and Review would hide it, so the filter goes
-     back to All. */
-  const create = (name: string) => {
+  /* A new project is a draft at the foot. A search would hide it, so the search clears. A refused name says why. */
+  const add = (name: string) => {
     if (projects.some((p) => p.name.toLowerCase() === name.toLowerCase())) return `There is already a project called ${name}.`;
     setProjects((all) => [...all, { id: `new-${name.toLowerCase()}`, name, client: "Halo Studio", deploy: "No deploy yet", status: "draft", updated: "2026-10-21", cover: "blank" }]);
-    if (filter === "live" || filter === "review") setFilter("all");
     setQuery("");
+  };
+
+  return { projects, setProjects, found, query, setQuery, selected, setSelected, archive, add };
+}
+
+/** What every empty search says, and the way back. */
+export function NoMatch({ query, onClear }: { query: string; onClear: () => void }) {
+  return (
+    <Empty title={`No project matches “${query.trim()}”.`} action={<Button size="sm" onClick={onClear}>Clear search</Button>}>
+      Search looks at names, clients and tags.
+    </Empty>
+  );
+}
+
+/* ----------------------------------------------------------------- the screen */
+
+function ProjectsViews() {
+  const { projects, found, query, setQuery, selected, setSelected, archive, add } = useProjects();
+  const [filter, setFilter] = useState<ProjectFilter>("all");
+  const [view, setView] = useState("list");
+
+  const shown = found.filter((p) => matchesFilter(p, filter));
+  const live = projects.filter((p) => p.status === "live").length;
+
+  /* Live and Review would hide a new draft, so the filter goes back to All. */
+  const create = (name: string) => {
+    const refused = add(name);
+    if (refused) return refused;
+    if (filter === "live" || filter === "review") setFilter("all");
   };
 
   return (
@@ -107,9 +137,7 @@ export function Projects() {
       {/* One group, so the row that makes a project sits at the foot of whichever view is showing. */}
       <div className="grid gap-2">
         {!projects.length ? null : query.trim() && !found.length ? (
-          <Empty title={`No project matches “${query.trim()}”.`} action={<Button size="sm" onClick={() => setQuery("")}>Clear search</Button>}>
-            Search looks at names, clients and tags.
-          </Empty>
+          <NoMatch query={query} onClear={() => setQuery("")} />
         ) : view === "grid" ? (
           <ProjectGrid
             projects={found}
@@ -139,4 +167,17 @@ export function Projects() {
       )}
     </div>
   );
+}
+
+export type ProjectPictures = Partial<Record<string, NonNullable<Project["image"]>>>;
+
+export type ProjectsProps = {
+  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. Matte's rows show them. */
+  pictures?: ProjectPictures;
+};
+
+/** The studio's projects: rows or cards, or under Matte one card of rows with pictures. */
+export function Projects({ pictures }: ProjectsProps) {
+  const Body = byWorld(useMaterial(), { press: ProjectsViews, matte: ProjectsMatteBody });
+  return <Body pictures={pictures} />;
 }

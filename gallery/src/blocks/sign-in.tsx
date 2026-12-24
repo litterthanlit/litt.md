@@ -6,6 +6,9 @@
  * second way in under a hairline. In Matte the form sits on one white sheet. From 1024 up a quiet column beside it says what is new. Every state is designed: an
  * empty or wrong field says so under itself and takes focus, an answer from the server shows in a callout above the
  * fields, and Sign in shows its loading state while it waits. Sign in is the one accent fill.
+ *
+ * Under Matte it is a page of its own (worlds/matte/sign-in.tsx): a greeting, the form on a white card and two quiet
+ * ways out under it, with no news column. The checks, the call and where focus goes are the ones here.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
@@ -13,14 +16,16 @@ import { Callout } from "@/components/callout";
 import { focusFirstInvalid } from "@/components/form";
 import { TextField } from "@/components/input";
 import { Heading, Main } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
+import { SignInMatteBody } from "@/worlds/matte/sign-in";
 
 /* ----------------------------------------------------------------- data */
 
-const PRODUCT = "matterui.dev";
+export const PRODUCT = "matterui.dev";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The links on the page. Point them at your own routes. */
-const LINKS = { home: "/", forgot: "/forgot-password", request: "/request-access", terms: "/terms", privacy: "/privacy" };
+export const LINKS = { home: "/", forgot: "/forgot-password", request: "/request-access", terms: "/terms", privacy: "/privacy" };
 
 /** What is new, beside the form on a wide screen. Three short lines, newest first. */
 const NEWS = [
@@ -52,7 +57,7 @@ function signIn(fields: Fields): Promise<{ ok: true } | { ok: false; message: st
   );
 }
 
-/* ----------------------------------------------------------------- the screen */
+/* ----------------------------------------------------------------- the form */
 
 const link =
   "inline-flex min-h-6 items-center rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:underline not-in-data-material:[text-decoration-line:var(--link-line)] not-in-data-material:hover:underline " +
@@ -65,9 +70,9 @@ const quietLink =
   "inline-flex min-h-6 items-center rounded-control text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-export function SignIn() {
+/** The form's state: what is typed, what is wrong, and the call. */
+export function useSignIn() {
   const form = useRef<HTMLFormElement>(null);
-  const newsId = useId();
   const [fields, setFields] = useState<Fields>({ email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [failed, setFailed] = useState(0);
@@ -102,6 +107,15 @@ export function SignIn() {
     if (answer.ok) setSignedIn(true);
     else setRefused(answer.message);
   };
+
+  return { form, fields, errors, refused, busy, signedIn, change, submit };
+}
+
+/* ----------------------------------------------------------------- the screen */
+
+function SignInPage() {
+  const { form, fields, errors, refused, busy, signedIn, change, submit } = useSignIn();
+  const newsId = useId();
 
   return (
     <div className="grid min-h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-12 px-6 py-8 @container sm:px-12">
@@ -193,4 +207,10 @@ export function SignIn() {
       </footer>
     </div>
   );
+}
+
+/** The page before the app. */
+export function SignIn() {
+  const Body = byWorld(useMaterial(), { press: SignInPage, matte: SignInMatteBody });
+  return <Body />;
 }

@@ -26,6 +26,7 @@ import { onlyIn } from "./registry";
 import { CopyButton } from "./docs/copy";
 import { routeHref } from "./route";
 import { HALO_PICTURE } from "./halo-picture";
+import { CASE_PICTURES } from "./screen-pictures";
 import { ORIGIN, Start, toStart } from "./steps";
 import { scenesOf, type Scene } from "./systems";
 
@@ -56,11 +57,15 @@ const HEROES: Record<string, ComponentType<{ phone: boolean; world: string }>> =
         <Dashboard label="Desktop" viewportHeight="44rem" />
       </AppFrame>
     ),
-  "case-study": ({ phone, world }) => (
-    <AppFrame label={`${world} in use: a case study, ${phone ? "phone" : "desktop"}`} phone={phone}>
-      <CaseStudy />
-    </AppFrame>
-  ),
+  "case-study": function CaseStudyHero({ phone, world }) {
+    /* Matte's page keeps its own margin. */
+    const bare = useMaterial() === "matte";
+    return (
+      <AppFrame label={`${world} in use: a case study, ${phone ? "phone" : "desktop"}`} phone={phone} bare={bare}>
+        <CaseStudy pictures={CASE_PICTURES} />
+      </AppFrame>
+    );
+  },
   usage: ({ phone, world }) => (
     <AppFrame label={`${world} in use: a plan's usage, ${phone ? "phone" : "desktop"}`} phone={phone}>
       <Usage />
