@@ -67,7 +67,7 @@ function PrintOptionsDemo() {
   const [picks, setPicks] = useState(() => defaultPicks(PRINT));
   const variant = findVariant(PRINT, picks);
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-fit max-w-full gap-6">
       <div className="grid gap-1">
         <h3 className="text-body font-title text-fg">{PRINT.title}</h3>
         {variant && <Price price={variant.price} className="text-body" />}
@@ -87,7 +87,7 @@ function PrintOptionsDemo() {
 
 function OvershirtDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-4">
+    <div className="grid w-fit max-w-full gap-6">
       <OptionPicker
         name="Colour"
         values={[
@@ -109,7 +109,6 @@ export default function OptionPickerPage() {
       <Stage
         title="An overshirt's colour and size"
         tier="instant"
-        align="start"
         code="OvershirtDemo"
         caption="The chosen value is written after the option's name. Clay and XL are sold out: each keeps its place with a line across it, and choosing one adds the words sold out."
       >
@@ -119,7 +118,6 @@ export default function OptionPickerPage() {
       <Stage
         title="A print, priced by its variant"
         tier="instant"
-        align="start"
         code="PrintOptionsDemo"
         caption="Choose A1 and two of the frames are struck, because no variant of them is in stock at that size. The price follows the choice."
       >

@@ -153,6 +153,58 @@ export default config;`;
 /* One line that is wider than any column. */
 const LONG_LINE = `const csp = "default-src 'self'; img-src 'self' framerusercontent.com data:; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; connect-src 'self' https://vitals.vercel-insights.com";`;
 
+/* The lead: one short file, whole, with no line wider than a phone. */
+const LIVE_BADGE = `function Badge({ site }) {
+  return (
+    <p>
+      {site.name}
+      {site.live && " is live"}
+    </p>
+  );
+}`;
+
+const SHORT_SIGN_UP = `function SignUp() {
+  return (
+    <form action="/join">
+      <input type="email" />
+      <button>Join</button>
+    </form>
+  );
+}`;
+
+const SHORT_SLATE = `import { onTake } from "./sdk";
+
+onTake((take) => {
+  // 1 dB under clipping
+  if (take.peak > -1) {
+    take.mark("Check the level");
+  }
+});`;
+
+function FileDemo() {
+  return (
+    <div className="w-full min-w-0 max-w-md">
+      <CodeBlock lang="tsx" filename="Badge.tsx" code={LIVE_BADGE} />
+    </div>
+  );
+}
+
+function SignUpFileDemo() {
+  return (
+    <div className="w-full min-w-0 max-w-md">
+      <CodeBlock lang="tsx" filename="SignUp.tsx" code={SHORT_SIGN_UP} />
+    </div>
+  );
+}
+
+function SlateFileDemo() {
+  return (
+    <div className="w-full min-w-0 max-w-md">
+      <CodeBlock lang="ts" filename="slate.ts" code={SHORT_SLATE} />
+    </div>
+  );
+}
+
 function FilesDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
@@ -395,8 +447,19 @@ export default function CodeBlockPage() {
   return (
     <Page meta={meta} docs={docs} tile={<CodeBlockTile />} tileByWorld={{ device: <ExportCodeTile />, flat: <SignUpTile /> }}>
       <Stage
+        title="A file"
+        code="FileDemo"
+        byWorld={{
+          flat: { demo: <SignUpFileDemo />, code: "SignUpFileDemo" },
+          device: { demo: <SlateFileDemo />, code: "SlateFileDemo" },
+        }}
+        caption="One short file in a grey well, its filename a grey line above it. Keywords and signs step back to fg-muted, and strings take a hint of the accent text. Copy appears in the corner on hover or focus, and swaps its icon at once."
+      >
+        <FileDemo />
+      </Stage>
+
+      <Stage
         title="A file and a shell session"
-        align="start"
         code="FilesDemo"
         byWorld={{
           flat: {
@@ -420,7 +483,6 @@ export default function CodeBlockPage() {
 
       <Stage
         title="The fix, as a diff"
-        align="start"
         code="DiffDemo"
         byWorld={{
           device: {
@@ -437,7 +499,6 @@ export default function CodeBlockPage() {
 
       <Stage
         title="Line numbers, height and long lines"
-        align="start"
         size="lg"
         code="LongDemo"
         byWorld={{ device: { demo: <RecorderConfigDemo />, code: "RecorderConfigDemo" } }}
@@ -448,7 +509,6 @@ export default function CodeBlockPage() {
 
       <Stage
         title="On a phone"
-        align="start"
         size="lg"
         code="PhoneDemo"
         byWorld={{ device: { demo: <RecorderPhoneDemo />, code: "RecorderPhoneDemo" } }}

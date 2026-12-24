@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Button } from "@/components/button";
 import { AddToCart, Cart, CartButton, CartLine, CartSummary, useCartState } from "@/components/cart";
+import { BagIcon } from "@/components/icons";
 import { OptionPicker } from "@/components/option-picker";
 import { Price } from "@/components/price";
 import { findVariant } from "@/components/product-card";
@@ -68,7 +70,21 @@ const [open, setOpen] = useState(false);
   ],
 };
 
+/** The lead: one button that says what it opens. */
 function CartDemo() {
+  const cart = useCartState(CART_SEED);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button icon={<BagIcon />} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        View cart · {cart.count} {cart.count === 1 ? "item" : "items"}
+      </Button>
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} />
+    </>
+  );
+}
+
+function HeaderDemo() {
   const cart = useCartState(CART_SEED);
   const [open, setOpen] = useState(false);
   return (
@@ -153,9 +169,8 @@ export default function CartPage() {
         <Stage
           title="The cart"
           tier="expressive"
-          align="start"
           code="CartDemo"
-          caption="Press the bag. The sheet comes in from the right on the expressive tier (on a phone it rises from the bottom and drags down to close). Step a quantity and the subtotal rolls on the responsive tier, and the Meter says how far to free shipping. Remove a line: it goes at once, focus moves to the next line, and the toast offers Undo. Check out is the sheet's one accent fill."
+          caption="Press View cart. The sheet comes in from the right on the expressive tier (on a phone it rises from the bottom and drags down to close). Step a quantity and the subtotal rolls on the responsive tier, and the Meter says how far to free shipping. Remove a line: it goes at once, focus moves to the next line, and the toast offers Undo. Check out is the sheet's one accent fill."
         >
           <CartDemo />
         </Stage>
@@ -163,7 +178,6 @@ export default function CartPage() {
         <Stage
           title="Add to cart"
           tier="responsive"
-          align="start"
           code="AddDemo"
           caption="Press Add to cart. The button shows it is working while the store answers (in Press it stays down, elsewhere it spins), then it says Added with a check for two seconds; both labels share one cell, so the box keeps its size. The bag's count rolls where the cart lives, and the toast says what was added with View cart. The cart does not open by itself, and nothing flies to it."
         >
@@ -172,7 +186,6 @@ export default function CartPage() {
 
         <Stage
           title="Lines on a page"
-          align="start"
           code="LinesDemo"
           caption="CartLine and CartSummary on their own, for a cart page. Each line keeps its quantity and Remove; a sale line strikes its old price through, and a line of two says what one costs. The subtotal rolls when a quantity changes."
         >
@@ -182,11 +195,19 @@ export default function CartPage() {
         <Stage
           title="Empty"
           tier="expressive"
-          align="start"
           code="EmptyDemo"
           caption="An empty cart says so in one sentence and offers one way back to the products. There is no Check out to press."
         >
           <EmptyDemo />
+        </Stage>
+
+        <Stage
+          title="In a shop's header"
+          tier="expressive"
+          code="HeaderDemo"
+          caption="CartButton is the header's way in: the bag and the count, named Cart, 3 items for a screen reader. The count rolls when something is added."
+        >
+          <HeaderDemo />
         </Stage>
       </Toaster>
     </Page>

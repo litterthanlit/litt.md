@@ -360,7 +360,7 @@ function SetDemo() {
   };
 
   return (
-    <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
+    <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-8">
       <div className="grid min-w-0 content-start gap-8">
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-0 flex-[1_1_16rem] sm:max-w-80">
@@ -373,7 +373,7 @@ function SetDemo() {
               placeholder={`Search ${COUNT} icons`}
               autoComplete="off"
               aria-controls={id}
-              className="pl-9"
+              className="pl-9!"
             />
           </label>
           <Segmented label="Size" value={size} onValueChange={setSize} options={SIZES} />
