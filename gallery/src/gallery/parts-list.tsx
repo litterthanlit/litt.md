@@ -36,6 +36,9 @@ const BOX_BUTTON =
   "matter-target relative grid h-6 min-w-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus pointer-coarse:h-control-md pointer-coarse:min-w-11";
 
+/* Depth's quiet button (depth-actions.css): no face until it is hovered or focused. */
+const QUIET = { "data-depth-part": "button", "data-variant": "ghost" };
+
 export function PartsList({
   material,
   currentId,
@@ -183,13 +186,14 @@ export function PartsList({
                 setQuery("");
                 input.current?.focus();
               }}
+              {...QUIET}
               className={BOX_BUTTON}
             >
               {rail && !coarse ? <Kbd>esc</Kbd> : <XIcon size={12} aria-hidden="true" />}
             </button>
           ) : (
             rail && (
-              <button type="button" aria-label="Search everything" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={openSearch} className={BOX_BUTTON}>
+              <button type="button" {...QUIET} aria-label="Search everything" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={openSearch} className={BOX_BUTTON}>
                 {/* A keycap where there is a keyboard to press. */}
                 {coarse ? <CommandIcon size={16} aria-hidden="true" /> : <Kbd>⌘K</Kbd>}
               </button>

@@ -776,7 +776,7 @@ if (selfTest) {
     [SHEET_CLAIM, "sheet", { sheet: () => { document.querySelector("[role=dialog] [data-part-names]").scrollTop = 0; } }],
     [ONE_SEARCH_CLAIM, "oneSearch", { oneSearch: () => document.querySelector("[data-header-search]")?.classList.remove("min-[1024px]:hidden") }],
     [USED_CLAIM, "used", { used: () => document.querySelector("main [data-used-in] a")?.setAttribute("href", "/matte/nope") }],
-    [END_CLAIM, "end", { end: () => document.querySelector('aside nav[aria-label="All parts"] .overflow-y-auto').classList.remove("relative") }],
+    [END_CLAIM, "end", { end: () => { const names = document.querySelector('aside nav[aria-label="All parts"] .overflow-y-auto'); names.classList.remove("relative"); [...names.querySelectorAll("li")].at(-1).append(Object.assign(document.createElement("span"), { className: "sr-only", textContent: "a hidden word" })); } }],
     [RAIL_CLAIM, "rail", { rail: () => document.querySelectorAll('aside a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
     [BESIDE_CLAIM, "beside", { beside: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
   ];
