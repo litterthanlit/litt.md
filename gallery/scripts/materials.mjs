@@ -503,23 +503,24 @@ if (selfTest) {
     ["a Device key's kind on Flat's /about study", "kind", () => {
       document.querySelector('main [data-part="paper"]').setAttribute("data-part", "key");
     }, FLAT],
+    /* These four break the first body that is drawn: a hidden one (the header's All parts, from 1024px) is rightly not read. */
     ["a rounded slab on Heat", "radius", () => {
-      const el = document.querySelector('[data-body="heat"]') ?? Object.assign(document.createElement("div"), { textContent: "Slab" });
+      const el = [...document.querySelectorAll('[data-body="heat"]')].find((e) => e.getClientRects().length) ?? Object.assign(document.createElement("div"), { textContent: "Slab" });
       if (!el.isConnected) { el.setAttribute("data-body", "heat"); el.style.cssText = "width: 40px; height: 40px"; document.querySelector("main").prepend(el); }
       el.style.borderRadius = "12px";
     }, HEAT],
     ["a drop shadow on Heat", "shadow", () => {
-      const el = document.querySelector('[data-body="heat"]') ?? Object.assign(document.createElement("div"), { textContent: "Slab" });
+      const el = [...document.querySelectorAll('[data-body="heat"]')].find((e) => e.getClientRects().length) ?? Object.assign(document.createElement("div"), { textContent: "Slab" });
       if (!el.isConnected) { el.setAttribute("data-body", "heat"); el.style.cssText = "width: 40px; height: 40px"; document.querySelector("main").prepend(el); }
       el.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.35)";
     }, HEAT],
     ["a drop shadow on Rack", "shadow", () => {
-      const el = document.querySelector('[data-body="rack"]') ?? Object.assign(document.createElement("div"), { textContent: "Panel" });
+      const el = [...document.querySelectorAll('[data-body="rack"]')].find((e) => e.getClientRects().length) ?? Object.assign(document.createElement("div"), { textContent: "Panel" });
       if (!el.isConnected) { el.setAttribute("data-body", "rack"); el.style.cssText = "width: 40px; height: 40px"; document.querySelector("main").prepend(el); }
       el.style.boxShadow = "0 4px 12px rgba(0, 0, 0, 0.35)";
     }, RACK],
     ["an outlined button on Press", "outline", () => {
-      const el = document.querySelector('button[data-body="press"]') ?? Object.assign(document.createElement("button"), { textContent: "Go" });
+      const el = [...document.querySelectorAll('button[data-body="press"]')].find((e) => e.getClientRects().length) ?? Object.assign(document.createElement("button"), { textContent: "Go" });
       if (!el.isConnected) { el.setAttribute("data-body", "press"); el.style.cssText = "width: 40px; height: 32px"; document.querySelector("main").prepend(el); }
       el.style.border = "1px solid var(--line-strong)";
     }, PRESS],
