@@ -33,7 +33,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { FieldFrame, Input } from "@/components/input";
+import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
 
 /* ----------------------------------------------------------------- color math */
@@ -445,7 +445,11 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
             maxLength={7}
             value={draft ?? value.slice(1).toUpperCase()}
             onValueChange={type}
-            onBlur={commitDraft}
+            {...selectOnEnter}
+            onBlur={(e) => {
+              selectOnEnter.onBlur(e);
+              commitDraft();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();

@@ -57,7 +57,7 @@ export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputR
           ref={inputRef}
           {...input}
           style={{ ...input.style, "--nf-chars": `calc(${chars}ch + 2px + 0.5rem)` } as CSSProperties}
-          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-[calc(2ch+0.5rem)] max-w-full bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
+          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-[calc(2ch+0.5rem)] max-w-[calc(100%+0.5rem)] bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 " + (disabled ? "text-fg-disabled " : "text-field-ink-subtle ") + type}>

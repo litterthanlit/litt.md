@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/button";
 import { LogView, type LogLine } from "@/components/log-view";
 import { TimeScrubber, type TimeScrubberMark } from "@/components/time-scrubber";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
@@ -89,12 +90,41 @@ const RUN_MARKS: TimeScrubberMark[] = [
   { at: 47.3, label: "Deployed", tone: "success" },
 ];
 
+/* Plays a finished run again, four seconds to the second, until it ends or a hand takes the ruler. */
+function Replay({ label, at, setAt, marks, format = (s) => `+${s}s` }: { label: string; at: number; setAt: (at: number) => void; marks: TimeScrubberMark[]; format?: (s: number) => string }) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (at >= 48) return setPlaying(false);
+    const timer = window.setTimeout(() => setAt(Math.min(48, Math.floor(at) + 1)), 250);
+    return () => window.clearTimeout(timer);
+  }, [playing, at, setAt]);
+  const stop = () => setPlaying(false);
+  return (
+    <div className="grid gap-2">
+      <div onPointerDownCapture={stop} onKeyDownCapture={stop}>
+        <TimeScrubber label={label} max={48} value={at} onValueChange={setAt} formatValue={format} marks={marks} />
+      </div>
+      <Button
+        size="sm"
+        className="justify-self-start"
+        onClick={() => {
+          if (!playing && at >= 48) setAt(0);
+          setPlaying(!playing);
+        }}
+      >
+        {playing ? "Pause" : "Play"}
+      </Button>
+    </div>
+  );
+}
+
 function ReplayDemo() {
   const [at, setAt] = useState(48);
   const lines = useMemo(() => RUN.filter((l) => l.at <= at), [at]);
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <TimeScrubber label="Replay" max={48} value={at} onValueChange={setAt} formatValue={(s) => `+${s}s`} marks={RUN_MARKS} />
+      <Replay label="Replay" at={at} setAt={setAt} marks={RUN_MARKS} />
       <LogView label="Build log, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
@@ -152,7 +182,7 @@ function TakeLogDemo() {
   const lines = useMemo(() => TAKE.filter((l) => l.at <= at), [at]);
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <TimeScrubber label="take_04" max={48} value={at} onValueChange={setAt} formatValue={seconds} marks={TAKE_MARKS} />
+      <Replay label="take_04" at={at} setAt={setAt} marks={TAKE_MARKS} format={seconds} />
       <LogView label="take_04's log, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
@@ -203,7 +233,7 @@ function SendingLogDemo() {
   const lines = useMemo(() => SENDING.filter((l) => l.at <= at), [at]);
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <TimeScrubber label="Issue 14" max={48} value={at} onValueChange={setAt} formatValue={(s) => `+${s}s`} marks={SENDING_MARKS} />
+      <Replay label="Issue 14" at={at} setAt={setAt} marks={SENDING_MARKS} />
       <LogView label="Sending issue 14, replayed" wrap height="14rem" lines={lines} />
     </div>
   );

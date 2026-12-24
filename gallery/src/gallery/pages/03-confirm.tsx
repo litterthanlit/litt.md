@@ -185,7 +185,7 @@ function Alone({ label }: { label: string }) {
   const [said, setSaid] = useState("");
   return (
     <div className="w-full max-w-sm">
-      <Confirm label={label} onConfirm={() => setSaid("onConfirm ran")} />
+      <Confirm label={label} onConfirm={() => setSaid("Done.")} />
       <p role="status" className="sr-only">
         {said}
       </p>
@@ -221,7 +221,7 @@ function PublishProjectDemo() {
       <Confirm
         key={round}
         label="Slide to publish Atelier Nord"
-        onConfirm={() => setSaid("onConfirm ran: publishing atelier-nord")}
+        onConfirm={() => setSaid("Publishing atelier-nord.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -265,7 +265,7 @@ function PublishSiteDemo({ method = "slide" }: { method?: "slide" | "hold" }) {
         key={round}
         method={method}
         label={method === "hold" ? "Hold to publish to marlowlabs.com" : PUBLISH}
-        onConfirm={() => setSaid("onConfirm ran: publishing marlowlabs.com")}
+        onConfirm={() => setSaid("Publishing marlowlabs.com.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -303,7 +303,7 @@ function FirmwareDemo() {
       <Confirm
         key={round}
         label="Slide to update the firmware to 2.4.1"
-        onConfirm={() => setSaid("onConfirm ran: updating to 2.4.1")}
+        onConfirm={() => setSaid("Updating to 2.4.1.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -346,7 +346,7 @@ function SendLetterDemo() {
       <Confirm
         key={round}
         label="Slide to send issue 14"
-        onConfirm={() => setSaid("onConfirm ran: sending issue-14")}
+        onConfirm={() => setSaid("Sending issue 14.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -379,7 +379,7 @@ function HoldDemo() {
         key={round}
         method="hold"
         label="Hold to accept the quote"
-        onConfirm={() => setSaid("onConfirm ran: accepting the quote")}
+        onConfirm={() => setSaid("Accepting the quote.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>

@@ -638,6 +638,7 @@ export default function ButtonPage() {
             code: "FlatInstallDemo",
             caption: "Press the circle. It gives a little, the glyph turns into a check that draws itself, and the line says Copied to clipboard while the command steps away, then gives it back. Press again before it does and it holds a little longer.",
           },
+          matte: { demo: <InstallDemo />, code: "InstallDemo", caption: "Press the key. The icon turns into a check, the line says Copied, then the command comes back." },
         }}
         caption="Press the key. It sinks onto its skirt, the copy glyph gives way to a check that draws in, and the glass says Copied while the command scrambles away from the right, then decodes back in from the left. Press again mid-wave and it reverses from where it is."
       >
@@ -649,7 +650,7 @@ export default function ButtonPage() {
         tier="responsive"
         align="start"
         code="ShortLineDemo"
-        byWorld={{ device: { demo: <TakeCommandsDemo />, code: "TakeCommandsDemo" }, flat: { demo: <PostCommandsDemo />, code: "PostCommandsDemo" } }}
+        byWorld={{ device: { demo: <TakeCommandsDemo />, code: "TakeCommandsDemo" }, flat: { demo: <PostCommandsDemo />, code: "PostCommandsDemo" }, matte: { demo: <ShortLineDemo />, code: "ShortLineDemo", caption: "The line can show a shorter command than the one the key copies." } }}
         caption="The line can show less than the key copies: pass command for the glass and text for the clipboard. A hidden character keeps its width, so nothing shifts while the wave runs."
       >
         <ShortLineDemo />

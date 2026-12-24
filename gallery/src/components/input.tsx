@@ -37,7 +37,7 @@
  * - No hover state: the spec and the specimen have none, and a text field that shifts
  *   its fill under the cursor reads as pressed.
  */
-import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
+import { useId, type FocusEvent, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { FieldDeviceBody, InputDeviceBody, TextareaDeviceBody } from "@/worlds/device/input";
 import { FieldMatteBody, InputMatteBody, TextareaMatteBody } from "@/worlds/matte/input";
@@ -95,6 +95,40 @@ export type FieldBodyProps = {
   error: ReactNode;
   disabled: boolean | undefined;
   children: ReactNode;
+};
+
+/* Where the pointer went down on a field that did not have focus yet, and the fields that kept focus while the
+   window was away. */
+const entering = new WeakMap<HTMLInputElement, number>();
+const away = new WeakSet<HTMLInputElement>();
+
+/**
+ * For a field that already holds a value: going into it takes the whole value, so typing replaces it. A second press
+ * places the caret, and a drag keeps what it selected. Put these on the input; call them first from handlers of your own.
+ */
+export const selectOnEnter = {
+  onMouseDown: (e: MouseEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    if (e.button === 0 && el.ownerDocument.activeElement !== el) entering.set(el, e.clientX);
+    else entering.delete(el);
+  },
+  /* A press selects on its click, after the browser has placed its caret. */
+  onFocus: (e: FocusEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    if (!away.delete(el) && !entering.has(el)) el.select();
+  },
+  onClick: (e: MouseEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    const from = entering.get(el);
+    entering.delete(el);
+    if (from !== undefined && Math.abs(e.clientX - from) < 4) el.select();
+  },
+  onBlur: (e: FocusEvent<HTMLInputElement>) => {
+    const el = e.currentTarget;
+    entering.delete(el);
+    /* Still the active element: the window lost focus, not the field. */
+    if (el.ownerDocument.activeElement === el) away.add(el);
+  },
 };
 
 /* Press, the cut: today's input. */

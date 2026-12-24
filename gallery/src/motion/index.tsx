@@ -194,7 +194,7 @@ export function MotionDialProvider({ tuning, children }: { tuning: boolean; chil
     set("--stagger", `${dial.stagger * k}ms`);
     set("--travel", `${dial.travel * z}px`);
     set("--radius-control", `${radius}px`);
-    set("--radius-surface", `${surfaceRadius(radius)}px`);
+    set("--radius-surface", `${radius === locked.radius ? locked.surface : surfaceRadius(radius)}px`);
     /* Inline variables beat tokens.css's reduced-motion block, so mirror its press rule too. */
     if (reduced) {
       set("--dur-down", "0ms");

@@ -107,9 +107,17 @@ function InvoicesDemo() {
 }
 
 function OneFileDemo() {
+  const [cover, setCover] = useState<File | null>(null);
   return (
     <div className="grid w-full max-w-md gap-8">
-      <FileDrop label="Cover image" multiple={false} accept={["image/*"]} maxSize={25 * 1024 * 1024} onFiles={() => {}} />
+      <div className="grid gap-2">
+        <FileDrop label="Cover image" multiple={false} accept={["image/*"]} maxSize={25 * 1024 * 1024} onFiles={([file]) => setCover(file ?? null)} />
+        {cover && (
+          <FileList label="Cover image chosen">
+            <FileRow file={cover} onRemove={() => setCover(null)} />
+          </FileList>
+        )}
+      </div>
       <div className="grid gap-2">
         <FileDrop label="Payroll export" disabled accept={[".csv"]} onFiles={() => {}} />
         <p className="text-small text-fg-muted">Payroll is locked until the books for March are closed.</p>
@@ -165,7 +173,7 @@ export default function FileDropPage() {
         title="One file, and disabled"
         tier="instant"
         code="OneFileDemo"
-        caption={"With multiple={false} the well takes one file and the words say so. Disabled has no drop and no tab stop; say beside it when it opens again."}
+        caption={"Set to take one file, the well says so, and choosing again replaces the file. Disabled has no drop and no tab stop; say beside it when it opens again."}
       >
         <OneFileDemo />
       </Stage>

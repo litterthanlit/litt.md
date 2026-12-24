@@ -125,6 +125,8 @@ export function Media({
     <span
       className={[
         "@container relative block overflow-hidden bg-surface-2",
+        /* While it loads, Matte's surface-2 is all but its ground by day, so the frame takes the track grey there. */
+        status === "loading" && children === undefined ? "in-[[data-material=matte]]:bg-[light-dark(color-mix(in_oklab,var(--fg)_8%,transparent),var(--surface-2))]" : "",
         corners,
         shape,
         auto && status === "failed" ? "min-h-32" : "",

@@ -209,7 +209,7 @@ function LaunchDateDemo() {
       document.getElementById("launch-date")?.focus();
       return;
     }
-    setSent(`Sent launch=${new FormData(e.currentTarget).get("launch")}`);
+    setSent(`Saved. The site goes live on ${spoken(String(new FormData(e.currentTarget).get("launch")))}.`);
   };
   return (
     <form onSubmit={submit} noValidate className="grid w-full max-w-sm gap-6">
@@ -348,7 +348,7 @@ function TimerDemo() {
       document.getElementById("timer-start")?.focus();
       return;
     }
-    setSent(`Sent timer=${new FormData(e.currentTarget).get("timer")}`);
+    setSent(`Saved. The timer starts on ${spoken(String(new FormData(e.currentTarget).get("timer")))}.`);
   };
   return (
     <form onSubmit={submit} noValidate className="grid w-full max-w-sm gap-6">
@@ -464,7 +464,7 @@ function SendDateDemo() {
       document.getElementById("send-on")?.focus();
       return;
     }
-    setSent(`Sent send=${new FormData(e.currentTarget).get("send")}`);
+    setSent(`Saved. It goes out on ${spoken(String(new FormData(e.currentTarget).get("send")))}.`);
   };
   return (
     <form onSubmit={submit} noValidate className="grid w-full max-w-sm gap-6">

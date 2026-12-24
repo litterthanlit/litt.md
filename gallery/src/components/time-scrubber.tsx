@@ -8,7 +8,7 @@
  *   --line-control line, with its top wall's shade (--cut-shade), at the surface radius; the line and the shade are
  *   drawn on a layer above the ruler, so the ruler passes under the edge. On the floor a ruler: a minor tick every step
  *   (8px, --notch, the step mark), a major tick every `majorEvery` steps (14px, --fg-disabled) with its time under it
- *   at the caption size in --fg-subtle, tabular, and the events as 2px marks, 20px tall, in their status color
+ *   at the caption size in --fg-subtle, tabular (a time the edge would cut is left out until it fits), and the events as 2px marks, 20px tall, in their status color
  *   (neutral is --fg-muted). The ticks are lighter than any mark in light mode and dimmer in dark, so a mark stands
  *   out by lightness, height and width, not by hue alone (in light mode the status colors are as dark as
  *   --fg-subtle, so --fg-subtle ticks would hide them). A warning's mark carries a 6px diamond on its top and a
@@ -44,7 +44,7 @@
  * - Long runs: the minor ticks are one repeating background, and only the major ticks near the needle are drawn.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, type AnimationPlaybackControls } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { useFun, useSettles, useTransition } from "@/motion";
 
 export type TimeScrubberTone = "neutral" | "success" | "warning" | "danger";
@@ -111,6 +111,25 @@ const HEAD: Partial<Record<TimeScrubberTone, string>> = {
 
 /** Digits after the point, so 0.1 steps land on 0.3 and not 0.30000000000000004. */
 const places = (n: number) => (String(n).split(".")[1] ?? "").length;
+
+/** Px a time keeps clear of the track's edge, past its rounded corner. */
+const INSET = 8;
+
+/** A major tick and its time. The time shows only while all of it fits, so the track's edge never cuts one. */
+function Major({ x, left, width, words }: { x: MotionValue<number>; left: number; width: number; words: string }) {
+  const time = useRef<HTMLSpanElement>(null);
+  const [half, setHalf] = useState(0);
+  useLayoutEffect(() => setHalf((time.current?.offsetWidth ?? 0) / 2), [words]);
+  const visibility = useTransform(x, (v) => (Math.abs(v + left) + half <= width / 2 - INSET ? "visible" : "hidden"));
+  return (
+    <div className="absolute top-2 flex -translate-x-1/2 flex-col items-center gap-1.5" style={{ left }}>
+      <span className="h-3.5 w-px bg-fg-disabled" />
+      <motion.span ref={time} style={{ visibility }} className="text-caption font-normal whitespace-nowrap text-fg-subtle tabular-nums">
+        {words}
+      </motion.span>
+    </div>
+  );
+}
 
 /** A ruler of time under a fixed needle: drag it, press it, or use the keys. Events sit on it as marks in their status color. */
 export function TimeScrubber({
@@ -357,10 +376,7 @@ export function TimeScrubber({
             style={{ width: span + 1 }}
           />
           {majors.map((t) => (
-            <div key={t} className="absolute top-2 flex -translate-x-1/2 flex-col items-center gap-1.5" style={{ left: (t - min) * perUnit }}>
-              <span className="h-3.5 w-px bg-fg-disabled" />
-              <span className="text-caption font-normal whitespace-nowrap text-fg-subtle tabular-nums">{formatValue(t)}</span>
-            </div>
+            <Major key={t} x={x} left={(t - min) * perUnit} width={width} words={formatValue(t)} />
           ))}
           {sorted.map((m) => {
             const tone = m.tone ?? "neutral";

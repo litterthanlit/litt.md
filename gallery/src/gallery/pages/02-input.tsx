@@ -32,7 +32,7 @@ import { Button } from "@/components/button";
 // An inline form: no visible label, so the input gets an aria-label.
 <form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={send}>
   <Input type="email" aria-label="Work email" placeholder="you@studio.com" />
-  <Button size="lg" variant="primary" type="submit">Get the template</Button>
+  <Button variant="primary" type="submit">Get the template</Button>
 </form>
 
 <Textarea label="Project brief" rows={5} hint="What you are building, and when it ships." />`,
@@ -67,16 +67,20 @@ import { Button } from "@/components/button";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+const SCENE = /^[a-z0-9_]+$/i;
+
+/** A field that starts wrong, and drops its error the moment the value is right. */
+function CheckedField({ label, start, rule, message }: { label: string; start: string; rule: RegExp; message: string }) {
+  const [value, setValue] = useState(start);
+  return <TextField label={label} value={value} onValueChange={setValue} spellCheck={false} error={rule.test(value) ? undefined : message} />;
+}
+
 function StatesDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
       <TextField label="Project name" defaultValue="Halo site" hint="Shown in the dashboard and the browser tab." />
-      <TextField
-        label="Custom domain"
-        defaultValue="halo studio"
-        spellCheck={false}
-        error="Use letters, numbers and dots only, like halo.studio."
-      />
+      <CheckedField label="Custom domain" start="halo studio" rule={DOMAIN} message="Use letters, numbers and dots only, like halo.studio." />
       <TextField label="Client email" type="email" inputMode="email" placeholder="name@studio.com" hint="The invoice goes here." />
       <TextField label="Framer project" defaultValue="halo-site" disabled hint="Linked at kickoff, so it cannot change." />
     </div>
@@ -97,7 +101,7 @@ function BesideDemo() {
         <div className="min-w-0 flex-[1_1_8rem]">
           <Input aria-label="Work email" placeholder="you@studio.com" />
         </div>
-        <Button size="lg" variant="primary">
+        <Button variant="primary">
           Invite
         </Button>
       </div>
@@ -142,7 +146,7 @@ function InlineFormDemo() {
             if (error) setError(null);
           }}
         />
-        <Button size="lg" variant="primary" type="submit">
+        <Button variant="primary" type="submit">
           Get the template
         </Button>
       </div>
@@ -212,12 +216,7 @@ function TakeFieldsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
       <TextField label="Take name" defaultValue="take_04" spellCheck={false} hint="Saved to the card as take_04.wav." />
-      <TextField
-        label="Scene"
-        defaultValue="scene a"
-        spellCheck={false}
-        error="Use letters, numbers and underscores only, like scene_a."
-      />
+      <CheckedField label="Scene" start="scene a" rule={SCENE} message="Use letters, numbers and underscores only, like scene_a." />
       <TextField label="Send takes to" type="email" inputMode="email" placeholder="name@studio.com" hint="A link to each take goes here." />
       <TextField label="Recorder" defaultValue="FR-2 · 0418" disabled hint="Read from the recorder, so it cannot change." />
     </div>
@@ -238,7 +237,7 @@ function TakeBesideDemo() {
         <div className="min-w-0 flex-[1_1_8rem]">
           <Input type="email" aria-label="Email" placeholder="you@studio.com" />
         </div>
-        <Button size="lg" variant="primary">
+        <Button variant="primary">
           Send take
         </Button>
       </div>
@@ -283,7 +282,7 @@ function ManualFormDemo() {
             if (error) setError(null);
           }}
         />
-        <Button size="lg" variant="primary" type="submit">
+        <Button variant="primary" type="submit">
           Get the manual
         </Button>
       </div>
@@ -351,7 +350,7 @@ function SiteFieldsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
       <TextField label="Site name" defaultValue="Notes from the coast" hint="Shown at the top of every page and in the browser tab." />
-      <TextField label="Address" defaultValue="notes from the coast" spellCheck={false} error="Use letters, numbers and dots only, like example.com." />
+      <CheckedField label="Address" start="notes from the coast" rule={DOMAIN} message="Use letters, numbers and dots only, like example.com." />
       <TextField label="Your email" type="email" inputMode="email" placeholder="name@example.com" hint="Replies from readers come here." />
       <TextField label="Letter sender" defaultValue="letter@example.com" disabled hint="Set when you made the site, so it cannot change." />
     </div>
@@ -403,7 +402,7 @@ function SubscribeFormDemo() {
             if (error) setError(null);
           }}
         />
-        <Button size="lg" variant="primary" type="submit">
+        <Button variant="primary" type="submit">
           Subscribe
         </Button>
       </div>
@@ -482,7 +481,7 @@ export default function InputPage() {
       <Stage
         title="Inline form"
         tier="instant"
-        caption="A large input and a large primary button, side by side from 640px and stacked full width below it. The label is an aria-label, because the button says what the field is for. Try sending an invalid address: the line turns to danger, the message is linked to the field and focus returns to it."
+        caption="An input and a primary button, side by side from 640px and stacked full width below it. No label shows, because the button says what the field is for; a screen reader still hears one. Try sending an invalid address: the line turns to danger, the message is linked to the field and focus returns to it."
         code="InlineFormDemo"
         byWorld={{ flat: { demo: <SubscribeFormDemo />, code: "SubscribeFormDemo" }, device: { demo: <ManualFormDemo />, code: "ManualFormDemo" } }}
       >

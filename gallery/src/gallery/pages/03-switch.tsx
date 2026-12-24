@@ -207,8 +207,9 @@ function DigestFormDemo() {
       className="grid w-full max-w-sm gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        const sent = [...new FormData(e.currentTarget).entries()].map(([key, value]) => `${key}=${value}`);
-        setResult(sent.length ? `Sent: ${sent.join(", ")}` : "Sent: nothing, both are off.");
+        const data = new FormData(e.currentTarget);
+        const sent = [data.has("digest") && "the weekly digest", data.has("approved") && "the approval"].filter(Boolean);
+        setResult(sent.length ? `Saved with ${sent.join(" and ")}.` : "Saved with both off.");
       }}
     >
       <div className="grid justify-items-start">
@@ -297,8 +298,9 @@ function PhantomFormDemo() {
       className="grid w-full max-w-sm gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        const sent = [...new FormData(e.currentTarget).entries()].map(([key, value]) => `${key}=${value}`);
-        setResult(sent.length ? `Sent: ${sent.join(", ")}` : "Sent: nothing, both are off.");
+        const data = new FormData(e.currentTarget);
+        const sent = [data.has("phantom") && "phantom power", data.has("checked") && "the 48 V check"].filter(Boolean);
+        setResult(sent.length ? `Saved with ${sent.join(" and ")}.` : "Saved with both off.");
       }}
     >
       <div className="grid justify-items-start">
@@ -406,8 +408,9 @@ function SubscribeFormDemo() {
       className="grid w-full max-w-sm gap-6"
       onSubmit={(e) => {
         e.preventDefault();
-        const sent = [...new FormData(e.currentTarget).entries()].map(([key, value]) => `${key}=${value}`);
-        setResult(sent.length ? `Sent: ${sent.join(", ")}` : "Sent: nothing, both are off.");
+        const data = new FormData(e.currentTarget);
+        const sent = [data.has("letter") && "the weekly letter", data.has("agreed") && "your consent"].filter(Boolean);
+        setResult(sent.length ? `Saved with ${sent.join(" and ")}.` : "Saved with both off.");
       }}
     >
       <div className="grid justify-items-start">
@@ -578,7 +581,7 @@ export default function SwitchPage() {
       <Stage
         title="In a short form"
         tier="responsive"
-        caption="Press Save: a form sends the switch as digest=on while it is on and sends nothing while it is off. The checkbox is for the consent, because that choice can be wrong."
+        caption="Press Save: the form sends the switch only while it is on. The checkbox is for the consent, because that choice can be wrong."
         code="DigestFormDemo"
         byWorld={{
           flat: {

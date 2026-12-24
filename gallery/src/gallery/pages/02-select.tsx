@@ -138,7 +138,7 @@ function AccountFormDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent role=${data.get("role")}`);
+    setSent(`Sent with the role ${ROLES.find((o) => o.value === data.get("role"))?.label}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -380,7 +380,7 @@ function RecorderSettingsDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent rate=${data.get("rate")}`);
+    setSent(`Saved at ${RATES.find((o) => o.value === data.get("rate"))?.label}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -557,7 +557,7 @@ function LetterFormDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent every=${data.get("every")}`);
+    setSent(`Saved. The letter goes: ${EVERY.find((o) => o.value === data.get("every"))?.label}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -596,7 +596,7 @@ function RaceEventFormDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Locked grid: track=${data.get("track")}`);
+    setSent(`Locked the grid for ${HEAT_TRACKS.find((o) => o.value === data.get("track"))?.label}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -732,7 +732,7 @@ export default function SelectPage() {
       <Stage
         title="Beside a button"
         tier="responsive"
-        caption="A select is one height, the same as a button, so the two sit flush in a toolbar or a row. Leave the label out and give it an aria-label. The list is at least as wide as the trigger, and one highlight glides between the rows."
+        caption="A select is one height, the same as a button, so the two sit flush in a toolbar or a row. Leave the label off the screen and a screen reader still hears its name. The list is at least as wide as the trigger, and one highlight glides between the rows."
         code="ToolbarDemo"
         byWorld={{
           device: {

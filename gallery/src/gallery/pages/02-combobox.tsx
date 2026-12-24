@@ -225,7 +225,7 @@ function NewProjectDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent client=${data.get("client") || "(none)"} name=${data.get("project")}`);
+    setSent(`Sent ${data.get("project")} for ${CLIENTS.find((c) => c.value === data.get("client"))?.label ?? "no client yet"}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -481,7 +481,7 @@ function SlateDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Slated location=${data.get("location") || "(none)"} take=${data.get("take")}`);
+    setSent(`Slated take ${data.get("take")} at ${LOCATIONS.find((l) => l.value === data.get("location"))?.label ?? "no location yet"}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -670,7 +670,7 @@ function NewPostDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent place=${data.get("place") || "(none)"} title=${data.get("title")}`);
+    setSent(`Sent ${data.get("title")}, taken at ${PLACES.find((x) => x.value === data.get("place"))?.label ?? "no place yet"}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -792,7 +792,7 @@ export default function ComboboxPage() {
         tier="instant"
         code="StatesDemo"
         byWorld={{ device: { demo: <CrewStatesDemo />, code: "CrewStatesDemo" } }}
-        caption="An error is yours to say: aria-invalid draws the danger edge on the instant tier, and the message you link with aria-describedby says how to fix it and clears on a pick. The disabled field is muted and skipped by Tab, and its Tags stay readable with no x."
+        caption="An error is yours to say: the field takes the danger edge on the instant tier, and your message under it says how to fix it and clears on a pick. The disabled field is muted and skipped by Tab, and its Tags stay readable with no x."
       >
         <StatesDemo />
       </Stage>

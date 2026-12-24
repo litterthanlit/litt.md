@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
-import { surfaceRadius, useMaterial, useMotionDial, useTransition, useTravel } from "@/motion";
+import { useMaterial, useMotionDial, useTransition, useTravel } from "@/motion";
 import type { Material } from "@/motion/deal";
 import { springRules, LIMITS } from "@/motion/rules";
 import { toCss, type Spring } from "@/motion/spring";
@@ -43,7 +43,7 @@ const [card, setCard] = useState(DEFAULT);
   onValueChange={setCard}
   defaultValue={DEFAULT}
   storageKey="studio:card-inspector"
-  checks={(v) => [{ ok: v.radius === 8, text: \`Corners on the surface radius, 8px: \${v.radius}px\` }]}
+  checks={(v) => [{ ok: v.radius === DEFAULT.radius, text: \`Corners as designed: \${v.radius}px\` }]}
   tokens={(v) => \`:root {\\n  --card-radius: \${v.radius}px;\\n  --card-padding: \${v.padding}px;\\n}\`}
 >
   <InspectorGroup title="Shape" summary={\`\${card.radius}px\`}>
@@ -83,7 +83,7 @@ type ToastLook = { radius: number; padding: number; float: boolean; enter: Sprin
 /** Matter UI's own toast: the surface radius, 16px in, the float shadow, the expressive spring and the instant ease-out. */
 function useMatterToast(): ToastLook {
   const { locked } = useMotionDial();
-  return { radius: surfaceRadius(locked.radius), padding: 16, float: true, enter: locked.dial.expressive, exit: locked.easeOut };
+  return { radius: locked.surface, padding: 16, float: true, enter: locked.dial.expressive, exit: locked.easeOut };
 }
 
 /* A take someone might try: it is the content being tuned, not Matter UI's motion. */
@@ -157,7 +157,7 @@ function ToastInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [
     { label: "Matter UI's toast", value: matter },
     { label: "Lively", value: LIVELY },
@@ -215,6 +215,7 @@ const CARD_DEFAULT: CardLook = { radius: 8, padding: 24, float: false };
 const CARD_EDGE = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]";
 
 function CardVersionsDemo() {
+  const surface = useMotionDial().locked.surface;
   const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
@@ -231,10 +232,10 @@ function CardVersionsDemo() {
           title="Project card"
           value={card}
           onValueChange={setCard}
-          defaultValue={CARD_DEFAULT}
+          defaultValue={{ ...CARD_DEFAULT, radius: surface }}
           storageKey="matter-gallery:inspector-card"
           checks={(v) => [
-            { ok: v.radius === 8, text: `Corners on the surface radius, 8px: ${v.radius}px` },
+            { ok: v.radius === surface, text: `Corners on the surface radius, ${surface}px: ${v.radius}px` },
             { ok: v.padding % 4 === 0, text: `Padding on the 4px grid: ${v.padding}px` },
             { ok: !v.float, text: `A card sits on the page with a hairline, and only overlays float: ${v.float ? "floating" : "on the page"}` },
           ]}
@@ -265,10 +266,11 @@ function CardVersionsDemo() {
 /* ---------- the overview's tile ---------- */
 
 function InspectorTile() {
+  const surface = useMotionDial().locked.surface;
   const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
-      <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
+      <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
@@ -320,7 +322,7 @@ function NoticeInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [
     { label: "Matter UI's notice", value: matter },
     { label: "Lively", value: LIVELY },
@@ -372,6 +374,7 @@ function NoticeInspectorDemo() {
 }
 
 function TakeCardVersionsDemo() {
+  const surface = useMotionDial().locked.surface;
   const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
@@ -388,10 +391,10 @@ function TakeCardVersionsDemo() {
           title="Take card"
           value={card}
           onValueChange={setCard}
-          defaultValue={CARD_DEFAULT}
+          defaultValue={{ ...CARD_DEFAULT, radius: surface }}
           storageKey="matter-gallery:inspector-take-card"
           checks={(v) => [
-            { ok: v.radius === 8, text: `Corners on the surface radius, 8px: ${v.radius}px` },
+            { ok: v.radius === surface, text: `Corners on the surface radius, ${surface}px: ${v.radius}px` },
             { ok: v.padding % 4 === 0, text: `Padding on the 4px grid: ${v.padding}px` },
             { ok: !v.float, text: `A card sits on the page with a hairline, and only overlays float: ${v.float ? "floating" : "on the page"}` },
           ]}
@@ -420,10 +423,11 @@ function TakeCardVersionsDemo() {
 }
 
 function TakeCardInspectorTile() {
+  const surface = useMotionDial().locked.surface;
   const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
-      <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
+      <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
@@ -475,7 +479,7 @@ function SentNoteInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [
     { label: "Matter UI's note", value: matter },
     { label: "Lively", value: LIVELY },
@@ -527,10 +531,11 @@ function SentNoteInspectorDemo() {
 }
 
 function PostCardInspectorTile() {
+  const surface = useMotionDial().locked.surface;
   const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
-      <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
+      <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
@@ -653,7 +658,7 @@ function ShapeInspector({ title, mark, message }: { title: string; mark: string;
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [{ label: "Matter UI's", value: matter }];
   const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16 });
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
