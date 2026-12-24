@@ -188,7 +188,7 @@ const LEAD: Record<Material, string> = {
  * The one large tile: a piece of a product in this world, live, linking to the world's own page. It holds the tallest
  * world's scene, so changing world changes what is in it and moves nothing round it.
  */
-export function HomeLead({ world, href }: { world: Material; href: string }) {
+export function HomeLead({ world, href, fit }: { world: Material; href: string; /** As tall as two of the wall's tiles and the gap between them. */ fit?: boolean }) {
   const [awake, setAwake] = useState(false);
   return (
     <div data-tile="scene" data-part={world === "device" ? "plate" : undefined} className={TILE + "h-full " + stageGround(world)}>
@@ -199,7 +199,7 @@ export function HomeLead({ world, href }: { world: Material; href: string }) {
         onPointerEnter={(e) => e.pointerType !== "touch" && setAwake(true)}
         onPointerDown={() => setAwake(true)}
         onFocus={() => setAwake(true)}
-        className="@container grid min-h-140 min-w-0 place-items-center px-4 pt-7 pb-2"
+        className={"@container grid min-w-0 place-items-center px-4 " + (fit ? "min-h-134 pt-3 pb-1" : "min-h-140 pt-7 pb-2")}
       >
         <StillMotion active={!awake}>
           <div data-tile-part="" className="grid w-full max-w-md min-w-0 [&>*]:w-full [&>*]:justify-self-center">

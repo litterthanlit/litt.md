@@ -43,7 +43,7 @@ export function WorldGallery({ material }: { material: Material }) {
       <Toaster>
         <ul aria-label={`Every component in ${world.name}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <li className="grid min-w-0 sm:col-span-2 xl:row-span-2">
-            <HomeLead world={material} href={routeHref(material)} />
+            <HomeLead fit world={material} href={routeHref(material)} />
           </li>
           {list.map((p) => (
             <li key={p.id} className="grid min-w-0">
