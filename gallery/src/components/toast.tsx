@@ -334,6 +334,11 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
     });
   }, []);
 
+  /* A pressed action takes its toast away, so focus goes back to what had it before, unless the action moved it. */
+  const leave = useCallback(() => {
+    if (regionRef.current?.contains(document.activeElement)) returnFocus.current?.focus();
+  }, []);
+
   const visible = MAX_VISIBLE;
   const expanded = hover || kbd || pinned;
   const paused = hover || focusIn || pinned || tabHidden;
@@ -469,6 +474,7 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
               paused={paused}
               top={top}
               onDismiss={dismiss}
+              onActed={leave}
               onMeasure={measured}
               onAnnounce={live.announce}
             />
@@ -489,6 +495,7 @@ function ToastView({
   paused,
   top,
   onDismiss,
+  onActed,
   onMeasure,
   onAnnounce,
 }: {
@@ -503,6 +510,8 @@ function ToastView({
   paused: boolean;
   top: boolean;
   onDismiss: (id: string) => void;
+  /** The action has run and the toast is about to go. */
+  onActed: () => void;
   onMeasure: (id: string, height: number | null) => void;
   onAnnounce: Announce;
 }) {
@@ -604,6 +613,7 @@ function ToastView({
       action={item.action}
       onAction={() => {
         item.action?.onClick();
+        onActed();
         onDismiss(item.id);
       }}
       rootProps={{
