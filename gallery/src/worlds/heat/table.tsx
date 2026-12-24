@@ -15,6 +15,7 @@ export const tableHeatDress: TableDress = {
   head: "border-b border-line-strong bg-surface-1 text-caption text-fg " + STRIPES,
   row: "group/row transition-[background-color,color] duration-(--dur-instant) ease-matter hover:bg-surface-1 [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line",
+  pinned: "in-data-aside:bg-canvas in-data-aside:group-hover/row:bg-surface-1",
   primary: "text-fg font-title",
   secondary: "text-fg-subtle",
 };

@@ -14,12 +14,13 @@
  *   did is announced as it arrives. A success is a polite status too. Information (neutral) is a note and is not
  *   announced.
  * - `onDismiss` adds a quiet × at the end of the sentence's line, named "Dismiss" and the sentence. The callout does not
- *   hide itself: remove it in the handler.
+ *   hide itself: remove it in the handler. If focus was on it, focus then goes to the next control on the page, or the
+ *   one before when there is none after.
  * - Props: `tone`, `title`, `children`, `action`, `onDismiss`, plus the div's own attributes (className, id, aria-*).
  * - One body for every world: there is nothing to draw but a mark and words, and the mark takes the world's own status
  *   tokens. Motion: none. Dismissing just unmounts it.
  */
-import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { useId, useRef, type HTMLAttributes, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, XIcon } from "@/components/icons";
 
@@ -71,12 +72,26 @@ export type CalloutProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "child
    as its own box, and its negative margins give the room back to the line, so the line keeps its height. Its side
    padding is given back too, so where it wraps its words start under the sentence's. */
 const ACTION = "-mx-3 px-3! -my-1 align-baseline pointer-coarse:-my-2.5 pointer-coarse:h-control-md";
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+/** Runs the dismissal, then hands focus on if the callout took it away with itself. */
+function dismiss(box: HTMLElement | null, onDismiss: () => void) {
+  if (!box?.contains(document.activeElement)) return onDismiss();
+  const others = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => !box.contains(el) && el.checkVisibility({ visibilityProperty: true }));
+  const next = others.find((el) => box.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? others[others.length - 1];
+  onDismiss();
+  requestAnimationFrame(() => {
+    if (!box.isConnected && document.activeElement === document.body) next?.focus();
+  });
+}
+
 /** A note with no box: a status mark, one sentence in ink, an optional grey line, one optional text action, and an optional ×. */
 export function Callout({ tone = "neutral", title, children, action, onDismiss, className = "", ...rest }: CalloutProps) {
   const id = useId();
   const titleId = `${id}-title`;
+  const box = useRef<HTMLDivElement>(null);
   return (
-    <div role={ROLE[tone]} className={"flex items-start gap-2.5 text-body " + className} {...rest}>
+    <div ref={box} role={ROLE[tone]} className={"flex items-start gap-2.5 text-body " + className} {...rest}>
       <span aria-hidden="true" className={`flex h-[1lh] shrink-0 items-center [&>svg]:size-4 ${COLOR[tone]}`}>
         {ICON[tone]}
       </span>
@@ -104,7 +119,7 @@ export function Callout({ tone = "neutral", title, children, action, onDismiss, 
             aria-label="Dismiss"
             aria-labelledby={`${id}-dismiss ${titleId}`}
             className="-my-1 -mr-1.5 pointer-coarse:-my-2.5 pointer-coarse:-mr-2.5 pointer-coarse:h-control-md pointer-coarse:w-control-md"
-            onClick={onDismiss}
+            onClick={() => dismiss(box.current, onDismiss)}
           />
         </span>
       )}

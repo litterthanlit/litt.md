@@ -4,7 +4,7 @@
  *
  * - Radix Dialog is the accessibility layer (focus trap, Esc, focus return, the page held still behind it).
  *   Everything visual is ours.
- * - Layer: the whole screen. A canvas scrim at 97% that only fades (instant tier), so the image sits on the theme's
+ * - Layer: the whole screen. A solid canvas scrim that only fades (instant tier), so the image sits on the theme's
  *   own ground in light and dark and the page behind is a trace. No blur, no glass: the image is the surface.
  * - Image: as large as the screen allows less the bars, at its own shape, in a Media frame (the surface radius and the
  *   hairline, surface-2 while it loads, its words when it fails). Pass width and height so the frame has its shape
@@ -67,7 +67,7 @@ export type LightboxProps = {
   returnFocus?: (index: number) => HTMLElement | null | undefined;
 };
 
-const SCRIM = "absolute inset-0 bg-[color-mix(in_oklab,var(--canvas)_97%,transparent)]";
+const SCRIM = "absolute inset-0 bg-canvas";
 const ROUND = "pointer-coarse:h-control-md pointer-coarse:w-control-md";
 
 /** A set of images at the size of the screen, one at a time, opened from a Media and closed with Esc or Close. */

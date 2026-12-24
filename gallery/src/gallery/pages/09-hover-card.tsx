@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   group: "Overlays",
   verbs: ["hover"],
   summary:
-    "A small card that previews what a link points at: a person behind their name, a project behind its link. It opens after the pointer rests on the link, or at once on keyboard focus, and stays while the pointer crosses into it. It grows from the link on the responsive tier, as a popover does. A touch never opens it, so the link must lead to the same thing.",
+    "A small card that previews what a link points at: a person behind their name, a project behind its link. It opens after the pointer rests on the link, or at once on keyboard focus, and stays while the pointer crosses into it. It grows from the link on the responsive tier, as a popover does. On touch a press and hold opens it and a tap follows the link.",
   tiers: ["responsive"],
 };
 
@@ -20,7 +20,7 @@ export const docs: PageDocs = {
   exports: ["HoverCard", "HoverCardTrigger", "HoverCardContent"],
   usage: `import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/hover-card";
 
-// The trigger is a real link to the same thing: on a touch screen the card never opens, and the tap follows it.
+// The trigger is a real link to the same thing: on a touch screen a tap follows it, and only a press and hold opens the card.
 <HoverCard>
   <HoverCardTrigger>
     <a href="/people/ines">Ines Duarte</a>
@@ -35,7 +35,7 @@ export const docs: PageDocs = {
     "A preview of something the link opens in full, so nothing in the card is only in the card.",
   ],
   skip: [
-    "Anything someone must read or do. A touch screen never shows it: put it on the page, in a Popover or behind the link.",
+    "Anything someone must read or do. A touch screen shows it only on a press and hold: put it on the page, in a Popover or behind the link.",
     "A one-line label for an icon button. That is a Tooltip.",
     "A form or several actions. That is a Popover, which opens on a press and takes focus.",
   ],
@@ -47,7 +47,7 @@ export const docs: PageDocs = {
   a11y: [
     "The card only previews: the trigger is a real link or button that leads to everything the card shows.",
     "It opens on keyboard focus as well as on hover, and Esc closes it, so it never sits over the page uninvited.",
-    "Focus never moves into the card, and a tap never opens it, so touch and screen reader users lose nothing by not seeing it.",
+    "Focus never moves into the card, and a tap follows the link, so touch and screen reader users lose nothing by not seeing it.",
     "It closes 200ms after the pointer leaves, so the pointer can cross the gap to a link inside it.",
     "Under reduced motion it appears and goes without moving.",
   ],
@@ -224,7 +224,7 @@ export default function HoverCardPage() {
         title="A person behind their name"
         tier="responsive"
         code="PersonDemo"
-        caption="Rest the pointer on the name for half a second, or Tab to it. The card grows from the link on the responsive tier and travels a quarter of the travel token from the side it opens on. Move into the card and it stays; leave both and it goes after 200ms. On a phone a tap just follows the link."
+        caption="Rest the pointer on the name for half a second, or Tab to it. The card grows from the link on the responsive tier and travels a quarter of the travel token from the side it opens on. Move into the card and it stays; leave both and it goes after 200ms. On a phone, press and hold opens it and a tap follows the link."
         byWorld={{
           flat: { demo: <ReaderDemo />, title: "A reader behind their reply", code: "ReaderDemo" },
           device: {
@@ -232,7 +232,7 @@ export default function HoverCardPage() {
             title: "Who recorded a take",
             code: "RecordistDemo",
             caption:
-              "Rest the pointer on the recordist's name for half a second, or Tab to it. The card grows from the link on the responsive tier and travels a quarter of the travel token from the side it opens on. Move into the card and it stays; leave both and it goes after 200 ms. On a phone a tap just follows the link.",
+              "Rest the pointer on the recordist's name for half a second, or Tab to it. The card grows from the link on the responsive tier and travels a quarter of the travel token from the side it opens on. Move into the card and it stays; leave both and it goes after 200 ms. On a phone, press and hold opens it and a tap follows the link.",
           },
         }}
       >

@@ -1,7 +1,8 @@
 /**
  * Segmented control, Matte's body: a grey well (ink at 6%) at the control's 14px corner with a 2px pad, and one white
  * paper key behind the chosen segment: the 0.5px ring and the lit top highlight (.matter-lit-soft), at a 12px corner
- * (concentric with the pad). The key glides with the layout engine. No blue: selected is paper and ink words, and
+ * (concentric with the pad). By night the key is one flat lighter grey (--matte-chosen-a, -b), since the white key's
+ * dark gradient sinks into the track. The key glides with the layout engine. No blue: selected is paper and ink words, and
  * focus is the 2px outline. In a narrow column the space beside the words gives way first; where
  * they still do not fit on one line (large text on a phone) the options wrap onto more, so no word is cut or laid over
  * its neighbour. Native radios, keys and the disabled fieldset are the contract's (segmented.tsx).
@@ -42,7 +43,7 @@ export function SegmentedMatteBody({ label, name, value, options, disabled, clas
                     aria-hidden="true"
                     layoutId={groupId + "-selection"}
                     transition={enter}
-                    className={"matter-lit-soft pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] bg-surface-1 forced-colors:hidden " + (off ? "opacity-60" : "")}
+                    className={"matter-lit-soft [--matte-key-white-a:var(--matte-chosen-a)] [--matte-key-white-b:var(--matte-chosen-b)] pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] bg-surface-1 forced-colors:hidden " + (off ? "opacity-60" : "")}
                   />
                 )}
                 <input

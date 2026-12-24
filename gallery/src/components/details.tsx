@@ -223,7 +223,17 @@ export function DetailsItem({ label, children, mono = false, copy, wide = false,
   let value: ReactNode;
   if (loading) value = <Skeleton text={mono ? "small" : "body"} className="w-32 max-w-full" />;
   else if (missing) value = <span className="text-fg-subtle">{empty}</span>;
-  else value = children;
+  /* An address too long for its column breaks after the @, not in the middle of the domain. */
+  else if (typeof children === "string" && /^\S+@\S+$/.test(children)) {
+    const at = children.indexOf("@") + 1;
+    value = (
+      <>
+        {children.slice(0, at)}
+        <wbr />
+        {children.slice(at)}
+      </>
+    );
+  } else value = children;
 
   return (
     <div className={`${ITEM[layout]} ${layout === "grid" && wide ? "col-span-full" : ""} ${className}`}>

@@ -789,6 +789,9 @@
   --matte-ink-ring: rgba(0, 0, 0, 0.4);
   --matte-key-white-a: #ffffff;
   --matte-key-white-b: #f5f4f4;
+  /* The chosen segment's key: the white key by day; by night one flat grey that reads on its track. */
+  --matte-chosen-a: var(--matte-key-white-a);
+  --matte-chosen-b: var(--matte-key-white-b);
   --matte-key-hi: 16%;
   --matte-key-lo: 0%;
   --matte-glow: rgba(255, 255, 255, 0.9);
@@ -1433,6 +1436,8 @@
   --matte-ink-ring: rgba(0, 0, 0, 0.3);
   --matte-key-white-a: #262626;
   --matte-key-white-b: #1d1d1d;
+  --matte-chosen-a: #333333;
+  --matte-chosen-b: #333333;
   --matte-key-hi: 60%;
   --matte-key-lo: 10%;
   --matte-glow: rgba(255, 255, 255, 0.07);
@@ -2019,6 +2024,8 @@
     --matte-ink-ring: rgba(0, 0, 0, 0.3);
     --matte-key-white-a: #262626;
     --matte-key-white-b: #1d1d1d;
+    --matte-chosen-a: #333333;
+    --matte-chosen-b: #333333;
     --matte-key-hi: 60%;
     --matte-key-lo: 10%;
     --matte-glow: rgba(255, 255, 255, 0.07);

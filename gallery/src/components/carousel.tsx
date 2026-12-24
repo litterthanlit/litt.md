@@ -577,8 +577,9 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
             pressed.current = "previous";
             previous();
           }}
-          onBlur={() => {
-            pressed.current = null;
+          onBlur={(e) => {
+            /* The blur that disabling it causes is not the person leaving. */
+            if (!e.currentTarget.disabled) pressed.current = null;
           }}
           className={ROUND}
          />
@@ -592,8 +593,9 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
             pressed.current = "next";
             next();
           }}
-          onBlur={() => {
-            pressed.current = null;
+          onBlur={(e) => {
+            /* The blur that disabling it causes is not the person leaving. */
+            if (!e.currentTarget.disabled) pressed.current = null;
           }}
           className={ROUND}
          />

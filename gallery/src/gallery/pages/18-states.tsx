@@ -232,6 +232,11 @@ function LoadingCardsDemo() {
 
 /* ---------------------------------------------------------------- error */
 
+/** The retry button leaves with the error, so the status that takes its place takes its focus. */
+const keepFocus = (el: HTMLDivElement | null) => {
+  if (el && document.activeElement === document.body) el.focus({ preventScroll: true });
+};
+
 function DeployFailed() {
   const [phase, setPhase] = useState<"failed" | "retrying" | "live">("failed");
   useEffect(() => {
@@ -253,9 +258,11 @@ function DeployFailed() {
   // The retry hands over to a status line in the same panel. A Button's loading look would vanish on this surface-2 fill.
   return (
     <div
+      ref={keepFocus}
+      tabIndex={-1}
       role="status"
       data-depth-surface="paper"
-      className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none"
+      className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none"
     >
       {phase === "retrying" ? (
         <>
@@ -456,7 +463,7 @@ function ExportFailed() {
   }
   // The retry hands over to a status line in the same panel. A Button's loading look would vanish on this surface-2 fill.
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+    <div ref={keepFocus} tabIndex={-1} role="status" className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
       {phase === "retrying" ? (
         <>
           <span className="text-fg-subtle">

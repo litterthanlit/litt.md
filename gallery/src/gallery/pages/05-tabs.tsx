@@ -111,7 +111,7 @@ function Line({ children }: { children: ReactNode }) {
 /** A deploy's result as a status Tag in a fixed column, so the hashes line up: the live one, an earlier one that is ready, or a failure. */
 function Result({ tone }: { tone: "success" | "danger" | "muted" }) {
   return (
-    <span className="flex w-16 shrink-0">
+    <span className="flex w-16 shrink-0 in-[[data-material=matte]]:w-21">
       {tone === "success" ? <Tag status="success">Live</Tag> : tone === "danger" ? <Tag status="danger">Failed</Tag> : <Tag status="neutral">Ready</Tag>}
     </span>
   );
@@ -150,7 +150,7 @@ const SETTINGS: [string, string][] = [
 
 function ExportResult({ tone }: { tone: "success" | "danger" | "muted" }) {
   return (
-    <span className="flex w-16 shrink-0">
+    <span className="flex w-16 shrink-0 in-[[data-material=matte]]:w-21">
       {tone === "success" ? <Tag status="success">Done</Tag> : tone === "danger" ? <Tag status="danger">Failed</Tag> : <Tag status="neutral">Queued</Tag>}
     </span>
   );
@@ -189,7 +189,7 @@ const TAKE_SETTINGS: [string, string][] = [
 
 function IssueResult({ tone }: { tone: "success" | "warning" | "muted" }) {
   return (
-    <span className="flex w-20 shrink-0">
+    <span className="flex w-20 shrink-0 in-[[data-material=matte]]:w-22">
       {tone === "success" ? <Tag status="success">Sent</Tag> : tone === "warning" ? <Tag status="warning">Friday</Tag> : <Tag status="neutral">Draft</Tag>}
     </span>
   );
@@ -515,7 +515,7 @@ function GarageTabs() {
             <Rows>
               {GARAGE_RUNS.map((r) => (
                 <li key={r.code} className="flex min-h-control-md items-center gap-3 py-2 text-small">
-                  <span className="flex w-20 shrink-0">
+                  <span className="flex w-20 shrink-0 in-[[data-material=matte]]:w-22">
                     {r.tone === "success" ? <Tag status="success">Win</Tag> : r.tone === "danger" ? <Tag status="danger">Busted</Tag> : <Tag status="neutral">Clean</Tag>}
                   </span>
                   <span className="font-mono text-caption font-normal text-fg-subtle">{r.code}</span>

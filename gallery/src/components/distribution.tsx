@@ -75,9 +75,10 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
         <span id={labelId} className="text-small text-fg-subtle">
           {label}
         </span>
-        <p className="flex min-w-0 items-baseline gap-3">
-          <span className="text-figure-lg tabular-nums text-fg">{fmt(top.value)}</span>
-          <span className="min-w-0 truncate text-body text-fg">{top.name}</span>
+        {/* In a narrow box the name drops under the figure, so neither is broken or cut. */}
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <span className="whitespace-nowrap text-figure-lg tabular-nums text-fg">{fmt(top.value)}</span>
+          <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{top.name}</span>
         </p>
       </div>
       <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">

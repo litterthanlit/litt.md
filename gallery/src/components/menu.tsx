@@ -7,7 +7,8 @@
  *   has one, so a half-iconed list never drifts: the panel hides the icon cells itself. A group gets a grey MenuLabel,
  *   not a line; the one line (Depth and Matte draw it) comes before the destructive row, whose words are red
  *   (`danger`). A row's props are `icon`, `keys`, `danger`, `disabled` and `onSelect`.
- * - Menu opens under its trigger and keeps to the viewport; ContextMenu is the same panel at the pointer (below).
+ * - Menu opens under its trigger and keeps to the viewport. A button in the last third of its block (the nearest
+ *   world body, header or main) is aligned to by its end, so the panel opens inward. ContextMenu is the same panel at the pointer (below).
  * - Bodies: the panel (its surface, corner, shadow and motion) and the look of its rows (height, tone, label, separator,
  *   icon cell, hint) are drawn by the body the material picks (byWorld): MENU's default look below, or Matte's
  *   (worlds/matte/menu.tsx): white paper at the 18px popover corner on a 0.5px ring and a soft fall, rows 42 tall with
@@ -748,6 +749,8 @@ type MenuPanelProps = {
   sub?: boolean;
   /** The menu's accessible name. */
   label?: string;
+  /** Which side of its button a root panel lines up with. */
+  edge?: "start" | "end";
   /** The rows. */
   children: ReactNode;
 };
@@ -791,10 +794,10 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
  * The animated surface for a menu, a context menu and a submenu. Render it inside its family's Portal with
  * forceMount, under AnimatePresence, as Menu and ContextMenu do.
  */
-function MenuPanel({ parts: own, sub = false, label, children }: MenuPanelProps) {
+function MenuPanel({ parts: own, sub = false, label, edge = "start", children }: MenuPanelProps) {
   /* A context menu opens at the pointer, so it names no side; a menu opens under its trigger. */
   const side = own === CONTEXT_PARTS ? undefined : "bottom";
-  const align = own === CONTEXT_PARTS ? undefined : "start";
+  const align = own === CONTEXT_PARTS ? undefined : edge;
   const sideOffset = own === CONTEXT_PARTS ? undefined : 8;
   const backLabel = "Back";
   const inherited = useParts();
@@ -1038,20 +1041,34 @@ export type MenuProps = {
   "aria-label"?: string;
 };
 
+/** Which side of the button the panel lines up with: its end when the button sits in the last third of its block. */
+function edgeOf(button: HTMLElement): "start" | "end" {
+  const block = button.closest("[data-body], header, main")?.getBoundingClientRect() ?? { left: 0, width: window.innerWidth };
+  const at = button.getBoundingClientRect();
+  const along = (at.left + at.width / 2 - block.left) / block.width;
+  return (getComputedStyle(button).direction === "rtl" ? 1 - along : along) > 2 / 3 ? "end" : "start";
+}
+
 /** A dropdown from a button. It wraps your trigger and the rows, and owns its open state, so there is no open prop. */
 function ButtonMenu({ trigger, "aria-label": label, children }: MenuProps) {
   const [open, setOpen] = useState(false);
+  const [edge, setEdge] = useState<"start" | "end">("start");
+  const button = useRef<HTMLButtonElement>(null);
   const overlayRoot = useOverlayRoot();
+  const onOpenChange = (next: boolean) => {
+    if (next && button.current) setEdge(edgeOf(button.current));
+    setOpen(next);
+  };
   return (
     /* Not modal: a modal menu locks the page's scroll and stops pointer events on the body, and either one makes the
        browser restyle the whole page as the menu opens, which stalls its first frames. A press outside closes it
        (and reaches what is there); focus, Esc and typeahead are as before. */
-    <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
-      <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
+    <DropdownMenu.Root open={open} onOpenChange={onOpenChange} modal={false}>
+      <DropdownMenu.Trigger ref={button} asChild>{trigger}</DropdownMenu.Trigger>
       <AnimatePresence>
         {open && (
           <DropdownMenu.Portal container={overlayRoot} forceMount key="menu">
-            <MenuPanel parts={DROPDOWN_PARTS} label={label}>
+            <MenuPanel parts={DROPDOWN_PARTS} label={label} edge={edge}>
               {children}
             </MenuPanel>
           </DropdownMenu.Portal>

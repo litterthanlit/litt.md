@@ -792,7 +792,7 @@ function FileGridDemo() {
         {options}
       </ContextMenu>
       <p role="status" className="text-caption font-normal text-fg-subtle">
-        {last && `${last} · `}{hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
+        {last && `${last} · `}{hidden ? "showing hidden files" : "hidden files off"} · by {sort === "edited" ? "last edited" : sort}
       </p>
     </div>
   );
@@ -970,7 +970,7 @@ function CardFolderDemo() {
         {options}
       </ContextMenu>
       <p role="status" className={last ? "text-caption font-normal text-fg-subtle" : "sr-only"}>
-        {last && `${last} · `}{hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
+        {last && `${last} · `}{hidden ? "showing hidden files" : "hidden files off"} · by {sort === "edited" ? "last edited" : sort}
       </p>
     </div>
   );

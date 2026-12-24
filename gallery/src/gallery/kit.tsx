@@ -810,7 +810,7 @@ export function Stage(props: StageProps) {
       {open && (
         <>
           {stage}
-          <div className="order-2 grid max-w-[65ch] flex-[1_1_8rem] content-start gap-1">
+          <div className="order-2 grid max-w-[65ch] flex-[1_1_8rem] content-start gap-1 max-sm:basis-full">
             <h2 className="text-small font-title text-fg">{title}</h2>
             <p className="text-small text-fg-subtle">{caption}</p>
           </div>

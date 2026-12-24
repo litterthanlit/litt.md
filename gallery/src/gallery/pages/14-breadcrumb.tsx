@@ -203,6 +203,30 @@ function Frame({ ref, label, className = "", children }: { ref?: Ref<HTMLDivElem
   );
 }
 
+/** The sticky bar at the top of a Frame. Matte's casts nothing: one hairline once the page has scrolled under it. */
+function PageBar({ children }: { children: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const [under, setUnder] = useState(false);
+  useEffect(() => {
+    const box = bar.current?.parentElement;
+    if (!box) return;
+    const check = () => setUnder(box.scrollTop > 0);
+    check();
+    box.addEventListener("scroll", check, { passive: true });
+    return () => box.removeEventListener("scroll", check);
+  }, []);
+  return (
+    /* Full-bleed glass, so no corners: .matter-glass carries the surface radius. */
+    <div
+      ref={bar}
+      data-under={under || undefined}
+      className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:shadow-[0_var(--matte-ring-w)_0_var(--line)]!"
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Opens the frame partway down, so the glass has content to blur from the start. */
 function useStartUnderBar(frame: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -223,8 +247,7 @@ function GlassBarDemo() {
   return (
     <div className="grid w-full gap-4" onClick={router.onClick}>
       <Frame ref={frame} label="Marlow Labs settings page" className="h-112 max-sm:[--gutter:var(--space-4)]">
-        {/* Full-bleed glass, so no corners: .matter-glass carries the surface radius. */}
-        <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
+        <PageBar>
           <Breadcrumb
             items={SETTINGS}
            
@@ -237,7 +260,7 @@ function GlassBarDemo() {
             aria-label="Share settings"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
            />
-        </div>
+        </PageBar>
         <SettingsPage />
       </Frame>
       <Status>{router.went}</Status>
@@ -350,7 +373,7 @@ function TakeBarDemo() {
   return (
     <div className="grid w-full gap-4" onClick={router.onClick}>
       <Frame ref={frame} label="take_04.wav page" className="h-112 max-sm:[--gutter:var(--space-4)]">
-        <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
+        <PageBar>
           <Breadcrumb items={TAKE_TRAIL} className="flex-1" />
           <Button icon={<ShareIcon />}
             size="sm"
@@ -358,7 +381,7 @@ function TakeBarDemo() {
             aria-label="Share take"
             className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
            />
-        </div>
+        </PageBar>
         <TakePage />
       </Frame>
       <Status>{router.went}</Status>

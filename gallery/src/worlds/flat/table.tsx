@@ -14,6 +14,7 @@ export const tableFlatDress: TableDress = {
   head: "border-b border-line bg-surface-1 text-caption font-normal text-fg-subtle matter-legend",
   row: "group/row transition-[background-color] duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line transition-[background-color] duration-(--dur-instant) ease-matter group-hover/row:bg-surface-3 pointer-coarse:group-active/row:bg-surface-3",
+  pinned: "in-data-aside:bg-surface-1 in-data-aside:group-hover/row:bg-surface-3",
   primary: "text-fg font-title",
   secondary: "text-fg",
 };

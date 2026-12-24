@@ -22,6 +22,8 @@
  * Esc, a tap on the scrim. Picking a link closes it. The sheet never uses up the view's expressive moment.
  * Before the page has hydrated a phone shows the top bar and no sidebar, by CSS (max-sm), so there is no flash.
  *
+ * - Matte: the current row is a grey well, since its white block would not show on white paper; the phone's bar has no
+ *   shadow, only a hairline once the page runs under it.
  * - Flat: no sidebar or footer rule; the current row is a grey bubble and other rows take one on hover.
  * - `ground`: the nav lies on the page's own ground. The sidebar is 208px with no panel or rule, the current page is ink
  *   at the title weight with no raised row, and the phone's top bar is the ground too, with no glass or shadow. The
@@ -90,6 +92,7 @@ export function AppShell({
   }, [compact]);
   const inSheet = useMemo(() => ({ sheet: true, ground: false, close: () => setOpen(false) }), []);
   const inBar = useMemo(() => ({ sheet: false, ground, close: () => {} }), [ground]);
+  const [bar, under] = useUnderBar();
 
   return (
     <RadixDialog.Root open={open} onOpenChange={setOpen}>
@@ -110,8 +113,9 @@ export function AppShell({
         )}
 
         {/* The top bar: shown on compact screens, and hidden from 640 up until the page knows which one it is. */}
-        <div className={compact ? "" : "sm:hidden"}>
-          <header className={(ground ? "bg-canvas" : "matter-glass") + " sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none"}>
+        {/* The wrapper is what sticks: a header can only stick as far as its parent is tall. */}
+        <div ref={bar} className={"sticky top-[env(safe-area-inset-top,0px)] z-30 " + (compact ? "" : "sm:hidden")}>
+          <header data-under={under || undefined} className={(ground ? "bg-canvas" : "matter-glass " + BAR_EDGE) + " relative rounded-none"}>
             <div className="flex h-(--header-h) items-center justify-between gap-4 px-gutter">
               <div className={wordmarkRow}>{wordmark}</div>
               <RadixDialog.Trigger asChild>
@@ -149,6 +153,26 @@ export function AppShell({
       )}
     </RadixDialog.Root>
   );
+}
+
+/** Matte's top bar casts nothing: one hairline, and only while the page runs under it. */
+const BAR_EDGE =
+  "in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:shadow-[0_var(--matte-ring-w)_0_var(--line)]!";
+
+/** Whether the page has scrolled under a sticky bar: the bar then sits below the top of the box that holds it. */
+function useUnderBar() {
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  const [under, setUnder] = useState(false);
+  useEffect(() => {
+    const box = bar?.parentElement;
+    if (!bar || !box) return;
+    const check = () => setUnder(bar.getBoundingClientRect().top - box.getBoundingClientRect().top > 0.5);
+    check();
+    /* Captured, so a scroller around the shell counts as well as the window. */
+    window.addEventListener("scroll", check, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", check, { capture: true });
+  }, [bar]);
+  return [setBar, under] as const;
 }
 
 const wordmarkRow =
@@ -209,7 +233,7 @@ export function SidebarLink({ current = false, icon, as: Tag = "a", className = 
             row,
             sheet ? "h-control-md text-body" : "h-9 text-small pointer-coarse:h-control-md",
             current
-              ? (ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift)") + " forced-colors:border"
+              ? (ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:shadow-none") + " forced-colors:border"
               : "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
                 "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg",
             className,
