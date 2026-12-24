@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.17",
+  "latest": "2027.03.18",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -11,8 +11,8 @@
       "hash": "f530e1f23529824e"
     },
     "activity": {
-      "version": "2027.03.17",
-      "hash": "4e5f8d6348113abf"
+      "version": "2027.03.18",
+      "hash": "94eaab1f3df6a4b8"
     },
     "add-row": {
       "version": "2027.03.06",
@@ -131,8 +131,8 @@
       "hash": "5e9d64a834079022"
     },
     "collection": {
-      "version": "2027.03.17",
-      "hash": "49eacb5fd2ab7f6d"
+      "version": "2027.03.18",
+      "hash": "034776f10d33a08f"
     },
     "color-picker": {
       "version": "2027.03.11",
@@ -1879,8 +1879,8 @@
       "hash": "8282bdfef9859fb2"
     },
     "matte-segmented": {
-      "version": "2027.03.16",
-      "hash": "6affe68cd148bdba"
+      "version": "2027.03.18",
+      "hash": "b51ca90655266ec8"
     },
     "matte-select": {
       "version": "2027.03.11",
@@ -3251,8 +3251,8 @@
       "hash": "8282bdfef9859fb2"
     },
     "segmented": {
-      "version": "2027.03.16",
-      "hash": "60e6f2732d66676b"
+      "version": "2027.03.18",
+      "hash": "c7692213ae87ea8f"
     },
     "select": {
       "version": "2027.03.11",
@@ -3379,8 +3379,8 @@
       "hash": "50aa891f935b2d0d"
     },
     "usage": {
-      "version": "2027.03.17",
-      "hash": "e137370c2dd56b75"
+      "version": "2027.03.18",
+      "hash": "07cece18d6ccb4fd"
     },
     "vu-meter": {
       "version": "2027.01.24",

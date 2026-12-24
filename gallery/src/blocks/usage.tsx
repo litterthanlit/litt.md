@@ -58,22 +58,22 @@ export function Usage() {
   const material = useMaterial();
   return (
     <section aria-labelledby={id} className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
+      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-[min(1.25rem,9cqi)] text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
         <p id={id} className="text-small text-fg-subtle">
           Spend this month
         </p>
-        <p className="text-figure tabular-nums text-fg">
+        <p className="text-figure text-[length:min(var(--type-figure-size),23cqi)]! tabular-nums text-fg">
           <RollingNumber value={SPEND} locale="en-US" format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />
         </p>
         <p className="text-small text-fg-subtle">{SINCE_LAST_MONTH}</p>
 
         <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={DAILY} hue={material === "flat" ? "blue" : undefined} height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
 
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.5rem),1fr))] gap-x-4 gap-y-3 border-t border-line pt-4">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,3.5rem),1fr))] gap-x-4 gap-y-3 border-t border-line pt-4">
           {FACTS.map((f) => (
             <div key={f.label} className="grid min-w-0 content-start gap-0.5">
               <dt className="text-small text-fg-subtle">{f.label}</dt>
-              <dd className="m-0 truncate text-body font-title text-fg">{f.value}</dd>
+              <dd className="m-0 break-words text-body font-title text-fg">{f.value}</dd>
             </div>
           ))}
         </dl>

@@ -2,14 +2,15 @@
  * Segmented control, Matte's body: a grey well (ink at 6%) at the control's 14px corner with a 2px pad, and one white
  * paper key behind the chosen segment: the 0.5px ring and the lit top highlight (.matter-lit-soft), at a 12px corner
  * (concentric with the pad). The key glides with the layout engine. No blue: selected is paper and ink words, and
- * focus is the 2px outline. Where the words do not fit on one line (large text on a phone) the options wrap onto
- * more, so no word is cut or laid over its neighbour. Native radios, keys and the disabled fieldset are the contract's (segmented.tsx).
+ * focus is the 2px outline. In a narrow column the space beside the words gives way first; where
+ * they still do not fit on one line (large text on a phone) the options wrap onto more, so no word is cut or laid over
+ * its neighbour. Native radios, keys and the disabled fieldset are the contract's (segmented.tsx).
  */
 import { motion } from "motion/react";
 import type { SegmentedBodyProps } from "@/components/segmented";
 
 /* The segment is the control's height less the well's 2px pad, on every line the options wrap onto. */
-const look = { track: "min-h-control-md", segment: "min-h-[calc(var(--control-md)-4px)]", text: "text-body", pad: "px-4" };
+const look = { track: "min-h-control-md", segment: "min-h-[calc(var(--control-md)-4px)]", text: "text-body", pad: "grid-cols-[minmax(0.25rem,1rem)_auto_minmax(0.25rem,1rem)]" };
 
 export function SegmentedMatteBody({ label, name, value, options, disabled, className, select, enter, groupId }: SegmentedBodyProps) {
   return (
@@ -26,9 +27,9 @@ export function SegmentedMatteBody({ label, name, value, options, disabled, clas
                 data-chosen={selected ? "" : undefined}
                 data-press={off ? "off" : undefined}
                 className={
-                  "matter-press matter-target relative grid select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
+                  "matter-press matter-target relative grid select-none place-items-center before:z-[1] first:before:z-[2] *:data-words:col-start-2 rounded-[calc(var(--radius-control)-2px)] font-title " +
                   "[-webkit-tap-highlight-color:transparent] " +
-                  "min-w-max flex-auto " + look.segment + " " + look.pad + " " +
+                  "min-w-min grow basis-[min-content] " + look.segment + " " + look.pad + " " +
                   look.text +
                   (selected ? " forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]" : "") +
                   (off
@@ -55,7 +56,7 @@ export function SegmentedMatteBody({ label, name, value, options, disabled, clas
                     select(o.value);
                   }}
                 />
-                <span className="matter-trim relative">{o.label}</span>
+                <span data-words="" className="matter-trim relative whitespace-nowrap">{o.label}</span>
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-[calc(var(--radius-control)-2px)] peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:-outline-offset-(--focus-width) peer-focus-visible:outline-focus"

@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-18 · Normal text size looks as it did
+
+- **fixed** `usage`, `collection`, `segmented`, `matte-segmented`, `activity`: Usage's three facts share a row again on a phone and its figure stays inside its card at large text; Collection's cart stays beside the title; Matte's segmented control gives up side padding before it wraps; and in Matte's activity a held Enter opens See why once, and each See why is described by its sentence. Nothing to change in your code.
+
 ## 2027-03-17 · Matte's activity, and large text on a phone
 
 - **changed** `activity`: Matte draws its own: Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, a comment's words in quotes, See why on a failed deploy, and each time shown on the row you point at or focus, and always on touch. The sample events gain `plain` and `why`, and each day a `date`. Other worlds look as before.

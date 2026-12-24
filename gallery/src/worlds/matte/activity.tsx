@@ -169,7 +169,7 @@ function Row({ event, date, stop, onWalk }: { event: ActivityEvent; date: string
           and where the row is narrow the time goes under the sentence, so the button keeps its place. */}
       <div className={"flex min-w-0 flex-[1_1_8rem] flex-wrap justify-between gap-x-5 " + (why ? "items-center" : "items-start")}>
         <div className={"grid min-w-0 gap-2 " + (why ? "flex-[1_1_15rem]" : "flex-[1_1_8rem]")}>
-          <p className="text-body text-fg-muted [overflow-wrap:anywhere]">
+          <p id={id + "-said"} className="text-body text-fg-muted [overflow-wrap:anywhere]">
             <span className="font-title text-fg">{event.who.split(" ")[0]}</span> {event.plain}
           </p>
           {event.kind === "comment" && event.detail && <p className="max-w-[52ch] text-body text-fg [overflow-wrap:anywhere]">“<bdi>{event.detail}</bdi>”</p>}
@@ -180,7 +180,16 @@ function Row({ event, date, stop, onWalk }: { event: ActivityEvent; date: string
       </div>
       {why && (
         <>
-          <Button className="ms-auto" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(!open)}>
+          <Button
+            className="ms-auto"
+            aria-expanded={open}
+            aria-controls={open ? id : undefined}
+            /* Each failed deploy has its own See why: the sentence says which. */
+            aria-describedby={id + "-said"}
+            /* A held Enter repeats the press, which would open and shut it over and over. */
+            onKeyDown={(e) => e.repeat && e.key === "Enter" && e.preventDefault()}
+            onClick={() => setOpen(!open)}
+          >
             See why
           </Button>
           {open && (
