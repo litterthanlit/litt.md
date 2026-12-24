@@ -10,6 +10,9 @@
  * and the lightbox runs through them all in page order. The carousel follows it, so closing lands on the slide of the
  * image it closed on, with focus there. Nothing moves until someone moves it; opening the lightbox is the page's one
  * expressive moment.
+ *
+ * Under Matte it is a page of its own (worlds/matte/case-study.tsx): the first picture large, the title, then the rest
+ * on an uneven grid, and the story and facts after them. The words, the pictures and the lightbox are the ones here.
  */
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -19,6 +22,8 @@ import { Lightbox, type LightboxItem } from "@/components/lightbox";
 import { ProjectCover } from "@/components/list-cover";
 import { Media } from "@/components/media";
 import { Heading } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
+import { CaseStudyMatteBody } from "@/worlds/matte/case-study";
 
 /* ----------------------------------------------------------------- data */
 
@@ -39,7 +44,7 @@ function plate(sky: string, glow: string, far: string, near: string, width = 160
 }
 
 /** The project, and where the page sits. Point the links at your routes. */
-const PROJECT = {
+export const PROJECT = {
   name: "Atlas portfolio",
   line: "A photographer's work, on a grid that stays out of the way.",
   trail: [
@@ -55,7 +60,7 @@ const PROJECT = {
 };
 
 /** An image: what it shows (alt), the line under it, and its own size, so its frame has its shape before it loads. */
-type Photo = LightboxItem & { id: string; caption: string; width: number; height: number };
+export type Photo = LightboxItem & { id: string; caption: string; width: number; height: number };
 
 const HERO: Photo = { id: "dusk", src: plate("darkslateblue", "lightsalmon", "dimgray", "darkslategray"), alt: "A violet dusk going salmon at the horizon, over grey hills", caption: "Dusk, the series' first frame", width: 1600, height: 1000 };
 
@@ -76,7 +81,7 @@ const DETAILS: Photo[] = [
 ];
 
 /** The next project, at the end. */
-const NEXT = { name: "Halo site", note: "The studio site, on Framer with a custom CMS.", href: "/work/halo" };
+export const NEXT = { name: "Halo site", note: "The studio site, on Framer with a custom CMS.", href: "/work/halo" };
 
 /* Every image, in page order: the hero, the series, then the details. The lightbox runs through them all. */
 const ALL: Photo[] = [HERO, ...SERIES, ...DETAILS];
@@ -97,7 +102,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function CaseStudy() {
+function CaseStudyPage() {
   const page = useRef<HTMLElement>(null);
   const seriesId = useId();
   const detailsId = useId();
@@ -210,4 +215,15 @@ export function CaseStudy() {
       />
     </article>
   );
+}
+
+export type CaseStudyProps = {
+  /** The pictures, the first one large. Matte's page shows them in order; give each its width and height. */
+  pictures?: Photo[];
+};
+
+/** One project told as a page. */
+export function CaseStudy({ pictures = ALL }: CaseStudyProps) {
+  const Body = byWorld(useMaterial(), { press: CaseStudyPage, matte: CaseStudyMatteBody });
+  return <Body pictures={pictures} />;
 }
