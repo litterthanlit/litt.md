@@ -162,8 +162,9 @@ export function PartsList({
         </div>
       </div>
 
-      {/* Beside a page the search stays put and the names scroll under it. */}
-      <div ref={box} className={rail ? "-mx-2 grid min-h-0 content-start gap-5 overflow-y-auto overscroll-contain px-2 pt-2 pb-12 [scrollbar-width:none]" : "contents"}>
+      {/* Beside a page the search stays put and the names scroll under it. Positioned, so the names' hidden words
+          scroll with it rather than stretching the page. */}
+      <div ref={box} className={rail ? "relative -mx-2 grid min-h-0 content-start gap-5 overflow-y-auto overscroll-contain px-2 pt-2 pb-12 [scrollbar-width:none]" : "contents"}>
       {!shown.length && <p className="text-small text-fg-muted">No matches for {query.trim()}.</p>}
       {shown.map((section) => {
         const titleId = `${id}-${section.id}`;

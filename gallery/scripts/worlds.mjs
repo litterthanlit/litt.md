@@ -26,6 +26,8 @@
  * - the All parts search narrows the names and restores them on Esc, Enter opens the first match, the sheet marks the
  *   part on screen, the list beside the page does the same from 1024px, Previous and Next stay inside its group, only that list and On this page stand beside a part's column, the About page's
  *   On this page rail exists at 1440 and not at 390, and an old /<world>#only-here anchor lands on /<world>/about,
+ * - a page with the list beside it, short or long, scrolls past its own content (the names' hidden words once
+ *   stretched it), at 1440 and 1024, light and dark,
  * - a world page scrolls sideways at 390 or at 320,
  * - a world page has no Only here section (section#only-here[data-only-here]), or its abilities are not the world's
  *   abilities from look.ts, in order, or its parts are not exactly the pages whose meta.worlds names this world alone
@@ -295,6 +297,7 @@ const CURRENT_CLAIM = 'the All parts sheet marks the part on screen with aria-cu
 const PREV_NEXT_CLAIM = "Previous and Next stay inside the part's group, in the names list's order";
 const TOC_CLAIM = "the About page's On this page rail exists at 1440 and not at 390";
 const ANCHOR_CLAIM = "an old /<world>#only-here anchor lands on /<world>/about";
+const END_CLAIM = "a page with the list beside it does not scroll past its own content";
 const BESIDE_CLAIM = "beside a part's column stand only the list of parts on the left from 1024px and On this page on the right from 1240px";
 
 /** The header's All parts sheet, or the phone's menu, open and waiting. */
@@ -458,6 +461,23 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
+  /* Nothing in the list beside the page stretches the document */
+  if (!only || only === "end") {
+    for (const route of ["press/blocks", "rack/cart", "device/agent-mark", "heat/showcase"]) {
+      for (const [width, scheme] of [[1440, "light"], [1440, "dark"], [1024, "light"]]) {
+        const { ctx, pg } = await open(route, { width, height: 900, scheme });
+        await pg.locator('aside nav[aria-label="All parts"] a[href]').first().waitFor();
+        await pg.locator("main h1").first().waitFor();
+        await pg.waitForTimeout(150);
+        if (mutateMap.end) await pg.evaluate(mutateMap.end);
+        /* The body's box ends with what is laid out in it; a stray positioned word does not move it. */
+        const past = await pg.evaluate(() => Math.round(document.documentElement.scrollHeight - Math.max(innerHeight, document.body.getBoundingClientRect().bottom + scrollY)));
+        claim(END_CLAIM, past <= 1 ? null : `${route} at ${width}, ${scheme}: ${past}px past the last content`);
+        await ctx.close();
+      }
+    }
+  }
+
   /* 6. Beside the column: the list from 1024px, On this page from 1240px, and nothing else */
   if (!only || only === "beside") {
     for (const route of ["flat/details", "device/button"]) {
@@ -557,6 +577,7 @@ if (selfTest) {
     [TOC_CLAIM, "toc", { tocPhone: () => { const n = document.createElement("nav"); n.setAttribute("aria-label", "On this page"); document.body.append(n); } }],
     [TOC_CLAIM, "toc", { tocDesktop: () => document.querySelectorAll('nav[aria-label="On this page"]').forEach((el) => el.remove()) }],
     [ANCHOR_CLAIM, "anchor", { anchor: () => document.querySelector("section#only-here")?.remove() }],
+    [END_CLAIM, "end", { end: () => document.querySelector('aside nav[aria-label="All parts"] .overflow-y-auto').classList.remove("relative") }],
     [RAIL_CLAIM, "rail", { rail: () => document.querySelectorAll('aside a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
     [BESIDE_CLAIM, "beside", { beside: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
   ];
