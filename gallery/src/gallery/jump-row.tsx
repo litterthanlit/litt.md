@@ -1,5 +1,5 @@
 /**
- * A part's page on a phone runs fifteen screens (plans/audits/heat.md, finding 9) and has no rail at any width, so a
+ * A part's page on a phone runs fifteen screens (plans/audits/heat.md, finding 9) and below 1240px has no rail beside it, so a
  * row under the h1 jumps to the docs it has: Install, Usage, Props, Keyboard (when the page names keys) and Accessibility. One quiet line, in its own
  * sideways scroller when it is wider than the page, never sticky. The hash is the route (#heat/slider), so a link keeps
  * the page's own address and its click scrolls to the section and puts focus on its title (tabindex -1), as the About

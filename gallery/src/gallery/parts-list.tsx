@@ -1,7 +1,7 @@
 /**
  * Every part's name in a plain list, with a search above it that filters as you type and opens the first match with
- * Enter. One list, in two places: under the wall on the home page, and in the header's All parts sheet on every page, so
- * a name is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
+ * Enter. One list, in three places: under the wall on the home page, beside every page of a world from 1024px (`rail`),
+ * and in the header's All parts sheet, so a name is where you left it wherever you look. "/" reaches the search (search.tsx finds it by data-sidebar-filter).
  */
 import { useDeferredValue, useEffect, useId, useMemo, useState, type KeyboardEvent, useRef } from "react";
 import { SearchIcon, XIcon } from "@/components/icons";
@@ -33,12 +33,12 @@ export function PartsList({
   /** Called as a name is followed, for a sheet that has to close. */
   onPick?: () => void;
   /** The level of a section's title; categories sit one under it. */
-  heading?: "h3" | "h4";
+  heading?: "h2" | "h3" | "h4";
   /** The list beside a page: one narrow column, that opens with the current part in view. */
   rail?: boolean;
 }) {
   const Heading = heading;
-  const Sub = heading === "h3" ? "h4" : "h5";
+  const Sub = heading === "h2" ? "h3" : heading === "h3" ? "h4" : "h5";
   const [query, setQuery] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const needle = useDeferredValue(query).trim().toLowerCase();

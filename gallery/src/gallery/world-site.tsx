@@ -1,13 +1,14 @@
 /**
  * A world: everything at /<world> and under it (or /systems/<world> when mounted under matterui.dev/systems/).
  *
- * Every non-fullscreen page in a world shares one unified documentation shell: sticky top bar and one centred column
- * (breadcrumb above h1, page content, Previous and Next inside the part's group, All parts and the other worlds).
- * Nothing stands beside a part's column; only the About page keeps its "On this page" rail (>= 1180px).
+ * Every non-fullscreen page in a world shares one shell on a white page (by night the world's own): a sticky top bar, the
+ * list of the world's parts on the left (from 1024px; below that the header's sheet holds it), one column in the middle
+ * (breadcrumb above h1, the page, Previous and Next inside the part's group), and On this page on the right (from 1240px,
+ * on a part's page and on About).
  *
  * - /<world>: renders the world's Button page directly inside the unified shell (keeping the URL clean).
  * - /<world>/about: the world's system overview (world.tsx): live hero scenes, Foundations, Only here, Install & Copy prompt.
- * - /<world>/components: the world's browsable component catalog (world-gallery.tsx).
+ * - /<world>/components: the wall of the world's components (world-gallery.tsx).
  * - /<world>/blocks and /<world>/screens: what is built from the parts, in this world (pages/00-blocks.tsx, 00-screens.tsx).
  * - /<world>/<component>: that component's page, drawn in the world.
  * - /device/sound: Device's four voices, to hear and tune by ear (sound-page.tsx).
@@ -280,7 +281,7 @@ export function WorldSite({ material }: { material: Material }) {
           >
             <aside aria-label="Library" className="hidden min-w-0 min-[1024px]:block">
               <nav aria-label="All parts" className="sticky top-14 -mx-2 max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain px-2 pt-6 pb-12 [scrollbar-width:none]">
-                <PartsList material={material} currentId={partId} rail />
+                <PartsList material={material} currentId={partId} heading="h2" rail />
               </nav>
             </aside>
             <div className="min-w-0 pt-6">

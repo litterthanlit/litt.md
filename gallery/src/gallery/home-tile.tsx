@@ -1,10 +1,12 @@
 /**
- * A tile of the home wall: one real part, small enough to stand whole, with its name in the corner linking to its page. HomeLead is
- * the one large tile, a scene from the world's own page. Both stand on the ground a part's page uses (stageGround). It is apart
+ * A tile of the home wall and of a world's components wall (world-gallery.tsx): one real part, small enough to stand whole,
+ * with its name in the corner linking to its page. HomeLead is the one large tile, a scene from the world's own page. Both stand on the ground a part's page uses (stageGround). It is apart
  * from the showcase's WallTile so the home page does not load what that one saves and compares.
  *
- * - Every tile has the same least height, which holds its part in every world, so changing world changes only the
+ * - At home every tile has the same least height, which holds its part in every world, so changing world changes only the
  *   material. A part that needs more (larger text) makes its row taller and is never cut off.
+ * - On the components wall (`fit`) every tile is one height: a tall part is drawn smaller or, where the page's own demo
+ *   is far too big, as a small version with less in it (home-small.tsx).
  * - The part is held still until a pointer, a press or focus reaches it, and nothing runs by itself. Far off screen its
  *   effects are torn down (Activity) and its state kept.
  */
