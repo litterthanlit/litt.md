@@ -68,7 +68,7 @@
     },
     "button": {
       "version": "2027.03.18",
-      "hash": "7513091d8e5e5c45"
+      "hash": "0c43221710bc7d60"
     },
     "callout": {
       "version": "2027.03.18",
@@ -264,7 +264,7 @@
     },
     "device-button": {
       "version": "2027.03.18",
-      "hash": "d922b2851f6c72c9"
+      "hash": "24c567b20fb2eff1"
     },
     "device-callout": {
       "version": "2027.03.18",
@@ -724,7 +724,7 @@
     },
     "flat-button": {
       "version": "2027.03.18",
-      "hash": "92e461a9cd2664fa"
+      "hash": "2fc20132d7f7cd09"
     },
     "flat-callout": {
       "version": "2027.03.18",
@@ -1184,7 +1184,7 @@
     },
     "heat-button": {
       "version": "2027.03.18",
-      "hash": "97261f8702c605b0"
+      "hash": "68960e92f73701dc"
     },
     "heat-callout": {
       "version": "2027.03.18",
@@ -1632,7 +1632,7 @@
     },
     "matte-button": {
       "version": "2027.03.18",
-      "hash": "ca942b531b5961fc"
+      "hash": "6b97a5fdea809a39"
     },
     "matte-callout": {
       "version": "2027.03.18",
@@ -2060,7 +2060,7 @@
     },
     "plain-button": {
       "version": "2027.03.18",
-      "hash": "7731db60c1ab850f"
+      "hash": "dd343c9c3095e1c3"
     },
     "plain-callout": {
       "version": "2027.03.18",
@@ -2452,7 +2452,7 @@
     },
     "press-button": {
       "version": "2027.03.18",
-      "hash": "019c37879569cfaa"
+      "hash": "7612e3aa20702edb"
     },
     "press-callout": {
       "version": "2027.03.18",
@@ -2864,7 +2864,7 @@
     },
     "rack-button": {
       "version": "2027.03.18",
-      "hash": "a77756cb2027c17b"
+      "hash": "1e54441bdbc8275a"
     },
     "rack-callout": {
       "version": "2027.03.18",

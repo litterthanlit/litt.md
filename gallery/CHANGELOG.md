@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: While pending, a button with words alone shows its spinner in the centre in place of the words, at its full 16px, where a small one was squeezed between the last letter and the edge. The width holds, and a screen reader still hears the words. A button with a key hint or an icon looks as before, and so does Press, whose key stays down. Nothing to change in your code.
 - **fixed** `usage`, `collection`, `segmented`, `matte-segmented`, `activity`: Usage's three facts share a row again on a phone and its figure stays inside its card at large text; Collection's cart stays beside the title; Matte's segmented control gives up side padding before it wraps; and in Matte's activity a held Enter opens See why once, and each See why is described by its sentence. Nothing to change in your code.
 - **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu is never wider than the screen, as with large text on a phone. In Matte its rows are 44px on a touch screen. Nothing to change in your code.
 - **fixed** `command-menu`, `matte-command-menu`: In Matte the rows are 44px on a touch screen. Nothing to change in your code.

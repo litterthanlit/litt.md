@@ -5,13 +5,14 @@
  *   .matter-trim, so side padding equals the visible air at sm and md. lg runs wider
  *   (--button-pad-lg), so a short label never makes a square block.
  * - The label is at the title weight (R8, font-title). State changes color and fill only; the
- *   box never resizes (pending keeps the words).
+ *   box never resizes, pending included.
  * - Loading is busy, not disabled: the button keeps its variant's colour and its focus (a disabled button drops focus
  *   to the page), and a click does nothing, a submit's included, until it ends.
  * - While it works, Press's key stays down: sunk as far as a finger takes it, the wall gone and the inset shade of a
  *   slot over it, with no spinner. It goes down in --dur-down and rises over --dur-back when the work ends. Reduced
  *   motion takes the look at once with no travel. Forced colors can't draw a sunk key, so there a spinner shows. In
- *   the other worlds the spinner takes the key hint's place.
+ *   the other worlds the spinner takes the key hint's place, or the icon's. A button that is words alone shows the
+ *   spinner in its centre instead of the words, which stay in the layout and in its name.
  * - Material (R3), Press's body: a block standing on the surface, raised once, by its cast, with no outline around it
  *   (matter-principles.md, Press: the boards of 26 October 2026). A secondary block is --block with its cast
  *   (--block-lift); the primary is the accent with its lit top edge and its glow. A press sinks it: the cast tightens
@@ -67,7 +68,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   /** Height on the shared control scale: sm is 32, md is 44, lg is 56. Use lg for hero actions only, md in a page form and a dialog. */
   size?: ButtonSize;
-  /** Waiting on something. The words stay and the width holds. In Press the key stays down, with no spinner, until this is false again (forced colors shows the spinner instead). In other worlds a spinner takes the key hint's place (or the icon's, or, with neither, sits at the end in the button's own padding). The button stays focusable and keeps its look, sets aria-busy and aria-disabled, and ignores clicks (a submit's too) until pending ends. */
+  /** Waiting on something. The width holds. In Press the key stays down, with no spinner, until this is false again (forced colors shows the spinner instead). In other worlds a spinner takes the key hint's place (or the icon's), and the words stay; with neither, it sits in the centre in place of the words, which a screen reader still hears. The button stays focusable and keeps its look, sets aria-busy and aria-disabled, and ignores clicks (a submit's too) until pending ends. */
   pending?: boolean;
   /** 16px icon before the label. With an icon and no children the button is icon-only, with the world's control corners; give it an aria-label. */
   icon?: ReactNode;
@@ -229,7 +230,9 @@ export function Button({
   const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
   /* Press's key says it is working by staying down, so its spinner is drawn only where that can't be seen. */
   const holds = Body === PressBody;
-  /* Pending: the spinner takes the key hint's place, else the icon's; with neither it sits at the end, in the padding. */
+  /* Pending: the spinner takes the key hint's place, else the icon's; with neither, the words' own, dead centre. The
+     words are only made clear (opacity, not visibility), so they hold the width and stay the button's name. */
+  const centred = loading && !hint && icon == null;
   const swap = (node: ReactNode) => (
     <span className="relative inline-grid place-items-center [&>span>svg]:size-4 [&>span>svg]:shrink-0">
       <span className={"inline-flex items-center " + (holds ? "forced-colors:invisible" : "invisible")}>{node}</span>
@@ -266,7 +269,12 @@ export function Button({
         onClick: loading ? (e) => e.preventDefault() : onClick,
       }}
     >
-      <span className="inline-flex items-center gap-control [&>svg]:size-4 [&>svg]:shrink-0">
+      <span
+        className={
+          "inline-flex items-center gap-control [&>svg]:size-4 [&>svg]:shrink-0" +
+          (centred ? " relative " + (holds ? "forced-colors:[&>:not([data-spinner])]:opacity-0" : "[&>:not([data-spinner])]:opacity-0") : "")
+        }
+      >
         {icon != null && (loading && !hint ? swap(icon) : icon)}
         {!iconOnly && label(children)}
         {hint && (
@@ -274,9 +282,9 @@ export function Button({
             {loading ? swap(hint) : hint}
           </span>
         )}
-        {loading && !hint && icon == null && (
-          <span aria-hidden="true" className={"relative -ms-control w-0 shrink-0" + (holds ? " hidden forced-colors:block" : "")}>
-            <span className="absolute start-0.5 top-1/2 -translate-y-1/2"><Spinner size={12} /></span>
+        {centred && (
+          <span data-spinner="" aria-hidden="true" className={"absolute top-1/2 left-1/2 -translate-1/2 " + (holds ? "hidden forced-colors:block" : "block")}>
+            <Spinner />
           </span>
         )}
       </span>
