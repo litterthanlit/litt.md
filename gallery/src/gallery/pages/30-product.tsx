@@ -1,4 +1,5 @@
 import { ProductPage } from "@/blocks/product";
+import { PRINT_ONE } from "../print-shop";
 import { Toaster } from "@/components/toast";
 import { AppFrame, Page, Stage, type PageMeta } from "../kit";
 
@@ -35,6 +36,27 @@ function PhoneDemo() {
   );
 }
 
+/* Matte draws the frame itself, so it is given the art: the gallery's own pictures. */
+function DesktopPlates() {
+  return (
+    <Toaster>
+      <AppFrame label="Product, desktop">
+        <ProductPage product={PRINT_ONE} />
+      </AppFrame>
+    </Toaster>
+  );
+}
+
+function PhonePlates() {
+  return (
+    <Toaster>
+      <AppFrame label="Product, phone" phone>
+        <ProductPage product={PRINT_ONE} />
+      </AppFrame>
+    </Toaster>
+  );
+}
+
 export default function ProductBlockPage() {
   return (
     <Page meta={meta}>
@@ -44,6 +66,12 @@ export default function ProductBlockPage() {
         size="lg"
         align="start"
         code="DesktopDemo"
+        byWorld={{
+          matte: {
+            demo: <DesktopPlates />,
+            caption: "The framed print beside its name, price, sizes and frame colours. Pick a frame and the print's frame takes its colour. Pick A1 and Natural oak and Add to cart turns to Sold out. Press the print for the lightbox. Add to cart says Added, and Cart says how many are in it; change the amount there.",
+          },
+        }}
         caption="Pick a frame: the first picture swaps to that frame, fading in on the instant tier. Pick A1 and Walnut fades in the frame row, because it is sold out at that size; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press a picture for the lightbox."
       >
         <DesktopDemo />
@@ -55,6 +83,12 @@ export default function ProductBlockPage() {
         size="lg"
         align="start"
         code="PhoneDemo"
+        byWorld={{
+          matte: {
+            demo: <PhonePlates />,
+            caption: "One column: the print, then its name, the choices and Add to cart. Paper, printing and shipping opens under it.",
+          },
+        }}
         caption="One column. The pictures are a carousel of one and a peek, moved by a swipe or its buttons. The details follow, with Add to cart the full width of the column. The cart rises as a bottom sheet."
       >
         <PhoneDemo />

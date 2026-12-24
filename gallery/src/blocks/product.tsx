@@ -13,6 +13,10 @@
  * a disabled Sold out. Add to cart says Added for two seconds, the cart's count rolls and a toast says what was added
  * with View cart; the cart does not open by itself. Every picture opens the lightbox; opening it, or the cart, is the
  * page's one expressive moment. Mount the Toaster once near your root.
+ *
+ * Under Matte it is a page of its own (worlds/matte/product.tsx): the print in its frame, drawn around the art, beside
+ * the title, the sizes, the frame colours and one full-width Add to cart. A product passed to it under Matte gives the
+ * art alone as its pictures, not a photograph of the frame. The cart, the picks and the lightbox are the ones here.
  */
 import { useState } from "react";
 import { Accordion } from "@/components/accordion";
@@ -24,6 +28,8 @@ import { Media } from "@/components/media";
 import { NumberField } from "@/components/number-field";
 import { OptionPicker } from "@/components/option-picker";
 import { Price, type Money } from "@/components/price";
+import { byWorld, useMaterial } from "@/motion";
+import { ProductMatteBody } from "@/worlds/matte/product";
 import { defaultPicks, findVariant, optionsFor, type Product, type ProductImage } from "@/components/product-card";
 import { toast } from "@/components/toast";
 import { Heading } from "@/components/framed";
@@ -79,12 +85,13 @@ const SIZES = [
 const SOLD_OUT = ["A1 / Walnut", "A3 / White"];
 const eur = (amount: number): Money => ({ amount, currencyCode: "EUR" });
 
-const picture = (frame: (typeof FRAMES)[number]): ProductImage => ({
-  src: framed(RED_SUN, frame.color),
-  alt: `Red sun, framed in ${frame.value.toLowerCase()}, on a white mat`,
-  width: 1200,
-  height: 1500,
-});
+/** The drawn photographs with the frame in them, so a page that draws the frame can tell them from yours. */
+const DRAWN_FRAMED = new WeakSet<ProductImage>();
+const picture = (frame: (typeof FRAMES)[number]): ProductImage => {
+  const image = { src: framed(RED_SUN, frame.color), alt: `Red sun, framed in ${frame.value.toLowerCase()}, on a white mat`, width: 1200, height: 1500 };
+  DRAWN_FRAMED.add(image);
+  return image;
+};
 
 /** The product, as the shopify item's toProduct gives it. Load yours. */
 const PRODUCT: Product = {
@@ -115,50 +122,65 @@ const PRODUCT: Product = {
   ),
 };
 
+/** The same product where the page draws the frame itself: the art alone, with no framed photographs. */
+export const ART_ALONE: Product = {
+  ...PRODUCT,
+  images: PRODUCT.images.filter((image) => !DRAWN_FRAMED.has(image)),
+  variants: PRODUCT.variants.map(({ image, ...variant }) => (image && !DRAWN_FRAMED.has(image) ? { ...variant, image } : variant)),
+};
+
 /** Where the page sits. Point the links at your routes. */
-const TRAIL = [
-  { label: "Prints", href: "/prints" },
-  { label: "Red sun", href: "/products/red-sun" },
-];
+export const PRINTS = { label: "Prints", href: "/prints" };
 
 /** What folds under Add to cart. */
-const MORE = [
-  { title: "About this print", body: PRODUCT.description },
+export const moreAbout = (product: Product) => [
+  ...(product.description ? [{ title: "About this print", body: product.description }] : []),
   { title: "Paper and printing", body: "310 gsm cotton rag, matte, with archival pigment inks. Each print is made to order and signed on the back." },
   { title: "Shipping and returns", body: "Ships in three to five working days, flat in a rigid box. Free over €250 in the EU. Returns within 30 days, unframed or framed." },
 ];
 
-/* ----------------------------------------------------------------- the page */
+export const FREE_SHIPPING = eur(250);
 
-export function ProductPage() {
-  const product = PRODUCT;
+/* ----------------------------------------------------------------- the product in hand */
+
+/** The picks, the pictures, the cart and what adding does. Your requests go here. */
+export function useProduct(product: Product) {
   const cart = useCartState();
   const [cartOpen, setCartOpen] = useState(false);
   const [picks, setPicks] = useState(() => defaultPicks(product));
-  const [quantity, setQuantity] = useState<number | null>(1);
   const [open, setOpen] = useState<number | null>(null);
   const variant = findVariant(product, picks);
   /* The picked frame's picture leads; the others follow. */
-  const images = [variant?.image ?? product.images[0]!, ...product.images.slice(1)];
+  /* A store's product may have no picture at all. */
+  const images = [variant?.image ?? product.images[0], ...product.images.slice(1)].filter((image) => image !== undefined);
 
-  const add = async () => {
+  const add = async (quantity = 1) => {
     if (!variant) return;
     await cart.add({
       variantId: variant.id,
       title: product.title,
-      variantTitle: `${picks.Size} · ${picks.Frame}`,
-      quantity: quantity ?? 1,
+      variantTitle: product.options.map((o) => picks[o.name]).join(" · "),
+      quantity,
       price: variant.price,
       compareAt: variant.compareAt,
-      image: variant.image,
+      image: variant.image ?? product.images[0],
     });
     toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setCartOpen(true) } });
   };
 
+  return { cart, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add };
+}
+
+/* ----------------------------------------------------------------- the page */
+
+function ProductSpread({ product = PRODUCT }: { product?: Product }) {
+  const { cart, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
+  const [quantity, setQuantity] = useState<number | null>(1);
+
   return (
     <article className="@container mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Breadcrumb label="Where this page is" items={TRAIL} />
+        <Breadcrumb label="Where this page is" items={[PRINTS, { label: product.title, href: `/products/${product.handle}` }]} />
         <CartButton count={cart.count} onClick={() => setCartOpen(true)} />
       </div>
 
@@ -201,20 +223,31 @@ export function ProductPage() {
           </div>
 
           <div className="grid gap-3">
-            <AddToCart onAdd={add} soldOut={variant ? !variant.available : false} disabled={!variant} />
+            <AddToCart onAdd={() => add(quantity ?? 1)} soldOut={variant ? !variant.available : false} disabled={!variant} />
             <p className="text-small text-fg-subtle">Made to order, ships in three to five days. Free shipping over €250.</p>
           </div>
 
           <Accordion
             multiple
             headingLevel={2}
-            items={MORE.map((m) => ({ id: m.title, title: m.title, content: <p>{m.body}</p> }))}
+            items={moreAbout(product).map((m) => ({ id: m.title, title: m.title, content: <p>{m.body}</p> }))}
           />
         </div>
       </div>
 
       <Lightbox label={product.title} items={images} index={open} onIndexChange={setOpen} />
-      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} freeShippingAt={eur(250)} />
+      <Cart open={cartOpen} onOpenChange={setCartOpen} cart={cart} freeShippingAt={FREE_SHIPPING} />
     </article>
   );
+}
+
+export type ProductPageProps = {
+  /** The product to show, such as one the shopify item's toProduct maps. The sample print by default. */
+  product?: Product;
+};
+
+/** One product's page: the spread, or under Matte the framed print. */
+export function ProductPage({ product }: ProductPageProps) {
+  const Body = byWorld(useMaterial(), { press: ProductSpread, matte: ProductMatteBody });
+  return <Body key={product?.id} product={product} />;
 }
