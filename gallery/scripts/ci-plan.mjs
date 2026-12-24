@@ -63,6 +63,8 @@ function select(files, graph, changelog = false) {
     const seen = new Set([file]);
     const matched = new Set();
     for (const current of seen) {
+      /* The wall's small versions borrow parts and nothing else imports them, so a part they draw stays a targeted run. */
+      if (current === "gallery/src/gallery/home-small.tsx") continue;
       if (!part.test(current)) return full; // shared shell, motion or other infrastructure
       if (current.startsWith("gallery/src/gallery/pages/")) {
         const page = metas.find(p => current.endsWith("/" + p.file));
