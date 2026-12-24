@@ -9,6 +9,7 @@
  * - Image: as large as the screen allows less the bars, at its own shape, in a Media frame (the surface radius and the
  *   hairline, surface-2 while it loads, its words when it fails). Pass width and height so the frame has its shape
  *   before the image arrives; without them it takes the image's own once it loads.
+ * - Focus on closing goes to returnFocus, else to whatever opened it. A set of one has no count and no arrows.
  * - Bars: the label and "3 of 12" (caption size, tabular, --fg-subtle) at the top with a round Close at the end, and
  *   the caption under the image, at the small size in --fg-muted, never wider than the measure. Previous and Next are
  *   round secondary buttons beside the image on a wide screen and at the end of the caption row on a phone; 44px on a
@@ -27,7 +28,7 @@
  * - Accessibility: a dialog named by the label; the image's alt is its name and the caption is under it. Moving says
  *   "Image 4 of 12" once in a polite status. Under reduced motion every change is a cut.
  */
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
 import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
@@ -77,6 +78,16 @@ export function Lightbox({ label, items, index, onIndexChange, tier = "expressiv
   const [shown, setShown] = useState(0);
   const at = open ? Math.max(0, Math.min(items.length - 1, index)) : Math.min(shown, Math.max(0, items.length - 1));
   if (open && at !== shown) setShown(at);
+  /* What opened it, and what that sat in, nearest first. Read before the panel takes the focus. */
+  const opener = useRef<HTMLElement[]>([]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    let el = document.activeElement as HTMLElement | null;
+    if (!el || el === document.body || el.closest("[data-depth-lightbox]")) return;
+    const chain: HTMLElement[] = [];
+    for (; el && el !== document.body; el = el.parentElement) chain.push(el);
+    opener.current = chain;
+  }, [open]);
 
   return (
     <RadixDialog.Root
@@ -96,13 +107,20 @@ export function Lightbox({ label, items, index, onIndexChange, tier = "expressiv
               go={(to) => onIndexChange(to)}
               close={() => onIndexChange(null)}
               tier={tier}
-              returnFocus={returnFocus}
+              returnFocus={(i) => returnFocus?.(i) ?? backTo(opener.current)}
             />
           )}
         </AnimatePresence>
       </RadixDialog.Portal>
     </RadixDialog.Root>
   );
+}
+
+/** The opener, or where it has gone since, the first control in the nearest of what held it that is still there. */
+function backTo([opener, ...held]: HTMLElement[]) {
+  if (opener?.isConnected) return opener;
+  const near = held.find((el) => el.isConnected);
+  return near?.querySelector<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])') ?? null;
 }
 
 type LayerProps = {
@@ -134,6 +152,8 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
   const item = items[index]!;
   const canPrevious = index > 0;
   const canNext = index < total - 1;
+  /* One picture has nowhere to go: no count and no arrows. */
+  const several = total > 1;
 
   const move = (to: number) => {
     if (to < 0 || to >= total || to === index) return;
@@ -213,9 +233,11 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
           <div className="flex min-w-0 items-center justify-between gap-4 px-4 sm:px-6">
             <div className="flex min-w-0 items-baseline gap-3">
               <RadixDialog.Title className="truncate text-small font-title text-fg">{label}</RadixDialog.Title>
-              <p aria-hidden="true" className="shrink-0 text-caption font-normal tabular-nums text-fg-subtle">
-                {index + 1} of {total}
-              </p>
+              {several && (
+                <p aria-hidden="true" className="shrink-0 text-caption font-normal tabular-nums text-fg-subtle">
+                  {index + 1} of {total}
+                </p>
+              )}
             </div>
             <RadixDialog.Close asChild>
               <Button icon={<XIcon />} data-depth-float="lightbox" size="sm" aria-label="Close" className={ROUND} />
@@ -224,9 +246,9 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
 
           <div
             onClick={onGround}
-            className={"grid min-h-0 items-center gap-4 px-4 sm:px-6 " + (compact ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)_auto]")}
+            className={"grid min-h-0 items-center gap-4 px-4 sm:px-6 " + (compact || !several ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)_auto]")}
           >
-            {!compact && previousButton}
+            {!compact && several && previousButton}
             <motion.div
               ref={grow.ref}
               className="grid size-full min-h-0 min-w-0"
@@ -244,12 +266,12 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
                 <Slide key={index} item={item} dir={dir} swipe={coarse} canPrevious={canPrevious} canNext={canNext} onSwipe={(by) => move(index + by)} />
               </AnimatePresence>
             </motion.div>
-            {!compact && nextButton}
+            {!compact && several && nextButton}
           </div>
 
           <div className="flex min-h-control-sm items-start justify-between gap-4 px-4 sm:px-6">
             <p className="max-w-(--measure) min-w-0 text-small text-fg-muted">{item.caption}</p>
-            {compact && (
+            {compact && several && (
               <div className="flex shrink-0 items-center gap-2">
                 {previousButton}
                 {nextButton}

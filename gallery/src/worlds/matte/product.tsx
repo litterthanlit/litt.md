@@ -29,7 +29,7 @@ export function ProductMatteBody({ product = ART_ALONE }: { product?: Product })
   const { cart, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
   const [more, setMore] = useState(false);
   const panel = useId();
-  const art = images[0]!;
+  const art = images[0];
   const was = variant && savingOf(variant.price, variant.compareAt) !== null ? variant.compareAt : null;
   const soldOut = variant ? !variant.available : false;
 
@@ -45,18 +45,23 @@ export function ProductMatteBody({ product = ART_ALONE }: { product?: Product })
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 @min-[52rem]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] @min-[52rem]:gap-24">
         <PrintFrame color={frameColor(product, picks)} className="mx-auto max-w-[min(30rem,100%)] shadow-(--matte-pop-shadow) @max-[30rem]:w-[76%]">
-          <Media
-            src={art.src}
-            srcSet={art.srcSet}
-            sizes={squareSizes(art, 356, 52)}
-            alt={art.alt}
-            width={art.width}
-            height={art.height}
-            ratio="1/1"
-            radius="none"
-            priority
-            onOpen={() => setOpen(0)}
-          />
+          {art ? (
+            <Media
+              src={art.src}
+              srcSet={art.srcSet}
+              sizes={squareSizes(art, 356, 52)}
+              alt={art.alt}
+              width={art.width}
+              height={art.height}
+              ratio="1/1"
+              radius="none"
+              priority
+              onOpen={() => setOpen(0)}
+            />
+          ) : (
+            /* No picture yet: the mat, with nothing to open. */
+            <span className="block aspect-square" />
+          )}
         </PrintFrame>
 
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-9">

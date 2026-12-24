@@ -9,7 +9,7 @@
  *
  * Nothing animates on opening or on a change. The prints, the filter and the order are the block's (blocks/collection.tsx).
  */
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { FREE_SHIPPING, PRINTS_ALONE, useCollection, type CollectionProduct } from "@/blocks/collection";
 import { Button } from "@/components/button";
 import { Cart, CartButton } from "@/components/cart";
@@ -18,21 +18,31 @@ import { ChevronDownIcon } from "@/components/icons";
 import { Media } from "@/components/media";
 import { Menu, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator } from "@/components/menu";
 import { formatMoney, savingOf } from "@/components/price";
-import { frameColor, isSoldOut, priceRange, PrintFrame, squareSizes } from "@/components/product-card";
+import { frameColor, priceRange, PrintFrame, squareSizes } from "@/components/product-card";
 import { Empty } from "@/components/states";
 import { inWords, sentence } from "@/motion/words";
 
-const counted = (n: number) => `${sentence(inWords(n))} ${n === 1 ? "print" : "prints"}`;
+const counted = (n: number, kind = "") => `${sentence(inWords(n))} ${kind}${n === 1 ? "print" : "prints"}`;
+/** What a choice left, with the filter's name: "Four cool prints shown." */
+const said = (n: number, show: string) =>
+  show === "stock" ? `${counted(n)} in stock shown.` : `${counted(n, show === "all" ? "" : `${show} `)} shown.`;
 
 export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: CollectionProduct[] }) {
   const titleId = useId();
   const { cart, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, orders, shown } = useCollection(products);
   /* The heading is said again only after a choice, not when the page arrives. */
   const [chose, setChose] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const showAll = () => {
+    /* The button leaves with the empty state, so focus goes to the menu that filtered. */
+    root.current?.querySelector<HTMLElement>("[data-filter]")?.focus();
+    setShow("all");
+    setChose(true);
+  };
   const chosen = show === "all" ? "Everything" : shows.find((s) => s.value === show)!.label;
 
   return (
-    <section data-body="matte" aria-labelledby={titleId} className="@container mx-auto w-full max-w-6xl min-w-0">
+    <section ref={root} data-body="matte" aria-labelledby={titleId} className="@container mx-auto w-full max-w-6xl min-w-0">
       <header className="mb-9 grid min-w-0 @max-[36rem]:-mt-3 @min-[52rem]:mb-14 grid-cols-[minmax(0,1fr)] gap-y-4 @min-[36rem]:grid-cols-[minmax(0,1fr)_auto] @min-[36rem]:items-end @min-[36rem]:gap-x-6">
         <div className="grid min-w-0 gap-2">
           <Heading level={1} id={titleId} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! tracking-[-0.035em]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
@@ -43,7 +53,7 @@ export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: Co
         <div className="order-first flex flex-wrap items-center justify-end gap-x-1 @min-[36rem]:order-none @min-[36rem]:-mb-2">
           <Menu
             trigger={
-              <Button variant="ghost" aria-label={`${chosen}, filter and sort`} className="-ms-4 me-auto text-fg-muted @min-[36rem]:ms-0 @min-[36rem]:me-0">
+              <Button variant="ghost" data-filter="" aria-label={`${chosen}, filter and sort`} className="-ms-4 me-auto text-fg-muted @min-[36rem]:ms-0 @min-[36rem]:me-0">
                 {chosen}
                 <ChevronDownIcon />
               </Button>
@@ -77,19 +87,21 @@ export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: Co
         </div>
       </header>
       <p role="status" className="sr-only">
-        {chose ? `${counted(shown.length)} shown.` : ""}
+        {chose ? said(shown.length, show) : ""}
       </p>
 
       {shown.length ? (
         <ul aria-label="Prints" className="grid min-w-0 grid-cols-2 gap-x-5 gap-y-9 @min-[52rem]:grid-cols-4 @min-[52rem]:gap-x-10 @min-[52rem]:gap-y-14">
           {shown.map((p) => {
             const image = p.images[0];
-            const range = priceRange(p);
-            const price = formatMoney(range.min);
+            /* The price is of what can still be bought: "From" only where those differ. */
+            const forSale = p.variants.filter((v) => v.available);
+            const range = priceRange({ ...p, variants: forSale });
+            const price = (range.varies ? "From " : "") + formatMoney(range.min);
             const was = range.compareAt && savingOf(range.min, range.compareAt) !== null ? formatMoney(range.compareAt) : null;
-            const soldOut = isSoldOut(p);
-            /* Starts with what is on screen, then what the screen leaves out. */
-            const name = `${p.title}, ` + (soldOut ? "Sold out" : price + (was ? `, was ${was}` : "") + (range.varies ? " and up" : ""));
+            const soldOut = !forSale.length;
+            /* The words on screen, with "was" for the line through the old price. */
+            const name = `${p.title}, ` + (soldOut ? "Sold out" : price + (was ? `, was ${was}` : ""));
             return (
               <li key={p.id} className="min-w-0">
                 <a
@@ -98,7 +110,11 @@ export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: Co
                   className="matter-press grid min-w-0 gap-5 rounded-control [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   <PrintFrame color={frameColor(p)} className="shadow-(--matte-pop-shadow)">
-                    <Media src={image?.src} srcSet={image?.srcSet} sizes={image && squareSizes(image, 192, 33)} alt="" width={image?.width} height={image?.height} ratio="1/1" radius="none" />
+                    {image ? (
+                      <Media src={image.src} srcSet={image.srcSet} sizes={squareSizes(image, 192, 33)} alt="" width={image.width} height={image.height} ratio="1/1" radius="none" />
+                    ) : (
+                      <span className="block aspect-square" />
+                    )}
                   </PrintFrame>
                   <span className="flex min-w-0 flex-col text-body [overflow-wrap:anywhere] @min-[52rem]:flex-row @min-[52rem]:flex-wrap @min-[52rem]:justify-between @min-[52rem]:gap-x-3">
                     <span className="font-title text-fg">{p.title}</span>
@@ -120,7 +136,7 @@ export function CollectionMatteBody({ products = PRINTS_ALONE }: { products?: Co
           })}
         </ul>
       ) : (
-        <Empty title="Nothing here yet" action={<Button onClick={() => setShow("all")}>Show all prints</Button>}>
+        <Empty title="Nothing here yet" action={<Button onClick={showAll}>Show all prints</Button>}>
           No prints match that filter.
         </Empty>
       )}

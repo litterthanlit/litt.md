@@ -85,8 +85,8 @@ function print(id: string, title: string, mood: Mood, scene: Scene, from: number
   };
 }
 
-/** The collection, in the store's own order. Load yours. */
-const PRODUCTS = [
+/** The collection, in the store's own order. Load yours. Only the drawn samples have a scene. */
+const PRODUCTS: (CollectionProduct & { scene?: Scene })[] = [
   print("red-sun", "Red sun", "warm", { sky: "sienna", glow: "mistyrose", ground: "linen", core: "pink", rim: "orangered" }, 100),
   print("blue-hour", "Blue hour", "cool", { sky: "midnightblue", glow: "steelblue", ground: "lightsteelblue", core: "darkorange", rim: "cornflowerblue" }, 100),
   print("pale-moon", "Pale moon", "cool", { sky: "slategray", glow: "lavender", ground: "gainsboro", core: "white", rim: "lightgray" }, 120),
@@ -98,10 +98,9 @@ const PRODUCTS = [
 ];
 
 /** The same prints where the page draws the frame itself: the art alone. */
-export const PRINTS_ALONE: CollectionProduct[] = PRODUCTS.map((p) => ({
-  ...p,
-  images: [{ src: svg(art(p.scene), 800, 800, "0 60 400 400"), alt: p.title, width: 800, height: 800 }],
-}));
+export const PRINTS_ALONE: CollectionProduct[] = PRODUCTS.map((p) =>
+  p.scene ? { ...p, images: [{ src: svg(art(p.scene), 800, 800, "0 60 400 400"), alt: p.title, width: 800, height: 800 }] } : p,
+);
 
 const SHOW = [
   { value: "all", label: "All" },

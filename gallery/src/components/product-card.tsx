@@ -148,7 +148,7 @@ export function PrintFrame({ color = FRAME, children, className = "" }: PrintFra
   return (
     <span
       className={
-        "block w-full p-[2.4%] forced-color-adjust-none forced-colors:outline " +
+        "block w-full p-[2.4%] outline outline-line-strong forced-color-adjust-none " +
         className
       }
       style={{ backgroundColor: color }}

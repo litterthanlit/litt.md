@@ -208,7 +208,7 @@ export function OptionPicker({
                 {out && <span className="absolute inset-0 bg-canvas/65 forced-colors:bg-[Canvas]/65" />}
                 {out && <span className="absolute inset-0 bg-(image:--line-across)" />}
                 {/* The product's color needs an edge on any page. */}
-                <span className={"absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_12%,transparent)] " + corner} />
+                <span className={"absolute inset-0 shadow-[inset_0_0_0_1px_var(--line-control)] " + corner} />
               </span>
               {on && <span aria-hidden="true" className={"pointer-events-none absolute -inset-1 border-2 border-fg " + corner} />}
               <span

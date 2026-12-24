@@ -85,12 +85,13 @@ const SIZES = [
 const SOLD_OUT = ["A1 / Walnut", "A3 / White"];
 const eur = (amount: number): Money => ({ amount, currencyCode: "EUR" });
 
-const picture = (frame: (typeof FRAMES)[number]): ProductImage => ({
-  src: framed(RED_SUN, frame.color),
-  alt: `Red sun, framed in ${frame.value.toLowerCase()}, on a white mat`,
-  width: 1200,
-  height: 1500,
-});
+/** The drawn photographs with the frame in them, so a page that draws the frame can tell them from yours. */
+const DRAWN_FRAMED = new WeakSet<ProductImage>();
+const picture = (frame: (typeof FRAMES)[number]): ProductImage => {
+  const image = { src: framed(RED_SUN, frame.color), alt: `Red sun, framed in ${frame.value.toLowerCase()}, on a white mat`, width: 1200, height: 1500 };
+  DRAWN_FRAMED.add(image);
+  return image;
+};
 
 /** The product, as the shopify item's toProduct gives it. Load yours. */
 const PRODUCT: Product = {
@@ -124,8 +125,8 @@ const PRODUCT: Product = {
 /** The same product where the page draws the frame itself: the art alone, with no framed photographs. */
 export const ART_ALONE: Product = {
   ...PRODUCT,
-  images: PRODUCT.images.slice(1),
-  variants: PRODUCT.variants.map(({ image: _framed, ...variant }) => variant),
+  images: PRODUCT.images.filter((image) => !DRAWN_FRAMED.has(image)),
+  variants: PRODUCT.variants.map(({ image, ...variant }) => (image && !DRAWN_FRAMED.has(image) ? { ...variant, image } : variant)),
 };
 
 /** Where the page sits. Point the links at your routes. */
@@ -150,7 +151,8 @@ export function useProduct(product: Product) {
   const [open, setOpen] = useState<number | null>(null);
   const variant = findVariant(product, picks);
   /* The picked frame's picture leads; the others follow. */
-  const images = [variant?.image ?? product.images[0]!, ...product.images.slice(1)];
+  /* A store's product may have no picture at all. */
+  const images = [variant?.image ?? product.images[0], ...product.images.slice(1)].filter((image) => image !== undefined);
 
   const add = async (quantity = 1) => {
     if (!variant) return;
