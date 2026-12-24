@@ -272,11 +272,12 @@ export function WorldSite({ material }: { material: Material }) {
         />
 
         <div className="mx-auto w-full max-w-[90rem] px-gutter pb-6">
+          {/* The side columns give way to large text, so the part keeps most of the page at 200%. */}
           <div
             data-library=""
             className={
-              "mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-14 min-[1024px]:grid-cols-[13.5rem_minmax(0,1fr)] " +
-              (toc ? "min-[1240px]:grid-cols-[13.5rem_minmax(0,1fr)_10rem]" : "")
+              "mx-auto grid grid-cols-[minmax(0,1fr)] gap-x-[min(3.5rem,4.5vw)] min-[1024px]:grid-cols-[min(13.5rem,20vw)_minmax(0,1fr)] " +
+              (toc ? "min-[1240px]:grid-cols-[min(13.5rem,20vw)_minmax(0,1fr)_min(10rem,14vw)]" : "")
             }
           >
             <aside aria-label="Library" className="hidden min-w-0 min-[1024px]:block">

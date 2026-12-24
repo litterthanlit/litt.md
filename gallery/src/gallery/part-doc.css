@@ -67,7 +67,7 @@
 
   > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"], [aria-labelledby="try-it"] {
     h2 { margin: 0; color: var(--doc-ink); font-size: var(--doc-head); font-weight: var(--doc-weight); line-height: 1.25; }
-    p:not(.matter-raised *) { color: var(--doc-muted); font-size: 1rem; line-height: 1.5; }
+    p:not(.matter-raised *) { color: var(--doc-muted); font-size: 16px; line-height: 1.5; }
   }
 
   @media (width < 44rem) {
