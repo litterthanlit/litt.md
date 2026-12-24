@@ -498,7 +498,13 @@ function NewRule() {
         </ul>
       </div>
       <div className="flex justify-end gap-3">
-        <Button variant="primary" disabled={made} onClick={() => setMade(true)}>
+        {/* aria-disabled, not disabled: a disabled button drops keyboard focus to the body. */}
+        <Button
+          variant={made ? "secondary" : "primary"}
+          aria-disabled={made || undefined}
+          className={made ? "cursor-default! text-fg-subtle!" : ""}
+          onClick={() => setMade(true)}
+        >
           {made ? "Rule created" : "Create rule"}
         </Button>
       </div>

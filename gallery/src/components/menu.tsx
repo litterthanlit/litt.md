@@ -1043,7 +1043,8 @@ export type MenuProps = {
 
 /** Which side of the button the panel lines up with: its end when the button sits in the last third of its block. */
 function edgeOf(button: HTMLElement): "start" | "end" {
-  const block = button.closest("[data-body], header, main")?.getBoundingClientRect() ?? { left: 0, width: window.innerWidth };
+  /* From the parent: the button carries its own data-body, and is not its own block. */
+  const block = button.parentElement?.closest("[data-body], header, main")?.getBoundingClientRect() ?? { left: 0, width: window.innerWidth };
   const at = button.getBoundingClientRect();
   const along = (at.left + at.width / 2 - block.left) / block.width;
   return (getComputedStyle(button).direction === "rtl" ? 1 - along : along) > 2 / 3 ? "end" : "start";

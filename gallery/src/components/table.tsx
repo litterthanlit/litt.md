@@ -167,7 +167,7 @@ function nextSort(sort: TableSort | null, column: string): TableSort | null {
 
 const HEAD = "sticky top-0 z-10 h-control-md whitespace-nowrap";
 /* The first column stays put while the others scroll, with a hairline at its end once they pass under it. */
-const PIN = "sticky! left-0 in-data-aside:after:absolute in-data-aside:after:inset-y-0 in-data-aside:after:right-0 in-data-aside:after:w-px in-data-aside:after:bg-line";
+const PIN = "sticky! left-0 in-data-aside:after:absolute in-data-aside:after:inset-y-0 in-data-aside:after:right-0 in-data-aside:after:w-px in-data-aside:after:bg-line forced-colors:in-data-aside:after:bg-[CanvasText]";
 
 /** A table of rows and columns, in its own scroll region. */
 export function Table<R extends TableRowData = TableRowData>({
