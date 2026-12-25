@@ -6,6 +6,8 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `composer`, `device-composer`, `rack-composer`, `heat-composer`, `matte-composer`, `plain-composer`, `flat-composer`: At 200% text on a small phone the model shows as its logo, file chips give their name the room, and nothing overlaps.
+- **fixed** `run-list`: On a phone a running row's title takes a second line.
 - **fixed** `date-picker`: The calendar sits in the middle of the phone's sheet.
 - **fixed** `heatmap`: A month's name is left out where the faded edge would cut its letters, and the key lines up with the grid.
 - **fixed** `combobox`: A list that opens above its field no longer covers the label.
