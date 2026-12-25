@@ -42,15 +42,15 @@ const COLOUR = [
   ...STATUS.flatMap((s) => [`--status-${s}-mark`, `--status-${s}-fill`]),
   ...HUES.flatMap((h) => [`--data-${h}`, `--data-${h}-text`]),
 ];
-/* Control and surface are the scale every world reads (Device keeps Press's 4 and 8); the two roles are each world's own. */
-const RADIUS = ["--radius-panel", "--radius-well"];
+/* Control and surface are the scale every world reads (Device keeps Press's 4 and 8); the two roles are each world's own, and so is
+ * the pill: Rack's is 2px, so a world that left it out would take 2px when it is drawn inside a Rack page. */
+const RADIUS = ["--radius-panel", "--radius-well", "--radius-pill"];
 const CONTRACT = [...COLOUR, ...RADIUS];
 
 /* Tokens a component may read in every world and that are one value on purpose. Each entry says why. */
 const GLOBAL = {
   "--radius-control": "the scale every world reads; Device keeps Press's 4px, and the roles below are each world's own",
   "--radius-surface": "see --radius-control",
-  "--radius-pill": "an avatar or an icon-only button is round in every world",
   "--danger-fg": "words on the one danger fill are white or near-black by the fill's own contrast, not the world's palette",
   "--accent-pink": "the pink accent is a customisation every world restates, not a world's identity",
   "--accent-pink-text": "see --accent-pink",

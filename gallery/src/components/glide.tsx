@@ -8,9 +8,9 @@
  *   moves with Motion `y` (a transform) on the responsive tier. Rows sit edge
  *   to edge, so the list never goes dark between them.
  * - It fades in AT the row when it first appears (no travel), and fades out in
- *   place when the pointer leaves (useExit). Touch never glides: a tap snaps.
+ *   place when the pointer leaves (useExit). Touch and the keyboard never glide: a tap or a key snaps.
  * - Mouse: the row nearest the pointer wins, even over a gap or a separator.
- *   Keyboard: it follows the highlighted item.
+ *   Keyboard: it is on the highlighted item at once, with no travel and no fade.
  * - Keyboard-driven highlights also show an inset 1px focus ring for 3:1
  *   visibility. A pointer-driven highlight shows no ring.
  * - Forced colors: the highlight is Highlight, the system's current-item fill, so
@@ -141,11 +141,12 @@ export function useGlide(options: GlideOptions = {}) {
       if (!row || !el) return;
       el.dataset.ring = String(source === "keyboard");
       const first = !shown.current;
-      if (first || index !== current.current || opts?.jump) place(row, first || !!opts?.jump || source === "touch");
+      if (first || index !== current.current || opts?.jump) place(row, first || !!opts?.jump || source !== "pointer");
       if (first) {
         shown.current = true;
         runs.current.o?.stop();
-        runs.current.o = animate(opacity, 1, latest.current.enter);
+        if (source === "keyboard") opacity.jump(1);
+        else runs.current.o = animate(opacity, 1, latest.current.enter);
       }
       current.current = index;
       if (latest.current.options.scroll && source === "keyboard") {

@@ -8,7 +8,7 @@
  *   every world, so a row of tiles lines up whatever the material. Press, here, is the line on the surface itself over one
  *   hairline base, with no box, and the latest value a raised bead (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
  *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
- *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it. Matte
+ *   (worlds/rack/sparkline.tsx) is a column for each value, the latest one solid, or blocks for a week that can be counted. Matte
  *   (worlds/matte/sparkline.tsx) is an ink line with a small dot on the paper. Plain (worlds/plain/sparkline.tsx) is a
  *   1.5px ink line with a square on the latest value.
  * - Marks (Flat): a 2px line with round joins and caps, and a dot on the latest point so today is the strongest mark, as
@@ -63,25 +63,25 @@ export type SparklineTone = {
   dot: string;
   /** The same tone as a background, for Press's bead core. */
   core: string;
-  /** The fill of Device's lit dots, and of Rack's waveform bars. */
+  /** The fill of Device's lit dots, and of Rack's column for the latest value. */
   lit: string;
-  /** Rack's clip: the hue's own tint as a background, or a grey clip. */
+  /** Rack's column: the hue's own tint, or grey. */
   clip: string;
 };
 
 /* Literal class names, so Tailwind sees them: the line in the mark tone, the dot in the stronger -text tone. */
 const HUE: Record<SparklineHue, SparklineTone> = {
-  blue: { line: "stroke-data-blue", dot: "fill-data-blue-text", core: "bg-data-blue-text", lit: "fill-data-blue", clip: "bg-data-blue-tint" },
-  amber: { line: "stroke-data-amber", dot: "fill-data-amber-text", core: "bg-data-amber-text", lit: "fill-data-amber", clip: "bg-data-amber-tint" },
-  teal: { line: "stroke-data-teal", dot: "fill-data-teal-text", core: "bg-data-teal-text", lit: "fill-data-teal", clip: "bg-data-teal-tint" },
-  violet: { line: "stroke-data-violet", dot: "fill-data-violet-text", core: "bg-data-violet-text", lit: "fill-data-violet", clip: "bg-data-violet-tint" },
-  rose: { line: "stroke-data-rose", dot: "fill-data-rose-text", core: "bg-data-rose-text", lit: "fill-data-rose", clip: "bg-data-rose-tint" },
-  sky: { line: "stroke-data-sky", dot: "fill-data-sky-text", core: "bg-data-sky-text", lit: "fill-data-sky", clip: "bg-data-sky-tint" },
-  bubblegum: { line: "stroke-data-bubblegum", dot: "fill-data-bubblegum-text", core: "bg-data-bubblegum-text", lit: "fill-data-bubblegum", clip: "bg-data-bubblegum-tint" },
-  sun: { line: "stroke-data-sun", dot: "fill-data-sun-text", core: "bg-data-sun-text", lit: "fill-data-sun", clip: "bg-data-sun-tint" },
+  blue: { line: "stroke-data-blue", dot: "fill-data-blue-text", core: "bg-data-blue-text", lit: "fill-data-blue", clip: "fill-data-blue-tint" },
+  amber: { line: "stroke-data-amber", dot: "fill-data-amber-text", core: "bg-data-amber-text", lit: "fill-data-amber", clip: "fill-data-amber-tint" },
+  teal: { line: "stroke-data-teal", dot: "fill-data-teal-text", core: "bg-data-teal-text", lit: "fill-data-teal", clip: "fill-data-teal-tint" },
+  violet: { line: "stroke-data-violet", dot: "fill-data-violet-text", core: "bg-data-violet-text", lit: "fill-data-violet", clip: "fill-data-violet-tint" },
+  rose: { line: "stroke-data-rose", dot: "fill-data-rose-text", core: "bg-data-rose-text", lit: "fill-data-rose", clip: "fill-data-rose-tint" },
+  sky: { line: "stroke-data-sky", dot: "fill-data-sky-text", core: "bg-data-sky-text", lit: "fill-data-sky", clip: "fill-data-sky-tint" },
+  bubblegum: { line: "stroke-data-bubblegum", dot: "fill-data-bubblegum-text", core: "bg-data-bubblegum-text", lit: "fill-data-bubblegum", clip: "fill-data-bubblegum-tint" },
+  sun: { line: "stroke-data-sun", dot: "fill-data-sun-text", core: "bg-data-sun-text", lit: "fill-data-sun", clip: "fill-data-sun-tint" },
 };
 /* The quiet default: the line at fg 55% and the dot at full fg, as the single-series Chart does. */
-const QUIET: SparklineTone = { line: "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]", dot: "fill-fg", core: "bg-fg", lit: "fill-field-ink", clip: "bg-surface-3" };
+const QUIET: SparklineTone = { line: "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]", dot: "fill-fg", core: "bg-fg", lit: "fill-field-ink", clip: "fill-slot-fill" };
 const RING: Record<Surface, string> = { canvas: "fill-canvas", "surface-1": "fill-surface-1", "surface-2": "fill-surface-2" };
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
@@ -124,6 +124,8 @@ export type SparklineProps = {
   max?: number;
   /** A name or day for each value, in the same order: "Mon 6". Matte's label says it with the number when a value is pointed at. */
   labels?: string[];
+  /** The names of the last days in `values`, such as seven weekdays. With twice as many whole numbers as names, Rack draws the last ones as one block for each unit and marks the blocks above the same day before. Other worlds draw the line as ever. */
+  days?: string[];
   /** Replaces the generated summary that names the image, such as "Median build time, last 14 days: from 44 s to 41 s, low 37 s, high 46 s". */
   summary?: string;
   /** The surface the sparkline sits on, which the ring behind the dot matches. Cards, tiles and table rows are surface-1. */
@@ -157,6 +159,8 @@ export type SparklineBodyProps = {
   tone: SparklineTone;
   /** The fill that matches the surface, for the ring behind the dot. */
   ring: string;
+  /** The names of the last days, when the caller gave them. */
+  days?: string[];
   className: string;
 };
 
@@ -251,6 +255,7 @@ export function Sparkline({
   labels,
   summary,
   surface = "surface-1",
+  days,
   className = "",
 }: SparklineProps) {
   const [boxRef, width] = useWidth();
@@ -290,6 +295,7 @@ export function Sparkline({
       hued={hue !== undefined}
       tone={hue ? HUE[hue] : QUIET}
       ring={RING[surface]}
+      days={days}
       className={className}
     />
   );

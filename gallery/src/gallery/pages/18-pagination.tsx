@@ -74,12 +74,12 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
   status: i === 1 ? "building" : i % 7 === 3 ? "failed" : "ready",
   at: ago(i),
 }));
+/** A state as people read it: "Ready". */
+const word = (state: string) => state[0]!.toUpperCase() + state.slice(1);
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
-  const material = useMaterial();
-  const plain = material === "plain";
-  const press = material === "press";
+  const plain = useMaterial() === "plain";
   const [page, setPage] = useState(1);
   const size = 5;
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
@@ -90,12 +90,12 @@ function DeploysDemo() {
       { id: "project", label: "Project", cell: (d) => d.site },
       { id: "status", label: "Status", cell: (d) =>
         plain ? (
-          <span className="inline-flex items-center gap-2 capitalize">
+          <span className="inline-flex items-center gap-2">
             <StatusDot tone={d.status === "building" ? "info" : TONE[d.status]} />
-            {d.status}
+            {word(d.status)}
           </span>
         ) : (
-          <Tag status={TONE[d.status]}>{press ? d.status[0]!.toUpperCase() + d.status.slice(1) : d.status}</Tag>
+          <Tag status={TONE[d.status]}>{word(d.status)}</Tag>
         ) },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
@@ -160,7 +160,7 @@ function TakesDemo() {
       <Table aria-label="Takes on Card A"
     columns={[
       { id: "take", label: "Take", cell: (t) => t.name },
-      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{t.status}</Tag> },
+      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{word(t.status)}</Tag> },
       { id: "scene", label: "Scene", cell: (t) => t.scene },
       { id: "recorded", label: "Recorded", numeric: true, cell: (t) => t.at },
     ]}

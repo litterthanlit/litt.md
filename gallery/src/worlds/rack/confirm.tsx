@@ -35,7 +35,7 @@ export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, 
       {/* The passed part: a full-width band scaled from the start edge, so only a transform changes. It ends where the key's far edge does. */}
       <motion.span
         aria-hidden="true"
-        className={"pointer-events-none absolute inset-y-0 left-1 w-[calc(100%-0.5rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]" : "bg-slot-fill forced-colors:bg-[Highlight]")}
+        className={"pointer-events-none absolute inset-y-1 left-1 w-[calc(100%-0.5rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]" : "bg-slot-fill forced-colors:bg-[Highlight]")}
         style={{ scaleX: band }}
       />
       <motion.span
@@ -55,8 +55,8 @@ export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, 
           (disabled
             ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
             : done
-              ? "cursor-default bg-canvas text-fg shadow-(--block-lift)"
-              : "cursor-grab bg-block text-fg shadow-(--block-lift) active:cursor-grabbing active:bg-(--block-hover) active:shadow-(--block-press)")
+              ? "cursor-default bg-canvas text-fg shadow-[inset_var(--block-lift)]"
+              : "cursor-grab bg-block text-fg shadow-[inset_var(--block-lift)] active:cursor-grabbing active:bg-(--block-hover) active:shadow-[inset_var(--block-press)]")
         }
       >
         {done ? (

@@ -19,6 +19,7 @@
  * - Corners: rows are rounded-control, and cards are rounded-surface with the cover inset 4px (concentric), and so are
  *   the chips and tags.
  */
+import { CheckIcon } from "@/components/icons";
 import { byWorld, useMaterial } from "@/motion";
 import { TRAY } from "@/worlds/matte/tag";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
@@ -276,8 +277,9 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         checked={selected}
         onChange={(e) => onSelectedChange(e.target.checked)}
         aria-label={`Select ${project.name}`}
-        className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+        className="peer size-4 cursor-pointer rounded-control accent-fg in-[[data-material=rack]]:appearance-none in-[[data-material=rack]]:bg-slot in-[[data-material=rack]]:checked:bg-fg forced-colors:appearance-auto focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       />
+      <CheckIcon size={12} aria-hidden="true" className="pointer-events-none absolute hidden text-canvas forced-colors:!hidden in-[[data-material=rack]]:peer-checked:block" />
     </label>
   );
   return (

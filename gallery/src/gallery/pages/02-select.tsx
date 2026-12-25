@@ -422,16 +422,16 @@ function TakeListToolbarDemo() {
 /** The note under a field that needs attention. Press draws the error line its text fields do. */
 function DotError({ id, children }: { id: string; children: string }) {
   const press = useMaterial() === "press";
-  /* status-ok: a field's validation note */
+  /* status-ok: a field's validation note, in red where Input's is */
   return (
-    <p id={id} className={"flex items-center gap-2 text-small " + (press ? "text-danger" : "text-fg")}>
+    <p id={id} className={"flex items-center gap-2 text-small " + (press ? "text-danger" : "text-fg in-[[data-material=rack]]:text-danger")}>
       {press ? (
         <>
           <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
           {children}
         </>
       ) : (
-        <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />}>{children}</FieldErrorWords>
+        <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark in-[[data-material=rack]]:hidden" />}>{children}</FieldErrorWords>
       )}
     </p>
   );

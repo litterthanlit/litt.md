@@ -14,6 +14,30 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `settings`: In Matte, Delete Halo Studio is in the danger colour.
 - **fixed** `matter`, `matte-matter`, `media`, `press-media`, `flat-media`, `device-media`, `plain-media`, `rack-media`, `heat-media`, `matte-media`, `states`, `press-states`, `flat-states`, `device-states`, `plain-states`, `rack-states`, `heat-states`, `matte-states`, `switch`, `matte-switch`: In an app that sets no `color-scheme`, Matte's loading blocks and the knob of a switch that is off keep their colours, by day and by night.
 - **changed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: It is called Header, and its page no longer says it is glass.
+- **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
+- **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
+- **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
+- **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
+- **changed** `usage`: Rack shows spend by model, this month against last, with a named key.
+- **changed** `device-rack`, `rack-device-rack`: In Rack, 46px dials and a yellow On key.
+- **changed** `chart`, `rack-chart`, `funnel`, `rack-funnel`, `bar-list`, `rack-bar-list`: Square ink bars, and the Rack line chart has headroom.
+- **changed** `distribution`, `rack-distribution`, `breakdown`, `rack-breakdown`: In Rack, shares and storage are clips.
+- **changed** `gauge`, `rack-gauge`, `plan`, `rack-plan`: In Rack, an arc gauge and a plan as cells.
+- **fixed** `heatmap`, `rack-heatmap`: In Rack, square cells, every day in view, a month stacks on a phone.
+- **changed** `cohort-grid`, `rack-cohort-grid`: In Rack, the whole cell is coloured.
+- **fixed** `clip-launcher`: In Rack, no side stripes, one-line names, every track on a phone.
+- **fixed** `segmented`, `rack-segmented`, `switch`, `rack-switch`, `step-sequencer`: Phone rows and key alignment in Rack.
+- **fixed** `confirm`, `rack-confirm`, `tag`, `rack-tag`, `button`, `rack-button`, `time-scrubber`, `list`, `code-block`, `app-shell`: Rack edges, marks and disabled states.
+- **fixed** `glide`, `menu`, `command-menu`, `rack-glide`: Arrow keys move the highlight at once.
+- **changed** `sparkline`, `rack-sparkline`: In Rack, a column a day.
+- **fixed** `rack-heatmap`: In Rack, a sliding finger reads each day.
+- **changed** `usage`, `progress`, `rack-progress`, `chart`, `rack-chart`: In Rack, one square rail.
+- **fixed** `rack-button`, `rack-select`, `rack-tabs`, `rack-switch`, `rack-checkbox`, `rack-number-field`, `rack-pagination`, `rack-confirm`, `rack-composer`: In Rack, outlines sit inside.
+- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, dialogs included, green done and blue working.
+- **changed** `date-picker`, `combobox`, `rack-tag`, `file-drop`: Rack's own keys, and remove marks always show.
+- **fixed** `message`, `clip-launcher`, `step-sequencer`, `deployment`, `dashboard`, `rack-clip-launcher`, `rack-step-sequencer`: In Rack, spacing, a double line and state words.
+- **fixed** `plan`, `rack-plan`: Rack's cells fit a narrow screen instead of running off it.
+- **changed** `press-funnel`, `press-progress`, `press-glide`, `flat-funnel`, `flat-progress`, `flat-glide`, `device-funnel`, `device-glide`, `plain-funnel`, `plain-progress`, `plain-glide`, `heat-funnel`, `heat-progress`, `heat-glide`, `matte-funnel`, `matte-progress`, `matte-glide`: These install a file that changed for Rack. Nothing else about them changed.
 - **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: In Press a picked day is black everywhere: the booking calendar's chosen day and time take the ink, as the calendar's and the date picker's do, in place of the cobalt edge. Cobalt stays on Book. Open days and times answer the pointer, today has a thin ring by day and by night, and the focus ring stands over its neighbours.
 - **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
 - **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: In Press, the running step is a white key, and marks are green and blue.
@@ -31,6 +55,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `legend`, `press-legend`: Names wrap on a phone.
 - **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
 - **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: In Press, clearer orange, quieter group names, a clear peak label, a cross on every chip.
+- **fixed** `composer`: The model's name sits on its level's line again.
 - **changed** `agent-mark`, `model-logos`, `tag`, `chart`, `callout`, `distribution`, `option-picker`, `product`: The registry's descriptions spell color one way.
 - **fixed** `button`, `plain-button`: In Windows high contrast, Plain's buttons have an edge, so they read as buttons. The ghost stays a bare word.
 - **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Plain, the first series is the full ink, as a single series is, a fifth is told from the other four, and a pointed column keeps its own strengths.
@@ -38,7 +63,6 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `option-picker`, `press-option-picker`, `flat-option-picker`, `device-option-picker`, `plain-option-picker`, `rack-option-picker`, `heat-option-picker`, `matte-option-picker`: Plain's swatches are square.
 - **changed** `matter`, `plain-matter`, `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: In Plain a person is grey initials with no disc and no colour, a photo is square, and a stack stands side by side. Presence marks stay.
 - **changed** `matter`, `plain-matter`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`, `funnel`, `press-funnel`, `flat-funnel`, `device-funnel`, `plain-funnel`, `rack-funnel`, `heat-funnel`, `matte-funnel`, `gauge`, `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `heat-gauge`, `matte-gauge`, `heatmap`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `cohort-grid`, `press-cohort-grid`, `flat-cohort-grid`, `device-cohort-grid`, `plain-cohort-grid`, `rack-cohort-grid`, `heat-cohort-grid`, `matte-cohort-grid`, `sparkline`, `press-sparkline`, `flat-sparkline`, `device-sparkline`, `plain-sparkline`, `rack-sparkline`, `heat-sparkline`, `matte-sparkline`, `legend`, `press-legend`, `flat-legend`, `device-legend`, `plain-legend`, `rack-legend`, `heat-legend`, `matte-legend`: In Plain, charts are four strengths of ink in place of the data colours, by day and by night, and a single series is the ink. Breakdown and Bar list give the strengths by position. Status colours stay.
-- **fixed** `composer`: The model's name sits on its level's line again.
 - **changed** `button`, `plain-button`, `switch`, `plain-switch`, `tabs`, `plain-tabs`, `segmented`, `plain-segmented`, `select`, `plain-select`, `checkbox`, `plain-checkbox`, `tag`, `plain-tag`, `card`, `plain-card`: Plain is only words, with no boxes, brackets or blue.
 - **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: In Plain, ink words and shared status marks, without rules.
 - **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: In Plain, lines between rows and plain words for the pages.
