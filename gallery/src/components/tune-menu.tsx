@@ -219,7 +219,16 @@ export function TuneMenu({
   const activeVal = activeParam ? (values[activeParam.id] ?? activeParam.defaultValue) : 0;
 
   return (
-    <div data-body="heat" className={"grid w-full min-w-0 gap-3 p-2 " + className}>
+    <div
+      data-body="heat"
+      /* The keys are the rows'. A press anywhere else on the slab hands focus to the current row, so they answer. */
+      onMouseDown={(e) => {
+        if ((e.target as Element).closest("button, [role=slider]")) return;
+        e.preventDefault();
+        e.currentTarget.querySelector<HTMLElement>('[role=slider][tabindex="0"]')?.focus({ preventScroll: true });
+      }}
+      className={"grid w-full min-w-0 gap-3 p-2 " + className}
+    >
       <div className="relative min-w-0">
         <span aria-hidden="true" className={FRAME} />
         <div role="group" aria-labelledby={`${uid}-head`} className="@container grid min-w-0 border border-line-strong bg-canvas forced-colors:border">
@@ -228,7 +237,7 @@ export function TuneMenu({
               {title}
             </span>
             {activeParam && (
-              <span className="bg-canvas px-2 py-0.5 font-mono text-caption tabular-nums text-accent-text">
+              <span className="bg-canvas px-2 py-0.5 text-caption tabular-nums text-accent-text">
                 {valueTextOf(activeParam, activeVal)}
               </span>
             )}
@@ -318,11 +327,11 @@ export function TuneMenu({
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-caption text-fg-muted">
-        <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" className="inline-flex items-center gap-1.5 pointer-coarse:hidden">
           <Kbd>↑ ↓</Kbd>
           <span>Choose</span>
         </span>
-        <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+        <span aria-hidden="true" className="inline-flex items-center gap-1.5 pointer-coarse:hidden">
           <Kbd>← →</Kbd>
           <span>Tune</span>
         </span>

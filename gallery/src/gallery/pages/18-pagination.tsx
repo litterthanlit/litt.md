@@ -89,7 +89,7 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}><span className="inline-block in-[[data-material=heat]]:first-letter:uppercase">{d.status}</span></Tag> },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}

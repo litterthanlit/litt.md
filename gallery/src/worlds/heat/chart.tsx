@@ -170,7 +170,7 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
 
   return (
     <svg data-body="heat" width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-      <ChartAxis g={g} labels={labels} font="font-mono" />
+      <ChartAxis g={g} labels={labels} font="font-sans" />
       {crosshair}
       {band && <rect x={round(band.x)} y={round(band.y)} width={round(band.width)} height={round(band.height)} className="fill-surface-1 opacity-75" />}
       {marks}

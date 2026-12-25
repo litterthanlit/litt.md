@@ -195,10 +195,10 @@ export function LapTimer({ track = "Camden Beach sprint", lap = 3, totalLaps = 5
               const running = current ? elapsed - sum(splits) : 0;
               return (
                 <li key={s.id} className="min-w-0">
-                  <span aria-hidden="true" className="flex h-4 bg-line-strong forced-colors:border">
+                  <span aria-hidden="true" className="flex h-4 gap-0.5 bg-line-strong forced-colors:border">
                     {done ? (
                       <>
-                        <span className="min-w-0 flex-1 border-r-2 border-canvas bg-accent-text forced-colors:bg-[CanvasText]" />
+                        <span className="min-w-0 flex-1 bg-accent-text forced-colors:bg-[CanvasText]" />
                         <span className={"w-4 shrink-0 " + tone(deltas[i]!)} />
                       </>
                     ) : (

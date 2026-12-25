@@ -162,7 +162,7 @@ function ToastInspectorDemo() {
     { label: "Matter UI's toast", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -216,7 +216,8 @@ const CARD_EDGE = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]";
 
 function CardVersionsDemo() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
     <div className="@container w-full">
@@ -267,7 +268,8 @@ function CardVersionsDemo() {
 
 function InspectorTile() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
       <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
@@ -327,7 +329,7 @@ function NoticeInspectorDemo() {
     { label: "Matter UI's notice", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -375,7 +377,8 @@ function NoticeInspectorDemo() {
 
 function TakeCardVersionsDemo() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
     <div className="@container w-full">
@@ -424,7 +427,8 @@ function TakeCardVersionsDemo() {
 
 function TakeCardInspectorTile() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
       <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
@@ -484,7 +488,7 @@ function SentNoteInspectorDemo() {
     { label: "Matter UI's note", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -532,7 +536,8 @@ function SentNoteInspectorDemo() {
 
 function PostCardInspectorTile() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
       <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>

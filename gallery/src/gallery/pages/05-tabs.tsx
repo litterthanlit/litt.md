@@ -80,7 +80,7 @@ function Figures({ items, mono = false }: { items: [string, string][]; mono?: bo
       {items.map(([label, value]) => (
         <div key={label} className="grid gap-1">
           <dt className="text-small text-fg-subtle">{label}</dt>
-          <dd className={"text-h3 text-fg" + (mono ? " font-mono tabular-nums" : "")}>{value}</dd>
+          <dd className={"text-h3 text-fg" + (mono ? " font-mono tabular-nums in-[[data-material=heat]]:font-sans" : "")}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -298,7 +298,7 @@ function ProjectTabs() {
               {DEPLOYS.map((d) => (
                 <li key={d.hash} className="flex min-h-control-md items-center gap-3 py-2 text-small">
                   <Result tone={d.tone} />
-                  <span className="font-mono text-caption font-normal text-fg-subtle">{d.hash}</span>
+                  <span className="font-mono tabular-nums in-[[data-material=heat]]:font-sans text-caption font-normal text-fg-subtle">{d.hash}</span>
                   <span className="min-w-0 flex-1 truncate text-fg">{d.message}</span>
                   <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{d.time}</span>
                 </li>
@@ -413,7 +413,7 @@ function TakeTabs() {
               {TAKE_EXPORTS.map((x) => (
                 <li key={x.id} className="flex min-h-control-md items-center gap-3 py-2 text-small">
                   <ExportResult tone={x.tone} />
-                  <span className="font-mono text-caption font-normal text-fg-subtle">{x.format}</span>
+                  <span className="font-mono tabular-nums in-[[data-material=heat]]:font-sans text-caption font-normal text-fg-subtle">{x.format}</span>
                   <span className="min-w-0 flex-1 truncate text-fg">{x.to}</span>
                   <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{x.time}</span>
                 </li>
@@ -502,7 +502,7 @@ function GarageTabs() {
               {GARAGE_SPLITS.map(([what, when]) => (
                 <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
                   <span className="text-fg">{what}</span>
-                  <span className="shrink-0 font-mono tabular-nums text-accent-text">{when}</span>
+                  <span className="shrink-0 font-mono in-[[data-material=heat]]:font-sans tabular-nums text-accent-text">{when}</span>
                 </li>
               ))}
             </Rows>
@@ -518,9 +518,9 @@ function GarageTabs() {
                   <span className="flex w-20 shrink-0 in-[[data-material=matte]]:w-22">
                     {r.tone === "success" ? <Tag status="success">Win</Tag> : r.tone === "danger" ? <Tag status="danger">Busted</Tag> : <Tag status="neutral">Clean</Tag>}
                   </span>
-                  <span className="font-mono text-caption font-normal text-fg-subtle">{r.code}</span>
+                  <span className="font-mono tabular-nums in-[[data-material=heat]]:font-sans text-caption font-normal text-fg-subtle">{r.code}</span>
                   <span className="min-w-0 flex-1 truncate text-fg">{r.event}</span>
-                  <span className="shrink-0 font-mono tabular-nums text-caption font-normal text-fg-subtle">{r.time}</span>
+                  <span className="shrink-0 font-mono in-[[data-material=heat]]:font-sans tabular-nums text-caption font-normal text-fg-subtle">{r.time}</span>
                 </li>
               ))}
             </Rows>

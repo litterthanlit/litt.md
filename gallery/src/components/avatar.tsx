@@ -27,6 +27,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { byWorld, useMaterial } from "@/motion";
 
 /** Whether someone is there. Leave it out for no dot. */
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
@@ -165,6 +166,9 @@ export function Avatar({
   ...rest
 }: AvatarProps) {
   const size = useContext(GroupContext)?.size ?? own;
+  /* Heat's faces are square, as everything of Heat's is. The presence dot stays a dot. */
+  const material = useMaterial();
+  const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none" });
   const tone = hueOf(name);
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
@@ -190,13 +194,14 @@ export function Avatar({
       data-avatar-status={status}
       role="img"
       aria-label={nameOf(name, status)}
-      className={`relative inline-grid shrink-0 select-none place-items-center rounded-pill ${BOX[size]} ${className}`}
+      data-body={material === "heat" ? "heat" : undefined}
+      className={`relative inline-grid shrink-0 select-none place-items-center ${face} ${BOX[size]} ${className}`}
       {...rest}
     >
       {/* The face clips its photo to the circle; the dot sits outside it, on the edge. */}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-pill ${FILL[tone]} ${status ? CUT_DOT[size] : ""}`}
+        className={`absolute inset-0 grid place-items-center overflow-hidden ${face} ${FILL[tone]} ${status ? CUT_DOT[size] : ""}`}
       >
         {photo ? (
           <img
@@ -214,7 +219,7 @@ export function Avatar({
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`}
+          className={`pointer-events-none absolute inset-0 ${face} in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`}
         />
       </span>
       {status && (
@@ -276,7 +281,9 @@ export function AvatarGroup({
     label.length > 1
       ? `${label.slice(0, -1).join(", ")} and ${label[label.length - 1]}`
       : (label[0] ?? "No one");
-  const wrap = "relative inline-flex shrink-0 rounded-pill";
+  /* The round cuts and the overlap are for round faces. Heat's square ones stand side by side. */
+  const square = byWorld(useMaterial(), { press: false, heat: true });
+  const wrap = "relative inline-flex shrink-0 " + (square ? "rounded-none" : "rounded-pill");
   /* Every face but the last drawn is cut where the next one overlaps it. */
   const drawn = shown.length + (more > 0 ? 1 : 0);
   /* isolate keeps the stack's z-index inside the group, so it never rises above a sticky header. A role of img makes the
@@ -287,14 +294,14 @@ export function AvatarGroup({
         role="img"
         aria-label={said}
         {...rest}
-        className={`isolate inline-flex items-center ${className}`}
+        className={`isolate inline-flex items-center ${square ? "gap-1" : ""} ${className}`}
       >
         {shown.map((child, i) => (
           <span
             key={child.key ?? i}
             aria-hidden="true"
             style={{ zIndex: shown.length - i }}
-            className={`${wrap} ${i > 0 ? LAP[size] : ""} ${i < drawn - 1 ? `${CUT_NEXT[size]} ${COVER[size]}` : ""}`}
+            className={`${wrap} ${!square && i > 0 ? LAP[size] : ""} ${!square && i < drawn - 1 ? `${CUT_NEXT[size]} ${COVER[size]}` : ""}`}
           >
             {child}
           </span>
@@ -302,12 +309,12 @@ export function AvatarGroup({
         {more > 0 && (
           <span
             aria-hidden="true"
-            className={`${wrap} ${shown.length > 0 ? LAP[size] : ""}`}
+            className={`${wrap} ${!square && shown.length > 0 ? LAP[size] : ""}`}
           >
             <span
               data-depth-part="avatar"
               data-avatar-more=""
-              className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
+              className={`inline-grid select-none place-items-center ${square ? "rounded-none" : "rounded-pill"} bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
             >
               <span className={`matter-trim ${UNCOVER}`}>+{more}</span>
             </span>

@@ -21,6 +21,7 @@
  *   bar (Press, Device) it is a meter with the share used and the full sentence as its value text and its steps aria-hidden.
  */
 import { byWorld, useMaterial } from "@/motion";
+import { CONTEXT_STEP_HEAT } from "@/worlds/heat/context-meter";
 import { WarningIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { ContextMeterDeviceBody } from "@/worlds/device/context-meter";
@@ -94,6 +95,7 @@ const STEP = [
 
 /* Press, the instrument: the percent stands on the ground over a slot cut into it, the sources steps of one fill. */
 function ContextMeterPressBody({ title, sources, limit, used, free, share, nearly, onCompact, className }: ContextMeterBodyProps) {
+  const steps = byWorld(useMaterial(), { press: STEP, heat: CONTEXT_STEP_HEAT });
   return (
     <div role="group" aria-label={title} data-body="press" className={"group grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3">
@@ -126,7 +128,7 @@ function ContextMeterPressBody({ title, sources, limit, used, free, share, nearl
         className="flex h-2.5 gap-px overflow-hidden rounded-control bg-slot shadow-(--slot-shade) forced-colors:border"
       >
         {sources.map((s, i) => (
-          <span key={s.name} aria-hidden="true" data-part="fill" style={{ flexGrow: s.tokens }} className={"min-w-px forced-colors:bg-[CanvasText] " + STEP[Math.min(i, STEP.length - 1)]} />
+          <span key={s.name} aria-hidden="true" data-part="fill" style={{ flexGrow: s.tokens }} className={"min-w-px forced-colors:bg-[CanvasText] " + steps[Math.min(i, steps.length - 1)]} />
         ))}
         <span aria-hidden="true" style={{ flexGrow: free }} />
       </div>

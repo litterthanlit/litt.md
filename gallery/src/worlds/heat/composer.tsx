@@ -120,7 +120,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
       {uploading ? (
         <>
           <span className="sr-only">, uploading {percent} percent</span>
-          <span aria-hidden="true" className="min-w-[4ch] shrink-0 text-right font-mono text-caption font-normal tabular-nums text-accent-text">
+          <span aria-hidden="true" className="min-w-[4ch] shrink-0 text-right text-caption font-normal tabular-nums text-accent-text">
             {percent}%
           </span>
         </>
@@ -128,7 +128,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 font-mono text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
           </>
         )
       )}
@@ -274,7 +274,7 @@ export function ModelPickerHeat({ trigger, models, value, onPick, levels, level,
                   aria-valuemax={levels.length - 1}
                   aria-valuenow={Math.max(0, at)}
                   aria-valuetext={level}
-                  className="mt-1 -ml-0.5 self-start text-[2.75rem] leading-12 font-title [font-stretch:112%] text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                  className="mt-1 -ml-0.5 self-start text-figure-lg font-title [font-stretch:112%] text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   {level}
                 </div>

@@ -129,7 +129,7 @@ export function PursuitMeter({
   }
 
   return (
-    <div data-body="heat" onKeyDown={interactive ? onKey : undefined} className={"grid w-full min-w-0 gap-3 p-2 " + className}>
+    <div data-body="heat" tabIndex={interactive ? -1 : undefined} onKeyDown={interactive ? onKey : undefined} className={"grid w-full min-w-0 gap-3 p-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus " + className}>
       <div className="relative min-w-0">
         <span aria-hidden="true" className={FRAME} />
         <div className="grid min-w-0 border border-line-strong bg-canvas forced-colors:border">
@@ -145,12 +145,12 @@ export function PursuitMeter({
           <div className="grid gap-3 px-4 py-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <div className="flex items-baseline gap-2.5">
-                <span className="font-mono text-h1 font-title tabular-nums text-accent-text">×{level}</span>
+                <span className="text-h1 font-title tabular-nums text-accent-text">×{level}</span>
                 <span className="text-small font-title text-fg">{LEVEL_NAMES[level]}</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-caption text-fg-subtle">{bountyLabel}</span>
-                <span className="font-mono text-h3 font-title tabular-nums text-fg">
+                <span className="text-h3 font-title tabular-nums text-fg">
                   {groupDigits(Math.max(0, shownBounty))}
                 </span>
               </div>
@@ -183,7 +183,7 @@ export function PursuitMeter({
                   );
                 })}
               </div>
-              <div aria-hidden="true" className="grid grid-cols-5 font-mono text-caption tabular-nums">
+              <div aria-hidden="true" className="grid grid-cols-5 text-caption tabular-nums">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <span key={n} className={"text-center " + (n === level ? "font-title text-accent-text" : "text-fg-subtle")}>
                     ×{n}
@@ -193,7 +193,7 @@ export function PursuitMeter({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-caption text-fg-muted">
-              <span className="font-mono tabular-nums">
+              <span className="tabular-nums">
                 {shownUnits} {shownUnits === 1 ? "unit" : "units"} on tail
               </span>
               {interactive && (
@@ -214,7 +214,7 @@ export function PursuitMeter({
       </div>
 
       {interactive && (
-        <div aria-hidden="true" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-fg-muted">
+        <div aria-hidden="true" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-fg-muted pointer-coarse:hidden">
           <span className="inline-flex items-center gap-1.5">
             <Kbd>-</Kbd>
             <span>Cooldown</span>
