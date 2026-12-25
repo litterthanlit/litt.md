@@ -48,6 +48,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
+- Rack draws the parts as the Breakdown's row of coloured clips, with a colour square and a share beside each name.
 - Matte draws the parts as one low bar with a line of names, and writes no amounts: the bar says what filled it, and pointing at a part turns the figure into its share.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.
