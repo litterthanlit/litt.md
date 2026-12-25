@@ -160,7 +160,7 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
       data-body="press"
       role="group"
       aria-label={label}
-      className={"flex w-fit max-w-full flex-wrap gap-0.5 overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border " + className}
+      className={"flex w-fit max-w-full gap-0.5 overflow-x-auto overscroll-x-contain rounded-control bg-tray p-0.5 pb-1 [scrollbar-width:none] shadow-(--tray-shade) forced-colors:border " + className}
     >
       {items.map((item) => {
         const { shown, hue, last } = item;
@@ -173,7 +173,7 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
             aria-describedby={last ? noteId : undefined}
             aria-keyshortcuts="Alt+Enter"
             className={
-              "matter-target relative inline-flex h-control-sm grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 " +
+              "matter-target relative inline-flex h-control-sm shrink-0 grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 " +
               "whitespace-nowrap select-none text-small [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md forced-colors:border " +
               "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
               (shown ? standing : flush + " forced-colors:border-dashed") +
