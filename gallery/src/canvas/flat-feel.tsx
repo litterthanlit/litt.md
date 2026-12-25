@@ -257,13 +257,13 @@ const OPTIONS: { title: string; feel: string; bends: string; render: () => React
   {
     title: "A · Welcome, in confetti",
     feel: "Joining feels like being welcomed: Subscribe throws a handful of Candy (the eight hues) from under your hand, once, on the 0.28 spring, then it fades.",
-    bends: "R7 (colour off the data: a celebratory moment a hand caused). Shipped instead: your avatar joins the readers on #flat/button, colour as who you are.",
+    bends: "R7 (color off the data: a celebratory moment a hand caused). Shipped instead: your avatar joins the readers on #flat/button, color as who you are.",
     render: () => <SubscribeConfetti />,
   },
   {
     title: "B · A like that pops",
     feel: "Liking a picture feels like a small yes: the heart pops on the 0.28 spring and fills in bubblegum; off keeps its outline (call 7).",
-    bends: "R7 (colour as state, not data) and the icon set (a heart outline is Flat icons' trial, not shipped).",
+    bends: "R7 (color as state, not data) and the icon set (a heart outline is Flat icons' trial, not shipped).",
     render: () => <LikeHeart />,
   },
   {
@@ -281,7 +281,7 @@ const OPTIONS: { title: string; feel: string; bends: string; render: () => React
   {
     title: "E · Reactions in Candy",
     feel: "A reader answering a post feels heard: each reaction wears its own Candy hue, yours turns ink and gives a little burst.",
-    bends: "A new part (Flat's reaction bar from flat-directions), and colour on a control (each reaction's chip). The hue says which reaction, so it is identity, but on chrome.",
+    bends: "A new part (Flat's reaction bar from flat-directions), and color on a control (each reaction's chip). The hue says which reaction, so it is identity, but on chrome.",
     render: () => <Reactions />,
   },
   {
@@ -310,7 +310,7 @@ export function FlatFeelIntro() {
     <section className="grid max-w-[72ch] gap-3">
       <h2 className="text-h3 font-title text-fg">Flat, full of feel: options for Nick</h2>
       <p className="text-small text-fg-muted">
-        Shipped inside the calls: the sunset ramp (v1.20) on the Heatmap, Cohort grid and Gauge, which now walks every step; slots six to eight on every data part; a live Subscribe on #flat/button where you join the readers on the 0.28 spring; and #flat/about in Flat's voice with Candy on its first screen. The six below would each bend an approved call, so they wait for you; C has shipped as Flat heatwave (v1.21), Flat's Progress. Every colour is a shipping token; nothing moves without a hand.
+        Shipped inside the calls: the sunset ramp (v1.20) on the Heatmap, Cohort grid and Gauge, which now walks every step; slots six to eight on every data part; a live Subscribe on #flat/button where you join the readers on the 0.28 spring; and #flat/about in Flat's voice with Candy on its first screen. The six below would each bend an approved call, so they wait for you; C has shipped as Flat heatwave (v1.21), Flat's Progress. Every color is a shipping token; nothing moves without a hand.
       </p>
     </section>
   );

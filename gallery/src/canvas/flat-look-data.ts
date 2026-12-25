@@ -159,7 +159,7 @@ export const LOOKS: Look[] = [
   { id: "today", name: "Today", note: "What Flat ships: the ink as the accent, grey pills on a white page, today's scale.", dataColour: false, accent: "ink", paper: false, space: false },
   {
     id: "data",
-    name: "Colour in the data",
+    name: "Color in the data",
     note: "Controls stay ink. The chart and the sparkline draw in the first data hue, status is a tinted pill with its word, and the picture carries the rest. With Space.",
     dataColour: true,
     accent: "ink",
@@ -195,7 +195,7 @@ export const LOOKS: Look[] = [
   },
   {
     id: "picture",
-    name: "The picture lends its colour",
+    name: "The picture lends its color",
     note: "Paper, with the accent taken from the long exposure in the hero. Pick a palette: the picture and the accent change together. With Space.",
     dataColour: false,
     accent: "picture",
