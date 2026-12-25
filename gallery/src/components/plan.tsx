@@ -48,11 +48,11 @@ export type PlanProps = {
 
 /* ----------------------------------------------------------------- lookups */
 
-/** The icon takes the text color, so the tone is set here: running ink, done grey, failed danger, the rest faint. */
+/** The icon takes the text color, so the tone is set here: the world's now and done marks, failed danger, the rest faint. */
 const ICON_TONE: Record<StepStatus, string> = {
   pending: "text-fg-subtle",
-  running: "text-fg",
-  done: "text-fg-muted",
+  running: "text-now-mark",
+  done: "text-done-mark",
   failed: "text-danger-mark",
   skipped: "text-fg-subtle",
 };

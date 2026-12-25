@@ -90,7 +90,7 @@ type Look = {
 
 /** Everything a status decides. A new status is one row here; nothing else branches on it. */
 const STATUS: Record<RunStatus, Look> = {
-  running: { word: null, hidden: "Running", mark: "running", markTone: "text-fg", titleTone: "text-fg", needsYou: false, action: "stop", voice: null },
+  running: { word: null, hidden: "Running", mark: "running", markTone: "text-now-mark", titleTone: "text-fg", needsYou: false, action: "stop", voice: null },
   "needs-you": {
     word: "Needs you",
     hidden: null,
@@ -101,7 +101,7 @@ const STATUS: Record<RunStatus, Look> = {
     action: null,
     voice: (title) => `${title} needs you`,
   },
-  done: { word: null, hidden: "Done", mark: "done", markTone: "text-fg-muted", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} is done` },
+  done: { word: null, hidden: "Done", mark: "done", markTone: "text-done-mark", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} is done` },
   failed: { word: "Failed", hidden: null, mark: "failed", markTone: "text-danger-mark", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} failed` },
   stopped: { word: null, hidden: "Stopped", mark: "skipped", markTone: "text-fg-subtle", titleTone: "text-fg", needsYou: false, action: "archive", voice: null },
 };

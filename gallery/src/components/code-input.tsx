@@ -18,8 +18,8 @@
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
-import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
-import { FieldFrame } from "@/components/input";
+import { CheckCircleIcon } from "@/components/icons";
+import { FieldErrorWords, FieldFrame } from "@/components/input";
 import { CodeInputDeviceBody } from "@/worlds/device/code-input";
 import { CodeInputFlatBody } from "@/worlds/flat/code-input";
 import { CodeInputHeatBody } from "@/worlds/heat/code-input";
@@ -272,9 +272,8 @@ export function CodeInput({
             />
           </div>
           <p id={noteId} role="status" className={"flex min-h-5 items-center gap-2 text-small in-[[data-material=flat]]:px-0.5 " + (wrong ? "text-danger" : "text-fg-subtle")}>
-            {wrong && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
             {verified && <CheckCircleIcon size={16} aria-hidden="true" className="shrink-0 text-success-mark" />}
-            {wrong ? <span className="min-w-0">{problem}</span> : verified ? <span>Verified.</span> : null}
+            {wrong ? <FieldErrorWords mark>{problem}</FieldErrorWords> : verified ? <span>Verified.</span> : null}
           </p>
         </div>
       </FieldFrame>

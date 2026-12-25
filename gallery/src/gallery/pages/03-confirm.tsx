@@ -285,6 +285,34 @@ function PublishSiteDemo({ method = "slide" }: { method?: "slide" | "hold" }) {
   );
 }
 
+function DeleteDemo() {
+  const [round, setRound] = useState(0);
+  const [said, setSaid] = useState("");
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <div className="grid gap-1">
+        <p className="text-body font-title text-fg">Delete the old Kiln site</p>
+        <p className="text-small text-fg-muted">Its 12 pages and their files go for good.</p>
+      </div>
+      <Confirm key={round} danger label="Slide to delete Kiln" onConfirm={() => setSaid("Kiln deleted.")} />
+      <div className="flex items-center justify-between gap-4">
+        <Status>{said}</Status>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!said}
+          onClick={() => {
+            setRound((r) => r + 1);
+            setSaid("");
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function HoldPublishDemo() {
   return <PublishSiteDemo method="hold" />;
 }
@@ -401,7 +429,8 @@ function HoldDemo() {
 
 export default function ConfirmPage() {
   const [round, reset] = useReplay();
-  const tried = useMaterial() === "matte" ? PUBLISH : "Slide to publish Atelier Nord";
+  const matte = useMaterial() === "matte";
+  const tried = matte ? PUBLISH : "Slide to publish Atelier Nord";
   return (
     <Page meta={meta} docs={docs} study={study}>
       <Stage
@@ -455,6 +484,17 @@ export default function ConfirmPage() {
       >
         <PublishDemo />
       </Stage>
+
+      {matte && (
+        <Stage
+          title="Delete"
+          tier="responsive"
+          code="DeleteDemo"
+          caption="A slide that deletes says so with danger: the slab is red and pulls the red across the track, and the words over it turn white, so they read the whole way. Every other slide stays as it was."
+        >
+          <DeleteDemo />
+        </Stage>
+      )}
 
       <Stage
         title="Hold to confirm"

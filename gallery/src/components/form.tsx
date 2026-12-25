@@ -28,6 +28,7 @@
  */
 import { Children, Fragment, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
 import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
+import { FieldErrorWords } from "@/components/input";
 import { useMaterial } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
@@ -281,8 +282,7 @@ export function Fieldset({ legend, description, error, rows = false, children, d
       {error && (
         /* status-ok: field error */
         <p id={`${id}-error`} className="mt-2 flex items-center gap-2 text-small text-danger">
-          <XCircleIcon aria-hidden="true" className="shrink-0 text-danger-mark" />
-          <span>{error}</span>
+          <FieldErrorWords mark>{error}</FieldErrorWords>
         </p>
       )}
     </fieldset>

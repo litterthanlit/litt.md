@@ -27,10 +27,11 @@ export const docs: PageDocs = {
 </Toaster>
 
 // Then fire from anywhere. A bare toast() works outside React too.
-toast({ message: "Settings saved" });
+toast({ mark: "done", message: "Settings saved" });
 
 // One small action, such as Undo. "keys" shows the key and presses the action from the keyboard.
 toast({
+  mark: "done",
   message: "Removed Open water",
   action: { label: "Undo", keys: "⌘Z", onClick: restore },
 });
@@ -43,7 +44,7 @@ toast.error({
 
 // Inside the Toaster, useToast gives the same toast (and toast.error), plus dismiss and dismissAll.
 const { dismiss } = useToast();
-const id = toast({ message: "Exporting 12 pages" });
+const id = toast({ mark: "done", message: "Exporting 12 pages" });
 dismiss(id);`,
   use: [
     "Something just happened and needs no answer: saved, copied, exported, deployed.",
@@ -97,7 +98,7 @@ function SavedDemo() {
   const { toast } = useToast(); // needs a <Toaster> above it
   return (
     <Launcher>
-      <Button onClick={() => toast({ message: "Settings saved" })}>Save changes</Button>
+      <Button onClick={() => toast({ mark: "done", message: "Settings saved" })}>Save changes</Button>
     </Launcher>
   );
 }
@@ -110,7 +111,7 @@ function UndoDemo() {
       <Button
         onClick={() => {
           setNote(null);
-          toast({ message: "Removed Open water", action: { label: "Undo", keys: "⌘Z", onClick: () => setNote("Open water is back.") } });
+          toast({ mark: "done", message: "Removed Open water", action: { label: "Undo", keys: "⌘Z", onClick: () => setNote("Open water is back.") } });
         }}
       >
         Remove Open water
@@ -119,7 +120,11 @@ function UndoDemo() {
   );
 }
 
-const BURST = ["Images optimised", "Pages exported", "Build queued"];
+const BURST = [
+  { mark: "done", message: "Images optimised" },
+  { mark: "done", message: "Pages exported" },
+  { mark: "working", message: "Build queued" },
+] as const;
 
 function ErrorDemo() {
   const { toast } = useToast(); // needs a <Toaster> above it
@@ -150,7 +155,7 @@ function BurstDemo({
 
   const fire = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
-    timers.current = BURST.map((message, i) => window.setTimeout(() => toast({ message }), i * 180));
+    timers.current = BURST.map((next, i) => window.setTimeout(() => toast(next), i * 180));
   };
 
   return (

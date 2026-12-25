@@ -35,8 +35,8 @@ export type ToolCallStatus = "running" | "done" | "failed" | "waiting" | "denied
 /** The mark each status draws. Literal strings, so Tailwind sees every class. */
 const MARK: Record<ToolCallStatus, StepStatus> = { running: "running", done: "done", failed: "failed", waiting: "pending", denied: "skipped", stopped: "skipped" };
 const TONE: Record<ToolCallStatus, string> = {
-  running: "text-fg",
-  done: "text-fg-muted",
+  running: "text-now-mark",
+  done: "text-done-mark",
   failed: "text-danger-mark",
   waiting: "text-fg-subtle",
   denied: "text-fg-subtle",

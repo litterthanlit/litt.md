@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
-import { Input, TextField, Textarea } from "@/components/input";
+import { Input, TextField, Textarea, FieldErrorWords } from "@/components/input";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -73,7 +73,21 @@ const SCENE = /^[a-z0-9_]+$/i;
 /** A field that starts wrong, and drops its error the moment the value is right. */
 function CheckedField({ label, start, rule, message }: { label: string; start: string; rule: RegExp; message: string }) {
   const [value, setValue] = useState(start);
-  return <TextField label={label} value={value} onValueChange={setValue} spellCheck={false} error={rule.test(value) ? undefined : message} />;
+  /* The error goes the moment the value is right; a new one waits until the field is left. */
+  const [told, setTold] = useState(() => !rule.test(start));
+  return (
+    <TextField
+      label={label}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        if (rule.test(next)) setTold(false);
+      }}
+      onBlur={() => setTold(!rule.test(value))}
+      spellCheck={false}
+      error={told ? message : undefined}
+    />
+  );
 }
 
 function StatesDemo() {
@@ -143,7 +157,7 @@ function InlineFormDemo() {
           aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (error) setError(null);
+            if (error && EMAIL.test(e.target.value.trim())) setError(null);
           }}
         />
         <Button variant="primary" type="submit">
@@ -151,7 +165,7 @@ function InlineFormDemo() {
         </Button>
       </div>
       <p id={noteId} role="status" className={"min-h-5 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-        {error ?? sent}
+        {error ? <FieldErrorWords>{error}</FieldErrorWords> : sent}
       </p>
     </form>
   );
@@ -185,7 +199,7 @@ function BriefDemo() {
         error={error}
         onChange={(e) => {
           setBrief(e.target.value);
-          if (error) setError(null);
+          if (error && e.target.value.trim().length >= 40) setError(null);
         }}
       />
       <div className="flex flex-wrap items-center gap-4">
@@ -279,7 +293,7 @@ function ManualFormDemo() {
           aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (error) setError(null);
+            if (error && EMAIL.test(e.target.value.trim())) setError(null);
           }}
         />
         <Button variant="primary" type="submit">
@@ -287,7 +301,7 @@ function ManualFormDemo() {
         </Button>
       </div>
       <p id={noteId} role="status" className={"min-h-5 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-        {error ?? sent}
+        {error ? <FieldErrorWords>{error}</FieldErrorWords> : sent}
       </p>
     </form>
   );
@@ -399,7 +413,7 @@ function SubscribeFormDemo() {
           aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (error) setError(null);
+            if (error && EMAIL.test(e.target.value.trim())) setError(null);
           }}
         />
         <Button variant="primary" type="submit">
@@ -407,7 +421,7 @@ function SubscribeFormDemo() {
         </Button>
       </div>
       <p id={noteId} role="status" className={"min-h-5 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-        {error ?? sent}
+        {error ? <FieldErrorWords>{error}</FieldErrorWords> : sent}
       </p>
     </form>
   );

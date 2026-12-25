@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
-import { XCircleIcon } from "@/components/icons";
 import {
   addDays,
   BookingCalendar,
@@ -147,8 +147,7 @@ function BookedDemo() {
 function FormError({ id, children }: { id: string; children: string | null }) {
   return children ? (
     <p id={id} className="-mt-4 flex items-center gap-2 px-1 text-small text-fg">
-      <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
-      {children}
+      <FieldErrorWords mark>{children}</FieldErrorWords>
     </p>
   ) : null;
 }

@@ -504,12 +504,15 @@ function AccessDemo() {
 function RenameForm({ name, onSave, onCancel }: { name: string; onSave: (name: string) => void; onCancel: () => void }) {
   const [next, setNext] = useState(name);
   const empty = next.trim() === "";
+  /* Said on leaving or saving, never while typing, and gone once there is a name. */
+  const [told, setTold] = useState(false);
   return (
     <form
       noValidate
       className="grid gap-6"
       onSubmit={(e) => {
         e.preventDefault();
+        setTold(empty);
         if (!empty) onSave(next.trim());
       }}
     >
@@ -517,8 +520,12 @@ function RenameForm({ name, onSave, onCancel }: { name: string; onSave: (name: s
         label="Project name"
         value={next}
         autoComplete="off"
-        error={empty ? "A project needs a name." : undefined}
-        onValueChange={setNext}
+        error={told && empty ? "A project needs a name." : undefined}
+        onValueChange={(value) => {
+          setNext(value);
+          if (value.trim()) setTold(false);
+        }}
+        onBlur={() => setTold(empty)}
       />
       <div className="flex justify-end gap-3">
         <Button onClick={onCancel}>Cancel</Button>
@@ -908,12 +915,15 @@ function CardAccessDemo() {
 function RenameTakeForm({ name, onSave, onCancel }: { name: string; onSave: (name: string) => void; onCancel: () => void }) {
   const [next, setNext] = useState(name);
   const empty = next.trim() === "";
+  /* Said on leaving or saving, never while typing, and gone once there is a name. */
+  const [told, setTold] = useState(false);
   return (
     <form
       noValidate
       className="grid gap-6"
       onSubmit={(e) => {
         e.preventDefault();
+        setTold(empty);
         if (!empty) onSave(next.trim());
       }}
     >
@@ -922,8 +932,12 @@ function RenameTakeForm({ name, onSave, onCancel }: { name: string; onSave: (nam
         spellCheck={false}
         value={next}
         autoComplete="off"
-        error={empty ? "A take needs a name." : undefined}
-        onValueChange={setNext}
+        error={told && empty ? "A take needs a name." : undefined}
+        onValueChange={(value) => {
+          setNext(value);
+          if (value.trim()) setTold(false);
+        }}
+        onBlur={() => setTold(empty)}
       />
       <div className="flex justify-end gap-3">
         <Button onClick={onCancel}>Cancel</Button>

@@ -10,7 +10,9 @@
  */
 import { useCallback, useMemo } from "react";
 import { CommandMenu, type CommandGroup, type CommandItem } from "@/components/command-menu";
-import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { FileIcon, GlobeIcon, MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { useMaterial } from "@/motion";
+import { HEADING_ICONS } from "./parts-list";
 import { pages } from "./registry";
 import { useCustomize, type ThemeChoice } from "./customize-state";
 import { navigate, routeFromHref } from "./route";
@@ -30,15 +32,21 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
   ];
   const actions = themes.filter(([t]) => t !== shownTheme).map(([t, label, icon]) => ({ id: `do:theme-${t}`, label, icon }));
 
-  const row = (part: PartItem & Partial<PartMatch>): CommandItem => ({ id: part.route, label: part.title, note: part.word });
+  /* Matte starts each row with what it is: a part takes its group's icon, the one the list beside the page shows. */
+  const marked = useMaterial() === "matte";
+  const icon = (of: string | undefined) => {
+    const Glyph = marked ? HEADING_ICONS[of as keyof typeof HEADING_ICONS] : undefined;
+    return Glyph ? <Glyph /> : undefined;
+  };
+  const row = (part: PartItem & Partial<PartMatch>): CommandItem => ({ id: part.route, label: part.title, note: part.word, icon: icon(part.category ?? part.section) });
 
   /* The gallery's own pages, which no world's list holds. Inside a world only Docs, in the list, is offered. */
   const listed = new Set(partOrder(material).map((p) => p.id));
   const elsewhere = world
     ? []
     : [
-        { id: "Worlds", heading: "Worlds", items: pages.filter((p) => p.world).map((p) => ({ id: p.id, label: p.title })) },
-        { id: "site", heading: "Pages", items: pages.filter((p) => !p.group && !listed.has(p.id)).map((p) => ({ id: p.id, label: p.title })) },
+        { id: "Worlds", heading: "Worlds", items: pages.filter((p) => p.world).map((p) => ({ id: p.id, label: p.title, icon: marked ? <GlobeIcon /> : undefined })) },
+        { id: "site", heading: "Pages", items: pages.filter((p) => !p.group && !listed.has(p.id)).map((p) => ({ id: p.id, label: p.title, icon: marked ? <FileIcon /> : undefined })) },
       ];
   const theme: CommandGroup = { id: "theme", heading: "Theme", items: actions };
 
@@ -54,7 +62,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
       ...elsewhere,
       theme,
     ];
-  }, [open, material, shownTheme]);
+  }, [open, material, shownTheme, marked]);
 
   const groups = useCallback(
     (query: string): CommandGroup[] => {
@@ -63,7 +71,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
       const rest = [...elsewhere, theme].flatMap((g) => g.items.filter((item) => item.label.toLowerCase().includes(q)));
       return [{ id: "results", heading: "Results", hideHeading: true, items: [...findParts(material, query).map(row), ...rest] }];
     },
-    [resting, material, shownTheme],
+    [resting, material, shownTheme, marked],
   );
 
   const select = (item: CommandItem) => {

@@ -852,6 +852,8 @@
   --status-warning-mark: #FFB224;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #1FA55B;
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: #E3F6EB;
   --status-danger-mark: #E5484D;
   --status-danger-fill: #FDE8E8;
@@ -1488,6 +1490,8 @@
   --status-warning-mark: #FFB224;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: #0E2E1F;
   --status-danger-mark: #FF6A63;
   --status-danger-fill: #3A1416;
@@ -2076,6 +2080,8 @@
     --status-warning-mark: #FFB224;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
+    --status-done-mark: var(--fg-muted);
+    --status-now-mark: var(--fg);
     --status-success-fill: #0E2E1F;
     --status-danger-mark: #FF6A63;
     --status-danger-fill: #3A1416;
@@ -2292,6 +2298,8 @@
   --status-warning-mark: var(--flat-status-warning-mark);
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2504,6 +2512,8 @@
   --status-warning-mark: var(--flat-status-warning-mark);
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2695,6 +2705,8 @@
   --status-warning-mark: var(--matte-status-warning-mark);
   --status-warning-fill: var(--matte-status-warning-fill);
   --status-success-mark: var(--matte-status-success-mark);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--matte-status-success-fill);
   --status-danger-mark: var(--matte-status-danger-mark);
   --status-danger-fill: var(--matte-status-danger-fill);
@@ -3007,6 +3019,8 @@
   --status-warning-mark: var(--device-status-warning-mark);
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--device-status-success-fill);
   --status-danger-mark: var(--device-status-danger-mark);
   --status-danger-fill: var(--device-status-danger-fill);
@@ -3225,6 +3239,8 @@
   --status-warning-mark: var(--plain-status-warning-mark);
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--plain-status-success-fill);
   --status-danger-mark: var(--plain-status-danger-mark);
   --status-danger-fill: var(--plain-status-danger-fill);
@@ -3418,6 +3434,8 @@
   --status-warning-mark: var(--rack-status-warning-mark);
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--rack-status-success-fill);
   --status-danger-mark: var(--rack-status-danger-mark);
   --status-danger-fill: var(--rack-status-danger-fill);
@@ -3600,6 +3618,8 @@
   --status-warning-mark: var(--heat-status-warning-mark);
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--heat-status-success-fill);
   --status-danger-mark: var(--heat-status-danger-mark);
   --status-danger-fill: var(--heat-status-danger-fill);

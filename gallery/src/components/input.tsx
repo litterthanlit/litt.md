@@ -38,9 +38,10 @@
  *   its fill under the cursor reads as pressed.
  */
 import { useId, type FocusEvent, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
+import { XCircleIcon } from "@/components/icons";
 import { byWorld, useMaterial } from "@/motion";
 import { FieldDeviceBody, InputDeviceBody, TextareaDeviceBody } from "@/worlds/device/input";
-import { FieldMatteBody, InputMatteBody, TextareaMatteBody } from "@/worlds/matte/input";
+import { FieldErrorMatteBody, FieldMatteBody, InputMatteBody, TextareaMatteBody } from "@/worlds/matte/input";
 import { FieldFlatBody, InputFlatBody, TextareaFlatBody } from "@/worlds/flat/input";
 import { FieldPlainBody, InputPlainBody, TextareaPlainBody } from "@/worlds/plain/input";
 import { FieldRackBody, InputRackBody, TextareaRackBody } from "@/worlds/rack/input";
@@ -179,6 +180,33 @@ function PressField({ id, labelId, noteId, label, note, error, disabled, childre
       )}
     </div>
   );
+}
+
+type ErrorWordsProps = {
+  /** What is wrong and how to fix it. */
+  children: ReactNode;
+  /** The mark the line has always drawn before its words outside Matte: `true` for the 16px cross, or your own. Matte draws its cross either way. */
+  mark?: boolean | ReactNode;
+};
+
+/* The words as given, after the cross where the line has one. */
+function PressErrorWords({ children, mark }: ErrorWordsProps) {
+  if (!mark) return children;
+  return (
+    <>
+      {mark === true ? <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" /> : mark}
+      <span className="min-w-0">{children}</span>
+    </>
+  );
+}
+
+/**
+ * What goes inside a field's error line. The line itself (its id, its live role, its danger colour) is the caller's, so
+ * it stays tied to the field. Matte draws its one look, a small cross and the words; elsewhere the words are as given.
+ */
+export function FieldErrorWords(props: ErrorWordsProps) {
+  const Body = byWorld(useMaterial(), { press: PressErrorWords, matte: FieldErrorMatteBody });
+  return <Body {...props} />;
 }
 
 /** The label above a control and the note under it, in the world's layout. TextField, Textarea and Select all use it. */

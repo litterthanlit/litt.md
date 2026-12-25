@@ -67,6 +67,7 @@ function PhotosDemo() {
     setPhotos((all) => all.filter((p) => !gone.includes(p)));
     setSelected([]);
     toast({
+      mark: "done",
       message: gone.length === 1 ? "1 photo deleted" : `${gone.length} photos deleted`,
       action: {
         label: "Undo",
@@ -112,7 +113,7 @@ function PhotosDemo() {
         })}
       </div>
       <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
-        <Button variant="ghost" onClick={() => toast({ message: selected.length === 1 ? "1 photo shared" : `${selected.length} photos shared` })}>
+        <Button variant="ghost" onClick={() => toast({ mark: "done", message: selected.length === 1 ? "1 photo shared" : `${selected.length} photos shared` })}>
           Share
         </Button>
         <Button variant="danger" onClick={remove}>

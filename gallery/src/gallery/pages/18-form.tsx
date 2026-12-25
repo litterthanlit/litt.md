@@ -131,6 +131,7 @@ function ShippingDemo() {
             autoComplete={f.autoComplete}
             className={f.className}
             error={errors.find((e) => e.id === `${uid}-${f.key}`)?.message}
+            onValueChange={(value) => value.trim() && setErrors((list) => list.filter((e) => e.id !== `${uid}-${f.key}`))}
           />
         ))}
       </FormSection>
@@ -149,7 +150,13 @@ function StudioDemo() {
   const uid = useId();
   const [errors, setErrors] = useState<FormError[]>([]);
   const [saving, setSaving] = useState(false);
-  const field = (key: string) => ({ id: `${uid}-${key}`, name: key, error: errors.find((e) => e.id === `${uid}-${key}`)?.message });
+  const field = (key: "studio" | "billing") => ({
+    id: `${uid}-${key}`,
+    name: key,
+    error: errors.find((e) => e.id === `${uid}-${key}`)?.message,
+    /* The error goes the moment the value is right. */
+    onValueChange: (value: string) => (key === "studio" ? value.trim() : EMAIL.test(value.trim())) && setErrors((list) => list.filter((e) => e.id !== `${uid}-${key}`)),
+  });
 
   return (
     <Form

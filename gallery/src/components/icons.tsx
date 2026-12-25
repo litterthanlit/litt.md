@@ -159,8 +159,8 @@ export type StepStatus = "pending" | "running" | "done" | "failed" | "skipped";
 /**
  * The status mark for steps and tool calls: an empty ring (pending), a ring half filled (running, never spinning or
  * pulsing), a dashed ring (skipped), and a filled disc with the check (done) or the x (failed) cut out. It takes the
- * text color, so the caller sets the tone (--fg for running, --fg-muted for done, --danger for failed, --fg-subtle for
- * pending and skipped). Decorative: say the status in words beside it.
+ * text color, so the caller sets the tone (text-now-mark for running, text-done-mark for done, text-danger-mark for failed, --fg-subtle
+ * for pending and skipped; each world decides how loud now and done are). Decorative: say the status in words beside it.
  */
 export function StatusIcon({ status, ...p }: IconProps & { status: StepStatus }) {
   const mask = useId().replace(/[^\w-]/g, "");

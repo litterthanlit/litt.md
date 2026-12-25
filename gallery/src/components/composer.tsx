@@ -137,6 +137,8 @@ export type FileChipBodyProps = {
   name: string;
   /** The formatted size, or null when there is none to show. */
   sizeText: string | null;
+  /** True once an upload that was followed has reached 100. A file given no progress has neither. */
+  done: boolean;
   /** True while the upload is below 100. */
   uploading: boolean;
   /** The rounded percent, 0 to 100. */
@@ -208,6 +210,7 @@ export function FileChip({ name, size, progress, preview, onRemove, className = 
     <Body
       name={name}
       sizeText={size !== undefined ? formatSize(size) : null}
+      done={progress !== undefined && progress >= 100}
       uploading={progress !== undefined && progress < 100}
       percent={percent}
       preview={preview}

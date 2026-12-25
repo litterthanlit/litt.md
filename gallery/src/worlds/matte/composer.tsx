@@ -16,7 +16,7 @@ import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/components/button";
 import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
-import { ArrowUpIcon, CheckIcon, FileIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
+import { ArrowUpIcon, CheckIcon, FileIcon, MicIcon, PlusIcon, StatusIcon, StopIcon, XIcon } from "@/components/icons";
 import { useMotionDial } from "@/motion";
 
 const PAPER =
@@ -121,7 +121,7 @@ const REMOVE =
 const REACHED = "[@media(hover:hover)_and_(pointer:fine)]:not-group-hover/chip:not-group-focus-within/chip:opacity-0 ";
 
 /** Matte, an attachment: a picture is a small picture, any other file is its name on a grey slip. */
-export function FileChipMatteBody({ name, sizeText, uploading, percent, preview, onRemove, className }: FileChipBodyProps) {
+export function FileChipMatteBody({ name, sizeText, done, uploading, percent, preview, onRemove, className }: FileChipBodyProps) {
   const said = uploading && <span className="sr-only">, uploading {percent} percent</span>;
   if (preview)
     return (
@@ -138,7 +138,14 @@ export function FileChipMatteBody({ name, sizeText, uploading, percent, preview,
     );
   return (
     <span data-body="matte" className={["group/chip relative inline-flex h-9 max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-control bg-surface-2 ps-3 text-small text-fg", onRemove ? "pe-3 pointer-coarse:pe-2" : "pe-3", className].join(" ")}>
-      <FileIcon size={14} className="shrink-0 text-fg-muted" />
+      {/* While it goes up, a blue half disc; once it is in, a green check; a file that was never uploaded keeps its page. */}
+      {uploading ? (
+        <StatusIcon status="running" size={14} aria-hidden="true" className="shrink-0 text-now-mark" />
+      ) : done ? (
+        <StatusIcon status="done" size={14} aria-hidden="true" className="shrink-0 text-done-mark" />
+      ) : (
+        <FileIcon size={14} className="shrink-0 text-fg-muted" />
+      )}
       <span className="min-w-0 truncate">{name}</span>
       {said}
       {!uploading && sizeText !== null && <span className="shrink-0 tabular-nums text-fg-muted">{sizeText}</span>}
@@ -155,7 +162,7 @@ export function FileChipMatteBody({ name, sizeText, uploading, percent, preview,
 function Uploaded({ percent, className }: { percent: number; className: string }) {
   return (
     <span aria-hidden="true" className={"h-0.5 overflow-hidden rounded-pill bg-surface-3 " + className}>
-      <span style={{ width: `${percent}%` }} className="block h-full rounded-pill bg-accent" />
+      <span style={{ width: `${percent}%` }} className="block h-full rounded-pill bg-now-mark" />
     </span>
   );
 }

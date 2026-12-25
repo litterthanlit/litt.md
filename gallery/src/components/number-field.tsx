@@ -36,7 +36,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentProps,
 import { animate } from "motion/react";
 import { byWorld, useFun, useMaterial } from "@/motion";
 import { MinusIcon, PlusIcon } from "@/components/icons";
-import { FieldFrame, selectOnEnter } from "@/components/input";
+import { FieldErrorWords, FieldFrame, selectOnEnter } from "@/components/input";
 import { NumberFieldDeviceBody } from "@/worlds/device/number-field";
 import { NumberFieldFlatBody } from "@/worlds/flat/number-field";
 import { NumberFieldRackBody } from "@/worlds/rack/number-field";
@@ -432,7 +432,7 @@ export function NumberField({
           {field}
           {note && (
             <p id={noteId} className="text-small text-danger">
-              {note}
+              <FieldErrorWords>{note}</FieldErrorWords>
             </p>
           )}
         </div>

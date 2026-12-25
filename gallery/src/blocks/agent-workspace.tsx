@@ -762,7 +762,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     });
     const finishId = window.setTimeout(() => {
       setSweeping(false);
-      toast({ message: "Studio sweep complete" });
+      toast({ mark: "done", message: "Studio sweep complete" });
     }, SWEEP_STAGES.length * 950 + 250);
     sweepTimersRef.current.push(finishId);
   };
@@ -792,7 +792,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     prTimersRef.current.push(
       window.setTimeout(() => {
         setPrStage("ready");
-        toast({ message: "PR #194 ready to merge" });
+        toast({ mark: "needs-you", message: "PR #194 ready to merge" });
       }, 2100 + INITIAL_PR_CHECKS.length * 1050 + 180),
     );
   };
@@ -803,7 +803,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     prTimersRef.current.push(
       window.setTimeout(() => {
         setPrStage("merged");
-        toast({ message: "PR #194 merged into main" });
+        toast({ mark: "done", message: "PR #194 merged into main" });
       }, 1250),
     );
   };
@@ -824,7 +824,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
       }),
     );
     setPrPatchNotes((prev) => ({ ...prev, [fileId]: note }));
-    toast({ message: "Patch applied" });
+    toast({ mark: "done", message: "Patch applied" });
   };
 
   /* Review queue helpers */
@@ -837,6 +837,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
       updateReview(item.id, (r) => ({ ...r, status: "done" }));
       setBusyReviewId(null);
       toast({
+        mark: "done",
         message: `${item.actionLabel} completed: "${item.title}"`,
         action: { label: "Undo", keys: "⌘Z", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
       });
@@ -845,12 +846,13 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   const snoozeReview = (item: ReviewItem, until: string) => {
     updateReview(item.id, (r) => ({ ...r, status: "snoozed", snoozedUntil: until }));
-    toast({ message: `Snoozed until ${until}` });
+    toast({ mark: "done", message: `Snoozed until ${until}` });
   };
 
   const dismissReview = (item: ReviewItem) => {
     updateReview(item.id, (r) => ({ ...r, status: "dismissed" }));
     toast({
+      mark: "done",
       message: `Dismissed "${item.title}"`,
       action: { label: "Undo", keys: "⌘Z", onClick: () => updateReview(item.id, (r) => ({ ...r, status: "pending" })) },
     });
@@ -918,7 +920,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
           );
           if (sIdx === steps.length - 1) {
             setWorkersRunning(false);
-            toast({ message: "All 3 workers finished" });
+            toast({ mark: "done", message: "All 3 workers finished" });
           }
         }, ms),
       );
@@ -927,7 +929,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   const steerWorker = (id: string, instruction: string) => {
     setWorkers((prev) => prev.map((w) => (w.id === id ? { ...w, task: instruction } : w)));
-    toast({ message: "Redirected worker" });
+    toast({ mark: "done", message: "Redirected worker" });
   };
 
   const stopWorker = (id: string) => {
@@ -961,7 +963,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               },
         ),
       );
-      toast({ message: "Release 0.7 shipped" });
+      toast({ mark: "done", message: "Release 0.7 shipped" });
     }, 1600);
   };
 
@@ -2140,7 +2142,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       checked={auto.enabled}
                       onCheckedChange={(checked) => {
                         setAutomations((prev) => prev.map((a) => (a.id === auto.id ? { ...a, enabled: checked } : a)));
-                        toast({ message: `${auto.name} ${checked ? "enabled" : "paused"}` });
+                        toast({ mark: "done", message: `${auto.name} ${checked ? "enabled" : "paused"}` });
                       }}
                       className="min-w-0"
                       label={
@@ -2209,7 +2211,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                       checked={on}
                       onCheckedChange={(checked) => {
                         setConnectedIds((prev) => (checked ? [...prev, item.id] : prev.filter((id) => id !== item.id)));
-                        toast({ message: `${item.name} ${checked ? "connected" : "disconnected"}` });
+                        toast({ mark: "done", message: `${item.name} ${checked ? "connected" : "disconnected"}` });
                       }}
                       className="min-w-0"
                       label={
