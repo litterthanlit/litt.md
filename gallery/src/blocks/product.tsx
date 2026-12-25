@@ -9,14 +9,16 @@
  * price under it at the body size (a sale is the old price struck through and a neutral tag, never red), the options,
  * the quantity and Add to cart, the page's one accent fill. The rest folds into an accordion.
  *
- * Picking a frame shows that frame's picture. A pick that is sold out says so in the legend, and Add to cart becomes
- * a disabled Sold out. Add to cart says Added for two seconds, the cart's count rolls and a toast says what was added
- * with View cart; the cart does not open by itself. Every picture opens the lightbox; opening it, or the cart, is the
- * page's one expressive moment. Mount the Toaster once near your root.
+ * The first picture hangs in the frame picked, drawn round the art in its swatch's color, on a white mat. A product
+ * with no Frame option, or a variant with a picture of its own (your photograph of that frame), shows its pictures as
+ * they are. A pick that is sold out says so in the legend, and Add to cart becomes a disabled Sold out. Add to cart
+ * says Added for two seconds, the cart's count rolls and a toast says what was added with View cart; the cart does not
+ * open by itself. Every picture opens the lightbox; opening it, or the cart, is the page's one expressive moment. Mount
+ * the Toaster once near your root.
  *
  * Under Matte it is a page of its own (worlds/matte/product.tsx): the print in its frame, drawn around the art, beside
- * the title, the sizes, the frame colours and one full-width Add to cart. A product passed to it under Matte gives the
- * art alone as its pictures, not a photograph of the frame. The cart, the picks and the lightbox are the ones here.
+ * the title, the sizes, the frame colours and one full-width Add to cart. Give it the art alone as the pictures, not a
+ * photograph of the frame. The cart, the picks and the lightbox are the ones here.
  */
 import { useState } from "react";
 import { Accordion } from "@/components/accordion";
@@ -30,18 +32,15 @@ import { OptionPicker } from "@/components/option-picker";
 import { Price, type Money } from "@/components/price";
 import { byWorld, useMaterial } from "@/motion";
 import { ProductMatteBody } from "@/worlds/matte/product";
-import { defaultPicks, findVariant, optionsFor, type Product, type ProductImage } from "@/components/product-card";
+import { defaultPicks, findVariant, frameColor, optionsFor, PrintFrame, type Product, type ProductImage } from "@/components/product-card";
 import { toast } from "@/components/toast";
 import { Heading } from "@/components/framed";
 
 /* ----------------------------------------------------------------- data */
 
-/* Drawn stand-ins for a store's photographs of a print: a sun low over the ground, on a mat, in a frame. SVGs, so the
-   page fetches nothing; named colors for the art, because it is a picture, not the interface. Replace every picture
-   below with your product's. */
+/* Drawn stand-ins for a print's pictures: a sun low over the ground. SVGs, so the page fetches nothing; named
+   colors for the art, because it is a picture, not the interface. Replace every picture below with your product's. */
 type Scene = { sky: string; glow: string; ground: string; core: string; rim: string };
-/** The frame's edge in the drawing, so a white frame keeps its shape on a pale ground. */
-const EDGE = "black";
 
 function scene(s: Scene) {
   return (
@@ -55,14 +54,6 @@ function scene(s: Scene) {
 const svg = (body: string, w: number, h: number, box: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='${box}'>${body}</svg>`)}`;
 
-/** The print in a frame on a mat, centred on a clear ground, so the picture's own frame shows through. */
-const framed = (s: Scene, wood: string) =>
-  svg(
-    `<rect x='130' y='130' width='540' height='675' fill='${wood}' stroke='${EDGE}' stroke-opacity='.12'/>` +
-      `<rect x='154' y='154' width='492' height='627' fill='whitesmoke'/>` +
-      `<g transform='translate(194 194) scale(1.03)'>${scene(s)}</g>`,
-    1200, 1500, "0 0 800 1000",
-  );
 /** The print alone, edge to edge. */
 const bare = (s: Scene) => svg(scene(s), 1200, 1500, "0 0 400 500");
 /** A close look at the sun and its grain. */
@@ -85,16 +76,8 @@ const SIZES = [
 const SOLD_OUT = ["A1 / Walnut", "A3 / White"];
 const eur = (amount: number): Money => ({ amount, currencyCode: "EUR" });
 
-/** The drawn photographs with the frame in them, so a page that draws the frame can tell them from yours. */
-const DRAWN_FRAMED = new WeakSet<ProductImage>();
-const picture = (frame: (typeof FRAMES)[number]): ProductImage => {
-  const image = { src: framed(RED_SUN, frame.color), alt: `Red sun, framed in ${frame.value.toLowerCase()}, on a white mat`, width: 1200, height: 1500 };
-  DRAWN_FRAMED.add(image);
-  return image;
-};
-
 /** The product, as the shopify item's toProduct gives it. Load yours. */
-const PRODUCT: Product = {
+export const PRODUCT: Product = {
   id: "red-sun",
   handle: "red-sun",
   title: "Red sun",
@@ -102,7 +85,6 @@ const PRODUCT: Product = {
   description:
     "A red sun fading to pale pink, low over a white ground under a brown sky. Painted in the studio, then printed on 310 gsm cotton rag with archival pigment inks.",
   images: [
-    picture(FRAMES[1]!),
     { src: bare(RED_SUN), alt: "Red sun, the print alone: a red sun fading to pink over a pale ground", width: 1200, height: 1500 },
     { src: detail(RED_SUN), alt: "A close look at the sun's edge and the grain of the print", width: 1200, height: 1500 },
   ],
@@ -117,16 +99,8 @@ const PRODUCT: Product = {
       available: !SOLD_OUT.includes(`${s.value} / ${f.value}`),
       price: eur(s.price),
       options: { Size: s.value, Frame: f.value },
-      image: picture(f),
     })),
   ),
-};
-
-/** The same product where the page draws the frame itself: the art alone, with no framed photographs. */
-export const ART_ALONE: Product = {
-  ...PRODUCT,
-  images: PRODUCT.images.filter((image) => !DRAWN_FRAMED.has(image)),
-  variants: PRODUCT.variants.map(({ image, ...variant }) => (image && !DRAWN_FRAMED.has(image) ? { ...variant, image } : variant)),
 };
 
 /** Where the page sits. Point the links at your routes. */
@@ -150,8 +124,7 @@ export function useProduct(product: Product) {
   const [picks, setPicks] = useState(() => defaultPicks(product));
   const [open, setOpen] = useState<number | null>(null);
   const variant = findVariant(product, picks);
-  /* The picked frame's picture leads; the others follow. */
-  /* A store's product may have no picture at all. */
+  /* The picked variant's own picture leads, where it has one; the others follow. A product may have no picture at all. */
   const images = [variant?.image ?? product.images[0], ...product.images.slice(1)].filter((image) => image !== undefined);
 
   const add = async (quantity = 1) => {
@@ -178,6 +151,34 @@ export function useProduct(product: Product) {
 function ProductSpread({ product = PRODUCT }: { product?: Product }) {
   const { cart, checkout, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
   const [quantity, setQuantity] = useState<number | null>(1);
+  /* The frame is drawn only where the store has no picture of the variant to show it. */
+  const wood = variant?.image ? undefined : frameColor(product, picks);
+
+  const picture = (image: ProductImage, i: number, sizes: string) => {
+    const framed = i === 0 && wood !== undefined;
+    const media = (
+      <Media
+        src={image.src}
+        srcSet={image.srcSet}
+        sizes={sizes}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        /* A framed print is shown whole; the others share one shape. */
+        ratio={framed && image.width && image.height ? image.width / image.height : "4/5"}
+        radius={framed ? "none" : "surface"}
+        priority={i === 0}
+        onOpen={() => setOpen(i)}
+      />
+    );
+    return framed ? (
+      <PrintFrame color={wood} className="shadow-float">
+        {media}
+      </PrintFrame>
+    ) : (
+      media
+    );
+  };
 
   return (
     <article className="@container mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] gap-8">
@@ -187,22 +188,24 @@ function ProductSpread({ product = PRODUCT }: { product?: Product }) {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 @min-[40rem]:grid-cols-2 @min-[56rem]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] @min-[56rem]:gap-12">
-        {/* Wide: the pictures stacked in the wider column. Narrow: a carousel of one and a peek. */}
-        <div className="hidden gap-4 @min-[40rem]:grid">
+        {/* Wide: the pictures stacked in the wider column. Narrow: a carousel of one and a peek, or the one picture alone. */}
+        <div className="hidden content-start gap-4 @min-[40rem]:grid">
           {images.map((image, i) => (
-            <Media key={i} src={image.src} alt={image.alt} width={image.width} height={image.height} ratio="4/5" priority={i === 0} onOpen={() => setOpen(i)} />
+            <div key={i}>{picture(image, i, "(min-width: 72rem) 40rem, 50vw")}</div>
           ))}
         </div>
-        <Carousel label={`Pictures of ${product.title}`} perView="one" className="@min-[40rem]:hidden">
-          <CarouselContent>
-            {images.map((image, i) => (
-              <CarouselItem key={i}>
-                <Media src={image.src} alt={image.alt} width={image.width} height={image.height} ratio="4/5" priority={i === 0} onOpen={() => setOpen(i)} />
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          {images.length > 1 && <CarouselControls />}
-        </Carousel>
+        {images.length > 1 ? (
+          <Carousel label={`Pictures of ${product.title}`} perView="one" className="@min-[40rem]:hidden">
+            <CarouselContent>
+              {images.map((image, i) => (
+                <CarouselItem key={i}>{picture(image, i, "90vw")}</CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselControls />
+          </Carousel>
+        ) : (
+          images[0] && <div className="@min-[40rem]:hidden">{picture(images[0], 0, "90vw")}</div>
+        )}
 
         <div className="grid content-start gap-8 @min-[40rem]:sticky @min-[40rem]:top-8 @min-[40rem]:self-start">
           <header className="grid gap-1">

@@ -34,7 +34,7 @@ export const docs: PageDocs = {
 // A button that opens a larger view.
 <Media src="/work/atlas/moss.jpg" alt="Moss on a wall, close up" ratio="4/5" onOpen={() => setOpen(0)} />`,
   use: [
-    "Any image in the page flow: a screenshot in a case study, a photograph in a portfolio, a poster in an article.",
+    "Any image in the page flow: a screenshot in a case study, a painting in a portfolio, a poster in an article.",
     "A card's cover or a carousel's slide, where every frame should keep one shape however the images were cropped.",
     "An image someone should be able to see larger. Give it onOpen and a Lightbox.",
     "A video with its own controls, or drawn art, as children: the frame, the radius and the hairline stay.",
@@ -42,7 +42,7 @@ export const docs: PageDocs = {
   skip: [
     "A person or a company's mark. That is an Avatar, which falls back to initials.",
     "An icon. Icons are 16px strokes in the text color, not pictures.",
-    "A background behind text. Text over a photograph fails contrast somewhere in it; put the text beside or under the image.",
+    "A background behind text. Text over a picture fails contrast somewhere in it; put the text beside or under the image.",
     "A video that plays on its own. Nothing loops or plays without being asked: give the video controls.",
   ],
   keyboard: [

@@ -97,7 +97,7 @@ export const study: PageStudy = {
 
 export default function CardTossPage() {
   return (
-    <Page meta={meta} docs={docs} study={study} tile={<CardToss />}>
+    <Page meta={meta} docs={docs} study={study} tile={<CardToss cards={CARDS} label="Picture stack" />}>
       <Stage title="Picture stack" tier="responsive" code="StackDemo" caption="Flick the top card off either side. Short of a throw it springs back; Undo brings the last one back and Shuffle again deals them anew.">
         <StackDemo />
       </Stage>

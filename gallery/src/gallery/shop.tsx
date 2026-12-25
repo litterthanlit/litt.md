@@ -95,7 +95,7 @@ export const CART_SEED: CartItem[] = [
 ];
 
 /**
- * A print as it would be photographed for a store: the plate at its own shape, on a mat in a frame, on the cover's
+ * A print as a store shows it: the plate at its own shape, on a mat in a frame, on the cover's
  * ground. Drawn, not cropped, because a print is sold whole. `frame` is the frame's name; without one the print is
  * shown unframed on its mat.
  */

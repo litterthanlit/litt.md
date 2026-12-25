@@ -36,7 +36,7 @@ export const docs: PageDocs = {
   skip: [
     "Another world's page. DitherCards belongs to Depth's grey ground and white paper, and needs data-material=\"flat\" on <html>.",
     "Many projects. Use a grid of cards; three or four pictures that move are the most a row should hold.",
-    "Real photographs or screenshots. Use a card with its image.",
+    "Real pictures or screenshots. Use a card with its image.",
   ],
   keyboard: [
     [["Tab"], "Moves from card to card; the card with focus lifts and rings."],

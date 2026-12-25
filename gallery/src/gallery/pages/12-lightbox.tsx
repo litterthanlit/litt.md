@@ -26,19 +26,19 @@ import { Media } from "@/components/media";
 const [open, setOpen] = useState<number | null>(null);
 
 // Each image opens the lightbox on itself.
-{photos.map((p, i) => (
+{pictures.map((p, i) => (
   <Media key={p.src} src={p.thumb} alt={p.alt} ratio="1/1" onOpen={() => setOpen(i)} />
 ))}
 
 // width and height give each frame its shape before the image loads.
 <Lightbox
   label="Atlas, landscapes"
-  items={photos.map((p) => ({ src: p.src, alt: p.alt, caption: p.caption, width: p.width, height: p.height }))}
+  items={pictures.map((p) => ({ src: p.src, alt: p.alt, caption: p.caption, width: p.width, height: p.height }))}
   index={open}
   onIndexChange={setOpen}
 />`,
   use: [
-    "Images people want to see larger than the page shows them: photographs in a portfolio, screenshots in a case study.",
+    "Images people want to see larger than the page shows them: paintings in a portfolio, screenshots in a case study.",
     "A set to look through one by one, opened from a grid of thumbnails or a carousel.",
   ],
   skip: [
@@ -62,20 +62,20 @@ const [open, setOpen] = useState<number | null>(null);
   ],
 };
 
-const PHOTOS: LightboxItem[] = SERIES.map(({ src, srcSet, alt, name, width, height }) => ({ src, srcSet, alt, caption: `${name}, 2026`, width, height }));
+const PICTURES: LightboxItem[] = SERIES.map(({ src, srcSet, alt, name, width, height }) => ({ src, srcSet, alt, caption: `${name}, 2026`, width, height }));
 
 function GridDemo() {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>
       <ul aria-label="Field studies" className="grid w-full max-w-3xl grid-cols-2 gap-4 sm:grid-cols-3">
-        {PHOTOS.map((photo, i) => (
-          <li key={photo.alt}>
-            <Media src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 40rem) 16rem, 50vw" alt={photo.alt} ratio="1/1" onOpen={() => setOpen(i)} />
+        {PICTURES.map((picture, i) => (
+          <li key={picture.alt}>
+            <Media src={picture.src} srcSet={picture.srcSet} sizes="(min-width: 40rem) 16rem, 50vw" alt={picture.alt} ratio="1/1" onOpen={() => setOpen(i)} />
           </li>
         ))}
       </ul>
-      <Lightbox label="Field studies" items={PHOTOS} index={open} onIndexChange={setOpen} />
+      <Lightbox label="Field studies" items={PICTURES} index={open} onIndexChange={setOpen} />
     </>
   );
 }
@@ -88,9 +88,9 @@ function ShapesDemo() {
   return (
     <>
       <ul aria-label="Field studies, mixed shapes" className="flex w-full max-w-3xl flex-wrap items-end justify-center gap-4">
-        {MIXED.map((photo, i) => (
-          <li key={photo.alt} className={i === 1 ? "w-full sm:w-72" : "w-32 sm:w-40"}>
-            <Media src={photo.src} srcSet={photo.srcSet} sizes={i === 1 ? "(min-width: 40rem) 18rem, 100vw" : "10rem"} alt={photo.alt} ratio="auto" onOpen={() => setOpen(i)} />
+        {MIXED.map((picture, i) => (
+          <li key={picture.alt} className={i === 1 ? "w-full sm:w-72" : "w-32 sm:w-40"}>
+            <Media src={picture.src} srcSet={picture.srcSet} sizes={i === 1 ? "(min-width: 40rem) 18rem, 100vw" : "10rem"} alt={picture.alt} ratio="auto" onOpen={() => setOpen(i)} />
           </li>
         ))}
       </ul>
@@ -108,9 +108,9 @@ function SpringGridDemo() {
   return (
     <>
       <ul aria-label="Spring series" className="grid w-full max-w-3xl grid-cols-2 gap-4 sm:grid-cols-3">
-        {SPRING.map((photo, i) => (
-          <li key={photo.alt}>
-            <Media src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 40rem) 16rem, 50vw" alt={photo.alt} ratio="1/1" onOpen={() => setOpen(i)} />
+        {SPRING.map((picture, i) => (
+          <li key={picture.alt}>
+            <Media src={picture.src} srcSet={picture.srcSet} sizes="(min-width: 40rem) 16rem, 50vw" alt={picture.alt} ratio="1/1" onOpen={() => setOpen(i)} />
           </li>
         ))}
       </ul>

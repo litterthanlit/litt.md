@@ -1,5 +1,5 @@
 /**
- * Case study: one project told as a page, for a studio's or a photographer's site. A block: a whole page built from
+ * Case study: one project told as a page, for a studio's or a painter's site. A block: a whole page built from
  * the Matter UI parts, to copy and make your own. Swap the project, the words and the images at the top for yours; the
  * layout stays.
  *
@@ -27,9 +27,9 @@ import { CaseStudyMatteBody } from "@/worlds/matte/case-study";
 
 /* ----------------------------------------------------------------- data */
 
-/* Drawn stand-ins for photographs: a sky in two colors, light falling from the top, two ridges and a trace of grain.
+/* Drawn stand-ins for pictures: a sky in two colors, light falling from the top, two ridges and a trace of grain.
    An SVG, so the page fetches nothing; named colors, because these are pictures, not the interface. The scene is
-   cropped to the width and height asked for, as a photograph would be. Replace every src below with your images. */
+   cropped to the width and height asked for, as a picture would be. Replace every src below with your images. */
 function plate(sky: string, glow: string, far: string, near: string, width = 1600, height = 1000) {
   const svg =
     `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'>` +
