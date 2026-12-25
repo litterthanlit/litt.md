@@ -155,7 +155,7 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
   /* Device under 12rem wide: no room for a label over the figure, so it is not drawn and the figure stays on one line. */
-  const narrow = byWorld(material, { press: { root: "", label: "", figure: "" }, device: { root: "@container ", label: " @max-[12rem]:hidden", figure: "whitespace-nowrap @max-[12rem]:[&>span]:text-[1.125rem]!" } });
+  const narrow = byWorld(material, { press: { root: "", label: "", figure: "" }, device: { root: "@container ", label: " @max-[12rem]:hidden", figure: "whitespace-nowrap @max-[12rem]:[&>span]:text-h1!" } });
   /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
      gauge grows with it and it stays clear of what sits above. */
   const grows = byWorld(material, { press: false, heat: figure !== undefined });

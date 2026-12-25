@@ -21,9 +21,9 @@ export function StatDeviceBody({ label, text, figure, change, mark, trend, class
     <div data-body="device" className={"row-span-2 grid h-full min-w-0 grid-rows-subgrid gap-y-2 " + className}>
       <dt className="text-body text-fg-muted">{label}</dt>
       <dd className="m-0 flex min-w-0 flex-col gap-2">
-        <span className="min-w-0 text-[2.25rem] leading-10 font-title tracking-[-0.03em] tabular-nums wrap-anywhere text-fg">
+        <span className="min-w-0 text-figure-lg leading-10 tabular-nums wrap-anywhere text-fg" style={{ fontSize: "2.25rem" }}>
           {number ?? figure}
-          {unit && <span className={"text-[1.125rem] font-normal tracking-normal text-fg-muted " + (unit === "%" ? "ms-0.5" : "ms-1")}>{unit}</span>}
+          {unit && <span className={"text-h1 font-normal text-fg-muted " + (unit === "%" ? "ms-0.5" : "ms-1")}>{unit}</span>}
         </span>
         {change && (
           <span className="inline-flex items-center gap-2 text-small font-normal text-fg-muted">

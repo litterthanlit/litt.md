@@ -34,14 +34,17 @@ export function ChartDeviceFigure({ value, at }: { value: string; at?: string })
   const [, number, unit] = /^([+−-]?[$€£]?\d(?:[\d.,]*\d)?)\s*(\D*)$/.exec(value) ?? [];
   return (
     <p aria-hidden="true" data-part="figure" className="m-0 flex flex-wrap items-baseline gap-x-3">
-      <span className="text-[2.25rem] leading-10 font-title tracking-[-0.03em] tabular-nums text-fg">
+      <span className="text-figure-lg leading-10 tabular-nums text-fg" style={FIGURE}>
         {number ?? value}
-        {unit && <span className="ms-1 text-[1.125rem] font-normal tracking-normal text-fg-muted">{unit}</span>}
+        {unit && <span className="ms-1 text-h1 font-normal text-fg-muted">{unit}</span>}
       </span>
       {at && <span className="text-small text-fg-muted">{at}</span>}
     </p>
   );
 }
+
+/** Device a step under Flat's large figure: 36px, as a Device stat sets it. */
+const FIGURE = { fontSize: "2.25rem" };
 
 /** Device: a dot matrix on the body. */
 export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, emphasis, active }: ChartBodyProps) {
