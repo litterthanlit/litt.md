@@ -4,7 +4,7 @@
  * It waits under a pointer or focus, stops for good at the first press (the part you use is yours) and at Pause, and
  * never moves by itself under reduced motion, where Next part steps through instead.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode, type RefObject } from "react";
 import { useReducedMotion } from "motion/react";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
@@ -52,6 +52,7 @@ export function HomeHeadline({ world }: { world: Material }) {
     setShown({ at: index, swaps: shown.swaps + 1 });
     setLeaving(reduced ? null : { at: shown.at, key: shown.swaps + 1 });
   }
+  const { word, rest } = useCloseUp(ref, index);
   const Part = LINEUP[index]!.Render;
   const zoom = LINEUP[index]!.zoom;
   const Gone = leaving && LINEUP[leaving.at]!.Render;
@@ -65,23 +66,25 @@ export function HomeHeadline({ world }: { world: Material }) {
         <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] gap-y-1.5 text-fg outline-none">
           <span className="flex items-center gap-x-[0.28em]">
             <span>Every</span>
-            {/* One size, wider than any part, so nothing round it moves as the parts change. */}
-            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 w-36 items-center justify-start sm:justify-center font-sans text-body tracking-normal sm:w-44 xl:h-24 xl:w-42">
+            {/* One size, wider than any part, so no line breaks anew as the parts change; useCloseUp closes what a part leaves. */}
+            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 w-36 items-center justify-start font-sans text-body tracking-normal sm:w-44 xl:h-24 xl:w-42">
               {Gone && (
-                <span key={`out-${leaving.key}`} aria-hidden="true" inert className={"absolute inset-0 flex items-center justify-start sm:justify-center " + LINEUP[leaving.at]!.zoom}>
+                <span key={`out-${leaving.key}`} aria-hidden="true" inert className={"absolute inset-0 flex items-center justify-start " + LINEUP[leaving.at]!.zoom}>
                   <Arrive phase="out" onDone={() => setLeaving(null)}>
                     <Gone />
                   </Arrive>
                 </span>
               )}
-              <span className={"flex " + zoom}>
+              <span ref={word} className={"flex " + zoom}>
                 <Arrive key={`in-${shown.swaps}`} phase={reduced || shown.swaps === 0 ? "rest" : "in"}>
                   <Part />
                 </Arrive>
               </span>
             </span>
           </span>
-          <span>has a world view.</span>
+          <span ref={rest} className="data-ready:transition-[translate] duration-(--dur-responsive) ease-responsive motion-reduce:transition-none">
+            has a world view.
+          </span>
         </h1>
         {reduced ? (
           <button type="button" onClick={next} className={QUIET}>
@@ -96,6 +99,40 @@ export function HomeHeadline({ world }: { world: Material }) {
       <Get world={world} />
     </div>
   );
+}
+
+/**
+ * The words after the part close up to the part shown: they are drawn back over the room its slot has spare, when they
+ * share its line. They are moved, not laid out again, so no line breaks anew while someone reads; they glide on the
+ * world's responsive tier, which is nothing under Plain.
+ */
+function useCloseUp(slot: RefObject<HTMLElement | null>, part: number) {
+  const word = useRef<HTMLSpanElement>(null);
+  const rest = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const [box, shown, after] = [slot.current, word.current, rest.current];
+    if (!box || !shown || !after) return;
+    let frame = 0;
+    const close = () => {
+      const a = box.getBoundingClientRect();
+      const spare = after.getBoundingClientRect().top < a.bottom ? Math.max(0, a.width - shown.getBoundingClientRect().width) : 0;
+      after.style.translate = `${-spare}px`;
+    };
+    const ro = new ResizeObserver(() => {
+      close();
+      /* The first place is taken at once: only a change after it glides. */
+      frame = requestAnimationFrame(() => after.setAttribute("data-ready", ""));
+    });
+    close();
+    ro.observe(box);
+    ro.observe(shown);
+    ro.observe(box.closest("h1")!);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [slot, part]);
+  return { word, rest };
 }
 
 /* What this is, the one command that adds a part in the world shown, and the way to the rest. */
