@@ -17,6 +17,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `case-study`: Every world takes your pictures, and `nextPicture` sets the next card's.
 - **fixed** `projects`: The grid cards show your pictures.
 - **fixed** `product`: The print hangs in the frame you pick, in every world.
+- **changed** `product-card`: A framed print is marked as artwork (`data-artwork`), as a brand's logo is, so its paper mat is read as part of the picture. Nothing to change in your code.
 - **fixed** `product-card`: No dark line stands round framed art at night, and a phone loads smaller covers.
 - **fixed** `dither-card`, `flat-dither-card`: The creature draws in development, and again after it changes.
 - **changed** `card-toss`, `flat-card-toss`: A card can show your picture.
