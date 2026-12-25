@@ -508,9 +508,8 @@ function TakeCommandsDemo() {
 
 /* ---------- Flat's own: a small site's commands ---------- */
 
-/** Flat's lead: the install line. It never presses itself, since a press writes to the visitor's clipboard. */
-/* On Flat's wall (and in its viewer) the copy plays itself every few seconds, with nothing put on the clipboard. */
-function FlatInstallDemo() {
+/* Flat's lead: InstallDemo on Flat's wall and in its viewer, where the copy plays itself every few seconds, with nothing put on the clipboard. */
+function FlatInstallRun() {
   const [rehearse, setRehearse] = useState(0);
   const run = useSelfRun((n) => setRehearse(n + 1), { every: 3200, first: 1200 });
   return (
@@ -634,8 +633,8 @@ export default function ButtonPage() {
         code="InstallDemo"
         byWorld={{
           flat: {
-            demo: <FlatInstallDemo />,
-            code: "FlatInstallDemo",
+            demo: <FlatInstallRun />,
+            code: "InstallDemo",
             caption: "Press the circle. It gives a little, the glyph turns into a check that draws itself, and the line says Copied to clipboard while the command steps away, then gives it back. Press again before it does and it holds a little longer.",
           },
           matte: { demo: <InstallDemo />, code: "InstallDemo", caption: "Press the key. The icon turns into a check, the line says Copied, then the command comes back." },

@@ -128,13 +128,13 @@ function RewindTake() {
 
   return (
     <div ref={ref} className="grid w-full justify-items-center">
-      <Checkpoints key={run} />
+      <RewindDemo key={run} />
     </div>
   );
 }
 
 function RewindDemo() {
-  return <RewindTake />;
+  return <Checkpoints />;
 }
 
 export default function CheckpointsPage() {
@@ -148,7 +148,7 @@ export default function CheckpointsPage() {
         code="RewindDemo"
         onReplay={() => setTake((n) => n + 1)}
       >
-        <RewindDemo key={take} />
+        <RewindTake key={take} />
       </Stage>
     </Page>
   );

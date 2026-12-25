@@ -94,6 +94,14 @@ export function documentedExports(docs: Pick<PageDocs, "exports">, components: C
 const uses = (code: string, name: string) => new RegExp(`(?<![\\w$])(?:(?<!\\.)|(?<=\\.\\.\\.))${name}(?![\\w$])`).test(code);
 
 /**
+ * An install brings no pictures, so a demo's code points at the ones the site serves, and says so on its first line.
+ */
+export function hostedPictures(code: string): string {
+  const shown = code.replaceAll("${import.meta.env.BASE_URL}", "/").replace(/(?<=["'`\s])\/plates\//g, `${SITE}/plates/`);
+  return shown === code ? code : `// The sample pictures load from ${new URL(SITE).host}. Put your own in their place.\n\n${shown}`;
+}
+
+/**
  * The gallery's own files import each other as "@/components/button" and "@/motion". The shadcn install puts the same
  * files in components/matter and lib/matter (with shopify, shopify-cart and glide under lib/matter), blocks in
  * components/matter-blocks and a world's body at components/matter/bodies/<part>.<world> (gen-registry.mjs, targetOf), so

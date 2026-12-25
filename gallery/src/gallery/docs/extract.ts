@@ -11,7 +11,8 @@
  *   3. the demo function itself.
  *
  * A reader has no gallery, so its frame (AppFrame) is taken off, and whatever the demo imports from another of the
- * gallery's own files (its sample data) is written out above it, from the source the caller passes in `local`.
+ * gallery's own files (its sample data) is written out above it, from the source the caller passes in `local`. A demo
+ * that plays itself on the gallery's walls (useSelfRun) comes out as the reader would use it, without the playing.
  */
 
 /** The page-authoring kit is gallery plumbing, not something a reader copies. */
@@ -269,6 +270,18 @@ function unframe(code: string): string {
   });
 }
 
+/** Takes the gallery's self-running off a demo: the call with the comment over it, its ref, and what it does while it runs. */
+function atRest(code: string): string {
+  const call = /(?:^[ \t]*\/\/.*\n)*^[ \t]*const (\w+) = useSelfRun\(/m.exec(code);
+  if (!call) return code;
+  const run = call[1]!;
+  const end = statementEnd(code, call.index);
+  if (end < 0) return code;
+  return (code.slice(0, call.index) + code.slice(end).replace(/^\n/, ""))
+    .replaceAll(` ref={${run}.ref}`, "")
+    .replace(new RegExp(`\\{${run}\\.running \\? [^:{}]+ : ("[^"]*")\\}`, "g"), "$1");
+}
+
 /** Two imports of one module, as one line. */
 function mergeImports(imports: Import[]): string[] {
   const byModule = new Map<string, Import[]>();
@@ -288,7 +301,7 @@ function mergeImports(imports: Import[]): string[] {
  * own modules a page may import, by the path it imports them under.
  */
 export function extractDemo(src: string, name: string, where = "the page file", local: Readonly<Record<string, string>> = {}): string {
-  const decls = topLevel(src);
+  const decls = topLevel(src).map((d) => ({ ...d, text: atRest(d.text) }));
   const demo = decls.find((d) => d.name === name && d.text.startsWith("function"));
   if (!demo) {
     const known = decls.filter((d) => d.text.startsWith("function")).map((d) => d.name);
@@ -307,20 +320,23 @@ export function extractDemo(src: string, name: string, where = "the page file", 
   const body = helpers
     .concat(demo)
     .sort((a, b) => a.start - b.start)
-    .map((d) => unframe(d.text));
+    /* The demo is exported, so its file renders something as soon as it is imported. */
+    .map((d) => (d === demo ? "export " : "") + unframe(d.text));
 
   /* Walk into the gallery's own modules for what the code takes from them, and theirs in turn. */
   const lines: Import[] = [];
   const inlined = new Map<string, Set<Decl>>();
   const parsed = new Map<string, Decl[]>();
   const order: string[] = [];
+  /* A page names these files from its own folder ("../plates") or from the root ("@/gallery/plates"). */
+  const ownPath = (module: string) => [module, module.replace(/^\.\//, "../"), module.replace(/^@\/gallery\//, "../")].find((path) => local[path] !== undefined);
   const take = (source: string, code: string) => {
     for (const imp of parseImports(source)) {
       if (DROPPED_MODULES.has(imp.module)) continue;
       const trimmed = trimImport(imp, code);
       if (trimmed === null) continue;
-      const module = local[imp.module] !== undefined ? imp.module : local[imp.module.replace(/^\.\//, "../")] !== undefined ? imp.module.replace(/^\.\//, "../") : null;
-      if (module === null) {
+      const module = ownPath(imp.module);
+      if (!module) {
         lines.push(parseImports(trimmed)[0]!);
         continue;
       }
@@ -339,7 +355,7 @@ export function extractDemo(src: string, name: string, where = "the page file", 
 
   const sample = order.flatMap((m) => parsed.get(m)!.filter((d) => inlined.get(m)!.has(d)).map((d) => d.text));
   const imports = mergeImports(lines);
-  /* The gallery's pictures sit under its own base path; a reader's sit at their root. */
-  const all = [...sample, ...body].join("\n\n").replaceAll("${import.meta.env.BASE_URL}", "/");
+  const all = [...sample, ...body].join("\n\n");
+  if (uses(all, "useSelfRun")) throw new Error(`"${name}" in ${where} still plays itself in its code. Give its code prop a demo that does not call useSelfRun.`);
   return (imports.length ? imports.join("\n") + "\n\n" : "") + all;
 }
