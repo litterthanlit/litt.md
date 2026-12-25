@@ -26,14 +26,14 @@ export const docs: PageDocs = {
 const [selected, setSelected] = useState<string[]>([]);
 
 // After the list, inside the same scrolling area. Render it always: it shows while something is selected.
-<PhotoGrid selected={selected} onSelectedChange={setSelected} />
+<PaintingGrid selected={selected} onSelectedChange={setSelected} />
 // remove deletes at once, then offers it back: toast({ message, action: { label: "Undo", onClick: restore } }).
-<ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
+<ActionBar count={selected.length} noun="paintings" onClear={() => setSelected([])}>
   <Button variant="ghost" onClick={share}>Share</Button>
   <Button variant="danger" onClick={remove}>Delete</Button>
 </ActionBar>`,
   use: [
-    "Photos, rows or cards people select to act on together: share photos, export invoices, move files.",
+    "Pictures, rows or cards people select to act on together: share pictures, export invoices, move files.",
     "Actions that only make sense with a selection, so they need not take room the rest of the time.",
   ],
   skip: [
@@ -49,8 +49,8 @@ const [selected, setSelected] = useState<string[]>([]);
     [["Escape"], "Clears the selection, from the bar or from the list beside it."],
   ],
   a11y: [
-    "Appearing moves no focus. A polite status says \"Three photos selected. Actions below.\", then each new count, then \"Selection cleared.\".",
-    "role=\"toolbar\", named for what it acts on (\"Actions for the selected photos\"), with one Tab stop and the arrow keys inside.",
+    "Appearing moves no focus. A polite status says \"Three paintings selected. Actions below.\", then each new count, then \"Selection cleared.\".",
+    "role=\"toolbar\", named for what it acts on (\"Actions for the selected paintings\"), with one Tab stop and the arrow keys inside.",
     "Clear is a ghost icon button named \"Clear selection\". Every target is at least 44px on a touch screen.",
     "After Clear or Escape with focus in the bar, focus goes back to where it came from.",
     "Opened or closed by a key, or under reduced motion, it appears and goes without moving.",
@@ -68,7 +68,7 @@ function PhotosDemo() {
     setSelected([]);
     toast({
       mark: "done",
-      message: gone.length === 1 ? "1 photo deleted" : `${gone.length} photos deleted`,
+      message: gone.length === 1 ? "1 painting deleted" : `${gone.length} paintings deleted`,
       action: {
         label: "Undo",
         keys: "⌘Z",
@@ -79,12 +79,12 @@ function PhotosDemo() {
         },
       },
     });
-    /* The photo the bar was reached from may be gone, so focus moves to one that is left. */
+    /* The painting the bar was reached from may be gone, so focus moves to one that is left. */
     requestAnimationFrame(() => grid.current?.querySelector("button")?.focus({ preventScroll: true }));
   };
   return (
     <div className="grid w-full max-w-100 gap-4">
-      <div ref={grid} role="group" aria-label="Photos" className="grid grid-cols-3 gap-2">
+      <div ref={grid} role="group" aria-label="Paintings" className="grid grid-cols-3 gap-2">
         {photos.map((p) => {
           const on = selected.includes(p.id);
           return (
@@ -112,8 +112,8 @@ function PhotosDemo() {
           );
         })}
       </div>
-      <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
-        <Button variant="ghost" onClick={() => toast({ mark: "done", message: selected.length === 1 ? "1 photo shared" : `${selected.length} photos shared` })}>
+      <ActionBar count={selected.length} noun="paintings" onClear={() => setSelected([])}>
+        <Button variant="ghost" onClick={() => toast({ mark: "done", message: selected.length === 1 ? "1 painting shared" : `${selected.length} paintings shared` })}>
           Share
         </Button>
         <Button variant="danger" onClick={remove}>
@@ -134,11 +134,11 @@ export default function ActionBarPage() {
     <Page meta={meta} docs={docs}>
       <Toaster>
         <Stage
-          title="A selection of photos"
+          title="A selection of paintings"
           tier="responsive"
           size="lg"
           code="PhotosDemo"
-          caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
+          caption="Press a painting to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
         >
           <PhotosDemo />
         </Stage>
