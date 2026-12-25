@@ -118,6 +118,8 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
           )}
           <div
             role="grid"
+            /* One surface takes every press and finds the day under it, so a day is not its own touch target. */
+            data-pointer-layer=""
             aria-label={label}
             aria-describedby={sumId}
             className="flex flex-col gap-px"
