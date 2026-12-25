@@ -19,7 +19,8 @@ import { useSound } from "@/motion/sound";
 const look = {
   /* Where the words do not fit on one line (a phone), the keys wrap onto more, each on its own skirt. */
   track: "h-control-md max-sm:flex max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-0.5",
-  key: "px-3 text-small whitespace-nowrap max-sm:px-1.5",
+  /* The side room is in px, so larger text gets the room and not the gaps. */
+  key: "px-[12px] text-small whitespace-nowrap max-sm:px-[6px]",
   bay: "max-sm:min-h-[calc(var(--control-md)-4px)] max-sm:min-w-min max-sm:grow",
 };
 
