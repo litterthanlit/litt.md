@@ -854,7 +854,7 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: #9c6200; /* the yellow alone is 1.4:1 on the blue */
+  --status-warning-edge: transparent;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #127d48;
   --status-done-mark: var(--status-success-mark);
