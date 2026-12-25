@@ -17,7 +17,7 @@
  * - Hues (R7): a part without a hue takes the next free one in the fixed order (blue, amber, teal, violet, rose).
  *   Parts past the fifth fold into one "Other" part in fg at 55% (their values summed), so the hues are never cycled
  *   and a sixth never gets one. Flat has eight slots (v1.18): sky, bubblegum and sun follow rose, and only parts past
- *   the eighth fold. Every other world keeps five, since there the three are its own teal, rose and amber. A hue the caller sets is never reused for another part in the same Breakdown: if it
+ *   the eighth fold. Plain gives its four strengths of ink by position and folds past four (Other takes the fourth). Every other world keeps five, since there the three are its own teal, rose and amber. A hue the caller sets is never reused for another part in the same Breakdown: if it
  *   would be, development logs a console error and the part takes the next free hue.
  * - Semantics: the split rail is `role="img"` named by a summary ("Storage, 91 of 100 GB: Video 58 GB, ..., 9 GB
  *   free"). In rows, each row is a list item whose rail is `role="meter"` named by the row's label, with the value,
@@ -101,7 +101,7 @@ type Part = { label: string; value: number; fill: string };
  * the caller set are reserved first, then every part without one takes the next free hue in the fixed order, so
  * pinning one part never repaints the others by position.
  */
-function plan(items: BreakdownItem[], name: string, slots: number) {
+function plan(items: BreakdownItem[], name: string, slots: number, other = OTHER) {
   const shown = items.slice(0, slots);
   const folded = items.slice(slots);
   const taken = new Set<BreakdownHue>();
@@ -125,7 +125,7 @@ function plan(items: BreakdownItem[], name: string, slots: number) {
     }
     return { label: item.label, value: clean(item.value), fill: MARK[hue] };
   });
-  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: OTHER });
+  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: other });
   return { parts, problems };
 }
 
@@ -151,7 +151,14 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
 
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
   const material = useMaterial();
-  const { parts, problems } = plan(items, label, byWorld(material, { press: 5, flat: 8, matte: 5 }));
+  /* Plain has four strengths of ink, given by position (the first part the strongest) whatever hue is pinned, and past
+     four parts the fourth is Other's. */
+  const { parts, problems } = byWorld(material, {
+    press: () => plan(items, label, 5),
+    flat: () => plan(items, label, 8),
+    matte: () => plan(items, label, 5),
+    plain: () => plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 4 ? 3 : 4, MARK.violet),
+  })();
   const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
