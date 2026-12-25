@@ -42,8 +42,8 @@
  * - a world page has no Only here section (section#only-here[data-only-here]), or its abilities are not the world's
  *   abilities from look.ts, in order, or its parts are not exactly the pages whose meta.worlds names this world alone
  *   (read from src/gallery/pages, so no list is written here): a part missing, or a part of another world,
- * - the home page does not list every world with its line from look.ts, each linking to its About page, or its world row
- *   does not name every world, or it scrolls sideways,
+ * - the home page does not show every world in its own look, with a slider, a switch and a button and a link to its About
+ *   page, or one slider does not move them all, or its world row does not name every world, or it scrolls sideways,
  * - a count of worlds said on the home page, the Compare worlds page or in the README is not the number of worlds,
  * - public/llms.txt lacks a Worlds section with Press, Flat and Device, or lists a world page as a component's docs,
  * - two addresses in routes() share a document.title, or one but systems (the gallery's own front page) is titled
@@ -841,6 +841,39 @@ async function counts(mutate) {
   }
   countClaim("README.md", fs.readFileSync(path.join(here, "..", "..", "README.md"), "utf8"));
 }
+const HOME_CLAIM = "the home page shows every world in its own look, each linking to its About page, and one slider moves them all";
+/** The home page at one size. `mutate` runs in the page before it is read, for --self-test. */
+async function home(size, mutate) {
+  const { ctx, pg, errors } = await open("systems", { ...size });
+  await pg.locator("main ul[aria-label=Worlds] > li").first().waitFor();
+  await pg.waitForLoadState("networkidle");
+  if (mutate) await pg.evaluate(mutate);
+  const read = () => pg.evaluate(() => ({
+    panels: [...document.querySelectorAll("main ul[aria-label=Worlds] > li")].map((li) => {
+      const slider = li.querySelector("[role=slider], input[type=range]");
+      return {
+        name: li.querySelector("h3")?.textContent.trim(),
+        href: li.querySelector("h3 a[href]")?.getAttribute("href"),
+        look: li.querySelector("[data-compare-world]")?.getAttribute("data-material") ?? null,
+        value: slider?.getAttribute("aria-valuenow") ?? slider?.value,
+        parts: Boolean(slider && li.querySelector("[role=switch]") && li.querySelector("button:not([role=switch])")),
+      };
+    }),
+    row: [...document.querySelectorAll("main [role=group][aria-label=World] button")].map((b) => b.textContent.trim()),
+    wide: document.documentElement.scrollWidth > innerWidth,
+  }));
+  const r = await read();
+  const ok = r.panels.length === WORLDS.length && r.panels.every((p, i) =>
+    p.name === WORLDS[i].name && p.href === `/${publicRoute(`${WORLDS[i].id}/about`)}` && (p.look ?? "press") === WORLDS[i].id && p.parts);
+  claim(HOME_CLAIM, ok ? null : `${size.label}: ${JSON.stringify(r.panels)}`);
+  await pg.locator("main ul[aria-label=Worlds] > li").first().locator("[role=slider], input[type=range]").first().press("ArrowRight");
+  const values = (await read()).panels.map((p) => p.value);
+  claim(HOME_CLAIM, values[0] !== r.panels[0]?.value && new Set(values).size === 1 ? null : `${size.label}: one step from ${r.panels[0]?.value} left the sliders at ${values.join(", ")}`);
+  claim("the home page's world row names every world in order", r.row.join(",") === WORLDS.map((w) => w.name).join(",") ? null : `${size.label}: ${JSON.stringify(r.row)}`);
+  claim("the home page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);
+  for (const e of errors) claim("the home page throws nothing", `${size.label}: ${e}`);
+  await ctx.close();
+}
 if (selfTest) {
   /* The titles: every one the bare gallery name again, as every world page was before S1. */
   await titles(["press", "press/button", "press/about", "heat/slider"], true);
@@ -904,6 +937,20 @@ if (selfTest) {
     console.log(`${caught ? "✓" : "✗"} self-test: "${name.slice(0, 60)}…" ${caught ? "is caught" : "is MISSED"}`);
   }
 
+  /* The home page: a panel in another world's look, a panel with no link, and a panel that no longer moves with the rest. */
+  const homeBreaks = [
+    () => document.querySelector('[data-compare-world="heat"]').setAttribute("data-material", "rack"),
+    () => document.querySelector("main ul[aria-label=Worlds] > li:last-child h3 a").removeAttribute("href"),
+    () => { const li = document.querySelector("main ul[aria-label=Worlds] > li:last-child"); li.firstElementChild.style.display = "none"; li.prepend(li.firstElementChild.cloneNode(true)); },
+  ];
+  for (const mutate of homeBreaks) {
+    claims.clear();
+    await home(SIZES[0], mutate);
+    const caught = (claims.get(HOME_CLAIM) ?? []).length > 0;
+    if (!caught) missed++;
+    console.log(`${caught ? "✓" : "✗"} self-test: "${HOME_CLAIM.slice(0, 60)}…" ${caught ? "is caught" : "is MISSED"}`);
+  }
+
   claims.clear();
   await counts(() => { document.querySelector("main h1").textContent = "Eight worlds, one set of parts"; });
   const countCaught = (claims.get(COUNT_CLAIM) ?? []).length > 0;
@@ -913,7 +960,7 @@ if (selfTest) {
   await browser.close();
   server.close();
   if (missed) { console.error(`\nworlds --self-test: ${missed} injected break${missed === 1 ? "" : "s"} went unseen.`); process.exit(1); }
-  console.log(`\nworlds --self-test: all ${breaks.length + navBreaks.length + 1} injected breaks are caught.`);
+  console.log(`\nworlds --self-test: all ${breaks.length + navBreaks.length + homeBreaks.length + 1} injected breaks are caught.`);
   process.exit(0);
 }
 
@@ -1054,25 +1101,7 @@ await checkNavReworkClaims();
 }
 
 /* ---------- the home page ---------- */
-for (const size of SIZES) {
-  const { ctx, pg, errors } = await open("systems", { ...size });
-  await pg.locator("main ul[aria-label=Worlds] > li").first().waitFor();
-  await pg.waitForLoadState("networkidle");
-  const r = await pg.evaluate(() => ({
-    cards: [...document.querySelectorAll("main ul[aria-label=Worlds] > li")].map((li) => ({
-      href: li.querySelector(":scope > a")?.getAttribute("href"),
-      name: li.textContent.trim(),
-    })),
-    row: [...document.querySelectorAll("main [role=group][aria-label=World] button")].map((b) => b.textContent.trim()),
-    wide: document.documentElement.scrollWidth > innerWidth,
-  }));
-  const ok = r.cards.length === WORLDS.length && r.cards.every((c, i) => c.href === `/${publicRoute(`${WORLDS[i].id}/about`)}` && c.name.startsWith(WORLDS[i].name) && c.name.includes(WORLDS[i].line));
-  claim("the home page lists every world with its line, each linking to its About page", ok ? null : `${size.label}: ${JSON.stringify(r.cards)}`);
-  claim("the home page's world row names every world in order", r.row.join(",") === WORLDS.map((w) => w.name).join(",") ? null : `${size.label}: ${JSON.stringify(r.row)}`);
-  claim("the home page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);
-  for (const e of errors) claim("the home page throws nothing", `${size.label}: ${e}`);
-  await ctx.close();
-}
+for (const size of SIZES) await home(size);
 
 await counts();
 
