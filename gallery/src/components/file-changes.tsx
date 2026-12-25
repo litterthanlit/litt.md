@@ -67,6 +67,7 @@ import { Tooltip } from "@/components/tooltip";
 import { byWorld, useDevice, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
 import { FileChangesFlatBody } from "@/worlds/flat/file-changes";
 import { FileChangesDeviceBody } from "@/worlds/device/file-changes";
+import { FileChangesMatteBody } from "@/worlds/matte/file-changes";
 
 /* ----------------------------------------------------------------- data */
 
@@ -295,7 +296,7 @@ export type FileChangesBodyProps = FileChangesProps & { review: FileReview };
  */
 export function FileChanges(props: FileChangesProps) {
   const review = readReview(props.changes);
-  const Body = byWorld(useMaterial(), { press: FileChangesPressBody, flat: FileChangesFlatBody, device: FileChangesDeviceBody });
+  const Body = byWorld(useMaterial(), { press: FileChangesPressBody, flat: FileChangesFlatBody, device: FileChangesDeviceBody, matte: FileChangesMatteBody });
   return <Body {...props} review={review} />;
 }
 

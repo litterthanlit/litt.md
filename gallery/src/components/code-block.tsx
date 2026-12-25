@@ -34,12 +34,13 @@
  * - Forced colors: the well takes a real border, since its grey fill is dropped.
  * - Motion: none. The copy icon swaps at once.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { highlight } from "sugar-high";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice, useMaterial } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
+import { CodeBlockMatteLines } from "@/worlds/matte/code-block";
 
 export type CodeBlockProps = {
   /** The source to show. Copy puts exactly this text on the clipboard. */
@@ -116,6 +117,9 @@ const ROW_COLOR: Record<Kind, string> = {
   meta: "text-fg-subtle",
 };
 
+/** The element that holds the lines. A world may draw it to give the changed ones bands of its own. */
+const Lines = (props: ComponentProps<"code">) => <code {...props} />;
+
 /** The older route for pages without the async clipboard API (plain http). It must run inside the click. */
 function copyBySelection(text: string): boolean {
   const area = document.createElement("textarea");
@@ -178,6 +182,7 @@ export function CodeBlock({
   const { coarse } = useDevice();
   const material = useMaterial();
   const paper = material === "flat" || material === "matte";
+  const Code = byWorld(material, { press: Lines, matte: CodeBlockMatteLines });
   const diff = lang === "diff";
 
   const rows = useMemo<Row[]>(() => {
@@ -213,9 +218,9 @@ export function CodeBlock({
             "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           }
         >
-          <code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
+          <Code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
             {rows.map((row, i) => (
-              <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`}>
+              <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`} data-row={diff ? row.kind : undefined}>
                 {lineNumbers && (
                   <span aria-hidden="true" className="w-(--code-gutter) shrink-0 select-none text-right font-mono text-caption font-normal text-fg-subtle">
                     {i + 1}
@@ -233,7 +238,7 @@ export function CodeBlock({
                 </span>
               </span>
             ))}
-          </code>
+          </Code>
         </pre>
         {/* Copy sits over the well's corner, outside the scroller so it stays put while the code scrolls. */}
         <div
