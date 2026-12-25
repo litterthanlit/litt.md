@@ -580,6 +580,11 @@ export default function ButtonPage() {
         caption="A destructive action is the secondary block with its words in the danger color, so the red word is the only loud thing. It is not filled red and has no glow. Disabled, it lies flat and loses the red. The one red fill is the confirm of the dialog that asks: the same variant, in the dialog's footer. Open the Dialog page to see it light up."
         code="DangerDemo"
         byWorld={{
+          plain: {
+            demo: <RollbackDangerDemo />,
+            code: "RollbackDangerDemo",
+            caption: "A destructive action is its words in the danger color, underlined, so the red word is the only loud thing. Disabled, it goes grey, loses the line and the red.",
+          },
           press: {
             demo: <RollbackDangerDemo />,
             code: "RollbackDangerDemo",

@@ -59,19 +59,12 @@ const ITEM_FOCUS = "[&:focus-visible>div]:outline-(length:--focus-width) [&:focu
 const IDLE =
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent " +
-  "in-[[data-material=plain]]:[@media(hover:hover)_and_(pointer:fine)]:[&:hover_[data-label]]:underline in-[[data-material=plain]]:underline-offset-4";
+  "in-[[data-material=plain]]:[@media(hover:hover)_and_(pointer:fine)]:[&:hover_[data-label]]:underline in-[[data-material=plain]]:underline-offset-4 in-[[data-material=plain]]:text-fg-muted";
 
 /* Forced colors drops every fill above, so the selected row takes the system's own. */
 const SELECTED =
   "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] font-title in-[[data-material=flat]]:bg-(--accent-blue-tint) in-[[data-material=plain]]:bg-transparent " +
   "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText] forced-colors:[forced-color-adjust:none]";
-
-/* Plain's chosen word: four corner marks, each two 1px bars 4px long, as on its chosen tab. */
-const BRACKETS =
-  "pointer-events-none absolute -inset-x-1 -inset-y-1.5 hidden bg-no-repeat in-[[data-material=plain]]:block " +
-  "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
-  "[background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] " +
-  "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 /* Hidden by opacity, so it is still read out and still has its room. A finger cannot hover, so it sees every one.
    Its grey leans toward the ink, to hold 4.5:1 on the row's fills. */
@@ -224,7 +217,6 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
               data-label={node.label}
               className="relative me-auto min-w-0 after:invisible after:block after:h-0 after:overflow-hidden after:font-title after:content-[attr(data-label)]"
             >
-              {isSelected && <span aria-hidden="true" className={BRACKETS} />}
               <span className="block truncate">{node.label}</span>
             </span>
             {node.detail !== undefined && <span className={DETAIL}>{node.detail}</span>}

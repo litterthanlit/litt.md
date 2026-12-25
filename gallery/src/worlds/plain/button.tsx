@@ -42,7 +42,7 @@ const variants: Record<ButtonVariant, string> = {
 
 /* A caller pulls a padded button sideways to line its word up with the text. These have no padding, so the pull would
    hang the word out of the column. */
-const flush = (className: string) => className.replace(/(^|\s)(?:[\w-]+:)*-m[lrxse]-[\w.]+(?=\s|$)/g, "$1");
+const flush = (className: string) => className.replace(/(^|\s)(?:[\w-]+:)*-m[lrxse]-[\w.-]+(?=\s|$)/g, "$1");
 
 export function ButtonPlainBody({ variant, size, iconOnly, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;

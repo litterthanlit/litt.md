@@ -398,7 +398,7 @@ function CommandPanelDefaultBody({
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
               : "in-[[data-material=flat],[data-material=matte]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
-                "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
+                "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:[&>[data-ring=true]]:shadow-[inset_0_0_0_2px_var(--focus)] in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
           {glide.highlight}
@@ -434,7 +434,7 @@ function CommandPanelDefaultBody({
                     "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small matter-press matter-press-wide aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
-                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg in-[[data-material=plain]]:text-fg in-[[data-material=plain]]:data-[active]:font-title in-[[data-material=plain]]:aria-disabled:text-fg-disabled")
                   }
                 >
                   {r.icon !== undefined && (
@@ -442,19 +442,8 @@ function CommandPanelDefaultBody({
                       {r.icon}
                     </span>
                   )}
-                  <span className="min-w-0 truncate in-[[data-material=plain]]:overflow-visible">
-                    <span className="relative block max-w-full">
-                      <span
-                        aria-hidden="true"
-                        className={
-                          "hidden in-[[data-material=plain]]:group-data-[active]/opt:block " +
-                          "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat [background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] [background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] [background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]"
-                        }
-                      />
-                      <span className="block truncate in-[[data-material=plain]]:overflow-visible in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">
-                        <RowLabel row={r} query={query} />
-                      </span>
-                    </span>
+                  <span className="min-w-0 truncate">
+                    <RowLabel row={r} query={query} />
                   </span>
                   {r.note && (
                     <span className={"ml-auto shrink-0 pl-4 text-small font-normal " + (isDevice ? "text-fg-subtle group-data-[active]/opt:text-select-ink" : "text-fg-subtle group-data-[active]/opt:text-fg")}>

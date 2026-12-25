@@ -4698,3 +4698,46 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-part="rule-group-head"] + div {
   padding-inline: 0;
 }
+/* No panels: code, a log and an empty state stand on the page, and a wide grid keeps only its row lines. */
+[data-material="plain"] :is(.bg-surface-2.rounded-surface) {
+  background: transparent;
+  box-shadow: inset 0 0 0 0 transparent;
+}
+[data-material="plain"] span.pointer-events-none.absolute.inset-0.rounded-surface:not([data-edge]) {
+  box-shadow: inset 0 0 0 0 transparent;
+}
+[data-material="plain"] .overflow-x-auto.rounded-surface.border {
+  border-color: transparent;
+}
+/* Card picker: lines, not cards. The chosen one is heavier and stands on a 2px ink line. */
+[data-material="plain"] [data-edge] {
+  border-width: 0 0 1px;
+}
+[data-material="plain"] input:checked ~ [data-edge] {
+  border-bottom-width: 2px;
+}
+[data-material="plain"] input:not(:checked) ~ * > .font-title {
+  font-weight: var(--weight);
+}
+[data-material="plain"] :has(> [data-edge]) {
+  padding-inline: 0;
+}
+/* A card's pulled-in action row stands flush: Plain's words have no padding to hang out by. */
+[data-material="plain"] .-mx-2.-mb-2 {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+/* The usage bar has square ends, as every line here. */
+[data-material="plain"] .rounded-pill.overflow-hidden.h-2\.5 {
+  border-radius: 0;
+}
+/* The booking calendar is square like the main one: the same chosen square, and no unseen pill pushing words in. */
+[data-material="plain"] [data-depth-part="booking-calendar"] .rounded-pill {
+  border-radius: 0;
+}
+[data-material="plain"] [data-depth-part="booking-calendar"] .px-5.rounded-pill {
+  padding-inline: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 0.3em;
+}
