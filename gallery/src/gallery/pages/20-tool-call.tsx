@@ -22,14 +22,14 @@ export const docs: PageDocs = {
   usage: `import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 
 // A line per call. Give it children and it opens them on demand, in one grey well.
-<ToolCall status="done" action="Read" target="src/pages/index.tsx" />
+<ToolCall status="done" action="Read" target="src/app/page.tsx" />
 <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">{buildLog}</ToolCall>
 
 // A part with its own surface opens as it is, with no well around it. result says what the call found or changed.
 <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">
   <LogView label="npm run build" lines={lines} />
 </ToolCall>
-<ToolCall action="Edited" target="src/styles/fonts.css" result="+1 −1">
+<ToolCall action="Edited" target="src/app/layout.tsx" result="+2 −2">
   <CodeBlock lang="diff" code={diff} />
 </ToolCall>
 
