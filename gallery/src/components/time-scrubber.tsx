@@ -35,6 +35,8 @@
  *   exactly where it does without fun mode. Reduced motion turns it off.
  * - Motion: the ruler moves by transform only. Under reduced motion it jumps to where it settles.
  * - Touch: the track owns sideways drags (data-no-drag, touch-action pan-y), so the page still scrolls up and down.
+ * - Matte (worlds/matte/time-scrubber.tsx): the track is 8px taller and a failure stands as a red flag above the needle,
+ *   so the needle never hides it.
  * - Flat (proposals/flat-pill.md): the track is a grey field with no outline and no shade; the ruler, the marks and the
  *   cap are as they are.
  * - Disabled: everything lies flat: the well --surface-3 with the plain --line hairline (a step below the cap, so the
@@ -45,7 +47,8 @@
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
-import { useFun, useSettles, useTransition } from "@/motion";
+import { byWorld, useFun, useMaterial, useSettles, useTransition } from "@/motion";
+import { MATTE_RULER } from "@/worlds/matte/time-scrubber";
 
 export type TimeScrubberTone = "neutral" | "success" | "warning" | "danger";
 
@@ -103,6 +106,20 @@ const TONE: Record<TimeScrubberTone, string> = {
   danger: "bg-danger",
 };
 
+/** What a world may change about the ruler's room. */
+export type RulerLook = {
+  /** The track's height. */
+  track: string;
+  /** Where the ruler stands in it. */
+  ruler: string;
+  /** Where the needle starts. */
+  cap: string;
+  /** A failure's mark and its head, when it stands as a flag above the needle. */
+  flag: { mark: string; head: string } | null;
+};
+
+const PRESS_RULER: RulerLook = { track: "h-control-lg", ruler: "inset-y-0", cap: "top-1", flag: null };
+
 /** The head on a mark's top, so a warning and a danger differ from the rest by shape as well as color. */
 const HEAD: Partial<Record<TimeScrubberTone, string>> = {
   warning: "rotate-45",
@@ -147,6 +164,7 @@ export function TimeScrubber({
   disabled = false,
   className = "",
 }: TimeScrubberProps) {
+  const look = byWorld(useMaterial(), { press: PRESS_RULER, matte: MATTE_RULER });
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
@@ -364,13 +382,13 @@ export function TimeScrubber({
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         className={
-          "relative h-control-lg touch-pan-y overflow-hidden rounded-surface select-none forced-colors:border " +
+          "relative " + look.track + " touch-pan-y overflow-hidden rounded-surface select-none forced-colors:border " +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed bg-surface-3" : "cursor-grab bg-cut active:cursor-grabbing")
         }
       >
         {/* The ruler: its start (min) sits under the needle when x is 0, and it slides left as time goes on. */}
-        <motion.div aria-hidden="true" className="absolute inset-y-0 left-1/2" style={{ x }}>
+        <motion.div aria-hidden="true" className={"absolute left-1/2 " + look.ruler} style={{ x }}>
           <div
             className="absolute top-2 left-0 h-2 bg-[repeating-linear-gradient(to_right,var(--notch)_0_1px,transparent_1px_12px)]"
             style={{ width: span + 1 }}
@@ -380,14 +398,16 @@ export function TimeScrubber({
           ))}
           {sorted.map((m) => {
             const tone = m.tone ?? "neutral";
+            const flag = tone === "danger" ? look.flag : null;
             return (
               <span
                 key={`${m.at}-${m.label}`}
-                className={"absolute top-2 h-5 w-0.5 -translate-x-1/2 rounded-pill forced-colors:bg-[CanvasText] " + TONE[tone]}
+                data-flag={flag ? "" : undefined}
+                className={"absolute w-0.5 -translate-x-1/2 rounded-pill forced-colors:bg-[CanvasText] " + (flag ? flag.mark : "top-2 h-5") + " " + TONE[tone]}
                 style={{ left: (m.at - min) * perUnit }}
               >
                 {HEAD[tone] && (
-                  <span className={"absolute -top-0.5 left-1/2 size-1.5 -translate-x-1/2 forced-colors:bg-[CanvasText] " + TONE[tone] + " " + HEAD[tone]} />
+                  <span className={"absolute left-1/2 -translate-x-1/2 forced-colors:bg-[CanvasText] " + (flag ? flag.head : "-top-0.5 size-1.5") + " " + TONE[tone] + " " + HEAD[tone]} />
                 )}
               </span>
             );
@@ -406,7 +426,7 @@ export function TimeScrubber({
         <span
           aria-hidden="true"
           className={
-            "pointer-events-none absolute top-1 left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
+            "pointer-events-none absolute " + look.cap + " left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
             "forced-colors:border forced-colors:bg-[Highlight] " +
             (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none" : "bg-cap shadow-(--cap-lift)")
           }
