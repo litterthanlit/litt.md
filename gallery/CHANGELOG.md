@@ -6,8 +6,8 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
-- **changed** `activity`: In Matte it is a white page in the grey frame, with lines between the rows and no cards.
-- **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away.
+- **changed** `activity`: In Matte it is a white page in the grey frame, with lines between the rows and no cards. On a narrow phone See why stands under its sentence.
+- **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away. The sample projects have shorter lines, so no card cuts one off.
 - **added** `chart`: Meter takes `goal`, for a bar where full is good news, so Matte gives no warning.
 - **fixed** `cart`: In Matte, reaching free shipping no longer turns the bar red or says Full.
 - **fixed** `settings`: In Matte, Delete Halo Studio is in the danger colour.
