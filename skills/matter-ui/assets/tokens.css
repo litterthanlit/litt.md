@@ -4575,7 +4575,7 @@ textarea { border-radius: var(--radius-control); }
   padding: 0;
   gap: 0;
 }
-[data-material="plain"] [data-hook="rule-item"] [role="group"] > div:not([data-part]) {
+[data-material="plain"] [data-hook="rule-item"] [role="group"] > div:not([data-hook]) {
   padding-inline: 0;
 }
 [data-material="plain"] [data-hook="rule-group-head"] {
@@ -4631,10 +4631,10 @@ textarea { border-radius: var(--radius-control); }
   text-decoration-line: none;
 }
 /* The operator can be two letters long, so it reaches into the spaces beside it for a target, and moves nothing. */
-[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-part]) {
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-hook]) {
   margin-inline: -0.375rem;
 }
-[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-part]) [role="combobox"] {
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-hook]) [role="combobox"] {
   min-width: 1.5rem;
   padding-inline: 0.375rem;
   color: var(--fg-muted);
