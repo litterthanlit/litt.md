@@ -397,7 +397,7 @@ const REVERB_Y = { label: "Damping", min: 0, max: 100, step: 5, minLabel: "Dark"
 const formatReverb = ({ x, y }: PadValue) => `${x} s decay · ${y}% bright`;
 
 function ReverbSpaceDemo() {
-  const [space, setSpace] = useState<PadValue>({ x: 4, y: 60 });
+  const [space, setSpace] = useState<PadValue>({ x: 7, y: 65 });
   const [saved, setSaved] = useState<string | null>(null);
   return (
     <div className="grid w-full max-w-sm gap-4">
