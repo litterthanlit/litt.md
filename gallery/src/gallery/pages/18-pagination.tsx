@@ -78,6 +78,8 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
   status: i === 1 ? "building" : i % 7 === 3 ? "failed" : "ready",
   at: ago(i),
 }));
+/** A state as people read it: "Ready". */
+const word = (state: string) => state[0]!.toUpperCase() + state.slice(1);
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
@@ -89,7 +91,7 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{word(d.status)}</Tag> },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}
@@ -153,7 +155,7 @@ function TakesDemo() {
       <Table aria-label="Takes on Card A"
     columns={[
       { id: "take", label: "Take", cell: (t) => t.name },
-      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{t.status}</Tag> },
+      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{word(t.status)}</Tag> },
       { id: "scene", label: "Scene", cell: (t) => t.scene },
       { id: "recorded", label: "Recorded", numeric: true, cell: (t) => t.at },
     ]}

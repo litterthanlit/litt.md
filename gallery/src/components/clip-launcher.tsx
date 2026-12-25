@@ -247,7 +247,7 @@ export function ClipLauncher({
       </div>
 
       {/* Scrollable session grid */}
-      <div className="@container p-0.5 @md:p-2">
+      <div className="@container">
         <div
           role="grid"
           aria-labelledby={headingId}
@@ -256,7 +256,7 @@ export function ClipLauncher({
             const c = cellOf(e.target);
             if (c && (c.r !== stop.r || c.c !== stop.c)) setStop(c);
           }}
-          className="grid grid-cols-[repeat(var(--tracks),minmax(0,1fr))] gap-0.5 @md:gap-1 @md:grid-cols-[repeat(var(--tracks),minmax(0,1fr))_minmax(4.75rem,6rem)]"
+          className="grid grid-cols-[repeat(var(--tracks),minmax(0,1fr))] gap-0.5 p-0.5 @md:gap-1 @md:p-2 @md:grid-cols-[repeat(var(--tracks),minmax(0,1fr))_minmax(4.75rem,6rem)]"
           style={{ "--tracks": tracks.length } as CSSProperties}
         >
           {/* Track color headers */}

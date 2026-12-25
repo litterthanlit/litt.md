@@ -139,7 +139,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
     columns={[
       { id: "project", label: "Project", cell: (d) => d.project },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status[0]!.toUpperCase() + d.status.slice(1)}</Tag> },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.time },
     ]}
     rows={rows.map((d) => ({ ...d, id: `${page}-${d.project}-${d.time}` }))}
