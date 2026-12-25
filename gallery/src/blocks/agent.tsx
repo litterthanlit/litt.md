@@ -1304,7 +1304,7 @@ function Phone(screen: ScreenProps) {
       }}
     >
       {ui.runs && (
-        <div className={"min-h-0 flex-1 overflow-y-auto bg-canvas pb-4 in-[[data-material=device]]:bg-surface-1 " + SIDE}>
+        <div className={"min-h-0 flex-1 overflow-y-auto bg-canvas pb-4 in-[[data-material=device],[data-material=matte]]:bg-surface-1 " + SIDE}>
           <div className="flex items-start justify-between gap-3 pt-[max(1.5rem,env(safe-area-inset-top))] pb-3">
             <h3 className="m-0 min-w-0 pt-1 text-figure font-title! text-fg">{needing([haloRun(run), ...STUDIO])}</h3>
             <Button variant="ghost" icon={<XIcon />} aria-label="Close runs" className="-me-[min(0.75rem,12px)]" onClick={closeRuns} />

@@ -70,9 +70,10 @@ function ApprovalTile() {
 }
 
 export default function ApprovalPage() {
+  const matte = useMaterial() === "matte";
   return (
     <Page meta={meta} docs={docs} tile={<ApprovalTile />}>
-      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption="The amber triangle marks the risk. Try Allow once, then Undo.">
+      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with the exact command under it. The chips say what a yes may touch, and the red dot marks the risky one. Try Allow once, then Undo." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
         <ApprovalDemo />
       </Stage>
       <Stage title="A safe one" code="SafeDemo" caption="Safe commands show who asked without a warning.">

@@ -249,7 +249,7 @@ function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full min-w-0 max-w-[22.375rem]">
-        <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+        <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
           <Sources sources={CITED}>
             <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
               <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
