@@ -119,13 +119,18 @@ export const InfoIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 
 export const AlertIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 7.2L12 12.5", dot: "M10.6 16.2a1.4 1.4 0 1 1 2.8 0a1.4 1.4 0 1 1 -2.8 0z" }} />;
 export const CheckCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8 12.4L9.72 14.12Q11 15.4 12.11 13.97L16 9" }} />;
 export const XCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8.8 8.8L15.2 15.2M15.2 8.8L8.8 15.2" }} />;
-/* Where the triangle is the warning yellow, a world may give it a thin darker edge (--status-warning-edge, clear unless a
-   world sets it): Matte's, so the yellow shows on white. */
-const WARNING_EDGE =
-  "in-[.text-warning-mark]:[stroke:var(--status-warning-edge)] forced-colors:in-[.text-warning-mark]:[stroke:none]";
+/* Where the triangle is the warning yellow, a world may give it a thin darker edge by day (--status-warning-edge, clear
+   unless a world sets it), so the yellow shows on a light ground. Only the triangle takes the edge. The cut-out "!" would
+   be white on yellow there, so it takes the same colour, much darker; where the edge is clear the "!" stays cut out. */
+const WARNING_EDGE = "stroke-none in-[.text-warning-mark]:stroke-(--status-warning-edge) forced-colors:in-[.text-warning-mark]:stroke-none";
+const WARNING_SIGN = "fill-none in-[.text-warning-mark]:fill-[oklch(from_var(--status-warning-edge)_calc(l*0.4)_calc(c*0.4)_h)] forced-colors:in-[.text-warning-mark]:fill-none"; // matter-allow: the token itself, darker, and clear where the token is clear, which color-mix cannot do
+const TRIANGLE = "M10.26 3.65Q12 0.57 13.74 3.65L22.2 18.62Q23.88 21.6 20.46 21.6L3.54 21.6Q0.12 21.6 1.8 18.62Z";
+const SIGN = "M10.8 9L10.8 13.2A1.2 1.2 0 0 0 13.2 13.2L13.2 9A1.2 1.2 0 0 0 10.8 9ZM10.7 16.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z";
 export const WarningIcon = (p: IconProps) => (
   <Icon {...p}>
-    <path className={WARNING_EDGE} strokeWidth={1.5} fill="currentColor" stroke="none" d="M10.26 3.65Q12 0.57 13.74 3.65L22.2 18.62Q23.88 21.6 20.46 21.6L3.54 21.6Q0.12 21.6 1.8 18.62ZM10.8 9L10.8 13.2A1.2 1.2 0 0 0 13.2 13.2L13.2 9A1.2 1.2 0 0 0 10.8 9ZM10.7 16.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z" />
+    <path fill="currentColor" stroke="none" d={TRIANGLE + SIGN} />
+    <path className={WARNING_EDGE} strokeWidth={1.5} fill="none" d={TRIANGLE} />
+    <path className={WARNING_SIGN} stroke="none" d={SIGN} />
   </Icon>
 );
 export const HelpIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM9.2 9.4A2.8 2.8 0 1 1 13.4 11.8C12.5 12.4 12 12.9 12 14", dot: "M10.7 17a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0z" }} />;
@@ -210,7 +215,10 @@ export const MARK_TEXT: Record<StatusTone, string> = {
   neutral: "text-fg-subtle",
 };
 
+/* A yellow dot takes the triangle's darker edge, where a world sets one. */
+const DOT_EDGE = " shadow-[inset_0_0_0_1px_var(--status-warning-edge)]";
+
 /** A status dot: 8px, round, in the tone's mark colour. Decorative, so the words beside it say the status. */
 export function StatusDot({ tone, className = "" }: { tone: StatusTone; className?: string }) {
-  return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill forced-colors:bg-[CanvasText] ${MARK_BG[tone]} ${className}`} />;
+  return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill forced-colors:bg-[CanvasText] ${MARK_BG[tone]}${tone === "warning" ? DOT_EDGE : ""} ${className}`} />;
 }
