@@ -351,6 +351,11 @@ export default function BarListPage() {
         title="Most-used shortcuts"
         code="ShortcutsDemo"
         byWorld={{
+          rack: {
+            demo: <ShortcutsDemo />,
+            caption:
+              "Each row is a key cap, a name, a square rail and a count. The rail is the Meter's: gray up to the row's share of the largest count, with a short ink line where it ends. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+          },
           flat: {
             demo: <MostReadDemo />,
             title: "Most-read posts",
@@ -376,6 +381,11 @@ export default function BarListPage() {
         align="start"
         code="ReposDemo"
         byWorld={{
+          rack: {
+            demo: <ReposDemo />,
+            caption:
+              "A small repo icon leads each row. The change is a word and a number at the caption size. Its arrow is green for news that is good and red for news that is bad, whichever way the number went, and the words stay ink. A hidden good news or bad news says it for screen readers. One row has no news.",
+          },
           device: {
             demo: <ScenesDemo />,
             title: "Scenes by takes kept",
@@ -403,6 +413,11 @@ export default function BarListPage() {
         title="Kinds in their hues"
         code="KindsDemo"
         byWorld={{
+          rack: {
+            demo: <KindsDemo />,
+            caption:
+              "The rails are drawn against the whole plan, so the empty track is the free space. Every bar is the same gray, because the names already say which kind is which.",
+          },
           device: {
             demo: <CardKindsDemo />,
             title: "A card by kind",

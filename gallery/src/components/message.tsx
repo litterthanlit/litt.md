@@ -249,12 +249,12 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
 };
 
 function MessagePressTurn({ children }: { children: ReactNode }) {
-  return <div data-part="answer" className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
+  return <div data-hook="answer" className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
 }
 
 /** The turn's column: the person's to the end, the agent's as its world draws it. */
 function Turn({ person, agent: Agent, children }: { person: boolean; agent: (props: { children: ReactNode }) => ReactNode; children: ReactNode }) {
-  return person ? <div data-part="person" className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
+  return person ? <div data-hook="person" className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
 }
 
 /**
@@ -321,7 +321,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
               {attached.length > 0 && <div className="flex max-w-full flex-wrap justify-end gap-2">{attached}</div>}
               {text.length > 0 && (
                 <div
-                  data-part="said"
+                  data-hook="said"
                   className={
                     "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
                     "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
@@ -390,7 +390,7 @@ const PROSE = [
   /* Depth and Matte: the answer is words on the page, so a pre sits on a step lighter than the page's grey and inline code is a grey pill. */
   "in-[[data-material=flat],[data-material=matte]]:[&_code]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:[&_code]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:[&_pre_code]:rounded-none in-[[data-material=flat],[data-material=matte]]:[&_pre]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:[&_pre]:shadow-none in-[[data-material=flat],[data-material=matte]]:[&_tr]:border-0 in-[[data-material=flat],[data-material=matte]]:[&_hr]:border-0",
   /* A table: hairlines between rows, headings in --fg, cells that wrap instead of scrolling. */
-  "[&_table]:w-full [&_table]:border-collapse [&_table]:text-small [&_tr]:border-b [&_tr]:border-line",
+  "[&_table]:w-full [&_table]:border-collapse [&_table]:text-small [&_tr]:border-b [&_tr]:border-line [&_table:has(+hr)_tbody_tr:last-child]:border-b-0",
   "[&_th]:py-2 [&_th]:pe-4 [&_th]:text-start [&_th]:text-caption [&_th]:text-fg [&_td]:py-2 [&_td]:pe-4 [&_td]:align-top [&_:is(th,td)]:[overflow-wrap:anywhere]",
 ].join(" ");
 

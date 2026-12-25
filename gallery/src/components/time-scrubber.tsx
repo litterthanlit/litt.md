@@ -416,7 +416,7 @@ export function TimeScrubber({
         </motion.div>
         {/* The well's edge and its top wall's shade, over the ruler, so it slides under them. */}
         <span
-          data-part="panel-edge"
+          data-hook="panel-edge"
           aria-hidden="true"
           className={
             "pointer-events-none absolute inset-0 rounded-surface " +
@@ -430,10 +430,12 @@ export function TimeScrubber({
           className={
             "pointer-events-none absolute " + look.cap + " left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
             "forced-colors:border forced-colors:bg-[Highlight] " +
+            /* Rack: an open frame, so the mark it lands on shows through. */
+            "in-[[data-material=rack]]:bg-transparent in-[[data-material=rack]]:shadow-[inset_0_0_0_1px_var(--fg)] " +
             (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none" : "bg-cap shadow-(--cap-lift)")
           }
         >
-          <span className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 " + (disabled ? "bg-line" : "bg-cap-grip")} />
+          <span className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 in-[[data-material=rack]]:hidden " + (disabled ? "bg-line" : "bg-cap-grip")} />
         </span>
       </div>
       <span id={hintId} className="sr-only">

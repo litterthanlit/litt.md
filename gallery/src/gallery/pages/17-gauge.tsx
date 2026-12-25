@@ -244,6 +244,11 @@ export default function GaugePage() {
         code="CreditsDemo"
         caption="Forty-eight fine ticks over a half circle. The ticks up to the value are the teal mark tone, the rest are the foreground at 12%, and the last filled tick reaches 4px further out in the stronger teal text tone, where a needle would have been. The label sits above the figure and a caption below, in the opening. Teal says this is the quantity, and the figure and the words say how much. Nothing glows and nothing moves."
         byWorld={{
+          rack: {
+            demo: <CreditsDemo />,
+            caption:
+              "One plain band over a half circle: gray up to the value, a lighter gray after it, and a short ink line where the value ends. It is Slider's bar, bent. The label sits above the figure and a caption below, in the opening. Nothing glows and nothing moves.",
+          },
           flat: {
             demo: <EmailsLeftDemo />,
             title: "Emails left",
@@ -274,6 +279,11 @@ export default function GaugePage() {
         title="Storage"
         code="StorageDemo"
         byWorld={{
+          rack: {
+            demo: <StorageDemo />,
+            caption:
+              "The band is gray for every quantity, so the figure is the loud thing. The figure can read shorter than the value text: it says 42 GB, and a screen reader hears 42 of 100 GB. The caption carries the limit.",
+          },
           device: {
             demo: <CardUsedDemo />,
             title: "Card used",
@@ -298,6 +308,11 @@ export default function GaugePage() {
         title="Sizes"
         code="SizesDemo"
         byWorld={{
+          rack: {
+            demo: <SizesDemo />,
+            caption:
+              "The width is a prop, and the band's thickness follows it. The 160 gauge has room for a short label and the figure only. The last one is a 320 gauge in a box 17.5rem wide: the drawing scales down to the box and never passes it, while the text stays at its own size.",
+          },
           device: {
             demo: <BatterySizesDemo />,
             code: "BatterySizesDemo",

@@ -20,7 +20,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
 /* The key is the button. The row's label is stretched over the whole row, so the key sits above it (z-1). */
 const key =
   "[--sw-travel:24px] " +
-  "peer relative z-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
+  "peer relative z-1 mt-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
   "text-caption font-title leading-none select-none " +
   "matter-press " +
   "disabled:cursor-not-allowed forced-colors:border " +
@@ -28,9 +28,9 @@ const key =
 
 /* Off, on and disabled, each one string, so no two fills meet on the element. */
 const off =
-  "bg-block text-fg-muted shadow-(--block-lift) enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press)";
+  "bg-block text-fg-muted shadow-[inset_var(--block-lift)] enabled:hover:bg-(--block-hover) enabled:active:shadow-[inset_var(--block-press)]";
 const lit =
-  "bg-accent text-accent-fg shadow-(--block-lift) enabled:hover:bg-accent-hover enabled:active:shadow-(--block-press) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+  "bg-accent text-accent-fg shadow-[inset_var(--block-lift)] enabled:hover:bg-accent-hover enabled:active:shadow-[inset_var(--block-press)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 const flat = "bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]";
 
 /** Rack, the toggle key: its word on its face, lit when on. */

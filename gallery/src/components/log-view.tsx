@@ -153,7 +153,7 @@ export function LogView({
   }, [lines]);
 
   return (
-    <div data-part="panel" className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
+    <div data-hook="panel" className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
       <div className="flex h-control-sm items-center justify-between gap-2 pr-1 pl-4 in-[[data-material=plain]]:px-0 pointer-coarse:h-control-md">
         <span className="min-w-0 truncate text-caption font-normal text-fg-subtle">{label}</span>
         <div className="flex shrink-0 items-center gap-1 in-[[data-material=plain]]:-me-2">
@@ -214,7 +214,7 @@ export function LogView({
         </div>
       )}
 
-      <span data-part="panel-edge" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
+      <span data-hook="panel-edge" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
       <span role="status" aria-live="polite" className="sr-only">
         {copied === "copied" ? "Copied" : copied === "failed" ? "Copy failed. Select the lines and copy them by hand." : ""}
       </span>

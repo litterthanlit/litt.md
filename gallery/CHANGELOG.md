@@ -6,6 +6,26 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
+- **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
+- **changed** `usage`: Rack shows spend by model, this month against last, with a named key.
+- **changed** `device-rack`, `rack-device-rack`: 46px dials and a yellow On key.
+- **changed** `chart`, `rack-chart`, `funnel`, `rack-funnel`, `bar-list`, `rack-bar-list`, `press-funnel`, `flat-funnel`, `device-funnel`, `plain-funnel`, `heat-funnel`, `matte-funnel`: Square ink bars, and the Rack line chart has headroom.
+- **changed** `distribution`, `rack-distribution`, `breakdown`, `rack-breakdown`: Shares and storage are clips.
+- **changed** `gauge`, `rack-gauge`, `plan`, `rack-plan`: An arc gauge and a plan as cells.
+- **fixed** `heatmap`, `rack-heatmap`: Square cells, every day in view, a month stacks on a phone.
+- **changed** `cohort-grid`, `rack-cohort-grid`: The whole cell is coloured.
+- **fixed** `clip-launcher`: No side stripes, one-line names, every track on a phone.
+- **fixed** `segmented`, `rack-segmented`, `switch`, `rack-switch`, `step-sequencer`: Phone rows and key alignment in Rack.
+- **fixed** `confirm`, `rack-confirm`, `tag`, `rack-tag`, `button`, `rack-button`, `time-scrubber`, `list`, `code-block`, `app-shell`: Rack edges, marks and disabled states.
+- **fixed** `glide`, `menu`, `command-menu`, `press-glide`, `flat-glide`, `device-glide`, `plain-glide`, `rack-glide`, `heat-glide`, `matte-glide`: Arrow keys move the highlight at once.
+- **changed** `sparkline`, `rack-sparkline`: A column a day.
+- **fixed** `rack-heatmap`: A sliding finger reads each day.
+- **changed** `usage`, `progress`, `rack-progress`, `chart`, `rack-chart`, `press-progress`, `flat-progress`, `plain-progress`, `heat-progress`, `matte-progress`: One square rail.
+- **fixed** `rack-button`, `rack-select`, `rack-tabs`, `rack-switch`, `rack-checkbox`, `rack-number-field`, `rack-pagination`, `rack-confirm`, `rack-composer`: Outlines sit inside.
+- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, green done and blue working.
+- **changed** `date-picker`, `combobox`, `rack-tag`, `file-drop`: Rack's own keys, and remove marks always show.
+- **fixed** `message`, `clip-launcher`, `step-sequencer`, `deployment`, `dashboard`, `rack-clip-launcher`, `rack-step-sequencer`: Spacing, a double line and state words.
 - **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
 - **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: The running step is a white key, and marks are green and blue.
 - **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: No well or frame around the marks.

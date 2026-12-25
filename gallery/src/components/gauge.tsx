@@ -28,11 +28,12 @@
  *   needle with weight; the figure counts with the sweep and never shows more than the value. Still ticks lighting up:
  *   no needle, no glow. At rest it is the static Gauge exactly; reduced motion turns it off.
  */
-import { useId, useState } from "react";
+import { useId, useState, type AriaAttributes, type ReactNode } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { limitOf, limitWords } from "@/components/icons";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
 import { GaugeFigureHeat } from "@/worlds/heat/gauge";
+import { GaugeRackBody } from "@/worlds/rack/gauge";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type GaugeHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -112,6 +113,18 @@ export type GaugeFigureProps = {
   share: number;
 };
 
+/** What a world's own gauge gets: the words, the share of the range, and the meter's semantics for its root. */
+export type GaugeBodyProps = {
+  label: string;
+  shown: string;
+  caption?: string;
+  captionId: string;
+  share: number;
+  size: number;
+  meter: AriaAttributes & { role: "meter" };
+  className: string;
+};
+
 function GaugeFigurePress({ shown }: GaugeFigureProps) {
   return <span className="text-h2 tabular-nums text-fg in-[[data-material=device]]:text-figure">{shown}</span>;
 }
@@ -167,6 +180,12 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const grows = byWorld(material, { press: false, heat: figure !== undefined });
   /* The opening: the text keeps clear of the inner ends of the ticks. A share of the width, so it scales with the SVG. */
   const pad = `${round(((EDGE + length + OPENING_GAP) / size) * 100)}%`;
+
+  const Body = byWorld<((props: GaugeBodyProps) => ReactNode) | null>(material, { press: null, rack: GaugeRackBody });
+  if (Body) {
+    const meter = { role: "meter" as const, "aria-label": label, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": now, "aria-valuetext": valueText, "aria-describedby": caption ? captionId : undefined };
+    return <Body label={label} shown={figure ?? valueText} caption={caption} captionId={captionId} share={share} size={size} meter={meter} className={className} />;
+  }
 
   return (
     <div

@@ -1,16 +1,16 @@
 /**
  * DeviceRack, a Rack part (proposals/rack.md; taste/matter-principles.md, Rack): an Ableton Live audio effect rack with
- * color-coded rotary macro dials, a device power bypass toggle, and instant preset recall.
+ * color-coded rotary macro dials, a power key, and instant preset recall.
  *
- * - Each macro dial is a compact square parameter box (`bg-surface-2 border border-line rounded-control`) holding a
- *   color-coded SVG rotary arc (`amber`, `blue`, `teal`, `violet`, `rose`), a crisp indicator needle, and its tabular
- *   value in words underneath. Give each macro its own hue: one color means one thing (Rack), so five macros is the
+ * - Each macro dial stands on the panel with no box round it: its name on a clip of its color, a 46px SVG rotary arc
+ *   (`amber`, `blue`, `teal`, `violet`, `rose`) with an indicator needle, and its tabular value under it. Give each macro its own hue: one color means one thing (Rack), so five macros is the
  *   most a device colors without repeating one.
  * - Drag vertically on any dial (1:1 pointer capture, just like Live), step with arrow keys (`role="slider"`), or
  *   double-click to reset to its default value. Presets cut all dials to their stored values on the frame ("on the
  *   beat", zero bounce).
- * - The bypass is a 24px dot that keeps a 44px target for a finger (`matter-target`).
- * - Zero `--accent` fills (R6) and zero auto-animation on mount; every coordinate is rounded to 2 decimals for SSR.
+ * - Power is a yellow On / Off key that keeps a 44px target for a finger (`matter-target`). A switch that is on is a
+ *   state, not an action, so its yellow does not count against the accent budget.
+ * - zero auto-animation on mount; every coordinate is rounded to 2 decimals for SSR.
  */
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
@@ -163,7 +163,7 @@ function MacroDial({
   return (
     <div
       className={
-        "flex flex-col items-center gap-1.5 rounded-well border border-line bg-surface-2 px-2 py-2.5 transition-opacity duration-(--dur-instant) ease-matter " +
+        "flex min-w-0 flex-col items-center gap-2 transition-opacity duration-(--dur-instant) ease-matter " +
         (disabled ? "opacity-50" : "")
       }
     >
@@ -186,21 +186,22 @@ function MacroDial({
         onDoubleClick={() => !disabled && onChange(macro.defaultValue)}
         onKeyDown={onKeyDown}
         className={
-          "grid size-12 touch-none select-none place-items-center rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+          "grid size-[3.125rem] touch-none select-none place-items-center rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed" : "cursor-ns-resize")
         }
       >
-        <svg width={48} height={48} viewBox="0 0 48 48" aria-hidden="true" className="block">
+        {/* Cropped to the ring, which is 46px across at this size. */}
+        <svg width={50} height={50} viewBox="4 4 40 40" aria-hidden="true" className="block">
           {/* Recessed dial face */}
-          <circle cx={cx} cy={cy} r={13} className="fill-tray stroke-line-strong" strokeWidth={1} />
+          <circle cx={cx} cy={cy} r={13} className="fill-tray stroke-line-strong" strokeWidth={0.8} />
           {/* Background arc track */}
-          <path d={arcPath(cx, cy, r, START_DEG, START_DEG + SWEEP_DEG)} fill="none" strokeWidth={3} strokeLinecap="butt" className="stroke-line-strong" />
+          <path d={arcPath(cx, cy, r, START_DEG, START_DEG + SWEEP_DEG)} fill="none" strokeWidth={3.2} strokeLinecap="butt" className="stroke-line-strong" />
           {/* Lit value arc */}
           {ratio > 0.005 && (
             <path
               d={arcPath(cx, cy, r, START_DEG, endDeg)}
               fill="none"
-              strokeWidth={3}
+              strokeWidth={3.2}
               strokeLinecap="butt"
               className={(disabled ? "stroke-fg-disabled" : tone.stroke) + " forced-colors:stroke-[Highlight]"}
             />
@@ -210,7 +211,7 @@ function MacroDial({
         </svg>
       </div>
 
-      <span className="font-mono text-caption tabular-nums text-fg">{shown}</span>
+      <span className="-mt-1.5 text-body font-title tabular-nums text-fg">{shown}</span>
     </div>
   );
 }
@@ -252,25 +253,27 @@ export function DeviceRack({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-pressed={enabled}
-            aria-label={enabled ? `Bypass ${typeof title === "string" ? title : "device"}` : `Enable ${typeof title === "string" ? title : "device"}`}
+            role="switch"
+            aria-checked={enabled}
+            aria-label={typeof title === "string" ? title : "Device"}
             onClick={() => {
               const next = !enabled;
               setEnabled(next);
               setLive(next ? "Device active." : "Device bypassed.");
             }}
             className={
-              "matter-target relative grid size-6 cursor-pointer place-items-center rounded-pill border matter-press " +
-              "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
-              (enabled ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "border-line-strong bg-canvas text-fg-subtle")
+              "matter-target matter-press relative h-6 w-12 shrink-0 cursor-pointer rounded-control text-caption leading-none font-title shadow-(--block-lift) select-none forced-colors:border " +
+              "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+              (enabled
+                ? "bg-accent text-accent-fg hover:bg-accent-hover forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none]"
+                : "bg-block text-fg-muted hover:bg-(--block-hover)")
             }
           >
-            <span aria-hidden="true" className="size-2 rounded-pill bg-current" />
+            <span aria-hidden="true">{enabled ? "On" : "Off"}</span>
           </button>
           <span id={headingId} className="text-small font-title text-fg">
             {title}
           </span>
-          <span className="text-caption text-fg-subtle">{enabled ? "Active" : "Bypassed"}</span>
         </div>
 
         {/* Preset strip */}
@@ -305,7 +308,7 @@ export function DeviceRack({
         role="group"
         aria-labelledby={headingId}
         className={
-          "grid gap-1.5 p-2 " +
+          "grid gap-y-4 px-3 pt-4 pb-3 " +
           (macros.length <= 4
             ? "grid-cols-2 sm:grid-cols-4"
             : macros.length === 5

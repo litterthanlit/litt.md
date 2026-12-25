@@ -32,8 +32,9 @@
  *   table. No roving tabindex and no tooltip: every number is already on screen.
  * - Motion: none. Static, like the Meter and the Breakdown.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { CohortGridRackBody } from "@/worlds/rack/cohort-grid";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type CohortHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -73,6 +74,22 @@ export type CohortGridProps = {
   average?: boolean;
   /** Extra classes for the grid's outer box, such as a max width. */
   className?: string;
+};
+
+/** What a world's own grid gets: the rows, the written headers and values, and the scroll box's ref and semantics. */
+export type CohortGridBodyProps = {
+  captionId: string;
+  label: string;
+  rows: Cohort[];
+  summary: Cohort | null;
+  headers: string[];
+  cohortLabel: string;
+  sizeLabel: string;
+  format: (value: number) => string;
+  formatSize: (size: number) => string;
+  /** Spread on the box that scrolls, so it is measured and focusable only when it has something to scroll. */
+  box: HTMLAttributes<HTMLDivElement> & { ref: RefObject<HTMLDivElement | null> };
+  className: string;
 };
 
 /* ----------------------------------------------------------------- tokens and helpers */
@@ -239,6 +256,7 @@ export function CohortGrid({
   const material = useMaterial();
   const edge = byWorld(material, { press: "", matte: " in-[[data-material=matte]]:shadow-(--matte-shadow)" });
   const ramp = byWorld(material, { press: HUE.teal, flat: RAMP });
+  const Body = byWorld<((props: CohortGridBodyProps) => ReactNode) | null>(material, { press: null, rack: CohortGridRackBody });
   const fills = hue ? HUE[hue] : ramp;
   const fillOf = (v: number) => {
     const level = levelOf(v, scale);
@@ -267,6 +285,15 @@ export function CohortGrid({
     return () => observer.disconnect();
   }, []);
 
+  if (Body) {
+    const box = {
+      ref: region,
+      onScroll: (e: { currentTarget: HTMLDivElement }) => setScrolled(e.currentTarget.scrollLeft > 1),
+      ...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {}),
+    };
+    return <Body captionId={captionId} label={label} rows={cohorts} summary={summary} headers={headers} cohortLabel={cohortLabel} sizeLabel={sizeLabel} format={fmt} formatSize={groupDigits} box={box} className={className} />;
+  }
+
   const row = (cohort: Cohort, line: string, key: string) => (
     <tr key={key}>
       <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg"}>
@@ -290,7 +317,7 @@ export function CohortGrid({
           onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
           {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
           data-scrolled={scrolled}
-          data-part="cohort-region"
+          data-hook="cohort-region"
           className={
             "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
             "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +

@@ -97,7 +97,7 @@ export function FileChipRackBody({ name, sizeText, uploading, percent, onRemove,
       data-body="rack"
       className={[
         "inline-flex h-6 max-w-full min-w-0 items-center gap-2 rounded-control pl-2 font-normal text-fg",
-        onRemove ? "bg-block pr-0 shadow-(--block-lift) forced-colors:border" : "bg-surface-2 pr-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border",
+        onRemove ? "bg-block pr-0 shadow-[inset_var(--block-lift)] forced-colors:border" : "bg-surface-2 pr-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border",
         className,
       ].join(" ")}
     >

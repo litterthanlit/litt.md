@@ -125,7 +125,7 @@ export function CardPicker<T extends string>({
           return (
             <label
               key={o.value}
-              data-part="picker-card"
+              data-hook="picker-card"
               style={device ? detent : undefined}
               className={
                 "relative flex min-h-16 min-w-0 select-none items-center gap-3 rounded-surface bg-surface-1 p-3 text-left [-webkit-tap-highlight-color:transparent] " +
@@ -163,7 +163,7 @@ export function CardPicker<T extends string>({
               />
               {pictures && (
                 <span
-                  data-part="picker-picture"
+                  data-hook="picker-picture"
                   aria-hidden="true"
                   className={
                     "grid size-10 shrink-0 self-start place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
@@ -175,7 +175,7 @@ export function CardPicker<T extends string>({
                 </span>
               )}
               <span className="grid min-w-0 flex-1 gap-0.5">
-                <span id={`${id}-label`} data-part="picker-label" className={"text-body font-title " + (off ? "text-fg-disabled" : "text-fg")}>
+                <span id={`${id}-label`} data-hook="picker-label" className={"text-body font-title " + (off ? "text-fg-disabled" : "text-fg")}>
                   {o.label}
                 </span>
                 {o.description && (
