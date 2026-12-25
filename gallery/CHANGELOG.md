@@ -6,6 +6,8 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `matter`, `heat-matter`, `chart`, `heat-chart`, `sparkline`, `heat-sparkline`, `range-chart`, `heat-range-chart`: Heat's charts have no blue: inside one the first data hue is the ink, one series is cream at night and ink by day, and only the reading in hand is amber.
+- **fixed** `list`, `heat-list`: The chosen filter wears Heat's corner brackets, not a grey fill.
 - **changed** `dialog`, `heat-dialog`, `popover`, `heat-popover`, `command-menu`, `heat-command-menu`, `combobox`, `heat-combobox`, `date-picker`, `heat-date-picker`, `toast`, `heat-toast`: Heat's overlays share one crisp frame with brackets on the chosen row and no soft shadow.
 - **changed** `composer`, `heat-composer`: Heat's "Pick a model" shows one dash for each thinking level the model has and works from the arrow keys.
 - **changed** `gauge`, `heat-gauge`: A new optional `redline` says where red starts, and Heat draws it.

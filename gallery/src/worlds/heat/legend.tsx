@@ -42,7 +42,7 @@ const brackets =
 /** Heat: sharp square telemetry keys with square swatches and amber hover brackets. */
 export function LegendHeatBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
   return (
-    <div data-body="heat" role="group" aria-label={label} className={"flex flex-wrap gap-1 " + className}>
+    <div data-body="heat" data-plot="" role="group" aria-label={label} className={"flex flex-wrap gap-1 " + className}>
       {items.map((item) => {
         const { shown, hue, last } = item;
         return (

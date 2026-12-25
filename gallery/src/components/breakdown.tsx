@@ -219,7 +219,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   );
 
   return (
-    <div className={"grid grid-cols-1 content-start " + (layout === "legend" ? "gap-4 " : "gap-6 ") + className}>
+    <div data-plot="" className={"grid grid-cols-1 content-start " + (layout === "legend" ? "gap-4 " : "gap-6 ") + className}>
       <div className="grid grid-cols-1 gap-2">
         <div aria-hidden="true" className="flex items-baseline justify-between gap-4">
           <span className="min-w-0 truncate text-small text-fg">{label}</span>

@@ -231,7 +231,7 @@ export function BarList({ label, items, max, formatValue, unit, hue, onSelect, c
   });
 
   return (
-    <div className={"@container w-full " + className}>
+    <div data-plot="" className={"@container w-full " + className}>
       <ol role="list" aria-label={label} className={"m-0 grid list-none p-0 " + WIDE + " " + NARROW}>
         {items.map((item, i) => {
           const share = top > 0 ? Math.max(0, Math.min(100, (item.value / top) * 100)) : 0;

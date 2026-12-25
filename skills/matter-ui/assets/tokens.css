@@ -4298,6 +4298,13 @@ textarea { border-radius: var(--radius-control); }
   /* On a thing already filled with the amber the slab is cream. */
   :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
 
+  /* Heat's charts have no blue: inside one the first data hue is the ink, cream at night and ink by day. The token keeps
+     its hue for everything else, where ink by day would read as the accent's words (R6). */
+  :where([data-material="heat"] :is([data-chart], [data-plot]):not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    --data-blue: var(--fg);
+    --data-blue-text: var(--fg);
+  }
+
   /* Heat: the one big figure of a part is as wide as its value, from 75% of Saira's width at the start of the range to 125%
      at the end. --climb is that share, 0 to 1. The widest figure (data-widest) is laid out unseen in the same cell, so
      nothing beside it moves. --climb-em is the widest figure's width in ems: in an inline-size container the figure is set

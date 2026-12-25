@@ -109,7 +109,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   if (Body) return <Body labelId={labelId} label={label} parts={shown} other={OTHER} format={fmt} className={className} />;
 
   return (
-    <div role="group" aria-labelledby={labelId} data-body={material} className={"grid min-w-0 gap-3 " + className}>
+    <div role="group" aria-labelledby={labelId} data-body={material} data-plot="" className={"grid min-w-0 gap-3 " + className}>
       <div className="grid gap-1">
         <span id={labelId} className="text-small text-fg-subtle">
           {label}

@@ -77,7 +77,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber for the main action and the open item (`--accent`, ink on amber by day, amber words and rings by night). Zero cast or glow; fast directional entrance and instant exit.
 - **Overlays:** One frame for all of them: the stripe, a 1px edge, no shadow. The chosen row is a lit cell in corner brackets. Key hints are left out on touch.
 - **State:** Marks are blue for working, green for done and red for failed, with the words in ink and a square status dot. The row that needs you is filled yellow and answered where it stands.
-- **Data:** Ramps are neutral ink and cells are square. Red on a gauge means the redline only.
+- **Data:** Charts have no blue. One series is the ink, cream at night, and only the reading in hand (today until the pointer moves) is amber in its brackets; a second series is grey or another hue. Ramps are neutral ink and cells are square. Red on a gauge means the redline only.
 - **Black by day:** Paper by day is the default. An app that wants black all day sets `data-theme="dark"` beside `data-material="heat"` on `<html>`.
 - **The figure climbs:** Figures are in Saira. It loads with its width axis (`wdth` 75 to 125). The one big figure of a part whose job is one number with a known range (Gauge's `figure`) is as wide as its value, with room for the widest kept (`.matter-climb`). A hand and reduced motion get the width at once; a value that changes by itself eases. Never in a Stat, a Slider, a table or a list.
 
