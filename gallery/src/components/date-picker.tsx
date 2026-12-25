@@ -1037,7 +1037,7 @@ export function BookingCalendar({
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
   /* Press's keys are square-cornered and 44 high, a chosen one is the ink, as the Calendar's picked day, and Book is its
-     one blue key. The other worlds that draw this body keep their rounds. */
+     one blue key. Today keeps the Calendar's 1px ring, in a grey that reads on a key by night too. The other worlds that draw this body keep their rounds. */
   const press = useMaterial() === "press";
   const nav = press ? BK_CIRCLE_NAV.replace("size-9", "size-control-md").replace("rounded-pill", "rounded-control") + " shadow-(--block-lift)" : BK_CIRCLE_NAV;
   const picked = "bg-fg text-canvas shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
@@ -1348,17 +1348,17 @@ export function BookingCalendar({
                               onClick={() => open && pickDay(iso)}
                               className={
                                 "relative grid w-full place-items-center text-small tabular-nums matter-press " +
-                                (press ? "h-control-md max-w-11 rounded-control " : "aspect-square max-w-7 rounded-pill @md:max-w-9 ") +
+                                (press ? "h-control-md max-w-11 rounded-control focus-visible:z-1 " : "aspect-square max-w-7 rounded-pill @md:max-w-9 ") +
                                 "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (press && chosen
                                   ? "cursor-pointer font-label " + picked
                                   : press && open
-                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label" : "")
+                                    ? "cursor-pointer bg-block text-fg hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label shadow-[var(--block-lift),inset_0_0_0_1px_var(--fg-muted)]" : "shadow-(--block-lift)")
                                     : chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
                                     ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
-                                    : "cursor-default text-fg-disabled")
+                                    : "cursor-default text-fg-disabled" + (press && isToday ? " shadow-[inset_0_0_0_1px_var(--fg-muted)]" : ""))
                               }
                             >
                               {dayNum}
