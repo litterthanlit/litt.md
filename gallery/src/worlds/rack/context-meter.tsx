@@ -3,7 +3,7 @@
  * room left is the empty slot. The names stand under it in the clips' order, each with its colour's square and its share,
  * so colour is never the only way to tell them apart.
  *
- * - Past 90% an ink triangle and "Nearly full" stand beside the percent. No yellow: that is for what waits on you.
+ * - Past 90% an amber triangle and "Nearly full" in ink stand beside the percent, as every warning does.
  * - Compact shows on hover or focus, always on touch.
  */
 import { Button } from "@/components/button";
@@ -31,7 +31,7 @@ export function ContextMeterRackBody({ title, sources, limit, used, free, share,
           <span className="text-figure-lg tabular-nums">{share}%</span>
           {nearly ? (
             <span className="inline-flex items-center gap-1.5 text-small whitespace-nowrap text-fg">
-              <WarningIcon size={14} aria-hidden="true" className="shrink-0 self-center" />
+              <WarningIcon size={14} aria-hidden="true" className="shrink-0 self-center text-warning-mark forced-colors:text-[CanvasText]" />
               Nearly full
             </span>
           ) : (
