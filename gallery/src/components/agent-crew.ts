@@ -82,6 +82,8 @@ export type CrewRow = CrewAgent & {
   line?: string;
   /** What it asks while waiting: "wants to run a migration". Shown only for the state "waiting". */
   question?: string;
+  /** What saying yes would touch, in a few words: "Halo site, for everyone". Matte shows it under the question. */
+  touches?: string;
 };
 
 export type AgentAnswer = "deny" | "allow";

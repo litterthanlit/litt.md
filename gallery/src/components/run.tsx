@@ -18,6 +18,7 @@ import { byWorld, useMaterial } from "@/motion";
 import { RunFlatBody } from "@/worlds/flat/run";
 import { RunDeviceBody } from "@/worlds/device/run";
 import { RunPlainBody } from "@/worlds/plain/run";
+import { RunMatteBody } from "@/worlds/matte/run";
 
 /** Where a run is: queued, working, waiting on a person, done, stopped or failed. */
 export type RunState = CrewState;
@@ -42,12 +43,14 @@ export type RunProps = {
   elapsed?: number;
   /** Called by Stop and by Escape while it works. Leave it out and there is no Stop. */
   onStop?: () => void;
+  /** Called by Try again on a failed run. Matte shows it, beside why it failed: pass the why as `answer`. Leave it out and there is no Try again. */
+  onRetry?: () => void;
   className?: string;
 };
 
 /** What a world's body gets: the props, and the run read once. */
 export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
-  Pick<RunProps, "answer" | "onStop" | "className"> & {
+  Pick<RunProps, "answer" | "onStop" | "onRetry" | "className"> & {
     /** The state in a word: "Working", "Didn't finish". */
     word: string;
     /** "4 steps · 1m 12s". */
@@ -71,13 +74,13 @@ const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", w
 const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
 /** One agent's run: the answer, and its steps folded into one line. */
-export function Run({ steps, answer, state, elapsed, onStop, className = "" }: RunProps) {
+export function Run({ steps, answer, state, elapsed, onStop, onRetry, className = "" }: RunProps) {
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
   const listId = useId();
   const working = state === "working";
-  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, device: RunDeviceBody, plain: RunPlainBody });
+  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, device: RunDeviceBody, plain: RunPlainBody, matte: RunMatteBody });
 
   useEffect(() => {
     if (last.current === state) return;
@@ -95,9 +98,18 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
       stopped.current = !!rootRef.current?.contains(document.activeElement);
       onStop();
     });
+  /* Try again leaves the same way, once the run is no longer failed. */
+  const retried = useRef(false);
+  const retry =
+    onRetry &&
+    (() => {
+      retried.current = !!rootRef.current?.contains(document.activeElement);
+      onRetry();
+    });
   useEffect(() => {
-    if (working || !stopped.current) return;
-    stopped.current = false;
+    const left = (stopped.current && !working) || (retried.current && state !== "failed");
+    if (!left) return;
+    stopped.current = retried.current = false;
     const root = rootRef.current;
     if (!root || (document.activeElement && document.activeElement !== document.body)) return;
     const fold = root.querySelector<HTMLElement>("button[aria-expanded]");
@@ -117,6 +129,7 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
       answer={answer}
       state={state}
       onStop={working ? stop : undefined}
+      onRetry={state === "failed" ? retry : undefined}
       className={className}
       word={WORD[state]}
       fold={fold}

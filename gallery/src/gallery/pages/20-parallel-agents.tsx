@@ -47,13 +47,13 @@ export const docs: PageDocs = {
 const START: CrewRow[] = [
   { ...SCOUT, state: "done", line: "Wrote the release notes" },
   { ...BUILDER, state: "working", line: "Running tests" },
-  { ...TESTER, state: "waiting", question: "wants to run a migration" },
+  { ...TESTER, state: "waiting", question: "wants to run a migration", touches: "Checkout database, in production" },
   { ...DOCS, state: "queued", line: "Queued" },
 ];
 
 const TWO_ASK: CrewRow[] = [
-  { ...TESTER, state: "waiting", question: "wants to run a migration" },
-  { ...BUILDER, state: "waiting", question: "wants to push to main" },
+  { ...TESTER, state: "waiting", question: "wants to run a migration", touches: "Checkout database, in production" },
+  { ...BUILDER, state: "waiting", question: "wants to push to main", touches: "Halo site, for everyone" },
   { ...SCOUT, state: "working", line: "Reading the Stripe docs" },
   { ...DOCS, state: "working", line: "Updating the README" },
 ];
