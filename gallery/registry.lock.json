@@ -100,7 +100,7 @@
     },
     "chart": {
       "version": "2027.03.18",
-      "hash": "93e3b0854ea5f33c"
+      "hash": "a6306019d1bb5bd2"
     },
     "checkbox": {
       "version": "2027.03.18",
@@ -288,7 +288,7 @@
     },
     "device-chart": {
       "version": "2027.03.18",
-      "hash": "84fbf8e3e6c47c89"
+      "hash": "5b1d5b773ec147db"
     },
     "device-checkbox": {
       "version": "2027.03.18",
@@ -756,7 +756,7 @@
     },
     "flat-chart": {
       "version": "2027.03.18",
-      "hash": "c912070199206e22"
+      "hash": "f5f8dc0b418ee62a"
     },
     "flat-checkbox": {
       "version": "2027.03.18",
@@ -1216,7 +1216,7 @@
     },
     "heat-chart": {
       "version": "2027.03.18",
-      "hash": "54415eab2c587849"
+      "hash": "c90129677b7d12e5"
     },
     "heat-checkbox": {
       "version": "2027.03.18",
@@ -1584,7 +1584,7 @@
     },
     "legend": {
       "version": "2027.03.18",
-      "hash": "a85ac93f53f4e8a5"
+      "hash": "63742a7127472127"
     },
     "lightbox": {
       "version": "2027.03.18",
@@ -1668,7 +1668,7 @@
     },
     "matte-chart": {
       "version": "2027.03.18",
-      "hash": "3fed859cc1ae090a"
+      "hash": "804bfbff372fb70a"
     },
     "matte-checkbox": {
       "version": "2027.03.18",
@@ -1992,7 +1992,7 @@
     },
     "matter": {
       "version": "2027.03.18",
-      "hash": "fa981d8c37f17e4e"
+      "hash": "13a83795357bcc6c"
     },
     "media": {
       "version": "2027.03.18",
@@ -2104,7 +2104,7 @@
     },
     "plain-chart": {
       "version": "2027.03.18",
-      "hash": "968bc2ab21f2636a"
+      "hash": "ffba80a10f9945d3"
     },
     "plain-checkbox": {
       "version": "2027.03.18",
@@ -2224,7 +2224,7 @@
     },
     "plain-legend": {
       "version": "2027.03.18",
-      "hash": "0662c2e19be7b6af"
+      "hash": "f374cf111fa9fc76"
     },
     "plain-lightbox": {
       "version": "2027.03.18",
@@ -2244,7 +2244,7 @@
     },
     "plain-matter": {
       "version": "2027.03.18",
-      "hash": "8981fb485bb17c00"
+      "hash": "d23f2dc92704a59c"
     },
     "plain-media": {
       "version": "2027.03.18",
@@ -2500,7 +2500,7 @@
     },
     "press-chart": {
       "version": "2027.03.18",
-      "hash": "95c979ca1872829e"
+      "hash": "bbfe3a8fc60d2646"
     },
     "press-checkbox": {
       "version": "2027.03.18",
@@ -2916,7 +2916,7 @@
     },
     "rack-chart": {
       "version": "2027.03.18",
-      "hash": "5b1572b6919fd40b"
+      "hash": "3c276d5ad2824caf"
     },
     "rack-checkbox": {
       "version": "2027.03.18",
