@@ -21,7 +21,7 @@
  */
 import { byWorld, useMaterial } from "@/motion";
 import { TRAY } from "@/worlds/matte/tag";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
@@ -106,10 +106,8 @@ export function StatusTag({
   className?: string;
 }) {
   const s = STATUS[status];
-  /* Tag has no "being looked at" tone; Matte's dot for it is blue, as on its Projects page. */
-  const blue = byWorld(useMaterial(), { press: "", matte: status === "review" ? " [&>[data-status-mark]]:bg-info-mark" : "" });
   return (
-    <Tag status={s.status} className={className + blue}>
+    <Tag status={s.status} className={className}>
       {s.label}
     </Tag>
   );
@@ -159,7 +157,7 @@ export type ListProps = {
 
 /* The row fills on hover and on a held touch. The fill is the row's edge: nothing else is drawn around it. */
 const rowFill =
-  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 " +
+  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 " +
   PRESS_FILL;
 
 const rowOpen =
@@ -180,17 +178,28 @@ function RowText({ item }: { item: ListItem }) {
 
 /** One row per item: the title in ink, one grey line under it and one grey value at the end. No cards and no lines between rows; the hover fill shows the row. */
 export function List({ items, onOpen, label, empty = "Nothing here yet.", children, className = "" }: ListProps) {
+  const list = useRef<HTMLUListElement>(null);
+  const none = useRef<HTMLParagraphElement>(null);
+  /* An action such as Archive takes its own row away, and the focus with it: it goes to the same button of the row that
+     moved up, or to the line that says the list is empty. */
+  const held = useRef<{ row: number; action: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!held.current || document.activeElement !== document.body) return;
+    const row = list.current?.children[Math.min(held.current.row, items.length - 1)];
+    const to = row?.querySelector<HTMLElement>(held.current.action ? "[data-row-action]" : "a, button") ?? row?.querySelector<HTMLElement>("a, button");
+    (to ?? none.current)?.focus({ preventScroll: true });
+  }, [items]);
   if (items.length === 0 && !children) {
     return (
-      <p role="status" className={"px-4 py-3 text-small text-fg-subtle " + className}>
+      <p ref={none} tabIndex={-1} role="status" className={"rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-focus px-4 py-3 text-small text-fg-subtle " + className}>
         {empty}
       </p>
     );
   }
   return (
-    <ul data-depth-part="list" data-list-rows="" aria-label={label} className={"grid w-full " + className}>
-      {items.map((item) => (
-        <li key={item.id} className={"group/row flex flex-wrap items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
+    <ul ref={list} data-depth-part="list" data-list-rows="" aria-label={label} onBlur={() => (held.current = null)} className={"grid w-full " + className}>
+      {items.map((item, i) => (
+        <li key={item.id} onFocus={(e) => (held.current = { row: i, action: e.target.hasAttribute("data-row-action") })} className={"group/row flex flex-wrap items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
           {item.href ? (
             <a href={item.href} className={rowOpen}>
               <RowText item={item} />
@@ -203,6 +212,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", childr
           {item.action && (
             <button
               type="button"
+              data-row-action=""
               onClick={item.action.onClick}
               aria-label={`${item.action.label} ${item.title}`}
               className={
@@ -372,7 +382,7 @@ export function ProjectFilters({
               "matter-press [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (on
-                ? "bg-surface-3 text-fg"
+                ? "bg-surface-3 text-fg in-[[data-material=matte]]:bg-(--matte-chosen-a) in-[[data-material=matte]]:shadow-(--matte-key-shadow)"
                 : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg")
             }
           >
