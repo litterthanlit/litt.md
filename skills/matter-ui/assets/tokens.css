@@ -4504,6 +4504,36 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-from] + [data-from="user"] {
   margin-top: -1rem;
 }
+/* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
+   initials side by side, so nothing overlaps and nothing is cut. A presence mark stays. */
+[data-material="plain"] [data-depth-part="avatar"],
+[data-material="plain"] [data-depth-part="avatar"] > span,
+[data-material="plain"] [data-avatar-edge],
+[data-material="plain"] [data-avatar-group] > span {
+  border-radius: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"] > span:not([data-avatar-dot]) {
+  background: none;
+  color: var(--fg-muted);
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-more] {
+  background: none;
+  box-shadow: none;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) [data-avatar-edge] {
+  box-shadow: none;
+}
+[data-material="plain"] [data-avatar-media] [data-avatar-edge] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-material="plain"] [data-depth-part="avatar"] .matter-trim {
+  padding-right: 0;
+}
+[data-material="plain"] [data-avatar-group] > span {
+  margin-left: 0;
+  mask-image: none;
+}
 /* A run's bar is the work going on, so it takes the working blue. */
 [data-material="plain"] [data-hook="run-fill"] {
   background: var(--status-now-mark);
