@@ -365,6 +365,7 @@ function OneReadersDemo() {
 }
 
 export default function SparklinePage() {
+  const press = useMaterial() === "press";
   return (
     <Page meta={meta} docs={docs}>
       <Stage
@@ -405,7 +406,11 @@ export default function SparklinePage() {
               "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the card tile has no delta. Every line is the ink, because Device's charts take no hue. The peak has a dashed line at its −6 dBFS ceiling, and the card drops to 4% on the day it was offloaded. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves.",
           },
         }}
-        caption="Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no delta. Deploys are blue and uptime is teal, because each color names one quantity. The build time stays in the foreground, with a dashed line at its 45 s goal. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves."
+        caption={
+          press
+            ? "Four numbers in one tray, and the pressed one is a white key. Its change, its days and its line show under the tray. Point at the line, touch it or arrow along it to read a day."
+            : "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no delta. Deploys are blue and uptime is teal, because each color names one quantity. The build time stays in the foreground, with a dashed line at its 45 s goal. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves."
+        }
       >
         <BesideAFigureDemo />
       </Stage>
