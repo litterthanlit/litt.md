@@ -19,7 +19,7 @@ import { useId, useState } from "react";
 import { ChevronRightIcon, StatusIcon, StopIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { AGENTS, AgentMark, type AgentId } from "@/components/agent-mark";
-import { STATE_WORD, crewAgentId, crewLabel, type CrewRow, type CrewState } from "@/components/agent-crew";
+import { STATE_WORD, crewAgentId, crewLabel, type CrewRow, type CrewState, type CrewAgent } from "@/components/agent-crew";
 import type { ParallelAgentsBodyProps } from "@/components/parallel-agents";
 
 /** How many others are listed in full; with more, they fold into one line. */
@@ -41,6 +41,11 @@ export function CrewFace({ agent, state, size = 28 }: { agent: AgentId; state: C
       )}
     </span>
   );
+}
+
+/** A crew agent's own mark, small, beside its words in another part. */
+export function CrewMark({ agent, size, className }: { agent: CrewAgent; size: number; className?: string }) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} decorative className={className} />;
 }
 
 /** The name in ink and the role in grey. */

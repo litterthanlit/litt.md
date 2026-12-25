@@ -7,8 +7,7 @@
  */
 import { Button } from "@/components/button";
 import { WarningIcon } from "@/components/icons";
-import { AgentMark } from "@/components/agent-mark";
-import { crewAgentId } from "@/components/agent-crew";
+import { CrewMark } from "@/worlds/flat/parallel-agents";
 import type { ApprovalBodyProps } from "@/components/approval";
 
 /** Depth: the asking paper, an agent's question in ink and its answer swapped in where the buttons were. */
@@ -37,7 +36,7 @@ export function ApprovalFlatBody({
         )}
         asked by{" "}
         <span className="inline-block max-w-full">
-          <AgentMark agent={crewAgentId(agent)} size={14} decorative className="inline-block align-text-bottom" /> {agentLabel}
+          <CrewMark agent={agent} size={14} className="inline-block align-text-bottom" /> {agentLabel}
         </span>
       </p>
       {/* Both rows share one cell, so answering swaps them and nothing below moves. Visibility keeps the hidden row out of the tab order. */}

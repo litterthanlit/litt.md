@@ -3,31 +3,23 @@
  *
  * - The figure leads, alone and large. The label under it says what it counts ("more letters"), and the caption sits
  *   quietest at the foot. Nothing else is drawn inside the arc.
- * - The arc is a half turn in the ring's glass and light (glass-arc.tsx), filled to the value in one blue gradient. It
+ * - The arc is a half turn in the ring's glass and light (context-meter.tsx), filled to the value in one blue gradient. It
  *   only repeats what the words say, so it is hidden from assistive tech and the meter carries the value text.
  * - The figure is sized by its own length, so a longer one stays clear of the arc; the text is in flow below its top,
  *   so larger text grows the gauge downward and never climbs into the arc.
  * - Static. `hue`, `ramp` and `ticks` belong to the other worlds' ticks.
  */
 import { useId } from "react";
-import { GlassArc, GlassGroove, GlassShine } from "@/worlds/flat/glass-arc";
+import type { GaugeArcBodyProps } from "@/components/gauge";
+import { GlassArc, GlassGroove, GlassShine } from "@/worlds/flat/context-meter";
 
 /* The arc in the units of its own 400 wide box. */
 const C = 200;
 const R = 176;
 const WIDTH = 28;
 
-export function GaugeFlatBody({ label, caption, shown, share, size, className, meter }: {
-  label: string;
-  caption: string | undefined;
-  shown: string;
-  /** How far along the range, 0 to 1. */
-  share: number;
-  size: number;
-  className: string;
-  /** The meter's aria, from the contract. */
-  meter: Record<string, string | number | undefined>;
-}) {
+export function GaugeFlatBody({ label, caption, shown, share, size, className, meter }: GaugeArcBodyProps) {
+
   const id = useId();
   const captionId = caption ? meter["aria-describedby"] : undefined;
   const turn = { c: C, r: R, width: WIDTH, from: 0.5, cap: "round" as const };

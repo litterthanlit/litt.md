@@ -30,11 +30,24 @@
  *   needle with weight; the figure counts with the sweep and never shows more than the value. Still ticks lighting up:
  *   no needle, no glow. At rest it is the static Gauge exactly; reduced motion turns it off.
  */
-import { useId, useState } from "react";
+import { useId, useState, type ComponentType } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
 import { GaugeFigureHeat } from "@/worlds/heat/gauge";
 import { GaugeFlatBody } from "@/worlds/flat/gauge";
+
+/** What the contract hands a world that draws its own arc. */
+export type GaugeArcBodyProps = {
+  label: string;
+  caption: string | undefined;
+  shown: string;
+  /** How far along the range, 0 to 1. */
+  share: number;
+  size: number;
+  className: string;
+  /** The meter's aria, from the contract. */
+  meter: Record<string, string | number | undefined>;
+};
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type GaugeHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -156,7 +169,7 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const material = useMaterial();
   /* Matte draws the ticks, with the ramp; Depth draws its own arc. */
   const worldRamp = byWorld<Ramp | null>(material, { press: null, matte: RAMP });
-  const arc = byWorld(material, { press: false, flat: true, matte: false });
+  const Arc = byWorld<ComponentType<GaugeArcBodyProps> | false>(material, { press: false, flat: GaugeFlatBody, matte: false });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
   /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
@@ -165,9 +178,9 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   /* The opening: the text keeps clear of the inner ends of the ticks. A share of the width, so it scales with the SVG. */
   const pad = `${round(((EDGE + length + OPENING_GAP) / size) * 100)}%`;
 
-  if (arc)
+  if (Arc)
     return (
-      <GaugeFlatBody
+      <Arc
         label={label}
         caption={caption}
         shown={shownFigure}
