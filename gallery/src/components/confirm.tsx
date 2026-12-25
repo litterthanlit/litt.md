@@ -1,9 +1,9 @@
 /**
  * Confirm: a deliberate yes to a weighty action, such as publishing, sending, accepting, cancelling a plan or updating
  * firmware, made by sliding a thumb to the end of its track or by holding a button until it fills (taste/anatomies.md,
- * "Confirm"). It asks for more than a tap, so a stray press on a phone does nothing. It is never for deleting: a
- * deletion that cannot be undone asks you to type the thing's name in a Dialog, and a small one that can be undone just
- * happens, with Undo in a toast.
+ * "Confirm"). It asks for more than a tap, so a stray press on a phone does nothing. A deletion that cannot be undone
+ * asks you to type the thing's name in a Dialog, and a small one that can be undone just happens, with Undo in a toast.
+ * A slide that does delete says so with `danger`.
  *
  * - Anatomy: the loud thing is the track's words, which name the thing ("Slide to publish Atelier Nord"). At rest it is
  *   the track and its words, nothing else. Let go before the end and the thumb slides back to the start on the responsive
@@ -31,8 +31,8 @@
  * - One contract, several bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the drag and its
  *   thresholds, the keyboard confirm, the confirmed state and the reset. It resolves them once into ConfirmBodyProps
  *   and renders the body the material picks (byWorld). PressBody, below, is the default (a plate, a slot and a gripped cap).
- *   worlds/flat/confirm.tsx is the pill, worlds/matte/confirm.tsx the Slider's slab in its tray (no red: the check and
- *   Done say it), worlds/device/confirm.tsx a latch key in a well, worlds/rack/confirm.tsx a
+ *   worlds/flat/confirm.tsx is the pill, worlds/matte/confirm.tsx the Slider's slab in its tray (red only for a
+ *   slide that deletes), worlds/device/confirm.tsx a latch key in a well, worlds/rack/confirm.tsx a
  *   track box with a flat key, worlds/heat/confirm.tsx a square track.
  * - Touch: the thumb owns the drag (touch-action none, data-no-drag), so a sheet never moves under it.
  * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the thumb can be thrown. Let go and it keeps
@@ -63,6 +63,8 @@ export type ConfirmProps = {
    * (slide) or a held key (hold) confirms too.
    */
   method?: "slide" | "hold";
+  /** The slide deletes something. A world may draw it in its red (Matte fills the track); the words name what is deleted. */
+  danger?: boolean;
   /** Makes it unavailable: muted, skipped by Tab, and ignoring the pointer. */
   disabled?: boolean;
   /** Extra classes for the track, such as a width. It fills its container by default. */
@@ -85,6 +87,8 @@ export type ConfirmBodyProps = {
   /** Confirmed: the thumb is at the end, aria-disabled, and the words are the confirmed label. */
   done: boolean;
   disabled: boolean;
+  /** The slide deletes something. */
+  danger: boolean;
   /** The size, so a body can place what sits beside the thumb. */
   size: ConfirmSize;
   /** The track's height on the control scale, plus any width class the caller gave it. */
@@ -185,7 +189,7 @@ const SLACK = 4;
 const SLOP = 6;
 
 /** A track with a thumb to slide to the end. The thumb is also a button: Enter, Space or a screen reader confirms. */
-function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
+function SlideConfirm({ label, onConfirm, danger = false, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
   const confirmedLabel = DONE;
   const size: ConfirmSize = "md";
   const material = useMaterial();
@@ -380,6 +384,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       confirmedLabel={confirmedLabel}
       done={done}
       disabled={disabled}
+      danger={danger}
       size={size}
       track={trackSizes[size] + " " + className}
       box={box}
