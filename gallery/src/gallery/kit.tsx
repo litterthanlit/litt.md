@@ -631,7 +631,7 @@ export function TryIt(props: import("./docs/try-it").TryItProps) {
   const world = useContext(WorldContext);
   /* The stage's own ground at about its size, so the page under it does not jump as the knobs load. */
   return (
-    <Suspense fallback={<div aria-hidden="true" data-demo-box="" className={stageGround(world) + " order-1 min-h-140 w-full sm:min-h-80"} />}>
+    <Suspense fallback={<div aria-hidden="true" data-demo-box="" data-part={world === "device" ? "plate" : undefined} className={stageGround(world) + " order-1 min-h-140 w-full sm:min-h-80"} />}>
       <LazyTryIt {...props} />
     </Suspense>
   );

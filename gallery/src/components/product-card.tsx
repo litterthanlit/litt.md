@@ -147,6 +147,7 @@ export type PrintFrameProps = {
 export function PrintFrame({ color = FRAME, children, className = "" }: PrintFrameProps) {
   return (
     <span
+      data-artwork=""
       className={
         "block w-full p-[2.4%] outline outline-line-strong forced-color-adjust-none " +
         className

@@ -26,6 +26,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `rule-builder`, `plain-rule-builder`: Even spaces, and a changed join is announced.
 - **added** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`: `align` lines the panel up with the trigger's start or end.
 - **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `plain-tree`: Only their comments changed: they no longer mention Plain's brackets.
+- **fixed** `tabs`, `plain-tabs`, `number-field`, `plain-number-field`: In Plain, nothing runs past a narrow box when text is twice as large.
 - **changed** `press-add-row`, `press-card-picker`, `press-header`, `press-slider`, `press-tree`, `flat-add-row`, `flat-card-picker`, `flat-header`, `flat-slider`, `flat-tree`, `device-add-row`, `device-card-picker`, `device-header`, `device-slider`, `device-tree`, `rack-add-row`, `rack-card-picker`, `rack-header`, `rack-slider`, `rack-tree`, `heat-add-row`, `heat-card-picker`, `heat-header`, `heat-slider`, `heat-tree`, `matte-add-row`, `matte-card-picker`, `matte-header`, `matte-slider`, `matte-tree`: These install a file that changed for Plain. Nothing else about them changed.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
@@ -38,6 +39,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `case-study`: Every world takes your pictures, and `nextPicture` sets the next card's.
 - **fixed** `projects`: The grid cards show your pictures.
 - **fixed** `product`: The print hangs in the frame you pick, in every world.
+- **changed** `product-card`: A framed print is marked as artwork (`data-artwork`), as a brand's logo is, so its paper mat is read as part of the picture. Nothing to change in your code.
 - **fixed** `product-card`: No dark line stands round framed art at night, and a phone loads smaller covers.
 - **fixed** `dither-card`, `flat-dither-card`: The creature draws in development, and again after it changes.
 - **changed** `card-toss`, `flat-card-toss`: A card can show your picture.
