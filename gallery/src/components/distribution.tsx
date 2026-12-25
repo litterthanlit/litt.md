@@ -103,7 +103,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
         </span>
         {/* In a narrow box the name drops under the figure, so neither is broken or cut. */}
         <p className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-          <span className="whitespace-nowrap text-figure-lg tabular-nums text-fg">{fmt(top.value)}</span>
+          <span className="min-w-0 text-figure-lg tabular-nums text-fg wrap-anywhere">{fmt(top.value)}</span>
           <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{top.name}</span>
         </p>
       </div>
