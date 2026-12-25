@@ -417,7 +417,7 @@ export function AddToCart({ onAdd, soldOut = false, disabled = false, label = "A
       {/* Both labels share one cell, so the box keeps its size when the words change. */}
       <span className="grid">
         <span className={"col-start-1 row-start-1 text-center " + (added ? "invisible" : "")}>{label}</span>
-        <span aria-hidden={!added} className={"col-start-1 row-start-1 inline-flex items-center justify-center gap-control " + (added ? "" : "invisible")}>
+        <span aria-hidden={!added} className={"col-start-1 row-start-1 inline-flex items-center justify-center in-[[data-material=plain]]:justify-start gap-control " + (added ? "" : "invisible")}>
           <CheckIcon />
           Added
         </span>

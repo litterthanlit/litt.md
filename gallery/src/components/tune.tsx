@@ -622,7 +622,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
       className={className}
     >
       {stacked.length > 0 && (
-        <div className="grid gap-5 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 pt-3 pb-4">
+        <div className="grid gap-5 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) pt-3 pb-4">
           {stacked.map((f) => (
             <Fragment key={f.key}>{bound(f).control(f.label, write(f))}</Fragment>
           ))}
@@ -634,7 +634,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
         </InspectorGroup>
       ))}
       {c.actions.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent p-3">
+        <div className="flex flex-wrap gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
           {c.actions.map((a) => (
             <Button key={a.key} size="sm" onClick={() => store.run(name, a.key)}>
               {a.label}
@@ -660,7 +660,7 @@ function Dock({ store, floating, className }: { store: TuneStore; floating: bool
   if (names.length === 0) return null;
   const place = !floating ? "w-full max-w-80" : compact ? FLOATING_COMPACT : FLOATING;
   return (
-    <div className={`grid content-start gap-3 ${place} ${className}`}>
+    <div data-floating={floating ? "" : undefined} className={`grid content-start gap-3 ${place} ${className}`}>
       {names.map((name) => (
         <Panel key={name} store={store} name={name} startFolded={floating && compact} className={floating && compact ? "max-w-none" : ""} />
       ))}

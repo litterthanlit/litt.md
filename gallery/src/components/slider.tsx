@@ -58,6 +58,7 @@
  * - A form sends both values under name (FormData.getAll(name) is [from, to]), not under name[].
  */
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { SliderPlain } from "@/worlds/plain/slider";
 import * as RadixSlider from "@radix-ui/react-slider";
 import { byWorld, useMaterial } from "@/motion";
 import { SliderDevice } from "@/worlds/device/slider";
@@ -394,7 +395,7 @@ function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabl
             className={
               "text-small tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
               (loud ? "font-title " + (disabled ? "text-fg-subtle" : "text-fg")
-                : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted")
+                : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted in-[[data-material=plain]]:text-fg")
             }
           >
             {shown}
@@ -451,7 +452,7 @@ function SliderPress({ range, caps, fill, glide, held, shown, plateRef, root, th
 /** The body for the material the slider stands in: the nearest MaterialProvider's, else <html>'s. */
 function useBody() {
   const material = useMaterial();
-  return { Body: byWorld(material, { press: SliderPress, flat: SliderFlat, device: SliderDevice, rack: SliderRack, heat: SliderHeat, matte: SliderMatte }), material };
+  return { Body: byWorld(material, { press: SliderPress, flat: SliderFlat, device: SliderDevice, rack: SliderRack, heat: SliderHeat, matte: SliderMatte, plain: SliderPlain }), material };
 }
 
 /** One slider: a label above that says the value, a cap riding in a slot on a raised plate, and optional words under its ends. Every value is a number, and a form sends it under name. */
@@ -550,7 +551,7 @@ export function Slider({
 
   const { Body, material } = useBody();
   /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth, Matte and Device say it at the end of the label row. */
-  const inBody = material !== "device" && material !== "flat" && material !== "matte";
+  const inBody = material !== "device" && material !== "flat" && material !== "matte" && material !== "plain";
 
   return (
     <Field

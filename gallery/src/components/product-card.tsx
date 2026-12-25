@@ -213,7 +213,7 @@ export function ProductCard({
             {product.title}
           </CardLink>
         </CardTitle>
-        <div className="flex flex-wrap items-center gap-2 text-body">
+        <div data-hook="product-price" className="flex flex-wrap items-center gap-2 text-body">
           <Price price={range.min} compareAt={range.compareAt} from={range.varies} locale={locale} />
           {soldOut && <Tag>Sold out</Tag>}
         </div>

@@ -252,12 +252,12 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
 };
 
 function MessagePressTurn({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
+  return <div data-hook="answer" className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
 }
 
 /** The turn's column: the person's to the end, the agent's as its world draws it. */
 function Turn({ person, agent: Agent, children }: { person: boolean; agent: (props: { children: ReactNode }) => ReactNode; children: ReactNode }) {
-  return person ? <div className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
+  return person ? <div data-hook="person" className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
 }
 
 /**
@@ -325,6 +325,7 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
               {attached.length > 0 && <div className="flex max-w-full flex-wrap justify-end gap-2">{attached}</div>}
               {text.length > 0 && (
                 <div
+                  data-hook="said"
                   className={
                     "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
                     "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +

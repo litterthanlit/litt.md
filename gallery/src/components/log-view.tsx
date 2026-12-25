@@ -153,10 +153,10 @@ export function LogView({
   }, [lines]);
 
   return (
-    <div className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
-      <div className="flex h-control-sm items-center justify-between gap-2 pr-1 pl-4 pointer-coarse:h-control-md">
+    <div data-hook="panel" className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
+      <div className="flex h-control-sm items-center justify-between gap-2 pr-1 pl-4 in-[[data-material=plain]]:px-0 pointer-coarse:h-control-md">
         <span className="min-w-0 truncate text-caption font-normal text-fg-subtle">{label}</span>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1 in-[[data-material=plain]]:-me-2">
           {actions}
           <Button icon={copied === "copied" ? <CheckIcon /> : <CopyIcon />}
             variant="ghost"
@@ -179,7 +179,7 @@ export function LogView({
         className="min-h-0 overflow-auto overscroll-contain rounded-b-surface py-4 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
         {lines.length === 0 ? (
-          <p className="px-4 font-mono text-small font-normal text-fg-subtle">{empty}</p>
+          <p className="px-4 in-[[data-material=plain]]:px-0 font-mono text-small font-normal text-fg-subtle">{empty}</p>
         ) : (
           <ol
             style={{ "--log-gutter": `${digits}ch`, "--log-time": `${timeWidth}ch` } as CSSProperties}
@@ -188,7 +188,7 @@ export function LogView({
             {lines.map((line, i) => {
               const level = line.level ?? "info";
               return (
-                <li key={line.id ?? firstNumber + i} className={"flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]" + (level === "error" && failed ? failed.row : "")}>
+                <li key={line.id ?? firstNumber + i} className={"flex items-baseline gap-3 px-4 in-[[data-material=plain]]:px-0 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]" + (level === "error" && failed ? failed.row : "")}>
                   {/* The gutter: the number, then a 12px cell for the level's mark. */}
                   <span aria-hidden="true" className="flex shrink-0 items-baseline gap-1.5 select-none">
                     {lineNumbers && <span className="w-(--log-gutter) text-right text-caption text-fg-subtle tabular-nums">{firstNumber + i}</span>}
@@ -214,7 +214,7 @@ export function LogView({
         </div>
       )}
 
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
+      <span data-hook="panel-edge" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
       <span role="status" aria-live="polite" className="sr-only">
         {copied === "copied" ? "Copied" : copied === "failed" ? "Copy failed. Select the lines and copy them by hand." : ""}
       </span>

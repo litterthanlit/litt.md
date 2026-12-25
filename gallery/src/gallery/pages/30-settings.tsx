@@ -13,6 +13,7 @@ export const meta: PageMeta = {
   summary:
     "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one accent fill.",
   summaryByWorld: {
+    plain: "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one word with a check.",
     flat: "An account's settings as rows, with no title and no boxes: grey section labels over rows whose names are the loud thing, switches at the row's end, and Change and Delete that wait for the pointer or focus. Change opens a dialog with one field; Delete says what it removes and asks for the studio's name.",
     matte: "An account's settings as rows on a white screen, with no form and no Save: each change is saved as it is made. Name and Email turn into their field where they are, the two email switches and the theme stand in their own groups, and deleting the studio is a quiet line in red under them, behind a dialog that asks for its name.",
   },
