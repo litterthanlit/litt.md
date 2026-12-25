@@ -301,7 +301,7 @@ export type DialogPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "clas
 };
 
 /** Title, description, body, footer and close, each in its grid area of the panel. */
-export function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
+function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
   return (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6 sm:pt-8 sm:pl-8" style={{ gridArea: "head" }}>
@@ -344,7 +344,7 @@ export function DialogDefaultSlots({ title, description, footer, sheet, compact,
 }
 
 /** The centered panel or the right-hand sheet of every world but Matte: glass in Press, a solid card in the flat worlds. */
-export function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, style, ...rest }: DialogPanelBodyProps) {
+function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, style, ...rest }: DialogPanelBodyProps) {
   return (
     <motion.div
       {...rest}
@@ -526,3 +526,6 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
     </RadixDialog.Root>
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const DIALOG_SURFACE = { Panel: DialogDefaultPanel, Slots: DialogDefaultSlots };

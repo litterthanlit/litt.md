@@ -265,7 +265,7 @@ function Label({ children }: { children: ReactNode }) {
 
 /** The fixed 16px cell at the start of every row. */
 function Cell({ children, danger = false, icon = true }: { children?: ReactNode; danger?: boolean; icon?: boolean }) {
-  const look = useMenuLook();
+  const look = useLook();
   return (
     <span data-icon={icon ? "" : undefined} className={danger && look.cellDanger ? look.cell + " " + look.cellDanger : look.cell}>
       {children}
@@ -275,7 +275,7 @@ function Cell({ children, danger = false, icon = true }: { children?: ReactNode;
 
 /** A hint, so it is for a keyboard: a finger has no use for it, and it hides on coarse screens. */
 function Shortcut({ children }: { children: ReactNode }) {
-  return <span className={useMenuLook().shortcut}>{children}</span>;
+  return <span className={useLook().shortcut}>{children}</span>;
 }
 
 export type MenuItemProps = {
@@ -297,7 +297,7 @@ export type MenuItemProps = {
 export function MenuItem({ icon, keys, danger, disabled, onSelect, children }: MenuItemProps) {
   const P = useParts();
   const { glide } = usePanel();
-  const look = useMenuLook();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   return (
     <P.Item
@@ -359,7 +359,7 @@ const DEFAULT_LOOK: MenuLook = {
   ring: "",
 };
 
-export const useMenuLook = (): MenuLook => byWorld(useMaterial(), { press: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
+const useLook = (): MenuLook => byWorld(useMaterial(), { press: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
 /** A row's classes: its look, then its tone. */
 const rowOf = (look: MenuLook, ...more: string[]) => [look.row, ...more].join(" ");
 
@@ -378,7 +378,7 @@ type CheckboxProps = {
 export function MenuCheckboxItem({ checked, onCheckedChange, keys, children }: CheckboxProps) {
   const P = useParts();
   const { glide } = usePanel();
-  const look = useMenuLook();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   return (
     <P.CheckboxItem
@@ -437,7 +437,7 @@ export function MenuRadioItem({
 }) {
   const P = useParts();
   const { glide } = usePanel();
-  const look = useMenuLook();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const check = (
     <P.ItemIndicator forceMount className={look.indicator}>
@@ -470,7 +470,7 @@ export function MenuLabel({
   children: ReactNode;
 }) {
   const P = useParts();
-  return <P.Label className={useMenuLook().labelRow}>{children}</P.Label>;
+  return <P.Label className={useLook().labelRow}>{children}</P.Label>;
 }
 
 /** Wraps related rows in a role="group". It adds no visual of its own; use MenuLabel and MenuSeparator for that. */
@@ -487,7 +487,7 @@ export function MenuGroup({
 /** Full-bleed 1px hairline: it ignores the 4px inset of the panel. */
 export function MenuSeparator() {
   const P = useParts();
-  return <P.Separator className={useMenuLook().separator} />;
+  return <P.Separator className={useLook().separator} />;
 }
 
 /** What the two submenu implementations share. */
@@ -546,7 +546,7 @@ function FlySub({ icon, label, value, children }: SubProps) {
   const P = useParts();
   const overlayRoot = useOverlayRoot();
   const parent = usePanel();
-  const look = useMenuLook();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const [open, setOpen] = useState(false);
   const change = (next: boolean) => {
@@ -587,7 +587,7 @@ function FlySub({ icon, label, value, children }: SubProps) {
 function DrillSub({ drill, icon, label, value, children }: SubProps & { drill: Drill }) {
   const P = useParts();
   const { glide } = usePanel();
-  const look = useMenuLook();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   const id = useId();
   const heading = useId();
@@ -644,7 +644,7 @@ function DrillSub({ drill, icon, label, value, children }: SubProps & { drill: D
 function BackItem() {
   const P = useParts();
   const { glide, drill } = usePanel();
-  const look = useMenuLook();
+  const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
   if (!drill) return null;
   return (
@@ -789,7 +789,7 @@ export type MenuPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "classN
 };
 
 /** The surface of every world but Matte: glass in Press, a solid card in the flat worlds, a square line in Plain. */
-export function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }: MenuPanelBodyProps) {
+function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }: MenuPanelBodyProps) {
   const surface =
     "rounded-surface in-[[data-material=flat],[data-material=matte]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
     /* Plain and Heat: the glide draws no wash and no focus ring; the brackets on the row are the highlight (forced colors keeps its Highlight). */
@@ -825,7 +825,7 @@ function MenuPanel({ parts: own, sub = false, label, edge = "start", children }:
   const inherited = useParts();
   const material = useMaterial();
   const Surface = byWorld(material, { press: MenuDefaultPanel, matte: MenuMattePanel });
-  const look = useMenuLook();
+  const look = useLook();
   const calm = useMatteMotion();
   const matte = material === "matte";
   const P = own ?? inherited;
@@ -1291,3 +1291,6 @@ export function ContextMenu({ trigger, "aria-label": label, children }: ContextM
 export function Menu(props: MenuProps) {
   return <ButtonMenu {...props} />;
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const MENU_SURFACE = { Panel: MenuDefaultPanel, useLook: useLook };

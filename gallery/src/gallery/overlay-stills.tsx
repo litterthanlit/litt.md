@@ -7,13 +7,13 @@ import * as RadixDialog from "@radix-ui/react-dialog";
 import { useRef, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { CommandPanel, FLAT_PANEL as COMMAND_FLAT } from "@/components/command-menu";
-import { DialogDefaultPanel, DialogDefaultSlots } from "@/components/dialog";
+import { DIALOG_SURFACE } from "@/components/dialog";
 import { FLAT_PANEL as HOVER_FLAT } from "@/components/hover-card";
 import { ArchiveIcon, CopyIcon, EditIcon, SettingsIcon, ShareIcon, TrashIcon } from "@/components/icons";
-import { MenuDefaultPanel, useMenuLook } from "@/components/menu";
+import { MENU_SURFACE } from "@/components/menu";
 import { FLAT_PANEL as POPOVER_FLAT } from "@/components/popover";
-import { ToastDefaultBody } from "@/components/toast";
-import { TooltipDefaultBody } from "@/components/tooltip";
+import { TOAST_SURFACE } from "@/components/toast";
+import { TOOLTIP_SURFACE } from "@/components/tooltip";
 import { byWorld, useMaterial, useTransition } from "@/motion";
 import { MATTE_SHELL } from "@/worlds/matte/command-menu";
 import { DialogMattePanel, DialogMatteSlots } from "@/worlds/matte/dialog";
@@ -25,8 +25,8 @@ import { TooltipMatteBody } from "@/worlds/matte/tooltip";
 
 function DialogStill() {
   const material = useMaterial();
-  const Panel = byWorld(material, { press: DialogDefaultPanel, matte: DialogMattePanel });
-  const Slots = byWorld(material, { press: DialogDefaultSlots, matte: DialogMatteSlots });
+  const Panel = byWorld(material, { press: DIALOG_SURFACE.Panel, matte: DialogMattePanel });
+  const Slots = byWorld(material, { press: DIALOG_SURFACE.Slots, matte: DialogMatteSlots });
   return (
     <RadixDialog.Root open={false}>
       <Panel sheet={false} grows={false} switches={false} className="" play={{}}>
@@ -47,7 +47,7 @@ function ToastStill() {
   const content = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
   const move = useTransition("instant");
-  const Body = byWorld(useMaterial(), { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody });
+  const Body = byWorld(useMaterial(), { press: TOAST_SURFACE.Body, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody });
   return (
     <div className="grid w-full justify-items-center gap-6">
       <Button>Save changes</Button>
@@ -85,7 +85,7 @@ function CommandStill() {
 }
 
 function TooltipStill() {
-  const Body = byWorld(useMaterial(), { press: TooltipDefaultBody, matte: TooltipMatteBody });
+  const Body = byWorld(useMaterial(), { press: TOOLTIP_SURFACE.Body, matte: TooltipMatteBody });
   return (
     <div className="flex items-center justify-center gap-1 pt-12">
       <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy link" />
@@ -103,8 +103,8 @@ function TooltipStill() {
 }
 
 function MenuStill() {
-  const look = useMenuLook();
-  const Panel = byWorld(useMaterial(), { press: MenuDefaultPanel, matte: MenuMattePanel });
+  const look = MENU_SURFACE.useLook();
+  const Panel = byWorld(useMaterial(), { press: MENU_SURFACE.Panel, matte: MenuMattePanel });
   const row = (icon: ReactNode, label: string, keys?: string, danger?: boolean) => (
     <div className={look.row + " " + (danger ? look.toneDanger : look.tone)}>
       <span className={look.cell + (danger ? " " + look.cellDanger : "")}>{icon}</span>
