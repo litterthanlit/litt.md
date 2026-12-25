@@ -538,7 +538,7 @@ export function Calendar<M extends CalendarMode = "single">({
       ref={root}
       role={label ? "group" : undefined}
       aria-label={label}
-      data-part="calendar"
+      data-hook="calendar"
       className={"grid w-full max-w-max content-start gap-3 " + className}
     >
       {presets && presets.length > 0 && (
@@ -1264,7 +1264,8 @@ export function BookingCalendar({
                     }
                   }}
                   type="button"
-                  data-part={depth ? "pill" : "booking-change"}
+                  data-part={depth ? "pill" : undefined}
+                    data-hook={depth ? undefined : "booking-change"}
                   onClick={edit}
                   className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >

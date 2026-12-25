@@ -776,7 +776,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
       aria-describedby={error ? errorId : undefined}
       className={"@container " + ROW_RADIUS + " forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW)}
     >
-      <div data-part="rule-row" className={ROW}>
+      <div data-hook="rule-row" className={ROW}>
         {condition.locked ? (
           <span className={CELL + " text-fg-subtle"}>
             <LockIcon />
@@ -786,7 +786,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
         )}
         {condition.locked ? (
           <p className={WORDS_CELL + " truncate px-control-pad-sm text-small text-fg-muted"}>
-            <span data-part="rule-field">{field?.label ?? condition.field}</span> {operators.find((o) => o.id === condition.operator)?.label ?? condition.operator}
+            <span data-hook="rule-field">{field?.label ?? condition.field}</span> {operators.find((o) => o.id === condition.operator)?.label ?? condition.operator}
           </p>
         ) : (
           <>
@@ -811,7 +811,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
             </div>
           </>
         )}
-        <div data-part="rule-value" className={VALUE_CELL}>
+        <div data-hook="rule-value" className={VALUE_CELL}>
           <ValueControl condition={condition} label={`Value, ${which}`} invalid={!!error} describedBy={error ? errorId : undefined} />
         </div>
         <div className={END_CELL}>{remove ?? <span aria-hidden="true" className={CELL} />}</div>
@@ -835,7 +835,7 @@ function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilder
       aria-label={`Group, ${words}`}
       className={"@container/panel grid grid-cols-[minmax(0,1fr)] gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW)}
     >
-      <div data-part="rule-group-head" className="flex min-w-0 flex-wrap items-center gap-2">
+      <div data-hook="rule-group-head" className="flex min-w-0 flex-wrap items-center gap-2">
         {handle}
         <p className="min-w-0 flex-[1_1_6rem] truncate text-small">
           {own ? (
@@ -919,7 +919,7 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
       initial={b.mounted.current ? { opacity: 0, scale: 0.98 } : false}
       animate={{ opacity: 1, scale: 1, transition: enter }}
       exit={{ opacity: 0, transition: exit }}
-      data-part="rule-item"
+      data-hook="rule-item"
       className={"relative " + RAIL + (index < count - 1 ? " " + RAIL_ON : "")}
     >
       {own && index > 0 && (
@@ -984,7 +984,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
               disabled={b.disabled}
             />
           )}
-          <ul data-part="rule-list" role="list" className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 pl-[min(1.5rem,7vw)]">
+          <ul data-hook="rule-list" role="list" className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 pl-[min(1.5rem,7vw)]">
             <AnimatePresence>
               {group.children.map((child, i) => (
                 <Item key={child.id} node={child} group={group} index={i} depth={depth} reorder={reorder} />
@@ -1080,7 +1080,7 @@ export function RuleBuilder({
   return (
     <Builder.Provider value={ctx}>
       <div role="group" aria-label={label} className={"grid min-w-0 gap-3 " + className}>
-        <p data-part="rule-lead" className="text-small font-title text-fg">{lead}</p>
+        <p data-hook="rule-lead" className="text-small font-title text-fg">{lead}</p>
         <GroupBody group={rule} depth={0} />
         <span id={hintId} hidden>
           Space picks it up, the arrow keys move it, Space drops it, Escape puts it back.

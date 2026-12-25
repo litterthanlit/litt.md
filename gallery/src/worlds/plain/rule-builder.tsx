@@ -12,7 +12,7 @@ function RulePlainJoin({ join, disabled, onJoinChange }: { join: RuleBuilderJoin
     <button
       type="button"
       data-body="plain"
-      data-part="rule-join"
+      data-hook="rule-join"
       disabled={disabled}
       aria-label={`Joined with ${join}. Change to ${next}`}
       onClick={() => onJoinChange(next)}

@@ -230,7 +230,7 @@ function AllowancePressBody({
           </div>
 
           <div
-            data-part="usage-bar"
+            data-hook="usage-bar"
             data-limit={nearLimit ? "near" : "normal"}
             role="progressbar"
             aria-label={`${title}, ${shown.label}`}

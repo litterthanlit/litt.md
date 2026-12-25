@@ -210,7 +210,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div data-part="panel" className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
+      <div data-hook="panel" className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}

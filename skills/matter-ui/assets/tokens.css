@@ -2962,7 +2962,7 @@
     forced-color-adjust: none;
   }
   /* In Plain a line of the rule needs no frame: its words, joins and underlines are all there. */
-  [data-material="plain"] [data-part="rule-item"] [role="group"] {
+  [data-material="plain"] [data-hook="rule-item"] [role="group"] {
     border-width: 0;
   }
 }
@@ -4479,10 +4479,10 @@ textarea { border-radius: var(--radius-control); }
 
 /* Plain's page rules for parts with no body of its own. Outside the layers, so they win over the part's utilities. */
 /* A conversation is a page: the question is a heading, the answer stands under it, pairs part by space. */
-[data-material="plain"] [data-part="person"] {
+[data-material="plain"] [data-hook="person"] {
   align-items: flex-start;
 }
-[data-material="plain"] [data-part="said"] {
+[data-material="plain"] [data-hook="said"] {
   max-width: none;
   padding: 0;
   color: var(--fg);
@@ -4497,11 +4497,11 @@ textarea { border-radius: var(--radius-control); }
   margin-top: -1rem;
 }
 /* A run's bar is the work going on, so it takes the working blue. */
-[data-material="plain"] [data-part="run-fill"] {
+[data-material="plain"] [data-hook="run-fill"] {
   background: var(--status-now-mark);
 }
 /* The picture is the card: its name and its price share the line under it. */
-[data-material="plain"] :has(> [data-part="product-price"]) {
+[data-material="plain"] :has(> [data-hook="product-price"]) {
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -4510,7 +4510,7 @@ textarea { border-radius: var(--radius-control); }
   column-gap: 0.75rem;
   padding-inline: 0;
 }
-[data-material="plain"] :has(> [data-part="product-price"]) > p {
+[data-material="plain"] :has(> [data-hook="product-price"]) > p {
   flex-basis: 100%;
 }
 /* Combobox: its field is Input's line, and a row under the hand or chosen is ink and heavier, never filled. */
@@ -4549,42 +4549,42 @@ textarea { border-radius: var(--radius-control); }
 }
 /* Rule builder: the rule is a sentence. No frames, fills or rails; the join has its own column and each value is
    underlined in ink. The handle and the cross show when the line is pointed at. */
-[data-material="plain"] [data-part="rule-lead"] {
+[data-material="plain"] [data-hook="rule-lead"] {
   font-size: var(--type-h4-size);
   line-height: var(--type-h4-leading);
 }
-[data-material="plain"] [data-part="rule-list"] {
+[data-material="plain"] [data-hook="rule-list"] {
   gap: 0;
   padding-inline-start: 0;
 }
-[data-material="plain"] [data-part="rule-item"] {
+[data-material="plain"] [data-hook="rule-item"] {
   padding-inline-start: var(--rule-indent, 2.75rem);
 }
-[data-material="plain"] [data-part="rule-item"]::before,
-[data-material="plain"] [data-part="rule-item"]::after {
+[data-material="plain"] [data-hook="rule-item"]::before,
+[data-material="plain"] [data-hook="rule-item"]::after {
   content: none;
 }
-[data-material="plain"] [data-part="rule-join"] {
+[data-material="plain"] [data-hook="rule-join"] {
   position: absolute;
   inset-inline-start: 0;
   top: 0.5rem;
 }
-[data-material="plain"] [data-part="rule-item"] [role="group"] {
+[data-material="plain"] [data-hook="rule-item"] [role="group"] {
   background: transparent;
   box-shadow: inset 0 0 0 0 transparent;
   padding: 0;
   gap: 0;
 }
-[data-material="plain"] [data-part="rule-item"] [role="group"] > div:not([data-part]) {
+[data-material="plain"] [data-hook="rule-item"] [role="group"] > div:not([data-part]) {
   padding-inline: 0;
 }
-[data-material="plain"] [data-part="rule-group-head"] {
+[data-material="plain"] [data-hook="rule-group-head"] {
   min-height: 2.5rem;
 }
-[data-material="plain"] [data-part="rule-group-head"] > p {
+[data-material="plain"] [data-hook="rule-group-head"] > p {
   flex: 0 1 auto;
 }
-[data-material="plain"] [data-part="rule-row"] {
+[data-material="plain"] [data-hook="rule-row"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4592,28 +4592,28 @@ textarea { border-radius: var(--radius-control); }
   min-height: 2.5rem;
   padding: 0;
 }
-[data-material="plain"] [data-part="rule-row"] > * {
+[data-material="plain"] [data-hook="rule-row"] > * {
   max-width: 100%;
 }
 /* The lock of a fixed line stands where a join would. The handle moves to the end, beside the cross. */
-[data-material="plain"] [data-part="rule-row"] > span:first-child {
+[data-material="plain"] [data-hook="rule-row"] > span:first-child {
   position: absolute;
   inset-inline-start: calc(var(--rule-indent, 2.75rem) * -1);
   justify-items: start;
 }
-[data-material="plain"] [data-part="rule-row"] > button:first-child {
+[data-material="plain"] [data-hook="rule-row"] > button:first-child {
   order: 1;
 }
-[data-material="plain"] [data-part="rule-row"] > div:last-of-type:has(> button) {
+[data-material="plain"] [data-hook="rule-row"] > div:last-of-type:has(> button) {
   order: 2;
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-material="plain"] [data-part="rule-item"] :is([data-part="rule-row"], [data-part="rule-group-head"]):not(:hover, :focus-within) > :is(button, div:last-child:has(> button:only-child)) {
+  [data-material="plain"] [data-hook="rule-item"] :is([data-hook="rule-row"], [data-hook="rule-group-head"]):not(:hover, :focus-within) > :is(button, div:last-child:has(> button:only-child)) {
     opacity: 0;
   }
 }
 /* A value you can change is a word with an ink line under it; the field's name is ink and the operator grey. */
-[data-material="plain"] [data-part="rule-row"] :is([role="combobox"]:not(input), input) {
+[data-material="plain"] [data-hook="rule-row"] :is([role="combobox"]:not(input), input) {
   width: auto;
   height: 2.5rem;
   min-width: 0;
@@ -4621,40 +4621,40 @@ textarea { border-radius: var(--radius-control); }
   field-sizing: content;
   font-size: var(--type-body-size);
 }
-[data-material="plain"] [data-part="rule-row"] [role="combobox"]:not(input) {
+[data-material="plain"] [data-hook="rule-row"] [role="combobox"]:not(input) {
   background: none;
 }
-[data-material="plain"] [data-part="rule-row"] [role="combobox"]:not(input) > svg {
+[data-material="plain"] [data-hook="rule-row"] [role="combobox"]:not(input) > svg {
   display: none;
 }
-[data-material="plain"] [data-part="rule-row"] > div:has([role="combobox"]) span {
+[data-material="plain"] [data-hook="rule-row"] > div:has([role="combobox"]) span {
   text-decoration-line: none;
 }
 /* The operator can be two letters long, so it reaches into the spaces beside it for a target, and moves nothing. */
-[data-material="plain"] [data-part="rule-row"] > div:nth-of-type(2):not([data-part]) {
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-part]) {
   margin-inline: -0.375rem;
 }
-[data-material="plain"] [data-part="rule-row"] > div:nth-of-type(2):not([data-part]) [role="combobox"] {
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-part]) [role="combobox"] {
   min-width: 1.5rem;
   padding-inline: 0.375rem;
   color: var(--fg-muted);
 }
-[data-material="plain"] [data-part="rule-field"] {
+[data-material="plain"] [data-hook="rule-field"] {
   margin-inline-end: 0.125rem;
   color: var(--fg);
 }
-[data-material="plain"] [data-part="rule-row"] [data-part="rule-value"] [role="combobox"]:not(input) {
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] [role="combobox"]:not(input) {
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
-[data-material="plain"] [data-part="rule-row"] > p {
+[data-material="plain"] [data-hook="rule-row"] > p {
   padding-inline: 0;
   font-size: var(--type-body-size);
 }
-[data-material="plain"] [data-part="rule-group-head"] > button:first-child {
+[data-material="plain"] [data-hook="rule-group-head"] > button:first-child {
   order: 1;
 }
-[data-material="plain"] [data-part="rule-row"] [data-part="rule-value"] input:not([role="combobox"]) {
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] input:not([role="combobox"]) {
   --plain-rule: var(--fg);
   /* An empty number still has a line to press. */
   min-width: 1.5rem;
@@ -4663,26 +4663,26 @@ textarea { border-radius: var(--radius-control); }
   background-position: 0 calc(100% - 0.25rem);
 }
 /* Several values are words in the line, each with its cross. */
-[data-material="plain"] [data-part="rule-value"] [data-combobox-field] {
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field] {
   width: auto;
   min-height: 2.5rem;
   padding-block: 0;
   --plain-rule-w: 0px;
 }
 /* The words open the list; the sentence needs no chevron. */
-[data-material="plain"] [data-part="rule-value"] [data-combobox-field] > button {
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field] > button {
   display: none;
 }
-[data-material="plain"] [data-part="rule-value"] [data-combobox-field]:has(input:focus-visible) {
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field]:has(input:focus-visible) {
   --plain-rule-w: 2px;
 }
-[data-material="plain"] [data-part="rule-value"] [data-combobox-field] [data-body="plain"] {
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field] [data-body="plain"] {
   color: var(--fg);
   font-size: var(--type-body-size);
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
-[data-material="plain"] [data-part="rule-list"] ~ div {
+[data-material="plain"] [data-hook="rule-list"] ~ div {
   padding-inline-start: var(--rule-indent, 2.75rem);
 }
 /* Under a finger the handle and the cross hold the line's end, so they never wrap under the words. The joins stand
@@ -4691,47 +4691,47 @@ textarea { border-radius: var(--radius-control); }
   [data-material="plain"] {
     --rule-indent: 2rem;
   }
-  [data-material="plain"] [data-part="rule-value"] [data-combobox-field] input {
+  [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] input {
     height: 1.5rem;
   }
-  [data-material="plain"] [data-part="rule-join"] {
+  [data-material="plain"] [data-hook="rule-join"] {
     top: 0.625rem;
   }
-  [data-material="plain"] [data-part="rule-row"],
-  [data-material="plain"] [data-part="rule-group-head"] {
+  [data-material="plain"] [data-hook="rule-row"],
+  [data-material="plain"] [data-hook="rule-group-head"] {
     position: relative;
     min-height: 2.75rem;
   }
-  [data-material="plain"] :is([data-part="rule-row"], [data-part="rule-group-head"]):has(> button, > div > button[aria-label^="Remove"]) {
+  [data-material="plain"] :is([data-hook="rule-row"], [data-hook="rule-group-head"]):has(> button, > div > button[aria-label^="Remove"]) {
     padding-inline-end: 5.5rem;
   }
-  [data-material="plain"] [data-part="rule-row"] > button:first-child,
-  [data-material="plain"] [data-part="rule-group-head"] > button:first-child {
+  [data-material="plain"] [data-hook="rule-row"] > button:first-child,
+  [data-material="plain"] [data-hook="rule-group-head"] > button:first-child {
     position: absolute;
     top: 0;
     inset-inline-end: 2.75rem;
   }
-  [data-material="plain"] [data-part="rule-row"] > div:last-of-type:has(> button),
-  [data-material="plain"] [data-part="rule-group-head"] > button:last-child {
+  [data-material="plain"] [data-hook="rule-row"] > div:last-of-type:has(> button),
+  [data-material="plain"] [data-hook="rule-group-head"] > button:last-child {
     position: absolute;
     top: 0;
     inset-inline-end: 0;
   }
   /* Several values take a line of their own, under the handle and cross too, so no name is cut short. */
-  [data-material="plain"] [data-part="rule-row"] > [data-part="rule-value"]:has([data-combobox-field] [data-body="plain"]) {
+  [data-material="plain"] [data-hook="rule-row"] > [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) {
     flex: 0 0 calc(100% + 5.5rem);
     max-width: none;
     margin-inline-end: -5.5rem;
   }
-  [data-material="plain"] [data-part="rule-value"]:has([data-combobox-field] [data-body="plain"]) > *,
-  [data-material="plain"] [data-part="rule-value"] [data-combobox-field] {
+  [data-material="plain"] [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) > *,
+  [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] {
     width: 100%;
   }
-  [data-material="plain"] [data-part="rule-row"] :is([role="combobox"]:not(input), input:not([role="combobox"])) {
+  [data-material="plain"] [data-hook="rule-row"] :is([role="combobox"]:not(input), input:not([role="combobox"])) {
     height: 2.75rem;
   }
 }
-[data-material="plain"] [data-part="rule-group-head"] + div {
+[data-material="plain"] [data-hook="rule-group-head"] + div {
   padding-inline: 0;
 }
 /* No panels: code, a log and an empty state stand on the page, and a wide grid keeps only its row lines. */
@@ -4739,21 +4739,21 @@ textarea { border-radius: var(--radius-control); }
   padding: 0;
   box-shadow: inset 0 0 0 0 transparent;
 }
-[data-material="plain"] [data-part="panel"] {
+[data-material="plain"] [data-hook="panel"] {
   background: transparent;
   box-shadow: inset 0 0 0 0 transparent;
 }
-[data-material="plain"] [data-part="panel-edge"] {
+[data-material="plain"] [data-hook="panel-edge"] {
   box-shadow: inset 0 0 0 0 transparent;
 }
-[data-material="plain"] [data-part="cohort-region"] {
+[data-material="plain"] [data-hook="cohort-region"] {
   border-color: transparent;
 }
-[data-material="plain"] [data-part="cohort-region"] :is(th, td):last-child {
+[data-material="plain"] [data-hook="cohort-region"] :is(th, td):last-child {
   padding-inline-end: 0;
 }
 /* The answer is what a chat is read for, so it is in the ink, as the question is. */
-[data-material="plain"] [data-part="answer"] {
+[data-material="plain"] [data-hook="answer"] {
   color: var(--fg);
 }
 /* An action bar is one line of words under a hairline: the count at the start, the actions at the end. It keeps the
@@ -4765,70 +4765,70 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-depth-float="action-bar"]::before {
   box-shadow: inset 0 1px 0 var(--line-strong);
 }
-[data-material="plain"] [data-part="action-bar-actions"] {
+[data-material="plain"] [data-hook="action-bar-actions"] {
   flex-grow: 0;
   justify-content: flex-end;
   margin-inline: auto 0;
 }
 /* Its cross ends where the line does. */
-[data-material="plain"] [data-part="action-bar-actions"] > :last-child {
+[data-material="plain"] [data-hook="action-bar-actions"] > :last-child {
   width: 2rem;
   margin-inline-end: -0.5rem;
 }
 /* A tuning panel set in the page is rows on the page, parted by their lines. Only one that floats over the page keeps
    the line round it. */
-[data-material="plain"] [data-part="inspector"]:not([data-floating] *)::before {
+[data-material="plain"] [data-hook="inspector"]:not([data-floating] *)::before {
   content: none;
 }
-[data-material="plain"] [data-part="inspector"]:not([data-floating] *) > [data-part="inspector-head"] {
+[data-material="plain"] [data-hook="inspector"]:not([data-floating] *) > [data-hook="inspector-head"] {
   padding-inline-end: 0;
 }
-[data-material="plain"] [data-part="inspector"]:not([data-floating] *) > [data-part="inspector-head"] > :last-child {
+[data-material="plain"] [data-hook="inspector"]:not([data-floating] *) > [data-hook="inspector-head"] > :last-child {
   margin-inline-end: -0.5rem;
 }
-[data-material="plain"] [data-part="inspector"] [data-part="well"] {
+[data-material="plain"] [data-hook="inspector"] [data-part="well"] {
   padding: 0;
   background: transparent;
   box-shadow: inset 0 0 0 0 transparent;
 }
 /* Card picker: rows, not cards. A hairline parts them, and the chosen one is heavier with a check at its end. */
-[data-material="plain"] [data-part="picker-card"] {
+[data-material="plain"] [data-hook="picker-card"] {
   padding-inline: 0;
   background: transparent;
 }
-[data-material="plain"] [data-part="picker-card"] > [data-edge] {
+[data-material="plain"] [data-hook="picker-card"] > [data-edge] {
   border-width: 0 0 1px;
   border-color: var(--line);
 }
-[data-material="plain"] [data-part="picker-card"]:last-child > [data-edge] {
+[data-material="plain"] [data-hook="picker-card"]:last-child > [data-edge] {
   border-width: 0;
 }
-[data-material="plain"] [data-part="picker-card"]:has(input[aria-invalid="true"]) > [data-edge] {
+[data-material="plain"] [data-hook="picker-card"]:has(input[aria-invalid="true"]) > [data-edge] {
   border-width: 0 0 1px;
   border-color: var(--danger);
 }
-[data-material="plain"] [data-part="picker-card"]:not(:has(input:checked)) [data-part="picker-label"] {
+[data-material="plain"] [data-hook="picker-card"]:not(:has(input:checked)) [data-hook="picker-label"] {
   font-weight: var(--weight);
 }
-[data-material="plain"] [data-part="picker-picture"] {
+[data-material="plain"] [data-hook="picker-picture"] {
   width: 1.5rem;
   justify-items: start;
   background: transparent;
 }
 /* A card's pulled-in action row stands flush: Plain's words have no padding to hang out by. */
-[data-material="plain"] [data-part="deployment-actions"] {
+[data-material="plain"] [data-hook="deployment-actions"] {
   margin-inline: 0;
   margin-bottom: 0;
 }
 /* The usage bar has square ends, as every line here. */
-[data-material="plain"] [data-part="usage-bar"] {
+[data-material="plain"] [data-hook="usage-bar"] {
   border-radius: 0;
 }
 /* The booking calendar is square like the main one: the same chosen square, and no unseen pill pushing words in. */
 [data-material="plain"] [data-depth-part="booking-calendar"] button {
   border-radius: 0;
 }
-[data-material="plain"] [data-part="booking-change"] {
+[data-material="plain"] [data-hook="booking-change"] {
   padding-inline: 0;
   text-decoration: underline;
   text-decoration-color: var(--underline);
@@ -4845,7 +4845,7 @@ textarea { border-radius: var(--radius-control); }
   text-decoration-line: none;
 }
 /* The calendar's month sits in the middle of its panel. */
-[data-material="plain"] [data-part="calendar"] {
+[data-material="plain"] [data-hook="calendar"] {
   margin-inline: auto;
 }
 /* A table that a divider follows drops its last line, so the two are one. */
