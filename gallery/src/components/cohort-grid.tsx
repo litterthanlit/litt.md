@@ -287,7 +287,7 @@ export function CohortGrid({
         {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
         data-scrolled={scrolled}
         className={
-          "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
+          "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=matte]]:shadow-[0_0_0_var(--matte-ring-w)_var(--matte-ring),0_1px_2px_var(--matte-drop-1),0_8px_20px_-8px_var(--matte-drop-2)] in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
           "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
         }
