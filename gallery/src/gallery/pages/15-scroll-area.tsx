@@ -105,8 +105,8 @@ function DeployLogDemo() {
 
   return (
     <section aria-labelledby="deploy-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
           <h3 id="deploy-log-title" className="truncate text-small text-fg">
             marlowlabs.com, production
           </h3>
@@ -273,8 +273,8 @@ function BackupLogDemo() {
 
   return (
     <section aria-labelledby="backup-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
           <h3 id="backup-log-title" className="truncate text-small text-fg">
             Card A, to the library
           </h3>
@@ -461,8 +461,8 @@ function SentLogDemo() {
 
   return (
     <section aria-labelledby="sent-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
           <h3 id="sent-log-title" className="truncate text-small text-fg">
             Issue 14, the last of the spring series
           </h3>
