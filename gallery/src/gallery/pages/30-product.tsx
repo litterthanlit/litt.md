@@ -19,28 +19,8 @@ export const meta: PageMeta = {
   block: "product",
 };
 
+/* The gallery's own pictures: the block ships drawn art, for an install. */
 function DesktopDemo() {
-  return (
-    <Toaster>
-      <AppFrame label="Product, desktop">
-        <ProductPage />
-      </AppFrame>
-    </Toaster>
-  );
-}
-
-function PhoneDemo() {
-  return (
-    <Toaster>
-      <AppFrame label="Product, phone" phone>
-        <ProductPage />
-      </AppFrame>
-    </Toaster>
-  );
-}
-
-/* Matte draws the frame itself, so it is given the art: the gallery's own pictures. */
-function DesktopPlates() {
   return (
     <Toaster>
       <AppFrame label="Product, desktop">
@@ -50,7 +30,7 @@ function DesktopPlates() {
   );
 }
 
-function PhonePlates() {
+function PhoneDemo() {
   return (
     <Toaster>
       <AppFrame label="Product, phone" phone>
@@ -71,11 +51,11 @@ export default function ProductBlockPage() {
         code="DesktopDemo"
         byWorld={{
           matte: {
-            demo: <DesktopPlates />,
+            demo: <DesktopDemo />,
             caption: "The framed print beside its name, price, sizes and frame colours. Pick a frame and the print's frame takes its colour. Pick A1 and Natural oak and Add to cart turns to Sold out. Press the print for the lightbox. Add to cart says Added, and Cart says how many are in it; change the amount there.",
           },
         }}
-        caption="Pick a frame: the first picture swaps to that frame, fading in on the instant tier. Pick A1 and Walnut fades in the frame row, because it is sold out at that size; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press a picture for the lightbox."
+        caption="The pictures stand beside the name, the price, the sizes and the frames. A1 in Natural oak is sold out: pick A1 and Natural oak fades in the frame row; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press a picture for the lightbox."
       >
         <DesktopDemo />
       </Stage>
@@ -88,11 +68,11 @@ export default function ProductBlockPage() {
         code="PhoneDemo"
         byWorld={{
           matte: {
-            demo: <PhonePlates />,
+            demo: <PhoneDemo />,
             caption: "One column: the print, then its name, the choices and Add to cart. Paper, printing and shipping opens under it.",
           },
         }}
-        caption="One column. The pictures are a carousel of one and a peek, moved by a swipe or its buttons. The details follow, with Add to cart the full width of the column. The cart rises as a bottom sheet."
+        caption="One column. The picture comes first, and several would be a carousel of one and a peek. The details follow, with Add to cart the full width of the column. The cart rises as a bottom sheet."
       >
         <PhoneDemo />
       </Stage>

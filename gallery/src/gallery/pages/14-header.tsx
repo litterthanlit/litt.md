@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { Button } from "@/components/button";
 import { Header, type HeaderLink, type HeaderLinkProps } from "@/components/header";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { SERIES } from "../plates";
+import { DUSK_TIDE, OPEN_WATER, SERIES, SILK, SPRIG, type Plate } from "../plates";
 
 export const meta: PageMeta = {
   id: "header",
@@ -202,11 +201,11 @@ function useStartUnderBar(frame: RefObject<HTMLElement | null>) {
   }, [frame]);
 }
 
-const WORK: { name: string; client: string; cover: CoverName }[] = [
-  { name: "matterui.dev v3", client: "Matter Studio", cover: "system" },
-  { name: "Gallery identity", client: "Halden Gallery", cover: "identity" },
-  { name: "Founder landing", client: "Marlow Labs", cover: "landing" },
-  { name: "Type foundry site", client: "Grotta Type", cover: "type" },
+const WORK: { name: string; client: string; cover: Plate }[] = [
+  { name: "matterui.dev v3", client: "Matter Studio", cover: SILK },
+  { name: "Gallery identity", client: "Halden Gallery", cover: SPRIG },
+  { name: "Founder landing", client: "Marlow Labs", cover: DUSK_TIDE },
+  { name: "Type foundry site", client: "Grotta Type", cover: OPEN_WATER },
 ];
 const SERVICES = [
   ["Framer sites", "Design and build, from the first sketch to the published domain."],
@@ -237,7 +236,7 @@ function StudioPage() {
           {WORK.map((w) => (
             <li key={w.name} className="grid gap-3">
               <div className="matter-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
-                <ProjectCover name={w.cover} />
+                <img src={w.cover.src} srcSet={w.cover.srcSet} sizes="20rem" alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
               </div>
               <div className="grid gap-1">
                 <p className="text-body font-title text-fg">{w.name}</p>

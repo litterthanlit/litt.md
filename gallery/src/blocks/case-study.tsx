@@ -83,12 +83,11 @@ const DETAILS: Photo[] = [
 /** The next project, at the end. */
 export const NEXT = { name: "Halo site", note: "The studio site, on Framer with a custom CMS.", href: "/work/halo" };
 
-/* Every image, in page order: the hero, the series, then the details. The lightbox runs through them all. */
-const ALL: Photo[] = [HERO, ...SERIES, ...DETAILS];
+/* The lightbox runs through every image in page order: the hero, the series, then the details. */
 const FIRST_IN_SERIES = 1;
 
 /* The same pictures as Matte's grid takes them, two to a row: the two valleys kept apart. */
-const PAIRED: Photo[] = [HERO, ...SERIES, DETAILS[1]!, DETAILS[0]!, DETAILS[2]!];
+export const PAIRED: Photo[] = [HERO, ...SERIES, DETAILS[1]!, DETAILS[0]!, DETAILS[2]!];
 
 /* ----------------------------------------------------------------- the page */
 
@@ -105,7 +104,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function CaseStudyPage() {
+/** Pictures of your own, set as the page lays them out: the first large, the 16:9 ones in the series, the rest as details. */
+function laidOut(pictures?: Photo[]) {
+  if (!pictures?.length) return { hero: HERO, series: SERIES, details: DETAILS };
+  const [hero, ...rest] = pictures as [Photo, ...Photo[]];
+  const wide = (p: Photo) => Math.abs(p.width / p.height - 16 / 9) < 0.01;
+  return { hero, series: rest.filter(wide), details: rest.filter((p) => !wide(p)).sort((a, b) => Number(a.width > a.height) - Number(b.width > b.height)) };
+}
+
+function CaseStudyPage({ pictures }: CaseStudyProps) {
+  const { hero, series, details } = laidOut(pictures);
+  const all = [hero, ...series, ...details];
   const page = useRef<HTMLElement>(null);
   const seriesId = useId();
   const detailsId = useId();
@@ -127,7 +136,7 @@ function CaseStudyPage() {
       </header>
 
       {/* The image the page opens on loads at once; every other one waits until it is near the screen. */}
-      <Media src={HERO.src} alt={HERO.alt} ratio="16/9" priority onOpen={() => setOpen(0)} />
+      <Media src={hero.src} srcSet={hero.srcSet} sizes="(min-width: 64rem) 64rem, 100vw" alt={hero.alt} ratio="16/9" priority onOpen={() => setOpen(0)} />
 
       <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-y border-line py-6 @min-[48rem]:grid-cols-4">
         {PROJECT.facts.map((fact) => (
@@ -155,9 +164,9 @@ function CaseStudyPage() {
         </div>
         <Carousel label="Series pictures" index={slide} onIndexChange={setSlide}>
           <CarouselContent>
-            {SERIES.map((image, i) => (
+            {series.map((image, i) => (
               <CarouselItem key={image.id} label={image.caption}>
-                <Media src={image.src} alt={image.alt} ratio="16/9" caption={image.caption} onOpen={() => setOpen(FIRST_IN_SERIES + i)} />
+                <Media src={image.src} srcSet={image.srcSet} sizes="(min-width: 64rem) 56rem, 90vw" alt={image.alt} ratio="16/9" caption={image.caption} onOpen={() => setOpen(FIRST_IN_SERIES + i)} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -177,14 +186,17 @@ function CaseStudyPage() {
           Details
         </Heading>
         <ul className="grid gap-6 @min-[36rem]:grid-cols-2">
-          {DETAILS.map((image, i) => (
+          {details.map((image, i) => (
             <li key={image.id} className={image.width > image.height ? "@min-[36rem]:col-span-2" : ""}>
               <Media
                 src={image.src}
+                srcSet={image.srcSet}
+                sizes="(min-width: 36rem) 50vw, 100vw"
                 alt={image.alt}
-                ratio={image.width / image.height}
+                /* A square stands beside an upright one, so it takes that shape and the row stays level. */
+                ratio={image.width === image.height ? "4/5" : image.width / image.height}
                 caption={image.caption}
-                onOpen={() => setOpen(FIRST_IN_SERIES + SERIES.length + i)}
+                onOpen={() => setOpen(FIRST_IN_SERIES + series.length + i)}
               />
             </li>
           ))}
@@ -207,12 +219,12 @@ function CaseStudyPage() {
 
       <Lightbox
         label={PROJECT.name}
-        items={ALL}
+        items={all}
         index={open}
         onIndexChange={(i) => {
           setOpen(i);
           /* The carousel follows the lightbox through the series, so it is on the right slide when it closes. */
-          if (i !== null && i >= FIRST_IN_SERIES && i < FIRST_IN_SERIES + SERIES.length) setSlide(i - FIRST_IN_SERIES);
+          if (i !== null && i >= FIRST_IN_SERIES && i < FIRST_IN_SERIES + series.length) setSlide(i - FIRST_IN_SERIES);
         }}
         returnFocus={opener}
       />
@@ -221,12 +233,12 @@ function CaseStudyPage() {
 }
 
 export type CaseStudyProps = {
-  /** The pictures, the first one large. Matte's page shows them in order; give each its width and height. */
+  /** Your pictures, the first one large, each with its width and height. 16:9 ones make the series; the rest are details. */
   pictures?: Photo[];
 };
 
 /** One project told as a page. */
-export function CaseStudy({ pictures = PAIRED }: CaseStudyProps) {
+export function CaseStudy({ pictures }: CaseStudyProps) {
   const Body = byWorld(useMaterial(), { press: CaseStudyPage, matte: CaseStudyMatteBody });
   return <Body pictures={pictures} />;
 }

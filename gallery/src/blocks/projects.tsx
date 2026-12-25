@@ -86,7 +86,7 @@ export function NoMatch({ query, onClear }: { query: string; onClear: () => void
 
 /* ----------------------------------------------------------------- the screen */
 
-function ProjectsViews() {
+function ProjectsViews({ pictures }: ProjectsProps) {
   const { projects, found, query, setQuery, selected, setSelected, archive, add } = useProjects();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [view, setView] = useState("list");
@@ -140,7 +140,7 @@ function ProjectsViews() {
           <NoMatch query={query} onClear={() => setQuery("")} />
         ) : view === "grid" ? (
           <ProjectGrid
-            projects={found}
+            projects={found.map((p) => ({ ...p, image: p.image ?? pictures?.[p.id] }))}
             filter={filter}
             selectedIds={selected}
             onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
@@ -172,7 +172,7 @@ function ProjectsViews() {
 export type ProjectPictures = Partial<Record<string, NonNullable<Project["image"]>>>;
 
 export type ProjectsProps = {
-  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. Matte's rows show them. */
+  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. The grid's cards show them, and Matte's rows. */
   pictures?: ProjectPictures;
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { CardToss } from "@/components/card-toss";
+import { DUSK_TIDE, OPEN_WATER, RED_SUN, SILK, SPRIG } from "../plates";
+import { CardToss, type TossCardItem } from "@/components/card-toss";
 import { useMotionDial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
@@ -21,7 +22,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["card-toss"],
   exports: ["CardToss"],
-  usage: `import { CardToss } from "@/components/card-toss";
+  usage: `import { CardToss, type TossCardItem } from "@/components/card-toss";
 
 <CardToss
   cards={[
@@ -53,8 +54,11 @@ export const docs: PageDocs = {
   ],
 };
 
+/* The gallery's own pictures: the part ships drawn art, for an install. */
+const CARDS: TossCardItem[] = [DUSK_TIDE, OPEN_WATER, SILK, RED_SUN, SPRIG].map(({ id, name, src, srcSet }) => ({ id, title: name, tone: "blue", image: { src, srcSet } }));
+
 function StackDemo() {
-  return <CardToss />;
+  return <CardToss cards={CARDS} />;
 }
 
 function ReplayToss() {
@@ -69,20 +73,20 @@ function ReplayToss() {
   }, [reduced]);
   return (
     <div ref={box}>
-      <CardToss label="Photo stack" />
+      <CardToss cards={CARDS} label="Photo stack" />
     </div>
   );
 }
 
 export const study: PageStudy = {
-  object: <CardToss />,
+  object: <CardToss cards={CARDS} />,
   parts: [
     { name: "The top card", selector: "[data-slot=card]" },
     { name: "Its title", selector: "[data-slot=title]" },
     { name: "The stack", selector: "[data-slot=stack]" },
   ],
   states: {
-    default: <CardToss />,
+    default: <CardToss cards={CARDS} />,
   },
   replay: {
     label: "Replay two throws",

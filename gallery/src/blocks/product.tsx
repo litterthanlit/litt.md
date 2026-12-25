@@ -201,7 +201,7 @@ function ProductSpread({ product = PRODUCT }: { product?: Product }) {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselControls />
+          {images.length > 1 && <CarouselControls />}
         </Carousel>
 
         <div className="grid content-start gap-8 @min-[40rem]:sticky @min-[40rem]:top-8 @min-[40rem]:self-start">

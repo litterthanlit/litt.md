@@ -943,17 +943,18 @@ const PAPER = {
   fontFamily: '"Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
 };
 
-function Picture({ className }: { className: string }) {
+/* A picture with a ground of its own fades into it over the edge the words are on, so no hard line shows. */
+function Picture({ className, fade }: { className: string; fade: string }) {
   const picture = useContext(PictureContext);
   if (!picture) return null;
-  const { ground: _ground, ...image } = picture;
+  const { ground, ...image } = picture;
   return (
     <img
       {...image}
       sizes="(min-width: 56rem) 36rem, 100vw"
       /* A picture that does not load leaves the paper and the words, not a broken frame. */
       onError={(e) => (e.currentTarget.hidden = true)}
-      className={"absolute inset-0 size-full object-cover " + className}
+      className={"absolute inset-0 size-full object-cover " + className + (ground ? " " + fade : "")}
     />
   );
 }
@@ -988,7 +989,10 @@ function Site() {
           {SITE.line}
         </figcaption>
         <div className="relative min-h-0">
-          <Picture className="object-[center_45%]" />
+          <Picture
+            className="object-[center_45%]"
+            fade="[mask-image:linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-image:linear-gradient(to_right,transparent,black_12%)]"
+          />
         </div>
       </figure>
     </div>
@@ -1007,7 +1011,7 @@ function Strip({ stage, changed }: { stage: Stage; changed: number }) {
         <span className="block max-w-[6em]">{SITE.line}</span>
       </figcaption>
       <div className="relative w-1/3 shrink-0">
-        <Picture className="object-[center_40%]" />
+        <Picture className="object-[center_30%]" fade="[mask-image:linear-gradient(to_right,transparent,black_25%)]" />
       </div>
     </figure>
   );

@@ -30,6 +30,8 @@ export type TossCardItem = {
   title: string;
   /** The data hue the art is drawn in: a sky, a sun and three hills mixed from it, so it follows light and dark. */
   tone: "blue" | "amber" | "teal" | "rose";
+  /** Your picture, in place of the drawn art: it fills the card's art, cropped to it. The title names it. */
+  image?: { src: string; srcSet?: string };
 };
 
 export type CardTossProps = {
@@ -160,7 +162,11 @@ function CardFace({ card, index, total, rig, pull, z }: { card: TossCardItem; in
         className="flex size-full origin-bottom flex-col overflow-hidden rounded-surface bg-block will-change-transform"
       >
         <div data-depth-art="" className="min-h-0 flex-1">
-          <Art tone={card.tone} seed={index + 1} />
+          {card.image ? (
+            <img src={card.image.src} srcSet={card.image.srcSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+          ) : (
+            <Art tone={card.tone} seed={index + 1} />
+          )}
         </div>
         <div data-depth-strip="" className="flex h-14 shrink-0 items-center justify-between gap-3 px-4">
           <span data-slot="title" className="truncate text-body font-title text-fg">

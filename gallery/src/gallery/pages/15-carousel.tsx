@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { Card, CardBody, CardCover, CardDescription, CardLink, CardTitle } from "@/components/card";
 import { Carousel, CarouselContent, CarouselControls, CarouselItem } from "@/components/carousel";
 import { Lightbox } from "@/components/lightbox";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Media } from "@/components/media";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { SERIES, SERIES_PAGE } from "../plates";
@@ -96,24 +95,24 @@ function SeriesDemo() {
   );
 }
 
-const WORK: { id: string; name: string; note: string; cover: CoverName }[] = [
-  { id: "halo", name: "Halo site", note: "The studio site, on Framer with a custom CMS.", cover: "landing" },
-  { id: "northwind", name: "Northwind rebrand", note: "A new identity and the site that carries it.", cover: "identity" },
-  { id: "atlas", name: "Atlas portfolio", note: "A painter's portfolio on a tight grid.", cover: "type" },
-  { id: "lumen", name: "Lumen docs", note: "Docs with search and versioned pages.", cover: "system" },
-  { id: "kassa", name: "Kassa", note: "Cash, invoices and runway on one screen.", cover: "dashboard" },
-  { id: "template", name: "Case study template", note: "A template for long case studies.", cover: "template" },
+const WORK: { id: string; name: string; note: string }[] = [
+  { id: "halo", name: "Halo site", note: "The studio site, on Framer with a custom CMS." },
+  { id: "northwind", name: "Northwind rebrand", note: "A new identity and the site that carries it." },
+  { id: "atlas", name: "Atlas portfolio", note: "A painter's portfolio on a tight grid." },
+  { id: "lumen", name: "Lumen docs", note: "Docs with search and versioned pages." },
+  { id: "kassa", name: "Kassa", note: "Cash, invoices and runway on one screen." },
+  { id: "template", name: "Case study template", note: "A template for long case studies." },
 ];
 
 function CardsDemo() {
   return (
     <Carousel label="Recent work" perView="three" className="w-full">
       <CarouselContent className={TO_EDGE}>
-        {WORK.map((work) => (
+        {WORK.map((work, i) => (
           <CarouselItem key={work.id} label={work.name} className="basis-full! @min-[28rem]:basis-[calc((100%-1rem)/2)]! @min-[48rem]:basis-[calc((100%-2rem)/3)]!">
             <Card cover="inset" className="h-full">
               <CardCover>
-                <ProjectCover name={work.cover} />
+                <img src={SERIES[i]!.src} srcSet={SERIES[i]!.srcSet} sizes="20rem" alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
               </CardCover>
               <CardBody>
                 <CardTitle>
