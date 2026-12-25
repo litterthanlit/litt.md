@@ -1475,7 +1475,7 @@ const COPY = {
   },
   "event-tape": {
     title: "Event tape",
-    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a status readout.",
+    description: "A Device event log on tape: frames with a status mark and word run past a red read head, and the one under it is said below with its Approve write or Output key. Device's own scope control and keys.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/matter/event-tape.",
   },
   "context-meter": {
@@ -1490,7 +1490,7 @@ const COPY = {
   },
   "memory-bank": {
     title: "Memory bank",
-    description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a slot count.",
+    description: "A Device list of the rules an agent keeps: a count in words, a scope control, and one row per memory with the one waiting for review on top and its Confirm and Forget keys. The other rows show Pin, Mute and Forget when pointed at or focused.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/matter/memory-bank.",
   },
   projects: {
