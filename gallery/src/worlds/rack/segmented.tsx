@@ -15,9 +15,10 @@
 import type { SegmentedBodyProps } from "@/components/segmented";
 
 const look = {
-  /* Where the words do not fit on one line (a phone), the keys wrap, each row under its own rule. */
-  track: "h-control-md max-sm:flex max-sm:h-auto max-sm:flex-wrap",
-  key: "grid-cols-[minmax(0.25rem,var(--control-pad-md))_auto_minmax(0.25rem,var(--control-pad-md))] text-small *:data-words:col-start-2 max-sm:-mt-px max-sm:min-h-control-md max-sm:min-w-min max-sm:grow max-sm:border-t max-sm:border-t-line",
+  /* On a phone the keys keep one row: the padding tightens, each takes the width of its word, and if they still do not
+     fit the row scrolls. */
+  track: "h-control-md max-sm:auto-cols-auto max-sm:overflow-x-auto",
+  key: "grid-cols-[minmax(0.25rem,var(--control-pad-md))_auto_minmax(0.25rem,var(--control-pad-md))] text-small *:data-words:col-start-2 max-sm:grid-cols-[0.5rem_auto_0.5rem] max-sm:min-h-control-md",
 };
 
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";

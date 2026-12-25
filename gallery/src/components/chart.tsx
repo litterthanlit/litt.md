@@ -100,12 +100,12 @@ const HEIGHT = 200; // the chart's height in px, end labels included
 const INSET = 4; // a line starts and ends this far in, so its end dot is not clipped
 type World = "press" | "flat" | "device" | "rack" | "heat" | "plain" | "matte";
 /** The room a body keeps above the plot. */
-type Frame = { top: number };
+type Frame = { air?: number; top: number };
 const FRAME: Record<World, Frame> = {
   press: { top: TOP },
   flat: { top: TOP },
   device: { top: 44 }, // the readout sits on the bezel above the screen
-  rack: { top: TOP },
+  rack: { top: TOP, air: 0.1 }, // the panel is framed, so a line stops short of the frame
   heat: { top: TOP },
   plain: { top: TOP },
   matte: { top: TOP },
@@ -212,7 +212,7 @@ function layout(width: number, height: number, labels: string[], series: ChartSe
   const peak = stacked ? Math.max(0, ...labels.map((_, i) => stackTotal(series, i))) : Math.max(0, ...series.flatMap((s) => s.values.slice(0, n)));
   const lo = line ? baseline : 0;
   /* A line's top is its peak, so it fills the plot; bars keep air above the tallest one. */
-  const hi = line ? Math.max(peak, lo + 1e-9) : niceMax(peak);
+  const hi = line ? Math.max(peak + (peak - lo) * (frame.air ?? 0), lo + 1e-9) : niceMax(peak);
   const span = hi - lo;
   const plotW = width;
   const plotH = Math.max(0, height - frame.top - AXIS);

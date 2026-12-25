@@ -35,7 +35,7 @@ export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, 
       {/* The passed part: a full-width band scaled from the start edge, so only a transform changes. It ends where the key's far edge does. */}
       <motion.span
         aria-hidden="true"
-        className={"pointer-events-none absolute inset-y-0 left-1 w-[calc(100%-0.5rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]" : "bg-slot-fill forced-colors:bg-[Highlight]")}
+        className={"pointer-events-none absolute inset-y-1 left-1 w-[calc(100%-0.5rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]" : "bg-slot-fill forced-colors:bg-[Highlight]")}
         style={{ scaleX: band }}
       />
       <motion.span

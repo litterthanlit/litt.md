@@ -20,7 +20,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
 /* The key is the button. The row's label is stretched over the whole row, so the key sits above it (z-1). */
 const key =
   "[--sw-travel:24px] " +
-  "peer relative z-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
+  "peer relative z-1 mt-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
   "text-caption font-title leading-none select-none " +
   "matter-press " +
   "disabled:cursor-not-allowed forced-colors:border " +
