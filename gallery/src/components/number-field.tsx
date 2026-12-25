@@ -35,7 +35,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ComponentProps,
   type CSSProperties, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { animate } from "motion/react";
 import { byWorld, useFun, useMaterial } from "@/motion";
-import { MinusIcon, PlusIcon } from "@/components/icons";
+import { MinusIcon, PlusIcon, XCircleIcon } from "@/components/icons";
 import { FieldFrame, selectOnEnter } from "@/components/input";
 import { NumberFieldDeviceBody } from "@/worlds/device/number-field";
 import { NumberFieldFlatBody } from "@/worlds/flat/number-field";
@@ -373,7 +373,8 @@ export function NumberField({
     };
   };
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody });
+  const material = useMaterial();
+  const Body = byWorld(material, { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody });
   const valueText = value === null ? undefined : `${show(value)}${unitText}`;
   const invalid = !!note || !!ariaInvalid;
 
@@ -431,7 +432,12 @@ export function NumberField({
         <div className="grid gap-2">
           {field}
           {note && (
-            <p id={noteId} className="text-small text-danger">
+            <p id={noteId} className={material === "press" ? "flex gap-2 text-small text-danger" : "text-small text-danger"}>
+              {material === "press" && (
+                <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center text-danger-mark">
+                  <XCircleIcon size={16} />
+                </span>
+              )}
               {note}
             </p>
           )}

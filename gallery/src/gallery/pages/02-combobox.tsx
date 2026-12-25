@@ -1,3 +1,5 @@
+import { useMaterial } from "@/motion";
+import { XCircleIcon } from "@/components/icons";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/combobox";
@@ -198,9 +200,11 @@ function Status({ children }: { children: string }) {
 
 /** An error you draw under the field yourself, linked with aria-describedby. */
 function FieldError({ id, children }: { id: string; children: string | null }) {
+  const press = useMaterial() === "press";
   /* status-ok: a field's validation note */
   return (
-    <p id={id} className="min-h-5 text-small text-danger">
+    <p id={id} className={"min-h-5 text-small text-danger " + (press ? "flex items-center gap-2" : "")}>
+      {press && children && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
       {children}
     </p>
   );
