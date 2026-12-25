@@ -138,13 +138,10 @@ function measure() {
  * The two readers: a desktop's window and a phone's. The phone's pass reads Matte's pages only: the other worlds still
  * have pages that scroll sideways there at 200%, mostly from their own bodies, and are not checked until those are
  * fixed. Every page is still checked at the desktop's width.
- *
- * Frames are read on the phone's pass only. At 1280px, Rack's and Heat's dashboards scroll 2 to 3px sideways inside
- * the Growth frame (an unseen slider thumb overhangs its track's end); read frames there too once that is fixed.
  */
 const narrow = (id) => id === "matte" || id.startsWith("matte/");
 const WIDTHS = [
-  { at: "1280px", viewport: { width: 1280, height: 900 }, pages },
+  { at: "1280px", viewport: { width: 1280, height: 900 }, frames: true, pages },
   { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, frames: true, pages: pages.filter(narrow) },
 ];
 
