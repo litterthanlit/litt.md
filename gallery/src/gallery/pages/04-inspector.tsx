@@ -665,7 +665,7 @@ function ShapeInspector({ title, mark, message }: { title: string; mark: string;
   const matter = useMatterToast();
   const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [{ label: "Matter UI's", value: matter }];
-  const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16 });
+  const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16, ...(material === "heat" && { radius: 0 }) });
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
 
   return (

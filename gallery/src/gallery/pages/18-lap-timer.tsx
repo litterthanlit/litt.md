@@ -65,7 +65,7 @@ export default function LapTimerPage() {
     <Page
       meta={meta}
       docs={docs}
-      tile={<LapTimer track="Camden Beach sprint" lap={3} totalLaps={5} className="max-w-sm" />}
+      tile={<LapTimer track="Camden Beach sprint" lap={3} totalLaps={5} className="min-w-[20rem]" />}
     >
       <Stage
         title="Sprint lap and sectors"
