@@ -25,7 +25,7 @@ import { DeploymentMatteBody } from "@/worlds/matte/deployment";
 const DEPLOY = { id: "7be04d1", branch: "main", project: "Halo site", domain: "halo.studio" };
 
 /** Why a build failed, in one sentence, as Matte says it. Take yours from the error. */
-const REASON = "The home page asks for a font that was removed.";
+const REASON = "The home page needs hero.png, and it was not found.";
 
 /** The steps, each one the lines of the script it covers: [first line, one past the last]. */
 const STEPS = [
