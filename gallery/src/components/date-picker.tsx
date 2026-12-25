@@ -15,7 +15,7 @@
  *   not this year; a range is "Fri 3 Oct to Fri 17 Oct"), never a format hint. Typing a date in any common form works
  *   ("jan 20", "20 Jan 2027", "20/1", "2027-01-20", "tomorrow"; a range is two of them with "to" between), read when
  *   the field is left or Enter is pressed. A date it cannot read, or a day that cannot be picked, puts the field back to
- *   the last date and says why on the note line under it ("From Mon 21 Dec", "Try a date like 14 Jan"), with the danger
+ *   the last date and says why on the note line under it ("Pick Mon 21 Dec or later", "Try a date like 14 Jan"), with the danger
  *   mark, once in a polite status too. A grey calendar button at the field's start opens the calendar, as do ↓ and
  *   Alt+↓ in the field.
  * - Calendar: the month and year, previous and next as icon-only ghost buttons, weekday names in grey, and six weeks of
@@ -55,7 +55,7 @@ import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/rea
 import { useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import { FieldFrame, Input } from "@/components/input";
+import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
 
 /* ------------------------------------------------------------- date math */
@@ -199,9 +199,11 @@ const FILLER = new Set(["the", "of", "on"]);
 /**
  * A day typed in any common form, as YYYY-MM-DD, or null when it cannot be read: "today", "tomorrow", "yesterday",
  * "2027-01-20", "20/1", "20.1.27", "20 jan", "jan 20", "Tue 20 January 2027", "20th Jan". Numbers put the day first,
- * as en-GB writes them. With no year it is this year.
+ * as en-GB writes them. With no year it is the next such day from today that min and max allow, else the last one
+ * before today; pass `from` to count from another day, as a range's end does from its start. Pass `year` to read such a
+ * day in that year instead (the year of the value the field shows), when min, max and `from` allow it.
  */
-export function parseDay(text: string, today: string): string | null {
+export function parseDay(text: string, today: string, { min, max, from = today, year: shown }: { min?: string; max?: string; from?: string; year?: number } = {}): string | null {
   const s = text.trim().toLowerCase().replace(/,/g, " ").replace(/(\d)(st|nd|rd|th)\b/g, "$1");
   if (!s) return null;
   if (s === "today") return today;
@@ -209,10 +211,24 @@ export function parseDay(text: string, today: string): string | null {
   if (s === "yesterday") return addDays(today, -1);
   if (ISO.test(s)) return isDate(s) ? s : null;
   const year0 = Number(today.slice(0, 4));
-  const day = (d: number, m: number, y?: number) => {
-    const full = y === undefined ? year0 : y < 100 ? 2000 + y : y;
-    const iso = `${pad(full, 4)}-${pad(m)}-${pad(d)}`;
-    return isDate(iso) ? iso : null;
+  const day = (d: number, m: number, y?: number): string | null => {
+    const at = (full: number) => `${pad(full, 4)}-${pad(m)}-${pad(d)}`;
+    if (y !== undefined) {
+      const iso = at(y < 100 ? 2000 + y : y);
+      return isDate(iso) ? iso : null;
+    }
+    if (shown !== undefined) {
+      const iso = at(shown);
+      if (isDate(iso) && (!min || iso >= min) && (!max || iso <= max) && (from === today || iso >= from)) return iso;
+    }
+    /* Eight years each way, so 29 February finds a leap year. */
+    const real = Array.from({ length: 17 }, (_, i) => at(year0 - 8 + i)).filter(isDate);
+    const fits = real.filter((iso) => (!min || iso >= min) && (!max || iso <= max));
+    const next = fits.find((iso) => iso >= from);
+    if (next) return next;
+    /* Nothing ahead: a field for past days takes the last one. A range's end never goes back before its start. */
+    const last = from === today ? fits.filter((iso) => iso < from).pop() : undefined;
+    return last ?? real.find((iso) => iso >= from) ?? null;
   };
   const numeric = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?$/.exec(s);
   if (numeric) return day(Number(numeric[1]), Number(numeric[2]), numeric[3] ? Number(numeric[3]) : undefined);
@@ -230,13 +246,21 @@ export function parseDay(text: string, today: string): string | null {
 }
 
 /** What is typed in the field read as a value: one day, or in a range two days with "to" (or a dash) between. */
-function parseTyped(text: string, range: boolean, today: string): { start: string; end: string } | null {
+function parseTyped(text: string, range: boolean, today: string, limits: { min?: string; max?: string }, shown: { start?: string | null; end?: string | null }): { start: string; end: string } | null {
+  const yearOf = (date: string | null | undefined) => (date ? Number(date.slice(0, 4)) : undefined);
   const parts = range ? text.split(/\s+(?:to|until|-|–|—)\s+|\s*[–—]\s*/i) : [text];
   if (parts.length > 2) return null;
-  const days = parts.map((p) => parseDay(p, today));
-  if (days.some((d) => !d)) return null;
-  const [a, b = a] = days as string[];
-  return a! <= b! ? { start: a!, end: b! } : { start: b!, end: a! };
+  const a = parseDay(parts[0]!, today, { ...limits, year: yearOf(shown.start) });
+  if (!a) return null;
+  const end = yearOf(shown.end);
+  /* A shown end that falls before the new start belongs to the year after it, which `from` finds. */
+  let b: string | null = a;
+  if (parts.length > 1) {
+    const inShown = parseDay(parts[1]!, today, { ...limits, from: a, year: end });
+    b = inShown && inShown >= a ? inShown : parseDay(parts[1]!, today, { ...limits, from: a });
+  }
+  if (!b) return null;
+  return a <= b ? { start: a, end: b } : { start: b, end: a };
 }
 
 /* ------------------------------------------------------------------ props */
@@ -590,9 +614,9 @@ export function Calendar<M extends CalendarMode = "single">({
               key={w.long}
               role="columnheader"
               aria-label={w.long}
-              className="grid h-6 w-full place-items-center text-caption text-fg-subtle"
+              className="@container grid h-6 w-full place-items-center text-caption text-fg-subtle"
             >
-              {w.short}
+              <Weekday name={w.short} />
             </div>
           ))}
         </div>
@@ -613,6 +637,16 @@ export function Calendar<M extends CalendarMode = "single">({
         </div>
       </div>
     </div>
+  );
+}
+
+/** A weekday over its column: two letters where three would run into the next, as with large text on a phone. */
+function Weekday({ name }: { name: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      {name.slice(0, 2)}
+      <span className="hidden @min-[2.75em]:inline">{name.slice(2)}</span>
+    </span>
   );
 }
 
@@ -778,8 +812,8 @@ export function DatePicker<M extends CalendarMode = "single">({
   /** Why a day cannot be picked, in words, or null when it can. */
   const refuse = (day: string) => {
     const now = today ?? getToday();
-    if (min && day < min) return `From ${inWords(min, now)}`;
-    if (max && day > max) return `Up to ${inWords(max, now)}`;
+    if (min && day < min) return `Pick ${inWords(min, now)} or later`;
+    if (max && day > max) return `Pick ${inWords(max, now)} or earlier`;
     if (isDisabled?.(day)) return `${inWords(day, now)} can't be picked`;
     return null;
   };
@@ -789,7 +823,9 @@ export function DatePicker<M extends CalendarMode = "single">({
     const typed = draft.trim();
     setDraft(null);
     if (!typed) return setNote(null); // empty: back to the last date
-    const read = parseTyped(typed, range, today ?? getToday());
+    /* The words as they stood: reading them again could move a day whose year they leave out. */
+    if (typed === fieldText(value, today)) return setNote(null);
+    const read = parseTyped(typed, range, today ?? getToday(), { min, max }, picked);
     if (!read) return setNote(range ? "Try dates like 3 Oct to 17 Oct" : "Try a date like 14 Jan");
     const why = refuse(read.start) ?? (read.end !== read.start ? refuse(read.end) : null);
     if (why) return setNote(why);
@@ -822,7 +858,11 @@ export function DatePicker<M extends CalendarMode = "single">({
               setDraft(t);
               setNote(null);
             }}
-            onBlur={commit}
+            {...selectOnEnter}
+            onBlur={(e) => {
+              selectOnEnter.onBlur(e);
+              commit();
+            }}
             onKeyDown={onKeyDown}
             disabled={disabled}
             required={required}
@@ -1183,7 +1223,7 @@ export function BookingCalendar({
         aria-labelledby={headingId}
         data-depth-part="booking-calendar"
         data-part={depth ? "paper" : undefined}
-        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5"
+        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5 max-[26rem]:p-[min(1rem,3vw)]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {booked ? (
@@ -1243,7 +1283,7 @@ export function BookingCalendar({
             >
               {/* Month column */}
               <div className="grid min-w-0 gap-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p id={headingId} data-month="" className="truncate text-body font-label text-fg @md:text-h3">
                       {BK_MONTHS[view.month]} <span className="font-normal text-fg-muted tabular-nums">{view.year}</span>
@@ -1262,8 +1302,10 @@ export function BookingCalendar({
                 <div role="grid" aria-label={`${BK_MONTHS[view.month]} ${view.year}`} onKeyDown={onGridKey} className="grid gap-0.5 @md:gap-1">
                   <div role="row" className="grid grid-cols-7 pb-0.5 text-center">
                     {BK_WEEKDAYS.map((w) => (
-                      <span key={w} role="columnheader" className="text-caption font-normal text-fg-subtle">
-                        {w}
+                      <span key={w} role="columnheader" aria-label={w} className="@container text-caption font-normal text-fg-subtle">
+                        {/* One letter where two would run into the next. */}
+                        {w[0]}
+                        <span className="hidden @min-[1.75em]:inline">{w[1]}</span>
                       </span>
                     ))}
                   </div>
@@ -1293,8 +1335,8 @@ export function BookingCalendar({
                               aria-current={isToday ? "date" : undefined}
                               onClick={() => open && pickDay(iso)}
                               className={
-                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
-                                "@md:size-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                                "relative grid aspect-square w-full max-w-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
+                                "@md:max-w-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open

@@ -6,7 +6,7 @@
  *   without a backend; the `shopify` item's useShopifyCart keeps one in Shopify, with the same shape.
  * - Cart: the DialogDrawer (the Dialog from the right edge), so it is a bottom sheet on compact screens that sits above the keyboard and
  *   drags down to close. The lines scroll in the body; the summary is the footer, so it never scrolls away.
- * - CartLine: a 64px picture at 1/1 and the control radius, the title at the body size and the title weight in --fg,
+ * - CartLine: a 64px picture at 1/1 and the control radius (the well's in Depth, where a control is a pill), the title at the body size and the title weight in --fg,
  *   the picked options under it at the small size in --fg-subtle, and the line's price at the end ("€90 each" under it
  *   when there are several). Under them, a Number field at sm for the quantity, its label hidden ("Quantity of Open
  *   water" for screen readers), and Remove as an sm ghost button named "Remove Open water". Lines are a ul split by
@@ -22,6 +22,8 @@
  * - Empty: the Empty state, "Your cart is empty", and one secondary action back to the products. No Check out.
  * - CartButton: the header's way in, a ghost button with the bag icon and the count in tabular figures, named "Cart, 3 items".
  *   The count is a Rolling number, so an add is seen where the cart lives.
+ *   With `word` it is the quiet word "Cart" in grey, the count said in words once something is in it ("Cart, two items"),
+ *   for a page where the bag and a figure would be too much.
  * - AddToCart: the product's primary action. While the add is in flight the Button is pending (in Press it stays down; elsewhere it spins); then it says
  *   "Added" with a check for 2s, colors and the label only (the box never changes size, both labels share one cell).
  *   Sold out, it is a disabled "Sold out". The page fires its own toast ("Added Open water", with View cart); the cart
@@ -39,6 +41,7 @@ import { NumberField } from "@/components/number-field";
 import { formatMoney, multiplyMoney, sumMoney, Price, type Money } from "@/components/price";
 import type { ProductImage } from "@/components/product-card";
 import { RollingNumber } from "@/components/stat";
+import { inWords } from "@/motion/words";
 import { Empty } from "@/components/states";
 import { toast } from "@/components/toast";
 
@@ -123,15 +126,15 @@ export type CartLineProps = {
 export function CartLine({ item, onQuantityChange, onRemove, locale, className = "" }: CartLineProps) {
   const several = item.quantity > 1;
   return (
-    <li className={"flex gap-4 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 py-4 first:border-t-0 first:pt-0 last:pb-0 " + className}>
-      <Media ratio="1/1" radius="control" alt="" src={item.image?.src} srcSet={item.image?.srcSet} sizes="64px" className="w-16 shrink-0 in-[[data-material=flat],[data-material=matte]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" />
-      <div className="grid min-w-0 flex-1 content-start gap-3">
-        <div className="flex items-start justify-between gap-4">
-          <div className="grid min-w-0 gap-1">
+    <li className={"flex flex-wrap gap-4 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 py-4 first:border-t-0 first:pt-0 last:pb-0 " + className}>
+      <Media ratio="1/1" radius="control" alt="" src={item.image?.src} srcSet={item.image?.srcSet} sizes="64px" className="w-16 shrink-0 self-start in-[[data-material=flat]]:rounded-well in-[[data-material=flat],[data-material=matte]]:[&>span[aria-hidden=true].pointer-events-none]:shadow-none" />
+      <div className="grid min-w-0 flex-[1_1_8rem] grid-cols-[minmax(0,1fr)] content-start gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+          <div className="grid min-w-0 flex-[1_1_3.5rem] gap-1">
             <p className="text-body font-title text-fg">{item.title}</p>
             {item.variantTitle && <p className="text-small text-fg-subtle">{item.variantTitle}</p>}
           </div>
-          <div className="grid shrink-0 justify-items-end gap-1 text-body">
+          <div className="ml-auto grid shrink-0 justify-items-end gap-1 text-body">
             <Price
               price={multiplyMoney(item.price, item.quantity)}
               compareAt={item.compareAt ? multiplyMoney(item.compareAt, item.quantity) : undefined}
@@ -147,7 +150,7 @@ export function CartLine({ item, onQuantityChange, onRemove, locale, className =
             required
             value={item.quantity}
             onValueChange={(q) => q !== null && onQuantityChange(q)}
-            className="w-32"
+            className="w-32 max-w-full"
           />
           <Button size="sm" variant="ghost" data-cart-remove="" aria-label={`Remove ${item.title}`} onClick={onRemove}>
             Remove
@@ -273,7 +276,7 @@ export function Cart({ open, onOpenChange, cart, freeShippingAt, onCheckout, emp
   const remove = (item: CartItem, index: number) => {
     void cart.remove(item.id);
     setFocusAt(index);
-    toast({ message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => void cart.restore(item, index) } });
+    toast({ mark: "done", message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => void cart.restore(item, index) } });
   };
 
   return (
@@ -329,11 +332,30 @@ export type CartButtonProps = {
   onClick: () => void;
   /** sm in a header (the default), md beside md controls. */
   size?: Exclude<ButtonSize, "lg">;
+  /** The quiet word "Cart" in place of the bag, with the count in words once something is in it. */
+  word?: boolean;
   className?: string;
 };
 
 /** The header's way into the cart: the bag and the count, which rolls when it changes. */
-export function CartButton({ count, onClick, size = "sm", className = "" }: CartButtonProps) {
+export function CartButton({ count, onClick, size = "sm", word = false, className = "" }: CartButtonProps) {
+  if (word) {
+    return (
+      <button
+        type="button"
+        aria-label={count ? undefined : "Cart, no items"}
+        aria-haspopup="dialog"
+        onClick={onClick}
+        className={
+          "matter-press matter-target relative min-h-11 min-w-11 cursor-pointer rounded-control text-end text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+          className
+        }
+      >
+        {count ? `Cart, ${inWords(count)} ${count === 1 ? "item" : "items"}` : "Cart"}
+      </button>
+    );
+  }
   return (
     <Button
       variant="ghost"

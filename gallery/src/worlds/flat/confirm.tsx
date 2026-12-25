@@ -1,6 +1,6 @@
 /**
  * Slide to confirm, the Flat body (proposals/worlds.md, Bodies; proposals/flat-pill.md): ink on paper. A grey pill
- * (--slot, no frame, nothing cast) and a plain ink circle (--fg) with nothing on it, no chevron. The words sit in the
+ * (the segmented control's well, so it shows on paper and on grey; no frame, nothing cast) and a plain ink circle (--fg) with nothing on it, no chevron. The words sit in the
  * pill in ink and fade by the circle's position; the part it has passed is not drawn. Let go early and the circle slides
  * back. Confirmed, the circle stays at the end with a check and the words say Done, on the same grey pill: nothing was
  * deleted, so there is nothing to warn about. A disabled circle is a flat --surface-3 on --surface-2. The drag, the keys and the
@@ -20,7 +20,7 @@ export function ConfirmFlatBody({ label, confirmedLabel, done, disabled, track, 
       data-no-drag=""
       className={
         "relative isolate flex w-full items-center overflow-hidden rounded-pill p-1 transition-colors duration-(--dur-instant) ease-matter select-none forced-colors:border " +
-        (disabled && !done ? "bg-surface-2 " : "bg-slot ") +
+        (disabled && !done ? "bg-surface-2 " : "bg-(--flat-study-filters) ") +
         track
       }
     >

@@ -44,13 +44,15 @@ import {
   type HTMLAttributes,
   type ReactNode,
   type Ref,
+  type MouseEvent,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { ArrowDownIcon, CheckIcon, CopyIcon, RetryIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice, useExit, useTransition } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useTransition } from "@/motion";
+import { MessageMatteTurn } from "@/worlds/matte/message";
 
 /* ----------------------------------------------------------------- conversation */
 
@@ -246,6 +248,15 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   className?: string;
 };
 
+function MessagePressTurn({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
+}
+
+/** The turn's column: the person's to the end, the agent's as its world draws it. */
+function Turn({ person, agent: Agent, children }: { person: boolean; agent: (props: { children: ReactNode }) => ReactNode; children: ReactNode }) {
+  return person ? <div className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
+}
+
 /**
  * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in an ink bubble on the right.
  * The person's own turn scrolls the Conversation to the foot when it arrives.
@@ -254,6 +265,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
   const conversation = useContext(ConversationContext);
   const headingId = useId();
   const { compact, coarse } = useDevice();
+  const AgentTurn = byWorld(useMaterial(), { press: MessagePressTurn, matte: MessageMatteTurn });
 
   /* A turn that mounts with the Conversation is history. One that arrives later is new, and the person's own scrolls to the foot (nothing fades in). */
   const [fresh] = useState(() => conversation?.mounted.current ?? false);
@@ -290,7 +302,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
       className={`group/turn ${className}`}
     >
       <TurnContext value={turn}>
-        <div className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
+        <Turn person={person} agent={AgentTurn}>
           {named ? (
             <div className={`flex items-center gap-2 ${person ? "justify-end" : ""}`}>
               <Avatar name={name} size="sm" aria-hidden />
@@ -345,7 +357,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
               )}
             </>
           )}
-        </div>
+        </Turn>
       </TurnContext>
     </article>
   );
@@ -455,6 +467,18 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  /* A Retry that starts the turn again takes its own button away: the thread takes focus, not the page. */
+  const home = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!quiet || !home.current) return;
+    if (!document.activeElement || document.activeElement === document.body) home.current.focus({ preventScroll: true });
+    home.current = null;
+  }, [quiet]);
+  const retry = (e: MouseEvent<HTMLButtonElement>) => {
+    home.current = e.currentTarget === document.activeElement ? e.currentTarget.closest<HTMLElement>('[role="region"]') : null;
+    onRetry?.();
+  };
+
   async function copy() {
     if (copyText === undefined) return;
     const ok = await writeClipboard(copyText);
@@ -493,7 +517,7 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
       )}
       {onRetry && (
         <Tooltip content="Retry">
-          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label="Retry" onClick={onRetry} />
+          <Button icon={<RetryIcon />} size="sm" variant="ghost" aria-label="Retry" onClick={retry} />
         </Tooltip>
       )}
       {children}

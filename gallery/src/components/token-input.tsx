@@ -3,6 +3,7 @@
  * recessed field: who a report goes to, the senders of a mail rule, the tags of a project.
  *
  * - Loud: the tokens, as Tags. The label is Field's (FieldFrame), in each world's own lettering.
+ * - In Heat the field is that world's own body (worlds/heat/token-input.tsx).
  * - The field is the one Combobox keeps its picks in: 44px and growing by whole rows, the Tags 10px in from the side as
  *   a 24px Tag sits from the top, their ×'s out of the Tab order so the field is one Tab stop. ArrowLeft at the start of
  *   the text walks into them. Each world draws the field as it draws Field's; the Tags are Tag's.
@@ -18,14 +19,14 @@
  * - Motion: a Tag a press added or removed fades and its neighbours slide; a key's change is at once. Device and Rack
  *   switch in place.
  */
-import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
-import { AT_ONCE, lastInput, useDevice, useExit, useMaterial, useTransition } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useDevice, useExit, useMaterial, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
-import { XCircleIcon } from "@/components/icons";
-import { FieldFrame } from "@/components/input";
+import { FieldErrorWords, FieldFrame } from "@/components/input";
 import { Tag, TagRemove } from "@/components/tag";
+import { TokenFieldHeatBody } from "@/worlds/heat/token-input";
 
 export type TokenInputProps = {
   /** The label above the field, in grey or ink as the world's fields have it. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
@@ -102,6 +103,15 @@ const FIELD =
   "in-[[data-material=matte]]:data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger)] in-[[data-material=matte]]:data-[disabled]:shadow-none " +
   /* Forced colors drops box-shadow, so the edge becomes a real border and focus gets an outline. */
   "forced-colors:border forced-colors:has-[input:focus-visible]:outline-2 forced-colors:has-[input:focus-visible]:outline-solid forced-colors:has-[input:focus-visible]:outline-offset-2";
+
+/** What a body draws as the field: the box's own attributes (its ref, focus and press handlers, the invalid and
+ *  disabled marks) on one element around the Tags and the text input. */
+export type TokenFieldBodyProps = ComponentProps<"div">;
+
+/* Every world but Heat: the box above, in that world's tokens. */
+function PressBody(field: TokenFieldBodyProps) {
+  return <div {...field} data-body="press" className={FIELD} />;
+}
 
 /** `custom` is the exit transition for a press, or null for a key, which shows each state at once. */
 const TAG_MOTION: Variants = {
@@ -296,14 +306,15 @@ export function TokenInput({
     window.addEventListener("pointercancel", later, { signal: done.signal });
   }
 
+  const Field = byWorld(material, { press: PressBody, heat: TokenFieldHeatBody });
+
   const body = (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
-      <div
+      <Field
         ref={fieldRef}
         data-depth-part="token-input"
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
-        className={FIELD}
         onMouseDown={(e) => {
           /* A press on the field's own air focuses the input and keeps focus from falling off it. */
           if (disabled || (e.target as HTMLElement).closest("button, input")) return;
@@ -399,10 +410,9 @@ export function TokenInput({
           </motion.div>
         </div>
         {name && value.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
-      </div>
+      </Field>
       <p id={noteId} className={"flex min-h-5 items-center gap-2 text-small in-[[data-material=flat]]:px-0.5 " + (problem !== undefined ? "text-danger" : "text-fg-subtle")}>
-        {problem !== undefined && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
-        <span className="min-w-0">{problem ?? (full ? limit : HINT)}</span>
+        {problem !== undefined ? <FieldErrorWords mark>{problem}</FieldErrorWords> : <span className="min-w-0">{full ? limit : HINT}</span>}
       </p>
     </div>
   );

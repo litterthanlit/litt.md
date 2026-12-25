@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Empty } from "@/components/states";
-import { Switch } from "@/components/switch";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
@@ -40,9 +39,9 @@ export const docs: PageDocs = {
 
 // MessageText styles the elements your markdown renderer produces. Hand it a string for one paragraph.
 <MessageText>
-  <p>Compress the loop, then run <code>npm run build</code> again.</p>
+  <p>Import Geist instead, then run <code>npm run build</code> again.</p>
   <ul>
-    <li>Halo: 38 seconds</li>
+    <li>Halo: 41 seconds</li>
   </ul>
 </MessageText>
 
@@ -95,17 +94,17 @@ type Run = string | { code: string } | { link: string; href: string };
 type Block = { p: Run[] } | { ul: Run[][] };
 
 const ANSWER: Block[] = [
-  { p: ["The Halo site build stopped in the image step at 06:12. The log shows an out of memory error on one file:"] },
+  { p: ["The Halo site build stopped at 06:12, six seconds in. The log shows a font it can't find:"] },
   {
     ul: [
-      [{ code: "public/work/hero-loop.mov" }, " is 148 MB, and the optimizer gives up above 128 MB."],
-      ["The two other videos in that folder are fine, at 31 MB and 54 MB."],
+      [{ code: "src/app/layout.tsx" }, " still imports Inter from ", { code: "@fontsource/inter" }, "."],
+      ["The studio removed that package when it moved the site to Geist."],
     ],
   },
-  { p: ["Compress the loop to under 100 MB, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
+  { p: ["Import Geist in the layout instead, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
 ];
 
-const DONE: Block[] = [{ p: ["Done. ", { code: "hero-loop.mov" }, " is now 71 MB, and the Halo build finished in 38 seconds. The site is live again."] }];
+const DONE: Block[] = [{ p: ["Done. ", { code: "src/app/layout.tsx" }, " uses Geist now, and the Halo build finished in 41 seconds. The site is live again."] }];
 
 /* Device's own (plans/024, phase 3): the same thread about a take that clips, not a site build. */
 const TAKE_ANSWER: Block[] = [
@@ -206,77 +205,67 @@ function Answer({ blocks }: { blocks: Block[] }) {
 /** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. */
 function Frame({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={"flex w-full flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=flat],[data-material=matte]]:outline-0 " + className}>
+    <div className={"flex w-full flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=flat]]:outline-0 in-[[data-material=matte]]:bg-surface-1 " + className}>
       {children}
     </div>
   );
 }
 
-const noop = () => {};
-
 /** How long a word takes to arrive in a demo, in ms. Only a stand-in for a model. */
 const WORD_MS = 60;
+
+/** A finished turn whose Retry writes the answer again, a word at a time, as a model would. */
+function Turn({ blocks, name, busy = false }: { blocks: Block[]; name?: string; busy?: boolean }) {
+  const count = total(blocks);
+  const [shown, setShown] = useState<number>();
+  const again = shown !== undefined && shown < count;
+  useEffect(() => {
+    if (!again) return;
+    const t = window.setTimeout(() => setShown(shown + 1), WORD_MS);
+    return () => window.clearTimeout(t);
+  }, [again, shown]);
+  return (
+    <Message name={name} streaming={busy || again}>
+      <Answer blocks={again ? reveal(blocks, shown) : blocks} />
+      <MessageActions copyText={markdownOf(blocks)} onRetry={() => setShown(1)} />
+    </Message>
+  );
+}
 
 /* ---------------------------------------------------------------- demos */
 
 function ThreadDemo() {
-  const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who } : {});
-  const matter = names ? { name: "Matter" } : {};
   return (
-    <div className="grid w-full gap-6">
-      <Switch label="Show names" checked={names} onCheckedChange={setNames} />
-      <Frame>
-        <Conversation label="Halo build thread">
-          <Message from="user" {...person("Ines Duarte")}>
-            Why did the Halo site build fail this morning?
-          </Message>
-          <Message {...matter}>
-            <Answer blocks={ANSWER} />
-            <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
-          </Message>
-          <Message from="user" {...person("Nick")}>
-            Compress the loop and run the build again.
-          </Message>
-          <Message {...matter}>
-            <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
-            <Answer blocks={DONE} />
-            <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
-          </Message>
-        </Conversation>
-      </Frame>
-    </div>
+    <Frame className="max-w-2xl">
+      <Conversation label="Halo build thread">
+        <Message from="user">
+          Why did the Halo site build fail this morning?
+        </Message>
+        <Turn blocks={ANSWER.slice(0, 2)} />
+        <Message from="user">
+          Move it to Geist and run the build again.
+        </Message>
+        <Turn blocks={DONE} />
+      </Conversation>
+    </Frame>
   );
 }
 
 /** `replayed`: the page loads with the turn already there, so nothing is mid-fade when it is read; a Replay brings it in after a beat. */
 function TakeThreadDemo() {
-  const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who } : {});
-  const matter = names ? { name: "Matter" } : {};
   return (
-    <div className="grid w-full gap-6">
-      <Switch label="Show names" checked={names} onCheckedChange={setNames} />
-      <Frame>
-        <Conversation label="Thread about take_04">
-          <Message from="user" {...person("Ines Duarte")}>
-            Why does take_04 clip at 00M 41S?
-          </Message>
-          <Message {...matter}>
-            <Answer blocks={TAKE_ANSWER} />
-            <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
-          </Message>
-          <Message from="user" {...person("Nick")}>
-            Swap in the safety track and normalize it.
-          </Message>
-          <Message {...matter}>
-            <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
-            <Answer blocks={TAKE_DONE} />
-            <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
-          </Message>
-        </Conversation>
-      </Frame>
-    </div>
+    <Frame className="max-w-2xl">
+      <Conversation label="Thread about take_04">
+        <Message from="user">
+          Why does take_04 clip at 00M 41S?
+        </Message>
+        <Turn blocks={TAKE_ANSWER.slice(0, 2)} />
+        <Message from="user">
+          Swap in the safety track and normalize it.
+        </Message>
+        <Turn blocks={TAKE_DONE} />
+      </Conversation>
+    </Frame>
   );
 }
 
@@ -309,7 +298,7 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
           {started && (
             <Message streaming={streaming}>
               <Answer blocks={reveal(ANSWER, shown)} />
-              <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
+              <MessageActions copyText={markdownOf(ANSWER)} onRetry={() => setShown(1)} />
             </Message>
           )}
         </Conversation>
@@ -389,7 +378,7 @@ function ProseDemo() {
           <MessageText>
             <h4>What changed in the Halo build</h4>
             <p>
-              The build now takes <strong>38 seconds</strong>, down from two minutes, and the site is <em>live</em> again. The details are in the{" "}
+              The build passes in <strong>41 seconds</strong> and the site is <em>live</em> again. The details are in the{" "}
               <a href="#build-log" onClick={(e) => e.preventDefault()}>
                 build log
               </a>
@@ -397,43 +386,45 @@ function ProseDemo() {
             </p>
             <ol>
               <li>
-                Compressed <code>hero-loop.mov</code> from 148 MB to 71 MB.
+                Installed <code>geist</code>.
               </li>
-              <li>Cleared the image cache for the work folder.</li>
+              <li>
+                Moved <code>src/app/layout.tsx</code> from Inter to Geist.
+              </li>
               <li>
                 Ran <code>npm run build</code> again.
               </li>
             </ol>
             <pre>
-              <code>{"npm run build\n✓ 12 pages in 38 s\n✓ 3 videos kept as links"}</code>
+              <code>{"npm run build\n✓ Compiled successfully in 27.3s\n✓ Generating static pages (12/12)"}</code>
             </pre>
             <blockquote>
-              <p>The optimizer gives up above 128 MB, so keep every video in the work folder under that.</p>
+              <p>The build stops at the first import it can't find, so take a package out only when no file imports it.</p>
             </blockquote>
             <table>
               <thead>
                 <tr>
                   <th>Site</th>
                   <th>Build</th>
-                  <th>Largest file</th>
+                  <th>Font</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Halo site</td>
-                  <td>38 s</td>
-                  <td>71 MB</td>
+                  <td>41 s</td>
+                  <td>Geist</td>
                 </tr>
                 <tr>
                   <td>Northwind</td>
                   <td>52 s</td>
-                  <td>9 MB</td>
+                  <td>Inter</td>
                 </tr>
               </tbody>
             </table>
             <hr />
             <p>
-              Next time, check the size of a new video before it goes into the folder: <code>du -h public/work</code> lists them.
+              Next time, look before you take a package out: <code>grep -r @fontsource src</code> lists the files that still import it.
             </p>
           </MessageText>
         </Message>
@@ -485,9 +476,9 @@ const HISTORY: [string, string][] = [
 ];
 
 const FOLLOW_UPS: [string, string][] = [
-  ["Which of those sites is slowest to build?", "The Halo site, at 52 seconds on average. Most of that is the image step, which handles 64 files from the work folder. Two of them are videos over 100 MB, so it is also the build most likely to run out of memory again. Moving the videos to a streaming host would take the image step down to about 20 seconds."],
-  ["Can you move them this week?", "Yes, if the client agrees to a streaming host. I would upload the two videos, swap the file links on the work page, remove the originals from the repo and run a preview build, so you can check the page before it goes live. It is about an hour of work, and nothing publishes until you say so."],
-  ["Start with the preview, then.", "Starting now. I will upload the videos first, because the preview needs their new addresses. When the preview build finishes I will send you its link and a list of the pages that changed."],
+  ["Which of those sites is slowest to build?", "The Halo site, at 52 seconds on average. Most of that is the image step, which handles 64 files from the work folder. Two of them are TIFF scans over 100 MB, so it is also the build most likely to run out of memory. Moving the scans to an image host would take the image step down to about 20 seconds."],
+  ["Can you move them this week?", "Yes, if the client agrees to an image host. I would upload the two scans, swap the file links on the work page, remove the originals from the repo and run a preview build, so you can check the page before it goes live. It is about an hour of work, and nothing publishes until you say so."],
+  ["Start with the preview, then.", "Starting now. I will upload the scans first, because the preview needs their new addresses. When the preview build finishes I will send you its link and a list of the pages that changed."],
 ];
 
 const start: Turn[] = HISTORY.flatMap(([q, a], i) => [
@@ -537,10 +528,7 @@ function LongDemo() {
                 {t.text}
               </Message>
             ) : (
-              <Message key={t.id} streaming={busy && t.id === last.id}>
-                <MessageText>{t.text}</MessageText>
-                <MessageActions copyText={t.text} onRetry={noop} />
-              </Message>
+              <Turn key={t.id} blocks={[{ p: [t.text] }]} busy={busy && t.id === last.id} />
             ),
           )}
         </Conversation>
@@ -561,15 +549,9 @@ function PhoneDemo() {
         <Frame className="h-176">
           <Conversation label="Halo build thread on a phone" className="flex-1">
             <Message from="user">Why did the Halo site build fail this morning?</Message>
-            <Message>
-              <Answer blocks={ANSWER} />
-              <MessageActions copyText={markdownOf(ANSWER)} onRetry={noop} />
-            </Message>
-            <Message from="user">Compress the loop and run the build again.</Message>
-            <Message>
-              <Answer blocks={DONE} />
-              <MessageActions copyText={markdownOf(DONE)} onRetry={noop} />
-            </Message>
+            <Turn blocks={ANSWER} />
+            <Message from="user">Move it to Geist and run the build again.</Message>
+            <Turn blocks={DONE} />
           </Conversation>
         </Frame>
       </div>
@@ -608,7 +590,7 @@ function TakeStreamDemo({ replayed = false }: { replayed?: boolean }) {
           {started && (
             <Message streaming={streaming}>
               <Answer blocks={reveal(TAKE_ANSWER, shown)} />
-              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
+              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={() => setShown(1)} />
             </Message>
           )}
         </Conversation>
@@ -834,10 +816,7 @@ function ShootLongDemo() {
                 {t.text}
               </Message>
             ) : (
-              <Message key={t.id} streaming={busy && t.id === last.id}>
-                <MessageText>{t.text}</MessageText>
-                <MessageActions copyText={t.text} onRetry={noop} />
-              </Message>
+              <Turn key={t.id} blocks={[{ p: [t.text] }]} busy={busy && t.id === last.id} />
             ),
           )}
         </Conversation>
@@ -858,15 +837,9 @@ function TakePhoneDemo() {
         <Frame className="h-176">
           <Conversation label="take_04 thread on a phone" className="flex-1">
             <Message from="user">Why does take_04 clip at 00M 41S?</Message>
-            <Message>
-              <Answer blocks={TAKE_ANSWER} />
-              <MessageActions copyText={markdownOf(TAKE_ANSWER)} onRetry={noop} />
-            </Message>
+            <Turn blocks={TAKE_ANSWER} />
             <Message from="user">Swap in the safety track and normalize it.</Message>
-            <Message>
-              <Answer blocks={TAKE_DONE} />
-              <MessageActions copyText={markdownOf(TAKE_DONE)} onRetry={noop} />
-            </Message>
+            <Turn blocks={TAKE_DONE} />
           </Conversation>
         </Frame>
       </div>
@@ -890,32 +863,36 @@ const BOUNCE_ANSWER: Block[] = [
 const BOUNCE_DONE: Block[] = [{ p: ["Done. Tomas gets issue 13 now, and issue 14 on Friday with everyone else."] }];
 
 function LetterThreadDemo() {
-  const [names, setNames] = useState(false);
-  const person = (who: string) => (names ? { name: who } : {});
-  const matter = names ? { name: "Matter" } : {};
   return (
-    <div className="grid w-full gap-6">
-      <Switch label="Show names" checked={names} onCheckedChange={setNames} />
-      <Frame>
-        <Conversation label="Issue 13 thread">
-          <Message from="user" {...person("Nick")}>
-            Why did three readers not get issue 13?
-          </Message>
-          <Message {...matter}>
-            <Answer blocks={BOUNCE_ANSWER} />
-            <MessageActions copyText={markdownOf(BOUNCE_ANSWER)} onRetry={noop} />
-          </Message>
-          <Message from="user" {...person("Nick")}>
-            Move Tomas to his new address and send it to him again.
-          </Message>
-          <Message {...matter}>
-            <p className="text-small text-fg-subtle">The thinking and tool call rows sit here.</p>
-            <Answer blocks={BOUNCE_DONE} />
-            <MessageActions copyText={markdownOf(BOUNCE_DONE)} onRetry={noop} />
-          </Message>
-        </Conversation>
-      </Frame>
-    </div>
+    <Frame className="max-w-2xl">
+      <Conversation label="Issue 13 thread">
+        <Message from="user">
+          Why did three readers not get issue 13?
+        </Message>
+        <Turn blocks={BOUNCE_ANSWER.slice(0, 2)} />
+        <Message from="user">
+          Move Tomas to his new address and send it to him again.
+        </Message>
+        <Turn blocks={BOUNCE_DONE} />
+      </Conversation>
+    </Frame>
+  );
+}
+
+/** A thread with more than two speakers: each turn says who wrote it. */
+function NamesDemo() {
+  return (
+    <Frame className="max-w-2xl">
+      <Conversation label="Northwind check">
+        <Message from="user" name="Ines Duarte">
+          Can you check the Northwind site too?
+        </Message>
+        <Turn name="Matter" blocks={[{ p: ["Northwind built this morning in 41 seconds. No file in its folders is over the limit."] }]} />
+        <Message from="user" name="Nick">
+          Good. Leave it as it is.
+        </Message>
+      </Conversation>
+    </Frame>
   );
 }
 
@@ -932,9 +909,19 @@ export default function MessagePage() {
         size="lg"
         code="ThreadDemo"
         byWorld={{ flat: { demo: <LetterThreadDemo />, title: "A thread about the letter", code: "LetterThreadDemo" }, device: { demo: <TakeThreadDemo />, title: "A thread about a take", code: "TakeThreadDemo" } }}
-        caption="Matter's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Turn on names to see the heading and its small avatar. Nothing moves when the thread loads."
+        caption="Matter's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Nothing moves when the thread loads."
       >
         <ThreadDemo />
+      </Stage>
+
+      <Stage
+        title="More than two speakers"
+        tier="instant"
+        size="lg"
+        code="NamesDemo"
+        caption="Pass a name and each turn shows it as its heading, with a small avatar beside it."
+      >
+        <NamesDemo />
       </Stage>
 
       <Stage

@@ -22,14 +22,14 @@ export const meta: PageMeta = {
   fun: "Press and let go: the button goes deeper and springs back with a little life.",
   tiers: ["instant"],
   mechanism:
-    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size: while pending the words stay. In Press the key stays down until the work ends, and in other worlds a spinner takes the key hint's place. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth the pill gives to 94% under the hand and springs home, the rim of a primary or secondary pill catches the light as your pointer comes near, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
+    "Hover swaps the fill on the instant tier, 100ms. A press sinks the block half a pixel and tightens its cast at once, with no fade, so the hand feels it land. The box never changes size. While pending, Press's key stays down until the work ends, and in other worlds a spinner takes the key hint's place, or the words' when there is none. Reduced motion sets the sink to 0 and the fill still answers. Each world has its own body, so the hand feels each differently. In Press the hand meets a block standing on the surface: its cast tightens and the label drops half a pixel. In Depth the pill gives to 94% under the hand and springs home, the rim of a primary or secondary pill catches the light as your pointer comes near, and a ghost is words alone. In Device the hand meets a key: the face sinks the whole 2px onto its skirt, which is the travel of a real key, and a ghost button sinks into a well.",
   movesByWorld: {
     press: "Hover swaps the fill on the instant tier, 100ms. The hand meets a key standing on the surface: a press sends it down its whole wall at once, with no fade, and it rises slowly. While pending the key stays down, with no spinner and the same words, and rises when the work ends. Forced colors can't draw a sunk key, so there a spinner shows. Reduced motion takes the held look at once, with no travel.",
-    device: "Hover lightens the key on the instant tier. A press sinks the face and its label the whole 2px onto the skirt, the travel of a real key, and the lit edge gives way to the shade of a key that is down; with sound on it clicks going down and coming up. A ghost button is a label with no key, and pressed it sinks into a well. While pending the words stay, and a spinner takes the key hint's place, so the width holds. Reduced motion sets the travel to 0, and the face still darkens.",
-    rack: "Hover steps the fill on the instant tier, 100ms. A press answers on the frame: the outline darkens and the fill takes a step, and the label stays where it is. The key never travels or sinks. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion changes nothing, since nothing moves.",
+    device: "Hover lightens the key on the instant tier. A press sinks the face and its label the whole 2px onto the skirt, the travel of a real key, and the lit edge gives way to the shade of a key that is down; with sound on it clicks going down and coming up. A ghost button is a label with no key, and pressed it sinks into a well. While pending a spinner takes the key hint's place, or the words' when there is none, so the width holds. Reduced motion sets the travel to 0, and the face still darkens.",
+    rack: "Hover steps the fill on the instant tier, 100ms. A press answers on the frame: the outline darkens and the fill takes a step, and the label stays where it is. The key never travels or sinks. The box keeps its size: while pending a spinner takes the key hint's place, or the words' when there is none. Reduced motion changes nothing, since nothing moves.",
     flat: "A button gives to 94% under the hand and springs home once. Come near a primary or secondary pill and the nearest rim of the glass catches the light, and a secondary takes a faint sheen under the pointer too. A dialog's footer buttons are flat and take none. The light says nothing, so touch, reduced motion, reduced transparency and forced colours go without it. Reduced motion keeps the pressed shading and skips the movement.",
-    matte: "Hover brightens or shades a primary or secondary key at once, with no fade. A press closes the key's shadow onto the paper at once, and it opens again slowly; the key does not shrink. A ghost button is words alone, with no shadow to close, so it gives a little. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion holds the ghost still, and the shadow still closes.",
-    heat: "Hover steps the fill and snaps four corner brackets onto the key on the instant tier, 100ms, and keyboard focus brings the brackets too. A press answers on the frame: the key draws in to 98% of its size, with no depth to push into. The box keeps its size: while pending the words stay and a spinner takes the key hint's place. Reduced motion holds the key at full size, and the fill and the brackets still answer.",
+    matte: "Hover brightens or shades a primary or secondary key at once, with no fade. A press closes the key's shadow onto the paper at once, and it opens again slowly; the key does not shrink. A ghost button is words alone, with no shadow to close, so it gives a little. The box keeps its size: while pending a spinner takes the key hint's place, or the words' when there is none. Reduced motion holds the ghost still, and the shadow still closes.",
+    heat: "Hover steps the fill and snaps four corner brackets onto the key on the instant tier, 100ms, and keyboard focus brings the brackets too. A press answers on the frame: the key draws in to 98% of its size, with no depth to push into. The box keeps its size: while pending a spinner takes the key hint's place, or the words' when there is none. Reduced motion holds the key at full size, and the fill and the brackets still answer.",
   },
 };
 
@@ -192,7 +192,7 @@ function IconsDemo() {
     <div className="flex flex-wrap items-center gap-3">
       <Button icon={<PlusIcon />}>New project</Button>
       <Button><CopyIcon /> Copy link</Button>
-      <Button variant="ghost">Open in Framer
+      <Button variant="ghost" className="h-auto min-h-control-md max-w-full whitespace-normal py-2">Open in Framer
 <ArrowUpRightIcon />
 </Button>
       <Button icon={<CopyIcon />} aria-label="Copy link" />
@@ -508,9 +508,8 @@ function TakeCommandsDemo() {
 
 /* ---------- Flat's own: a small site's commands ---------- */
 
-/** Flat's lead: the install line. It never presses itself, since a press writes to the visitor's clipboard. */
-/* On Flat's wall (and in its viewer) the copy plays itself every few seconds, with nothing put on the clipboard. */
-function FlatInstallDemo() {
+/* Flat's lead: InstallDemo on Flat's wall and in its viewer, where the copy plays itself every few seconds, with nothing put on the clipboard. */
+function FlatInstallRun() {
   const [rehearse, setRehearse] = useState(0);
   const run = useSelfRun((n) => setRehearse(n + 1), { every: 3200, first: 1200 });
   return (
@@ -619,11 +618,11 @@ export default function ButtonPage() {
         <SizesDemo />
       </Stage>
 
-      <Stage title="Loading" tier="instant" caption="The words stay and the button keeps its exact width while a spinner takes the key hint's place. Press either button." code="LoadingDemo" byWorld={{ press: { demo: <LoadingDemo />, code: "LoadingDemo", caption: "Press either button. The key stays down while it works and rises when the work ends. There is no spinner, and the words and width hold." }, flat: { demo: <SaveDraftDemo />, code: "SaveDraftDemo" }, device: { demo: <SaveSceneDemo />, code: "SaveSceneDemo" }, rack: { demo: <RenderMixDemo />, code: "RenderMixDemo" }, heat: { demo: <SaveTuneDemo />, code: "SaveTuneDemo" } }}>
+      <Stage title="Loading" tier="instant" caption="The button keeps its exact width. A spinner takes the key hint's place, or the words' when there is none. Press either button." code="LoadingDemo" byWorld={{ press: { demo: <LoadingDemo />, code: "LoadingDemo", caption: "Press either button. The key stays down while it works and rises when the work ends. There is no spinner, and the words and width hold." }, flat: { demo: <SaveDraftDemo />, code: "SaveDraftDemo" }, device: { demo: <SaveSceneDemo />, code: "SaveSceneDemo" }, rack: { demo: <RenderMixDemo />, code: "RenderMixDemo" }, heat: { demo: <SaveTuneDemo />, code: "SaveTuneDemo" } }}>
         <LoadingDemo />
       </Stage>
 
-      <Stage title="Icons" tier="instant" caption="16px solid icons, 8px from the label. Pass one as the icon prop, or as a child before the label, as shadcn writes it: both sit the same. Icon-only buttons are round and labelled for screen readers. An arrow appears only when a button leaves the site." code="IconsDemo" byWorld={{ flat: { demo: <PostIconsDemo />, code: "PostIconsDemo" }, device: { demo: <TakeIconsDemo />, code: "TakeIconsDemo" }, rack: { demo: <TrackIconsDemo />, code: "TrackIconsDemo" }, heat: { demo: <GarageIconsDemo />, code: "GarageIconsDemo" } }}>
+      <Stage title="Icons" tier="instant" caption="16px icons, 8px from the label. Pass one as the icon prop, or as a child before the label, as shadcn writes it: both sit the same. Icon-only buttons are round and labelled for screen readers. An arrow appears only when a button leaves the site." code="IconsDemo" byWorld={{ flat: { demo: <PostIconsDemo />, code: "PostIconsDemo" }, device: { demo: <TakeIconsDemo />, code: "TakeIconsDemo" }, rack: { demo: <TrackIconsDemo />, code: "TrackIconsDemo" }, heat: { demo: <GarageIconsDemo />, code: "GarageIconsDemo" } }}>
         <IconsDemo />
       </Stage>
 
@@ -634,10 +633,11 @@ export default function ButtonPage() {
         code="InstallDemo"
         byWorld={{
           flat: {
-            demo: <FlatInstallDemo />,
-            code: "FlatInstallDemo",
+            demo: <FlatInstallRun />,
+            code: "InstallDemo",
             caption: "Press the circle. It gives a little, the glyph turns into a check that draws itself, and the line says Copied to clipboard while the command steps away, then gives it back. Press again before it does and it holds a little longer.",
           },
+          matte: { demo: <InstallDemo />, code: "InstallDemo", caption: "Press the key. The icon turns into a check, the line says Copied, then the command comes back." },
         }}
         caption="Press the key. It sinks onto its skirt, the copy glyph gives way to a check that draws in, and the glass says Copied while the command scrambles away from the right, then decodes back in from the left. Press again mid-wave and it reverses from where it is."
       >
@@ -649,7 +649,7 @@ export default function ButtonPage() {
         tier="responsive"
         align="start"
         code="ShortLineDemo"
-        byWorld={{ device: { demo: <TakeCommandsDemo />, code: "TakeCommandsDemo" }, flat: { demo: <PostCommandsDemo />, code: "PostCommandsDemo" } }}
+        byWorld={{ device: { demo: <TakeCommandsDemo />, code: "TakeCommandsDemo" }, flat: { demo: <PostCommandsDemo />, code: "PostCommandsDemo" }, matte: { demo: <ShortLineDemo />, code: "ShortLineDemo", caption: "The line can show a shorter command than the one the key copies." } }}
         caption="The line can show less than the key copies: pass command for the glass and text for the clipboard. A hidden character keeps its width, so nothing shifts while the wave runs."
       >
         <ShortLineDemo />

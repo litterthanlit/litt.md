@@ -763,6 +763,7 @@
   --matte-bad: #c81e2b;
   --matte-info: #0957fd;
   --matte-status-warning-mark: #FFB224;
+  --matte-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white and on the ground (3:1) */
   --matte-status-warning-fill: #FFF1C2;
   --matte-status-success-mark: #10A06C;
   --matte-status-success-fill: #E2F4EC;
@@ -778,6 +779,8 @@
   --matte-violet-text: #8341bd;
   --matte-gum: #f92797;
   --matte-gum-text: #b6196d;
+  --matte-teal: #00948d;
+  --matte-teal-text: #006e67;
   --matte-pink-text: #7a0050;
   --matte-amber: #da6203;
   --matte-amber-text: #a24702;
@@ -787,6 +790,9 @@
   --matte-ink-ring: rgba(0, 0, 0, 0.4);
   --matte-key-white-a: #ffffff;
   --matte-key-white-b: #f5f4f4;
+  /* The chosen segment's key: the white key by day; by night one flat grey that reads on its track. */
+  --matte-chosen-a: var(--matte-key-white-a);
+  --matte-chosen-b: var(--matte-key-white-b);
   --matte-key-hi: 16%;
   --matte-key-lo: 0%;
   --matte-glow: rgba(255, 255, 255, 0.9);
@@ -845,8 +851,11 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
+  --status-warning-edge: transparent;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #1FA55B;
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: #E3F6EB;
   --status-danger-mark: #E5484D;
   --status-danger-fill: #FDE8E8;
@@ -1388,10 +1397,10 @@
      and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
      border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
   --matte-ground: #0b0b0b;
-  --matte-paper: #171717;
-  --matte-well: #202020;
-  --matte-card-tint: #34363b;
-  --matte-hairline: #242424;
+  --matte-paper: #1a1a1a;
+  --matte-well: #232323;
+  --matte-card-tint: #37393e;
+  --matte-hairline: #272727;
   --matte-line-strong: #333333;
   --matte-line-control: #7c7c7c;
   --matte-ink: #f6f6f6;
@@ -1405,6 +1414,7 @@
   --matte-bad: #f2566b;
   --matte-info: #6b9bff;
   --matte-status-warning-mark: #FFB224;
+  --matte-status-warning-edge: transparent;
   --matte-status-warning-fill: #3A2E0C;
   --matte-status-success-mark: #3EC58F;
   --matte-status-success-fill: #0E2B21;
@@ -1420,6 +1430,8 @@
   --matte-violet-text: #bc77ff;
   --matte-gum: #f92797;
   --matte-gum-text: #ff59a6;
+  --matte-teal: #09a198;
+  --matte-teal-text: #42b4ab;
   --matte-pink-text: #feb9db;
   --matte-amber: #da6203;
   --matte-amber-text: #e27c42;
@@ -1427,8 +1439,10 @@
   --matte-ring: rgba(255, 255, 255, 0.06);
   --matte-key-ring: rgba(255, 255, 255, 0.07);
   --matte-ink-ring: rgba(0, 0, 0, 0.3);
-  --matte-key-white-a: #262626;
-  --matte-key-white-b: #1d1d1d;
+  --matte-key-white-a: #292929;
+  --matte-key-white-b: #202020;
+  --matte-chosen-a: #363636;
+  --matte-chosen-b: #363636;
   --matte-key-hi: 60%;
   --matte-key-lo: 10%;
   --matte-glow: rgba(255, 255, 255, 0.07);
@@ -1445,8 +1459,8 @@
   --matte-field-edge-hover: color-mix(in srgb, var(--fg) 22%, transparent);
   --matte-field-off: var(--matte-field-off);
   --matte-field-off-edge: var(--matte-field-off-edge);
-  --matte-tray: #202020;
-  --matte-slab: #3a3a3a;
+  --matte-tray: #232323;
+  --matte-slab: #3d3d3d;
   --matte-slab-grip: #a5a5a5;
   --matte-slab-edge: rgba(255, 255, 255, 0.06);
   --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -1477,8 +1491,11 @@
   --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #5aa8f4;
   --status-warning-mark: #FFB224;
+  --status-warning-edge: transparent;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: #0E2E1F;
   --status-danger-mark: #FF6A63;
   --status-danger-fill: #3A1416;
@@ -1972,10 +1989,10 @@
        and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
        border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
     --matte-ground: #0b0b0b;
-    --matte-paper: #171717;
-    --matte-well: #202020;
-    --matte-card-tint: #34363b;
-    --matte-hairline: #242424;
+    --matte-paper: #1a1a1a;
+    --matte-well: #232323;
+    --matte-card-tint: #37393e;
+    --matte-hairline: #272727;
     --matte-line-strong: #333333;
     --matte-line-control: #7c7c7c;
     --matte-ink: #f6f6f6;
@@ -1989,6 +2006,7 @@
     --matte-bad: #f2566b;
     --matte-info: #6b9bff;
     --matte-status-warning-mark: #FFB224;
+    --matte-status-warning-edge: transparent;
     --matte-status-warning-fill: #3A2E0C;
     --matte-status-success-mark: #3EC58F;
     --matte-status-success-fill: #0E2B21;
@@ -2004,6 +2022,8 @@
     --matte-violet-text: #bc77ff;
     --matte-gum: #f92797;
     --matte-gum-text: #ff59a6;
+    --matte-teal: #09a198;
+    --matte-teal-text: #42b4ab;
     --matte-pink-text: #feb9db;
     --matte-amber: #da6203;
     --matte-amber-text: #e27c42;
@@ -2011,8 +2031,10 @@
     --matte-ring: rgba(255, 255, 255, 0.06);
     --matte-key-ring: rgba(255, 255, 255, 0.07);
     --matte-ink-ring: rgba(0, 0, 0, 0.3);
-    --matte-key-white-a: #262626;
-    --matte-key-white-b: #1d1d1d;
+    --matte-key-white-a: #292929;
+    --matte-key-white-b: #202020;
+    --matte-chosen-a: #363636;
+    --matte-chosen-b: #363636;
     --matte-key-hi: 60%;
     --matte-key-lo: 10%;
     --matte-glow: rgba(255, 255, 255, 0.07);
@@ -2029,8 +2051,8 @@
     --matte-field-edge-hover: color-mix(in srgb, var(--fg) 22%, transparent);
     --matte-field-off: var(--matte-field-off);
     --matte-field-off-edge: var(--matte-field-off-edge);
-    --matte-tray: #202020;
-    --matte-slab: #3a3a3a;
+    --matte-tray: #232323;
+    --matte-slab: #3d3d3d;
     --matte-slab-grip: #a5a5a5;
     --matte-slab-edge: rgba(255, 255, 255, 0.06);
     --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -2061,8 +2083,11 @@
     --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
     --info: #5aa8f4;
     --status-warning-mark: #FFB224;
+    --status-warning-edge: transparent;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
+    --status-done-mark: var(--fg-muted);
+    --status-now-mark: var(--fg);
     --status-success-fill: #0E2E1F;
     --status-danger-mark: #FF6A63;
     --status-danger-fill: #3A1416;
@@ -2277,8 +2302,11 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2489,8 +2517,11 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2680,8 +2711,11 @@
   --danger: var(--matte-bad);
   --info: var(--matte-info);
   --status-warning-mark: var(--matte-status-warning-mark);
+  --status-warning-edge: var(--matte-status-warning-edge);
   --status-warning-fill: var(--matte-status-warning-fill);
   --status-success-mark: var(--matte-status-success-mark);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--matte-status-success-fill);
   --status-danger-mark: var(--matte-status-danger-mark);
   --status-danger-fill: var(--matte-status-danger-fill);
@@ -2704,8 +2738,8 @@
   --tint-strength: var(--matte-tint-strength);
   --data-blue: var(--matte-sky);
   --data-blue-text: var(--matte-sky-text);
-  --data-teal: var(--matte-violet);
-  --data-teal-text: var(--matte-violet-text);
+  --data-teal: var(--matte-teal);
+  --data-teal-text: var(--matte-teal-text);
   --data-rose: var(--matte-gum);
   --data-rose-text: var(--matte-gum-text);
   --accent-blue-text: var(--matte-link);
@@ -2746,11 +2780,12 @@
   --control-pad-lg: 22px;
   --button-pad-lg: 22px;
   --matte-h-row: 42px;
-  /* Geist at 380 for text, 450 for titles and 300 for the one big figure: the reference's three weights, kept as tokens
-     here and put to the roles by the gallery's stylesheet (R8 holds tokens.css to 400, 500 and 600). */
+  /* Geist at 380 for text and for the one big figure, 450 for titles: two weights, the figure's size doing its work.
+     The figure takes its 380 below (R8's one exception under 400; static Geist draws it at 400). Text and titles are
+     put to the roles by the gallery's stylesheet, and keep 400 and 500 here. */
   --matte-w-body: 380;
   --matte-w-title: 450;
-  --matte-w-figure: 300;
+  --matte-w-figure: 380;
   --type-display-size: 2.5rem;     /* 40 */
   --type-display-leading: 2.75rem;  /* 44 */
   --type-display-tracking: -0.035em;
@@ -2780,7 +2815,7 @@
   --type-figure-size: 2.25rem;     /* 36 */
   --type-figure-leading: 1.1;
   --type-figure-tracking: -0.03em;
-  --type-figure-weight: var(--weight-title);
+  --type-figure-weight: var(--matte-w-figure);
   --type-figure-lg-size: 3rem;     /* 48 */
   /* Motion: the reference's ease is --ease-out already. A press and a toggle take 160ms, a menu 180ms and a panel 300ms
      (tokens, for the parts that draw them); the expressive tier lands without bounce, 0.12 as everywhere but Flat. */
@@ -2821,6 +2856,14 @@
   --matte-on-accent: var(--primary-foreground, var(--matte-on-ink));
 }
 
+/* The blue ring is for the keyboard. A click into a field, or a menu that hands focus back after a click, lights nothing
+   up: the caret and the field's edge say where you are, and the next Tab or arrow brings the ring back. data-hand is on
+   <html>, written by motion/deal.ts. In forced colors a transparent outline is drawn, so the ring stays there. */
+:root[data-material="matte"][data-hand="pointer"],
+:root[data-hand="pointer"] [data-material="matte"] {
+  --focus: transparent;
+}
+
 /* A low-resolution screen draws a 0.5px line at half a device pixel and loses it: the ring is 1px there, at the same alpha. */
 @media (max-resolution: 1dppx) {
   :root[data-material="matte"][data-material="matte"],
@@ -2836,7 +2879,7 @@
   [data-material="matte"] .matter-field {
     --matte-field-rest: inset 0 0 0 1px var(--matte-field-edge);
     --matte-field-over: inset 0 0 0 1px var(--matte-field-edge-hover);
-    --matte-field-ring: 0 0 0 0.5px var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent), inset 0 0 0 2px var(--focus);
+    --matte-field-ring: 0 0 0 0.5px var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--focus) 22%, transparent), inset 0 0 0 2px var(--focus), inset 0 0 0 1px var(--fg-subtle);
     --matte-field-wrong: 0 0 0 0 var(--matte-field-edge), inset 0 0 0 1px var(--danger);
     --matte-field-wrong-ring: 0 0 0 0 var(--matte-field-edge), 0 0 0 3px color-mix(in oklab, var(--danger) 22%, transparent), inset 0 0 0 2px var(--danger);
     --matte-field-still: inset 0 0 0 1px var(--matte-field-off-edge);
@@ -2983,8 +3026,11 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--device-status-success-fill);
   --status-danger-mark: var(--device-status-danger-mark);
   --status-danger-fill: var(--device-status-danger-fill);
@@ -3201,8 +3247,11 @@
   --warning: var(--plain-warning);
   --info: var(--plain-info);
   --status-warning-mark: var(--plain-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--plain-status-success-fill);
   --status-danger-mark: var(--plain-status-danger-mark);
   --status-danger-fill: var(--plain-status-danger-fill);
@@ -3394,8 +3443,11 @@
   --danger: var(--rack-danger);
   --info: var(--rack-info);
   --status-warning-mark: var(--rack-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--rack-status-success-fill);
   --status-danger-mark: var(--rack-status-danger-mark);
   --status-danger-fill: var(--rack-status-danger-fill);
@@ -3576,8 +3628,11 @@
   --danger: var(--heat-danger);
   --info: var(--heat-info);
   --status-warning-mark: var(--heat-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--heat-status-success-fill);
   --status-danger-mark: var(--heat-status-danger-mark);
   --status-danger-fill: var(--heat-status-danger-fill);
@@ -3888,6 +3943,11 @@ strong { font-weight: var(--weight-title); }
 input,
 select,
 textarea { border-radius: var(--radius-control); }
+  /* A field with no fill sits bare inside a box that draws the corners. Round, its own corners would shave the text
+     cursor, which stands at its very edge. */
+  :is(input, textarea).bg-transparent { border-radius: 0; }
+  /* The cursor stands where the text starts, so the placeholder steps aside for it. */
+  :is(input, textarea)::placeholder { padding-inline-start: 2px; }
 
   :focus-visible {
     outline: var(--focus-width) solid var(--focus);

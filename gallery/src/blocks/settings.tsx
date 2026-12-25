@@ -12,8 +12,11 @@
  * Under Depth it is the rows instead: no title and no boxes, grey section labels over rows whose names are the loud
  * thing, switches at the row's end, and Change and Delete waiting for the pointer or focus, then a dialog that says what
  * happens. Delete asks for the studio's name too.
+ *
+ * Under Matte it is a page of its own (worlds/matte/settings.tsx): no form and no Save, each change is saved as it is
+ * made, and Name and Email are edited in their own row. The data and the delete dialog are the ones here.
  */
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode, type FocusEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { Fieldset, Form, FormActions, FormSection, type FormError } from "@/components/form";
@@ -25,6 +28,7 @@ import { Switch } from "@/components/switch";
 import { toast } from "@/components/toast";
 import { Heading } from "@/components/framed";
 import { byWorld, useMaterial } from "@/motion";
+import { SettingsMatteBody } from "@/worlds/matte/settings";
 
 /* ----------------------------------------------------------------- data */
 
@@ -39,7 +43,7 @@ type Values = {
 };
 
 /** What is saved now. Load yours from your user. */
-const SAVED: Values = {
+export const SAVED: Values = {
   name: "Ines Ortega",
   email: "ines@halo.studio",
   role: "designer",
@@ -49,15 +53,16 @@ const SAVED: Values = {
   speed: 1,
 };
 
-const ROLES = [
+export const ROLES = [
   { value: "designer", label: "Designer" },
   { value: "developer", label: "Developer" },
   { value: "producer", label: "Producer" },
   { value: "lead", label: "Studio lead" },
 ];
 
-const STUDIO = "Halo Studio";
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const STUDIO = "Halo Studio";
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_NOTE = "Use a full address, like ines@halo.studio.";
 
 type Ids = { name: string; email: string };
 
@@ -65,7 +70,7 @@ type Ids = { name: string; email: string };
 function check(v: Values, ids: Ids): FormError[] {
   const errors: FormError[] = [];
   if (!v.name.trim()) errors.push({ id: ids.name, message: "Enter your name." });
-  if (!EMAIL.test(v.email.trim())) errors.push({ id: ids.email, message: "Use a full address, like ines@halo.studio." });
+  if (!EMAIL.test(v.email.trim())) errors.push({ id: ids.email, message: EMAIL_NOTE });
   return errors;
 }
 
@@ -150,6 +155,78 @@ function DeleteStudioDialog({ open, onOpenChange, onDelete }: { open: boolean; o
   );
 }
 
+/**
+ * The onBlur for a field that saves when it is left. Saving can move what is under the pointer, so while a press is
+ * under way it waits for the release, and the press lands where it was aimed. A drag, a cancelled touch, a context
+ * menu or a key ends the wait too. `open` is whether the field is up.
+ */
+export function useLeave(open: boolean, save: () => void) {
+  /* Takes away the wait for a press to be let go. */
+  const waiting = useRef<(() => void) | null>(null);
+  useEffect(() => () => waiting.current?.(), []);
+  /* Whether a pointer is down. A finger is not :active yet when a menu it has just touched takes the focus. */
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (!open) return;
+    const hear = (e: Event) => {
+      pressed.current = e.type === "pointerdown";
+    };
+    const names = ["pointerdown", "pointerup", "pointercancel", "contextmenu", "dragend"];
+    names.forEach((name) => window.addEventListener(name, hear, true));
+    return () => {
+      names.forEach((name) => window.removeEventListener(name, hear, true));
+      pressed.current = false;
+    };
+  }, [open]);
+
+  return (e: FocusEvent<HTMLElement>) => {
+    const row = e.currentTarget;
+    /* Another window taking over leaves the field as it is. */
+    if (row.contains(e.relatedTarget) || document.activeElement === e.target) return;
+    waiting.current?.();
+    if (!pressed.current && !document.querySelector(":active")) return save();
+    const ends = ["pointerup", "mouseup", "pointercancel", "contextmenu", "dragend", "keydown"];
+    let timer = 0;
+    const stop = () => {
+      window.clearTimeout(timer);
+      ends.forEach((name) => window.removeEventListener(name, released, true));
+      waiting.current = null;
+    };
+    /* A task later, after the click this release makes. */
+    const released = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        stop();
+        if (!row.contains(document.activeElement)) save();
+      });
+    };
+    ends.forEach((name) => window.addEventListener(name, released, true));
+    waiting.current = stop;
+  };
+}
+
+/** Deleting the studio: whether it has gone, how to ask, and the dialog to render. Your request goes in onDelete. */
+export function useDeleteStudio() {
+  const [asking, setAsking] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  return {
+    deleted,
+    ask: () => {
+      if (!deleted) setAsking(true);
+    },
+    dialog: (
+      <DeleteStudioDialog
+        open={asking}
+        onOpenChange={setAsking}
+        onDelete={() => {
+          setDeleted(true);
+          toast({ mark: "done", message: `${STUDIO} deleted` });
+        }}
+      />
+    ),
+  };
+}
+
 /* ----------------------------------------------------------------- the screen */
 
 function SettingsForm() {
@@ -162,8 +239,7 @@ function SettingsForm() {
   const { saving, save } = useSave();
   /* The form's list of problems stays until the next submit, so Cancel starts the form afresh to clear it. */
   const [afresh, setAfresh] = useState(0);
-  const [asking, setAsking] = useState(false);
-  const [deleted, setDeleted] = useState(false);
+  const studio = useDeleteStudio();
   const cancel = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (afresh) cancel.current?.focus();
@@ -178,7 +254,12 @@ function SettingsForm() {
     id: ids[key],
     value: values[key],
     error: errors.find((e) => e.id === ids[key])?.message,
-    onChange: (e: ChangeEvent<HTMLInputElement>) => set(key)(e.target.value),
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      set(key)(value);
+      /* A field's error goes the moment its value is right. A new one waits for the next submit. */
+      if (!check({ ...values, [key]: value }, ids).some((error) => error.id === ids[key])) setErrors((list) => list.filter((error) => error.id !== ids[key]));
+    },
   });
 
   return (
@@ -268,31 +349,22 @@ function SettingsForm() {
         <FormSection title="Delete studio" description={`Removes ${STUDIO}, its projects and every deploy.`}>
           {/* Once deleted it stays in place and says so, so the focus the dialog hands back has somewhere to land. */}
           <Button
-            variant={deleted ? "ghost" : "danger"}
-            aria-disabled={deleted || undefined}
-            onClick={() => !deleted && setAsking(true)}
-            className={"justify-self-start " + (deleted ? "cursor-default" : "")}
+            variant={studio.deleted ? "ghost" : "danger"}
+            aria-disabled={studio.deleted || undefined}
+            onClick={studio.ask}
+            className={"justify-self-start " + (studio.deleted ? "cursor-default" : "")}
           >
-            {deleted ? "Deleted" : "Delete studio"}
+            {studio.deleted ? "Deleted" : "Delete studio"}
           </Button>
         </FormSection>
       </div>
 
-      <DeleteStudioDialog
-        open={asking}
-        onOpenChange={setAsking}
-        onDelete={() => {
-          setDeleted(true);
-          toast({ message: `${STUDIO} deleted` });
-        }}
-      />
+      {studio.dialog}
     </div>
   );
 }
 
 /* ----------------------------------------------------------------- Depth: the rows */
-
-const EMAIL_NOTE = "Use a full address, like ines@halo.studio.";
 
 type Editing = "name" | "email" | null;
 
@@ -337,8 +409,7 @@ function DepthSettings() {
   const [editing, setEditing] = useState<Editing>(null);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | undefined>();
-  const [asking, setAsking] = useState(false);
-  const [deleted, setDeleted] = useState(false);
+  const studio = useDeleteStudio();
 
   const edit = (which: Exclude<Editing, null>) => {
     setDraft(profile[which]);
@@ -384,16 +455,16 @@ function DepthSettings() {
 
       <Group title="Studio">
         <div className="group/row flex min-h-11 items-center gap-3">
-          <span className={"min-w-0 flex-1 text-body " + (deleted ? "text-fg-subtle" : "text-fg")}>{deleted ? STUDIO : "Delete studio"}</span>
+          <span className={"min-w-0 flex-1 text-body " + (studio.deleted ? "text-fg-subtle" : "text-fg")}>{studio.deleted ? STUDIO : "Delete studio"}</span>
           {/* Once deleted it stays in place and says so, so the focus the dialog hands back has somewhere to land. */}
           <Button
-            variant={deleted ? "ghost" : "danger"}
+            variant={studio.deleted ? "ghost" : "danger"}
             size="sm"
-            aria-disabled={deleted || undefined}
-            onClick={() => !deleted && setAsking(true)}
-            className={deleted ? "cursor-default" : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"}
+            aria-disabled={studio.deleted || undefined}
+            onClick={studio.ask}
+            className={studio.deleted ? "cursor-default" : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"}
           >
-            {deleted ? "Deleted" : "Delete"}
+            {studio.deleted ? "Deleted" : "Delete"}
           </Button>
         </div>
       </Group>
@@ -421,23 +492,21 @@ function DepthSettings() {
           value={draft}
           error={error}
           onChange={(e) => {
+            const next = e.target.value.trim();
             setDraft(e.target.value);
-            setError(undefined);
+            if (editing === "email" ? EMAIL.test(next) : next) setError(undefined);
           }}
           onKeyDown={(e) => e.key === "Enter" && save()}
         />
       </Dialog>
 
-      <DeleteStudioDialog open={asking} onOpenChange={setAsking} onDelete={() => {
-          setDeleted(true);
-          toast({ message: `${STUDIO} deleted` });
-        }} />
+      {studio.dialog}
     </div>
   );
 }
 
-/** An account's settings: the form, or under Depth the rows. */
+/** An account's settings: the form, under Depth the rows, or Matte's page. */
 export function Settings() {
-  const Body = byWorld(useMaterial(), { press: SettingsForm, flat: DepthSettings, matte: SettingsForm });
+  const Body = byWorld(useMaterial(), { press: SettingsForm, flat: DepthSettings, matte: SettingsMatteBody });
   return <Body />;
 }

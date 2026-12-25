@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Button } from "@/components/button";
 import { AddToCart, Cart, CartButton, CartLine, CartSummary, useCartState } from "@/components/cart";
+import { BagIcon } from "@/components/icons";
 import { OptionPicker } from "@/components/option-picker";
 import { Price } from "@/components/price";
 import { findVariant } from "@/components/product-card";
@@ -36,7 +38,7 @@ const [open, setOpen] = useState(false);
     soldOut={!variant.available}
     onAdd={async () => {
       await cart.add({ variantId: variant.id, title: product.title, variantTitle: "A2 · Natural oak", price: variant.price, image });
-      toast({ message: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
+      toast({ mark: "done", message: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
     }}
   />
 
@@ -68,14 +70,31 @@ const [open, setOpen] = useState(false);
   ],
 };
 
+/* No store here, so a press says where Check out would go. */
+const checkout = () => void toast({ mark: "working", message: "Off to checkout" });
+
+/** The lead: one button that says what it opens. */
 function CartDemo() {
+  const cart = useCartState(CART_SEED);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button icon={<BagIcon />} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        View cart · {cart.count} {cart.count === 1 ? "item" : "items"}
+      </Button>
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
+    </>
+  );
+}
+
+function HeaderDemo() {
   const cart = useCartState(CART_SEED);
   const [open, setOpen] = useState(false);
   return (
     <div className="flex w-full max-w-md items-center justify-between gap-4">
       <p className="text-body font-title text-fg">Field studies</p>
       <CartButton count={cart.count} onClick={() => setOpen(true)} />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
     </div>
   );
 }
@@ -89,7 +108,7 @@ function AddDemo() {
   const variant = findVariant(product, picks)!;
   return (
     <div className="grid w-full max-w-sm gap-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="grid gap-1">
           <h3 className="text-body font-title text-fg">{product.title}, A3</h3>
           <Price price={variant.price} className="text-body" />
@@ -102,10 +121,10 @@ function AddDemo() {
         onAdd={async () => {
           await new Promise((done) => setTimeout(done, 450)); // a store's round trip
           cart.add(lineFor(product, picks));
-          toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
+          toast({ mark: "done", message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
         }}
       />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} onCheckout={checkout} />
     </div>
   );
 }
@@ -113,7 +132,7 @@ function AddDemo() {
 function LinesDemo() {
   const cart = useCartState([...CART_SEED, { id: "line-silk", ...lineFor(PRODUCTS[2]!, { Size: "A1", Frame: "Black" }) }]);
   return (
-    <section aria-label="Your cart" className="matter-raised grid w-full max-w-xl gap-6 rounded-surface p-6">
+    <section aria-label="Your cart" className="matter-raised grid w-full max-w-xl grid-cols-[minmax(0,1fr)] gap-6 rounded-surface p-6">
       <ul aria-label="Items in your cart">
         {cart.items.map((item, i) => (
           <CartLine
@@ -122,13 +141,13 @@ function LinesDemo() {
             onQuantityChange={(q) => cart.update(item.id, q)}
             onRemove={() => {
               cart.remove(item.id);
-              toast({ message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => cart.restore(item, i) } });
+              toast({ mark: "done", message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => cart.restore(item, i) } });
             }}
           />
         ))}
       </ul>
       <div className="border-t border-line pt-6">
-        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={() => toast({ message: "Off to checkout" })} />
+        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(250)} disabled={cart.items.length === 0} onCheckout={checkout} />
       </div>
     </section>
   );
@@ -141,7 +160,7 @@ function EmptyDemo() {
     <div className="flex w-full max-w-md items-center justify-between gap-4">
       <p className="text-body font-title text-fg">Field studies</p>
       <CartButton count={cart.count} onClick={() => setOpen(true)} />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} onCheckout={checkout} />
     </div>
   );
 }
@@ -153,9 +172,8 @@ export default function CartPage() {
         <Stage
           title="The cart"
           tier="expressive"
-          align="start"
           code="CartDemo"
-          caption="Press the bag. The sheet comes in from the right on the expressive tier (on a phone it rises from the bottom and drags down to close). Step a quantity and the subtotal rolls on the responsive tier, and the Meter says how far to free shipping. Remove a line: it goes at once, focus moves to the next line, and the toast offers Undo. Check out is the sheet's one accent fill."
+          caption="Press View cart. The sheet comes in from the right on the expressive tier (on a phone it rises from the bottom and drags down to close). Step a quantity and the subtotal rolls on the responsive tier, and the Meter says how far to free shipping. Remove a line: it goes at once, focus moves to the next line, and the toast offers Undo. Check out is the sheet's one accent fill."
         >
           <CartDemo />
         </Stage>
@@ -163,7 +181,6 @@ export default function CartPage() {
         <Stage
           title="Add to cart"
           tier="responsive"
-          align="start"
           code="AddDemo"
           caption="Press Add to cart. The button shows it is working while the store answers (in Press it stays down, elsewhere it spins), then it says Added with a check for two seconds; both labels share one cell, so the box keeps its size. The bag's count rolls where the cart lives, and the toast says what was added with View cart. The cart does not open by itself, and nothing flies to it."
         >
@@ -172,7 +189,6 @@ export default function CartPage() {
 
         <Stage
           title="Lines on a page"
-          align="start"
           code="LinesDemo"
           caption="CartLine and CartSummary on their own, for a cart page. Each line keeps its quantity and Remove; a sale line strikes its old price through, and a line of two says what one costs. The subtotal rolls when a quantity changes."
         >
@@ -182,11 +198,19 @@ export default function CartPage() {
         <Stage
           title="Empty"
           tier="expressive"
-          align="start"
           code="EmptyDemo"
           caption="An empty cart says so in one sentence and offers one way back to the products. There is no Check out to press."
         >
           <EmptyDemo />
+        </Stage>
+
+        <Stage
+          title="In a shop's header"
+          tier="expressive"
+          code="HeaderDemo"
+          caption="CartButton is the header's way in: the bag and the count, named Cart, 3 items for a screen reader. The count rolls when something is added."
+        >
+          <HeaderDemo />
         </Stage>
       </Toaster>
     </Page>

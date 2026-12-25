@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
 import { CardPicker, CoverPicker, type GradientCover } from "@/components/card-picker";
 import { useMaterial } from "@/motion";
@@ -120,8 +121,7 @@ function OnboardingDemo() {
         />
         {missing && (
           <p id={noteId} role="alert" className="flex items-center gap-1.5 text-small text-danger">
-            <AlertIcon className="shrink-0" />
-            Pick one to continue.
+            <FieldErrorWords mark={<AlertIcon className="shrink-0" />}>Pick one to continue.</FieldErrorWords>
           </p>
         )}
       </div>
@@ -151,14 +151,12 @@ const COVERS: GradientCover[] = [
 
 function CoverDemo() {
   const [cover, setCover] = useState("wakatake");
-  const material = useMaterial();
-  if (material !== "flat") {
-    return <p className="text-small text-fg-subtle">Covers are drawn in Depth. Switch the world to Depth to pick one.</p>;
-  }
   return <CoverPicker covers={COVERS} value={cover} onValueChange={setCover} />;
 }
 
 export default function CardPickerPage() {
+  /* CoverPicker is drawn for Depth only. */
+  const depth = useMaterial() === "flat";
   return (
     <Page meta={meta} docs={docs} tile={<DeliveryTile />}>
       <Stage
@@ -188,14 +186,16 @@ export default function CardPickerPage() {
         <OnboardingDemo />
       </Stage>
 
-      <Stage
-        title="A cover"
-        tier="responsive"
-        code="CoverDemo"
-        caption="Depth only: when the picture is the choice, the cards become swatches under one live cover. Pick a swatch and the new cover runs out along the streaks from that side, while its name rises into place. Move over the picture and it streams under your hand; press it and it rings out from where you pressed."
-      >
-        <CoverDemo />
-      </Stage>
+      {depth && (
+        <Stage
+          title="A cover"
+          tier="responsive"
+          code="CoverDemo"
+          caption="Depth only: when the picture is the choice, the cards become swatches under one live cover. Pick a swatch and the new cover runs out along the streaks from that side, while its name rises into place. Move over the picture and it streams under your hand; press it and it rings out from where you pressed."
+        >
+          <CoverDemo />
+        </Stage>
+      )}
 
     </Page>
   );

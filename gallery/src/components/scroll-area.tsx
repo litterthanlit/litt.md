@@ -20,7 +20,8 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type Ref } from "react";
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
+import { scrollAreaPlainThumb } from "@/worlds/plain/scroll-area";
 
 /** How long the thumb stays after the last scroll, or after the pointer leaves (an interaction delay, not animation). */
 const HIDE_DELAY = 600; // ms
@@ -54,6 +55,8 @@ export type ScrollAreaProps = {
 /** A box that scrolls natively with Matter UI's thin thumb, and a hairline on each edge that has more beyond it. */
 export function ScrollArea({ label, orientation = "vertical", className = "", viewportRef, children }: ScrollAreaProps) {
   const { coarse } = useDevice();
+  const material = useMaterial();
+  const thumb = byWorld(material, { press: THUMB, plain: scrollAreaPlainThumb });
   const y = orientation !== "horizontal";
   const x = orientation !== "vertical";
 
@@ -147,6 +150,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
 
   return (
     <ScrollAreaPrimitive.Root
+      data-body={material}
       type="always"
       className={"relative overflow-hidden " + className}
       onPointerEnter={onPointerEnter}
@@ -178,7 +182,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
           <span aria-hidden="true" className={line(edges.top) + " inset-x-0 top-0 h-px"} />
           <span aria-hidden="true" className={line(edges.bottom) + " inset-x-0 bottom-0 h-px"} />
           <ScrollAreaPrimitive.Scrollbar orientation="vertical" className={bar(shown && edges.scrollsY) + " w-2.5"}>
-            <ScrollAreaPrimitive.Thumb className={THUMB} />
+            <ScrollAreaPrimitive.Thumb className={thumb} />
           </ScrollAreaPrimitive.Scrollbar>
         </>
       )}
@@ -187,7 +191,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
           <span aria-hidden="true" className={line(edges.left) + " inset-y-0 left-0 w-px"} />
           <span aria-hidden="true" className={line(edges.right) + " inset-y-0 right-0 w-px"} />
           <ScrollAreaPrimitive.Scrollbar orientation="horizontal" className={bar(shown && edges.scrollsX) + " h-2.5 flex-col"}>
-            <ScrollAreaPrimitive.Thumb className={THUMB} />
+            <ScrollAreaPrimitive.Thumb className={thumb} />
           </ScrollAreaPrimitive.Scrollbar>
         </>
       )}

@@ -1,6 +1,6 @@
 /**
- * One component as a live tile, as the overview's wall and a world's gallery view (#<world>/components) draw it: the
- * real component at its real size on the well, its name in the corner linking to its page.
+ * One component as a live tile, as the Showcase, Instruments, Blocks and Screens draw it: the
+ * real component at its real size on the ground its page shows it on (stageGround), its name in the corner linking to its page.
  *
  * - It mounts as it nears the screen and stays out of reach for two frames, so a demo that moves focus as it mounts
  *   cannot pull the page. It is held still (StillMotion) until the pointer, a press or focus reaches it, and wakes in
@@ -14,7 +14,7 @@ import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { StillMotion } from "@/motion";
 import { Button } from "@/components/button";
 import { ExpandIcon } from "@/components/icons";
-import { DEVICE_PLATE, lineIn, PreviewContext, WorldContext } from "./kit";
+import { DEVICE_PLATE, lineIn, PreviewContext, stageGround, WorldContext } from "./kit";
 import { FavoriteButton } from "./discovery";
 import { flatLike } from "./look";
 import { useViewerOpen } from "./viewer";
@@ -157,7 +157,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
     const height = masonry ? "min-h-48" : layout === "wall" ? "h-90" : "h-70 max-[720px]:h-65";
     const stage = catalog
       ? "depth-tile-preview overflow-hidden p-4"
-      : (flat ? "flat-stage " : "") + (masonry ? "flat-object " : "overflow-hidden rounded-surface bg-well p-4 ") + height;
+      : (flat ? "flat-stage " : "") + (masonry ? "flat-object " : "overflow-hidden p-4 " + stageGround(world) + " ") + height;
     // Catalog demos stay still until used. A scaled preview is inert and its
     // ground opens the same fully interactive viewer as the expand button.
     const content = near && (
@@ -253,7 +253,8 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
         <div
           inert={!settled}
           data-part={flat ? "ground" : undefined}
-          data-flat-study={flat ? page.id : undefined}
+          /* The studies' own tokens are Depth's: in Matte they are undefined, and paper and lines drew as nothing. */
+          data-flat-study={world === "flat" ? page.id : undefined}
           data-open-zone={zone}
           className={"@container col-span-2 row-start-1 flex min-w-0 items-center justify-center " + stage}
         >
@@ -292,7 +293,7 @@ export function WallTile({ page, href, onOpen, onFollow, heading: Heading = "h2"
       onClick={onOpen && ((e) => (e.target as HTMLElement).hasAttribute("data-open-zone") && ref.current && onOpen(ref.current, button.current))}
       data-open-zone={zone}
       data-part={device ? "plate" : undefined}
-      className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] " + (device ? DEVICE_PLATE : "rounded-surface bg-well")}
+      className={"group/tile grid min-w-0 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] " + stageGround(world)}
     >
       <div inert={!settled} data-open-zone={zone} className={"relative col-span-2 grid min-h-80 min-w-0 place-items-center overflow-x-clip p-6 sm:p-10 md:min-h-96"}>
         {near && (

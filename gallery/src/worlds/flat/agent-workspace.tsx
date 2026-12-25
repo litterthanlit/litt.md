@@ -116,8 +116,8 @@ function PhaseLine({
 /* ---------- Shared workspace data ---------- */
 
 const MODELS = [
-  { value: "sonnet", label: "Sonnet" },
-  { value: "opus", label: "Opus" },
+  { value: "sonnet", label: "Sonnet 5.6" },
+  { value: "opus", label: "Opus 5.6" },
 ];
 
 type ContextChip = { id: string; label: string };
@@ -877,11 +877,11 @@ const INITIAL_AUTOMATIONS: AutomationRule[] = [
 type ContextSource = { id: string; label: string; tokens: number; included?: boolean };
 
 const STUDIO_CONTEXT_SOURCES: ContextSource[] = [
-  { id: "ctx-skill", label: "skills/matter-ui/SKILL.md", tokens: 18000, included: true },
-  { id: "ctx-tokens", label: "assets/tokens.css", tokens: 14000, included: true },
-  { id: "ctx-workspace", label: "agent-workspace.tsx", tokens: 32000, included: true },
-  { id: "ctx-claude", label: "CLAUDE.md rules", tokens: 9000, included: true },
-  { id: "ctx-changelog", label: "gallery/CHANGELOG.md", tokens: 24000, included: false },
+  { id: "ctx-skill", label: "skills/matter-ui/SKILL.md", tokens: 141000, included: true },
+  { id: "ctx-tokens", label: "assets/tokens.css", tokens: 109000, included: true },
+  { id: "ctx-workspace", label: "agent-workspace.tsx", tokens: 250000, included: true },
+  { id: "ctx-claude", label: "CLAUDE.md rules", tokens: 70000, included: true },
+  { id: "ctx-changelog", label: "gallery/CHANGELOG.md", tokens: 188000, included: false },
 ];
 
 const INITIAL_STUDIO_RULES: string[] = [
@@ -905,11 +905,13 @@ const STUDIO_ARTIFACTS: StudioArtifact[] = [
 
 /* ---------- Token usage constants ---------- */
 
-const USED_5H = 84;
-const CAP_5H = 200;
-const USED_WEEK = 612;
-const CAP_WEEK = 900;
-const TURN_TOKENS = 10;
+const USED_5H = 1700;
+const CAP_5H = 4000;
+const USED_WEEK = 16300;
+const CAP_WEEK = 24000;
+const TURN_TOKENS = 100;
+/** Thousands of tokens as "560k" or "1.7M". */
+const tokenCount = (k: number) => (k < 1000 ? `${k}k` : `${Number((k / 1000).toFixed(1))}M`);
 const WORD_MS = 24;
 
 /* ---------- Subtle soft-blue Flat accents, authentic company brand colors & keyboard map ---------- */
@@ -1007,31 +1009,7 @@ const CONFETTI_PIECES = [
 /** Renders authentic company colors using semantic tokens (monochrome when disconnected). */
 function BrandLogo({ brand, colored = true }: { brand: ToolBrand; colored?: boolean }) {
   if (!colored) return <ToolLogo brand={brand} />;
-  if (brand === "figma") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M5.75 1.5h2.25v4.33H5.75a2.17 2.17 0 0 1 0-4.33Z" className="fill-data-rose" />
-        <path d="M8 1.5h2.25a2.17 2.17 0 0 1 0 4.33H8V1.5Z" className="fill-data-amber" />
-        <path d="M5.75 5.83H8v4.34H5.75a2.17 2.17 0 0 1 0-4.34Z" className="fill-data-violet" />
-        <circle cx="10.17" cy="8" r="2.17" className="fill-data-sky" />
-        <path d="M5.75 10.17H8v2.16a2.17 2.17 0 1 1-2.25-2.16Z" className="fill-data-teal" />
-      </svg>
-    );
-  }
-  if (brand === "slack") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="4.5" y="2" width="2.1" height="4.8" rx="1.05" className="fill-data-sky" />
-        <rect x="2" y="4.7" width="2.1" height="2.1" rx="1.05" className="fill-data-sky" />
-        <rect x="9.2" y="4.5" width="4.8" height="2.1" rx="1.05" className="fill-data-teal" />
-        <rect x="9.2" y="2" width="2.1" height="2.1" rx="1.05" className="fill-data-teal" />
-        <rect x="9.4" y="9.2" width="2.1" height="4.8" rx="1.05" className="fill-data-amber" />
-        <rect x="11.9" y="9.2" width="2.1" height="2.1" rx="1.05" className="fill-data-amber" />
-        <rect x="2" y="9.4" width="4.8" height="2.1" rx="1.05" className="fill-data-rose" />
-        <rect x="4.7" y="11.9" width="2.1" height="2.1" rx="1.05" className="fill-data-rose" />
-      </svg>
-    );
-  }
+  if (brand === "figma" || brand === "slack") return <ToolLogo brand={brand} colored />;
   return <ToolLogo brand={brand} />;
 }
 
@@ -1456,7 +1434,7 @@ function WorkspaceInner({
     (sum, s) => sum + s.tokens,
     0,
   );
-  const contextPct = Math.min(100, Math.round((contextTokensUsed / 128000) * 100));
+  const contextPct = Math.min(100, Math.round((contextTokensUsed / 1000000) * 100));
 
   const addStudioRule = () => {
     const trimmed = newRuleText.trim();
@@ -2327,22 +2305,22 @@ function WorkspaceInner({
     usageWindow === "week"
       ? {
           pct: usedPctWeek,
-          summary: `${USED_WEEK + spent}k of ${CAP_WEEK}k tokens`,
+          summary: `${tokenCount(USED_WEEK + spent)} of ${tokenCount(CAP_WEEK)} tokens`,
           reset: "Resets Mon 00:00",
           items: [
-            { label: "Studio sweeps", amount: "294k", share: "48%" },
-            { label: "Code edits", amount: `${218 + spent}k`, share: "36%" },
-            { label: "Drafting", amount: "100k", share: "16%" },
+            { label: "Studio sweeps", amount: "7.8M", share: "48%" },
+            { label: "Code edits", amount: tokenCount(5900 + spent), share: "36%" },
+            { label: "Drafting", amount: "2.6M", share: "16%" },
           ],
         }
       : {
           pct: usedPct5h,
-          summary: `${USED_5H + spent}k of ${CAP_5H}k tokens`,
+          summary: `${tokenCount(USED_5H + spent)} of ${tokenCount(CAP_5H)} tokens`,
           reset: "Resets in 2h 14m",
           items: [
-            { label: "Studio sweeps", amount: "42k", share: "50%" },
-            { label: "Code edits", amount: `${28 + spent}k`, share: "33%" },
-            { label: "Drafting", amount: "14k", share: "17%" },
+            { label: "Studio sweeps", amount: "850k", share: "50%" },
+            { label: "Code edits", amount: tokenCount(560 + spent), share: "33%" },
+            { label: "Drafting", amount: "290k", share: "17%" },
           ],
         };
 
@@ -3860,7 +3838,7 @@ function WorkspaceInner({
                 {/* Real matter ContextMeter */}
                 <ContextMeter
                   sources={STUDIO_CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
-                  limit={128000}
+                  limit={1000000}
                   className="max-w-none! p-0!"
                 />
 

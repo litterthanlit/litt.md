@@ -9,18 +9,33 @@
  * - Semantics: a group named "Run". The fold is a button with `aria-expanded` controlling the steps list. The state is said in a
  *   polite status when it changes.
  */
+import type { ReactNode } from "react";
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
 import { CrewStateIcon } from "@/worlds/flat/parallel-agents";
+import type { CrewState } from "@/components/agent-crew";
 import type { RunBodyProps } from "@/components/run";
 
+/** What another world that shares this body may change. Depth changes nothing. */
+export type RunSkin = {
+  /** The mark for each state. Without one a working run has the spinner and the rest Depth's marks. */
+  Mark?: (props: { state: CrewState }) => ReactNode;
+  /** A failed run keeps its mark beside why it failed, and offers Try again. */
+  why?: boolean;
+};
+
+const DEPTH: RunSkin = {};
+
 /** Depth: the answer in ink, and the steps folded into one grey line. */
-export function RunFlatBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+export function RunFlatBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onRetry, onKeyDown, said, rootRef, className = "", skin = DEPTH, "data-body": as }: RunBodyProps & { skin?: RunSkin; "data-body"?: "matte" }) {
+  const Mark = skin.Mark ?? CrewStateIcon;
+  const failed = skin.why && state === "failed";
   return (
     <div
+      ref={rootRef}
       role="group"
       aria-label="Run"
-      data-body="flat"
+      data-body="flat" {...(as && { "data-body": as })}
       data-depth-part="run"
       data-part="paper"
       data-state={state}
@@ -64,12 +79,29 @@ export function RunFlatBody({ steps, answer, state, word, fold, open, toggle, li
         </div>
       </div>
 
-      {answer ? (
+      {failed ? (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <p className="m-0 flex min-w-0 flex-[1_1_12rem] items-start gap-2 text-body text-fg">
+            <span aria-hidden="true" className="grid h-[1lh] shrink-0 place-items-center">
+              <Mark state={state} />
+            </span>
+            <span className="min-w-0">
+              {answer ? <span className="sr-only">{word}: </span> : null}
+              {answer || word}
+            </span>
+          </p>
+          {onRetry && (
+            <Button size="sm" variant="secondary" type="button" onClick={onRetry}>
+              Try again
+            </Button>
+          )}
+        </div>
+      ) : answer ? (
         <p className="m-0 text-body text-fg">{answer}</p>
       ) : (
         <p className="m-0 flex items-center gap-2 text-body text-fg-muted">
           <span aria-hidden="true" className="grid shrink-0 place-items-center">
-            <CrewStateIcon state={state} />
+            <Mark state={state} />
           </span>
           {word}
         </p>

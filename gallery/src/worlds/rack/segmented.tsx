@@ -14,7 +14,11 @@
  */
 import type { SegmentedBodyProps } from "@/components/segmented";
 
-const look = { track: "h-control-md", key: "px-control-pad-md text-small" };
+const look = {
+  /* Where the words do not fit on one line (a phone), the keys wrap, each row under its own rule. */
+  track: "h-control-md max-sm:flex max-sm:h-auto max-sm:flex-wrap",
+  key: "grid-cols-[minmax(0.25rem,var(--control-pad-md))_auto_minmax(0.25rem,var(--control-pad-md))] text-small *:data-words:col-start-2 max-sm:-mt-px max-sm:min-h-control-md max-sm:min-w-min max-sm:grow max-sm:border-t max-sm:border-t-line",
+};
 
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
@@ -58,7 +62,7 @@ export function SegmentedRackBody({ label, name, value, options, disabled, class
                 disabled={o.disabled}
                 onChange={() => select(o.value)}
               />
-              <span className="matter-trim relative">{o.label}</span>
+              <span data-words="" className="matter-trim relative whitespace-nowrap">{o.label}</span>
               <span
                 aria-hidden="true"
                 className={

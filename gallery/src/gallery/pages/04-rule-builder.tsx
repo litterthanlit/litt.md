@@ -642,7 +642,6 @@ export default function RuleBuilderPage() {
         title="An expense policy"
         tier="responsive"
         size="lg"
-        align="start"
         code="ExpensePolicyDemo"
         caption="Take a row by its handle: it rises into a raised block at once and follows your hand one to one, and the rows it passes make room, each settling on the responsive spring. Let go and it settles into its place; only then does the rule change, once, so the sentence under it changes as the rows come to rest. The first row is the trigger: it is locked, never moves, and nothing passes above it. Rows stay in their own group. With the keys, Space picks a row up, the arrows move it and Space drops it."
         byWorld={{

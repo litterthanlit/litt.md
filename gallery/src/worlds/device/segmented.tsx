@@ -15,7 +15,12 @@
 import type { SegmentedBodyProps } from "@/components/segmented";
 import { useSound } from "@/motion/sound";
 
-const look = { track: "h-control-md", key: "px-3 text-small" };
+const look = {
+  /* Where the words do not fit on one line (a phone), the keys wrap onto more, each on its own skirt. */
+  track: "h-control-md max-sm:flex max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-0.5",
+  key: "px-3 text-small whitespace-nowrap max-sm:px-1.5",
+  bay: "max-sm:min-h-[calc(var(--control-md)-4px)] max-sm:min-w-min max-sm:grow",
+};
 
 /** Device, the keys: a row of keys in one well, the chosen one latched down with its lamp lit. */
 export function SegmentedDeviceBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
@@ -38,6 +43,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
               key={o.value}
               className={
                 "group/key matter-target relative grid select-none [-webkit-tap-highlight-color:transparent] " +
+                look.bay + " " +
                 (off ? "cursor-not-allowed" : "cursor-pointer")
               }
             >

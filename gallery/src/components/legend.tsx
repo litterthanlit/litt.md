@@ -39,7 +39,8 @@
  *   the hand a block sinks the --press-depth. The tray's floor is darker than the page, so the words on it keep
  *   --fg and --fg-muted, never --fg-subtle. Flat is words with a hue dot; Device is a bank of latching keys, each
  *   lamp in its series' hue (bodies/). Rack is a row of track names, each beside a small clip swatch (the hue's tint in its
- *   mark edge); a hidden series is an empty outline (worlds/rack/legend.tsx).
+ *   mark edge); a hidden series is an empty outline (worlds/rack/legend.tsx). Matte is words with a round dot on the
+ *   paper (worlds/matte/legend.tsx), Plain words with a square swatch (worlds/plain/legend.tsx).
  */
 import { useId, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { byWorld, useMaterial } from "@/motion";
@@ -47,6 +48,8 @@ import { LegendFlatBody } from "@/worlds/flat/legend";
 import { LegendDeviceBody } from "@/worlds/device/legend";
 import { LegendRackBody } from "@/worlds/rack/legend";
 import { LegendHeatBody } from "@/worlds/heat/legend";
+import { LegendPlainBody } from "@/worlds/plain/legend";
+import { LegendMatteBody } from "@/worlds/matte/legend";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). The same names as the Chart's and the Breakdown's. */
 export type LegendHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -226,7 +229,7 @@ export function Legend({ label, items, hidden: hiddenProp, defaultHidden = [], o
   const hidden = hiddenProp ?? inner;
   const material = useMaterial();
   /* Five hues before the order starts again, and Flat's eight (v1.18), as the Chart counts. */
-  const hues = legendHues(items, byWorld(material, { press: 5, flat: 8 }));
+  const hues = legendHues(items, byWorld(material, { press: 5, flat: 8, matte: 5 }));
   const isShown = (name: string) => !hidden.includes(name);
   const shownCount = items.filter((item) => isShown(item.name)).length;
 
@@ -249,7 +252,7 @@ export function Legend({ label, items, hidden: hiddenProp, defaultHidden = [], o
     commit([...others, ...items.map((item) => item.name).filter((n) => n !== name)]);
   };
 
-  const Body = byWorld(material, { press: PressBody, flat: LegendFlatBody, device: LegendDeviceBody, rack: LegendRackBody, heat: LegendHeatBody });
+  const Body = byWorld(material, { press: PressBody, flat: LegendFlatBody, device: LegendDeviceBody, rack: LegendRackBody, heat: LegendHeatBody, plain: LegendPlainBody, matte: LegendMatteBody });
 
   return (
     <Body

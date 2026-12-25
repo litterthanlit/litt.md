@@ -6,11 +6,16 @@ export const meta: PageMeta = {
   id: "file-drop",
   title: "File drop",
   lede: "A sentence in a dashed well. Drop files in, or choose them.",
+  ledeByWorld: { matte: "A sentence in a white well. Drop files in, or choose them." },
   order: 2.05,
   group: "Inputs",
   verbs: ["drag", "press"],
   summary:
     "A dashed well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the line turns solid ink. A file it can't take says why on its own row, and the files that got in land as rows: name, size, a thin line while they upload, and a × when reached for.",
+  summaryByWorld: {
+    matte:
+      "A white well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the edge turns to thick ink. A file it can't take says why on its own row, and the files that got in land as rows: a mark, the name, the size, a thin line while they upload, and a × when reached for.",
+  },
   tiers: ["instant"],
 };
 
@@ -107,9 +112,17 @@ function InvoicesDemo() {
 }
 
 function OneFileDemo() {
+  const [cover, setCover] = useState<File | null>(null);
   return (
     <div className="grid w-full max-w-md gap-8">
-      <FileDrop label="Cover image" multiple={false} accept={["image/*"]} maxSize={25 * 1024 * 1024} onFiles={() => {}} />
+      <div className="grid gap-2">
+        <FileDrop label="Cover image" multiple={false} accept={["image/*"]} maxSize={25 * 1024 * 1024} onFiles={([file]) => setCover(file ?? null)} />
+        {cover && (
+          <FileList label="Cover image chosen">
+            <FileRow file={cover} onRemove={() => setCover(null)} />
+          </FileList>
+        )}
+      </div>
       <div className="grid gap-2">
         <FileDrop label="Payroll export" disabled accept={[".csv"]} onFiles={() => {}} />
         <p className="text-small text-fg-muted">Payroll is locked until the books for March are closed.</p>
@@ -147,10 +160,13 @@ export default function FileDropPage() {
       <Stage
         title="Send this month's invoices"
         tier="instant"
-        align="start"
         code="InvoicesDemo"
         caption={"Drag files over the well and its line turns solid. Drop them, or press \"choose files\". A file that isn't a PDF, or is over ten megabytes, gets its own row with the reason. Each one that gets in uploads under its row; the third you add stops partway and offers Retry."}
         byWorld={{
+          matte: {
+            demo: <InvoicesDemo />,
+            caption: "Drag files over the well and its edge turns to thick ink. Drop them, or press \"choose files\". A file that isn't a PDF, or is over ten megabytes, gets its own row with the reason. Each one that gets in uploads under its row; the third you add stops partway and offers Retry.",
+          },
           device: {
             demo: <CopyTakesDemo />,
             title: "Copy takes to the card",
@@ -165,9 +181,8 @@ export default function FileDropPage() {
       <Stage
         title="One file, and disabled"
         tier="instant"
-        align="start"
         code="OneFileDemo"
-        caption={"With multiple={false} the well takes one file and the words say so. Disabled has no drop and no tab stop; say beside it when it opens again."}
+        caption={"Set to take one file, the well says so, and choosing again replaces the file. Disabled has no drop and no tab stop; say beside it when it opens again."}
       >
         <OneFileDemo />
       </Stage>

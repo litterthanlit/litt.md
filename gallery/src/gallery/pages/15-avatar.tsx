@@ -298,7 +298,6 @@ export default function AvatarPage() {
     <Page meta={meta} docs={docs} tile={<AvatarTile />}>
       <Stage
         title="Senders in an inbox"
-        align="start"
         code="InboxDemo"
         byWorld={{
           flat: {

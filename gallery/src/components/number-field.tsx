@@ -31,11 +31,12 @@
  *   value and unit as aria-valuetext. The steppers are named "Decrease seats" and "Increase seats". The note is linked
  *   with aria-describedby and sets aria-invalid.
  */
-import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps,
+  type CSSProperties, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { animate } from "motion/react";
 import { byWorld, useFun, useMaterial } from "@/motion";
 import { MinusIcon, PlusIcon } from "@/components/icons";
-import { FieldFrame } from "@/components/input";
+import { FieldErrorWords, FieldFrame, selectOnEnter } from "@/components/input";
 import { NumberFieldDeviceBody } from "@/worlds/device/number-field";
 import { NumberFieldFlatBody } from "@/worlds/flat/number-field";
 import { NumberFieldRackBody } from "@/worlds/rack/number-field";
@@ -112,7 +113,7 @@ function PressBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, 
           ref={inputRef}
           {...input}
           className={
-            "h-full min-h-6 min-w-6 flex-1 bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
+            "h-full min-h-6 min-w-[calc(2ch+var(--control-pad-md))] max-w-full field-sizing-content not-supports-[field-sizing:content]:w-(--nf-w) bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
             "pointer-coarse:text-(length:--control-text-lg) " +
             sz.pad +
             " " +
@@ -398,10 +399,16 @@ export function NumberField({
         "aria-invalid": invalid || undefined,
         "aria-describedby": [describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined,
         "aria-required": required || undefined,
+        /* The width for a body whose unit follows the number, where field-sizing is missing: tabular digits are 1ch. */
+        style: { "--nf-w": `calc(${Math.max(2, text.length)}ch + 2px + var(--control-pad-md))` } as CSSProperties,
         disabled,
         value: text,
         onChange: (e) => setDraft(e.target.value),
-        onBlur: commit,
+        ...selectOnEnter,
+        onBlur: (e) => {
+          selectOnEnter.onBlur(e);
+          commit();
+        },
         onKeyDown,
       }}
       minus={stepperProps(-1)}
@@ -425,7 +432,7 @@ export function NumberField({
           {field}
           {note && (
             <p id={noteId} className="text-small text-danger">
-              {note}
+              <FieldErrorWords>{note}</FieldErrorWords>
             </p>
           )}
         </div>

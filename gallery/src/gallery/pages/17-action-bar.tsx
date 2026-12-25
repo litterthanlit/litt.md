@@ -67,6 +67,7 @@ function PhotosDemo() {
     setPhotos((all) => all.filter((p) => !gone.includes(p)));
     setSelected([]);
     toast({
+      mark: "done",
       message: gone.length === 1 ? "1 photo deleted" : `${gone.length} photos deleted`,
       action: {
         label: "Undo",
@@ -112,7 +113,9 @@ function PhotosDemo() {
         })}
       </div>
       <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
-        <Button variant="ghost">Share</Button>
+        <Button variant="ghost" onClick={() => toast({ mark: "done", message: selected.length === 1 ? "1 photo shared" : `${selected.length} photos shared` })}>
+          Share
+        </Button>
         <Button variant="danger" onClick={remove}>
           Delete
         </Button>
@@ -134,7 +137,6 @@ export default function ActionBarPage() {
           title="A selection of photos"
           tier="responsive"
           size="lg"
-          align="start"
           code="PhotosDemo"
           caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
         >

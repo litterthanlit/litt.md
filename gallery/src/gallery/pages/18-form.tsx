@@ -95,6 +95,8 @@ const ADDRESS = [
   { key: "name", label: "Full name", message: "Add your full name", autoComplete: "name", className: "" },
   { key: "street", label: "Street", message: "Add a street", autoComplete: "address-line1", className: "" },
   { key: "postcode", label: "Postcode", message: "Add a postcode", autoComplete: "postal-code", className: "max-w-40" },
+  { key: "city", label: "City", message: "Add a city", autoComplete: "address-level2", className: "" },
+  { key: "country", label: "Country", message: "Add a country", autoComplete: "country-name", className: "" },
 ];
 
 function ShippingDemo() {
@@ -129,6 +131,7 @@ function ShippingDemo() {
             autoComplete={f.autoComplete}
             className={f.className}
             error={errors.find((e) => e.id === `${uid}-${f.key}`)?.message}
+            onValueChange={(value) => value.trim() && setErrors((list) => list.filter((e) => e.id !== `${uid}-${f.key}`))}
           />
         ))}
       </FormSection>
@@ -147,7 +150,13 @@ function StudioDemo() {
   const uid = useId();
   const [errors, setErrors] = useState<FormError[]>([]);
   const [saving, setSaving] = useState(false);
-  const field = (key: string) => ({ id: `${uid}-${key}`, name: key, error: errors.find((e) => e.id === `${uid}-${key}`)?.message });
+  const field = (key: "studio" | "billing") => ({
+    id: `${uid}-${key}`,
+    name: key,
+    error: errors.find((e) => e.id === `${uid}-${key}`)?.message,
+    /* The error goes the moment the value is right. */
+    onValueChange: (value: string) => (key === "studio" ? value.trim() : EMAIL.test(value.trim())) && setErrors((list) => list.filter((e) => e.id !== `${uid}-${key}`)),
+  });
 
   return (
     <Form
@@ -237,7 +246,7 @@ export default function FormPage() {
       <Stage
         title="Shipping address"
         code="ShippingDemo"
-        caption="Press Save address with the fields empty: the list at the top says three things to fix and takes focus, and each link goes to its field. Each field says its own error too. Nothing changes while you type. Fill them in and save, and the words take the list's place."
+        caption="Press Save address with the fields empty: the list at the top says five things to fix and takes focus, and each link goes to its field. Each field says its own error too. Nothing changes while you type. Fill them in and save, and the words take the list's place."
       >
         <ShippingDemo />
       </Stage>

@@ -4,7 +4,7 @@
  * clock ticks only while the run is live.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CrewAgent, CrewState } from "@/components/agent-crew";
+import type { CrewAgent, CrewState } from "@/components/agent-crew";
 import type { ParallelAgent } from "@/components/parallel-agents";
 import type { ContextSource } from "@/components/context-meter";
 import type { RunStep } from "@/components/run";
@@ -43,10 +43,10 @@ const CREW: { agent: CrewAgent; doing: string; did: string; from: number; to: nu
 ];
 
 const CONTEXT: { name: string; from: number; to: number }[] = [
-  { name: "Files", from: 30000, to: 52000 },
-  { name: "Conversation", from: 12000, to: 26000 },
-  { name: "Tools", from: 4000, to: 14000 },
-  { name: "Other", from: 10000, to: 14000 },
+  { name: "Files", from: 230000, to: 410000 },
+  { name: "Conversation", from: 95000, to: 200000 },
+  { name: "Tools", from: 30000, to: 110000 },
+  { name: "Other", from: 80000, to: 110000 },
 ];
 
 /** The task at a moment: everything each crew part shows. */
@@ -57,7 +57,7 @@ export function taskAt(t: number, live: boolean) {
   const members: ParallelAgent[] = CREW.map(({ agent, doing, did, from, to }) => {
     const progress = Math.max(0, Math.min(1, (at - from) / (to - from)));
     const own: CrewState = progress >= 1 ? "done" : progress > 0 ? (state === "stopped" ? "stopped" : "working") : state === "stopped" ? "stopped" : "queued";
-    return { ...agent, state: own, progress, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
+    return { ...agent, state: own, line: own === "done" ? did : own === "working" ? doing : "Waiting" };
   });
   const k = at / END;
   const sources: ContextSource[] = CONTEXT.map((c) => ({ name: c.name, tokens: Math.round(c.from + (c.to - c.from) * k) }));

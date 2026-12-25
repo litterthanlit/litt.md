@@ -31,7 +31,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       FULL_SUITE: ${{ github.event.action == 'ready_for_review' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
-    # Pinned with Playwright in .github/actions/gallery-browser (1.56.1 needs Ubuntu 24.04).
+    # Pinned with Playwright in .github/actions/gallery-browser (1.63.0, on Ubuntu 24.04).
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -156,7 +156,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # test:shards checks that each weighted suite covers every route once.
+          # test:shards checks that each weighted suite, and test:targets, covers every route once.
           # axe on every page, light and dark, desktop and phone, six tabs at once, dealt by weight across six shards.
           - { timed: true, name: "Accessibility 1/6", run: "run_gallery_check npm run test:a11y --prefix gallery -- --shard 1/6" }
           - { timed: true, name: "Accessibility 2/6", run: "run_gallery_check npm run test:a11y --prefix gallery -- --shard 2/6" }
@@ -183,7 +183,7 @@ jobs:
               run_gallery_check npm run test:press --prefix gallery -- --self-test
           - { name: "Press 2/3", run: "run_gallery_check npm run test:press --prefix gallery -- --shard 2/3" }
           - { name: "Press 3/3", run: "run_gallery_check npm run test:press --prefix gallery -- --shard 3/3" }
-          # Pack the unsharded suites into 9 balanced jobs (20 total in pages) so
+          # Pack the other suites into 11 balanced jobs (25 total in pages) so
           # none outruns the weighted shards. Only worlds and corners import
           # gallery dependencies (TypeScript and esbuild respectively).
           - name: Reflow and forced colors
@@ -216,11 +216,13 @@ jobs:
               run_gallery_check npm run test:worlds --prefix gallery -- --self-test
               run_gallery_check npm run test:words --prefix gallery -- --shard 2/2
               run_gallery_check npm run test:words --prefix gallery -- --self-test
-          - name: Wall and targets
+          - { name: Wall, run: "run_gallery_check npm run test:wall --prefix gallery" }
+          # Targets is the longest of these suites, so its pages are dealt across two shards. The self-test takes no shard.
+          - name: Targets 1/2
             run: |
-              run_gallery_check npm run test:wall --prefix gallery
-              run_gallery_check npm run test:targets --prefix gallery
+              run_gallery_check npm run test:targets --prefix gallery -- --shard 1/2
               run_gallery_check npm run test:targets --prefix gallery -- --self-test
+          - { name: "Targets 2/2", run: "run_gallery_check npm run test:targets --prefix gallery -- --shard 2/2" }
           - name: Studies 1/2 and jump 1/2
             run: |
               run_gallery_check npm run test:study --prefix gallery -- --shard 1/2

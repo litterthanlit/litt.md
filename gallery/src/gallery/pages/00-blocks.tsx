@@ -1,212 +1,102 @@
 /**
- * Blocks directory (/blocks): composed multi-component product and AI sections ready to install with the shadcn CLI.
- * Full-width wall layout with category filters, grouped 2-column live WallTile previews, and full viewer expansion.
+ * Blocks index (/<world>/blocks): the pieces you drop into your own page (sections.ts), live and at their own size, each
+ * on the ground its own page shows it on (stageGround), in the world you are in. The name opens the block's page.
  */
-import { useMemo, useState } from "react";
-import { Button } from "@/components/button";
-import { Tag } from "@/components/tag";
+import { Suspense, useContext, useId, useMemo, useRef, useState } from "react";
 import { Toaster } from "@/components/toast";
-import { MaterialProvider } from "@/motion";
-import { catalogSectionGroups, itemMeta } from "../catalog";
-import { useDark } from "../customize-state";
-import { openViewer, ViewerHost } from "../viewer";
-import { lineIn, WorldContext, type PageMeta } from "../kit";
-import { lookAttributes, materialOf, type Material } from "../look";
-import { inWorld, prefetchPage, type PageEntry, type WallEntry } from "../registry";
+import { StillMotion } from "@/motion";
+import { catalogSectionGroups } from "../catalog";
+import { lineIn, PreviewContext, stageGround, WorldContext, type PageMeta } from "../kit";
+import type { Material } from "../look";
+import { inWorld, pages, prefetchPage, type PageEntry } from "../registry";
 import { routeHref } from "../route";
-import { WallTile } from "../wall-tile";
+import { BLOCK_RULE } from "../sections";
+import { useNear } from "../wall-tile";
 
 export const meta: PageMeta = {
   id: "blocks",
   title: "Blocks",
-  lede: "Composed product and AI sections ready to install with the shadcn CLI.",
+  lede: "A block is a piece you drop into your own page.",
   order: 0.81,
   wall: true,
   summary:
-    "Composed product, analytics, authentication, and AI sections built from Matter UI components and ready to install with the shadcn CLI.",
+    "A block is a piece you drop into your own page: usage, a deploy and an activity feed, built from Matter UI components and ready to install with the shadcn CLI.",
   tiers: ["instant"],
 };
 
-const PILL_BASE =
-  "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-3 text-small font-title select-none [-webkit-tap-highlight-color:transparent] " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
-  "in-[[data-material=flat],[data-material=matte]]:rounded-pill pointer-coarse:h-control-md ";
-const PILL_IDLE =
-  "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg";
-const PILL_ACTIVE =
-  "bg-block text-fg shadow-(--block-lift) in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none forced-colors:border";
+/** A feed is as tall as two cards, so on a wide screen it stands beside them. */
+const TALL = new Set(["activity"]);
 
-function targetWorldOf(page: Pick<PageEntry, "worlds">): Material {
-  return inWorld(page, "flat") ? "flat" : (page.worlds?.[0] ?? "press");
-}
-
-function hrefOf(page: WallEntry): string {
-  const world: Material = "study" in page ? "flat" : targetWorldOf(page);
-  return routeHref(`${world}/${page.id}`);
+function BlockTile({ page, world }: { page: PageEntry; world: Material }) {
+  const id = useId();
+  const ref = useRef<HTMLLIElement>(null);
+  const near = useNear(ref);
+  const [awake, setAwake] = useState(false);
+  const wake = () => setAwake(true);
+  return (
+    <li
+      ref={ref}
+      onPointerEnter={() => prefetchPage(page)}
+      onFocus={() => prefetchPage(page)}
+      className={"grid min-w-0 grid-rows-[1fr_auto] gap-4" + (TALL.has(page.id) ? " lg:row-span-2" : "")}
+    >
+      {/* The name comes first in the page's order, so what follows it has a name, and is drawn under the block. */}
+      <div className="row-start-2 grid gap-1">
+        <h2 id={id} className="text-h4 text-fg">
+          <a
+            href={routeHref(`${world}/${page.id}`)}
+            className="matter-target relative inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter hover:text-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+          >
+            {page.title}
+          </a>
+        </h2>
+        <p className="text-small text-fg-muted">{lineIn(page, "lede", world)}</p>
+      </div>
+      {/* Still until someone reaches it, so nothing plays off to the side. */}
+      <div
+        role="group"
+        aria-labelledby={id}
+        data-part={world === "device" ? "plate" : undefined}
+        onPointerEnter={wake}
+        onPointerDown={wake}
+        onFocus={wake}
+        className={stageGround(world) + " row-start-1 grid min-h-80 min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-4 text-fg min-[24rem]:p-[min(2rem,8.5vw)]"}
+      >
+        {near && (
+          <StillMotion active={!awake}>
+            <PreviewContext.Provider value={true}>
+              <Suspense fallback={null}>
+                <page.Component />
+              </Suspense>
+            </PreviewContext.Provider>
+          </StillMotion>
+        )}
+      </div>
+    </li>
+  );
 }
 
 export default function BlocksPage() {
-  const dark = useDark();
-  const [category, setCategory] = useState<string>("All");
-
-  const allGroups = useMemo(() => catalogSectionGroups("blocks"), []);
-  const categories = useMemo(() => ["All", ...allGroups.map((g) => g.category)], [allGroups]);
-  const totalCount = useMemo(
-    () => allGroups.reduce((sum, g) => sum + g.items.length, 0),
-    [allGroups],
+  const world = useContext(WorldContext) ?? "matte";
+  const blocks = useMemo(
+    () => catalogSectionGroups("blocks", pages.filter((p) => inWorld(p, world))).flatMap((g) => g.items),
+    [world],
   );
-
-  const groups = useMemo(
-    () => allGroups.filter((g) => category === "All" || g.category === category),
-    [allGroups, category],
-  );
-
-  const visibleItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
-  const indexById = useMemo(
-    () => new Map(visibleItems.map((item, idx) => [item.id, idx])),
-    [visibleItems],
-  );
-
-  const resetFilters = () => {
-    setCategory("All");
-  };
-
   return (
     <article aria-labelledby="page-blocks" className="grid gap-10 pb-24">
-      <header className="grid gap-6">
-        <div className="grid gap-3">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 id="page-blocks" tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-              Blocks
-            </h1>
-            <span
-              role="status"
-              aria-atomic="true"
-              className="inline-flex h-6 items-center rounded-control bg-surface-2 px-2 text-caption font-normal text-fg-muted tabular-nums in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-surface-3"
-            >
-              {visibleItems.length === totalCount ? totalCount : `${visibleItems.length} of ${totalCount}`}
-              <span className="sr-only"> {visibleItems.length === 1 ? "block" : "blocks"} shown</span>
-            </span>
-          </div>
-          <p className="max-w-(--measure) text-reading text-fg-muted">{meta.lede}</p>
-        </div>
-
-        <div role="group" aria-label="Filter blocks by category" className="flex flex-wrap items-center gap-1.5">
-          {categories.map((cat) => {
-            const active = category === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setCategory(cat)}
-                className={PILL_BASE + (active ? PILL_ACTIVE : PILL_IDLE)}
-              >
-                {cat}
-              </button>
-            );
-          })}
-        </div>
+      <header className="grid gap-3">
+        <h1 id="page-blocks" tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
+          Blocks
+        </h1>
+        <p className="max-w-(--measure) text-reading text-fg-muted">{BLOCK_RULE}</p>
       </header>
-
-      <WorldContext.Provider value="flat">
-        <Toaster>
-          {visibleItems.length === 0 ? (
-            <section
-              aria-label="No matching blocks"
-              className="grid justify-items-start gap-4 rounded-surface bg-surface-1 p-8 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0"
-            >
-              <div className="grid gap-1">
-                <h2 className="text-h3 text-fg">No blocks match this filter</h2>
-                <p className="text-body text-fg-muted">
-                  Choose another category or reset the filter to browse all blocks.
-                </p>
-              </div>
-              <Button size="sm" variant="secondary" onClick={resetFilters}>
-                Reset filters
-              </Button>
-            </section>
-          ) : (
-            <div className="grid gap-12">
-              {groups.map((group) => {
-                const headingId = `blocks-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-                return (
-                  <section key={group.category} aria-labelledby={headingId} className="grid gap-5">
-                    <div className="flex items-baseline justify-between gap-4 border-b border-line pb-3 in-[[data-material=flat],[data-material=matte]]:border-b-0 in-[[data-material=flat],[data-material=matte]]:pb-0">
-                      <h2 id={headingId} className="text-h3 text-fg">
-                        {group.category}
-                      </h2>
-                      <span className="text-caption font-normal text-fg-subtle tabular-nums">
-                        {group.items.length}
-                      </span>
-                    </div>
-
-                    <ul className="grid grid-cols-1 gap-8 md:grid-cols-2">
-                      {group.items.map((page) => {
-                        const info = itemMeta(page);
-                        const world = targetWorldOf(page);
-                        const href = routeHref(`${world}/${page.id}`);
-                        const at = indexById.get(page.id) ?? 0;
-                        const desc = lineIn(page, "lede", world);
-                        const needsWorldScope = world !== "flat";
-                        const tile = (
-                          <WorldContext.Provider value={world}>
-                            <WallTile
-                              page={page}
-                              href={href}
-                              heading="h3"
-                              layout="catalog"
-                              onOpen={(el, button) =>
-                                openViewer({
-                                  pages: visibleItems,
-                                  at,
-                                  hrefOf,
-                                  tile: el,
-                                  returnTo: button ?? el,
-                                })
-                              }
-                            />
-                          </WorldContext.Provider>
-                        );
-
-                        return (
-                          <li
-                            key={page.id}
-                            onPointerEnter={() => prefetchPage(page)}
-                            onFocus={() => prefetchPage(page)}
-                            className="grid min-w-0 content-start gap-2.5"
-                          >
-                            {needsWorldScope ? (
-                              <div {...lookAttributes({ accent: "world", material: world }, dark)} className="min-w-0">
-                                <MaterialProvider material={world}>{tile}</MaterialProvider>
-                              </div>
-                            ) : (
-                              tile
-                            )}
-
-                            <div className="grid gap-1.5 px-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Tag>{info.category}</Tag>
-                                {needsWorldScope && (
-                                  <span className="text-caption font-normal text-fg-subtle">
-                                    {materialOf(world).name}
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-small text-fg-muted">{desc}</p>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                );
-              })}
-            </div>
-          )}
-          <ViewerHost />
-        </Toaster>
-      </WorldContext.Provider>
+      <Toaster>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-12 lg:grid-cols-2">
+          {blocks.map((page) => (
+            <BlockTile key={page.id} page={page} world={world} />
+          ))}
+        </ul>
+      </Toaster>
     </article>
   );
 }

@@ -44,6 +44,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -427,7 +428,7 @@ const SCENARIOS = {
     context: DESKTOP,
     async run(pg) {
       const answer = pg.locator('main form [role="group"]', { hasText: "Settings saved." }).first();
-      await open(pg, "matte/settings");
+      await open(pg, "press/settings");
       const field = pg.locator("main form input").first();
       await field.fill("Ana");
       await field.press("Enter");
@@ -493,7 +494,7 @@ if (buttonsRoute) SCENARIOS[`buttons:${buttonsRoute}`] = buttonsScenario(buttons
 const names = buttonsRoute ? [`buttons:${buttonsRoute}`] : Object.keys(SCENARIOS).filter((n) => !only.length || only.includes(n));
 if (!names.length) { console.error("No scenarios matched."); process.exit(1); }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const found = [];
 const started = Date.now();
 for (const name of names) {

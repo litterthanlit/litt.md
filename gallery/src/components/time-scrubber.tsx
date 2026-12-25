@@ -8,7 +8,7 @@
  *   --line-control line, with its top wall's shade (--cut-shade), at the surface radius; the line and the shade are
  *   drawn on a layer above the ruler, so the ruler passes under the edge. On the floor a ruler: a minor tick every step
  *   (8px, --notch, the step mark), a major tick every `majorEvery` steps (14px, --fg-disabled) with its time under it
- *   at the caption size in --fg-subtle, tabular, and the events as 2px marks, 20px tall, in their status color
+ *   at the caption size in --fg-subtle, tabular (a time the edge would cut is left out until it fits), and the events as 2px marks, 20px tall, in their status color
  *   (neutral is --fg-muted). The ticks are lighter than any mark in light mode and dimmer in dark, so a mark stands
  *   out by lightness, height and width, not by hue alone (in light mode the status colors are as dark as
  *   --fg-subtle, so --fg-subtle ticks would hide them). A warning's mark carries a 6px diamond on its top and a
@@ -35,6 +35,8 @@
  *   exactly where it does without fun mode. Reduced motion turns it off.
  * - Motion: the ruler moves by transform only. Under reduced motion it jumps to where it settles.
  * - Touch: the track owns sideways drags (data-no-drag, touch-action pan-y), so the page still scrolls up and down.
+ * - Matte (worlds/matte/time-scrubber.tsx): the track is 8px taller and a failure stands as a red flag above the needle,
+ *   so the needle never hides it.
  * - Flat (proposals/flat-pill.md): the track is a grey field with no outline and no shade; the ruler, the marks and the
  *   cap are as they are.
  * - Disabled: everything lies flat: the well --surface-3 with the plain --line hairline (a step below the cap, so the
@@ -44,8 +46,9 @@
  * - Long runs: the minor ticks are one repeating background, and only the major ticks near the needle are drawn.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, type AnimationPlaybackControls } from "motion/react";
-import { useFun, useSettles, useTransition } from "@/motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import { byWorld, useFun, useMaterial, useSettles, useTransition } from "@/motion";
+import { MATTE_RULER } from "@/worlds/matte/time-scrubber";
 
 export type TimeScrubberTone = "neutral" | "success" | "warning" | "danger";
 
@@ -103,6 +106,20 @@ const TONE: Record<TimeScrubberTone, string> = {
   danger: "bg-danger",
 };
 
+/** What a world may change about the ruler's room. */
+export type RulerLook = {
+  /** The track's height. */
+  track: string;
+  /** Where the ruler stands in it. */
+  ruler: string;
+  /** Where the needle starts. */
+  cap: string;
+  /** A failure's mark and its head, when it stands as a flag above the needle. */
+  flag: { mark: string; head: string } | null;
+};
+
+const PRESS_RULER: RulerLook = { track: "h-control-lg", ruler: "inset-y-0", cap: "top-1", flag: null };
+
 /** The head on a mark's top, so a warning and a danger differ from the rest by shape as well as color. */
 const HEAD: Partial<Record<TimeScrubberTone, string>> = {
   warning: "rotate-45",
@@ -111,6 +128,25 @@ const HEAD: Partial<Record<TimeScrubberTone, string>> = {
 
 /** Digits after the point, so 0.1 steps land on 0.3 and not 0.30000000000000004. */
 const places = (n: number) => (String(n).split(".")[1] ?? "").length;
+
+/** Px a time keeps clear of the track's edge, past its rounded corner. */
+const INSET = 8;
+
+/** A major tick and its time. The time shows only while all of it fits, so the track's edge never cuts one. */
+function Major({ x, left, width, words }: { x: MotionValue<number>; left: number; width: number; words: string }) {
+  const time = useRef<HTMLSpanElement>(null);
+  const [half, setHalf] = useState(0);
+  useLayoutEffect(() => setHalf((time.current?.offsetWidth ?? 0) / 2), [words]);
+  const visibility = useTransform(x, (v) => (Math.abs(v + left) + half <= width / 2 - INSET ? "visible" : "hidden"));
+  return (
+    <div className="absolute top-2 flex -translate-x-1/2 flex-col items-center gap-1.5" style={{ left }}>
+      <span className="h-3.5 w-px bg-fg-disabled" />
+      <motion.span ref={time} style={{ visibility }} className="text-caption font-normal whitespace-nowrap text-fg-subtle tabular-nums">
+        {words}
+      </motion.span>
+    </div>
+  );
+}
 
 /** A ruler of time under a fixed needle: drag it, press it, or use the keys. Events sit on it as marks in their status color. */
 export function TimeScrubber({
@@ -128,6 +164,8 @@ export function TimeScrubber({
   disabled = false,
   className = "",
 }: TimeScrubberProps) {
+  const material = useMaterial();
+  const look = byWorld(material, { press: PRESS_RULER, matte: MATTE_RULER });
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
@@ -320,7 +358,7 @@ export function TimeScrubber({
   const valueText = mark ? `${reading}, ${mark.label}` : reading;
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div data-body={material} className={"grid gap-2 " + className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span id={labelId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
           {label}
@@ -345,33 +383,32 @@ export function TimeScrubber({
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         className={
-          "relative h-control-lg touch-pan-y overflow-hidden rounded-surface select-none forced-colors:border " +
+          "relative " + look.track + " touch-pan-y overflow-hidden rounded-surface select-none forced-colors:border " +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed bg-surface-3" : "cursor-grab bg-cut active:cursor-grabbing")
         }
       >
         {/* The ruler: its start (min) sits under the needle when x is 0, and it slides left as time goes on. */}
-        <motion.div aria-hidden="true" className="absolute inset-y-0 left-1/2" style={{ x }}>
+        <motion.div aria-hidden="true" className={"absolute left-1/2 " + look.ruler} style={{ x }}>
           <div
             className="absolute top-2 left-0 h-2 bg-[repeating-linear-gradient(to_right,var(--notch)_0_1px,transparent_1px_12px)]"
             style={{ width: span + 1 }}
           />
           {majors.map((t) => (
-            <div key={t} className="absolute top-2 flex -translate-x-1/2 flex-col items-center gap-1.5" style={{ left: (t - min) * perUnit }}>
-              <span className="h-3.5 w-px bg-fg-disabled" />
-              <span className="text-caption font-normal whitespace-nowrap text-fg-subtle tabular-nums">{formatValue(t)}</span>
-            </div>
+            <Major key={t} x={x} left={(t - min) * perUnit} width={width} words={formatValue(t)} />
           ))}
           {sorted.map((m) => {
             const tone = m.tone ?? "neutral";
+            const flag = tone === "danger" ? look.flag : null;
             return (
               <span
                 key={`${m.at}-${m.label}`}
-                className={"absolute top-2 h-5 w-0.5 -translate-x-1/2 rounded-pill forced-colors:bg-[CanvasText] " + TONE[tone]}
+                data-flag={flag ? "" : undefined}
+                className={"absolute w-0.5 -translate-x-1/2 rounded-pill forced-colors:bg-[CanvasText] " + (flag ? flag.mark : "top-2 h-5") + " " + TONE[tone]}
                 style={{ left: (m.at - min) * perUnit }}
               >
                 {HEAD[tone] && (
-                  <span className={"absolute -top-0.5 left-1/2 size-1.5 -translate-x-1/2 forced-colors:bg-[CanvasText] " + TONE[tone] + " " + HEAD[tone]} />
+                  <span className={"absolute left-1/2 -translate-x-1/2 forced-colors:bg-[CanvasText] " + (flag ? flag.head : "-top-0.5 size-1.5") + " " + TONE[tone] + " " + HEAD[tone]} />
                 )}
               </span>
             );
@@ -390,7 +427,7 @@ export function TimeScrubber({
         <span
           aria-hidden="true"
           className={
-            "pointer-events-none absolute top-1 left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
+            "pointer-events-none absolute " + look.cap + " left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
             "forced-colors:border forced-colors:bg-[Highlight] " +
             (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none" : "bg-cap shadow-(--cap-lift)")
           }

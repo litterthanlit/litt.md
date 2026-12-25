@@ -1,5 +1,5 @@
 /**
- * Tabs, Matte's body: muted words on a 0.5px hairline, the chosen tab in ink with a 1.5px ink rule that glides under
+ * Tabs, Matte's body: muted words on a 0.5px hairline, the chosen tab in ink with a 2px ink rule (whole pixels, so it shows on a 1x screen) that glides under
  * it, as the reference's tabs do. No blue anywhere; focus is the 2px outline. Arrow keys, roving focus and panels are Radix's, wired by the contract (tabs.tsx).
  */
 import * as TabsPrimitive from "@radix-ui/react-tabs";
@@ -9,7 +9,7 @@ import type { TabsListBodyProps, TabsTriggerBodyProps } from "@/components/tabs"
 /** The list is a hairline under a scrolling row. */
 export function TabsListMatteBody({ className, rootProps }: TabsListBodyProps) {
   return (
-    <div data-body="matte" className="relative after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-(--matte-ring-w) after:bg-(--line)">
+    <div data-body="matte" className="relative before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-(--matte-ring-w) before:bg-(--line)">
       <TabsPrimitive.List className={"flex w-full gap-1 overflow-x-auto [scrollbar-width:none] " + className} {...rootProps} />
     </div>
   );
@@ -37,7 +37,7 @@ export function TabsTriggerMatteBody({ value, active, shapeClass, enter, classNa
           layoutId="tabs-rule"
           transition={enter}
           aria-hidden="true"
-          className="absolute inset-x-3 bottom-0 -z-10 h-[1.5px] rounded-pill bg-fg forced-colors:bg-[Highlight]"
+          className="absolute inset-x-3 bottom-0 -z-10 h-0.5 rounded-pill bg-fg forced-colors:bg-[Highlight]"
         />
       )}
       <span className="matter-trim relative">{children}</span>

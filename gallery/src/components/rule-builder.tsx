@@ -679,9 +679,10 @@ const ROW =
   "@max-[30rem]:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] @max-[22rem]:grid-cols-[auto_minmax(0,1fr)_auto]";
 /* Under 352px the operator, the value and an error each span the row and take the next free line, so a locked row
    (no operator) closes up. */
-const FIELD_CELL = "min-w-0 col-start-2 row-start-1";
+const FIELD_CELL = "min-w-0 col-start-2 row-start-1 @max-[11rem]:col-span-full @max-[11rem]:row-start-auto";
 const OPERATOR_CELL = "min-w-0 col-start-3 row-start-1 @max-[22rem]:col-span-full @max-[22rem]:row-start-auto";
-const WORDS_CELL = "min-w-0 col-span-2 col-start-2 row-start-1 @max-[22rem]:col-span-1 @max-[22rem]:col-start-2";
+const WORDS_CELL =
+  "min-w-0 col-span-2 col-start-2 row-start-1 @max-[22rem]:col-span-1 @max-[22rem]:col-start-2 @max-[11rem]:col-span-full @max-[11rem]:row-start-auto";
 const VALUE_CELL =
   "min-w-0 col-start-4 row-start-1 @max-[30rem]:col-span-2 @max-[30rem]:col-start-2 @max-[30rem]:row-start-2 " +
   "@max-[22rem]:col-span-full @max-[22rem]:row-start-auto";
@@ -823,11 +824,11 @@ function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilder
     <div
       role="group"
       aria-label={`Group, ${words}`}
-      className={"@container/panel grid gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW)}
+      className={"@container/panel grid grid-cols-[minmax(0,1fr)] gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW)}
     >
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         {handle}
-        <p className="min-w-0 flex-1 truncate text-small">
+        <p className="min-w-0 flex-[1_1_6rem] truncate text-small">
           <span className="font-title text-fg">Group</span>
           <span className="text-fg-subtle"> · {capital(words)}</span>
         </p>
@@ -922,6 +923,9 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
 }
 
 /** A group's join, its rows on the rail, and its Add buttons. */
+/* In large text a button that no longer fits its place wraps its words rather than pushing the page wide. */
+const LONG = "h-auto min-h-control-sm max-w-full whitespace-normal py-1 pointer-coarse:min-h-control-md";
+
 function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number }) {
   const b = useBuilder();
   const reorder = useReorder(group);
@@ -940,7 +944,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
     add(newGroup(group.join === "and" ? "or" : "and", [c]), b.idFor("field", c.id), "Added a group with one condition.");
   };
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
       {n > 0 ? (
         <>
           <Segmented
@@ -950,7 +954,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
             onValueChange={(join) => b.apply((rule) => edit(rule, group.id, (g) => (isGroup(g) ? { ...g, join } : g)))}
             disabled={b.disabled}
           />
-          <ul role="list" className="relative grid min-w-0 gap-2 pl-6">
+          <ul role="list" className="relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 pl-[min(1.5rem,7vw)]">
             <AnimatePresence>
               {group.children.map((child, i) => (
                 <Item key={child.id} node={child} group={group} index={i} depth={depth} reorder={reorder} />
@@ -961,12 +965,12 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
       ) : (
         <p className="text-small text-fg-subtle">No conditions yet.</p>
       )}
-      <div className={"flex flex-wrap gap-2 " + (n > 0 ? "pl-6" : "")}>
-        <Button size="sm" icon={<PlusIcon />} id={b.idFor("add", group.id)} onClick={addCondition} disabled={b.disabled || !b.fields.length}>
+      <div className={"flex flex-wrap gap-2 " + (n > 0 ? "pl-[min(1.5rem,7vw)]" : "")}>
+        <Button className={LONG} size="sm" icon={<PlusIcon />} id={b.idFor("add", group.id)} onClick={addCondition} disabled={b.disabled || !b.fields.length}>
           Add condition
         </Button>
         {depth < b.maxDepth && (
-          <Button size="sm" icon={<PlusIcon />} onClick={addGroup} disabled={b.disabled || !b.fields.length}>
+          <Button className={LONG} size="sm" icon={<PlusIcon />} onClick={addGroup} disabled={b.disabled || !b.fields.length}>
             Add group
           </Button>
         )}

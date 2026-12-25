@@ -1,6 +1,6 @@
 /**
- * Usage: what a plan has spent, as one small object. A block: a whole screen built from the Matter UI parts, to copy and
- * make your own. Swap the sample data at the top for yours; the layout and the words around it stay.
+ * Usage: what a plan has spent, as one small object. A block: a piece for your own page, built from the Matter UI
+ * parts, to copy and make your own. Swap the sample data at the top for yours; the layout and the words around it stay.
  *
  * The spend is the one loud thing: its figure at the figure step, a grey line that says in words how it changed since last month, with no arrow and no green or red (spending more is not good news),
  * then one line chart of the month. Under a hairline three quiet facts (runs, tokens, when it resets) sit in grey
@@ -10,13 +10,18 @@
  * Allowance is the same plan's quota as one small card, for an agent's tokens: the share used as the one standing
  * figure, one pill bar (danger at 90% and above), a period switch and quiet category lines. It stands alone in a
  * settings panel or a sidebar, where the whole block would be too much.
+ *
+ * Matte draws both another way from the same data (worlds/matte/usage.tsx): one low bar shows what the money went on,
+ * and the figure becomes the part you point at. The three facts are gone, and Allowance says what is left of the limit
+ * that runs out first.
  */
 import { useId, useState } from "react";
 import { motion } from "motion/react";
 import { Sparkline } from "@/components/sparkline";
 import { Segmented } from "@/components/segmented";
 import { RollingNumber } from "@/components/stat";
-import { useMaterial, useMotionDial, useTransition } from "@/motion";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AllowanceMatteBody, UsageMatteBody } from "@/worlds/matte/usage";
 
 /* ----------------------------------------------------------------- data */
 
@@ -44,6 +49,12 @@ function spendByDay(total: number, count = 30) {
 /** This month's spend and the quiet facts under it. Load yours from your billing. */
 const SPEND = 1284;
 const SINCE_LAST_MONTH = "$212 more than last month";
+/** What the spend went on, largest first. The amounts add up to SPEND. */
+const KINDS = [
+  { name: "Agents", spend: 748 },
+  { name: "Builds", spend: 384 },
+  { name: "Storage", spend: 152 },
+];
 const DAILY = spendByDay(SPEND);
 const FACTS = [
   { label: "Runs", value: "3,410" },
@@ -53,27 +64,43 @@ const FACTS = [
 
 /* ----------------------------------------------------------------- the object */
 
+export type UsageBodyProps = {
+  /** The month's spend so far, in dollars. */
+  spend: number;
+  /** How it compares, in words: "$212 more than last month". */
+  compared: string;
+  /** The running total for each day so far, the first of the month first. */
+  daily: number[];
+  /** What it went on, in dollars, largest first. Matte draws it as the bar. */
+  kinds: { name: string; spend: number }[];
+};
+
 export function Usage() {
+  const Body = byWorld(useMaterial(), { press: UsagePressBody, matte: UsageMatteBody });
+  return <Body spend={SPEND} compared={SINCE_LAST_MONTH} daily={DAILY} kinds={KINDS} />;
+}
+
+function UsagePressBody({ spend, compared, daily }: UsageBodyProps) {
   const id = useId();
   const material = useMaterial();
   return (
     <section aria-labelledby={id} className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
+      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-[min(1.25rem,9cqi)] text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
         <p id={id} className="text-small text-fg-subtle">
           Spend this month
         </p>
-        <p className="text-figure tabular-nums text-fg">
-          <RollingNumber value={SPEND} locale="en-US" format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />
+        <p className="text-figure text-[length:min(var(--type-figure-size),23cqi)]! tabular-nums text-fg">
+          <RollingNumber value={spend} locale="en-US" format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />
         </p>
-        <p className="text-small text-fg-subtle">{SINCE_LAST_MONTH}</p>
+        <p className="text-small text-fg-subtle">{compared}</p>
 
-        <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={DAILY} hue={material === "flat" ? "blue" : undefined} height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
+        <Sparkline className="mt-4 mb-3" label="Spend per day this month, running total" values={daily} hue={material === "flat" ? "blue" : undefined} height={72} formatValue={(v) => `$${v.toLocaleString("en-US")}`} />
 
-        <dl className="grid grid-cols-3 gap-x-4 border-t border-line pt-4">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,3.5rem),1fr))] gap-x-4 gap-y-3 border-t border-line pt-4">
           {FACTS.map((f) => (
             <div key={f.label} className="grid min-w-0 content-start gap-0.5">
               <dt className="text-small text-fg-subtle">{f.label}</dt>
-              <dd className="m-0 truncate text-body font-title text-fg">{f.value}</dd>
+              <dd className="m-0 break-words text-body font-title text-fg">{f.value}</dd>
             </div>
           ))}
         </dl>
@@ -89,7 +116,7 @@ export type UsageBreakdownItem = {
   label: string;
   /** Formatted amount shown on the right, e.g. "348k" or "$4.20". */
   amount: string;
-  /** Share of the window (0 to 100), shown quietly beside the amount. */
+  /** Share of what was used (0 to 100), shown quietly beside the amount. Matte draws its bar from it; parts without one share what is left evenly. */
   share?: number;
 };
 
@@ -100,10 +127,12 @@ export type UsageWindow = {
   label: string;
   /** Percentage of allowance used (0 to 100). */
   usedPct: number;
-  /** Total tokens or requests used in this window, e.g. "612k of 900k tokens". */
+  /** Total tokens or requests used in this window, e.g. "16.3M of 24M tokens". */
   summary: string;
   /** Quiet reset note, e.g. "Resets in 2h 14m" or "Resets Mon 00:00". */
   reset?: string;
+  /** When there is more, as a plain sentence: "Back to full on Monday". Matte says it in place of `reset`. */
+  back?: string;
   /** Category or model breakdown lines. */
   items: UsageBreakdownItem[];
 };
@@ -111,24 +140,32 @@ export type UsageWindow = {
 export type AllowanceProps = {
   /** Card title, e.g. "Usage". */
   title?: string;
-  /** One or more usage windows (two or three show the Segmented switcher). */
+  /** One or more usage windows. Two or three show the Segmented switcher; Matte has none and shows the one that runs out first, or `windowId`. */
   windows: UsageWindow[];
   /** Controlled active window id. Pair with `onWindowChange`. */
   windowId?: string;
-  /** Initial window id when uncontrolled. Defaults to the first window. */
+  /** Initial window id when uncontrolled. Defaults to the first window. Not read in Matte, which has no switch. */
   defaultWindowId?: string;
-  /** Fires when the person switches windows. */
+  /** Fires when the person switches windows. Never in Matte. */
   onWindowChange?: (id: string) => void;
 };
 
+export type AllowanceBodyProps = Required<Pick<AllowanceProps, "title" | "windows">> & Omit<AllowanceProps, "title" | "windows">;
+
+/** What an agent has left to spend, as one card. */
+export function Allowance({ title = "Usage", ...props }: AllowanceProps) {
+  const Body = byWorld(useMaterial(), { press: AllowancePressBody, matte: AllowanceMatteBody });
+  return props.windows.length ? <Body title={title} {...props} /> : null;
+}
+
 /** The agent's allowance card: one white paper, rolling allowance figure, one ink pill bar, and quiet breakdown lines. */
-export function Allowance({
-  title = "Usage",
+function AllowancePressBody({
+  title,
   windows,
   windowId: controlledId,
   defaultWindowId,
   onWindowChange,
-}: AllowanceProps) {
+}: AllowanceBodyProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
   const { reduced } = useMotionDial();
@@ -216,7 +253,7 @@ export function Allowance({
         {shown.items.length > 0 && (
           <ul className="grid gap-2 pt-0.5 text-small in-[.flat-stage]:gap-1.5">
             {shown.items.map((item) => (
-              <li key={item.label} className="flex items-baseline justify-between gap-3">
+              <li key={item.label} className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <span className="min-w-0 truncate text-fg">{item.label}</span>
                 {item.share !== undefined && (
                   <span aria-hidden="true" data-share="" className="hidden">

@@ -1,6 +1,6 @@
 /**
- * Deployment: where one deploy is, as one small object. A block: a whole screen built from the Matter UI parts, to copy
- * and make your own. Swap the sample deploy and `useBuild` (which plays a script) for your build's stream.
+ * Deployment: where one deploy is, as one small object. A block: a piece for your own page, built from the Matter
+ * UI parts, to copy and make your own. Swap the sample deploy and `useBuild` (which plays a script) for your build's stream.
  *
  * Where it is is the one loud thing: the project's name in ink with the commit in grey mono, and the step names are the
  * progress: the steps behind are in ink, the current one at the title weight, the rest grey. There are no bars. The
@@ -8,19 +8,24 @@
  * position or colour alone. Logs is a ghost button that opens the build log under the steps; Cancel is secondary while
  * it builds. When it is live, Cancel gives way to Redeploy and Visit site, the one primary; after a failure Redeploy is
  * what is left.
+ *
+ * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the title is the news, the steps are one low
+ * bar in colour, and one button is Cancel, then Visit site or Try again.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";
 import { ArrowUpRightIcon, StatusIcon } from "@/components/icons";
 import { LogView, type LogLine } from "@/components/log-view";
+import { byWorld, useMaterial } from "@/motion";
+import { DeploymentMatteBody } from "@/worlds/matte/deployment";
 
 /* ----------------------------------------------------------------- data */
 
 /** The deploy. Point the links at your routes. */
-const DEPLOY = { id: "8f2ka1c", project: "Halo site", domain: "halo.studio" };
+const DEPLOY = { id: "7be04d1", branch: "main", project: "Halo site", domain: "halo.studio" };
 
-/** Set to a line of SCRIPT to play a build that fails there instead of finishing. */
-const FAILS_AT: number | undefined = undefined;
+/** Why a build failed, in one sentence, as Matte says it. Take yours from the error. */
+const REASON = "The home page needs hero.png, and it was not found.";
 
 /** The steps, each one the lines of the script it covers: [first line, one past the last]. */
 const STEPS = [
@@ -32,51 +37,54 @@ const STEPS = [
 
 /** The build's output, in order. useBuild plays it; replace it with your build's stream. */
 const SCRIPT: LogLine[] = [
-  { text: "Cloning github.com/halo-studio/site (branch main, commit 8f2ka1c)" },
+  { text: "Cloning github.com/halo-studio/site (branch main, commit 7be04d1)" },
   { text: "Restored build cache from the last deploy" },
   { text: 'Running "npm ci"' },
   { text: "added 412 packages in 6s", level: "debug" },
   { text: 'Running "npm run build"' },
-  { text: "▲ Next.js 16.3.6" },
+  { text: "▲ Next.js 16.5.3 (Turbopack)" },
   { text: "Creating an optimized production build ..." },
   { text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
   { text: "✓ Compiled successfully in 13.8s" },
-  { text: "Generating static pages (12/12)" },
+  { text: "✓ Generating static pages using 3 workers (12/12) in 1.6s" },
   { text: "Uploading build output: 38 files, 2.1 MB" },
   { text: "Assigning domains: halo.studio, www.halo.studio" },
   { text: "Build completed in 29s. halo.studio is live.", level: "success" },
 ];
 
-/** What the build writes: the whole script, or up to the line it fails at and the error. */
-const PLAYED: LogLine[] = FAILS_AT === undefined ? SCRIPT : [...SCRIPT.slice(0, FAILS_AT), { text: "Build failed. See the lines above.", level: "error" }];
+/** What the build writes when it fails: the script up to that line, then the error. */
+const failing = (at: number): LogLine[] => [...SCRIPT.slice(0, at), { text: "Error: /public/hero.png was not found.", level: "error" }];
 
 /* ----------------------------------------------------------------- the run */
 
+const NONE: LogLine[] = [];
+
 /** Plays the script a line at a time, unevenly, as a real build writes, until it is stopped. Replace it with your build's stream. */
-function useBuild(run: number, stopped: boolean) {
-  const [lines, setLines] = useState<LogLine[]>([]);
+function useBuild(run: number, stopped: boolean, script: LogLine[]) {
+  /* Kept with the run they belong to, so the last run's lines are never counted as this one's. */
+  const [log, setLog] = useState<{ run: number; lines: LogLine[] }>({ run, lines: [] });
   const played = useRef({ n: 0, t: 0 });
   useEffect(() => {
     played.current = { n: 0, t: 0 };
-    setLines([]);
+    setLog({ run, lines: [] });
   }, [run]);
   useEffect(() => {
     if (stopped) return;
     let timer = 0;
     const next = () => {
       const at = played.current;
-      const line = PLAYED[at.n];
+      const line = script[at.n];
       if (!line) return;
       at.t += 0.8 + (at.n % 3) * 1.4;
       const written: LogLine = { ...line, id: at.n, time: `+${at.t.toFixed(1)}s` };
       at.n++;
-      setLines((all) => [...all, written]);
+      setLog((now) => ({ run, lines: [...now.lines, written] }));
       timer = window.setTimeout(next, 260 + (at.n % 4) * 160);
     };
     timer = window.setTimeout(next, 500);
     return () => window.clearTimeout(timer);
-  }, [run, stopped]);
-  return lines;
+  }, [run, stopped, script]);
+  return log.run === run ? log.lines : NONE;
 }
 
 /* ----------------------------------------------------------------- the object */
@@ -91,26 +99,83 @@ function StateMark({ state }: { state: State }) {
   return <StatusIcon status="skipped" size={14} aria-hidden="true" className="shrink-0 text-fg-subtle forced-colors:text-[CanvasText]" />;
 }
 
-export function Deployment() {
-  const logsId = useId();
+export type DeploymentProps = {
+  /** Makes the sample's first build fail after this many lines. The next one finishes. */
+  failsAt?: number;
+};
+
+export type DeploymentBodyProps = {
+  project: string;
+  /** The branch being built, and the commit. */
+  branch: string;
+  commit: string;
+  /** Where it goes live. */
+  domain: string;
+  /** Why it failed, in one sentence. */
+  reason: string;
+  state: State;
+  /** The step it is in, by its place in STEPS. */
+  at: number;
+  /** That step's name. */
+  step: string;
+  /** Every step: its name, and how much of it is behind, 0 to 1. */
+  steps: { label: string; done: number }[];
+  /** How much of the build is behind it, 0 to 1. */
+  progress: number;
+  lines: LogLine[];
+  cancel: () => void;
+  redeploy: () => void;
+  visit: () => void;
+};
+
+export function Deployment({ failsAt }: DeploymentProps) {
   const [run, setRun] = useState(0);
   const [stopped, setStopped] = useState(false);
-  const [showLogs, setShowLogs] = useState(false);
-  const lines = useBuild(run, stopped);
-  const finished = lines.length === PLAYED.length;
-  const state: State = finished ? (FAILS_AT === undefined ? "Ready" : "Failed") : stopped ? "Cancelled" : "Building";
+  const fails = failsAt !== undefined && run === 0;
+  const script = useMemo(() => (fails ? failing(failsAt) : SCRIPT), [fails, failsAt]);
+  const lines = useBuild(run, stopped, script);
+  const finished = lines.length === script.length;
+  const state: State = finished ? (fails ? "Failed" : "Ready") : stopped ? "Cancelled" : "Building";
+  /* How many of the lines are work done: the error a failed build ends on is not. */
+  const done = state === "Failed" ? lines.length - 1 : lines.length;
   /* The step the build is in: the first one not yet written out. A finished build has none; a failed one stops in its step. */
-  const at = state === "Ready" ? STEPS.length : Math.max(0, STEPS.findIndex((step) => lines.length < step.to));
+  const at = state === "Ready" ? STEPS.length : Math.max(0, STEPS.findIndex((step) => done < step.to));
   const redeploy = () => {
     setStopped(false);
     setRun((r) => r + 1);
   };
+  const Body = byWorld(useMaterial(), { press: DeploymentPressBody, matte: DeploymentMatteBody });
+
+  return (
+    <Body
+      project={DEPLOY.project}
+      branch={DEPLOY.branch}
+      commit={DEPLOY.id}
+      domain={DEPLOY.domain}
+      reason={REASON}
+      state={state}
+      at={at}
+      step={STEPS[at]?.label ?? ""}
+      steps={STEPS.map((s) => ({ label: s.label, done: Math.max(0, Math.min(1, (done - s.from) / (s.to - s.from))) }))}
+      progress={done / SCRIPT.length}
+      lines={lines}
+      cancel={() => setStopped(true)}
+      redeploy={redeploy}
+      /* Open your site here. */
+      visit={() => {}}
+    />
+  );
+}
+
+function DeploymentPressBody({ project, state, at, lines, cancel, redeploy, visit }: DeploymentBodyProps) {
+  const logsId = useId();
+  const [showLogs, setShowLogs] = useState(false);
 
   return (
     <section aria-label="Deploy" className="@container w-full max-w-lg min-w-0">
-      <div className="matter-paper grid gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 className="min-w-0 truncate text-h3 text-fg">{DEPLOY.project}</h2>
+      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <h2 className="min-w-0 truncate text-h3 text-fg">{project}</h2>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-small text-fg-subtle">
             <StateMark state={state} />
             {state}
@@ -131,7 +196,7 @@ export function Deployment() {
                   status={past ? "done" : current ? (state === "Failed" ? "failed" : state === "Cancelled" ? "skipped" : "running") : "pending"}
                   size={14}
                   aria-hidden="true"
-                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-fg-muted" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-fg") : "text-fg-subtle")}
+                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-done-mark" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-now-mark") : "text-fg-subtle")}
                 />
                 <span className={past ? "text-fg" : current ? "font-title text-fg" : "text-fg-subtle"}>{step.label}</span>
                 <span className="sr-only">{past ? ", done" : current ? (state === "Failed" ? ", failed" : state === "Cancelled" ? ", stopped" : ", now") : ", waiting"}</span>
@@ -140,13 +205,13 @@ export function Deployment() {
           })}
         </ol>
 
-        <div className="-mx-2 -mb-2 mt-4 flex items-center justify-between gap-3">
+        <div className="-mx-2 -mb-2 mt-4 flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" size="sm" aria-expanded={showLogs} aria-controls={logsId} onClick={() => setShowLogs((v) => !v)}>
             Logs
           </Button>
           <div className="flex items-center gap-2">
             {state === "Building" ? (
-              <Button size="sm" onClick={() => setStopped(true)}>
+              <Button size="sm" onClick={cancel}>
                 Cancel
               </Button>
             ) : (
@@ -155,7 +220,7 @@ export function Deployment() {
                   Redeploy
                 </Button>
                 {state === "Ready" && (
-                  <Button size="sm" variant="primary" icon={<ArrowUpRightIcon />}>
+                  <Button size="sm" variant="primary" icon={<ArrowUpRightIcon />} onClick={visit}>
                     Visit site
                   </Button>
                 )}

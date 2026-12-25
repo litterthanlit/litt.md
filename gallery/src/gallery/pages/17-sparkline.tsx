@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
 import { Table } from "@/components/table";
@@ -25,9 +26,9 @@ import { Stat } from "@/components/stat";
 <Stat
   label="Median build"
   value={41}
-  unit="s"
-  delta="Down 6 s on last week"
-  tone="good"
+  format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+  change="Down 6 s on last week"
+  good="down"
   trend={
     <Sparkline
       label="Median build time, last 14 days"
@@ -110,12 +111,14 @@ function BesideAFigureDemo() {
         <Stat
           label="Deploys this week"
           value={38}
+          good="up"
           change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
         <Stat
           label="Median build"
           value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+          good="down"
           change="Down 6 s on last week"
           trend={<Sparkline label="Median build time, last 14 days" values={BUILD} formatValue={seconds} baseline={45} />}
         />
@@ -124,7 +127,7 @@ function BesideAFigureDemo() {
           value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }}
           trend={<Sparkline label="Uptime, last 14 days" values={UPTIME} hue="teal" formatValue={percent} />}
         />
-        <Stat label="Active projects" value={12} change="Up 2 on last month" />
+        <Stat label="Active projects" value={12} good="up" change="Up 2 on last month" />
       </StatGroup>
     </div>
   );
@@ -311,9 +314,58 @@ function SiteWeekDemo() {
   );
 }
 
+/* The lead: one figure and its line. */
+
+function OneFigureDemo() {
+  /* Matte and Plain draw one series in ink, as their charts do. */
+  const world = useMaterial();
+  const hue = world === "matte" || world === "plain" ? undefined : "blue";
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Deploys this week" value={38} good="up" change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
+    </div>
+  );
+}
+
+function OneTakesDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Takes this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Takes per day, last 14 days" values={TAKES} height={48} />} />
+    </div>
+  );
+}
+
+function OneReadersDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Readers this week" value="1,204" change="Up 86 on last week" trend={<Sparkline label="Readers a day, last 14 days" values={READERS} hue="blue" height={48} />} />
+    </div>
+  );
+}
+
 export default function SparklinePage() {
   return (
     <Page meta={meta} docs={docs}>
+      <Stage
+        title="Under a figure"
+        code="OneFigureDemo"
+        byWorld={{
+          flat: {
+            demo: <OneReadersDemo />,
+            code: "OneReadersDemo",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, in one hue, with a dot on the latest day.",
+          },
+          device: {
+            demo: <OneTakesDemo />,
+            code: "OneTakesDemo",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, lit in the glass's ink, with the latest column the strongest.",
+          },
+        }}
+        caption="The figure says how many and the line says which way, because a sparkline shows shape, not values. It sits in the Stat's trend slot, with the latest day marked. Nothing moves."
+      >
+        <OneFigureDemo />
+      </Stage>
+
       <Stage
         title="Beside a figure"
         code="BesideAFigureDemo"

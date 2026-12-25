@@ -14,10 +14,10 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ParallelAgents, type ParallelAgent } from "@/components/parallel-agents";
 /** The four channels of the standalone dispatch. */
 const DISPATCH_AGENTS: ParallelAgent[] = [
-  { name: "Planner", hue: "sky", state: "working", line: "Map route graph · 14 files", progress: 0.7 },
-  { name: "Coder", hue: "violet", state: "waiting", line: "Approve write: src/session.ts", progress: 0.45 },
-  { name: "Verifier", hue: "bubblegum", state: "queued", line: "Hold before suite run", progress: 0.1 },
-  { name: "Indexer", hue: "amber", state: "failed", line: "Timeout on AST cache", progress: 0 },
+  { name: "Planner", hue: "sky", state: "working", line: "Map route graph · 14 files" },
+  { name: "Coder", hue: "violet", state: "waiting", question: "wants to write src/session.ts" },
+  { name: "Verifier", hue: "bubblegum", state: "queued", line: "Hold before suite run" },
+  { name: "Indexer", hue: "amber", state: "failed", line: "Timeout on AST cache" },
 ];
 
 /** The phases a Device agent passes through, in the order the workstation lists them, with the word a screen reader hears. */

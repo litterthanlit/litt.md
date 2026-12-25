@@ -32,6 +32,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -191,7 +192,22 @@ const WORDS = {
     return lit ? "" : "no words on a Highlight fill";
   }),
 };
-for (const id of ["rack/tabs", "rack/switch", "rack/segmented", "heat/tabs", "heat/switch", "device/file-changes", "device/parallel-agents", "press/env-switch"]) CASES[id] = WORDS;
+for (const id of ["rack/tabs", "rack/switch", "rack/segmented", "heat/tabs", "heat/switch", "device/file-changes", "press/env-switch"]) CASES[id] = WORDS;
+/* The calm crew fills no row, so what forced colors must keep is the edge of each answer: Deny and Allow on every asking agent. */
+const EDGES = {
+  inspect: (pg) => pg.evaluate(() => {
+    const buttons = [...document.querySelectorAll("main [data-body] [data-answer] button")].filter((b) => b.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
+    if (!buttons.length) return "no Deny or Allow on the page";
+    for (const b of buttons) {
+      const s = getComputedStyle(b);
+      const border = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== "none";
+      const outline = parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== "none";
+      if (!border && !outline) return `"${b.getAttribute("aria-label")}" has no edge in forced colors`;
+    }
+    return "";
+  }),
+};
+for (const w of ["press", "device", "rack"]) CASES[`${w}/parallel-agents`] = EDGES;
 const pages = Object.keys(CASES).filter((id) => !only.length || only.includes(id));
 if (!pages.length) { console.error("No pages matched."); process.exit(1); }
 
@@ -221,7 +237,7 @@ function apart([a, b]) {
   return Promise.all([load(a), load(b)]).then(([x, y]) => Math.max(own(x, y), own(y, x)));
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const scratch = await browser.newPage();
 const found = [];
 const seen = [];

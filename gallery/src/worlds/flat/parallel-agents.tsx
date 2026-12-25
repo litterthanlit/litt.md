@@ -45,11 +45,11 @@ export function CrewStateIcon({ state }: { state: CrewState }): ReactNode {
 }
 
 /** One quiet row: the mark, the name in ink and what it is doing in grey. */
-function QuietRow({ agent }: { agent: CrewRow }) {
+function QuietRow({ agent, Mark }: { agent: CrewRow; Mark: (props: { state: CrewState }) => ReactNode }) {
   return (
     <li data-state={agent.state} className="grid min-h-8 min-w-0 grid-cols-[1.375rem_auto_minmax(0,1fr)] items-center gap-x-2.5">
       <span aria-hidden="true" className="grid place-items-center text-fg-muted forced-colors:text-[CanvasText]">
-        <CrewStateIcon state={agent.state} />
+        <Mark state={agent.state} />
       </span>
       <span className="min-w-0 truncate text-body">
         {crewLabel(agent)}
@@ -60,15 +60,30 @@ function QuietRow({ agent }: { agent: CrewRow }) {
   );
 }
 
+/** What another world that shares this body may change. Depth changes nothing. */
+export type CrewSkin = {
+  /** The mark for each state. Without one a working agent has the spinner and the rest Depth's marks. */
+  Mark?: (props: { state: CrewState }) => ReactNode;
+  /** Extra classes on the first agent that asks. */
+  answer?: string;
+  /** Where Deny and Allow end. Without it they run 8px past the words. */
+  buttons?: string;
+  /** Whether an agent that asks also says what its answer touches, in one grey line. */
+  touches?: boolean;
+};
+
+const DEPTH: CrewSkin = {};
+
 /** Depth: what needs you on the paper, the rest folded into one grey line. */
-export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgentsBodyProps) {
-  const { asking, others, summary, said, rowRef, anchorRef, answer } = roster;
+export function ParallelAgentsFlatBody({ roster, className = "", skin = DEPTH, "data-body": as }: ParallelAgentsBodyProps & { skin?: CrewSkin; "data-body"?: "matte" }) {
+  const { asking, others, summary, said, rowRef, anchorRef, answerable, answer } = roster;
   const listId = useId();
   const [open, setOpen] = useState(false);
   const alone = asking.length === 0 && others.length === 1;
   const fold = others.length > 0 && !alone;
+  const Mark = skin.Mark ?? CrewStateIcon;
   return (
-    <div role="group" aria-label="Crew" data-body="flat" data-depth-part="parallel-agents" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
+    <div role="group" aria-label="Crew" data-body="flat" {...(as && { "data-body": as })} data-depth-part="parallel-agents" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 rounded-surface bg-surface-1 p-4 text-fg sm:p-5 forced-colors:border " + className}>
       {asking.map((a, i) => (
         <div
           role="group"
@@ -78,7 +93,7 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
           data-state="waiting"
           data-answer=""
           aria-labelledby={`${listId}-ask-${i}`}
-          className="grid min-w-0 gap-2 outline-none not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3"
+          className={"grid min-w-0 gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus not-first:mt-3 not-first:rounded-t-none not-first:border-t not-first:border-line not-first:pt-3" + (i === 0 && skin.answer ? " " + skin.answer : "")}
         >
           <div className="grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)] items-start gap-x-2.5">
             <span className="grid h-6 place-items-center">
@@ -87,22 +102,25 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
             <span id={`${listId}-ask-${i}`} className="min-w-0 text-body">
               <span className="font-label">{crewLabel(a)}</span> {a.question}
               <span className="sr-only">, {STATE_WORD.waiting}</span>
+              {skin.touches && a.touches && <span id={`${listId}-touches-${i}`} className="block text-small text-fg-muted">{a.touches}</span>}
             </span>
           </div>
-          <div className="-me-2 flex justify-end gap-2">
-            <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
-              Deny
-            </Button>
-            <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
-              Allow
-            </Button>
-          </div>
+          {answerable && (
+            <div className={"flex justify-end gap-2 " + (skin.buttons ?? "-me-2")}>
+              <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} aria-describedby={skin.touches && a.touches ? `${listId}-touches-${i}` : undefined} onClick={() => answer(a, "deny")}>
+                Deny
+              </Button>
+              <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} aria-describedby={skin.touches && a.touches ? `${listId}-touches-${i}` : undefined} onClick={() => answer(a, "allow")}>
+                Allow
+              </Button>
+            </div>
+          )}
         </div>
       ))}
 
       {alone && (
-        <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className="m-0 grid list-none p-0 outline-none">
-          <QuietRow agent={others[0]!} />
+        <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className="m-0 grid list-none rounded-control p-0 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
+          <QuietRow agent={others[0]!} Mark={Mark} />
         </ul>
       )}
 
@@ -123,7 +141,7 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
             <div className="overflow-hidden">
               <ul id={listId} aria-label="Agents" inert={!open} className="m-0 grid list-none gap-0.5 p-0 pt-1">
                 {others.map((a) => (
-                  <QuietRow key={a.name} agent={a} />
+                  <QuietRow key={a.name} agent={a} Mark={Mark} />
                 ))}
               </ul>
             </div>

@@ -10,6 +10,9 @@ export const meta: PageMeta = {
   verbs: ["watch"],
   summary:
     "How a whole divides into its parts. The biggest share is named large above one bar; the rest are shades of one data colour, biggest first, at most four parts and Other. A legend under the bar names each part in grey with its value in ink, so nothing is learned only by pointing.",
+  summaryByWorld: {
+    matte: "How a whole divides into its parts. The biggest share is named large above one bar; each part has its own colour, biggest first, at most four parts and a grey Other. A legend under the bar names each part in grey with its value in ink, so nothing is learned only by pointing.",
+  },
   tiers: ["instant"],
 };
 
@@ -88,7 +91,7 @@ function StorageDemo() {
 function NarrowDemo() {
   return (
     <div className="w-full max-w-[22.375rem]">
-      <Distribution label="Readers by browser" parts={BROWSERS.slice(0, 3)} />
+      <Distribution label="Readers by browser" parts={BROWSERS} />
     </div>
   );
 }
@@ -99,8 +102,13 @@ export default function DistributionPage() {
       <Stage
         title="Readers by browser"
         tier="instant"
-        align="start"
         code="BrowsersDemo"
+        byWorld={{
+          matte: {
+            demo: <BrowsersDemo />,
+            caption: "The biggest share is named large above one bar. Each part has its own colour, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and grey. Every value is written under the bar, and pointing at a part or arrowing along the bar says it again.",
+          },
+        }}
         caption="The biggest share is named large above one bar. The parts are shades of one data colour, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and the lightest. Every value is written under the bar, with nothing to hover."
       >
         <BrowsersDemo />
@@ -109,7 +117,6 @@ export default function DistributionPage() {
       <Stage
         title="In your own unit"
         tier="instant"
-        align="start"
         code="StorageDemo"
         caption="format turns a value into the words you want, here gigabytes. The part you named Other stays the last part and keeps its place at the end however big it is."
       >
@@ -119,7 +126,6 @@ export default function DistributionPage() {
       <Stage
         title="On a phone"
         tier="instant"
-        align="start"
         code="NarrowDemo"
         caption="The bar fills its container and the legend wraps, so a narrow screen loses nothing and a long name truncates before it pushes a value off."
       >

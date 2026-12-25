@@ -10,7 +10,7 @@
  *   never the only place a value is written, because the hidden table lists every one.
  * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
  *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
- *   for a Legend that toggles series and must keep each one's colour; a chart whose series are pinned is named by that
+ *   for a Legend that toggles series and must keep each one's colour; in Matte and Plain a single series is the ink too (worlds/matte/chart.tsx, worlds/plain/chart.tsx); a chart whose series are pinned is named by that
  *   Legend, so it draws none of its own. StackedBarChart gives each part a data hue in the fixed order, since the parts
  *   are the point, up to five (eight under Flat).
  * - Baseline: `baseline` is the value the baseline sits at, zero by default. Give a line its own when it lives far from
@@ -49,10 +49,14 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValueEvent, useTransform } from "motion/react";
 import { byWorld, countText, useExit, useFun, useFunValue, useMaterial, useTransition, useTravel } from "@/motion";
+import { LIMIT_FILL, limitOf, limitWords } from "@/components/icons";
 import { ChartDeviceBody } from "@/worlds/device/chart";
 import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
+import { ChartPlainBody } from "@/worlds/plain/chart";
+import { ChartMatteBody } from "@/worlds/matte/chart";
 import { ChartRackBody } from "@/worlds/rack/chart";
+import { CHIP } from "@/worlds/matte/tooltip";
 
 /* ----------------------------------------------------------------- types */
 
@@ -96,7 +100,7 @@ const AXIS = 28; // room under the plot for the two end labels
 const MAX_BAR = 32;
 const HEIGHT = 200; // the chart's height in px, end labels included
 const INSET = 4; // a line starts and ends this far in, so its end dot is not clipped
-type World = "press" | "flat" | "device" | "rack" | "heat";
+type World = "press" | "flat" | "device" | "rack" | "heat" | "plain" | "matte";
 /** The room a body keeps above the plot. */
 type Frame = { top: number };
 const FRAME: Record<World, Frame> = {
@@ -105,6 +109,8 @@ const FRAME: Record<World, Frame> = {
   device: { top: 44 }, // the readout sits on the bezel above the screen
   rack: { top: TOP },
   heat: { top: TOP },
+  plain: { top: TOP },
+  matte: { top: TOP },
 };
 const MAX_RAIL = 8; // a stacked column: a rail, not a block
 const RAIL_GAP = 2; // air between the segments of a stacked column, the Breakdown's
@@ -145,23 +151,25 @@ type Paint = { rest: string; strong: string; stroke: string; marker: string; edg
 
 /** The ink: a single series in Rack, where the data colour would be taken for the accent. At 55% at rest and full when emphasised. */
 const INK: Paint = { rest: FILL[1]!, strong: FILL[0]!, stroke: STROKE[0]!, marker: STROKE[0]!, edge: false };
+/** The same ink beside a second series: full strength, as a line already is, so the two bars are not two greys. */
+const INK_FIRST: Paint = { ...INK, rest: FILL[0]! };
 /** The grey of a second series: the foreground at 40%, a mark that reaches 3:1 on every surface. */
 const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)]", strong: "fill-[color-mix(in_oklab,var(--fg)_55%,transparent)]", stroke: mix(40), marker: mix(55), edge: false };
 
 /**
  * One paint per series. A pinned `hue` keeps its hue (and its dash, so color is never the only signal). Otherwise the
- * first series is the data colour (the ink in Rack) and every other one is grey. `ordered` (a stack) hands unpinned
+ * first series is the data colour (the ink in Rack, Plain and Matte) and every other one is grey. `ordered` (a stack) hands unpinned
  * series the next hue in the fixed order instead.
  */
-function paints(series: ChartSeries[], rack: boolean, ordered: boolean, slots: number): Paint[] {
+function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number): Paint[] {
   let next = 0;
   return series.map((s, j) => {
-    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !rack ? "blue" : undefined);
+    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !inked ? "blue" : undefined);
     if (hue) {
       const [rest, strong, stroke, marker] = HUE_PAINT[hue];
       return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
     }
-    return j === 0 ? INK : GREY;
+    return j > 0 ? GREY : series.length > 1 ? INK_FIRST : INK;
   });
 }
 
@@ -245,7 +253,8 @@ function useWidth() {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+    /* The laid-out width: inside a scaled preview or a dialog growing in, the box on screen is another size. */
+    const read = () => setWidth(Math.floor(parseFloat(getComputedStyle(el).width) || 0));
     read();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(read);
@@ -275,12 +284,11 @@ function ChartCore({
   const height = HEIGHT;
   const material = useMaterial();
   /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
-  const slots = byWorld(material, { press: 5, flat: 8 });
-  const paint = useMemo(() => paints(series, material === "rack", stacked, slots), [series, material, stacked, slots]);
+  const slots = byWorld(material, { press: 5, flat: 8, matte: 5 });
+  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots), [series, material, stacked, slots]);
   /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
   const named = series.some((s) => s.hue);
-  /* A world without a chart body of its own (Plain) draws Press's (byWorld). */
-  const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat" });
+  const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat", plain: "plain", matte: "matte" });
   const [boxRef, width] = useWidth();
   const g = useMemo(() => layout(width, height, labels, series, stacked, kind === "line", baseline, FRAME[body]), [width, height, labels, series, stacked, kind, baseline, body]);
   const value = (s: ChartSeries, i: number) => s.values[i] ?? 0;
@@ -357,9 +365,11 @@ function ChartCore({
   const tipCx = active === null ? 0 : g.cx(active);
 
   const enter = useTransition("responsive");
+  /* In Matte the large value already answers for one series, so only several get a label, the shared one. */
+  const tip = byWorld(body, { press: { one: true, look: TIP }, matte: { one: false, look: CHIP } });
   const empty = n === 0 || series.length === 0;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
-  const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody });
+  const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody, plain: ChartPlainBody, matte: ChartMatteBody });
   const marks = bars ? (
     <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} enter={enter} />
   ) : kind === "stack" ? (
@@ -377,7 +387,7 @@ function ChartCore({
       <div className="mb-4 grid gap-1">
         <span className="text-small text-fg-subtle">{label}</span>
         {large !== null && body !== "device" && (
-          <p aria-hidden="true" className="flex items-baseline gap-2">
+          <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
             <span className="text-small text-fg-subtle">{labels[shown!]}</span>
           </p>
@@ -464,8 +474,8 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {active !== null && (
-                <Tip key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
+              {active !== null && (tip.one || many) && (
+                <Tip look={tip.look} key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}
                     series={series}
@@ -868,7 +878,9 @@ function Legend({ series, kind, paint }: { series: ChartSeries[]; kind: Kind; pa
 
 /* ----------------------------------------------------------------- tooltip */
 
-function Tip({ cx, markTop, height, width, children }: { cx: number; markTop: number; height: number; width: number; children: ReactNode }) {
+const TIP = "rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight";
+
+function Tip({ cx, markTop, height, width, look, children }: { cx: number; markTop: number; height: number; width: number; look: string; children: ReactNode }) {
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
@@ -886,7 +898,7 @@ function Tip({ cx, markTop, height, width, children }: { cx: number; markTop: nu
     >
       <motion.div
         ref={ref}
-        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight"
+        className={"origin-bottom " + look}
         initial={{ opacity: 0, scale: 0.98, y: travel / 4 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: enter }}
         exit={{ opacity: 0, scale: 0.98, transition: exit }}
@@ -996,8 +1008,12 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const id = useId();
   const share = (v: number) => (max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0);
   const percent = share(value);
-  const reading = valueText ?? `${Math.round(percent)}%`;
-  const fill = hue ? METER_FILL[hue] : "bg-fg";
+  /* Matte says when a limit is close. Steps are a count of things done, where the last one is good news. */
+  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !(steps && steps > 1);
+  const limit = warns ? limitOf(value, max) : null;
+  const left = warns ? limitWords(value, max) : null;
+  const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");
+  const fill = limit ? LIMIT_FILL[limit] : hue ? METER_FILL[hue] : "bg-fg";
   const count = steps && steps > 1 ? Math.round(steps) : 0;
   const filled = Math.round((percent / 100) * count);
   const aim = target === undefined ? null : share(target);
@@ -1030,7 +1046,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
     return () => runs.forEach((r) => r?.stop());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the arrival plays on mount only
   }, []);
-  const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) : reading;
+  const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) + (left ? `, ${left}` : "") : reading;
 
   return (
     <div className={"grid gap-2 " + className}>

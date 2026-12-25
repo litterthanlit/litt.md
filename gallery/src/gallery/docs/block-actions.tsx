@@ -3,10 +3,22 @@
  * Install, and its source on GitHub beside About.
  */
 import { ArrowUpRightIcon } from "@/components/icons";
+import { worldPageOf, type MaterialInfo } from "../look";
 import { CodeBlock } from "./code-block";
 import { CopyButton, ghostSm } from "./copy";
 import { installCommand, sourceUrl } from "./copy-prompt";
 import "./part-docs.css";
+
+/** What a host sets for the world a page is drawn in, said under the install command. Part pages say it too. */
+export function WorldSetting({ world }: { world: MaterialInfo }) {
+  return world.attribute ? (
+    <>
+      Set <code>data-material="{world.attribute}"</code> on <code>&lt;html&gt;</code> to enable {world.name}.
+    </>
+  ) : (
+    <>{`${world.name} is the default, so nothing goes on <html>.`}</>
+  );
+}
 
 export default function BlockActions({ block, show }: { block: string; show: "copy" | "command" | "source" }) {
   if (show === "copy")
@@ -15,6 +27,7 @@ export default function BlockActions({ block, show }: { block: string; show: "co
         <CopyButton text={installCommand(block)}>Copy install</CopyButton>
       </div>
     );
+  const world = worldPageOf(location.pathname, location.hash);
   if (show === "command")
     return (
       <div className="part-doc-sections">
@@ -23,6 +36,13 @@ export default function BlockActions({ block, show }: { block: string; show: "co
             Install
           </h2>
           <CodeBlock code={installCommand(block)} lang="shell" label="Install command" className="doc-example" />
+          {world && (
+            <div className="doc-setup">
+              <p>
+                <WorldSetting world={world} />
+              </p>
+            </div>
+          )}
         </section>
       </div>
     );

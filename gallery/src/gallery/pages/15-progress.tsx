@@ -52,15 +52,17 @@ export const docs: PageDocs = {
 };
 
 const MB = 8;
+const PAUSED = 3.2;
 
 /** A pretend upload: a few hundred kB at a time, unevenly, as a real one goes. */
 function UploadDemo() {
   const [run, setRun] = useState(0);
-  const [sent, setSent] = useState<number | undefined>(undefined);
+  const [sent, setSent] = useState<number | undefined>(PAUSED);
   useEffect(() => {
     if (!run) return;
-    setSent(undefined);
-    let at = 0;
+    /* The first press carries on from where it paused. Later ones start over, with nothing known for a moment. */
+    let at = run === 1 ? PAUSED : 0;
+    setSent(run === 1 ? PAUSED : undefined);
     const steps = [0.4, 0.9, 0.3, 1.1, 0.7, 1.4, 0.6, 1.2, 0.9, 0.5];
     let i = 0;
     const tick = () => {
@@ -68,7 +70,7 @@ function UploadDemo() {
       setSent(at);
       if (at < MB) timer = window.setTimeout(tick, 280);
     };
-    let timer = window.setTimeout(tick, 1400); // a moment before the first byte, while the value is not known
+    let timer = window.setTimeout(tick, run === 1 ? 280 : 1400); // a moment before the first byte, while the value is not known
     return () => window.clearTimeout(timer);
   }, [run]);
 
@@ -76,18 +78,16 @@ function UploadDemo() {
   return (
     <div className="grid w-full max-w-sm gap-6">
       <div className="min-h-12">
-        {run > 0 && (
-          <Progress
-            key={run}
-            label={sent === undefined ? "Waiting for the first bytes" : "Uploading brief.pdf"}
-            value={sent}
-            max={MB}
-            format={(v, max) => `${v.toFixed(1)} of ${max} MB`}
-          />
-        )}
+        <Progress
+          key={run}
+          label={run === 0 ? "brief.pdf, paused" : sent === undefined ? "Waiting for the first bytes" : "Uploading brief.pdf"}
+          value={sent}
+          max={MB}
+          format={(v, max) => `${v.toFixed(1)} of ${max} MB`}
+        />
       </div>
       <Button size="sm" className="justify-self-start" disabled={run > 0 && !finished} onClick={() => setRun((r) => r + 1)}>
-        {run ? "Upload again" : "Upload"}
+        {run ? "Upload again" : "Resume"}
       </Button>
     </div>
   );
@@ -109,17 +109,16 @@ export default function ProgressPage() {
       <Stage
         title="An upload"
         tier="instant"
-        align="start"
         code="UploadDemo"
         byWorld={{
           device: {
             demo: <UploadDemo />,
             code: "UploadDemo",
             caption:
-              "Press Upload. For a moment nothing is known, the reels sit at the start and the label says what is going on, then they turn as the bytes go: the left reel empties and speeds up while the right fills and slows, because the tape moves at one pace. At the end it says Done and the row goes.",
+              "The upload waits, paused part way. Press Resume and the reels turn as the bytes go: the left reel empties and speeds up while the right fills and slows, because the tape moves at one pace. At the end it says Done and the row goes. Upload again starts from nothing: the reels sit at the start and the label says what is going on.",
           },
         }}
-        caption="Press Upload. For a moment nothing is known, so the bar moves and the label says what is happening. Then it fills as the bytes go, a transform on the instant tier, and the reading counts in tabular figures. At the end the reading says Done in words, a screen reader hears it once, and the row goes a moment later."
+        caption="The upload waits, paused part way. Press Resume and the bar fills as the bytes go, a transform on the instant tier, and the reading counts in tabular figures. At the end the reading says Done in words, a screen reader hears it once, and the row goes a moment later. Upload again starts from nothing: the bar moves and the label says what is happening."
       >
         <UploadDemo />
       </Stage>
@@ -127,7 +126,6 @@ export default function ProgressPage() {
       <Stage
         title="Not known, and under way"
         tier="instant"
-        align="start"
         code="StatesDemo"
         caption="With no number the bar moves and the words say what is happening; there is no spinner as well. With a number the reading says how far, in words or a percent."
       >

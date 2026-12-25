@@ -28,6 +28,8 @@
  *             can't be copied, so importing them is an error.
  *   packages  npm packages imported by those files, by package name.
  *
+ * It writes src/generated/parts.ts too (gen-parts.mjs): the part ids, and what each block and screen is made with.
+ *
  * It also writes src/generated/changelog.json, the parsed gallery/CHANGELOG.md, for the Changelog page.
  *
  * It fails (exit 1, naming the file and export) on anything it can't resolve,
@@ -38,6 +40,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { readChangelog } from "./changelog.mjs";
+import { writeParts } from "./gen-parts.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repo = path.resolve(root, "..");
@@ -463,6 +466,7 @@ function main() {
     docs[stem] = { stem, file: rel(file), exports, ...closure(file) };
   }
   writeChangelog();
+  writeParts({ check });
   const text = JSON.stringify(docs, null, 2) + "\n";
   const dest = rel(outFile).replace(/^gallery\//, "");
   const summary = `${stems.length} files, ${nExports} exports, ${nProps} props`;

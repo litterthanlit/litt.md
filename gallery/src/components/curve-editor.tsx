@@ -108,7 +108,9 @@ const pathOf = ([x1, y1, x2, y2]: CubicBezier) => `M${point(0, 0)}C${point(x1, y
 /* ----------------------------------------------------------------- styles */
 
 const well = "relative w-full touch-none select-none overflow-hidden rounded-surface forced-colors:border ";
-const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none";
+/* Depth's ground is the well's own grey, so off paper the well is paper: white, with a soft lift. */
+const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+  "[[data-material=flat]_&:not(:is(.matter-paper,.matter-raised)_*)]:[--cut:var(--surface-1)] [[data-material=flat]_&:not(:is(.matter-paper,.matter-raised)_*)]:shadow-(--block-lift)!";
 const wellOff = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 const thumb = "pointer-events-none absolute block size-5 -translate-x-1/2 rounded-pill forced-colors:border ";
 const thumbUp = "-translate-y-1/2 bg-cap shadow-(--cap-lift) forced-colors:bg-[Highlight]";

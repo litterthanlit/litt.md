@@ -4,7 +4,7 @@
  *
  * - The search is a grey well that runs edge to edge across the top, 48px tall, with no padding round it: a magnifier,
  *   the words, and an esc keycap on the right (a Cancel button on a touch screen instead). No line under it.
- * - Rows are 42px tall at the 14px control corner, 12px apart from their icon, with no lines between groups, only a
+ * - Rows are 42px tall, 44px under a finger, at the 14px control corner, 12px apart from their icon, with no lines between groups, only a
  *   quiet 13px group label. The row under the keys or the hand is the grey well (--matte-well, never blue) with its words
  *   in the ink, and a ↵ keycap says what Enter will do. Its shortcut is a small grey keycap: paper, a 0.5px ring, 12px words.
  *   An icon is grey (--matte-icon). The blue keyboard ring of the other worlds is not drawn: the words and the ↵ say which.
@@ -88,7 +88,7 @@ export function CommandPanelMatteBody({
           {glide.highlight}
           {sections.map((s) => (
             <div key={s.id} role="group" aria-labelledby={`${uid}-g-${s.id}`}>
-              <div id={`${uid}-g-${s.id}`} className="flex h-8 items-end px-3 pb-1 text-small font-normal text-fg-muted">
+              <div id={`${uid}-g-${s.id}`} className={s.hideHeading ? "sr-only" : "flex h-8 items-end px-3 pb-1 text-small font-normal text-fg-muted"}>
                 <span className="truncate">{s.heading}</span>
               </div>
               {s.rows.map((r) => {
@@ -107,7 +107,7 @@ export function CommandPanelMatteBody({
                       onSelect(r);
                     }}
                     className={
-                      "group/opt relative flex h-(--matte-h-row) scroll-mt-8 scroll-mb-2 cursor-pointer items-center gap-3 rounded-control px-3 text-body font-normal text-(--matte-text) " +
+                      "group/opt relative flex h-(--matte-h-row) pointer-coarse:h-11 scroll-mt-8 scroll-mb-2 cursor-pointer items-center gap-3 rounded-control px-3 text-body font-normal text-(--matte-text) " +
                       "matter-press data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
                       "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]"
                     }
@@ -118,8 +118,9 @@ export function CommandPanelMatteBody({
                     <span className="min-w-0 truncate">
                       {r.fallback ? <RowLabel row={r} query={query} /> : r.label}
                     </span>
+                    {r.note && <span className="ml-auto shrink-0 pl-4 text-small text-fg-muted">{r.note}</span>}
                     {!coarse && (r.shortcut || on) && (
-                      <span className="ml-auto flex shrink-0 items-center gap-2 pl-4">
+                      <span className={"flex shrink-0 items-center gap-2 " + (r.note ? "" : "ml-auto pl-4")}>
                         {r.shortcut && <Kbd>{r.shortcut}</Kbd>}
                         {on && !r.disabled && (
                           <span aria-hidden="true" className="[&_kbd]:text-fg">

@@ -83,14 +83,7 @@ function TeamDemo() {
   const [state, setState] = useState<AgentMarkState>("idle");
   return (
     <div className="grid w-full max-w-2xl justify-items-center gap-6">
-      <div className="max-w-full overflow-x-auto">
-        <Segmented
-          label="State"
-          value={state}
-          onValueChange={setState}
-          options={AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }))}
-        />
-      </div>
+      <Segmented label="State" value={state} onValueChange={setState} options={AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }))} />
       <ul className="m-0 grid w-full list-none grid-cols-2 gap-4 p-0 sm:grid-cols-4">
         {AGENTS.map((a) => (
           <li

@@ -37,7 +37,7 @@ const shown = series.filter((s) => !hidden.includes(s.name)).map((s) => ({ ...s,
 <BarChart label="Activity per week" labels={["W1", "W2", "W3", "W4"]} series={shown} />
 
 // A reading after each name, such as its total. Pin a hue so a kind keeps its color across the page.
-<Legend label="Kinds" items={[{ name: "Video", hue: "violet", value: "58 GB" }, { name: "Images", hue: "teal", value: "24 GB" }]} />`,
+<Legend label="Kinds" items={[{ name: "Video", hue: "violet", value: "58 GB" }, { name: "Images", hue: "amber", value: "24 GB" }]} />`,
   use: [
     "A chart has two to five series and the reader wants to compare a few of them, or take one out of the way.",
     "One choice of series drives several views at once, such as a chart and a table under it. The Legend holds the hidden list and you pass the shown series to each.",
@@ -78,7 +78,8 @@ const ACTIVITY: ChartSeries[] = [
 /* ---------------------------------------------------------------- demos */
 
 function ChartDemo() {
-  const items: LegendItem[] = ACTIVITY.map((s) => ({ name: s.name }));
+  /* Rollbacks is pinned to rose: Matte draws teal and violet alike, so two of the four would look the same. */
+  const items: LegendItem[] = ACTIVITY.map((s) => ({ name: s.name, hue: s.name === "Rollbacks" ? "rose" : undefined }));
   const hues = legendHues(items);
   const [hidden, setHidden] = useState<string[]>([]);
   /* Pin each series' hue from the whole list, so Previews stays amber when Builds is hidden. */
@@ -118,7 +119,7 @@ function PinnedDemo() {
         label="Kinds of file"
         items={[
           { name: "Video", hue: "violet", value: "58 GB" },
-          { name: "Images", hue: "teal", value: "24 GB" },
+          { name: "Images", hue: "rose", value: "24 GB" },
           { name: "Documents", value: "6 GB" },
           { name: "Fonts", value: "3 GB" },
         ]}
@@ -127,7 +128,7 @@ function PinnedDemo() {
         label="Kinds of file this week"
         defaultHidden={["Documents"]}
         items={[
-          { name: "Images", hue: "teal", value: "4.2 GB" },
+          { name: "Images", hue: "rose", value: "4.2 GB" },
           { name: "Documents", value: "1.1 GB" },
           { name: "Fonts", value: "0.4 GB" },
         ]}
@@ -295,7 +296,7 @@ export default function LegendPage() {
               "Two banks of keys for one card, the whole of it and this week. Under Device a kind takes no hue: its word names it and its lamp is the ink. These two drive nothing, so each holds its own hidden list.",
           },
         }}
-        caption="Pin a hue and a kind keeps it across the page. Images are teal in both rows, and the kinds without a pin take the next hues in the fixed order. These two drive nothing, so each holds its own hidden list."
+        caption="Pin a hue and a kind keeps it across the page. Images keep one hue in both rows, and the kinds without a pin take the next hues in the fixed order. These two drive nothing, so each holds its own hidden list."
       >
         <PinnedDemo />
       </Stage>

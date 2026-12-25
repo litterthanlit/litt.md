@@ -21,6 +21,67 @@
   font-display: swap;
 }
 
+/* Geist Mono, Inter and Saira, served from here like Geist: a page that waits on a font host can hang. The files are
+   Google Fonts' own variable subsets. */
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/geist-mono-symbols2.woff2") format("woff2");
+  unicode-range: U+2000-2001, U+2004-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/geist-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Saira";
+  font-style: normal;
+  font-weight: 400 600;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("./fonts/saira-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Saira";
+  font-style: normal;
+  font-weight: 400 600;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src: url("./fonts/saira-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* The wordmark stays the same across all seven world typefaces. */
 .matter-wordmark {
   display: inline-flex;
@@ -87,14 +148,37 @@
   }
 }
 
-/* The ground under a shown part (stageGround in kit.tsx). A step off the page in most worlds. Depth's page is white and
-   its well is too, so its ground is one soft grey its glass and its tracks both show on, no darker, or a Tag's words fall under 4.5:1; Matte's parts are drawn for
-   paper, so theirs is a lifted sheet, or the darker grey under a part that is paper itself; Plain has lines, not fills. */
-.stage-ground { background-color: var(--well); }
-[data-material="flat"] .stage-ground { background-color: color-mix(in oklab, var(--canvas), var(--fg) 4%); }
-[data-material="matte"] .stage-ground { background-color: var(--surface-1); box-shadow: var(--block-lift); }
-[data-material="matte"] .stage-ground-paper { background-color: color-mix(in oklab, var(--canvas), var(--fg) 5%); box-shadow: none; }
-[data-material="plain"] .stage-ground { background-color: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+/* The site's own page is white by day in every world, and the world keeps its own colours by night. light-dark() follows
+   the colour scheme, so a chosen theme and the system's one are one rule. The world's own tokens are kept aside on body
+   first, for the boxes to take back. */
+body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --world-surface-2: var(--surface-2); --world-surface-3: var(--surface-3); --world-line: var(--line); }
+:root .site-page {
+  --canvas: light-dark(white, var(--world-canvas));
+  --surface-1: light-dark(white, var(--world-surface-1));
+  --surface-2: light-dark(#f3f3f3, var(--world-surface-2)); /* matter-allow: the site's own greys, which no world's tokens hold */
+  --surface-3: light-dark(#f6f6f6, var(--world-surface-3)); /* matter-allow: the site's own greys, which no world's tokens hold */
+  --line: light-dark(#ebebeb, var(--world-line)); /* matter-allow: the site's own greys, which no world's tokens hold */
+  --flat-study-ground: light-dark(white, var(--world-canvas));
+  background-color: light-dark(white, var(--world-canvas));
+}
+
+/* The box a part is shown in (stageGround in kit.tsx) is the world itself: its canvas and surfaces, so each box keeps
+   its world's colour. Three differ by day: Depth's and Plain's canvas is white, so theirs is one soft grey (no darker,
+   or a Tag's words fall under 4.5:1), and Rack's is a shade lighter than its canvas. By night every box is a step up
+   from the page with a hairline round it, which leaves Matte's paper lighter than the box it is on. */
+.stage-ground {
+  --canvas: var(--world-canvas);
+  --surface-1: var(--world-surface-1);
+  --surface-2: var(--world-surface-2);
+  --surface-3: var(--world-surface-3);
+  --line: var(--world-line);
+  --ground-day: var(--world-canvas);
+  background-color: light-dark(var(--ground-day), color-mix(in oklab, var(--world-canvas), var(--fg) 4%));
+  box-shadow: inset 0 0 0 1px light-dark(transparent, var(--world-line));
+}
+[data-material="flat"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 4%); }
+[data-material="plain"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 3%); }
+[data-material="rack"] .stage-ground { --ground-day: #d4d4d4; } /* matter-allow: Rack's box, a shade lighter than its canvas, gallery only */
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. */
@@ -136,14 +220,13 @@
   background-color: transparent;
 }
 
-/* Matte's three Geist weights: 380 for body, 450 for titles, 300 for the one big figure. Weight by role (R8) holds
-   400, 500 and 600 in the shipped tokens, so the gallery sets the three here from tokens.css's --matte-w-* values (named
-   without "weight", which the check reads); the registry stylesheet keeps 400 and 500 until R8 is amended. */
+/* Matte's Geist weights for text (380) and titles (450). Weight by role (R8) holds 400, 500 and 600 in the shipped
+   tokens, so the gallery sets these two here from tokens.css's --matte-w-* values (named without "weight", which the
+   check reads); the registry stylesheet keeps 400 and 500. The one big figure's 380 ships in tokens.css itself. */
 /* Doubled, as the matte block is, so these beat it. */
 :root[data-material="matte"][data-material="matte"],
 [data-material="matte"][data-material="matte"] {
   --weight: var(--matte-w-body);
   --weight-title: var(--matte-w-title);
   --weight-label: var(--matte-w-title);
-  --type-figure-weight: var(--matte-w-figure);
 }

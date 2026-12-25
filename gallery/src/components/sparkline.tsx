@@ -10,7 +10,9 @@
  *   curves in), and the latest value a raised bead
  *   (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
  *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
- *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it.
+ *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it. Matte
+ *   (worlds/matte/sparkline.tsx) is an ink line with a small dot on the paper. Plain (worlds/plain/sparkline.tsx) is a
+ *   1.5px ink line with a square on the latest value.
  * - Marks (Flat): a 2px line with round joins and caps, and a dot on the latest point so today is the strongest mark, as
  *   in the Chart. The dot is 4px in radius (8px across) on a 2px ring in the surface color, so it reads on a busy row and
  *   the line does not run into it. No area fill, no gradient, no glow (R2). Press keeps the line and swaps the dot for
@@ -31,7 +33,8 @@
  *   box and adds nothing to its size, so a box in a table cell or a flex row can still shrink: give that box a width (a
  *   `w-32` wrapper), because a cell sizes itself from its content and an empty box has none.
  * - Accessibility: the SVG is `role="img"` named by a summary ("Median build time, last 14 days: from 44 s to 41 s,
- *   low 37 s, high 46 s", from `formatValue`), the same in every world. It is not interactive: no tab stop, no tooltip.
+ *   low 37 s, high 46 s", from `formatValue`), the same in every world. It is not interactive: no tab stop, no tooltip, except in
+ *   Matte, where pointing, dragging or arrowing says each value (worlds/matte/tooltip.tsx).
  *   Because it shows shape and not values, the exact figure belongs beside it, in a Stat or a table cell.
  * - Motion: none. New data redraws at once. In fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on) the
  *   line draws itself on arrival at a steady hand and the dot (Press: the bead) lands as the pen reaches it; each then
@@ -45,6 +48,8 @@ import { SparklineFlatBody } from "@/worlds/flat/sparkline";
 import { SparklineDeviceBody } from "@/worlds/device/sparkline";
 import { SparklineRackBody } from "@/worlds/rack/sparkline";
 import { SparklineHeatBody } from "@/worlds/heat/sparkline";
+import { SparklinePlainBody } from "@/worlds/plain/sparkline";
+import { SparklineMatteBody } from "@/worlds/matte/sparkline";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type SparklineHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -119,6 +124,8 @@ export type SparklineProps = {
   min?: number;
   /** The value at the top of the box. Fix it, with `min`, so sparklines in a column compare. Default: the highest value. */
   max?: number;
+  /** A name or day for each value, in the same order: "Mon 6". Matte's label says it with the number when a value is pointed at. */
+  labels?: string[];
   /** Replaces the generated summary that names the image, such as "Median build time, last 14 days: from 44 s to 41 s, low 37 s, high 46 s". */
   summary?: string;
   /** The surface the sparkline sits on, which the ring behind the dot matches. Cards, tiles and table rows are surface-1. */
@@ -135,8 +142,12 @@ export type SparklineBodyProps = {
   width: number;
   /** The caller's height, which every body's box keeps. */
   height: number;
+  /** What it shows. */
+  label: string;
   /** The summary that names the image. */
   text: string;
+  /** Each value's name (empty without `labels`) and written number, for a body that answers a pointer. */
+  points: { name: string; value: string }[];
   /** The finite values, oldest first; the last is the latest. */
   data: number[];
   /** Where a value sits between 0 at the bottom of the box and 1 at the top, held at the edge outside a fixed scale. */
@@ -244,6 +255,7 @@ export function Sparkline({
   baseline,
   min,
   max,
+  labels,
   summary,
   surface = "surface-1",
   className = "",
@@ -269,7 +281,7 @@ export function Sparkline({
         : `${label}: from ${fmt(data[0]!)} to ${fmt(data[n - 1]!)}, low ${fmt(Math.min(...data))}, high ${fmt(Math.max(...data))}` +
           (goal === undefined ? "" : `, baseline ${fmt(goal)}`));
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: SparklineFlatBody, device: SparklineDeviceBody, rack: SparklineRackBody, heat: SparklineHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: SparklineFlatBody, device: SparklineDeviceBody, rack: SparklineRackBody, heat: SparklineHeatBody, plain: SparklinePlainBody, matte: SparklineMatteBody });
 
   return (
     <Body
@@ -278,6 +290,8 @@ export function Sparkline({
       height={height}
       text={text}
       data={data}
+      points={values.flatMap((v, i) => (Number.isFinite(v) ? [{ name: labels?.[i] ?? "", value: fmt(v) }] : []))}
+      label={label}
       at={at}
       goal={goal === undefined ? null : at(goal)}
       hued={hue !== undefined}

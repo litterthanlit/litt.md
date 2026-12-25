@@ -31,7 +31,7 @@ export const docs: PageDocs = {
 // A thought loaded from history: not active. It reads "Thought" and starts closed.
 <Thinking>
   <p>The deploy log stops at the image step.</p>
-  <p>Eleven of the images are over 6 MB.</p>
+  <p>One file still imports the old font.</p>
 </Thinking>
 
 // Your own control of the open state.
@@ -69,14 +69,14 @@ export const docs: PageDocs = {
 /* ---------------------------------------------------------------- the studio's thoughts */
 
 const LIVE_REASONING = [
-  "The deploy log stops at the image step. The build ran for 41 seconds and was then killed, which usually means it ran out of memory and the code is fine.",
-  "The Atlas portfolio has 38 case study images, and 11 of them are over 6 MB. The resize step opens all of them at once.",
-  "Two fixes would work: resize four images at a time, or export the originals smaller. The first changes the build config, and that is your call. The second is safe to suggest.",
-  "I will list the biggest files first, so the answer can name them.",
+  "The Halo build stops six seconds in, before it compiles a page. The log says it can't resolve @fontsource/inter/400.css, which is a missing package and not a fault in the code.",
+  "One file imports it: src/app/layout.tsx. The studio took the package out when it moved the site to Geist, and this line was left behind.",
+  "Two fixes would work: put the old package back, or point the layout at Geist. The first brings back a font the site no longer uses. The second is two lines.",
+  "I will check that nothing else imports Inter first, so the answer can say this is the only one.",
 ];
 
 const LIVE_ANSWER =
-  "The build ran out of memory while it resized the case study images. Eleven of them are over 6 MB. Export those at 2400px wide and the deploy should pass.";
+  "The layout still imports Inter from a package the studio removed. Nothing else does, so point it at Geist and the build should pass.";
 
 const LONG_REASONING = [
   "The Northwind site has two blog collections: Journal, with 64 posts, and Case studies, with 12. The request is to move both into one collection called Stories and keep every URL working.",
@@ -92,10 +92,10 @@ const LONG_REASONING = [
 const HISTORY = [
   {
     reasoning: [
-      "The Halo hero is a video of 18 MB that loads before the headline. On a phone that is most of the first load.",
-      "A poster image with the video loading on interaction would keep the look and cut the first load to under 2 MB.",
+      "The sharing picture for halo.studio is 2.4 MB. A phone downloads it whole just to show a link in a message.",
+      "At 1200 by 630 as a JPEG it would look the same in a preview and weigh about 200 KB.",
     ],
-    answer: "The Halo hero video is 18 MB and loads before the text. Show a poster first and load the video when someone taps it.",
+    answer: "The sharing picture is 2.4 MB, so links to halo.studio are slow to show a preview. Save it as a JPEG at 1200 by 630.",
   },
   {
     reasoning: [
@@ -147,15 +147,30 @@ function LiveTurn() {
           <p key={i}>{paragraph}</p>
         ))}
       </Thinking>
-      {!thinking && <p className="text-body text-fg-muted">{LIVE_ANSWER}</p>}
+      {!thinking && <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">{LIVE_ANSWER}</p>}
     </div>
   );
 }
 
-function LiveDemo() {
+/** A turn at rest: the thought is done and left open to read, with its answer under it. */
+function SettledTurn({ reasoning, answer }: { reasoning: string[]; answer: string }) {
+  const [open, setOpen] = useState(true);
   return (
-    <div className="w-full max-w-xl">
-      <LiveTurn />
+    <div className="grid w-full content-start gap-3">
+      <Thinking open={open} onOpenChange={setOpen}>
+        {reasoning.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </Thinking>
+      <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">{answer}</p>
+    </div>
+  );
+}
+
+function LiveDemo({ replayed = false }: { replayed?: boolean }) {
+  return (
+    <div className="grid min-h-80 w-full max-w-xl content-start">
+      {replayed ? <LiveTurn /> : <SettledTurn reasoning={LIVE_REASONING} answer={LIVE_ANSWER} />}
     </div>
   );
 }
@@ -170,7 +185,7 @@ function HistoryDemo() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </Thinking>
-          <p className="text-body text-fg-muted">{turn.answer}</p>
+          <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">{turn.answer}</p>
         </div>
       ))}
     </div>
@@ -186,7 +201,7 @@ function LongDemo() {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </Thinking>
-      <p className="text-body text-fg-muted">
+      <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">
         Merge them into one Stories collection and keep each item's own slug. The old addresses keep working, and the redirect list stays short.
       </p>
       <div>
@@ -202,7 +217,7 @@ function LongDemo() {
 function PhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-sm">
-      <div role="group" aria-label="Chat, phone" className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div role="group" aria-label="Chat, phone" className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
           <LiveTurn />
         </DeviceProvider>
@@ -212,8 +227,8 @@ function PhoneDemo() {
 }
 
 const STUDY_REASONING = [
-  "The deploy failed at the build step, not the upload. The log shows a missing environment variable, so nothing reached the host.",
-  "Adding the variable to the project and running the build again should clear it. No code needs to change.",
+  "The deploy failed at the build step, not the upload. The log shows a font package the project no longer has, so nothing reached the host.",
+  "The layout still imports it. Pointing that line at Geist and running the build again should clear it.",
 ];
 
 /* The study's object: a finished thought, open on two lines of its reasoning. */
@@ -248,7 +263,7 @@ function ReplayTurn() {
           <p key={i}>{paragraph}</p>
         ))}
       </Thinking>
-      {!thinking && <p className="text-body text-fg-muted">Add the missing variable to the project and build again.</p>}
+      {!thinking && <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Point the layout at Geist and build again.</p>}
     </div>
   );
 }
@@ -337,10 +352,10 @@ function ExportTurn() {
   );
 }
 
-function ExportThoughtDemo() {
+function ExportThoughtDemo({ replayed = false }: { replayed?: boolean }) {
   return (
-    <div className="w-full max-w-xl">
-      <ExportTurn />
+    <div className="grid min-h-80 w-full max-w-xl content-start">
+      {replayed ? <ExportTurn /> : <SettledTurn reasoning={EXPORT_REASONING} answer={EXPORT_ANSWER} />}
     </div>
   );
 }
@@ -429,10 +444,10 @@ function OpensTurn() {
   );
 }
 
-function OpensThoughtDemo() {
+function OpensThoughtDemo({ replayed = false }: { replayed?: boolean }) {
   return (
-    <div className="w-full max-w-xl">
-      <OpensTurn />
+    <div className="grid min-h-80 w-full max-w-xl content-start">
+      {replayed ? <OpensTurn /> : <SettledTurn reasoning={OPENS_REASONING} answer={OPENS_ANSWER} />}
     </div>
   );
 }
@@ -445,36 +460,35 @@ export default function ThinkingPage() {
       <Stage
         title="A live thought"
         tier="responsive"
-        align="start"
         size="lg"
         code="LiveDemo"
         onReplay={replayLive}
         byWorld={{
           flat: {
             demo: (
-              <div key={liveKey} className="w-full">
-                <OpensThoughtDemo />
+              <div key={liveKey} className="grid w-full justify-items-center">
+                <OpensThoughtDemo replayed={liveKey > 0} />
               </div>
             ),
             code: "OpensThoughtDemo",
             caption:
-              "Matter thinks about why fewer readers opened this week's letter. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
+              "Matter thinks about why fewer readers opened this week's letter. Press Replay to watch it think: the line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
           },
           device: {
             demo: (
-              <div key={liveKey} className="w-full">
-                <ExportThoughtDemo />
+              <div key={liveKey} className="grid w-full justify-items-center">
+                <ExportThoughtDemo replayed={liveKey > 0} />
               </div>
             ),
             code: "ExportThoughtDemo",
             caption:
-              "Matter thinks about an export that keeps failing. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
+              "Matter thinks about an export that keeps failing. Press Replay to watch it think: the line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts.",
           },
         }}
-        caption="Matter thinks about a failed deploy. The line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts."
+        caption="Matter thinks about a failed deploy. Press Replay to watch it think: the line reads Thinking and nothing else moves: no shimmer, no pulse, no clock. The reasoning streams in with no fade per word. When the thought ends the line reads Thought and the body closes by itself as the answer starts."
       >
-        <div key={liveKey} className="w-full">
-          <LiveDemo />
+        <div key={liveKey} className="grid w-full justify-items-center">
+          <LiveDemo replayed={liveKey > 0} />
         </div>
       </Stage>
 

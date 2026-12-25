@@ -6,11 +6,12 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Crew
 **Loud:** the agent that needs you.
-- What needs you goes first, on the paper itself, with no fill: its question and its own Deny / Allow.
+- What needs you goes first, on the paper itself, with no fill (Matte: a pale yellow tint behind the first one only): its question and its own Deny / Allow.
 - Two or more asking stack, oldest first, split by a hairline. Only the first Allow is primary.
 - The others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
 - Rest: one line, "Four agents working". It opens to the rows.
 - One part: `AgentStatus` folds into Crew.
+- No bars, percentages, tasks-done line or head in any world. Press is a raised card, Device sits on the body with a hairline and no box, Rack is one outlined panel.
 - **Props:** `agents`, `onAnswer`.
 
 ## Approval
@@ -47,6 +48,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
+- Matte draws the parts as one low bar with a line of names, and writes no amounts: the bar says what filled it, and pointing at a part turns the figure into its share.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.
 
@@ -77,7 +79,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Button
 **Loud:** the label.
 - One primary per view; its key hint sits inside it, in grey.
-- Pending keeps the width and the words, and nothing moves. In Press the key stays down, with no spinner, until the work ends (forced colors can't draw a sunk key, so there a spinner shows). Elsewhere a spinner takes the key hint's place.
+- Pending keeps the width, and nothing moves. In Press the key stays down, with no spinner, until the work ends (forced colors can't draw a sunk key, so there a spinner shows). Elsewhere a spinner takes the key hint's place, or the icon's; a button that is words alone shows it in the centre, in place of the words.
 - Danger is red words until a dialog makes it the confirm, the only red fill in the system.
 - In Depth the rim of a primary or secondary button catches light that follows the finger; it says nothing, so it is not drawn on touch or with reduced motion.
 - Props: `variant`, `icon`, `keys`, `pending`, `size`.

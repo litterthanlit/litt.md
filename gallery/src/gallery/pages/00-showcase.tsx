@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ArrowUpRightIcon, GridIcon } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 import { MaterialProvider } from "@/motion";
-import { useDark } from "../customize-state";
+import { lastWorld, useDark } from "../customize-state";
 import { filters, type FlatFilter } from "../flat/collection";
 import type { PageMeta } from "../kit";
 import { lookAttributes, materialOf, type Material } from "../look";
@@ -61,7 +61,7 @@ const SUB_PILL_ACTIVE =
 
 export default function ShowcasePage() {
   const dark = useDark();
-  const [selectedWorld, setSelectedWorld] = useState<ShowcaseWorld>("flat");
+  const [selectedWorld, setSelectedWorld] = useState<ShowcaseWorld>(() => SHOWCASE_WORLDS.find((w) => w.id === lastWorld())?.id ?? "flat");
   const [flatFilter, setFlatFilter] = useState<FlatFilter>("All");
 
   const activeWorld = SHOWCASE_WORLDS.find((w) => w.id === selectedWorld) ?? SHOWCASE_WORLDS[0];
@@ -80,7 +80,7 @@ export default function ShowcasePage() {
           </div>
 
           <nav aria-label="Showcase shortcuts" className="flex flex-wrap items-center gap-2">
-            <a href={routeHref("flat/components")} className={QUICK_LINK}>
+            <a href={routeHref(`${selectedWorld}/components`)} className={QUICK_LINK}>
               <GridIcon size={14} aria-hidden="true" />
               <span>Components</span>
             </a>

@@ -17,6 +17,7 @@ export const tableDeviceDress: TableDress = {
     "hover:bg-surface-2 has-[:focus-visible]:bg-surface-2 " +
     "pointer-coarse:active:bg-surface-3",
   cell: "border-b border-line",
+  pinned: "in-data-aside:bg-canvas in-data-aside:group-hover/row:bg-surface-2",
   primary: "text-fg font-title",
   secondary: "text-fg-muted pointer-coarse:group-active/row:text-fg",
 };

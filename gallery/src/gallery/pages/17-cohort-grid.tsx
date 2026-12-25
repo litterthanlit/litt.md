@@ -87,10 +87,12 @@ const WEEKLY_COUNTS: Cohort[] = WEEKLY.map((c) => ({
   values: c.values.map((v) => (v === null ? null : Math.round((c.size * v) / 100))),
 }));
 
-/* ----------------------------------------------------------------- demos */
+/* ----------------------------------------------------------------- demos
+
+   The three leads show the last six weeks, so no column is cut off where the box is narrowest beside both rails. */
 
 function WeeklyDemo() {
-  return <CohortGrid className="w-full max-w-3xl" label="Retention by signup week" hue="teal" cohorts={WEEKLY} />;
+  return <CohortGrid className="w-full max-w-3xl" label="Retention by signup week" hue="teal" cohorts={WEEKLY.slice(2)} />;
 }
 
 function MonthlyDemo() {
@@ -126,7 +128,7 @@ function NarrowDemo() {
 /* ---------- Device's own (plans/024, phase 3): recorders still in use, by the week they were registered ---------- */
 
 function RecorderWeeklyDemo() {
-  return <CohortGrid className="w-full max-w-3xl" label="Recorders that made a take, by week registered" cohorts={WEEKLY} />;
+  return <CohortGrid className="w-full max-w-3xl" label="Recorders that made a take, by week registered" cohorts={WEEKLY.slice(2)} />;
 }
 
 function RecorderMonthlyDemo() {
@@ -171,7 +173,7 @@ const READERS_BY_WEEK: Cohort[] = [
 ];
 
 function ReadersWeeklyDemo() {
-  return <CohortGrid className="w-full max-w-3xl" label="Readers still opening the letter, by the week they subscribed" cohorts={READERS_BY_WEEK} />;
+  return <CohortGrid className="w-full max-w-3xl" label="Readers still opening the letter, by the week they subscribed" cohorts={READERS_BY_WEEK.slice(2)} />;
 }
 
 export default function CohortGridPage() {
@@ -212,7 +214,7 @@ export default function CohortGridPage() {
               "The same grid by month, in the ink. The last row is every batch together: for each month, the share of every recorder that has reached it, so a big batch counts for more than a small one. It sits under a stronger hairline and takes its dots from the same scale.",
           },
         }}
-        caption="The same grid by month, in violet. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It sits under a stronger hairline and takes its dots from the same scale."
+        caption="The same grid by month, in violet. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It takes its dots from the same scale."
       >
         <MonthlyDemo />
       </Stage>

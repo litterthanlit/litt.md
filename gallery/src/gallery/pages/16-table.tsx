@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { StatusDot } from "@/components/icons";
+import { StatusDot, StatusIcon } from "@/components/icons";
+import { byWorld, useMaterial } from "@/motion";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import { TableFilter } from "@/components/table-filter";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -34,10 +35,10 @@ const [sort, setSort] = useState<TableSort | null>({ column: "seconds", directio
   className="max-h-96"
   columns={[
     { id: "site", label: "Site", sortable: true },
-    { id: "env", label: "Environment" },
     { id: "status", label: "Status", cell: (d) => (
       <span className="inline-flex items-center gap-2"><StatusDot tone={d.ok ? "success" : "danger"} />{d.ok ? "Ready" : "Failed"}</span>
     ) },
+    { id: "env", label: "Environment" },
     { id: "seconds", label: "Build time", numeric: true, sortable: true, cell: (d) => \`\${d.seconds} s\` },
   ]}
   rows={sorted}
@@ -111,11 +112,18 @@ const DEPLOYS: Deploy[] = [
   { id: "d10", site: "Studio site refresh", env: "Production", ok: true, seconds: 44, at: "2026-09-15" },
 ];
 
+const Dot = ({ ok }: { ok: boolean }) => <StatusDot tone={ok ? "success" : "danger"} />;
+/* Matte uses one set of marks for every status. */
+const SetMark = ({ ok }: { ok: boolean }) => <StatusIcon status={ok ? "done" : "failed"} size={14} className={"forced-colors:text-[CanvasText] " + (ok ? "text-done-mark" : "text-danger-mark")} />;
+
 /** A status is a mark and a word: the mark is decoration, so the word says it. */
 function Status({ ok }: { ok: boolean }) {
+  const material = useMaterial();
+  const Mark = byWorld(material, { press: Dot, matte: SetMark });
   return (
-    <span className="inline-flex items-center gap-2">
-      <StatusDot tone={ok ? "success" : "danger"} />
+    /* An icon has no baseline, so Matte's sits by the middle of the line. */
+    <span className={"inline-flex items-center gap-2" + (material === "matte" ? " align-middle" : "")}>
+      <Mark ok={ok} />
       {ok ? "Ready" : "Failed"}
     </span>
   );
@@ -123,8 +131,8 @@ function Status({ ok }: { ok: boolean }) {
 
 const COLUMNS: TableColumn<Deploy>[] = [
   { id: "site", label: "Site", sortable: true },
-  { id: "env", label: "Environment" },
   { id: "status", label: "Status", cell: (d) => <Status ok={d.ok} /> },
+  { id: "env", label: "Environment" },
   { id: "seconds", label: "Build time", numeric: true, sortable: true, cell: (d) => `${d.seconds} s` },
   { id: "at", label: "Deployed", numeric: true, sortable: true, cell: (d) => <time dateTime={d.at}>{shortDate(d.at)}</time> },
 ];
@@ -209,7 +217,7 @@ export default function TablePage() {
         size="lg"
         align="start"
         code="DeployHistoryDemo"
-        caption="Each row's name is the first column, in ink at weight 500; the other cells are regular. Press a sortable header to sort: the sorted one is in ink with its arrow, and the others show theirs under the hand. Status is a mark and a word, and the numbers are right-aligned and tabular. Press a row's name to act on the row."
+        caption="Each row's name is the first column, in ink at weight 500; the other cells are regular. Press a sortable header to sort: the sorted one is in ink, and its arrow says which way. Status is a mark and a word, and the numbers are right-aligned and tabular. Press a row's name to act on the row."
       >
         <DeployHistoryDemo />
       </Stage>

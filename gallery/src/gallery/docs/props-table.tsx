@@ -64,7 +64,7 @@ export function PropsTable({ doc }: { doc: ExportDoc }) {
               <li key={p.name} className="grid gap-2 py-4">
                 <p className={"font-mono text-small text-fg " + WRAP}>{p.name}</p>
                 <p className={"font-mono text-caption font-normal text-fg-subtle " + WRAP}>{p.type}</p>
-                <p className="flex flex-wrap items-baseline gap-x-2 text-caption text-fg-subtle">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-caption text-fg-subtle *:min-w-0">
                   {!p.required && "Default "}<span className={WRAP}><Default prop={p} /></span>
                 </p>
                 {p.description && <p className="text-small text-fg-muted">{description(p.description)}</p>}

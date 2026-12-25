@@ -54,7 +54,7 @@ export const DEFAULT_WHEEL_ITEMS: ClickWheelItem[] = [
   { id: "indicators", title: "Agent Indicators", detail: "6 hardware mechanisms" },
   { id: "dispatch", title: "Agent Dispatch", detail: "4 parallel channels" },
   { id: "tape", title: "Tape Transport", detail: "48 kHz · 24 bit" },
-  { id: "limits", title: "Hardware Limits", detail: "128k context ceiling" },
+  { id: "limits", title: "Hardware Limits", detail: "1M context ceiling" },
 ];
 
 const DETENT_RAD = (24 * Math.PI) / 180;

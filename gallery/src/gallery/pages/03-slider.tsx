@@ -59,7 +59,7 @@ export const docs: PageDocs = {
 />
 
 // In a form, pass a name. The number is sent as text, like a native field.
-<Slider name="quality" label="Image quality" range={{ min: 60, max: 100, step: 5 }} defaultValue={85} format={(v) => \`\${v}%\`} />
+<Slider name="quality" label="Image quality" range={{ min: 0, max: 100, step: 5 }} defaultValue={85} format={(v) => \`\${v}%\`} />
 
 // Two caps for a span, with the fill between them. The value is [from, to], and the ends never cross.
 // The span reads at the end of the label's line: "20s to 80s".
@@ -298,13 +298,13 @@ function QualityDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const quality = new FormData(e.currentTarget).get("quality");
-        setStatus(`Exporting 24 images from atelier-nord.com. The form sent quality=${quality}.`);
+        setStatus(`Exporting 24 images from atelier-nord.com. Quality is ${quality}%.`);
       }}
     >
       <Slider
         name="quality"
         label="Image quality"
-        range={{ min: 60, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
+        range={{ min: 0, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
         defaultValue={85}
         format={formatQuality}
       />
@@ -416,7 +416,7 @@ function PriceDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const [from, to] = new FormData(e.currentTarget).getAll("price");
-        setStatus(`Showing Framer templates from ${formatPrice(Number(from))} to ${formatPrice(Number(to))}. The form sent price=${from} and price=${to}.`);
+        setStatus(`Showing Framer templates from ${formatPrice(Number(from))} to ${formatPrice(Number(to))}.`);
       }}
     >
       <RangeSlider
@@ -441,10 +441,10 @@ function PriceDemo() {
 function DisabledDemo() {
   return (
     <div className="grid w-full max-w-xl gap-x-12 gap-y-8 sm:grid-cols-2">
-      <Slider label="Image quality" range={{ min: 60, max: 100, step: 5 }} defaultValue={70} format={formatQuality} />
+      <Slider label="Image quality" range={{ min: 0, max: 100, step: 5 }} defaultValue={70} format={formatQuality} />
       <Slider
         label="Image quality"
-        range={{ min: 60, max: 100, step: 5 }}
+        range={{ min: 0, max: 100, step: 5 }}
         defaultValue={80}
         format={formatQuality}
         disabled
@@ -497,7 +497,7 @@ function MotionSheetDemo() {
             format={formatSpeed}
           />
           <Slider
-            range={{ min: 60, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
+            range={{ min: 0, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
             label="Image quality"
             value={quality}
             onValueChange={setQuality}
@@ -572,7 +572,7 @@ function BitrateDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const bitrate = new FormData(e.currentTarget).get("bitrate");
-        setStatus(`Exporting 14 takes from card A. The form sent bitrate=${bitrate}.`);
+        setStatus(`Exporting 14 takes from card A. The bitrate is ${bitrate} kbps.`);
       }}
     >
       <Slider
@@ -653,7 +653,7 @@ function LoopRegionDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const [from, to] = new FormData(e.currentTarget).getAll("loop");
-        setStatus(`Looping take_04 from ${formatClock(Number(from))} to ${formatClock(Number(to))}. The form sent loop=${from} and loop=${to}.`);
+        setStatus(`Looping take_04 from ${formatClock(Number(from))} to ${formatClock(Number(to))}.`);
       }}
     >
       <RangeSlider
@@ -836,7 +836,7 @@ function DownforceFormDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const downforce = new FormData(e.currentTarget).get("downforce");
-        setStatus(`Saved Camden Beach setup. The form sent downforce=${downforce}.`);
+        setStatus(`Saved Camden Beach setup. Rear downforce is ${downforce}%.`);
       }}
     >
       <Slider
@@ -962,7 +962,7 @@ export default function SliderPage() {
           matte: {
             demo: <SpeedDemo />,
             caption:
-              "Take the slab and pull: it follows your hand 1:1 and grows with the value. Press the tray, or use an arrow key, and its edge moves at once. The label row says 1.0x, and a screen reader says the same. The note follows every move, from onValueChange.",
+              "Take the slab and pull: it follows your hand 1:1 and grows with the value. Press the tray, or use an arrow key, and its edge moves at once. The label row says 1.0x, and a screen reader says the same. The note follows every move as you make it.",
           },
           press: {
             demo: <CanaryTrafficDemo />,
@@ -983,7 +983,7 @@ export default function SliderPage() {
             title: "Monitor level",
             code: "MonitorLevelDemo",
             caption:
-              "How loud the headphones play, from −24 dB to +12 dB. Take the cap and push: it follows your hand 1:1 along the slot, and the slot lights in the ink up to it. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says the level with a true minus, and a screen reader says the same. The note follows every move, from onValueChange.",
+              "How loud the headphones play, from −24 dB to +12 dB. Take the cap and push: it follows your hand 1:1 along the slot, and the slot lights in the ink up to it. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says the level with a true minus, and a screen reader says the same. The note follows every move as you make it.",
           },
           rack: {
             demo: <TrackFaderDemo />,
@@ -1000,7 +1000,7 @@ export default function SliderPage() {
               "Sixteen crisp dashes in a flat square channel, lighting amber up to the boost pressure. Drag along the channel or step with arrow keys; amber corner brackets snap onto the channel while held or focused.",
           },
         }}
-        caption="Take the cap and push: it follows your hand 1:1, sinks half a pixel and its cast tightens, and pushed fast it leans into the move. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says 1.0x, and a screen reader says the same. The note follows every move, from onValueChange."
+        caption="Take the cap and push: it follows your hand 1:1, sinks half a pixel and its cast tightens, and pushed fast it leans into the move. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says 1.0x, and a screen reader says the same. The note follows every move as you make it."
       >
         <SpeedDemo />
       </Stage>

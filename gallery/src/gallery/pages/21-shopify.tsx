@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/button";
 import { AddToCart, Cart, CartButton } from "@/components/cart";
+import { Media } from "@/components/media";
 import { OptionPicker } from "@/components/option-picker";
 import { Price } from "@/components/price";
 import { defaultPicks, findVariant, optionsFor, ProductCard, ProductGrid, type Product } from "@/components/product-card";
@@ -97,13 +98,16 @@ function MappingDemo() {
   const product = toProduct(SILK_FROM_SHOPIFY);
   const [picks, setPicks] = useState(() => defaultPicks(product));
   const variant = findVariant(product, picks);
+  const image = product.images[0]!;
   return (
-    <div className="grid w-full max-w-2xl gap-8 sm:grid-cols-2">
-      <ul className="contents">
-        <ProductCard product={product} href="#shopify" ratio="4/3" />
-      </ul>
-      <div className="grid content-start gap-6">
-        {variant && <Price price={variant.price} className="text-body" />}
+    <div className="flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-6 sm:gap-x-10">
+      <Media ratio="4/5" src={image.src} srcSet={image.srcSet} sizes="(min-width: 40rem) 256px, 112px" alt={image.alt} width={image.width} height={image.height} className="w-28 sm:w-64" />
+      <div className="grid w-36 min-w-0 max-w-full content-start gap-6 sm:w-56">
+        <div className="grid gap-1">
+          <p className="text-caption font-normal text-fg-subtle">{product.vendor}</p>
+          <h3 className="text-h1 text-fg">{product.title}</h3>
+          {variant && <Price price={variant.price} className="text-body" />}
+        </div>
         {optionsFor(product, picks).map((option) => (
           <OptionPicker key={option.name} name={option.name} values={option.values} value={picks[option.name]} onValueChange={(v) => setPicks({ ...picks, [option.name]: v })} />
         ))}
@@ -141,7 +145,7 @@ function LiveProduct({ product }: { product: Product }) {
           if (!variant) return;
           try {
             await cart.add({ variantId: variant.id, title: product.title, price: variant.price });
-            toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
+            toast({ mark: "done", message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
           } catch (e) {
             /* It stays until you answer it: Try again adds the same thing once more. */
             toast.error({ message: e instanceof Error ? `Shopify said no: ${e.message}` : "Shopify said no", action: { label: "Try again", onClick: add } });
@@ -177,8 +181,8 @@ function LiveStoreDemo() {
             The store could not be reached. Check the connection and try again.
           </ErrorState>
         ) : state !== "ready" ? (
-          <div className="grid justify-items-start gap-3">
-            <p className="max-w-[65ch] text-body text-fg-muted">Four products from mock.shop, Shopify's public mock store, fetched only when you ask.</p>
+          <div className="grid justify-items-center gap-4 text-center">
+            <p className="max-w-[40ch] text-body text-fg-muted">Four products from mock.shop, Shopify's public mock store, fetched only when you ask.</p>
             <Button pending={state === "loading"} onClick={load}>
               Load mock.shop
             </Button>
@@ -205,9 +209,8 @@ export default function ShopifyPage() {
         <Stage
           title="From the Storefront API"
           tier="responsive"
-          align="start"
           code="MappingDemo"
-          caption="One product as Shopify sends it, through toProduct, into a Product card and two option pickers. The frame's swatches are Shopify's own colors; A2 in Natural oak is out of stock, so it takes a line when A2 is picked. No network here: the answer is written into the page."
+          caption="One product as Shopify sends it, through toProduct, into its picture, name, price and two option pickers. The frame's swatches are Shopify's own colors; A2 in Natural oak is out of stock, so it takes a line when A2 is picked. No network here: the answer is written into the page."
         >
           <MappingDemo />
         </Stage>
@@ -215,7 +218,6 @@ export default function ShopifyPage() {
         <Stage
           title="A live store"
           tier="expressive"
-          align="start"
           code="LiveStoreDemo"
           caption="Press Load mock.shop: four real products come back from the Storefront API and map into cards. Pick one, choose its options and add it: the cart lives in Shopify, the count rolls, and the cart sheet shows Shopify's subtotal. Check out opens Shopify's hosted checkout in a new tab."
         >

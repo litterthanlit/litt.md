@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
-import { XCircleIcon } from "@/components/icons";
 import {
   addDays,
   BookingCalendar,
@@ -147,8 +147,7 @@ function BookedDemo() {
 function FormError({ id, children }: { id: string; children: string | null }) {
   return children ? (
     <p id={id} className="-mt-4 flex items-center gap-2 px-1 text-small text-fg">
-      <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
-      {children}
+      <FieldErrorWords mark>{children}</FieldErrorWords>
     </p>
   ) : null;
 }
@@ -169,6 +168,31 @@ function spoken(date: string) {
   );
 }
 
+/* ------------------------------------------------------------- the field */
+
+/** The field alone, holding a day a little way off. */
+function DateField({ label }: { label: string }) {
+  const today = getToday();
+  const [day, setDay] = useState<string | null>(addDays(today, 12));
+  return (
+    <div className="w-full max-w-xs">
+      <DatePicker label={label} range={{ min: today }} value={day} onValueChange={setDay} />
+    </div>
+  );
+}
+
+function LaunchFieldDemo() {
+  return <DateField label="Launch date" />;
+}
+
+function TimerFieldDemo() {
+  return <DateField label="Timer start" />;
+}
+
+function SendFieldDemo() {
+  return <DateField label="Send on" />;
+}
+
 /* ---------------------------------------------------------- a launch date */
 
 function LaunchDateDemo() {
@@ -184,7 +208,7 @@ function LaunchDateDemo() {
       document.getElementById("launch-date")?.focus();
       return;
     }
-    setSent(`Sent launch=${new FormData(e.currentTarget).get("launch")}`);
+    setSent(`Saved. The site goes live on ${spoken(String(new FormData(e.currentTarget).get("launch")))}.`);
   };
   return (
     <form onSubmit={submit} noValidate className="grid w-full max-w-sm gap-6">
@@ -263,12 +287,12 @@ function ScheduleDemo() {
   return (
     <div className="flex w-full max-w-2xl flex-wrap items-start gap-x-12 gap-y-8">
       <Calendar label="Studio schedule" value={day} onValueChange={setDay} />
-      <div className="grid min-w-56 flex-1 content-start gap-4">
+      <div className="grid min-w-[min(14rem,100%)] flex-1 content-start gap-4">
         <h3 className="text-body text-fg">{spoken(day)}</h3>
         {list.length ? (
           <ul className="grid gap-3">
             {list.map((b) => (
-              <li key={b.time} className="grid grid-cols-[3.5rem_1fr] gap-3 text-small">
+              <li key={b.time} className="flex flex-wrap gap-x-3 text-small">
                 <span className="tabular-nums text-fg-subtle">{b.time}</span>
                 <span className="text-fg-muted">{b.title}</span>
               </li>
@@ -323,7 +347,7 @@ function TimerDemo() {
       document.getElementById("timer-start")?.focus();
       return;
     }
-    setSent(`Sent timer=${new FormData(e.currentTarget).get("timer")}`);
+    setSent(`Saved. The timer starts on ${spoken(String(new FormData(e.currentTarget).get("timer")))}.`);
   };
   return (
     <form onSubmit={submit} noValidate className="grid w-full max-w-sm gap-6">
@@ -385,12 +409,12 @@ function SessionsDemo() {
   return (
     <div className="flex w-full max-w-2xl flex-wrap items-start gap-x-12 gap-y-8">
       <Calendar label="Recording schedule" value={day} onValueChange={setDay} />
-      <div className="grid min-w-56 flex-1 content-start gap-4">
+      <div className="grid min-w-[min(14rem,100%)] flex-1 content-start gap-4">
         <h3 className="text-body text-fg">{spoken(day)}</h3>
         {list.length ? (
           <ul className="grid gap-3">
             {list.map((b) => (
-              <li key={b.time} className="grid grid-cols-[3.5rem_1fr] gap-3 text-small">
+              <li key={b.time} className="flex flex-wrap gap-x-3 text-small">
                 <span className="tabular-nums text-fg-subtle">{b.time}</span>
                 <span className="text-fg-muted">{b.title}</span>
               </li>
@@ -439,7 +463,7 @@ function SendDateDemo() {
       document.getElementById("send-on")?.focus();
       return;
     }
-    setSent(`Sent send=${new FormData(e.currentTarget).get("send")}`);
+    setSent(`Saved. It goes out on ${spoken(String(new FormData(e.currentTarget).get("send")))}.`);
   };
   return (
     <form onSubmit={submit} noValidate className="grid w-full max-w-sm gap-6">
@@ -480,28 +504,41 @@ export default function DatePickerPage() {
   return (
     <Page meta={meta} docs={docs} tile={<LaunchTile />} tileByWorld={{ device: <TimerTile />, flat: <SendDateTile /> }}>
       <Stage
-        title="A launch date for a Framer site"
+        title="A launch date"
         tier="responsive"
         size="lg"
-        align="start"
-        code="LaunchDateDemo"
+        code="LaunchFieldDemo"
         byWorld={{
           flat: {
-            demo: <SendDateDemo />,
+            demo: <SendFieldDemo />,
             title: "The day an issue goes out",
-            code: "SendDateDemo",
+            code: "SendFieldDemo",
             caption:
-              "The field holds the date in words. Type \"20 jan\" or \"tomorrow\" and leave the field, or press the calendar button and pick. Today is in ink at weight and the chosen day an ink fill; days before today are grey, because an issue cannot go out in the past. Type yesterday and the line under the field says from when. Schedule with no date and the error says what to do.",
+              "The field holds the date in words. Type \"20 jan\" or \"tomorrow\" and leave the field, or press the calendar button and pick. Today is in ink at weight and the chosen day an ink fill; days before today are grey, because an issue cannot go out in the past. Type yesterday and the line under the field says from when.",
           },
           device: {
-            demo: <TimerDemo />,
+            demo: <TimerFieldDemo />,
             title: "A timer for a dawn recording",
-            code: "TimerDemo",
+            code: "TimerFieldDemo",
             caption:
-              "A recorder can wake by itself and arm for a take you will not be awake for. The field holds the date in words; type one, or press the calendar button and the calendar opens in a popover with focus on today. Days before today are dimmed, because a timer cannot start in the past. A pick closes it and focus returns to the button. Set the timer with no date and the error says what to do.",
+              "A recorder can wake by itself and arm for a take you will not be awake for. The field holds the date in words; type one, or press the calendar button and the calendar opens in a popover with focus on the picked day. Days before today are dimmed, because a timer cannot start in the past. A pick closes it and focus returns to the button.",
           },
         }}
-        caption="The field holds the date in words, never a format hint. Type a date in any common form (“20 jan”, “20/1”, “tomorrow”) and leave the field, or press the calendar button: the month opens in a popover with focus on today. Days before today can't be picked, because a launch cannot be in the past; type one and the line under the field says from when. A pick closes it and focus returns to the button. Submit with no date and the error says what to do."
+        caption="The field holds the date in words, never a format hint. Type a date in any common form (“20 jan”, “20/1”, “tomorrow”) and leave the field, or press the calendar button: the month opens in a popover with focus on the picked day. Days before today can't be picked, because a launch cannot be in the past; type one and the line under the field says from when. A pick closes it and focus returns to the button."
+      >
+        <LaunchFieldDemo />
+      </Stage>
+
+      <Stage
+        title="In a form"
+        tier="responsive"
+        size="lg"
+        code="LaunchDateDemo"
+        byWorld={{
+          flat: { demo: <SendDateDemo />, code: "SendDateDemo" },
+          device: { demo: <TimerDemo />, code: "TimerDemo" },
+        }}
+        caption="Submit with no date and the error says what to do."
       >
         <LaunchDateDemo />
       </Stage>
@@ -510,7 +547,6 @@ export default function DatePickerPage() {
         title="A report period"
         tier="responsive"
         size="lg"
-        align="start"
         code="ReportPeriodDemo"
         byWorld={{ device: { demo: <TakesPeriodDemo />, title: "Takes to export", code: "TakesPeriodDemo" } }}
         caption="A range takes two picks. The first fills a day, and the tint follows the pointer until the second, then the popover closes. The presets are grey words above the calendar and pick in one press; the one that matches is in ink. Typing works too: “1 dec to 7 dec”. Days after today can't be picked."
@@ -521,7 +557,6 @@ export default function DatePickerPage() {
       <Stage
         title="Beside a schedule"
         tier="responsive"
-        align="start"
         code="ScheduleDemo"
         byWorld={{ device: { demo: <SessionsDemo />, code: "SessionsDemo" } }}
         caption="The calendar on its own. Page with the arrows or PageUp and PageDown, and the new month slides half of the travel token in from the side it comes from as the old one fades, on the responsive tier. Always six weeks, so the list beside it never moves. Today is marked without a fill; the picked day is an ink fill, never the accent."

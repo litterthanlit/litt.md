@@ -71,15 +71,16 @@ const [steps, setSteps] = useState<PlanStep[]>([
 /* ---------------------------------------------------------------- the demos' clock
 
    A demo is a list of frames, and a frame is what every step looks like at one moment. The clock moves to the next
-   frame on a timer and stops on the last one. A Replay remounts the demo, so the clock starts again. */
+   frame on a timer and stops on the last one. A Replay remounts the demo, so the clock starts again. A demo that
+   leads its page rests on one readable moment (`rest`) and plays only when it is replayed. */
 
-function useFrame(count: number, ms: number) {
-  const [frame, setFrame] = useState(0);
+function useFrame(count: number, ms: number, rest?: number) {
+  const [frame, setFrame] = useState(rest ?? 0);
   useEffect(() => {
-    if (frame >= count - 1) return;
+    if (rest !== undefined || frame >= count - 1) return;
     const timer = setTimeout(() => setFrame((f) => f + 1), ms);
     return () => clearTimeout(timer);
-  }, [frame, count, ms]);
+  }, [frame, count, ms, rest]);
   return frame;
 }
 
@@ -97,7 +98,7 @@ const MOVE = [
 
 /** Frame 0 has the first step running, and each frame after finishes one more. The last frame has every step done. */
 function moveSteps(frame: number): PlanStep[] {
-  return MOVE.map((step, i) => ({ ...step, status: i < frame ? "done" : i === frame ? "running" : "pending" }));
+  return MOVE.map((step, i) => ({ ...step, status: i < frame ? "done" : i === frame ? "running" : "pending", detail: step.id === "build" ? "Building 12 pages" : undefined }));
 }
 
 const ATLAS = [
@@ -152,11 +153,11 @@ function haloSteps(frame: number): PlanStep[] {
 
 /* ---------------------------------------------------------------- demos */
 
-function MoveDemo() {
-  const frame = useFrame(MOVE.length + 1, 1400);
+function MoveDemo({ replayed = false }: { replayed?: boolean }) {
+  const frame = useFrame(MOVE.length + 1, 1400, replayed ? undefined : 3);
   return (
-    <div className="w-full max-w-md">
-      <Plan label="Move the Northwind site to the new grid" steps={moveSteps(frame)} />
+    <div className="min-h-72 w-fit max-w-full min-w-0">
+      <Plan label="Move the Northwind site to the new grid" steps={moveSteps(frame)} defaultOpen />
     </div>
   );
 }
@@ -176,10 +177,10 @@ function PanelDemo() {
     <div className="@container w-full">
       <div className="grid grid-cols-1 items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid grid-cols-1 content-start gap-6">
-          <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
+          <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">
             Halo wants the case study live today. Swap in the new hero images and publish a preview.
           </p>
-          <p className="max-w-[68ch] text-body text-fg-muted">
+          <p className="max-w-[68ch] text-body text-fg-muted in-[[data-material=matte]]:text-fg">
             On it. The steps are in the panel. If the build needs another one, I will add it there.
           </p>
         </div>
@@ -194,12 +195,12 @@ function PanelDemo() {
 function PhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Move the Northwind site to the new grid.</p>
+            <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">Move the Northwind site to the new grid.</p>
             <div className="grid gap-3">
-              <p className="text-body text-fg-muted">Here is the plan. I am on the build.</p>
+              <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Here is the plan. I am on the build.</p>
               <Plan
                 label="Move the Northwind site to the new grid"
                 steps={[
@@ -243,7 +244,7 @@ const RUN: ({ id: string; label: string; doing: string; did: string; target: str
   { id: "read", label: "Read the layout of the Northwind site", doing: "Reading", did: "Read", target: "src/app/layout.tsx", seconds: 0.2 },
   { id: "grid", label: "Move the case studies to the new grid", doing: "Editing", did: "Edited", target: "src/pages/work.tsx", seconds: 1.4 },
   { id: "build", label: "Run the build", doing: "Running", did: "Ran", target: "npm run build", seconds: 31 },
-  { id: "preview", label: "Publish a preview", doing: "Publishing", did: "Published", target: "northwind-git-grid.vercel.app", seconds: 4 },
+  { id: "preview", label: "Publish a preview", doing: "Publishing", did: "Published", target: "northwind-git-grid-halo-studio.vercel.app", seconds: 4 },
 ];
 
 /** While the pointer rests on the tile, the plan works through its steps with a tool call for each, holds the finished
@@ -316,11 +317,11 @@ function mixSteps(frame: number): PlanStep[] {
   return HALO_FRAMES[frame].map((status, i) => ({ ...MIX[i], status }));
 }
 
-function CardDemo() {
-  const frame = useFrame(CARD_A.length + 1, 1400);
+function CardDemo({ replayed = false }: { replayed?: boolean }) {
+  const frame = useFrame(CARD_A.length + 1, 1400, replayed ? undefined : 2);
   return (
-    <div className="w-full max-w-md">
-      <Plan label="Clean up the takes on Card A" steps={cardSteps(frame)} />
+    <div className="min-h-72 w-fit max-w-full min-w-0">
+      <Plan label="Clean up the takes on Card A" steps={cardSteps(frame)} defaultOpen />
     </div>
   );
 }
@@ -429,11 +430,11 @@ function issueSteps(frame: number): PlanStep[] {
   return ISSUE_STEPS.map((step, i) => ({ ...step, status: i < frame ? "done" : i === frame ? "running" : "pending" }));
 }
 
-function IssueReadyDemo() {
-  const frame = useFrame(ISSUE_STEPS.length + 1, 1400);
+function IssueReadyDemo({ replayed = false }: { replayed?: boolean }) {
+  const frame = useFrame(ISSUE_STEPS.length + 1, 1400, replayed ? undefined : 2);
   return (
-    <div className="w-full max-w-md">
-      <Plan label="Get issue 14 ready" steps={issueSteps(frame)} />
+    <div className="min-h-72 w-fit max-w-full min-w-0">
+      <Plan label="Get issue 14 ready" steps={issueSteps(frame)} defaultOpen />
     </div>
   );
 }
@@ -480,31 +481,31 @@ export default function PlanPage() {
         byWorld={{
           flat: {
             demo: (
-              <div key={moveKey} className="w-full">
-                <IssueReadyDemo />
+              <div key={moveKey} className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center">
+                <IssueReadyDemo replayed={moveKey > 0} />
               </div>
             ),
             title: "Getting an issue ready, step by step",
             code: "IssueReadyDemo",
             caption:
-              "Matter gets issue 14 ready one step at a time. The line above the list says how far it has got in words, and the step that is running stands in ink at weight. Press the line to open every step: done steps are grey with a tick and waiting steps are grey with an empty ring. When a status changes, the mark swaps at once and only its colors fade. A screen reader hears the step as it starts.",
+              "Matter gets issue 14 ready one step at a time; press Replay to watch it from the start. The line above the list says how far it has got in words, and the step that is running stands in ink at weight. The list is open here; press the line to fold it to the running step: done steps are grey with a tick and waiting steps are grey with an empty ring. When a status changes, the mark swaps at once and only its colors fade. A screen reader hears the step as it starts.",
           },
           device: {
             demo: (
-              <div key={moveKey} className="w-full">
-                <CardDemo />
+              <div key={moveKey} className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center">
+                <CardDemo replayed={moveKey > 0} />
               </div>
             ),
             title: "Cleaning up a card, step by step",
             code: "CardDemo",
             caption:
-              "Matter works through Card A one step at a time. The line above the list says how far it has got in words, and the step that is running stands in full ink with a half-filled circle that never spins. Press the line to open every step: done steps are muted with a check, and none is struck through. When a status changes, the mark swaps at once and only its tones fade. A screen reader hears the step as it starts.",
+              "Matter works through Card A one step at a time; press Replay to watch it from the start. The line above the list says how far it has got in words, and the step that is running stands in full ink with a half-filled circle that never spins. The list is open here; press the line to fold it to the running step: done steps are muted with a check, and none is struck through. When a status changes, the mark swaps at once and only its tones fade. A screen reader hears the step as it starts.",
           },
         }}
-        caption="Matter works through the Northwind move one step at a time. The line above the list says how far it has got in words, and the step that is running stands in ink at weight with a half-filled circle that never spins. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and none is struck through. When a status changes, the mark swaps at once and only its colors fade. A screen reader hears the step as it starts."
+        caption="Matter works through the Northwind move one step at a time; press Replay to watch it from the start. The line above the list says how far it has got in words, and the step that is running stands in ink at weight with a half-filled circle that never spins. The list is open here; press the line to fold it to the running step: done steps are grey with a tick, waiting steps are grey with an empty ring, and none is struck through. When a status changes, the mark swaps at once and only its colors fade. A screen reader hears the step as it starts."
       >
-        <div key={moveKey} className="w-full">
-          <MoveDemo />
+        <div key={moveKey} className="grid w-full grid-cols-[minmax(0,1fr)] justify-items-center">
+          <MoveDemo replayed={moveKey > 0} />
         </div>
       </Stage>
 

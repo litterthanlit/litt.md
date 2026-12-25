@@ -11,7 +11,7 @@
  */
 import type { SegmentedBodyProps } from "@/components/segmented";
 
-const look = { track: "h-control-md", segment: "text-small" };
+const look = { track: "min-h-control-md", segment: "text-small" };
 
 /* Four corner marks, each two 1px bars 4px long, in the word's color. */
 const brackets =
@@ -25,7 +25,7 @@ export function SegmentedPlainBody({ label, name, value, options, disabled, clas
   return (
     <fieldset data-body="plain" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
       <legend className="sr-only">{label}</legend>
-      <div className={"flex w-full " + look.track}>
+      <div className={"flex w-full flex-wrap " + look.track}>
         {options.map((o) => {
           const selected = value === o.value;
           const off = disabled || !!o.disabled;
@@ -33,7 +33,7 @@ export function SegmentedPlainBody({ label, name, value, options, disabled, clas
             <label
               key={o.value}
               className={
-                "matter-target group/word relative grid h-full select-none place-items-center px-3 " +
+                "matter-target group/word relative grid min-h-control-md select-none place-items-center px-3 whitespace-nowrap " +
                 "[-webkit-tap-highlight-color:transparent] " +
                 "flex-auto " +
                 look.segment +

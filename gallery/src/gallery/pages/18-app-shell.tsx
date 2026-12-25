@@ -81,7 +81,7 @@ const PROJECTS = [
   ["Northwind rebrand", "Identity and the marketing site. Building now."],
   ["Atlas portfolio", "A portfolio on the Atlas template. Deployed an hour ago."],
   ["Lumen docs", "Docs for the Lumen product. The last deploy failed."],
-  ["Kassa pitch deck", "A deck and its landing page. Deployed yesterday."],
+  ["Kassa pitch deck", "A deck and its landing page. Not deployed yet."],
   ["Case study template", "The template behind the studio's case studies."],
 ];
 
@@ -193,7 +193,7 @@ function IconsDemo() {
     <Frame label="Studio dashboard, with icons" className="[--gutter:var(--space-8)] h-96">
       <AppShell
         viewportHeight="24rem"
-        wordmark={<a href="#overview">matterui.dev</a>}
+        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>matterui.dev</a>}
         nav={<StudioNav page={page} onPage={setPage} icons />}
       >
         <DemoPage page={page} />
@@ -323,7 +323,7 @@ function LibraryIconsDemo() {
   const [page, setPage] = useState<LibraryPage>("Takes");
   return (
     <Frame label="Recorder library, with icons" className="[--gutter:var(--space-8)] h-96">
-      <AppShell viewportHeight="24rem" wordmark={<a href="#overview">Library</a>} nav={<LibraryNav page={page} onPage={setPage} icons />}>
+      <AppShell viewportHeight="24rem" wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>Library</a>} nav={<LibraryNav page={page} onPage={setPage} icons />}>
         <LibraryDemoPage page={page} />
       </AppShell>
     </Frame>

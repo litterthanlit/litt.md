@@ -40,12 +40,13 @@ export function ContextMeterFlatBody({ title, sources, limit, share, nearly, onC
       <ul className="m-0 flex list-none flex-wrap gap-x-1.5 p-0 text-small text-fg-muted">
         {sources.map((s, i) => (
           <li key={s.name} className="tabular-nums whitespace-nowrap">
-            {i > 0 && (
-              <span aria-hidden="true" className="me-1.5">
+            {s.name} {Math.round((s.tokens / Math.max(1, limit)) * 100)}%
+            {/* The dot ends its own part, so a wrapped line never starts with one. */}
+            {i < sources.length - 1 && (
+              <span aria-hidden="true" className="ms-1.5">
                 ·
               </span>
             )}
-            {s.name} {Math.round((s.tokens / Math.max(1, limit)) * 100)}%
           </li>
         ))}
       </ul>

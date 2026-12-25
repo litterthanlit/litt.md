@@ -162,7 +162,9 @@ function placeTip(cx: number, cy: number, w: number, h: number, width: number, h
 
 /* The well: the cut, or flat when disabled. Forced colors drops box-shadow, so the edge becomes a real border. */
 const well = "relative w-full touch-none select-none rounded-surface forced-colors:border ";
-const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none";
+/* Depth's ground is the well's own grey, so off paper the well is paper: white, with a soft lift. */
+const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+  "[[data-material=flat]_&:not(:is(.matter-paper,.matter-raised)_*)]:[--cut:var(--surface-1)] [[data-material=flat]_&:not(:is(.matter-paper,.matter-raised)_*)]:shadow-(--block-lift)!";
 const wellOff = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 
 /* The round cap. The pad never has a hover fill: the tooltip is the hover cue. Held, it sinks: the translate that

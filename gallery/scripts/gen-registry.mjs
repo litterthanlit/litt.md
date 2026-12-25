@@ -26,7 +26,7 @@
  *   shopify       registry:lib    components/shopify.tsx, shipped as lib/matter/shopify.ts (the Storefront API client and the mapping)
  *   shopify-cart  registry:lib    components/shopify-cart.tsx (the cart kept in Shopify)
  *   <stem>        registry:ui     one per src/components/*.tsx that has a page
- *   <block>       registry:block  one per src/blocks/*.tsx: a whole screen built from the components, named after its page
+ *   <block>       registry:block  one per src/blocks/*.tsx: a screen or a block (src/gallery/sections.ts) built from the components, named after its page
  *   <stem>-demo   registry:example  the first demo on the component's page, as a working component (see EXAMPLES)
  *   <world>/...   each world's own install beside all of the above, which stays as it is: r/<world>/<part>.json (named
  *                 <world>-<part>) for every part in the world and every engine, its byWorld cut to that world's body,
@@ -636,7 +636,7 @@ const baseStylesCss = buildBaseStylesCss();
 
 const docs = JSON.parse(read(docsFile));
 const stems = Object.keys(docs).sort();
-/** The blocks: every file in src/blocks, each a whole screen that imports only components and the motion engine. */
+/** The blocks: every file in src/blocks, a screen or a block (src/gallery/sections.ts), that imports only components and the motion engine. */
 const blockNames = fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir).filter((f) => f.endsWith(".tsx")).map((f) => f.slice(0, -4)).sort() : [];
 
 /** The worlds that can have a body of their own (Press's lives in the contract), and a body's path under src/. */
@@ -1020,7 +1020,7 @@ const COPY = {
   },
   icons: {
     title: "Icons",
-    description: "99 solid icons and a status mark on one 16-unit grid: filled shapes with their details cut out, lines at 1.5, four keylines, in the text color.",
+    description: "100 line icons and a status mark on one 24-unit grid: one 2.2 line with round ends and corners, four keylines, in the text color.",
     docs: "Import the icons you need from components/matter/icons. They are decorative unless you label them. Draw a missing one on the same grid, never from another set.",
   },
   tooltip: {
@@ -1057,6 +1057,11 @@ const COPY = {
     title: "Framed",
     description: "Whether a whole screen stands alone or sits inside a page that has its own main landmark and h1. Inside Framed, a block's Main is a div and its headings drop one level, so the page keeps one main, one h1 and an outline that never skips.",
     docs: "Import Framed from components/matter/framed and wrap a block's preview in it, such as a screen shown in a docs page. A block rendered as your page needs nothing.",
+  },
+  "model-logos": {
+    title: "Model logos",
+    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colours, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
+    docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
   },
   "list-cover": {
     title: "List cover",
@@ -1257,8 +1262,8 @@ const COPY = {
   },
   composer: {
     title: "Composer",
-    description: "Where the person writes to an agent: a box on surface-1 with the Input's edge, a text field that grows a line at a time to eight rows, file chips, a toolbar for your controls and a round Send that turns into Stop while the agent answers. Send is the view's one accent fill. Enter sends, Shift+Enter starts a line, Esc stops, and Enter never sends mid-composition. Attach, paste and drop add files, suggestions fill the field, and a count shows near maxLength. FileChip is exported for a message that was already sent.",
-    docs: "Import Composer (and FileChip) from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. files draws the context chips (give a file onRemove to make its chip removable) and tools holds a model Select or ghost Button at sm. In Depth and Matte Cmd+Enter sends and Enter adds a line; on a touch screen Return adds a line and Send sends by itself. Keep the composer above the keyboard with useVisibleScreen.",
+    description: "Where the person writes to an agent: a field that grows a line at a time to eight rows, the files the ask is about, a row for the model, and Send, which turns into Stop while the agent answers. Files can be picked, dropped or pasted, @ and / offer names above the field, and a microphone stands ready when you pass one. ModelPicker is the model and its effort behind one quiet button. Under Matte it is one sheet of white paper: click anywhere and type, a picture shows as a picture, and speaking turns the row into your voice as a line of bars. FileChip is exported for a message that was already sent.",
+    docs: "Import Composer, ModelPicker and FileChip from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. onFiles hands you the files a person picks, drops or pastes; put them in files with an onRemove, a progress and, for a picture, a preview address. suggest lists what @ and / offer. voice puts a microphone in the row: you own the recording and put the words in value. Enter sends and Shift+Enter adds a line; in Depth Cmd+Enter sends and Enter adds a line, and on a touch screen Return adds a line. Keep the composer above the keyboard with useVisibleScreen.",
   },
   thinking: {
     title: "Thinking",
@@ -1329,8 +1334,8 @@ const COPY = {
   },
   "parallel-agents": {
     title: "Crew",
-    description: "A crew of agents, the one that needs you first: its question with Deny and Allow on the paper itself, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times. Depth draws a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules. It also holds the one-agent row that AgentStatus used to be.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
+    description: "A crew of agents, the one that needs you first: its question with Deny and Allow, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times and no bars. Depth draws a white paper, Press a raised card, Device draws it straight on the body and Rack in one outlined panel. It also holds the one-agent row that AgentStatus used to be.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
   },
   "run-list": {
     title: "Run list",
@@ -1437,21 +1442,21 @@ const COPY = {
     description: "A filter for one column of a Table, in its header: a funnel button that opens the column's values as Menu rows, checkboxes with how many rows each would show, or radio buckets for a number. A filtering column's button wears the selected segment.",
     docs: "Import TableFilter from components/matter/table-filter and pass it as a column's filter in a Table. Hold the values on in state ([] is no filter) and filter your rows with them; count each value against the other filters. To keep them in the page address, so the view can be shared or reloaded, hold them with useUrlFilter (and a search or sort with useUrlParam) instead of useState.",
   },
-  /* Blocks: whole screens. The docs line says where the sample data is, because that is the first thing to change. */
+  /* Screens and blocks (src/gallery/sections.ts). The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {
     title: "Dashboard block",
-    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
-    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's spend at the top of its own body: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
+    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. Under Matte it is a quiet page: a card for what didn't go live, this week's deploys as one number over its seven days, and the latest builds. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
+    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's and Matte's sample data at the top of their own bodies: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
   },
   usage: {
     title: "Usage block",
-    description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card.",
+    description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card. Under Matte the figure becomes the total by the day you point at, drag to or arrow to, the facts are gone, and Allowance says what is left of the limit that runs out first.",
     docs: "Import Usage from components/matter-blocks/usage. The sample spend, its daily values and the three facts sit at the top of the file: replace them with your billing's.",
   },
   agent: {
     title: "Agent block",
-    description: "A chat with an agent as one screen, from the first word to the deploy: the conversation, the thinking, a plan, a run of tool calls, an approval, the answer with its code and the composer. A scripted run plays every state without a model and waits for you at the approval.",
-    docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and the layout and replace useRun with your stream.",
+    description: "A chat with an agent beside the work it makes, as one screen: one line that folds the thought, the plan and the tool calls, one sentence, and the question before it deploys. The work is the changed files with Keep and Undo, then a preview of the site. On a phone the work fills the screen and the question, the message field and the conversation come from the bottom. A scripted run plays every state without a model and waits for you at the question.",
+    docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the layout follows the box, and the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and Screen and replace useRun with your stream. The preview's words are at SITE at the top of the file; pass your own picture as the picture prop, or leave it out for words alone.",
   },
   "agent-workspace": {
     title: "Agent workspace",
@@ -1490,32 +1495,32 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back.",
-    docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
-    docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog. Under Matte it has no form and no Save: rows on white cards that save as they change, with Name and Email edited in their own row.",
+    docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request. Under Matte, the save in bodies/settings.matte is where each change goes.",
   },
   team: {
     title: "Team block",
-    description: "A studio's people as one screen: the seats as a meter, and a table with each person's role to change in place, open invites, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses, and a removal is undone from its toast.",
-    docs: "Import Team from components/matter-blocks/team and render it inside your app's shell, with the Toaster mounted once near your root. The members and the seat count sit at the top of the file; setRole, remove and invite are where your requests go.",
+    description: "A studio's people as one screen: the seats as a meter, and a table with each person's role to change in place, open invites, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses, and a removal is undone from its toast. Under Matte it is the count of people in words over one card of rows that open in place, with the open invites under it.",
+    docs: "Import Team from components/matter-blocks/team and render it inside your app's shell, with the Toaster mounted once near your root. The members and the seat count sit at the top of the file; setRole, remove and invite are where your requests go. Matte's body brings its own Send again and Sent: point that at your request too.",
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one screen: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {
     title: "Deployment block",
-    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
-    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream.",
+    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place. Under Matte the title is the news (Halo site is live, or didn't go live and why), with one thin line while it builds and one button that is Cancel, then Visit site or Try again.",
+    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream, and point visit at your site.",
   },
   "sign-in": {
     title: "Sign in block",
-    description: "The page before the app: the wordmark, one left-aligned column with email, password, Sign in and a second way in, and a quiet column of what is new on a wide screen. Wrong fields say so under themselves and take focus, and a refusal shows in a callout.",
+    description: "The page before the app: the wordmark, one left-aligned column with email, password, Sign in and a second way in, and a quiet column of what is new on a wide screen. Wrong fields say so under themselves and take focus, and a refusal shows in a callout. Under Matte it is just the form: Welcome back, one white card and two quiet ways under it, with no news column.",
     docs: "Import SignIn from components/matter-blocks/sign-in and render it as a whole page. signIn at the top of the file stands in for your auth call; return your server's message the same way, and point the links at your routes.",
   },
   price: {
@@ -1550,18 +1555,18 @@ const COPY = {
   },
   product: {
     title: "Product block",
-    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox.",
-    docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Mount the Toaster once near your root.",
+    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colours and Add to cart.",
+    docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Or pass your own as product; under Matte its pictures are the art alone, since the page draws the frame. Mount the Toaster once near your root.",
   },
   collection: {
     title: "Collection block",
-    description: "A store's products as a grid: the title and the count, a filter row with what to show and the order, product cards with no buy buttons (two across on a phone), an empty state for a filter with nothing in it, and the cart as a sheet.",
-    docs: "Import Collection from components/matter-blocks/collection and render it as a page's content. The products sit at the top of the file: replace them with yours, or with the ones the shopify item's toProduct maps from a collection.",
+    description: "A store's products as a grid: the title and the count, a filter row with what to show and the order, product cards with no buy buttons (two across on a phone), an empty state for a filter with nothing in it, and the cart as a sheet. Under Matte it is the count of prints in words over a wall of framed prints, with one menu for what to show and the order.",
+    docs: "Import Collection from components/matter-blocks/collection and render it as a page's content. The products sit at the top of the file: replace them with yours, or with the ones the shopify item's toProduct maps from a collection. Or pass your own as products; under Matte each first picture is the art alone, since the page draws the frame.",
   },
   "case-study": {
     title: "Case study block",
-    description: "One project told as a page: a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as a card. Every image opens one lightbox that runs through them all, and the carousel follows it.",
-    docs: "Import CaseStudy from components/matter-blocks/case-study and render it as a page's content. The project, its words and its images sit at the top of the file: replace the drawn stand-ins with your images and give each its width and height.",
+    description: "One project told as a page: a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as a card. Every image opens one lightbox that runs through them all, and the carousel follows it. Under Matte it is the work first: a large picture, the title, the other pictures on an uneven grid, then the story, the facts and the next project.",
+    docs: "Import CaseStudy from components/matter-blocks/case-study and render it as a page's content. The project, its words and its images sit at the top of the file: replace the drawn stand-ins with your images and give each its width and height. Matte's page takes them as the pictures prop too, and keeps its own 16px margin.",
   },
 };
 
@@ -1646,7 +1651,7 @@ function collectDemos(extractDemo) {
       skipped.push({ page: f, why: `${name} imports ${outside}, which does not ship` });
       continue;
     }
-    const exported = code.replace(new RegExp(`^function ${name}\\(`, "m"), `export default function ${name}(`);
+    const exported = code.replace(new RegExp(`^(?:export )?function ${name}\\(`, "m"), `export default function ${name}(`);
     if (exported === code) {
       skipped.push({ page: f, why: `${name} is not a plain function declaration` });
       continue;
@@ -2571,6 +2576,8 @@ async function main() {
   const shadcn = await loadShadcnSchema();
   const { extractDemo } = await loadExtract();
   const { demos, skipped } = collectDemos(extractDemo);
+  /* Skipping is quiet, one page at a time, so a change that drops every example has to stop here. */
+  if (!demos.length) throw new Error(`No page gave an example. The first says: ${skipped[0]?.page}: ${skipped[0]?.why}`);
   const built = build(demos);
   const { items, targets, transformed } = built;
   const worlds = await loadWorlds();

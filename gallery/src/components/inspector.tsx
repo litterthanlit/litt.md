@@ -229,7 +229,7 @@ export function Inspector<T>({
     setSaved((list) => list.filter((v) => v !== version));
     setStatus("");
     const back = () => setSaved((list) => (list.includes(version) ? list : [...list.slice(0, i), version, ...list.slice(i)]));
-    const shown = toast({ message: `${version.label} deleted`, action: { label: "Undo", keys: "⌘Z", onClick: back } });
+    const shown = toast({ mark: "done", message: `${version.label} deleted`, action: { label: "Undo", keys: "⌘Z", onClick: back } });
     if (!shown) setStatus(`Deleted ${version.label}.`);
     /* The trash key leaves with the version, so focus moves to the list, or to Save once the list is empty. */
     requestAnimationFrame(() => {
@@ -265,7 +265,7 @@ export function Inspector<T>({
   };
 
   return (
-    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-h-0 flex-col overflow-hidden rounded-surface " + className}>
+    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-w-0 min-h-0 flex-col rounded-surface " + className}>
       <div className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-3">
         <SlidersIcon aria-hidden="true" className="shrink-0 text-fg-subtle" />
         <span id={titleId} className="min-w-0 flex-1 truncate text-small font-title text-fg">
@@ -288,7 +288,7 @@ export function Inspector<T>({
       </div>
 
       {open && (
-        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-surface">
           <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
             <div className="min-w-0 flex-1">
               <Select

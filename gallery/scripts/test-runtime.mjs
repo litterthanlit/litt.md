@@ -1,5 +1,6 @@
 /** Browser regressions for prop changes and queued cart writes. Uses Playwright and a local fake store. */
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +34,104 @@ const bundle = await build({
   define: { __MATTER_UI_VERSION__: '"test"', "process.env.NODE_ENV": '"production"' },
 });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+
+/** The store blocks as someone who copied them has them: the sample at the top swapped for their own. And a Lightbox
+    gives the focus back to what opened it. */
+async function store() {
+  const swaps = { collection: /const PRODUCTS\b[^=]*= \[\n[\s\S]*?\n\];/, product: /const PRODUCT: Product = \{\n[\s\S]*?\n\};/ };
+  const swapped = await build({
+    absWorkingDir: root,
+    stdin: {
+      resolveDir: root,
+      contents: `
+        export { createElement as h, useState } from "react";
+        export { createRoot } from "react-dom/client";
+        export { Collection } from "@/blocks/collection";
+        export { ProductPage } from "@/blocks/product";
+        export { Lightbox } from "@/components/lightbox";
+      `,
+    },
+    bundle: true,
+    write: false,
+    globalName: "shop",
+    define: { __MATTER_UI_VERSION__: '"test"', "process.env.NODE_ENV": '"production"' },
+    plugins: [{
+      name: "swap-the-samples",
+      setup(b) {
+        b.onLoad({ filter: /blocks[\\/](collection|product)\.tsx$/ }, ({ path: file }) => {
+          const name = path.basename(file, ".tsx");
+          const source = readFileSync(file, "utf8");
+          assert.match(source, swaps[name], `${name}: the sample to swap is where the test looks`);
+          const own = name === "product" ? "const PRODUCT: Product = (window as any).own.product;" : "const PRODUCTS: CollectionProduct[] = (window as any).own.collection;";
+          return { contents: source.replace(swaps[name], own), loader: "tsx" };
+        });
+      },
+    }],
+  });
+  const image = { src: "data:image/gif;base64,R0lGODlhAQABAAAAACw=", alt: "My print" };
+  const variant = { id: "v", title: "A3", available: true, price: { amount: 40, currencyCode: "EUR" }, options: {} };
+  const mine = (images) => ({ id: "mine", handle: "mine", title: "Mine", images, options: [], variants: [variant] });
+  const errors = [];
+  const open = async (images) => {
+    const page = await browser.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("**/*", (route) => route.fulfill({ contentType: "text/html", body: '<html data-material="matte"><body><div id="root"></div></body></html>' }));
+    await page.goto("http://localhost/");
+    await page.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
+    await page.evaluate((product) => { window.own = { product, collection: [product] }; }, mine(images));
+    await page.addScriptTag({ content: swapped.outputFiles[0].text });
+    return page;
+  };
+  const render = (page, name) => page.evaluate((n) => shop.createRoot(document.getElementById("root")).render(shop.h(shop[n])), name);
+
+  for (const [name, images] of [["Collection", [image]], ["ProductPage", [image]], ["Collection", []], ["ProductPage", []]]) {
+    const page = await open(images);
+    await render(page, name);
+    await page.getByRole("heading", { level: 1 }).waitFor();
+    const where = `${name} with ${images.length} of your own pictures`;
+    if (name === "ProductPage") assert.equal(await page.getByRole("button", { name: "My print" }).count(), images.length, `${where}: its picture opens, and no picture offers nothing to open`);
+    else assert.equal(await page.locator("li img").count(), images.length, where);
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+
+  const page = await open([image]);
+  await page.evaluate((item) => {
+    const { h, useState, Lightbox } = shop;
+    function Demo() {
+      const [index, setIndex] = useState(null);
+      return h("div", null,
+        h("div", null, h("button", { onClick: () => setIndex(0) }, "Open"), h("button", null, "Beside")),
+        h("button", { onClick: () => setIndex(0) }, "Named"),
+        h("button", { id: "target" }, "Target"),
+        h(Lightbox, { label: "Set", items: [item], index, onIndexChange: setIndex, returnFocus: window.named }));
+    }
+    window.again = () => { document.getElementById("root").replaceWith(Object.assign(document.createElement("div"), { id: "root" })); shop.createRoot(document.getElementById("root")).render(h(Demo)); };
+    again();
+  }, image);
+  const shut = async (opener) => {
+    await page.getByRole("button", { name: opener, exact: true }).press("Enter");
+    await page.getByRole("dialog").waitFor();
+    assert.equal(await page.getByRole("button", { name: /Previous|Next/ }).count(), 0, "one picture has no arrows");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await page.waitForFunction(() => document.activeElement !== document.body);
+    return page.evaluate(() => document.activeElement.textContent);
+  };
+  assert.equal(await shut("Open"), "Open", "closing gives the focus back to what opened it");
+  await page.evaluate(() => { window.named = () => document.getElementById("target"); again(); });
+  assert.equal(await shut("Named"), "Target", "returnFocus still wins");
+  await page.evaluate(() => { window.named = undefined; again(); });
+  await page.evaluate(() => again());
+  await page.getByRole("button", { name: "Open", exact: true }).press("Enter");
+  await page.getByRole("dialog").waitFor();
+  await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Open").remove());
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.activeElement.textContent === "Beside");
+  assert.deepEqual(errors, []);
+  await page.close();
+}
 
 /** AddRow inside what a product puts it in: an overlay that closes on Escape, a form that submits on Enter, and a hand
     that misses the field. Each runs on a fresh page. */
@@ -165,7 +264,7 @@ try {
     window.answers = [];
     show(parts.ParallelAgents, {
       agents: [
-        { name: "Agent0", hue: "sky", state: "done", line: "Done it", progress: 1 },
+        { name: "Agent0", hue: "sky", state: "done", line: "Done it" },
         { name: "Agent1", hue: "violet", state: "waiting", question: "wants to run a migration" },
       ],
       onAnswer: (agent, answer) => answers.push(agent.name + " " + answer),
@@ -237,6 +336,7 @@ try {
   assert.deepEqual(calls, [["one", "restore", "one"], ["one", "cartLinesAdd", "one"], ["two", "cartCreate", null], ["two", "cartLinesAdd", "two"]]);
   assert.deepEqual(errors, []);
   await addRow();
+  await store();
 
   // Matte's corner is the host's --radius, and a stock shadcn app writes it in rem.
   for (const radius of ["0.625rem", "calc(0.5rem + 2px)", "10px"]) {
@@ -256,7 +356,7 @@ try {
     await host.close();
   }
   assert.deepEqual(errors, []);
-  console.log("Passed checkpoint rewind, merge cancellation, card progress words, cart queue, add row and host radius checks.");
+  console.log("Passed checkpoint rewind, merge cancellation, card progress words, cart queue, add row, store swap, lightbox focus and host radius checks.");
 } finally {
   await browser.close();
 }

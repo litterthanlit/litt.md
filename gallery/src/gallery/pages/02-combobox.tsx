@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/combobox";
 import { Dialog } from "@/components/dialog";
-import { TextField } from "@/components/input";
+import { TextField, FieldErrorWords } from "@/components/input";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -201,8 +201,19 @@ function FieldError({ id, children }: { id: string; children: string | null }) {
   /* status-ok: a field's validation note */
   return (
     <p id={id} className="min-h-5 text-small text-danger">
-      {children}
+      {children && <FieldErrorWords>{children}</FieldErrorWords>}
     </p>
+  );
+}
+
+/* ------------------------------------------------------------- the field */
+
+function ClientDemo() {
+  const [client, setClient] = useState("marlow-labs");
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox label="Client" options={CLIENTS} value={client} onValueChange={setClient} />
+    </div>
   );
 }
 
@@ -214,7 +225,7 @@ function NewProjectDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent client=${data.get("client") || "(none)"} name=${data.get("project")}`);
+    setSent(`Sent ${data.get("project")} for ${CLIENTS.find((c) => c.value === data.get("client"))?.label ?? "no client yet"}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -356,7 +367,7 @@ function ReviewDemo() {
 /* ---------- the overview's tile ---------- */
 
 function ClientTile() {
-  const [client, setClient] = useState("");
+  const [client, setClient] = useState("atelier-nord");
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -470,7 +481,7 @@ function SlateDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Slated location=${data.get("location") || "(none)"} take=${data.get("take")}`);
+    setSent(`Slated take ${data.get("take")} at ${LOCATIONS.find((l) => l.value === data.get("location"))?.label ?? "no location yet"}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -604,7 +615,7 @@ function ListenDemo() {
 }
 
 function LocationTile() {
-  const [location, setLocation] = useState("");
+  const [location, setLocation] = useState("rooftop");
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -659,7 +670,7 @@ function NewPostDemo() {
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    setSent(`Sent place=${data.get("place") || "(none)"} title=${data.get("title")}`);
+    setSent(`Sent ${data.get("title")}, taken at ${PLACES.find((x) => x.value === data.get("place"))?.label ?? "no place yet"}.`);
   };
   return (
     <form onSubmit={send} className="grid w-full max-w-sm gap-6">
@@ -682,7 +693,7 @@ function NewPostDemo() {
 }
 
 function PlaceTile() {
-  const [place, setPlace] = useState("");
+  const [place, setPlace] = useState("long-sands");
   return (
     <div className="w-full max-w-xs">
       <Combobox
@@ -696,32 +707,63 @@ function PlaceTile() {
   );
 }
 
+function LocationDemo() {
+  const [location, setLocation] = useState("rooftop");
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox label="Location" options={LOCATIONS} value={location} onValueChange={setLocation} />
+    </div>
+  );
+}
+
+function PlaceDemo() {
+  const [place, setPlace] = useState("long-sands");
+  return (
+    <div className="w-full max-w-xs">
+      <Combobox label="Where was it taken?" options={PLACES} value={place} onValueChange={setPlace} />
+    </div>
+  );
+}
+
 export default function ComboboxPage() {
   return (
     <Page meta={meta} docs={docs} tile={<ClientTile />} tileByWorld={{ device: <LocationTile />, flat: <PlaceTile /> }}>
       <Stage
+        title="Find a client"
+        tier="responsive"
+        size="lg"
+        code="ClientDemo"
+        byWorld={{
+          flat: {
+            demo: <PlaceDemo />,
+            title: "Find a place",
+            code: "PlaceDemo",
+            caption:
+              "Thirty places in three groups, where the pictures were taken. Type and the list opens from the field on the responsive tier, then filters at once: each place grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich, and a name that is not there says so in one grey line. Enter picks and the field shows the place.",
+          },
+          device: {
+            demo: <LocationDemo />,
+            title: "Find a location",
+            code: "LocationDemo",
+            caption:
+              "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list opens from the field on the responsive tier, then filters at once: each location grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich. Enter picks and the glass shows the location.",
+          },
+        }}
+        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once: each client grey with the letters you typed in ink, and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks and the field shows the client."
+      >
+        <ClientDemo />
+      </Stage>
+
+      <Stage
         title="A client for a new project"
         tier="responsive"
         size="lg"
-        align="start"
         code="NewProjectDemo"
         byWorld={{
-          flat: {
-            demo: <NewPostDemo />,
-            title: "A place for a new post",
-            code: "NewPostDemo",
-            caption:
-              "Thirty places in three groups, where the pictures were taken. Type and the list opens from the field on the responsive tier, then filters at once: each place grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich, and a name that is not there says so in one grey line. Enter picks, the field shows the place, and Save post sends it through the field's name.",
-          },
-          device: {
-            demo: <SlateDemo />,
-            title: "A location on the slate",
-            code: "SlateDemo",
-            caption:
-              "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list opens from the field on the responsive tier, then filters at once: each location grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich. Enter picks, the glass shows the location, and Slate take sends it with the take's name through the fields' names.",
-          },
+          flat: { demo: <NewPostDemo />, title: "A place for a new post", code: "NewPostDemo" },
+          device: { demo: <SlateDemo />, title: "A location on the slate", code: "SlateDemo" },
         }}
-        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once: each client grey with the letters you typed in ink, and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks, the field shows the client, and Create project sends it through the field's name."
+        caption="In a form. Pass name and the pick is posted with the other fields."
       >
         <NewProjectDemo />
       </Stage>
@@ -730,7 +772,6 @@ export default function ComboboxPage() {
         title="Frameworks on a site"
         tier="responsive"
         size="lg"
-        align="start"
         code="SiteStackDemo"
         byWorld={{
           device: {
@@ -751,7 +792,7 @@ export default function ComboboxPage() {
         tier="instant"
         code="StatesDemo"
         byWorld={{ device: { demo: <CrewStatesDemo />, code: "CrewStatesDemo" } }}
-        caption="An error is yours to say: aria-invalid draws the danger edge on the instant tier, and the message you link with aria-describedby says how to fix it and clears on a pick. The disabled field is muted and skipped by Tab, and its Tags stay readable with no x."
+        caption="An error is yours to say: the field takes the danger edge on the instant tier, and your message under it says how to fix it and clears on a pick. The disabled field is muted and skipped by Tab, and its Tags stay readable with no x."
       >
         <StatesDemo />
       </Stage>
@@ -759,7 +800,6 @@ export default function ComboboxPage() {
       <Stage
         title="Inside a dialog"
         tier="responsive"
-        align="start"
         code="ReviewDemo"
         byWorld={{ device: { demo: <ListenDemo />, code: "ListenDemo" } }}
         caption="Over a dialog the list opens solid, so one floating surface never sits on another. Esc closes only the list, and a second Esc closes the dialog. Ilse is on leave, so the arrows skip her."

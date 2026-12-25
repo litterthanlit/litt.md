@@ -104,9 +104,9 @@ const ready = typed.trim().toLowerCase() === "checkout-service";
 /** A trigger with a quiet status line under it, so each stage shows what the dialog did. */
 function Launcher({ children, status }: { children: ReactNode; status: string | null }) {
   return (
-    <div className="grid justify-items-center gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-4">
       {children}
-      <p role="status" className="min-h-5 text-small text-fg-subtle">
+      <p role="status" className={status ? "text-small text-fg-subtle" : "sr-only"}>
         {status}
       </p>
     </div>
@@ -140,7 +140,7 @@ function PublishDemo() {
   const changeOpen = (o: boolean) => !busy && setOpen(o);
   return (
     <Launcher status={status}>
-      <Button onClick={() => changeOpen(true)}>Publish matterui.dev v3</Button>
+      <Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2" onClick={() => changeOpen(true)}>Publish matterui.dev v3</Button>
       <Dialog
         open={open}
         onOpenChange={changeOpen}
@@ -220,7 +220,7 @@ function InviteDemo() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
             error={error}
           />
@@ -383,7 +383,7 @@ function ClosedDialog({ disabled = false }: { disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <Launcher status="Nothing published yet">
-      <Button disabled={disabled} onClick={() => setOpen(true)}>
+      <Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2" disabled={disabled} onClick={() => setOpen(true)}>
         Publish matterui.dev v3
       </Button>
       <Dialog
@@ -418,7 +418,7 @@ function ReplayDemo() {
   }, [reduced]);
   return (
     <Launcher status={null}>
-      <Button onClick={() => setOpen(true)}>Publish matterui.dev v3</Button>
+      <Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2" onClick={() => setOpen(true)}>Publish matterui.dev v3</Button>
       <Dialog
         open={open}
         onOpenChange={setOpen}
@@ -559,7 +559,7 @@ function ShareTakeDemo() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
             error={error}
           />

@@ -13,10 +13,10 @@ const LINK =
   "matter-target relative inline-flex cursor-pointer items-center bg-transparent p-0 text-small font-normal text-accent-text underline underline-offset-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /** Plain: a heading, numbered hairline rows, the answer as a paragraph, and links for the folds. */
-export function RunPlainBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+export function RunPlainBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
   const shown = open || !answer;
   return (
-    <div role="group" aria-label="Run" data-body="plain" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
+    <div ref={rootRef} role="group" aria-label="Run" data-body="plain" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
         <h3 className="m-0 min-w-0 text-body font-title">Run</h3>
         <span className="text-small text-fg-muted">{word}</span>

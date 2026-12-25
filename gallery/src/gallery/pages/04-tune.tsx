@@ -119,7 +119,7 @@ function PlanCardDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <PlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -196,7 +196,7 @@ function BackupPlanDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <BackupPlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -271,7 +271,7 @@ function SupporterDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <SupporterCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -313,16 +313,16 @@ export default function TunePage() {
             demo: <SupporterDemo />,
             code: "SupporterDemo",
             caption:
-              "The supporter card on a small site's letter page. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
+              "The supporter card on a small site's letter page. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to the surface corner Rules names and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
           },
           device: {
             demo: <BackupPlanDemo />,
             code: "BackupPlanDemo",
             caption:
-              "A recorder's backup plan, as its app sells it. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
+              "A recorder's backup plan, as its app sells it. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to the surface corner Rules names and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
           },
         }}
-        caption="One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app: top right, or across the bottom on a phone, folded."
+        caption="One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to the surface corner Rules names and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app: top right, or across the bottom on a phone, folded."
       >
         <PlanCardDemo />
       </Stage>

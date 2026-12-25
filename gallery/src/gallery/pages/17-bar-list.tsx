@@ -82,7 +82,7 @@ import { Kbd } from "@/components/kbd";
 function ShortcutsDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Most-used shortcuts"
       unit={["time", "times"]}
       hue="blue"
@@ -140,7 +140,7 @@ function ReposDemo() {
 function PagesDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Pages by visits"
       unit={["visit", "visits"]}
       items={[
@@ -168,7 +168,7 @@ function NarrowDemo() {
 
 const KINDS: BarListItem[] = [
   { label: "Video", value: 58, hue: "violet" },
-  { label: "Images", value: 24, hue: "teal" },
+  { label: "Images", value: 24, hue: "rose" },
   { label: "Documents", value: 9, hue: "blue" },
   { label: "Fonts", value: 3, hue: "amber" },
 ];
@@ -205,7 +205,7 @@ function BarListTile() {
 function RecorderKeysDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Most-used keys on the recorder"
       unit={["press", "presses"]}
       items={[
@@ -263,7 +263,7 @@ function ScenesDemo() {
 function TakePlaysDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Takes by plays in the library"
       unit={["play", "plays"]}
       items={[
@@ -333,7 +333,7 @@ const MOST_READ = [
 ];
 
 function MostReadDemo() {
-  return <BarList className="max-w-xl" label="Most-read posts this week" unit={["read", "reads"]} hue="blue" items={MOST_READ} />;
+  return <BarList className="w-full max-w-xl" label="Most-read posts this week" unit={["read", "reads"]} hue="blue" items={MOST_READ} />;
 }
 
 function MostReadTile() {
@@ -349,7 +349,6 @@ export default function BarListPage() {
     <Page meta={meta} docs={docs} tile={<BarListTile />} tileByWorld={{ device: <RecorderKeysTile />, flat: <MostReadTile /> }}>
       <Stage
         title="Most-used shortcuts"
-        align="start"
         code="ShortcutsDemo"
         byWorld={{
           flat: {
@@ -412,7 +411,7 @@ export default function BarListPage() {
               "What fills Card A, kind by kind. On Device a kind takes no hue: the rails are the ink and the words name each kind. The rails are drawn against the whole 128 GB, so the empty track is the free space.",
           },
         }}
-        caption="When the rows are kinds rather than one measure, each row can keep its own hue, the one that kind has everywhere on the page: video in violet, images in teal. The rails are drawn against the whole plan, so the empty track is the free space. One hue per kind, and the words and the numbers stay neutral."
+        caption="When the rows are kinds rather than one measure, each row can keep its own hue, the one that kind has everywhere on the page: video in violet, images in rose. The rails are drawn against the whole plan, so the empty track is the free space. One hue per kind, and the words and the numbers stay neutral."
       >
         <KindsDemo />
       </Stage>

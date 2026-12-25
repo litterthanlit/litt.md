@@ -5,19 +5,22 @@
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
-import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
-import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
+import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { DeviceProvider, StillMotion, useFun, useMotionDial, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
-import { takeAddress } from "./route";
+import { routeHref, takeAddress } from "./route";
+import { UsedIn } from "./used-in";
+import { isScreen } from "./sections";
 import { Segmented } from "@/components/segmented";
 import "./part-doc.css";
 import { JumpRow } from "./jump-row";
 
 /** The names list's groups, in the order they appear. */
-/** Blocks come last: whole screens built from the components in the groups above them. */
+/** Blocks come last: the screens and blocks built from the components in the groups above them (sections.ts). */
 /** Worlds first: the materials as pages you arrive on (proposals/worlds.md). The nav and the menu draw that group as the way in, not as a group of components. */
 /* Finer groups, about four to eleven parts each, after design.how's systems (Nick, 2026-11-15): a person chooses a
    group, then a part, instead of passing ninety in a row. */
@@ -51,8 +54,6 @@ export type PageMeta = {
   order: number;
   /** The group in the names list. Overview and Playground have none. */
   group?: PageGroup;
-  /** Optional explicit catalog subcategory (e.g. "Foundations"), preferred over GROUP_TO_COMPONENT_CATEGORY in catalog.ts. */
-  category?: string;
   /** What a person does with the component, for the overview's filter. Leave it out for a static piece. */
   verbs?: Verb[];
   /** One sentence: what the component is and what its motion does. */
@@ -239,11 +240,9 @@ export const DEVICE_PLATE =
 
 /**
  * The ground a part is shown on, one for the home page's tiles and a part's own page, so the box you press at home is
- * the box that opens. Each world's fill is in app.css (.stage-ground). `paper` is for what is white paper itself in
- * Matte (a card, a form): it stands on the darker grey, because a white sheet would swallow it.
+ * the box that opens. Each world's fill is in app.css (.stage-ground).
  */
-export const stageGround = (world: Material | null, paper = false) =>
-  world === "device" ? DEVICE_PLATE : "rounded-surface " + (paper ? "stage-ground stage-ground-paper" : "stage-ground");
+export const stageGround = (world: Material | null) => (world === "device" ? DEVICE_PLATE : "rounded-surface stage-ground");
 
 /**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
@@ -446,13 +445,13 @@ export function Page({
   return (
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
-        <article aria-labelledby={`page-${meta.id}`} className="part-doc">
+        <article aria-labelledby={`page-${meta.id}`} className="part-doc" data-screen={isScreen(meta.id) || undefined} data-block={(meta.block && !isScreen(meta.id)) || undefined}>
           <header data-arrive="head">
             <div>
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
                 {meta.title}
               </h1>
-              {world && meta.group && meta.group !== "Worlds" && !meta.world && !meta.block && (
+              {world && meta.group && meta.group !== "Worlds" && !meta.world && (
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
@@ -469,6 +468,7 @@ export function Page({
               {meta.block && later(<BlockActions block={meta.block} show="copy" />, "doc-install-placeholder")}
             </div>
             <p className="doc-lede">{lineIn(meta, "lede", world)}</p>
+            {world && <UsedIn material={world} id={meta.id} />}
             <FunHint text={meta.fun} />
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
@@ -511,14 +511,21 @@ export function PageTitle({ id, title, lede, className = "" }: { id: string; tit
   );
 }
 
+/** Where a demo's own link goes: a real page of the current world, since a bare "#id" names nothing and opens nothing. */
+export function useDemoHref(id: string): string {
+  const world = useContext(WorldContext);
+  return routeHref(world ? `${world}/${id}` : id);
+}
+
 /** A block's links point at an app's routes. In the gallery they go nowhere, and must not move its own hash. */
 const stayPut = (e: MouseEvent) => {
   if (e.target instanceof Element && e.target.closest("a[href]")) e.preventDefault();
 };
 
 /**
- * A window onto an app, for a block: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
- * stage stays one size. `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
+ * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
+ * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
+ * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
  * page keeps its one main and h1.
  */
@@ -528,11 +535,13 @@ export function AppFrame({ label, phone = false, bare = false, className = "", c
       role="region"
       aria-label={label}
       tabIndex={0}
+      data-screen-frame={phone ? "phone" : ""}
       onClickCapture={stayPut}
       className={
-        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
+        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:outline-offset-0 in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
-        (bare ? "" : phone ? "p-4 " : "p-8 ") +
+        "[&>*]:mx-auto " + // a column narrower than the window sits in its middle, as it would in an app
+        (bare ? "" : phone ? "p-4 " : "p-4 sm:p-8 ") +
         className
       }
     >
@@ -648,23 +657,49 @@ function MosaicPiece({ title, size, place, onReplay, replayLabel, children }: { 
   );
 }
 
+/** How much of what a button opened has to be on screen for the click to have visibly done something. */
+const ENOUGH = 240;
+
+/**
+ * Opens what a button shows and brings it into view, and moves nothing when enough of it already is. The button stays
+ * on screen under the header, so a second press closes it again. Instant under reduced motion.
+ *
+ * Opening and moving are one frame. An instant scroll a frame or two later lands while Chromium is still painting what
+ * opened, and now and then it then waits for that paint for good and the tab draws nothing more (4 tabs in 258 on a
+ * busy machine, none in 268 without the scroll).
+ */
+function useReveal() {
+  const { reduced } = useMotionDial();
+  return (from: HTMLElement, id: string, open: () => void) => {
+    flushSync(open);
+    const box = document.getElementById(id)?.getBoundingClientRect();
+    if (!box || box.top + Math.min(box.height, ENOUGH) <= innerHeight) return;
+    const by = Math.min(box.bottom - innerHeight + 16, from.getBoundingClientRect().top - 72);
+    if (by > 0) window.scrollBy({ top: by, behavior: reduced ? "instant" : "smooth" });
+  };
+}
+
 /**
  * The quiet disclosure under the lead stage: one real button with aria-expanded, controlling the lead's caption and
  * every later Stage and Try it on the page. "Variants" when there are other stages, "Notes" when there is only the
  * caption. The chevron turns half a turn on the responsive tier, as the Accordion's does; what it opens appears at once.
  */
 function VariantsButton({ variants }: { variants: VariantsState }) {
-  const controls = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k))
-    .filter(id => id !== variants.playground?.id)
-    .join(" ");
+  const ids = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k)).filter(id => id !== variants.playground?.id);
+  const controls = ids.join(" ");
   const more = variants.stages - 1;
+  const reveal = useReveal();
   return (
     <button
       type="button"
       data-variants=""
       aria-expanded={variants.open}
       aria-controls={controls}
-      onClick={variants.toggle}
+      onClick={(e) => {
+        /* The first variant, or with none the caption. */
+        if (variants.open) variants.toggle();
+        else reveal(e.currentTarget, ids[1] ?? ids[0]!, variants.toggle);
+      }}
       className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
     >
       {more > 0 ? "Variants" : "Notes"}
@@ -673,18 +708,10 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
   );
 }
 
-/** Whether something card-sized in the box is painted --surface-1, the white a Matte sheet is. */
-function holdsPaper(box: HTMLElement) {
-  const probe = document.createElement("i");
-  probe.style.backgroundColor = "var(--surface-1)";
-  box.append(probe);
-  const white = getComputedStyle(probe).backgroundColor;
-  probe.remove();
-  return [...box.querySelectorAll("*")].some((el) => {
-    const { width, height } = el.getBoundingClientRect();
-    return width > 150 && height > 90 && getComputedStyle(el).backgroundColor === white;
-  });
-}
+/* A stage and what goes under it, a wrapping row: the demo, then its tools or words at the start and Preview, Code and
+   Replay at the end, which take a line of their own when large text leaves no room beside. */
+const STAGE_ROWS = "flex flex-wrap items-center gap-x-4 gap-y-3";
+const STAGE_FOOT = "order-3 ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2";
 
 export function Stage(props: StageProps) {
   const preview = useContext(PreviewContext);
@@ -692,18 +719,11 @@ export function Stage(props: StageProps) {
   const world = useContext(WorldContext);
   const variants = useContext(VariantsContext);
   const [view, setView] = useState<View>("preview");
+  const reveal = useReveal();
   const { title, caption, onReplay, replayLabel = "Replay", size = "md", align = "center", code, children, slot } = inWorldOf(props, world);
   const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
   if (preview === "mosaic") return <MosaicPiece title={title} size={size} place={place} onReplay={onReplay} replayLabel={replayLabel}>{children}</MosaicPiece>;
-
-  /* Whether the part is a white sheet itself is read from what is drawn, before the first paint, so no page has to say. */
-  const ground = useRef<HTMLDivElement>(null);
-  const [paper, setPaper] = useState(false);
-  const shown = variants?.open;
-  useLayoutEffect(() => {
-    if (world === "matte" && ground.current) setPaper(holdsPaper(ground.current));
-  }, [world, shown]);
 
   /* The lead (slot 0, or a Stage outside a Page) is the page's one stage: no title on screen, its name on the region.
      A later stage is a variant, inside the disclosure, with its title and caption in the open. */
@@ -726,13 +746,12 @@ export function Stage(props: StageProps) {
 
   const box = (body: ReactNode, padded: boolean) => (
     <div
-      ref={ground}
       data-demo-box=""
       data-part={world === "device" ? "plate" : undefined}
       className={
-        stageGround(world, paper) +
-        " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
-        (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
+        stageGround(world) +
+        " relative order-1 grid w-full min-w-0 overflow-visible text-fg " +
+        (padded ? "p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place + " " : "") +
         height
       }
     >
@@ -758,7 +777,7 @@ export function Stage(props: StageProps) {
   const panel =
     view === "preview" ? (
       /* The preview remounts when you come back to it, so a replay always starts clean. */
-      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place}>
         {children}
       </div>
     ) : (
@@ -782,11 +801,11 @@ export function Stage(props: StageProps) {
     code === undefined ? (
       <>
         {box(children, true)}
-        {replay && <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">{replay}</div>}
+        {replay && <div className={STAGE_FOOT}>{replay}</div>}
       </>
     ) : (
       <>
-        <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">
+        <div className={STAGE_FOOT}>
           {views}
           {replay}
         </div>
@@ -796,35 +815,40 @@ export function Stage(props: StageProps) {
 
   if (lead) {
     return (
-      <section data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+      <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="col-start-1 row-start-2 flex min-w-0 items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
             <VariantsButton variants={variants} />
             {variants.playground && (
               <button type="button" className="matter-target relative" data-try-toggle=""
                 aria-expanded={variants.playground.expanded} aria-controls={variants.playground.id}
-                onClick={variants.playground.toggle}>
+                onClick={(e) => {
+                  const { id: panel, expanded, toggle } = variants.playground!;
+                  if (expanded) toggle();
+                  else reveal(e.currentTarget, panel, toggle);
+                }}>
                 Try it <ChevronDownIcon />
               </button>
             )}
           </div>
         )}
+        {/* The full row is the wrapper's, so the caption never stands beside the tools; its own measure is inside. */}
         {variants && id && (
-          <p id={id} hidden={!open} className="col-span-2 row-start-3 max-w-[65ch] text-small text-fg-subtle">
-            {caption}
-          </p>
+          <div id={id} hidden={!open} className="order-4 w-full">
+            <p className="max-w-[65ch] text-small text-fg-subtle">{caption}</p>
+          </div>
         )}
       </section>
     );
   }
 
   return (
-    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
       {open && (
         <>
           {stage}
-          <div className="col-start-1 row-start-2 grid max-w-[65ch] content-start gap-1">
+          <div className="order-2 grid max-w-[65ch] flex-[1_1_8rem] content-start gap-1 max-sm:basis-full">
             <h2 className="text-small font-title text-fg">{title}</h2>
             <p className="text-small text-fg-subtle">{caption}</p>
           </div>

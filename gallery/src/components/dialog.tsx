@@ -117,6 +117,11 @@ function focusOnOpen(event: Event, panel: HTMLElement | null, coarse: boolean, f
   (panel.querySelector<HTMLElement>("[data-autofocus]") ?? panel).focus({ preventScroll: true });
 }
 
+/** A toast is drawn outside the dialog, and pressing it (Undo) is not a press on the page behind. */
+const keepForToast = (e: Event) => {
+  if ((e.target as Element | null)?.closest?.("[data-toast-region]")) e.preventDefault();
+};
+
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
@@ -228,6 +233,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
         ref={setPanel}
         onOpenAutoFocus={(e) => focusOnOpen(e, panel.current, coarse, onOpenAutoFocus)}
         onCloseAutoFocus={onCloseAutoFocus}
+        onInteractOutside={keepForToast}
         {...(described ? {} : { "aria-describedby": undefined })}
       >
         <motion.div
@@ -390,6 +396,8 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
   const Slots = byWorld(material, { press: DialogDefaultSlots, matte: DialogMatteSlots });
   const enter = usePanelEnter(tier);
   const exit = useExit(flat && tier === "expressive" ? "responsive" : tier);
+  /* The phone sheet counts itself (DialogSheet). */
+  useSheetPresence(open && !compact && side === "right");
   const fadeIn = useTransition("instant");
   const fadeOut = useExit("instant");
   const travel = useTravel();
@@ -488,6 +496,7 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
                 ref={panelRef}
                 onOpenAutoFocus={(e) => focusOnOpen(e, ref.current, coarse, pickFocus)}
                 onCloseAutoFocus={giveFocusBack}
+                onInteractOutside={keepForToast}
                 {...(description ? {} : { "aria-describedby": undefined })}
               >
                 <Panel

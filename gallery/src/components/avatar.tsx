@@ -7,7 +7,8 @@
  * - Shape: a circle (rounded-pill, which is round in Depth and Matte and the world's own pill elsewhere). Three sizes: sm 24,
  *   md 32 (default) and lg 44. A photo gets an inset hairline so a white one keeps its edge.
  * - `status` ("online", "away", "busy" or "offline") draws a small dot at the lower right, and only then. The word is part of
- *   the accessible name ("Ines Duarte, online"), and the dot is never colour alone: offline is hollow.
+ *   the accessible name ("Ines Duarte, online"), and the dot is never colour alone: online is a disc, away a crescent,
+ *   busy a disc with a bar through it and offline a ring.
  * - Semantics: the avatar is one image named by the name (plus the status). Where the name is written beside it, set
  *   `aria-hidden` on the avatar like on any other element; it passes through with the other HTML attributes.
  * - AvatarGroup shows the first three and then a "+N" circle. It is one image whose label has every name: "Ines Duarte,
@@ -26,6 +27,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { byWorld, useMaterial } from "@/motion";
 
 /** Whether someone is there. Leave it out for no dot. */
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
@@ -67,14 +69,16 @@ const TEXT: Record<Size, string> = {
   md: "text-small",
   lg: "text-body",
 };
-/* A quarter of the size: 6, 8 and 11px. The next avatar and its 2px ring cover that much of the left of this
-   one, so --cover says how much (8, 10 and 13px) and the initials are centered in what is left. */
+/* A quarter of the size: 6, 8 and 11px. */
 const LAP: Record<Size, string> = {
-  sm: "-ml-1.5 [--cover:8px]",
-  md: "-ml-2 [--cover:10px]",
-  lg: "-ml-[11px] [--cover:13px]",
+  sm: "-ml-1.5",
+  md: "-ml-2",
+  lg: "-ml-[11px]",
 };
-const UNCOVER = "pl-[var(--cover,0px)]";
+/* The next avatar and its 2px gap take that much of the right of a face (8, 10 and 13px), so --cover says how much and
+   the initials are centred in what is left. A face nothing covers has none. */
+const COVER: Record<Size, string> = { sm: "[--cover:8px]", md: "[--cover:10px]", lg: "[--cover:13px]" };
+const UNCOVER = "pr-[var(--cover,0px)]";
 /* The cut-outs are masks, so they work on any surface. A face behind the next one in a stack loses a circle 2px wider than
    the next face; centre and radius, in px, from this face's top left. The status dot cuts the same way from its own face. */
 const CUT_NEXT: Record<Size, string> = {
@@ -88,25 +92,28 @@ const CUT_DOT: Record<Size, string> = {
   lg: "[mask-image:radial-gradient(circle_at_39px_39px,transparent_6.5px,#000_7px)]",
 };
 
-/* The presence dot: 8, 8 and 10px, on the circle's edge with the surface's ring around it. Offline is hollow, so the
-   state is not colour alone. */
+/* The presence dot: 8, 8 and 10px, on the circle's edge with the surface's ring around it. Each state has its own
+   shape, so none is colour alone: online a disc, away a crescent, busy a disc cut by a bar, offline a ring. The cuts
+   are masks, so the surface shows through, in forced colors too. */
 const DOT: Record<Size, string> = {
   sm: "size-2",
   md: "size-2",
   lg: "size-2.5",
 };
 const DOT_FILL: Record<AvatarStatus, string> = {
-  online: "bg-[var(--status-success-mark)]",
-  away: "bg-[var(--status-warning-mark)]",
-  busy: "bg-[var(--status-danger-mark)]",
+  online: "bg-[var(--status-success-mark)] forced-colors:bg-[Highlight]",
+  away: "bg-[var(--status-warning-mark)] forced-colors:bg-[Highlight] [mask-image:radial-gradient(55%_55%_at_20%_20%,transparent_95%,#000_100%)]",
+  busy:
+    "bg-[var(--status-danger-mark)] forced-colors:bg-[Highlight] [mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000)] " +
+    "[mask-size:calc(100%-3px)_2px,100%_100%] [mask-position:center] [mask-repeat:no-repeat] [mask-composite:exclude]",
   offline: "border-[1.5px] border-solid border-fg-subtle",
 };
 
 const MAX_SHOWN = 3;
 
 /** A 32-bit hash of a name: FNV-1a with a final mix. Case and outer spaces do not matter. */
-function hashOf(name: string): number {
-  let h = 2166136261;
+function hashOf(name: string, seed: number): number {
+  let h = (2166136261 ^ seed) >>> 0;
   for (const ch of name.trim().toLowerCase()) {
     h ^= ch.codePointAt(0) ?? 0;
     h = Math.imul(h, 16777619);
@@ -118,7 +125,7 @@ function hashOf(name: string): number {
 }
 
 /** A stable hue for a name, so the five hues come out about evenly. */
-const hueOf = (name: string): Hue => ORDER[hashOf(name) % ORDER.length];
+const hueOf = (name: string, seed: number): Hue => ORDER[hashOf(name, seed) % ORDER.length];
 
 /** The first letter of the first two words that have one. "@stripe.com" is S and "Ines Duarte" is ID. */
 function initialsOf(name: string): string {
@@ -159,7 +166,8 @@ export function Avatar({
   ...rest
 }: AvatarProps) {
   const size = useContext(GroupContext)?.size ?? own;
-  const tone = hueOf(name);
+  /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
+  const tone = hueOf(name, byWorld(useMaterial(), { press: 0, matte: 28 }));
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const photo = src !== undefined && src !== "" && failed !== src;
@@ -215,7 +223,7 @@ export function Avatar({
         <span
           aria-hidden="true"
           data-avatar-dot={status}
-          className={`absolute right-0 bottom-0 rounded-pill forced-colors:bg-[Highlight] ${DOT[size]} ${DOT_FILL[status]}`}
+          className={`absolute right-0 bottom-0 rounded-pill ${DOT[size]} ${DOT_FILL[status]}`}
         />
       )}
     </span>
@@ -288,7 +296,7 @@ export function AvatarGroup({
             key={child.key ?? i}
             aria-hidden="true"
             style={{ zIndex: shown.length - i }}
-            className={`${wrap} ${i > 0 ? LAP[size] : ""} ${i < drawn - 1 ? CUT_NEXT[size] : ""}`}
+            className={`${wrap} ${i > 0 ? LAP[size] : ""} ${i < drawn - 1 ? `${CUT_NEXT[size]} ${COVER[size]}` : ""}`}
           >
             {child}
           </span>
@@ -301,7 +309,7 @@ export function AvatarGroup({
             <span
               data-depth-part="avatar"
               data-avatar-more=""
-              className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
+              className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-3 in-[[data-material=matte]]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
             >
               <span className={`matter-trim ${UNCOVER}`}>+{more}</span>
             </span>

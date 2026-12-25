@@ -44,12 +44,12 @@ const AREA =
 
 
 /** Heat, the composer: a striped black command slab framed by corner brackets with a flat key toolbar. */
-export function ComposerHeatBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
+export function ComposerHeatBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   return (
     <div data-body="heat" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div data-disabled={disabled ? "" : undefined} className={SLAB}>
+      <div data-disabled={disabled ? "" : undefined} {...drop} className={SLAB + drop.className}>
         <span aria-hidden="true" className={BRACKETS} />
         <div aria-hidden="true" className={"h-2 border-b border-line bg-surface-1 " + STRIPES} />
 
@@ -74,7 +74,7 @@ export function ComposerHeatBody({ className, disabled, big, chips, label, areaI
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
+            variant={send.streaming || send.quiet ? "secondary" : "primary"}
             size={big ? "md" : "sm"}
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}

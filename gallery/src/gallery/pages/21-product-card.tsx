@@ -1,4 +1,6 @@
+import type { MouseEvent } from "react";
 import { ProductCard, ProductGrid } from "@/components/product-card";
+import { toast, Toaster } from "@/components/toast";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { PLATES, PRODUCTS, PrintCover } from "../shop";
 
@@ -11,6 +13,9 @@ export const meta: PageMeta = {
   verbs: ["press"],
   summary:
     "A Card with an inset 4/5 cover, the product's name and its price, as one link to its page. No buy button and no accent, so a grid of them keeps the page's one accent fill free. Hover steps the fill once on the instant tier; nothing lifts, zooms or swaps.",
+  summaryByWorld: {
+    matte: "A Card with an inset 4/5 cover, the product's name and its price, as one link to its page. No buy button and no accent, so a grid of them keeps the page's one accent fill free. The card holds still under the pointer; nothing lifts, zooms or swaps.",
+  },
   tiers: ["instant"],
 };
 
@@ -50,6 +55,25 @@ export const docs: PageDocs = {
   ],
 };
 
+/* No store here, so a press on a card says what it would open. */
+const opened = (e: MouseEvent) => {
+  const title = (e.target as Element).closest('a[href="#product-card"]')?.textContent;
+  if (!title) return;
+  e.preventDefault();
+  toast({ message: `${title} would open its own page` });
+};
+
+/** The lead: three prints. The third steps out where only two fit across, so no row is left short. */
+function ThreePrintsDemo() {
+  return (
+    <ProductGrid label="Three prints" className="w-full max-w-3xl">
+      {PRODUCTS.slice(0, 3).map((product, i) => (
+        <ProductCard key={product.id} product={product} href="#product-card" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} className={i === 2 ? "@max-[44rem]:hidden" : ""} />
+      ))}
+    </ProductGrid>
+  );
+}
+
 function PrintGridDemo() {
   return (
     <ProductGrid label="Prints" className="w-full">
@@ -62,7 +86,7 @@ function PrintGridDemo() {
 
 function PhotoCardsDemo() {
   return (
-    <ProductGrid label="Details" className="w-full max-w-2xl">
+    <ProductGrid label="Details" className="w-full max-w-3xl">
       {PRODUCTS.slice(5, 8).map((product) => (
         <ProductCard key={product.id} product={product} href="#product-card" ratio="1/1" />
       ))}
@@ -72,28 +96,47 @@ function PhotoCardsDemo() {
 
 export default function ProductCardPage() {
   return (
-    <Page meta={meta} docs={docs}>
-      <Stage
-        title="A grid of prints"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="PrintGridDemo"
-        caption="Two across in a narrow box, then as many 14rem columns as fit. Hover a card and its fill steps once, on the instant tier; nothing lifts or zooms, and no second picture slides in. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes."
-      >
-        <PrintGridDemo />
-      </Stage>
+    <Toaster>
+      <div className="contents" onClick={opened}>
+        <Page meta={meta} docs={docs}>
+          <Stage
+            title="Three prints"
+            tier="instant"
+            size="lg"
+            code="ThreePrintsDemo"
+            caption="Each card is one link: the picture, the name and the price. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes. Hover a card and its fill steps once; nothing lifts or zooms. In a narrow box two show."
+            byWorld={{
+              matte: {
+                demo: <ThreePrintsDemo />,
+                code: "ThreePrintsDemo",
+                caption: "Each card is one link: the picture, the name and the price. Dusk tide is on sale, so its old price is struck through beside the new one. From says the lowest of its sizes. The card holds still under the pointer. In a narrow box two show.",
+              },
+            }}
+          >
+            <ThreePrintsDemo />
+          </Stage>
 
-      <Stage
-        title="Photographs, and sold out"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="PhotoCardsDemo"
-        caption="The product's first image, cropped square for this grid: one shape for every card. Blue hour has nothing in stock, so it keeps its card and says Sold out in a tag after its price."
-      >
-        <PhotoCardsDemo />
-      </Stage>
-    </Page>
+          <Stage
+            title="A grid of prints"
+            tier="instant"
+            size="lg"
+            code="PrintGridDemo"
+            caption="Two across in a narrow box, then as many 14rem columns as fit, every cover one shape. No second picture slides in."
+          >
+            <PrintGridDemo />
+          </Stage>
+
+          <Stage
+            title="Photographs, and sold out"
+            tier="instant"
+            size="lg"
+            code="PhotoCardsDemo"
+            caption="The product's first image, cropped square for this grid: one shape for every card. Blue hour has nothing in stock, so it keeps its card and says Sold out in a tag after its price."
+          >
+            <PhotoCardsDemo />
+          </Stage>
+        </Page>
+      </div>
+    </Toaster>
   );
 }

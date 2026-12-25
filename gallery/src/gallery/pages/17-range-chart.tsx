@@ -369,7 +369,6 @@ export default function RangeChartPage() {
       <Stage
         title="Visitors to halo.studio"
         tier="responsive"
-        align="start"
         code="VisitorsDemo"
         byWorld={{
           flat: {

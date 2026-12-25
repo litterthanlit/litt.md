@@ -32,6 +32,7 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
 
   const totalK = used / 1000;
   const limitK = limit / 1000;
+  const ceiling = limitK >= 1000 ? `${limitK / 1000}M` : `${limitK}k`;
   const freeK = Math.max(0, limitK - totalK);
   const pct = share;
   const high = pct >= 85 || nearly;
@@ -101,7 +102,7 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
         </div>
         <div className="flex items-baseline gap-1 tabular-nums">
           <span className="text-h3 font-title text-fg">{totalK.toFixed(1)}k</span>
-          <span className="text-caption text-fg-subtle">/ {limitK}k</span>
+          <span className="text-caption text-fg-subtle">/ {ceiling}</span>
         </div>
       </div>
 
@@ -121,7 +122,7 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
             aria-valuemin={0}
             aria-valuemax={limitK}
             aria-valuenow={Math.round(totalK)}
-            aria-valuetext={`${totalK.toFixed(1)}k of ${limitK}k tokens (${pct}%)`}
+            aria-valuetext={`${totalK.toFixed(1)}k of ${ceiling} tokens (${pct}%)`}
             className="grid grid-cols-24 gap-0.5"
           >
             {Array.from({ length: SEGMENTS }, (_, i) => {

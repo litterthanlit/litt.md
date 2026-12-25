@@ -162,7 +162,6 @@ export default function NumberFieldPage() {
       <Stage
         title="Seats on a plan"
         tier="instant"
-        align="start"
         code="SeatsDemo"
         byWorld={{
           flat: {
@@ -195,7 +194,6 @@ export default function NumberFieldPage() {
       <Stage
         title="Units and states"
         tier="instant"
-        align="start"
         code="UnitsDemo"
         byWorld={{
           device: {

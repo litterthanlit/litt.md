@@ -25,16 +25,22 @@ import { WarningIcon } from "@/components/icons";
 import { crewLabel, type CrewAgent } from "@/components/agent-crew";
 import { byWorld, useMaterial } from "@/motion";
 import { ApprovalFlatBody } from "@/worlds/flat/approval";
+import { ApprovalMatteBody } from "@/worlds/matte/approval";
 
 export type ApprovalAnswer = "deny" | "always" | "once";
 
 export type ApprovalProps = {
-  /** The command, optional location, risk and question. Use {command} in a custom question. */
+  /**
+   * The command, optional location, risk and question. Use {command} in a custom question. Matte keeps a question without
+   * it as the title, with the command on its own line, and draws `touches` as small chips: up to three short words on
+   * what saying yes may touch, the risky one marked with `risk` ("Production", "Can't be undone").
+   */
   request: {
     command: string;
     where?: string;
     risk?: string;
     question?: string;
+    touches?: { label: string; risk?: boolean }[];
   };
   /** The agent that asked, identified by name and role. */
   agent: CrewAgent;
@@ -60,6 +66,10 @@ export type ApprovalBodyProps = {
   riskId: string | undefined;
   agent: CrewAgent;
   agentLabel: string;
+  /** The caller's question, when it does not place {command} itself. */
+  plain: string | undefined;
+  /** At most three. */
+  touches: { label: string; risk?: boolean }[];
   answer: ApprovalAnswer | null;
   /** The decided outcome in words ("Allowed once"); a placeholder while waiting. */
   outcome: string;
@@ -76,8 +86,8 @@ export type ApprovalBodyProps = {
 const OUTCOME: Record<ApprovalAnswer, string> = { once: "Allowed once", always: "Always allowed", deny: "Denied" };
 
 /** An agent asking before it runs a command. The caller owns the answer. */
-export function Approval({ request: { command, where, risk, question }, agent, answer, onAnswer, className = "" }: ApprovalProps) {
-  const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody });
+export function Approval({ request: { command, where, risk, question, touches }, agent, answer, onAnswer, className = "" }: ApprovalProps) {
+  const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody, matte: ApprovalMatteBody });
   const riskId = useId();
   const focusTarget = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
@@ -122,6 +132,8 @@ export function Approval({ request: { command, where, risk, question }, agent, a
       riskId={risk ? riskId : undefined}
       agent={agent}
       agentLabel={crewLabel(agent)}
+      plain={question && !question.includes("{command}") ? question : undefined}
+      touches={touches?.slice(0, 3) ?? []}
       answer={answer}
       outcome={OUTCOME[answer ?? "always"]}
       allowRef={answer ? null : focusTarget}

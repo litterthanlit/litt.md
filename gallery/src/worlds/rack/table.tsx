@@ -15,6 +15,8 @@ export const tableRackDress: TableDress = {
   head: "border-b border-line-strong bg-surface-3 text-caption matter-legend",
   row: "group/row transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-surface-2 [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line",
+  /* Body cells only: a header cell keeps the header's own ground. */
+  pinned: "in-[tbody]:in-data-aside:bg-surface-1 in-data-aside:group-hover/row:bg-surface-2",
   primary: "text-fg font-title",
   secondary: "text-fg-subtle",
 };

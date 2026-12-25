@@ -38,13 +38,13 @@ const AREA =
 
 
 /** Device, the composer: a well with its keys along the foot. */
-export function ComposerDeviceBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
+export function ComposerDeviceBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   const size = big ? "md" : "sm";
   return (
     <div data-body="device" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div data-part="well" data-disabled={disabled ? "" : undefined} className={BOX} style={steps}>
+      <div data-part="well" data-disabled={disabled ? "" : undefined} {...drop} className={BOX + drop.className} style={steps}>
         <div className="relative flex flex-col">
           <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2.5 has-[li]:pt-2.5 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
@@ -63,7 +63,7 @@ export function ComposerDeviceBody({ className, disabled, big, chips, label, are
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
+            variant={send.streaming || send.quiet ? "secondary" : "primary"}
             size={size}
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}

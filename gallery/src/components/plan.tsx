@@ -40,17 +40,19 @@ export type PlanProps = {
   label: string;
   /** The steps in order. Update a step's status in place as the agent works. */
   steps: PlanStep[];
+  /** Start with the whole list open, where the plan is the thing being read. At rest it shows only the running or failed step. */
+  defaultOpen?: boolean;
   /** Extra classes for the plan, such as a width. It fills its container. */
   className?: string;
 };
 
 /* ----------------------------------------------------------------- lookups */
 
-/** The icon takes the text color, so the tone is set here: running ink, done grey, failed danger, the rest faint. */
+/** The icon takes the text color, so the tone is set here: the world's now and done marks, failed danger, the rest faint. */
 const ICON_TONE: Record<StepStatus, string> = {
   pending: "text-fg-subtle",
-  running: "text-fg",
-  done: "text-fg-muted",
+  running: "text-now-mark",
+  done: "text-done-mark",
   failed: "text-danger-mark",
   skipped: "text-fg-subtle",
 };
@@ -94,10 +96,10 @@ function read(steps: PlanStep[]): Reading {
 /* ----------------------------------------------------------------- Plan */
 
 /** An agent's steps as an ordered list under one grey line that says how far it has got. A polite live region says when the running step changes, when a step fails and when the plan is done. */
-export function Plan({ label, steps, className = "" }: PlanProps) {
+export function Plan({ label, steps, defaultOpen = false, className = "" }: PlanProps) {
   const id = useId();
   const listId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   const total = steps.length;
   const done = steps.filter((s) => s.status === "done").length;
@@ -136,11 +138,16 @@ export function Plan({ label, steps, className = "" }: PlanProps) {
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]"
         }
       >
-        <span className="min-w-0 truncate">
-          <span id={id}>{label}</span>
-          <span aria-hidden="true"> · </span>
-          <span className="sr-only">, </span>
-          {sentence(inWords(done, "none"))} of {inWords(total)} done
+        {/* A narrow line cuts the label, never the count. */}
+        <span className="flex min-w-0">
+          <span className="relative min-w-0 truncate">
+            <span id={id}>{label}</span>
+            <span className="sr-only">,</span>
+          </span>
+          <span className="shrink-0 whitespace-pre">
+            <span aria-hidden="true"> · </span>
+            {sentence(inWords(done, "none"))} of {inWords(total)} done
+          </span>
         </span>
         <span
           aria-hidden="true"
