@@ -17,18 +17,18 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["log-view"],
   exports: ["LogView"],
-  usage: `import { LogView, type LogLine } from "@/components/log-view";
+  usage: `import { LogView } from "@/components/log-view";
 
-const [lines, setLines] = useState<LogLine[]>([]);
-// Append as the run writes: setLines((all) => [...all, { time: "12:04:31", text: "Compiled successfully" }]).
-
-<LogView label="Build log" lines={lines} height="24rem" />
-
-// Warnings and errors take their color, an alert mark and a hidden word.
-<LogView label="Deploy log" wrap lines={[
-  { time: "+12.1s", level: "warn", text: "Image is 2.4 MB; it will be served as is." },
-  { time: "+31.0s", level: "error", text: "Module not found: Can't resolve '@fontsource/inter/400.css'" },
-]} />`,
+// Append to lines as the run writes. Warnings and errors take their color, an alert mark and a hidden word.
+<LogView
+  label="Deploy log"
+  wrap
+  lines={[
+    { time: "+0.4s", text: "Compiled successfully" },
+    { time: "+12.1s", level: "warn", text: "Image is 2.4 MB; it will be served as is." },
+    { time: "+31.0s", level: "error", text: "Module not found: Can't resolve './theme.css'" },
+  ]}
+/>`,
   use: [
     "Output a person watches or reads after the fact: a build, a deploy, a job, a migration.",
     "Lines that keep arriving, where staying on the newest one matters until someone scrolls back to read.",

@@ -25,14 +25,22 @@ export const docs: PageDocs = {
   usage: `import { ProductCard, ProductGrid, type Product } from "@/components/product-card";
 
 // A product is plain data: the shopify item's toProduct() makes one from the Storefront API.
+const products: Product[] = [
+  {
+    id: "red-sun",
+    handle: "red-sun",
+    title: "Red sun",
+    images: [{ src: "https://matterui.dev/plates/red-sun-960.webp", alt: "A red sun over water" }],
+    options: [],
+    variants: [{ id: "red-sun-a2", title: "A2", available: true, price: { amount: "90.0", currencyCode: "EUR" }, options: {} }],
+  },
+];
+
 <ProductGrid label="Prints">
   {products.map((product) => (
     <ProductCard key={product.id} product={product} href={\`/products/\${product.handle}\`} />
   ))}
-</ProductGrid>
-
-// Drawn art in place of the first image, and another shape for the whole grid.
-<ProductCard product={product} href="/products/silk" cover={<YourArt />} ratio="1/1" />`,
+</ProductGrid>`,
   use: [
     "A grid of products people scan and open: a collection, search results, \"You may also like\".",
     "Each product has a picture, a name and a price. The card shows From when its variants differ in price.",

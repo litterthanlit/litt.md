@@ -43,14 +43,6 @@ import { Kbd } from "@/components/kbd";
     { label: "matter-studio/matter-design", value: 214, delta: "Up 15%", tone: "good" },
     { label: "matter-studio/halden-gallery", value: 168, delta: "Down 27%", tone: "bad" },
   ]}
-/>
-
-// A row with an href is a link. With onSelect, the other rows are buttons.
-<BarList
-  label="Pages by visits"
-  unit={["visit", "visits"]}
-  items={[{ label: "/work", value: 9870, href: "/work" }]}
-  onSelect={(item, index) => track(item.label, index)}
 />`,
   use: [
     "A ranking is the point: top pages, most-used shortcuts, busiest repos, biggest clients. The bar shows each row's share, and the number gives the exact count.",

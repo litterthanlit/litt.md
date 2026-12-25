@@ -28,7 +28,10 @@ export const docs: PageDocs = {
 <Run
   state="done"
   elapsed={72}
-  steps={steps}
+  steps={[
+    { id: "read", text: "Read checkout/pay.tsx", detail: "212 lines" },
+    { id: "test", text: "Ran the checkout tests", detail: "14 passed" },
+  ]}
   answer="The annual plan rounded down before tax. I moved the rounding after tax and added a test."
 />`,
   use: ["One agent's turn where the answer matters and the steps are there if someone asks."],

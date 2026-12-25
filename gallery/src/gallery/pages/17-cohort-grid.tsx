@@ -27,13 +27,7 @@ export const docs: PageDocs = {
     { label: "31 Aug", size: 388, values: [100, 61, 49, 43, 39, 36, 35] },
     { label: "7 Sep", size: 455, values: [100, 55, 44, 39, 35, 33] },
   ]}
-/>
-
-// Months instead of weeks, with a last row for every cohort together (weighted by size).
-<CohortGrid label="Retention by signup month" periodLabel="Month" average hue="violet" cohorts={months} />
-
-// Counts of people instead of shares.
-<CohortGrid label="Active users by signup week" valueType="count" sizeLabel="Signed up" cohorts={counts} />`,
+/>`,
   use: [
     "You need to see whether people stay: a row per signup week or month, and how many are still active one, two, eight periods later.",
     "The numbers are the point, and the reader also needs to find where retention holds at a glance. Every cell shows its value, and the dot in front of it carries the Heatmap's four steps.",

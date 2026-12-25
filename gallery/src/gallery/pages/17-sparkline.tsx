@@ -39,12 +39,9 @@ import { Stat } from "@/components/stat";
   }
 />
 
-// A hue, when the color says which quantity this is.
-<Sparkline label="Deploys per day, last 14 days" values={deploys} hue="blue" />
-
-// In a table cell, give it a box with a width, and fix the scale so the rows compare.
+// In a table cell, give it a box with a width, and fix the scale (min, max) so the rows compare. hue names a quantity.
 <div className="w-40">
-  <Sparkline label="Northwind visits per day, last 14 days" values={visits} hue="blue" min={0} max={2400} />
+  <Sparkline label="Northwind visits per day, last 7 days" values={[1200, 1350, 980, 1720, 2100, 1600, 1900]} hue="blue" min={0} max={2400} />
 </div>`,
   use: [
     "A figure already says where things stand, and the shape of the last days or weeks is worth a glance beside it: median build time over two weeks, deploys per day, uptime.",

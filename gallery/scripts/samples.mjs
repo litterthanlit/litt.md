@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The Usage samples compile as pasted. Each part page's sample, as the page and docs/<page>.md publish it
- * (copy-prompt.ts, usageSnippet), and each screen page's `export const usage`, is put in a file of its own, wrapped in
+ * (copy-prompt.ts, usageSnippet), and each screen page's `export const usage` (a full-bleed page with no <Page> publishes none), is put in a file of its own, wrapped in
  * a component and nothing else, and typechecked against the real components in one TypeScript program. Imports resolve
  * as they do after a shadcn install (@/components/matter, @/lib/matter, @/components/matter-blocks).
  *
@@ -72,7 +72,8 @@ async function publishedSamples() {
       }
       const comps = docs.components.map((s) => componentDocs[s] ?? stop(`${f}: docs.components names "${s}", which docs.json does not have`));
       samples.push({ page, code: usageSnippet(docs, comps) });
-    } else if (isScreen(page)) {
+    } else if (isScreen(page) && /<Page\b/.test(file.text)) {
+      // A screen drawn full-bleed, with no <Page>, has nowhere to publish a sample.
       const usage = exported.usage;
       samples.push(usage && ts.isNoSubstitutionTemplateLiteral(usage) ? { page, code: usage.text } : { page, missing: true });
     }

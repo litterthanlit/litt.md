@@ -18,7 +18,8 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["legend"],
   exports: ["Legend", "legendHues"],
-  usage: `import { Legend, legendHues } from "@/components/legend";
+  usage: `import { useState } from "react";
+import { Legend, legendHues } from "@/components/legend";
 import { BarChart } from "@/components/chart";
 
 const series = [
@@ -34,10 +35,7 @@ const [hidden, setHidden] = useState<string[]>([]);
 const shown = series.filter((s) => !hidden.includes(s.name)).map((s) => ({ ...s, hue: hues[s.name] }));
 
 <Legend label="Series" items={items} hidden={hidden} onHiddenChange={setHidden} />
-<BarChart label="Activity per week" labels={["W1", "W2", "W3", "W4"]} series={shown} />
-
-// A reading after each name, such as its total. Pin a hue so a kind keeps its color across the page.
-<Legend label="Kinds" items={[{ name: "Video", hue: "violet", value: "58 GB" }, { name: "Images", hue: "amber", value: "24 GB" }]} />`,
+<BarChart label="Activity per week" labels={["W1", "W2", "W3", "W4"]} series={shown} />`,
   use: [
     "A chart has two to five series and the reader wants to compare a few of them, or take one out of the way.",
     "One choice of series drives several views at once, such as a chart and a table under it. The Legend holds the hidden list and you pass the shown series to each.",

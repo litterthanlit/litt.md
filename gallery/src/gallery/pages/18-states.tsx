@@ -22,7 +22,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["states"],
   exports: ["Empty", "Skeleton", "Loading", "ErrorState"],
-  usage: `import { Button, Spinner } from "@/components/button";
+  usage: `import { Button } from "@/components/button";
 import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 
 // Empty: what will appear here, and the one action that makes it appear.
@@ -39,7 +39,7 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 </Loading>
 
 // Error: what went wrong, how to fix it, and the retry.
-<ErrorState title="The deploy to atelier-nord.com failed." action={<Button onClick={retry}>Retry deploy</Button>}>
+<ErrorState title="The deploy to atelier-nord.com failed." action={<Button onClick={() => console.log("retry")}>Retry deploy</Button>}>
   The build ran out of memory. Make the images smaller, then retry.
 </ErrorState>`,
   use: [
