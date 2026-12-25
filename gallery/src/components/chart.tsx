@@ -54,7 +54,7 @@ import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
 import { ChartPlainBody } from "@/worlds/plain/chart";
 import { ChartMatteBody } from "@/worlds/matte/chart";
-import { ChartRackBody } from "@/worlds/rack/chart";
+import { ChartRackBody, meterRackRail } from "@/worlds/rack/chart";
 
 /* ----------------------------------------------------------------- types */
 
@@ -1002,6 +1002,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const percent = share(value);
   const reading = valueText ?? `${Math.round(percent)}%`;
   const fill = hue ? METER_FILL[hue] : "bg-fg";
+  const rail = byWorld(useMaterial(), { press: null, rack: meterRackRail });
   const count = steps && steps > 1 ? Math.round(steps) : 0;
   const filled = Math.round((percent / 100) * count);
   const aim = target === undefined ? null : share(target);
@@ -1052,7 +1053,8 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
           aria-valuemax={max}
           aria-valuenow={value}
           aria-valuetext={spoken}
-          className={count ? "flex h-1 gap-0.5" : "h-1 overflow-hidden rounded-control " + TRACK}
+          data-body={rail && !count ? "rack" : undefined}
+          className={count ? "flex h-1 gap-0.5" : rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK}
         >
           {count ? (
             Array.from({ length: count }, (_, i) => (
@@ -1064,6 +1066,8 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
                 className={"h-full flex-1 rounded-control " + (i < filled ? fill : TRACK)}
               />
             ))
+          ) : rail ? (
+            <div className={rail.fill + (percent > 0 ? rail.end : "")} style={{ width: `${percent}%` }} />
           ) : grow.moving ? (
             <motion.div className={"h-full w-full rounded-control " + fill} style={{ x: slide }} />
           ) : (

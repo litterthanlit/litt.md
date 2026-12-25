@@ -17,7 +17,8 @@
  *   already says every name and value.
  */
 import { useId } from "react";
-import { useMaterial } from "@/motion";
+import { byWorld, useMaterial } from "@/motion";
+import { DistributionRackBody } from "@/worlds/rack/distribution";
 
 /** One part of the whole. */
 export type DistributionPart = {
@@ -36,6 +37,17 @@ export type DistributionProps = {
   format?: (value: number, total: number) => string;
   /** Extra classes for the group, such as a width. */
   className?: string;
+};
+
+/** What a world's own body gets: the parts as drawn, biggest first with Other last, and the figure's writer. */
+export type DistributionBodyProps = {
+  labelId: string;
+  label: string;
+  parts: DistributionPart[];
+  /** The folded part's name, which a body draws quietly. */
+  other: string;
+  format: (value: number) => string;
+  className: string;
 };
 
 const OTHER = "Other";
@@ -61,13 +73,14 @@ function fold(parts: DistributionPart[]) {
 export function Distribution({ label, parts, format, className = "" }: DistributionProps) {
   const labelId = useId();
   const material = useMaterial();
-  /* One series is the data colour, and the ink in Rack, where blue would read as the accent (SKILL.md, Rack yellow). */
-  const base = material === "rack" ? "var(--fg)" : "var(--data-blue)";
+  const base = "var(--data-blue)";
+  const Body = byWorld<typeof DistributionRackBody | null>(material, { press: null, rack: DistributionRackBody });
   const shown = fold(parts);
   const total = shown.reduce((sum, p) => sum + p.value, 0);
   if (total <= 0) return null;
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
+  if (Body) return <Body labelId={labelId} label={label} parts={shown} other={OTHER} format={fmt} className={className} />;
 
   return (
     <div role="group" aria-labelledby={labelId} data-body={material} className={"grid min-w-0 gap-3 " + className}>

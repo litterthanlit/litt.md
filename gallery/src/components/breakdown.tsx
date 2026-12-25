@@ -27,6 +27,7 @@
  */
 import { useEffect, useId } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { BreakdownRackBody } from "@/worlds/rack/breakdown";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type BreakdownHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -87,7 +88,24 @@ export type BreakdownProps = {
   className?: string;
 };
 
-type Part = { label: string; value: number; fill: string };
+type Part = { label: string; value: number; fill: string; hue: BreakdownHue | null };
+
+/** What a world's own body gets: the parts with their hues (null is Other), the whole, and how a value is written. */
+export type BreakdownBodyProps = {
+  id: string;
+  label: string;
+  parts: Part[];
+  free: number;
+  whole: number;
+  reading: string;
+  summary: string;
+  layout: "rows" | "legend";
+  share: (value: number) => number;
+  percent: (share: number) => string;
+  withUnit: (value: number) => string;
+  format: (value: number) => string;
+  className: string;
+};
 
 /**
  * Cuts the items into drawn parts: the first five (eight under Flat) keep their own hue, the rest fold into Other. Hues
@@ -116,9 +134,9 @@ function plan(items: BreakdownItem[], name: string, slots: number) {
       hue = ORDER.slice(0, slots).find((h) => !taken.has(h)) ?? ORDER[0];
       taken.add(hue);
     }
-    return { label: item.label, value: clean(item.value), fill: MARK[hue] };
+    return { label: item.label, value: clean(item.value), fill: MARK[hue], hue };
   });
-  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: OTHER });
+  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: OTHER, hue: null });
   return { parts, problems };
 }
 
@@ -143,7 +161,9 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   const withUnit = (v: number) => fmt(v) + (unit ? ` ${unitFor(v)}` : "");
 
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
-  const { parts, problems } = plan(items, label, byWorld(useMaterial(), { press: 5, flat: 8, matte: 5 }));
+  const material = useMaterial();
+  const { parts, problems } = plan(items, label, byWorld(material, { press: 5, flat: 8, matte: 5 }));
+  const Body = byWorld<typeof BreakdownRackBody | null>(material, { press: null, rack: BreakdownRackBody });
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);
@@ -158,6 +178,11 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
     (parts.length || free > 0
       ? ": " + [...parts.map((p) => `${p.label} ${withUnit(p.value)}`), ...(free > 0 ? [`${withUnit(free)} free`] : [])].join(", ")
       : "");
+
+  if (Body) {
+    const share = (v: number) => (whole > 0 ? Math.min(1, v / whole) : 0);
+    return <Body id={id} label={label} parts={parts} free={free} whole={whole} reading={reading} summary={summary} layout={layout} share={share} percent={percent} withUnit={withUnit} format={fmt} className={className} />;
+  }
 
   /* The split rail: parts of zero draw nothing, and an empty Breakdown is one quiet track. */
   const segments = [
