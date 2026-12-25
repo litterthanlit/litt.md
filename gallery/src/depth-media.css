@@ -84,7 +84,7 @@
 
 /* What fills the context: one glass ring, a full turn being all the room, and a short list beside it. */
 [data-material="flat"] [data-depth-part="context-meter"] {
-  [data-part="figure"] { font-size: 2.75rem; line-height: 46px; font-weight: 600; letter-spacing: -.04em; }
+  [data-part="figure"] { font-size: 2.75rem; line-height: 1.0455; font-weight: 600; letter-spacing: -.04em; }
   [data-hook="ring"] { filter: drop-shadow(var(--flat-ring-lift)); }
   [data-swatch] { border-radius: 9px; }
   [data-hook="share"] { font-weight: 600; }
@@ -106,7 +106,8 @@
   [data-part="figure"] {
     --chars: 4;
     font-size: min(30cqi, calc(100cqi / (1.4 + .76 * var(--chars))));
-    line-height: .95;
+    line-height: 1;
+    margin-block-end: -.025em; /* the figure stands where a line of .95 put it */
     font-weight: 600;
     letter-spacing: -.045em;
   }
