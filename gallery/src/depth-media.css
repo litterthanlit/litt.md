@@ -198,13 +198,23 @@
   }
 }
 
-/* The default ramp goes from pale blue to indigo. A caller-supplied hue
-   continues to determine both the cells and the legend. */
-[data-material="flat"] [data-depth-part="heatmap"] {
+/* One ramp for "how much", pale blue to indigo, in the Heatmap and the cohort grid, so darker always means more. A
+   caller-supplied hue continues to determine both the cells and the legend. */
+[data-material="flat"] :is([data-depth-part="heatmap"], [data-depth-part="cohort-grid"]) {
   --data-seq-1: color-mix(in oklab, var(--data-blue) 30%, var(--flat-study-paper));
   --data-seq-2: color-mix(in oklab, var(--data-blue) 62%, var(--flat-study-paper));
   --data-seq-3: var(--data-blue);
   --data-seq-4: color-mix(in oklab, var(--flat-study-progress) 76%, var(--data-violet));
+}
+
+/* The cohort grid's marks are the Heatmap's soft squares. */
+[data-material="flat"] [data-depth-part="cohort-grid"] [data-cohort-mark] {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+[data-material="flat"] [data-depth-part="heatmap"] {
   > div:first-child { padding-right: 10px; }
   [role="gridcell"][data-r] { border-radius: 24%; }
   [data-active-cell], [role="gridcell"]:focus-visible {

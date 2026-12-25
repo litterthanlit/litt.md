@@ -132,7 +132,7 @@ const HUE: Record<CohortHue, readonly [string, string, string, string]> = {
   ],
 };
 
-/** With no hue, under Flat: its sequential ramp (v1.20), the sunset. Every other world has none and draws teal's four steps. */
+/** With no hue, under Depth and Matte: the world's sequential ramp (Depth's pale to deep blue, the Heatmap's). Every other world has none and draws teal's four steps. */
 const RAMP = ["bg-[color:var(--data-seq-1)]", "bg-[color:var(--data-seq-2)]", "bg-[color:var(--data-seq-3)]", "bg-[color:var(--data-seq-4)]"] as const;
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 0 });
@@ -200,7 +200,7 @@ function ValueCell({ value, fill, text, line, chars }: { value: number | null | 
     <td className={bodyCell + " " + line}>
       {/* The dot sits just before its number, and the number keeps the width of the grid's longest, so the dots line up too. */}
       <span className="flex items-center justify-end gap-2">
-        <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + fill} />
+        <span aria-hidden="true" data-cohort-mark="" className={"size-2 shrink-0 rounded-pill " + fill} />
         <span className={figures + " text-right text-fg"} style={{ minWidth: `${chars}ch` }}>
           {text}
         </span>
@@ -280,7 +280,7 @@ export function CohortGrid({
   );
 
   return (
-    <div className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
+    <div data-depth-part="cohort-grid" className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
       <div
         ref={region}
         onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
@@ -331,7 +331,7 @@ function Legend({ fills }: { fills: readonly string[] }) {
       <span>Less</span>
       <span className="flex items-center gap-1">
         {[EMPTY, ...fills].map((fill, i) => (
-          <span key={i} className={"size-2 rounded-pill " + fill} />
+          <span key={i} data-cohort-mark="" className={"size-2 rounded-pill " + fill} />
         ))}
       </span>
       <span>More</span>
