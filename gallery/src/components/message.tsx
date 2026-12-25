@@ -281,7 +281,7 @@ function Editor({ text, onCancel, onSend }: { text: string; onCancel: () => void
   }, []);
   const size = coarse ? "md" : "sm";
   return (
-    <div data-part="editor" className="grid w-full max-w-[32rem] gap-2">
+    <div data-part="editor" className="grid w-full max-w-[32rem] grid-cols-[minmax(0,1fr)] gap-2">
       <Textarea
         ref={field}
         label={<span className="sr-only">Edit message</span>}
@@ -302,7 +302,7 @@ function Editor({ text, onCancel, onSend }: { text: string; onCancel: () => void
           }
         }}
       />
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button size={size} variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
@@ -651,16 +651,18 @@ export function MessageActions({ copyText, onRetry, onRate, label = "Message act
             Thanks for the feedback
           </p>
         ) : (
-          <div role="group" aria-labelledby={askId} className="-me-3.5 ms-auto flex items-baseline">
+          <div role="group" aria-labelledby={askId} className="-me-3.5 ms-auto flex flex-wrap items-baseline justify-end">
             <span id={askId} className="me-1 text-small text-fg-muted">
               Did this help?
             </span>
-            {[true, false].map((helped) => (
-              /* The row makes its icon buttons square under a finger; these two are words. */
-              <Button key={String(helped)} size="sm" variant="ghost" className="min-w-11 w-auto! text-fg!" onClick={() => rate(helped)}>
-                {helped ? "Yes" : "No"}
-              </Button>
-            ))}
+            <span className="flex">
+              {[true, false].map((helped) => (
+                /* The row makes its icon buttons square under a finger; these two are words. */
+                <Button key={String(helped)} size="sm" variant="ghost" className="min-w-11 w-auto! text-fg!" onClick={() => rate(helped)}>
+                  {helped ? "Yes" : "No"}
+                </Button>
+              ))}
+            </span>
           </div>
         ))}
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
