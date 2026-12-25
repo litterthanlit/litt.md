@@ -70,6 +70,25 @@
   80% { transform: translateX(0.8px); }
 }
 
+/* The workspace's one headline: how much is ready, large and close set. */
+[data-material="flat"] [data-depth-part="workspace"] [data-part="headline"] {
+  font-size: 2.375rem;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  font-weight: 500;
+  [data-part="ready"] { font-weight: 600; }
+  @media (min-width: 640px) { font-size: 2.75rem; }
+}
+
+@media (forced-colors: none) {
+  /* Needs you is yellow: the waiting ring, with the thin darker edge that keeps it at 3:1 on white. */
+  [data-material="flat"] [data-depth-part="agent-mark"] [data-agent-ring] {
+    border-color: var(--status-warning-mark);
+    box-shadow: 0 0 0 1px var(--status-warning-edge);
+  }
+  [data-material="flat"] :is([data-depth-part="parallel-agents"], [data-depth-part="run"]) [data-agent-ring] { inset: -5px !important; }
+}
+
 [data-material="flat"] [data-depth-part="agent-mark"] {
   svg { isolation: isolate; }
   [data-p-wrap] { transform-box: fill-box; transform-origin: center; }

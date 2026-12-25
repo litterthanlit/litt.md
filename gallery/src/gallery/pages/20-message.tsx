@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Empty } from "@/components/states";
-import { DeviceProvider } from "@/motion";
+import { DeviceProvider, useMaterial } from "@/motion";
 import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   order: 11.01,
   group: "Agents",
   summary:
-    "A chat between a person and an agent, read top to bottom. The agent's words sit on the page with no bubble and no paper, and the person's turn is an ink bubble on the right. Copy and Retry show on hover or focus, and always under the latest turn. The conversation scrolls on its own, keeps the latest line in view while an answer streams, and offers Jump to latest when you scroll up. Nothing moves while text streams.",
+    "A chat between a person and an agent, read top to bottom. The agent's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. Copy and Retry show on hover or focus, and always under the latest turn. The conversation scrolls on its own, keeps the latest line in view while an answer streams, and offers Jump to latest when you scroll up. Nothing moves while text streams.",
   tiers: ["responsive", "instant"],
 };
 
@@ -270,6 +270,7 @@ function TakeThreadDemo() {
 }
 
 function StreamDemo({ replayed = false }: { replayed?: boolean }) {
+  const depth = useMaterial() === "flat";
   const count = total(ANSWER);
   const [started, setStarted] = useState(!replayed);
   const [shown, setShown] = useState(replayed ? 0 : 1);
@@ -304,7 +305,7 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
         </Conversation>
       </Frame>
       <p aria-hidden="true" className="text-caption font-normal tabular-nums text-fg-subtle">
-        {started ? `${streaming ? "Answering" : "Answered"}, ${shown} of ${count} words` : "Waiting for the question"}
+        {depth ? (started ? `${streaming ? "Writing" : "Finished"}, ${shown} of ${count} words` : "Waiting for the turn") : started ? `${streaming ? "Answering" : "Answered"}, ${shown} of ${count} words` : "Waiting for the question"}
       </p>
     </div>
   );

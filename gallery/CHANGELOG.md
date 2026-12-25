@@ -6,6 +6,27 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
+- **changed** `run`, `flat-run`: A Depth run says who is on what.
+- **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
+- **changed** `approval`, `flat-approval`: The asking agent shows its own mark.
+- **changed** `message`, `flat-message`, `plan`: In Depth, what you write is a soft bubble.
+- **changed** `dialog`, `button`, `cart`, `tool-call`: Depth's final yes is the blue glass, danger words are red, and step marks are green and blue.
+- **changed** `cohort-grid`, `flat-cohort-grid`: Depth draws the grid in blue squares.
+- **changed** `slider`, `flat-slider`, `fader`, `flat-fader`, `confirm`, `flat-confirm`: Light in a glass tube, with one clear bead.
+- **changed** `context-meter`, `flat-context-meter`: A glass ring with a list that adds up to its total.
+- **changed** `gauge`, `flat-gauge`: Depth draws one big number under a glass arc; other worlds keep their ticks.
+- **fixed** `vu-meter`, `flat-vu-meter`: No black slab past the peak, and the level word matches the figure.
+- **fixed** `checkpoints`, `flat-checkpoints`: The Now chip no longer covers the row above.
+- **fixed** `file-changes`, `flat-file-changes`: Focus stays on the file count after Keep all.
+- **fixed** `tag`, `flat-tag`, `token-input`, `combobox`, `rule-builder`, `avatar`, `command-menu`, `range-chart`, `settings`: In Depth, chips sit evenly, stacked faces have edges, the command panel has no hanging ring, narrow stretches keep their names, and values line up with the switches.
+- **fixed** `heatmap`, `header`, `select`, `stat`, `step-sequencer`: The words match what Depth draws.
+- **fixed** `inspector`, `log-view`, `message`: The page scrolls when the panel has nothing to scroll.
+- **fixed** `range-chart`, `flat-range-chart`: Shares add up to 100, and Depth's rail is a lit glass tube.
+- **fixed** `gauge`, `flat-gauge`: The figure stays clear of the arc.
+- **fixed** `knob`, `fader`, `slider`, `flat-knob`: Depth's knob is a lit tube, and fader keys land at once.
+- **fixed** `flat-confirm`, `flat-context-meter`: Clearer words, and a shadow that falls down.
+- **fixed** `number-field`, `combobox`, `color-picker`, `token-input`, `avatar`: Depth's fields share one corner, and small initials fit.
 - **changed** `dialog`, `heat-dialog`, `popover`, `heat-popover`, `command-menu`, `heat-command-menu`, `combobox`, `heat-combobox`, `date-picker`, `heat-date-picker`, `toast`, `heat-toast`: Heat's overlays share one crisp frame with brackets on the chosen row and no soft shadow.
 - **changed** `composer`, `heat-composer`: Heat's "Pick a model" shows one dash for each thinking level the model has and works from the arrow keys.
 - **changed** `gauge`, `heat-gauge`: A new optional `redline` says where red starts, and Heat draws it.

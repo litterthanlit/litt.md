@@ -82,3 +82,13 @@
   }
 }
 
+
+/* One paper. By night every Depth card, pad and sidebar is the same lifted grey, not the near black of the ground,
+   which read as a hole; control outlines are a touch lighter to stay clear of it. By day both are what they were. */
+[data-material="flat"][data-material] {
+  --surface-1: var(--flat-study-paper);
+  --block: var(--surface-1);
+  --cut: light-dark(var(--flat-well-ground), var(--surface-1));
+  --slot: var(--cut);
+  --line-control: light-dark(var(--flat-line-control), color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%));
+}

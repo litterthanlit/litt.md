@@ -1,6 +1,6 @@
 /**
  * Knob, a Flat part (the Flat studies, Knob): a detented control as a pill slider, for a value a preset recalls. Its
- * name and the value as a figure sit over a grey pill track (`bg-block`) with an ink fill and a paper thumb.
+ * name and the value as a figure sit over the Slider's glass tube with lit blue up to a clear bead (depth-media.css).
  *
  * - Detents: the value moves in whole steps (`detents` of them across the range), on a linear or a log taper (a
  *   frequency reads on a log one). A bipolar knob (a gain that cuts and boosts) fills out from the centre.

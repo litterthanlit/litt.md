@@ -14,11 +14,12 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
 import type { CrewState } from "@/components/agent-crew";
+import type { AgentId } from "@/components/agent-mark";
 import { byWorld, useMaterial } from "@/motion";
 import { RunFlatBody } from "@/worlds/flat/run";
+import { RunMatteBody } from "@/worlds/matte/run";
 import { RunDeviceBody } from "@/worlds/device/run";
 import { RunPlainBody } from "@/worlds/plain/run";
-import { RunMatteBody } from "@/worlds/matte/run";
 
 /** Where a run is: queued, working, waiting on a person, done, stopped or failed. */
 export type RunState = CrewState;
@@ -47,12 +48,14 @@ export type RunProps = {
   onRetry?: () => void;
   /** What the run is for, such as "Fix checkout retry". Press heads the card with it and keeps Stop on its line; without one it says "Run". */
   title?: string;
+  /** Who is running it. Depth shows its own mark and name beside what it is doing; other worlds leave it out. */
+  agent?: AgentId;
   className?: string;
 };
 
 /** What a world's body gets: the props, and the run read once. */
 export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
-  Pick<RunProps, "answer" | "onStop" | "onRetry" | "title" | "className"> & {
+  Pick<RunProps, "answer" | "onStop" | "onRetry" | "title" | "agent" | "className"> & {
     /** The state in a word: "Working", "Didn't finish". */
     word: string;
     /** "4 steps · 1m 12s". */
@@ -76,13 +79,13 @@ const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", w
 const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
 /** One agent's run: the answer, and its steps folded into one line. */
-export function Run({ steps, answer, state, elapsed, onStop, onRetry, title, className = "" }: RunProps) {
+export function Run({ steps, answer, state, elapsed, onStop, onRetry, title, agent, className = "" }: RunProps) {
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
   const listId = useId();
   const working = state === "working";
-  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, device: RunDeviceBody, plain: RunPlainBody, matte: RunMatteBody });
+  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, matte: RunMatteBody, device: RunDeviceBody, plain: RunPlainBody });
 
   useEffect(() => {
     if (last.current === state) return;
@@ -127,6 +130,7 @@ export function Run({ steps, answer, state, elapsed, onStop, onRetry, title, cla
 
   return (
     <Body
+      agent={agent}
       steps={steps}
       answer={answer}
       state={state}

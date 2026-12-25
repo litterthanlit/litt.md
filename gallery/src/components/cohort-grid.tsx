@@ -10,7 +10,7 @@
  *   only signal.
  * - Color (components.md, Heatmap): zero is an empty dot at fg 8%. The four steps are the hue's mark tone over
  *   transparent at 30, 55, 80 and 100%. With no `hue`, the steps are the world's sequential ramp where it has one
- *   (Flat's sunset, v1.20) and teal's four mixes in every other world, as before. The default steps are
+ *   (Depth's pale blue to indigo) and teal's four mixes in every other world, as before. The default steps are
  *   the quartiles of the non-zero values, as in the Heatmap. A missing or `null` value (a cohort too young for that period) is an empty cell: no dot, no number,
  *   and "no data" for a screen reader. The legend under the table is "Less", the five levels, "More", hidden from
  *   screen readers because the numbers already say it.
@@ -65,7 +65,7 @@ export type CohortGridProps = {
   sizeLabel?: string;
   /** Whether the values are shares of the cohort (0 to 100, written "42%") or counts of people (written "1,240"). */
   valueType?: "percent" | "count";
-  /** The one data hue the dots are made of. Pick it for what the grid is about and keep it the same for the same thing across a view. Leave it out for the world's sequential ramp: Flat's sunset ramp, or teal's four steps in a world with no ramp. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; elsewhere its teal, rose and amber. */
+  /** The one data hue the dots are made of. Pick it for what the grid is about and keep it the same for the same thing across a view. Leave it out for the world's sequential ramp: Depth's blue ramp, or teal's four steps in a world with no ramp. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; elsewhere its teal, rose and amber. */
   hue?: CohortHue;
   /** Where each of the four dot levels starts, lowest first. Zero is always the empty dot, and a value under the first step is still the lightest level. The default is the quartiles of the non-zero values. */
   steps?: [number, number, number, number];
@@ -150,7 +150,7 @@ const HUE: Record<CohortHue, readonly [string, string, string, string]> = {
   ],
 };
 
-/** With no hue, under Flat: its sequential ramp (v1.20), the sunset. Every other world has none and draws teal's four steps. */
+/** With no hue, under Depth and Matte: the world's sequential ramp (Depth's pale to deep blue, the Heatmap's). Every other world has none and draws teal's four steps. */
 const RAMP = ["bg-[color:var(--data-seq-1)]", "bg-[color:var(--data-seq-2)]", "bg-[color:var(--data-seq-3)]", "bg-[color:var(--data-seq-4)]"] as const;
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 0 });
@@ -229,7 +229,7 @@ function ValueCell({ value, fill, text, line, chars, shade }: { value: number | 
     <td className={bodyCell + " " + line}>
       {/* The dot sits just before its number, and the number keeps the width of the grid's longest, so the dots line up too. */}
       <span className="flex items-center justify-end gap-2">
-        <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + fill} />
+        <span aria-hidden="true" data-cohort-mark="" className={"size-2 shrink-0 rounded-pill " + fill} />
         <span className={figures + " text-right text-fg"} style={{ minWidth: `${chars}ch` }}>
           {text}
         </span>
@@ -331,7 +331,7 @@ export function CohortGrid({
   );
 
   return (
-    <div className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
+    <div data-depth-part="cohort-grid" className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
       {/* Matte's edge is on a box of its own: the pinned column's fill would cover part of it on the box that scrolls. */}
       <div className={"min-w-0 rounded-surface" + edge}>
         <div
@@ -388,7 +388,7 @@ function Legend({ fills, square }: { fills: readonly string[]; square: boolean }
       <span>Less</span>
       <span className="flex items-center gap-1">
         {(square ? fills : [EMPTY, ...fills]).map((fill, i) => (
-          <span key={i} className={(square ? "size-3 " : "size-2 rounded-pill ") + fill} />
+          <span key={i} data-cohort-mark="" className={(square ? "size-3 " : "size-2 rounded-pill ") + fill} />
         ))}
       </span>
       <span>More</span>

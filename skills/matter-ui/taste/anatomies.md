@@ -8,7 +8,8 @@ Three habits hold across every part. A count is said in words inside a sentence 
 **Loud:** the agent that needs you.
 - What needs you goes first, on the paper itself, with no fill (Matte: a pale yellow tint behind the first one only): its question and its own Deny / Allow.
 - Two or more asking stack, oldest first, split by a hairline. Only the first Allow is primary.
-- The others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
+- Depth lists the others with each agent's own mark, and folds them only when there are more than five.
+- Elsewhere the others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
 - Rest: one line, "Four agents working". It opens to the rows.
 - One part: `AgentStatus` folds into Crew.
 - No bars, percentages, tasks-done line or head in any world. Press is a raised card, Device sits on the body with a hairline and no box, Rack is one outlined panel.
@@ -25,7 +26,8 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Run
 **Loud:** the answer.
 - The steps fold into one grey line ("4 steps · 1m 12s") that opens on demand.
-- **Props:** `steps`, `answer`, `state`, `elapsed`, `onStop`.
+- Depth leads with the agent's own mark and name (`agent`) and says what it is doing. Press heads the card with `title`. Matte says why a run failed and offers Try again (`onRetry`).
+- **Props:** `steps`, `answer`, `state`, `elapsed`, `onStop`, `agent`, `title`, `onRetry`.
 
 ## File changes
 **Loud:** each file name, in ink. The folder is grey.
@@ -43,12 +45,14 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Gauge
 **Loud:** the figure, in the opening of one arc of fine ticks. No needle, no glow.
 - The label sits over the figure and one line may sit under it. In Heat the figure is the big one and widens as it climbs.
-- Props: `label`, `value`, `min`, `max`, `valueText`, `figure`, `caption`, `hue`, `ramp`, `size`, `ticks`.
+- Depth draws one big number under a smooth glass arc, with the label under the figure; it ignores `hue`, `ramp` and `ticks`. Heat draws a `redline`, and nothing else on it is red.
+- Props: `label`, `value`, `min`, `max`, `valueText`, `figure`, `caption`, `hue`, `limit`, `ramp`, `redline`, `size`, `ticks`.
 
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
 - Matte draws the parts as one low bar with a line of names, and writes no amounts: the bar says what filled it, and pointing at a part turns the figure into its share.
+- Depth draws a glass ring with a list that adds up to its total.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.
 
@@ -113,7 +117,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Slider
 **Loud:** the value, in ink at weight on the label's line, tabular.
 - A thin recessed track; the filled part is a data mark, never the accent.
-- In Depth the bead stretches the way a hand moves it, never past the track's end; a key moves it at once.
+- In Depth the track is a lit glass tube with one clear bead, which stretches the way a hand moves it, never past the track's end; a key moves it at once.
 - End labels are words, and only when the ends mean something.
 - Matte: a white slab in a tray is the handle and the reading, with a grip near its leading edge; no bead, line or end words (screen readers still hear them). A range is a slab between two grips.
 - Props: `label`, `value`, `onValueChange`, `range`, `format`.
@@ -135,7 +139,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 **Loud:** the title, as a question.
 - The body says what happens, grey, one or two lines.
 - No close X when there is a Cancel. Esc and a click outside both cancel.
-- A destructive confirm is the only red fill.
+- A destructive confirm is the only red fill. In Depth it is red words, and the final yes is the blue glass.
 - A deletion that can't be undone asks you to type the thing's name: one field, one red key. The match ignores case and outer spaces, pasting works, and Enter deletes only when it matches. Focus opens in the field, and the field's label says why the key is unavailable.
 - A small deletion that can be undone asks nothing and offers Undo in a toast.
 - Props: `open`, `onOpenChange`, `title`, `children`, `actions`.
@@ -196,6 +200,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Never for deleting. A deletion that can't be undone asks you to type the thing's name (see Dialog). Anything you can undo gets an Undo toast and no confirm.
 - Let go early and it slides back. At the end it says it's done, with no red. The keyboard reaches the end with → or End.
 - Matte: the Slider's white slab in its tray, a fixed width, with the words beside it. No red fill: the check and Done say it.
+- Depth: a clear bead in a tube that fills with light.
 - Rest: the track and its words.
 - Props: `label`, `onConfirm`, `method`, `disabled`.
 
@@ -248,7 +253,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Message
 **Loud:** the words.
-- Your turn is an ink bubble on the right. The agent's turn is words on the page: no bubble, no paper.
+- Your turn is an ink bubble on the right, and a soft one in Depth. The agent's turn is words on the page: no bubble, no paper.
 - No names or avatars when two talk. A name shows only when more than two speak.
 - Copy and Retry show on hover or focus, and always on the latest turn.
 - An error is one line in red words with Retry, in place of the actions.
@@ -288,7 +293,8 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - No count in the header and none in the filter. The filter is All / Needs you. No times.
 - Stop or Archive shows on hover or focus. The selected row is lifted.
 - Rest: the titles. An empty list says so in one grey line.
-- Props: `runs`, `selectedId`, `onSelect`, `onAction`, `label`.
+- Heat fills the row that needs you and puts Allow on it (`onAllow`).
+- Props: `runs`, `selectedId`, `onSelect`, `onAction`, `onAllow`, `label`.
 
 ## Sources
 **Loud:** the answer's own words. A citation is a small grey number in the line.

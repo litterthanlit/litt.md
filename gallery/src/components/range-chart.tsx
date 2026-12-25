@@ -193,7 +193,7 @@ type Geometry = {
   heights: number[];
 };
 
-type Segment = { label: string; start: number; end: number; share: number };
+type Segment = { label: string; start: number; end: number; share: string };
 
 /** The container's width, measured before paint and kept current (the Chart's). 0 until the first measure. */
 function useWidth(): readonly [RefObject<HTMLDivElement | null>, number] {
@@ -243,17 +243,21 @@ function cumulative(values: readonly number[]): Float64Array {
   return out;
 }
 
-/** The segments in order, clipped to the bars, each running to the next start, with its share of the whole. Pure. */
+/** The segments in order, clipped to the bars, each running to the next start, with its share of the whole in words. The
+ * shares are rounded down and the largest remainders take what is left, so they add up to the percent they cover. Pure. */
 function segmentsOf(segments: readonly RangeChartSegment[], prefix: Float64Array, n: number): Segment[] {
   const whole = prefix[n] ?? 0;
   const sorted = [...segments]
     .map((s) => ({ label: s.label, start: Math.max(0, Math.min(n - 1, Math.round(s.start))) }))
     .sort((p, q) => p.start - q.start)
     .filter((s, i, all) => i === 0 || s.start !== all[i - 1].start);
-  return sorted.map((s, i) => {
-    const end = i + 1 < sorted.length ? sorted[i + 1].start : n;
-    return { label: s.label, start: s.start, end, share: whole > 0 ? (prefix[end] - prefix[s.start]) / whole : 0 };
-  });
+  const ends = sorted.map((_, i) => (i + 1 < sorted.length ? sorted[i + 1].start : n));
+  const exact = sorted.map((s, i) => (whole > 0 ? ((prefix[ends[i]] - prefix[s.start]) / whole) * 100 : 0));
+  const pct = exact.map(Math.floor);
+  const left = Math.round(exact.reduce((a, b) => a + b, 0)) - pct.reduce((a, b) => a + b, 0);
+  const byRest = exact.map((_, i) => i).sort((a, b) => exact[b] - pct[b] - (exact[a] - pct[a]));
+  for (const i of byRest.slice(0, left)) pct[i] += 1;
+  return sorted.map((s, i) => ({ label: s.label, start: s.start, end: ends[i], share: exact[i] > 0 && pct[i] === 0 ? "<1%" : `${pct[i]}%` }));
 }
 
 /** The bar boundary nearest `x` px, from 0 to n. */
@@ -483,7 +487,9 @@ export function RangeChart({
   const lineOf = (r: Range) => {
     if (!n) return "";
     const narrow = !(r[0] === 0 && r[1] === n - 1);
-    return narrow ? `${wordsOf(r)}, ${percent(whole > 0 ? totalOf(r) / whole : 0)} of the whole` : `All of ${wordsOf(r)}`;
+    /* A brushed segment says the same share as its button. */
+    const segment = segs.find((s) => s.start === r[0] && s.end - 1 === r[1]);
+    return narrow ? `${wordsOf(r)}, ${segment?.share ?? percent(whole > 0 ? totalOf(r) / whole : 0)} of the whole` : `All of ${wordsOf(r)}`;
   };
   const readingOf = (r: Range) => {
     const t = Math.round(totalOf(r));
@@ -670,7 +676,7 @@ export function RangeChart({
   const summary = !n
     ? label
     : `${label}: ${bars[0].label} to ${bars[n - 1].label}, ${fmt.format(Math.round(whole))}${unitWord ? ` ${unitFor(Math.round(whole))}` : ""} in all` +
-      (segs.length ? `. ${segs.map((s) => `${s.label} ${percent(s.share)}`).join(", ")}` : "");
+      (segs.length ? `. ${segs.map((s) => `${s.label} ${s.share}`).join(", ")}` : "");
   const lead = segs.length ? segs[0].start : 0;
   const columns = [lead > 0 ? `${lead}fr` : "", ...segs.map((s) => `${s.end - s.start}fr`)].filter(Boolean).join(" ");
   const words = disabled ? "text-fg-subtle" : "text-fg-muted";
@@ -703,6 +709,7 @@ export function RangeChart({
         {segs.length > 0 && (
           <LayoutGroup id={id}>
             <div
+              data-depth-part="segmented"
               className={
                 "grid h-control-sm rounded-control bg-tray p-0.5 shadow-(--tray-shade) transition-opacity duration-(--dur-instant) ease-matter pointer-coarse:h-control-md forced-colors:border " +
                 (hovered !== null && !held && !disabled ? "opacity-0" : "opacity-100")
@@ -720,7 +727,7 @@ export function RangeChart({
                     aria-pressed={pressed}
                     /* The words on the segment, in their order, so a voice command that says what it sees presses it
                        (WCAG 2.5.3); it keeps the label when a narrow segment hides it. */
-                    aria-label={`${s.label} ${percent(s.share)}`}
+                    aria-label={`${s.label} ${s.share}`}
                     onClick={() => settleTo([s.start, s.end - 1], true)}
                     className={
                       "@container matter-target matter-press-wide relative isolate flex h-full min-w-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] text-caption font-title select-none " +
@@ -741,7 +748,7 @@ export function RangeChart({
                         gives up its padding before its share: a phone's selected block still says "23%". */}
                     <span className="relative z-1 flex min-w-0 items-center gap-1.5 px-2 @max-[3rem]:px-0.5">
                       <span className="truncate @max-[7rem]:hidden">{s.label}</span>{" "}
-                      <span className={"shrink-0 font-normal tabular-nums @max-[2rem]:hidden " + (disabled ? "" : "text-fg-subtle")}>{percent(s.share)}</span>
+                      <span className={"shrink-0 font-normal tabular-nums @max-[2rem]:hidden " + (disabled ? "" : "text-fg-subtle")}>{s.share}</span>
                     </span>
                   </button>
                 );

@@ -127,6 +127,25 @@ function Fold({ id, labelledBy, className, children }: { id: string; labelledBy:
   );
 }
 
+/** The panel's body. It keeps the wheel to itself only while it has something to scroll, so an idle panel never stops the
+ *  page under it. */
+function Scroller({ children }: { children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = box.current!;
+    const measure = new ResizeObserver(() => setScrolls(el.scrollHeight > el.clientHeight));
+    measure.observe(el);
+    measure.observe(el.firstElementChild!);
+    return () => measure.disconnect();
+  }, []);
+  return (
+    <div ref={box} className={"min-h-0 flex-1 overflow-y-auto rounded-b-surface " + (scrolls ? "overscroll-contain" : "")}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
 const row =
   "flex w-full cursor-pointer items-center gap-2 px-(--inspector-pad) text-left text-small font-title text-fg h-control-sm pointer-coarse:h-control-md " +
   "matter-press hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
@@ -288,65 +307,67 @@ export function Inspector<T>({
       </div>
 
       {open && (
-        <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-surface">
-          <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
-            <div className="min-w-0 flex-1">
-              <Select
-                aria-label="Version"
-                options={options.map(({ value: v, label }) => ({ value: v, label }))}
-                value={current?.value ?? ""}
-                placeholder={options.length ? "Unsaved changes" : "No versions yet"}
-                onValueChange={(v) => {
-                  const hit = options.find((o) => o.value === v);
-                  if (hit) onValueChange(structuredClone(hit.item.value));
-                }}
-                disabled={options.length === 0}
-              />
-            </div>
-            {pickedSaved >= 0 && (
-              <Button size="sm" variant="ghost" aria-label={`Delete ${saved[pickedSaved]?.label}`} icon={<TrashIcon />} onClick={() => remove(pickedSaved)} />
-            )}
-            <Button size="sm" onClick={save} disabled={current !== undefined}>
-              Save
-            </Button>
-          </div>
-
-          {children}
-
-          {rows.length > 0 && (
-            <InspectorGroup title="Rules" summary={toChange ? `${toChange} to change` : "All fit"}>
-              <ul className="grid gap-2">
-                {rows.map((r) => (
-                  <li key={r.text} className="flex items-start gap-2 text-small">
-                    <Tag status={r.ok ? "success" : "warning"}>{r.ok ? "Fits" : "Change"}</Tag>
-                    <span className={"pt-0.5 " + (r.ok ? "text-fg-subtle" : "text-fg-muted")}>{r.text}</span>
-                  </li>
-                ))}
-              </ul>
-            </InspectorGroup>
-          )}
-
-          {tokens && (
-            <InspectorGroup title="Tokens" defaultOpen={false}>
-              <pre
-                id={tokensId}
-                tabIndex={0}
-                aria-label="Tokens to paste"
-                data-part="well"
-                className="max-h-64 overflow-auto rounded-well bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none"
-              >
-                {text}
-              </pre>
-            </InspectorGroup>
-          )}
-
-          {tokens && (
-            <div className="border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
-              <Button className="w-full" size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
-                {copied ? "Copied" : "Copy tokens"}
+        <Fold id={bodyId} labelledBy={titleId} className="flex min-h-0 flex-1 flex-col">
+          <Scroller>
+            <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
+              <div className="min-w-0 flex-1">
+                <Select
+                  aria-label="Version"
+                  options={options.map(({ value: v, label }) => ({ value: v, label }))}
+                  value={current?.value ?? ""}
+                  placeholder={options.length ? "Unsaved changes" : "No versions yet"}
+                  onValueChange={(v) => {
+                    const hit = options.find((o) => o.value === v);
+                    if (hit) onValueChange(structuredClone(hit.item.value));
+                  }}
+                  disabled={options.length === 0}
+                />
+              </div>
+              {pickedSaved >= 0 && (
+                <Button size="sm" variant="ghost" aria-label={`Delete ${saved[pickedSaved]?.label}`} icon={<TrashIcon />} onClick={() => remove(pickedSaved)} />
+              )}
+              <Button size="sm" onClick={save} disabled={current !== undefined}>
+                Save
               </Button>
             </div>
-          )}
+
+            {children}
+
+            {rows.length > 0 && (
+              <InspectorGroup title="Rules" summary={toChange ? `${toChange} to change` : "All fit"}>
+                <ul className="grid gap-2">
+                  {rows.map((r) => (
+                    <li key={r.text} className="flex items-start gap-2 text-small">
+                      <Tag status={r.ok ? "success" : "warning"}>{r.ok ? "Fits" : "Change"}</Tag>
+                      <span className={"pt-0.5 " + (r.ok ? "text-fg-subtle" : "text-fg-muted")}>{r.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </InspectorGroup>
+            )}
+
+            {tokens && (
+              <InspectorGroup title="Tokens" defaultOpen={false}>
+                <pre
+                  id={tokensId}
+                  tabIndex={0}
+                  aria-label="Tokens to paste"
+                  data-part="well"
+                  className="max-h-64 overflow-auto rounded-well bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none"
+                >
+                  {text}
+                </pre>
+              </InspectorGroup>
+            )}
+
+            {tokens && (
+              <div className="border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
+                <Button className="w-full" size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
+                  {copied ? "Copied" : "Copy tokens"}
+                </Button>
+              </div>
+            )}
+          </Scroller>
         </Fold>
       )}
       <p role="status" className="sr-only">

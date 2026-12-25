@@ -24,7 +24,7 @@ import { inWords, sentence } from "@/motion/words";
 import { Button } from "@/components/button";
 import { CheckCircleIcon, ChevronRightIcon, StatusIcon, StopIcon, XCircleIcon } from "@/components/icons";
 import { AgentMark } from "@/components/agent-mark";
-import { STATE_WORD, URGENCY, crewAgentId, crewLabel, type AgentAnswer, type CrewRow, type CrewState } from "@/components/agent-crew";
+import { STATE_WORD, URGENCY, crewAgentId, crewLabel, type AgentAnswer, type CrewAgent, type CrewRow, type CrewState } from "@/components/agent-crew";
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
 import { ParallelAgentsMatteBody } from "@/worlds/matte/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
@@ -34,6 +34,11 @@ import { ParallelAgentsPlainBody } from "@/worlds/plain/parallel-agents";
 
 /** One agent of the crew: who it is, where it is, what it is doing, and what it asks while it waits. */
 export type ParallelAgent = CrewRow;
+
+/** A crew agent's own mark, small, beside its words in another part. */
+export function CrewMark({ agent, size, className }: { agent: CrewAgent; size: number; className?: string }) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} decorative className={className} />;
+}
 
 export type ParallelAgentsProps = {
   /** The agents, in any order. The ones that ask come first, oldest first (the order you pass them), the rest by urgency. */
@@ -91,7 +96,7 @@ export function crewSummary(rows: CrewRow[], noun: "agents" | "others"): string 
 /** A crew of agents, the one that needs you first, with its question and Deny and Allow inline. */
 export function ParallelAgents({ agents, onAnswer, className = "" }: ParallelAgentsProps) {
   const roster = useCrewRoster(agents, onAnswer);
-  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, matte: ParallelAgentsMatteBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
+  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, matte: ParallelAgentsMatteBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
   return <Body className={className} roster={roster} />;
 }
 
