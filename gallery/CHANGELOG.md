@@ -6,6 +6,13 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `sign-in`: The fields have names and the form posts, so a password manager can use it. After signing in, focus goes to the words that say so, and in development the sign-in now finishes.
+- **fixed** `form`: The list of problems goes once every field it names is fixed.
+- **fixed** `number-field`: The note about a limit waits until you pause typing.
+- **fixed** `slider`, `flat-slider`, `device-slider`, `rack-slider`, `heat-slider`, `plain-slider`, `matte-slider`: In a right-to-left page the fill starts at the right and the arrow keys follow it.
+- **fixed** `confirm`: In a right-to-left page a held button fills from the right.
+- **changed** `date-picker`: BookingCalendar's month keys, Book and Change time are each world's Button.
+- **fixed** `agent-workspace`: A comment describes Device's screen as it is.
 - **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
 - **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
 - **changed** `run`, `device-run`: In Device, the run shows the step it is on.
