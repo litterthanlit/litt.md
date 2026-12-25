@@ -19,28 +19,8 @@ export const meta: PageMeta = {
   block: "collection",
 };
 
+/* The gallery's own pictures: the block ships drawn art, for an install. */
 function DesktopDemo() {
-  return (
-    <Toaster>
-      <AppFrame label="Collection, desktop">
-        <Collection />
-      </AppFrame>
-    </Toaster>
-  );
-}
-
-function PhoneDemo() {
-  return (
-    <Toaster>
-      <AppFrame label="Collection, phone" phone>
-        <Collection />
-      </AppFrame>
-    </Toaster>
-  );
-}
-
-/* Matte draws the frame itself, so it is given the art: the gallery's own pictures. */
-function DesktopPlates() {
   return (
     <Toaster>
       <AppFrame label="Collection, desktop">
@@ -50,7 +30,7 @@ function DesktopPlates() {
   );
 }
 
-function PhonePlates() {
+function PhoneDemo() {
   return (
     <Toaster>
       <AppFrame label="Collection, phone" phone>
@@ -71,11 +51,11 @@ export default function CollectionBlockPage() {
         code="DesktopDemo"
         byWorld={{
           matte: {
-            demo: <DesktopPlates />,
+            demo: <DesktopDemo />,
             caption: "Eight framed prints, four across. Everything opens what to show and the order, and the heading counts what is shown. Graphite is sold out. Each print is one link to its page.",
           },
         }}
-        caption="Pick Warm or Cool and the grid shows those; In stock leaves Eclipse out. Order by price and the cards reorder at once. Hover a card and its fill steps once. Dusk is on sale, so its old price is struck through; Eclipse keeps its card and says Sold out."
+        caption="Pick Warm or Cool and the grid shows those; In stock leaves Graphite out. Order by price and the cards reorder at once. Hover a card and its fill steps once. Graphite keeps its card and says Sold out."
       >
         <DesktopDemo />
       </Stage>
@@ -88,7 +68,7 @@ export default function CollectionBlockPage() {
         code="PhoneDemo"
         byWorld={{
           matte: {
-            demo: <PhonePlates />,
+            demo: <PhoneDemo />,
             caption: "Two across, with the menu and Cart on their own line over the title.",
           },
         }}

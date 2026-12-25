@@ -29,7 +29,7 @@ import { CollectionMatteBody } from "@/worlds/matte/collection";
 
 /* ----------------------------------------------------------------- data */
 
-/* Drawn stand-ins for a store's photographs of its prints: a sun low over the ground, on a mat, in a frame. SVGs, so
+/* Drawn stand-ins for a store's pictures of its prints: a sun low over the ground, on a mat, in a frame. SVGs, so
    the page fetches nothing; named colors for the art, because it is a picture, not the interface. Replace each
    product's images with yours. */
 type Scene = { sky: string; glow: string; ground: string; core: string; rim: string };

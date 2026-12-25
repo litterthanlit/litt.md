@@ -335,6 +335,7 @@ export default function TimeScrubberPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="TimeScrubber"
         component={TimeScrubber}
         props={{ label: "Replay", max: 48, defaultValue: 24, marks: RUN_MARKS, formatValue: (s: number) => `+${s}s`, className: "w-full max-w-xl" }}

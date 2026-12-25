@@ -33,19 +33,19 @@ export function GaugeFlatBody({ label, caption, shown, chars, share, size, class
         </defs>
         <GlassGroove {...turn} length={0.5} />
         {share > 0 && (
-          <g data-part="lit">
+          <g data-hook="lit">
             <GlassArc {...turn} length={share / 2} stroke={`url(#${id})`} />
             <GlassShine {...turn} length={share / 2} />
           </g>
         )}
       </svg>
-      <div aria-hidden="true" data-part="words" className="col-start-1 row-start-1 flex min-w-0 flex-col items-center self-start text-center text-fg">
-        <span data-part="figure-floor">
+      <div aria-hidden="true" data-hook="words" className="col-start-1 row-start-1 flex min-w-0 flex-col items-center self-start text-center text-fg">
+        <span data-hook="figure-floor">
           <span data-part="figure" className="tabular-nums whitespace-nowrap" style={{ "--chars": chars } as React.CSSProperties}>{shown}</span>
         </span>
-        <span data-part="label">{label}</span>
+        <span data-hook="label">{label}</span>
         {caption && (
-          <span id={captionId as string} data-part="caption" className="text-small text-fg-muted">
+          <span id={captionId as string} data-hook="caption" className="text-small text-fg-muted">
             {caption}
           </span>
         )}

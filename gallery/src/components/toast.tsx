@@ -680,3 +680,6 @@ function ToastView({
     />
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const TOAST_SURFACE = { Body: ToastDefaultBody };

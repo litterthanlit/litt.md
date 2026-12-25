@@ -49,7 +49,8 @@
  * WHAT THE HOST KEEPS
  *   No strict mode, no reset of Tailwind's palette, radii, weights or text sizes, no default
  *   transition change (tailwind.css's --default-transition-* are not shipped), no color-scheme on
- *   :root, nothing on html, body, headings or buttons. Those live only in base-styles.
+ *   :root, nothing on html, body, headings or buttons. Those live only in base-styles. One exception: under
+ *   data-material="matte" the tokens paint the page (MATTE_GROUND).
  *   Dark mode keeps Matter UI's model ([data-theme="dark"], [data-theme="light"], else the system
  *   preference) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
  *   .light like [data-theme="light"].
@@ -632,6 +633,15 @@ function buildBaseStylesCss() {
 }
 const baseStylesCss = buildBaseStylesCss();
 
+/* Matte brings its own pale grey page, so its white cards keep their edge: the one element rule in the tokens items.
+   It goes by the bridge (--canvas is the host's --background when it sets one), and :where() in @layer base leaves it
+   weaker than any rule or utility of the host's own. The ink goes with it, or a dark ground would swallow black words:
+   the host's --foreground, else black or white by how light the ground is, as a host that sets --background alone may
+   be light under a dark system or the other way round. */
+const MATTE_GROUND_SELECTOR = ':where(:root[data-material="matte"])';
+const MATTE_GROUND = { "background-color": "var(--matter-canvas)", color: "var(--foreground, oklch(from var(--matter-canvas) clamp(0.19, (0.62 - l) * 1000, 0.97) 0 0))" };
+const withMatteGround = (css) => ({ ...css, "@layer base": { [MATTE_GROUND_SELECTOR]: { ...MATTE_GROUND } } });
+
 /* ====================================================================== the sources */
 
 const docs = JSON.parse(read(docsFile));
@@ -991,7 +1001,7 @@ const COPY = {
   matter: {
     title: "Matter UI tokens",
     description: "Matter UI's colors, type, space, shape, depth and motion as CSS variables, Tailwind names and the matter-glass, matter-raised, matter-trim, matter-lit and matter-grain classes. Every name starts with matter, so none of it touches your own.",
-    docs: "Added to your global CSS: --matter-* variables, Tailwind names such as bg-matter-surface-1 and rounded-matter-control, and the matter-glass class and its siblings. Nothing of yours is changed. Dark follows .dark, [data-theme=\"dark\"] or the system setting. For Monochrome or Pink instead of Blue 4, set data-accent=\"mono\" or \"pink\" on <html>. For Flat instead of the press material, set data-material=\"flat\" on <html>.",
+    docs: "Added to your global CSS: --matter-* variables, Tailwind names such as bg-matter-surface-1 and rounded-matter-control, and the matter-glass class and its siblings. Nothing of yours is changed, save that under data-material=\"matte\" the page takes Matte's pale grey ground and ink (your --background and --foreground win where you set them). Dark follows .dark, [data-theme=\"dark\"] or the system setting. For Monochrome or Pink instead of Blue 4, set data-accent=\"mono\" or \"pink\" on <html>. For Flat instead of the press material, set data-material=\"flat\" on <html>.",
   },
   "base-styles": {
     title: "Matter UI base styles",
@@ -1786,7 +1796,7 @@ function build(demos = []) {
     title: COPY.matter.title,
     description: COPY.matter.description,
     cssVars: { theme: themeVars },
-    css: baseCssObject,
+    css: withMatteGround(baseCssObject),
     docs: COPY.matter.docs,
   }));
   items.push(base({
@@ -2075,8 +2085,8 @@ function buildWorlds(worlds, { targets, transformed, itemFiles }) {
       title: `Matter UI tokens, ${w.name}`,
       description: `${COPY.matter.description.replace(/ Every name starts with matter.*$/, "")} ${w.name}'s alone: the defaults (:root) and ${attr ? `${w.name}'s own tokens, under ${attr}` : "nothing for another world"}. Every name starts with matter, so none of it touches your own.`,
       cssVars: { theme: themeVars },
-      css: worldCss(w.id),
-      docs: `Added to your global CSS: --matter-* variables and Tailwind names such as bg-matter-surface-1, with ${w.name}'s tokens and no other world's. ${attr ? `Put ${attr} on <html> for ${w.name} to draw. ` : ""}Dark follows .dark, [data-theme="dark"] or the system setting. Install ${w.name}'s parts from ${origin}/r/${w.id}/<part>.json.`,
+      css: w.id === "matte" ? withMatteGround(worldCss(w.id)) : worldCss(w.id),
+      docs: `Added to your global CSS: --matter-* variables and Tailwind names such as bg-matter-surface-1, with ${w.name}'s tokens and no other world's. ${attr ? `Put ${attr} on <html> for ${w.name} to draw. ` : ""}${w.id === "matte" ? "The page then takes Matte's pale grey ground and ink; your --background and --foreground win where you set them (shadcn sets --background to white, so set it to #f2f2f2 for the grey). " : ""}Dark follows .dark, [data-theme="dark"] or the system setting. Install ${w.name}'s parts from ${origin}/r/${w.id}/<part>.json.`,
     });
     const queue = [...parts.get(w.id)].sort();
     const done = new Set();
@@ -2304,7 +2314,10 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
       }
     }
   };
-  walkCss(matter.css, []);
+  /* Matte's ground, exactly as written above, is the one rule allowed on the page itself. */
+  const { "@layer base": baseLayer, ...tokensOnly } = matter.css;
+  if (baseLayer && JSON.stringify(baseLayer) !== JSON.stringify({ [MATTE_GROUND_SELECTOR]: MATTE_GROUND })) bad("matter", "has an @layer base rule other than Matte's ground; those belong in base-styles");
+  walkCss(tokensOnly, []);
   for (const [k, v] of Object.entries(matter.cssVars.theme)) {
     declared.add(`--${k}`);
     reads(v);

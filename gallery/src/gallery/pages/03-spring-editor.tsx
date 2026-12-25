@@ -332,7 +332,7 @@ export default function SpringEditorPage() {
         <DisabledDemo />
       </Stage>
 
-      <TryIt of="SpringEditor" component={SpringEditor} props={{ label: "Card entrance", defaultValue: CARD }} />
+      <TryIt lead={false} of="SpringEditor" component={SpringEditor} props={{ label: "Card entrance", defaultValue: CARD }} />
     </Page>
   );
 }

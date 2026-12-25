@@ -170,7 +170,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
   return (
     <div data-body="flat" data-depth-part="workspace" className={"min-h-dvh bg-surface-1 text-fg " + className}>
       <div className="mx-auto flex min-h-dvh w-full max-w-190 flex-col px-6 py-4 sm:px-14 sm:py-6">
-        <nav aria-label="Workspace" className="flex min-w-0 items-center gap-5 sm:gap-6">
+        <nav aria-label="Workspace" className="flex min-w-0 items-center gap-5 max-[24rem]:gap-3 sm:gap-6">
           {nav("home", "Home")}
           {nav(
             "activity",
@@ -184,7 +184,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
           )}
           {!compact && nav("rules", "Rules")}
           {!compact && nav("apps", "Apps")}
-          <div className="ms-auto flex items-center gap-1">
+          <div className="ms-auto flex items-center gap-1 max-[24rem]:gap-0">
             <Button
               variant="ghost"
               size="sm"
@@ -210,8 +210,9 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
               </MenuItem>
               <MenuLabel>Memory is just over half full</MenuLabel>
             </Menu>
-            <Button size="sm" icon={<PlusIcon />} onClick={() => go("new")} className="ms-1 pointer-coarse:h-control-md">
-              New
+            {/* The narrowest phones have no room for the word, so the plus stands alone. */}
+            <Button size="sm" icon={<PlusIcon />} onClick={() => go("new")} className="ms-1 pointer-coarse:h-control-md max-[24rem]:ms-0 max-[24rem]:w-control-md max-[24rem]:px-0!">
+              <span className="max-[24rem]:sr-only">New</span>
             </Button>
           </div>
         </nav>

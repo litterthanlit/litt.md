@@ -111,7 +111,7 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 
 ## Status
 
-Colour goes in a mark; words stay ink or muted. The mark never carries meaning alone, the words do. Every world owns its own `--warning`, `--success`, `--danger`, `--info` text tokens, `--status-{warning,success,danger,info}-mark` (bright, for a dot, icon or triangle: `fill-warning-mark`, `bg-danger-mark`) and `-fill` (a pale tint in light, a deep tint in dark, for a pill or a lifted row: `bg-warning-fill`). `--warning` text is the world's ink. The done and now marks are each world's own (`text-done-mark`, `text-now-mark`: green and blue in Matte, Depth, Plain, Press, Rack and Heat, today's grey and ink in the rest), and Matte draws every state from one set: a green check done, a blue half disc working, a yellow triangle needs you, a red cross failed, an empty ring waiting. Matte's yellow has a thin darker edge by day (`--status-warning-edge`, clear in every other world) so it reaches 3:1 on white. Exceptions, and only these: code diff counts (`+276 −23`) keep green and red, a destructive action (Delete, Remove) keeps its danger words because the red names what it does, not a state, and an inline form-field validation error may keep danger text (4.5:1). No world borrows a status or data token from Press or another world unless this file says it is deliberately identical; `npm run test:tokens --prefix gallery` enforces it.
+Colour goes in a mark; words stay ink or muted. The mark never carries meaning alone, the words do. Every world owns its own `--warning`, `--success`, `--danger`, `--info` text tokens, `--status-{warning,success,danger,info}-mark` (bright, for a dot, icon or triangle: `fill-warning-mark`, `bg-danger-mark`) and `-fill` (a pale tint in light, a deep tint in dark, for a pill or a lifted row: `bg-warning-fill`). `--warning` text is the world's ink. The done and now marks are each world's own (`text-done-mark`, `text-now-mark`: green and blue in Matte, Depth, Plain, Press, Rack and Heat, today's grey and ink in the rest), and Matte draws every state from one set: a green check done, a blue half disc working, a yellow triangle needs you, a red cross failed, an empty ring waiting. Matte's yellow has a thin darker edge by day (`--status-warning-edge`, clear in every other world) so it reaches 3:1 on white. In Matte yellow means something needs you and nothing else: what is under way, a review included, is blue, and a stop the person asked for is grey, never red. Exceptions, and only these: code diff counts (`+276 −23`) keep green and red, a destructive action (Delete, Remove) keeps its danger words because the red names what it does, not a state, and an inline form-field validation error may keep danger text (4.5:1). No world borrows a status or data token from Press or another world unless this file says it is deliberately identical; `npm run test:tokens --prefix gallery` enforces it.
 
 ## Rack yellow
 
@@ -128,6 +128,10 @@ The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. T
 ## Matte and shadcn
 
 A card that is one job fills as its work goes on (`CardProgress`), and the words under its name carry the number. A bar stays in a table row, a dialog, a card with two jobs and anything that is not a card.
+
+A Matte list screen (Projects, Settings, Team) is white in the grey frame, with no box round the list and lines only between its rows. An agent's steps stand open while it works and fold to one line when it asks, ends or is stopped.
+
+Matte paints its own page, a pale grey ground under the white, and a buyer's `--background` wins over it.
 
 Ink primary, blue only for focus and links. In a shadcn project Matte reads `--background`, `--foreground`, `--card`, `--primary`, `--ring` and `--radius` first.
 

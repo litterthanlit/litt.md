@@ -81,6 +81,7 @@ export default function ScheduleDeckPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="ScheduleDeck"
         component={ScheduleDeck}
         props={{ year: 2026, month: 11, defaultDay: 3, countdown: "NEXT · 02H 14M" }}

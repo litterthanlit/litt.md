@@ -54,9 +54,10 @@ export function routes({ only = [] } = {}) {
 }
 
 /**
- * A component page holds its other stages under Variants, and Try it under its own button (kit.tsx). A
+ * A component page holds its other stages under Variants. Its first stage holds the knobs, or Try it under that stage
+ * opens them (kit.tsx). A
  * check that reads a page's main opens it first, so what it holds is checked as it was when it lay open, and waits for
- * what it loads (Try it reads the docs layer).
+ * what it loads (the knobs read the docs layer).
  */
 export async function openVariants(pg) {
   const button = pg.locator('main button[data-variants][aria-expanded="false"]');
@@ -68,14 +69,16 @@ export async function openVariants(pg) {
     await pg.waitForLoadState("networkidle");
     await pg.waitForTimeout(100);
   }
-  // Try it has its own control. Include it in the same page audits.
-  const controls = pg.locator('main button[data-try-toggle][aria-expanded="false"]');
-  if (await controls.count()) {
-    await controls.first().evaluate((b) => b.click());
+  // The knobs load with the docs layer, and Feel holds the press ones. Include both in the same page audits.
+  const tryIt = pg.locator('main button[data-try-toggle][aria-expanded="false"]');
+  if (await tryIt.count()) await tryIt.first().evaluate((b) => b.click());
+  if (await pg.locator("main [data-knobs], main [data-try-toggle]").count()) {
     await pg.locator("main #try-it").first().waitFor();
+    const feel = pg.locator('main button[data-feel][aria-expanded="false"]');
+    if (await feel.count()) await feel.first().evaluate((b) => b.click());
   }
   await openProps(pg);
-  /* Clicking a below-the-fold Variants/Try-it button scrolls the window down; return to top so page audits read the resting top-of-page layout (matching targets.mjs). */
+  /* Clicking a below-the-fold Variants, Try it or Feel button scrolls the window down; return to top so page audits read the resting top-of-page layout (matching targets.mjs). */
   await pg.evaluate(() => window.scrollTo(0, 0));
 }
 

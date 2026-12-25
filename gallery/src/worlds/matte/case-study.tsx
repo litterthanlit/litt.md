@@ -9,7 +9,7 @@
  * Every picture opens the lightbox on itself and it runs through them all in order. The words and pictures are the
  * block's (blocks/case-study.tsx).
  */
-import { NEXT, PROJECT, type CaseStudyProps, type Photo } from "@/blocks/case-study";
+import { NEXT, PAIRED, PROJECT, type CaseStudyProps, type Photo } from "@/blocks/case-study";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Heading } from "@/components/framed";
 import { Lightbox } from "@/components/lightbox";
@@ -39,7 +39,7 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function CaseStudyMatteBody({ pictures = [] }: CaseStudyProps) {
+export function CaseStudyMatteBody({ pictures = PAIRED }: CaseStudyProps) {
   const [open, setOpen] = useState<number | null>(null);
   const workId = useId();
   const page = useRef<HTMLElement>(null);
@@ -91,10 +91,10 @@ export function CaseStudyMatteBody({ pictures = [] }: CaseStudyProps) {
       <div className={column + " grid gap-10 pt-4 pb-8"}>
         <Part title="The brief">
           <p>
-            Ines shoots long series of one place, often over a year. Her old site showed them as a wall of thumbnails, so
+            Ines paints long series of one place, often over a year. Her old site showed them as a wall of thumbnails, so
             nobody saw a series in order and nobody saw a frame at size.
           </p>
-          <p>She wanted the work first, in the order she made it, and a site she could update herself between shoots.</p>
+          <p>She wanted the work first, in the order she made it, and a site she could update herself between paintings.</p>
         </Part>
         <Part title="The grid">
           <p>

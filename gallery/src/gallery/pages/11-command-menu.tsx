@@ -433,7 +433,7 @@ const SITE_GROUPS: CommandGroup[] = [
     heading: "Posts",
     items: [
       { id: "dusk-tide", label: "Dusk tide" },
-      { id: "silk", label: "Notes on a slow shutter" },
+      { id: "silk", label: "Notes on a slow brush" },
       { id: "garden", label: "What the garden did" },
     ],
   },

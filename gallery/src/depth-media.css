@@ -84,10 +84,10 @@
 
 /* What fills the context: one glass ring, a full turn being all the room, and a short list beside it. */
 [data-material="flat"] [data-depth-part="context-meter"] {
-  [data-part="figure"] { font-size: 2.75rem; line-height: 46px; font-weight: 600; letter-spacing: -.04em; }
-  [data-part="ring"] { filter: drop-shadow(var(--flat-ring-lift)); }
+  [data-part="figure"] { font-size: 2.75rem; line-height: 1.0455; font-weight: 600; letter-spacing: -.04em; }
+  [data-hook="ring"] { filter: drop-shadow(var(--flat-ring-lift)); }
   [data-swatch] { border-radius: 9px; }
-  [data-part="share"] { font-weight: 600; }
+  [data-hook="share"] { font-weight: 600; }
   @media (forced-colors: none) {
     [data-swatch] {
       --part: var(--flat-ring-1);
@@ -100,22 +100,23 @@
 /* The gauge: one big number, everything else clearly quieter. The figure's size follows the box and its own length,
    so a longer one never reaches the arc. */
 [data-material="flat"] [data-depth-part="gauge"] {
-  [data-part="words"] { padding-block-start: 14cqi; padding-inline: 17cqi; }
+  [data-hook="words"] { padding-block-start: 14cqi; padding-inline: 17cqi; }
   /* The figure stands on one floor, so a small long one sits low, where the arc is widest. */
-  [data-part="figure-floor"] { display: flex; align-items: flex-end; justify-content: center; height: 28.5cqi; }
+  [data-hook="figure-floor"] { display: flex; align-items: flex-end; justify-content: center; height: 28.5cqi; }
   [data-part="figure"] {
     --chars: 4;
     font-size: min(30cqi, calc(100cqi / (1.4 + .76 * var(--chars))));
-    line-height: .95;
+    line-height: 1;
+    margin-block-end: -.025em; /* the figure stands where a line of .95 put it */
     font-weight: 600;
     letter-spacing: -.045em;
   }
-  [data-part="label"] { margin-block-start: .5rem; max-width: 100%; font-size: clamp(.875rem, 6.5cqi, 1.25rem); line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
+  [data-hook="label"] { margin-block-start: .5rem; max-width: 100%; font-size: clamp(.875rem, 6.5cqi, 1.25rem); line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
   /* Below the arc's feet, so it takes the whole width. */
-  [data-part="caption"] { margin-block-start: min(1.25rem, 5cqi); width: max-content; max-width: 100cqi; overflow-wrap: anywhere; text-wrap: balance; }
-  @media (forced-colors: none) { [data-part="lit"] { filter: drop-shadow(var(--flat-arc-glow)); } }
+  [data-hook="caption"] { margin-block-start: min(1.25rem, 5cqi); width: max-content; max-width: 100cqi; overflow-wrap: anywhere; text-wrap: balance; }
+  @media (forced-colors: none) { [data-hook="lit"] { filter: drop-shadow(var(--flat-arc-glow)); } }
   /* Without the browser's plate behind each line, which would cut into the arc. */
-  @media (forced-colors: active) { [data-part="words"] { forced-color-adjust: none; color: CanvasText; * { color: CanvasText; } } }
+  @media (forced-colors: active) { [data-hook="words"] { forced-color-adjust: none; color: CanvasText; * { color: CanvasText; } } }
 }
 
 /* The knob is the Slider's light in a tube: the part's own track is the tube, and the bead stands proud of it. The clip
