@@ -157,31 +157,7 @@ function PressActionKey({
 
 function BrandLogo({ brand, colored = true }: { brand: ToolBrand; colored?: boolean }) {
   if (!colored) return <ToolLogo brand={brand} />;
-  if (brand === "figma") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M5.75 1.5h2.25v4.33H5.75a2.17 2.17 0 0 1 0-4.33Z" className="fill-data-rose" />
-        <path d="M8 1.5h2.25a2.17 2.17 0 0 1 0 4.33H8V1.5Z" className="fill-data-amber" />
-        <path d="M5.75 5.83H8v4.34H5.75a2.17 2.17 0 0 1 0-4.34Z" className="fill-data-violet" />
-        <circle cx="10.17" cy="8" r="2.17" className="fill-data-sky" />
-        <path d="M5.75 10.17H8v2.16a2.17 2.17 0 1 1-2.25-2.16Z" className="fill-data-teal" />
-      </svg>
-    );
-  }
-  if (brand === "slack") {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <rect x="4.5" y="2" width="2.1" height="4.8" rx="1.05" className="fill-data-sky" />
-        <rect x="2" y="4.7" width="2.1" height="2.1" rx="1.05" className="fill-data-sky" />
-        <rect x="9.2" y="4.5" width="4.8" height="2.1" rx="1.05" className="fill-data-teal" />
-        <rect x="9.2" y="2" width="2.1" height="2.1" rx="1.05" className="fill-data-teal" />
-        <rect x="9.4" y="9.2" width="2.1" height="4.8" rx="1.05" className="fill-data-amber" />
-        <rect x="11.9" y="9.2" width="2.1" height="2.1" rx="1.05" className="fill-data-amber" />
-        <rect x="2" y="9.4" width="4.8" height="2.1" rx="1.05" className="fill-data-rose" />
-        <rect x="4.7" y="11.9" width="2.1" height="2.1" rx="1.05" className="fill-data-rose" />
-      </svg>
-    );
-  }
+  if (brand === "figma" || brand === "slack") return <ToolLogo brand={brand} colored />;
   if (brand === "linear") {
     return (
       <span className="inline-flex text-[color-mix(in_oklab,var(--data-blue)_60%,var(--data-violet))]">
@@ -462,16 +438,16 @@ const INITIAL_ACTIVITIES: ActivityTask[] = [
     tools: ["github", "linear"],
     steps: [
       { id: "h1", title: "Read failing deploy log", summary: "Missing @fontsource/inter/400.css", status: "done", time: "0.8s" },
-      { id: "h2", title: "Patch layout imports", summary: "src/app/layout.tsx (+2 −3)", status: "done", time: "1.6s" },
+      { id: "h2", title: "Patch layout imports", summary: "src/app/layout.tsx (+2 −2)", status: "done", time: "1.6s" },
       { id: "h3", title: "Rebuild and verify", summary: "Clean bundle · 0 errors", status: "done", time: "2.2s" },
     ],
     commands: [
       {
         id: "hc1",
-        cmd: "npm run build --prefix halo-web",
+        cmd: "npm run build --prefix halo-site",
         status: "passed",
         duration: "2.2s",
-        output: ["Compiled 212 files in 2.1s", "Zero missing font references"],
+        output: ["✓ Compiled successfully in 2.1s", "Finalizing page optimization ..."],
       },
     ],
   },
@@ -558,10 +534,10 @@ const CONNECTORS: { id: string; brand: ToolBrand; name: string; scope: string }[
 type ContextSource = { id: string; label: string; tokens: number };
 
 const CONTEXT_SOURCES: ContextSource[] = [
-  { id: "press-spec", label: "Press principles & depth ladder", tokens: 18400 },
-  { id: "press-loader", label: "components/press-loader.tsx", tokens: 11200 },
-  { id: "pr-194", label: "PR #194 diff & CI trace", tokens: 24600 },
-  { id: "lin-438", label: "Linear · LIN-438 & notes", tokens: 14100 },
+  { id: "press-spec", label: "Press principles & depth ladder", tokens: 144000 },
+  { id: "press-loader", label: "components/press-loader.tsx", tokens: 88000 },
+  { id: "pr-194", label: "PR #194 diff & CI trace", tokens: 192000 },
+  { id: "lin-438", label: "Linear · LIN-438 & notes", tokens: 110000 },
 ];
 
 const INITIAL_THREADS: Thread[] = [
@@ -738,7 +714,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
     () => CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).reduce((sum, s) => sum + s.tokens, 0),
     [contextIds],
   );
-  const contextPct = Math.round((contextTokens / 128000) * 100);
+  const contextPct = Math.round((contextTokens / 1000000) * 100);
   const activeThread = view.kind === "thread" ? threads.find((t) => t.id === view.id) ?? threads[0]! : undefined;
 
   const clearPrTimers = () => {
@@ -1212,7 +1188,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   const Heading = headingAs;
   const activeSweepStage = SWEEP_STAGES[Math.min(sweepIndex, SWEEP_STAGES.length - 1)]!;
-  const usagePct = usageWindow === "5h" ? 42 : 68;
+  const usagePct = usageWindow === "5h" ? 43 : 68;
 
   return (
     <div
@@ -1339,10 +1315,10 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
             >
               <span className="flex items-center justify-between gap-2 text-caption">
                 <span className="font-title text-fg">matter press</span>
-                <span className="tabular-nums text-fg-subtle">42% used</span>
+                <span className="tabular-nums text-fg-subtle">43% used</span>
               </span>
               <span className="block h-1.5 w-full overflow-hidden rounded-pill bg-slot shadow-(--slot-shade)">
-                <span className="block h-full w-[42%] rounded-pill bg-accent" />
+                <span className="block h-full w-[43%] rounded-pill bg-accent" />
               </span>
             </button>
           </div>
@@ -2266,7 +2242,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
                 <div className="grid gap-0.5">
                   <h2 className="text-body font-title text-fg">Usage</h2>
                   <p className="text-caption tabular-nums text-fg-muted">
-                    {usageWindow === "5h" ? "84k of 200k tokens · Resets in 2h 14m" : "612k of 900k tokens · Resets Monday"}
+                    {usageWindow === "5h" ? "1.7M of 4M tokens · Resets in 2h 14m" : "16.3M of 24M tokens · Resets Monday"}
                   </p>
                 </div>
                 <Segmented
@@ -2429,7 +2405,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
               <div className="grid flex-1 content-start gap-6 overflow-y-auto px-5 py-5">
                 <ContextMeter
                   sources={CONTEXT_SOURCES.filter((s) => contextIds.includes(s.id)).map((s) => ({ name: s.label, tokens: s.tokens }))}
-                  limit={128000}
+                  limit={1000000}
                   className="max-w-none!"
                 />
 

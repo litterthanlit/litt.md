@@ -33,7 +33,7 @@ import { ProjectsMatteBody } from "@/worlds/matte/projects";
 /** The studio's projects. Load yours; `href` makes each row a link to the project. */
 const PROJECTS: Project[] = [
   { id: "halo", name: "Halo site", client: "Halo Studio", deploy: "Deployed 2 hours ago", status: "live", updated: "2026-10-20", description: "The studio site, on Framer with a custom CMS.", tags: ["Site", "CMS"], cover: "landing" },
-  { id: "northwind", name: "Northwind rebrand", client: "Northwind", deploy: "Deployed 3 days ago", status: "live", updated: "2025-11-04", description: "A new identity and the site that carries it.", tags: ["Identity"], cover: "identity" },
+  { id: "northwind", name: "Northwind rebrand", client: "Northwind", deploy: "Deployed last November", status: "live", updated: "2025-11-04", description: "A new identity and the site that carries it.", tags: ["Identity"], cover: "identity" },
   { id: "atlas", name: "Atlas portfolio", client: "Ines Ortega", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "A photographer's portfolio on a tight grid.", tags: ["Site"], cover: "type" },
   { id: "lumen", name: "Lumen docs", client: "Marlow Labs", deploy: "Preview ready", status: "review", updated: "2026-10-15", description: "Docs with search and versioned pages.", tags: ["Docs"], cover: "system" },
   { id: "kassa", name: "Kassa pitch deck", client: "Kassa", deploy: "No deploy yet", status: "draft", updated: "2025-09-12", description: "A seed deck, and the motion for its demo.", tags: ["Deck", "Motion"], cover: "motion" },

@@ -23,7 +23,7 @@ export const docs: PageDocs = {
 <CodeBlock lang="ts" filename="next.config.ts" code={source} />
 
 // A diff: the first character of every line is its sign (+, - or a space).
-<CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font" code={patch} />
+<CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font" code={patch} />
 
 // A terminal session, numbered. Long output scrolls inside the well.
 <CodeBlock lang="shell" lineNumbers label="Build output" code={log} />`,
@@ -86,37 +86,38 @@ addPropertyControls(BuildBadge, {
   status: { type: ControlType.Enum, options: ["live", "building", "failed"], defaultValue: "live" },
 });`;
 
-/* The build that failed on the missing font file. */
+/* The build that failed on the old font import. */
 const BUILD_LOG = [
   "$ npm run build",
   "",
-  "> halo-site@0.4.2 build",
+  "> halo-site@1.4.0 build",
   "> next build",
   "",
-  "   Creating an optimized production build ...",
-  "Failed to compile.",
+  "▲ Next.js 16.5.3 (Turbopack)",
+  "  Creating an optimized production build ...",
   "",
-  "./app/layout.tsx",
-  "Module not found: Can't resolve './fonts/Geist.woff2'",
+  "> Build error occurred",
+  "Error: Turbopack build failed with 1 error:",
+  "./src/app/layout.tsx:1:1",
+  "Error: Module not found: Can't resolve '@fontsource/inter/400.css'",
   "",
-  "Import trace for requested module:",
-  "./app/layout.tsx",
-  "",
-  "> Build failed because of webpack errors",
+  "https://nextjs.org/docs/messages/module-not-found",
 ].join("\n");
 
 /* The fix Matter made. The first character of each line is its sign. */
 const FIX = [
   "@@ -1,9 +1,9 @@",
-  " import type { Metadata } from \"next\";",
-  "-import localFont from \"next/font/local\";",
-  "+import { Geist } from \"next/font/google\";",
+  "-import \"@fontsource/inter/400.css\";",
+  "+import { GeistSans } from \"geist/font/sans\";",
   " import \"./globals.css\";",
   " ",
-  "-const sans = localFont({ src: \"./fonts/Geist.woff2\" });",
-  "+const sans = Geist({ subsets: [\"latin\"], display: \"swap\" });",
-  " ",
-  " export const metadata: Metadata = { title: \"Halo\" };",
+  " export default function RootLayout({ children }: { children: React.ReactNode }) {",
+  "   return (",
+  "-    <html lang=\"en\" className=\"font-inter\">",
+  "+    <html lang=\"en\" className={GeistSans.className}>",
+  "       <body>{children}</body>",
+  "     </html>",
+  "   );",
 ].join("\n");
 
 /* next.config.ts of the Halo site. */
@@ -217,7 +218,7 @@ function FilesDemo() {
 function DiffDemo() {
   return (
     <div className="w-full min-w-0 max-w-2xl">
-      <CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font in app/layout.tsx" code={FIX} />
+      <CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font in src/app/layout.tsx" code={FIX} />
     </div>
   );
 }
@@ -242,8 +243,8 @@ function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
       <div className="mx-auto grid w-full min-w-0 max-w-sm gap-4 rounded-surface bg-canvas p-4 shadow-[inset_0_0_0_1px_var(--line-strong)]">
-        <p className="text-body text-fg-muted">Matter fixed the font import in app/layout.tsx. The build passes now.</p>
-        <CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font on a phone" code={FIX} />
+        <p className="text-body text-fg-muted">Matter fixed the font import in src/app/layout.tsx. The build passes now.</p>
+        <CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font on a phone" code={FIX} />
         <CodeBlock lang="ts" filename="headers.ts" label="A long line from headers.ts on a phone" code={LONG_LINE} />
       </div>
     </DeviceProvider>
@@ -492,7 +493,7 @@ export default function CodeBlockPage() {
               "The export stopped because Card B was full, and the agent pointed exports at the library. The sign carries the status, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written.",
           },
         }}
-        caption="The build failed on a font file that was missing, and Matter swapped it for the Google font. The sign carries the status color, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written."
+        caption="The build failed on an import of a font package that was gone, and Matter moved the layout to Geist. The sign carries the status color, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written."
       >
         <DiffDemo />
       </Stage>

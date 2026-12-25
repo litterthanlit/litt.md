@@ -82,7 +82,7 @@ function CartDemo() {
       <Button icon={<BagIcon />} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         View cart · {cart.count} {cart.count === 1 ? "item" : "items"}
       </Button>
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} onCheckout={checkout} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
     </>
   );
 }
@@ -94,7 +94,7 @@ function HeaderDemo() {
     <div className="flex w-full max-w-md items-center justify-between gap-4">
       <p className="text-body font-title text-fg">Field studies</p>
       <CartButton count={cart.count} onClick={() => setOpen(true)} />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} onCheckout={checkout} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
     </div>
   );
 }
@@ -147,7 +147,7 @@ function LinesDemo() {
         ))}
       </ul>
       <div className="border-t border-line pt-6">
-        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={checkout} />
+        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(250)} disabled={cart.items.length === 0} onCheckout={checkout} />
       </div>
     </section>
   );

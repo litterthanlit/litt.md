@@ -39,7 +39,7 @@ export const docs: PageDocs = {
 
 // MessageText styles the elements your markdown renderer produces. Hand it a string for one paragraph.
 <MessageText>
-  <p>Compress the loop, then run <code>npm run build</code> again.</p>
+  <p>Save it as a JPEG, then run <code>npm run build</code> again.</p>
   <ul>
     <li>Halo: 38 seconds</li>
   </ul>
@@ -97,14 +97,14 @@ const ANSWER: Block[] = [
   { p: ["The Halo site build stopped in the image step at 06:12. The log shows an out of memory error on one file:"] },
   {
     ul: [
-      [{ code: "public/work/hero-loop.mov" }, " is 148 MB, and the optimizer gives up above 128 MB."],
-      ["The two other videos in that folder are fine, at 31 MB and 54 MB."],
+      [{ code: "public/work/hero.tiff" }, " is 148 MB, too large for the image step to hold."],
+      ["The two other images in that folder are fine, at 3 MB and 5 MB."],
     ],
   },
-  { p: ["Compress the loop to under 100 MB, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
+  { p: ["Save it as a JPEG under 10 MB, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
 ];
 
-const DONE: Block[] = [{ p: ["Done. ", { code: "hero-loop.mov" }, " is now 71 MB, and the Halo build finished in 38 seconds. The site is live again."] }];
+const DONE: Block[] = [{ p: ["Done. ", { code: "hero.jpg" }, " is now 2 MB, and the Halo build finished in 38 seconds. The site is live again."] }];
 
 /* Device's own (plans/024, phase 3): the same thread about a take that clips, not a site build. */
 const TAKE_ANSWER: Block[] = [
@@ -243,7 +243,7 @@ function ThreadDemo() {
         </Message>
         <Turn blocks={ANSWER.slice(0, 2)} />
         <Message from="user">
-          Compress the loop and run the build again.
+          Save it as a JPEG and run the build again.
         </Message>
         <Turn blocks={DONE} />
       </Conversation>
@@ -386,7 +386,7 @@ function ProseDemo() {
             </p>
             <ol>
               <li>
-                Compressed <code>hero-loop.mov</code> from 148 MB to 71 MB.
+                Saved <code>hero.tiff</code> as <code>hero.jpg</code>, 2 MB.
               </li>
               <li>Cleared the image cache for the work folder.</li>
               <li>
@@ -394,10 +394,10 @@ function ProseDemo() {
               </li>
             </ol>
             <pre>
-              <code>{"npm run build\n✓ 12 pages in 38 s\n✓ 3 videos kept as links"}</code>
+              <code>{"npm run build\n✓ 12 pages in 38 s\n✓ 3 images resized"}</code>
             </pre>
             <blockquote>
-              <p>The optimizer gives up above 128 MB, so keep every video in the work folder under that.</p>
+              <p>The image step runs out of memory on a very large file, so keep every picture in the work folder under 10 MB.</p>
             </blockquote>
             <table>
               <thead>
@@ -411,7 +411,7 @@ function ProseDemo() {
                 <tr>
                   <td>Halo site</td>
                   <td>38 s</td>
-                  <td>71 MB</td>
+                  <td>5 MB</td>
                 </tr>
                 <tr>
                   <td>Northwind</td>
@@ -422,7 +422,7 @@ function ProseDemo() {
             </table>
             <hr />
             <p>
-              Next time, check the size of a new video before it goes into the folder: <code>du -h public/work</code> lists them.
+              Next time, check the size of a new picture before it goes into the folder: <code>du -h public/work</code> lists them.
             </p>
           </MessageText>
         </Message>
@@ -474,9 +474,9 @@ const HISTORY: [string, string][] = [
 ];
 
 const FOLLOW_UPS: [string, string][] = [
-  ["Which of those sites is slowest to build?", "The Halo site, at 52 seconds on average. Most of that is the image step, which handles 64 files from the work folder. Two of them are videos over 100 MB, so it is also the build most likely to run out of memory again. Moving the videos to a streaming host would take the image step down to about 20 seconds."],
-  ["Can you move them this week?", "Yes, if the client agrees to a streaming host. I would upload the two videos, swap the file links on the work page, remove the originals from the repo and run a preview build, so you can check the page before it goes live. It is about an hour of work, and nothing publishes until you say so."],
-  ["Start with the preview, then.", "Starting now. I will upload the videos first, because the preview needs their new addresses. When the preview build finishes I will send you its link and a list of the pages that changed."],
+  ["Which of those sites is slowest to build?", "The Halo site, at 52 seconds on average. Most of that is the image step, which handles 64 files from the work folder. Two of them are TIFF scans over 100 MB, so it is also the build most likely to run out of memory again. Moving the scans to an image host would take the image step down to about 20 seconds."],
+  ["Can you move them this week?", "Yes, if the client agrees to an image host. I would upload the two scans, swap the file links on the work page, remove the originals from the repo and run a preview build, so you can check the page before it goes live. It is about an hour of work, and nothing publishes until you say so."],
+  ["Start with the preview, then.", "Starting now. I will upload the scans first, because the preview needs their new addresses. When the preview build finishes I will send you its link and a list of the pages that changed."],
 ];
 
 const start: Turn[] = HISTORY.flatMap(([q, a], i) => [
@@ -548,7 +548,7 @@ function PhoneDemo() {
           <Conversation label="Halo build thread on a phone" className="flex-1">
             <Message from="user">Why did the Halo site build fail this morning?</Message>
             <Turn blocks={ANSWER} />
-            <Message from="user">Compress the loop and run the build again.</Message>
+            <Message from="user">Save it as a JPEG and run the build again.</Message>
             <Turn blocks={DONE} />
           </Conversation>
         </Frame>

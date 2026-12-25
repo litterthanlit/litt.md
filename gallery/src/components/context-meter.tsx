@@ -37,7 +37,7 @@ export type ContextSource = {
 export type ContextMeterProps = {
   /** The sources in the window, largest first reads best. */
   sources: ContextSource[];
-  /** The window's size in tokens: 128000. */
+  /** The window's size in tokens: 1000000. */
   limit: number;
   /** Called by Compact. Leave it out and there is no Compact. */
   onCompact?: () => void;
@@ -82,7 +82,7 @@ export function ContextMeter({ sources, limit, onCompact, className = "" }: Cont
   );
 }
 
-const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
+const k = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
 
 /** Each source a step lighter than the last, all one fill. */
 const STEP = [

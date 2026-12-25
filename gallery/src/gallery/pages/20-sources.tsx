@@ -28,7 +28,7 @@ import { ToolCall } from "@/components/tool-call";
 
 // One shape for the card, the list and a search's results. A source's number is its place in this list.
 const sources: Source[] = [
-  { id: "fonts", title: "Font optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "next/font self-hosts any font file, so web fonts load with zero layout shift." },
+  { id: "fonts", title: "Font Optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "The next/font module automatically optimizes your fonts and removes external network requests." },
   { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm" },
 ];
 
@@ -82,34 +82,34 @@ const components = {
 
 /* ---------------------------------------------------------------- data
 
-   Matter is fixing the Halo build: src/styles/fonts.css imports a Fontsource package that is not installed, and the fix is
-   to load Geist through next/font instead. The sources are what Matter read on the way. */
+   Matter is fixing the Halo build: src/app/layout.tsx still imports a Fontsource package the studio removed, and the fix
+   is to load Geist through next/font instead. The sources are what Matter read on the way. */
 
-const FONTS_CSS: Source = {
-  id: "fonts-css",
-  title: "src/styles/fonts.css",
-  url: "https://github.com/matter-studio/halo-site/blob/main/src/styles/fonts.css",
+const LAYOUT_FILE: Source = {
+  id: "layout",
+  title: "src/app/layout.tsx",
+  url: "https://example.com/halo-site/src/app/layout.tsx",
   site: "halo-site",
-  passage: '@import "@fontsource/geist-sans/400.css";\n@import "@fontsource/geist-mono/400.css";',
+  passage: 'import "@fontsource/inter/400.css";\nimport "./globals.css";',
 };
 const NEXT_FONTS: Source = {
   id: "fonts",
-  title: "Font optimization in Next.js",
+  title: "Font Optimization",
   url: "https://nextjs.org/docs/app/getting-started/fonts",
-  passage: "next/font includes built-in automatic self-hosting for any font file. This means you can optimally load web fonts with zero layout shift.",
+  passage: "The next/font module automatically optimizes your fonts and removes external network requests for improved privacy and performance.",
 };
 const GEIST_NPM: Source = {
   id: "geist",
   title: "geist on npm",
   url: "https://www.npmjs.com/package/geist",
   site: "npmjs.com",
-  passage: "Geist Sans and Geist Mono are exported as next/font modules: import { GeistSans } from 'geist/font/sans' and import { GeistMono } from 'geist/font/mono'.",
+  passage: "GeistSans is exported from geist/font/sans and GeistMono from geist/font/mono.",
 };
-const VERCEL_GUIDE: Source = {
+const GEIST_PAGE: Source = {
   id: "vercel",
-  title: "Using Geist with the Next.js App Router",
-  url: "https://vercel.com/guides/using-geist-font-with-nextjs",
-  passage: "Add the font's variable class to the html element in app/layout.tsx, then reference the CSS variable in your global styles.",
+  title: "Geist Font",
+  url: "https://vercel.com/font",
+  passage: "Best for Next.js projects.",
 };
 const FONTSOURCE: Source = {
   id: "fontsource",
@@ -118,23 +118,23 @@ const FONTSOURCE: Source = {
   site: "npmjs.com",
   passage: "Self-host the Geist Sans font in a neatly bundled NPM package.",
 };
-const GEIST_BLOG: Source = {
-  id: "geist-blog",
-  title: "Introducing Geist",
-  url: "https://vercel.com/blog/introducing-geist",
-  passage: "Geist is a new font family created by Vercel in collaboration with Basement Studio.",
+const TYPOGRAPHY: Source = {
+  id: "typography",
+  title: "Typography",
+  url: "https://vercel.com/geist/typography",
+  passage: "Rules of typesetting throughout the system.",
 };
 
 /** The turn's sources, numbered in this order. */
-const SOURCES: Source[] = [FONTS_CSS, NEXT_FONTS, GEIST_NPM, VERCEL_GUIDE];
+const SOURCES: Source[] = [LAYOUT_FILE, NEXT_FONTS, GEIST_NPM, GEIST_PAGE];
 /** What the search call found. The answer cites two of them. */
-const FOUND: Source[] = [NEXT_FONTS, GEIST_NPM, GEIST_BLOG, FONTSOURCE];
+const FOUND: Source[] = [NEXT_FONTS, GEIST_NPM, TYPOGRAPHY, FONTSOURCE];
 const CITED: Source[] = [NEXT_FONTS, GEIST_NPM];
 
 /** The answer as the model wrote it: a #cite-<id> link after each claim, and one ordinary link. */
-const MARKDOWN = `The Halo build fails on \`@fontsource/geist-mono\`, which \`src/styles/fonts.css\` imports and \`package.json\` does not list [1](#cite-fonts-css). The site does not need it: Next.js loads fonts through \`next/font\`, which self-hosts the files and removes the layout shift [2](#cite-fonts).
+const MARKDOWN = `The Halo build fails on \`@fontsource/inter\`, which \`src/app/layout.tsx\` imports and \`package.json\` does not list [1](#cite-layout). The site does not need it: Next.js loads fonts through \`next/font\`, which self-hosts the files and removes the layout shift [2](#cite-fonts).
 
-The \`geist\` package ships both faces as \`next/font\` modules [3](#cite-geist), so one import in \`src/app/layout.tsx\` replaces the two \`@fontsource\` lines [3](#cite-geist). Vercel's guide wires the variable class the same way for the App Router [4](#cite-vercel), and the [font docs](https://nextjs.org/docs/app/api-reference/components/font) list the rest of the options.`;
+The \`geist\` package ships both faces as \`next/font\` modules [3](#cite-geist), so one import in \`src/app/layout.tsx\` replaces the \`@fontsource\` line [3](#cite-geist). Vercel recommends that package for Next.js projects [4](#cite-vercel), and the [font docs](https://nextjs.org/docs/app/api-reference/components/font) list the rest of the options.`;
 
 /* ---------------------------------------------------------------- a tiny renderer
 
@@ -188,17 +188,17 @@ function CitedDemo() {
       <Sources sources={SOURCES}>
         <MessageText>
           <p>
-            The Halo build fails on <code>@fontsource/geist-mono</code>, which <code>src/styles/fonts.css</code> imports and <code>package.json</code> does
+            The Halo build fails on <code>@fontsource/inter</code>, which <code>src/app/layout.tsx</code> imports and <code>package.json</code> does
             not list
-            <Citation source="fonts-css" />. The site does not need it: Next.js loads fonts through <code>next/font</code>, which self-hosts the
+            <Citation source="layout" />. The site does not need it: Next.js loads fonts through <code>next/font</code>, which self-hosts the
             files and removes the layout shift
             <Citation source="fonts" />.
           </p>
           <p>
             The <code>geist</code> package ships both faces as <code>next/font</code> modules
-            <Citation source="geist" />, so one import in <code>src/app/layout.tsx</code> replaces the two <code>@fontsource</code> lines
-            <Citation source="geist" />. Vercel's guide wires the variable class the same way
-            for the App Router
+            <Citation source="geist" />, so one import in <code>src/app/layout.tsx</code> replaces the <code>@fontsource</code> line
+            <Citation source="geist" />. Vercel recommends that
+            package for Next.js projects
             <Citation source="vercel" />.
           </p>
         </MessageText>
@@ -220,7 +220,7 @@ function SearchDemo() {
           <p>
             Next.js loads fonts through <code>next/font</code>, which self-hosts the files and removes the layout shift
             <Citation source="fonts" />. The <code>geist</code> package ships Geist Sans and Geist Mono as <code>next/font</code> modules
-            <Citation source="geist" />, so the Fontsource imports can go.
+            <Citation source="geist" />, so the Fontsource import can go.
           </p>
         </MessageText>
         <SourceList />
@@ -258,7 +258,7 @@ function PhoneDemo() {
               <p>
                 Next.js loads fonts through <code>next/font</code>, which self-hosts the files and removes the layout shift
                 <Citation source="fonts" />. The <code>geist</code> package ships both faces as <code>next/font</code> modules
-                <Citation source="geist" />, so the Fontsource imports can go.
+                <Citation source="geist" />, so the Fontsource import can go.
               </p>
             </MessageText>
             <SourceList />

@@ -43,10 +43,10 @@ const CREW: { agent: CrewAgent; doing: string; did: string; from: number; to: nu
 ];
 
 const CONTEXT: { name: string; from: number; to: number }[] = [
-  { name: "Files", from: 30000, to: 52000 },
-  { name: "Conversation", from: 12000, to: 26000 },
-  { name: "Tools", from: 4000, to: 14000 },
-  { name: "Other", from: 10000, to: 14000 },
+  { name: "Files", from: 230000, to: 410000 },
+  { name: "Conversation", from: 95000, to: 200000 },
+  { name: "Tools", from: 30000, to: 110000 },
+  { name: "Other", from: 80000, to: 110000 },
 ];
 
 /** The task at a moment: everything each crew part shows. */

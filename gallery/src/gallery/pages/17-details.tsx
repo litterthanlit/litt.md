@@ -26,7 +26,7 @@ export const docs: PageDocs = {
   <DetailsItem label="Domain" copy="halo.studio">
     <DetailsLink href="https://halo.studio">halo.studio</DetailsLink>
   </DetailsItem>
-  <DetailsItem label="Commit" mono copy="4c6d204">4c6d204</DetailsItem>
+  <DetailsItem label="Commit" mono copy="7be04d1">7be04d1</DetailsItem>
   <DetailsItem label="Region">fra1</DetailsItem>
 </Details>
 
@@ -68,7 +68,7 @@ export const docs: PageDocs = {
 };
 
 /* A deploy the studio shipped this afternoon. */
-const DEPLOY = { domain: "halo.studio", commit: "4c6d204", url: "https://halo.studio" };
+const DEPLOY = { domain: "halo.studio", commit: "7be04d1", url: "https://halo.studio" };
 
 function DeploymentDemo() {
   return (
@@ -92,7 +92,7 @@ function DeploymentDemo() {
       <DetailsItem label="Region">
         fra1
       </DetailsItem>
-      <DetailsItem label="Build time">41 s</DetailsItem>
+      <DetailsItem label="Build time">31 s</DetailsItem>
       <DetailsItem label="Shipped by">
         <span className="inline-flex items-center gap-2">
           <Avatar name="Nick" size="sm" aria-hidden />
@@ -381,7 +381,7 @@ export default function DetailsPage() {
               fra1
             </DetailsItem>,
             <DetailsItem key="b" label="Build time">
-              41 s
+              31 s
             </DetailsItem>,
           ],
         }}

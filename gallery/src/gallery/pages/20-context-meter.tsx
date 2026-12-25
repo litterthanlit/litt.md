@@ -29,10 +29,10 @@ export const docs: PageDocs = {
 import { ContextMeter } from "@/components/context-meter";
 
 <ContextMeter
-  limit={128000}
+  limit={1000000}
   sources={[
-    { name: "Files", tokens: 49000 },
-    { name: "Conversation", tokens: 25000 },
+    { name: "Files", tokens: 380000 },
+    { name: "Conversation", tokens: 200000 },
   ]}
   onCompact={compact}
 />`,
@@ -64,30 +64,30 @@ function ContextDemo() {
   }, { every: 3000, first: 1000 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <ContextMeter sources={task.sources} limit={128000} />
+      <ContextMeter sources={task.sources} limit={1000000} />
     </div>
   );
 }
 
 function CompactDemo() {
   const [sources, setSources] = useState([
-    { name: "Files", tokens: 52000 },
-    { name: "Conversation", tokens: 26000 },
-    { name: "Tools", tokens: 34000 },
-    { name: "Other", tokens: 6000 },
+    { name: "Files", tokens: 400000 },
+    { name: "Conversation", tokens: 200000 },
+    { name: "Tools", tokens: 270000 },
+    { name: "Other", tokens: 50000 },
   ]);
-  return <ContextMeter sources={sources} limit={128000} onCompact={() => setSources((all) => all.map((s) => (s.name === "Tools" || s.name === "Conversation" ? { ...s, tokens: Math.round(s.tokens * 0.35) } : s)))} />;
+  return <ContextMeter sources={sources} limit={1000000} onCompact={() => setSources((all) => all.map((s) => (s.name === "Tools" || s.name === "Conversation" ? { ...s, tokens: Math.round(s.tokens * 0.35) } : s)))} />;
 }
 
 function FullDemo() {
   return (
     <ContextMeter
-      limit={128000}
+      limit={1000000}
       sources={[
-        { name: "Files", tokens: 68000 },
-        { name: "Conversation", tokens: 31000 },
-        { name: "Tools", tokens: 12000 },
-        { name: "Other", tokens: 6000 },
+        { name: "Files", tokens: 530000 },
+        { name: "Conversation", tokens: 240000 },
+        { name: "Tools", tokens: 90000 },
+        { name: "Other", tokens: 50000 },
       ]}
     />
   );
