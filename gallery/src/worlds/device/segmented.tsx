@@ -1,7 +1,8 @@
 /**
  * Segmented control, the Device body (proposals/worlds.md, Bodies; material.md, 8): a row of keys on one skirt.
  *
- * - One well (--tray, --tray-shade) holds the keys, side by side, each the width of the widest word. A key is
+ * - One well (--tray, --tray-shade) holds the keys, side by side, each the width of the widest word. In a box too narrow for
+ *   that a key keeps its own word whole and the shorter ones give up the room. A key is
  *   --block on --key-lift, its corners the well's less its 2px inset, with 2px of the well left under it for its skirt.
  * - The chosen key stays latched down: sunk the whole --press-depth (2px) onto the skirt, so its skirt is gone, its
  *   face a step darker (--block mixed 55% toward --tray) and inset-shaded with --tray-shade, the well's own cut, its lamp lit in --fg.
@@ -38,7 +39,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
       <legend className="sr-only">{label}</legend>
       <div
         className={
-          "relative grid-flow-col auto-cols-fr items-stretch overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border forced-colors:p-px " +
+          "relative grid-flow-col auto-cols-[minmax(min-content,1fr)] items-stretch overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border forced-colors:p-px " +
           "grid w-full " +
           fit.track
         }
