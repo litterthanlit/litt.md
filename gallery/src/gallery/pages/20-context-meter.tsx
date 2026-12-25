@@ -107,12 +107,13 @@ function FullDemo() {
 }
 
 export default function ContextMeterPage() {
+  const matte = useMaterial() === "matte";
   return (
     <Page meta={meta} docs={docs} tile={<ContextRun />}>
       <Stage title="Filling up" code="ContextDemo" caption="As the crew works, the percent and the parts under it follow.">
         <ContextRun />
       </Stage>
-      <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
+      <Stage title="Compact" code="CompactDemo" caption={matte ? "Sum it up is yours to run: here it folds the tools and the conversation to a third." : "Compact is the caller's to run: here it folds the tools and the conversation to a third."}>
         <CompactDemo />
       </Stage>
       <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full with an amber triangle.">

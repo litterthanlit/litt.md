@@ -188,7 +188,7 @@ function GroupDemo() {
 function PhoneDemo() {
   return (
     <div className="w-full min-w-0 max-w-[22.375rem]">
-      <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <ToolCallGroup summary="Read a file and ran the tests">
           <ToolCall status="done" action="Read" target="src/app/layout.tsx" />
           <ToolCall status="done" action="Ran" target="npm test" result="Exit 0">

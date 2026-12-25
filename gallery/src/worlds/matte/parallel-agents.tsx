@@ -30,6 +30,8 @@ const SKIN: CrewSkin = {
   Mark: MatteCrewMark,
   /* Behind the row and past it by 8px, so nothing in the row moves. */
   answer: "relative isolate before:absolute before:-inset-2 before:-z-10 before:rounded-control before:bg-warning-fill",
+  /* 8px in from the tint on both sides. */
+  buttons: "me-0",
   touches: true,
 };
 

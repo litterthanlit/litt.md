@@ -3,7 +3,7 @@
  * teammate. Select is for a short fixed list, and Command menu is for actions.
  *
  * - Loud: what you typed, then the first match. The field is Field's recessed field (the Input's cut, 44px, 16px text
- *   on coarse pointers) with the label above it in grey. The text is the query. A 16px chevron button in
+ *   on coarse pointers) with the label above it, drawn as Input draws its own. The text is the query. A 16px chevron button in
  *   --fg-subtle sits at the end and opens and closes the list; it never turns. Under Device the field is an outlined box, through
  *   the --field tokens.
  * - The list: typing filters it in the original order, ignoring case and accents, and lights the first match. Each
@@ -58,7 +58,7 @@ import {
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type Transition, type Variants } from "motion/react";
-import { AT_ONCE, lastInput, useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
@@ -88,7 +88,7 @@ export type ComboboxGroup = {
 export type ComboboxValue<Multiple extends boolean> = Multiple extends true ? string[] : string;
 
 export type ComboboxProps<Multiple extends boolean = false> = {
-  /** The label above the field, in grey. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
+  /** The label above the field. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
   label?: ReactNode;
   /** The choices: a flat list of { value, label, disabled?, group? }, or groups of { label, options }. */
   options: ComboboxOption[] | ComboboxGroup[];
@@ -256,6 +256,8 @@ export function Combobox<Multiple extends boolean = false>({
   const uid = useId();
   const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
+  /* Each world's Input draws its label its own way, and this one matches it. */
+  const labelTone = byWorld(useMaterial(), { press: "font-title text-fg", flat: "font-normal text-fg-muted", plain: "text-fg", matte: "font-title text-fg" });
   const listId = `${uid}-list`;
   const optionId = (o: Entry) => `${uid}-option-${o.index}`;
   const invalid = ariaInvalid === true || ariaInvalid === "true";
@@ -518,7 +520,7 @@ export function Combobox<Multiple extends boolean = false>({
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted")}
+        className={label === undefined ? "sr-only" : "text-small " + (disabled ? "text-fg-disabled" : labelTone)}
       >
         {label ?? ariaLabel}
       </label>

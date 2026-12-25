@@ -242,8 +242,8 @@ function LongDemo() {
 function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
-      <div className="mx-auto grid w-full min-w-0 max-w-sm gap-4 rounded-surface bg-canvas p-4 shadow-[inset_0_0_0_1px_var(--line-strong)]">
-        <p className="text-body text-fg-muted">Matter fixed the font import in src/app/layout.tsx. The build passes now.</p>
+      <div className="mx-auto grid w-full min-w-0 max-w-sm gap-4 rounded-surface bg-canvas p-4 in-[[data-material=matte]]:bg-surface-1 shadow-[inset_0_0_0_1px_var(--line-strong)]">
+        <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Matter fixed the font import in src/app/layout.tsx. The build passes now.</p>
         <CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font on a phone" code={FIX} />
         <CodeBlock lang="ts" filename="headers.ts" label="A long line from headers.ts on a phone" code={LONG_LINE} />
       </div>
@@ -451,6 +451,10 @@ export default function CodeBlockPage() {
         title="A file"
         code="FileDemo"
         byWorld={{
+          matte: {
+            demo: <FileDemo />,
+            caption: "One short file on white paper, its filename a grey line above it. The code is ink, its strings blue, its signs and comments grey. Copy appears in the corner on hover or focus, and swaps its icon at once.",
+          },
           flat: { demo: <SignUpFileDemo />, code: "SignUpFileDemo" },
           device: { demo: <SlateFileDemo />, code: "SlateFileDemo" },
         }}
@@ -463,6 +467,11 @@ export default function CodeBlockPage() {
         title="A file and a shell session"
         code="FilesDemo"
         byWorld={{
+          matte: {
+            demo: <FilesDemo />,
+            caption:
+              "The Halo site's Framer component sits on white paper with its filename as a grey line above it. The code is ink, its strings blue, its signs and comments grey, so it stays calm. The build log is a shell session, so it shows plain. Copy appears in the corner on hover or focus, and swaps its icon at once.",
+          },
           flat: {
             demo: <SignUpFilesDemo />,
             title: "A sign-up box and a test send",

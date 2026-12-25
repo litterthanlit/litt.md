@@ -66,6 +66,8 @@ export type CrewSkin = {
   Mark?: (props: { state: CrewState }) => ReactNode;
   /** Extra classes on the first agent that asks. */
   answer?: string;
+  /** Where Deny and Allow end. Without it they run 8px past the words. */
+  buttons?: string;
   /** Whether an agent that asks also says what its answer touches, in one grey line. */
   touches?: boolean;
 };
@@ -91,7 +93,7 @@ export function ParallelAgentsFlatBody({ roster, className = "", skin = DEPTH, "
           data-state="waiting"
           data-answer=""
           aria-labelledby={`${listId}-ask-${i}`}
-          className={"grid min-w-0 gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3" + (i === 0 && skin.answer ? " " + skin.answer : "")}
+          className={"grid min-w-0 gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus not-first:mt-3 not-first:rounded-t-none not-first:border-t not-first:border-line not-first:pt-3" + (i === 0 && skin.answer ? " " + skin.answer : "")}
         >
           <div className="grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)] items-start gap-x-2.5">
             <span className="grid h-6 place-items-center">
@@ -104,7 +106,7 @@ export function ParallelAgentsFlatBody({ roster, className = "", skin = DEPTH, "
             </span>
           </div>
           {answerable && (
-            <div className="-me-2 flex justify-end gap-2">
+            <div className={"flex justify-end gap-2 " + (skin.buttons ?? "-me-2")}>
               <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} aria-describedby={skin.touches && a.touches ? `${listId}-touches-${i}` : undefined} onClick={() => answer(a, "deny")}>
                 Deny
               </Button>

@@ -121,9 +121,9 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
                   )}
                   <span aria-hidden="true" className="font-mono text-small whitespace-nowrap tabular-nums">
                     {/* status-ok: diff count */}
-                    <span className="text-success">+{row.added}</span>
+                    {(row.added > 0 || row.removed === 0) && <span className="text-success">+{row.added}</span>}
                     {/* status-ok: diff count */}
-                    {row.removed > 0 && <span className="text-danger"> −{row.removed}</span>}
+                    {row.removed > 0 && <span className="text-danger">{row.added > 0 && " "}−{row.removed}</span>}
                   </span>
                   <span className="sr-only">{`${row.added} added${row.removed ? `, ${row.removed} removed` : ""}${state === "pending" ? "" : `, ${state}`}`}</span>
                 </div>

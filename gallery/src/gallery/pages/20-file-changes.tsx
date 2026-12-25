@@ -205,7 +205,7 @@ function useReview(start: FileChange[]) {
 function ChangesDemo() {
   const [changes, decide] = useReview(HALO);
   return (
-    <div className="w-full min-w-0 max-w-xl">
+    <div className="w-full min-w-0 max-w-xl in-[[data-material=matte]]:grid in-[[data-material=matte]]:justify-items-center">
       <FileChanges changes={changes} onDecide={decide} />
     </div>
   );
@@ -216,7 +216,7 @@ function TurnDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-6">
       <div className="grid gap-3">
-        <p className="text-body text-fg-muted">
+        <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">
           The build passes now. The layout still imported Inter from a package the studio removed, so I moved it to Geist, added a test that every font
           resolves, and cleared the old Inter styles away.
         </p>
@@ -295,12 +295,12 @@ function PhoneDemo() {
   const [changes, decide] = useReview(HALO);
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The Halo build is failing on a font. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">The Halo build is failing on a font. Can you fix it?</p>
             <div className="grid gap-3">
-              <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
+              <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
             <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
@@ -616,6 +616,11 @@ export default function FileChangesPage() {
         onReplay={resetTurn}
         replayLabel="Reset"
         byWorld={{
+          matte: {
+            demo: <ChangesDemo key={turnKey} />,
+            caption:
+              "Matter fixed the Halo build and lists what it changed: a row per file, its name in ink and its lines added and removed at the end. Point at a row to undo that file; press its name to read the diff. An undone file says so and offers Keep. Undo all and Keep all then say the rest, and act on the files still waiting only.",
+          },
           flat: {
             demo: <PicturesChangesDemo key={turnKey} />,
             title: "Mended picture links",
@@ -686,6 +691,12 @@ export default function FileChangesPage() {
         size="lg"
         align="start"
         code="CrewSavedDemo"
+        byWorld={{
+          matte: {
+            demo: <CrewSavedDemo />,
+            caption: "Files a crew saved, before anyone keeps them. This host drops a file when it is undone and marks the rest kept, with a green check beside the word.",
+          },
+        }}
         caption="Files a crew saved, before anyone keeps them. This host drops a file when it is undone and marks the rest kept. In Depth the names stay in ink with Undo on hover; in Device the same files are rows to step through."
       >
         <CrewSavedDemo />
@@ -696,7 +707,13 @@ export default function FileChangesPage() {
         tier="instant"
         align="start"
         code="PhoneDemo"
-        byWorld={{ device: { demo: <LavsPhoneDemo />, code: "LavsPhoneDemo" } }}
+        byWorld={{
+          matte: {
+            demo: <PhoneDemo />,
+            caption: "In a phone-wide turn the folder is cut first and the file name never. On a finger Undo always shows, and the rows and the buttons are 44px.",
+          },
+          device: { demo: <LavsPhoneDemo />, code: "LavsPhoneDemo" },
+        }}
         caption="In a phone-wide turn the kind, the counts and the word drop to a second line under the path, and Keep all and Undo all sit under the header's words. The directory is cut first and the file name never. On a finger the rows, the verbs and the buttons are 44px, and a verb's tooltip opens on a press and hold."
       >
         <PhoneDemo />

@@ -39,9 +39,9 @@ export const docs: PageDocs = {
 
 // MessageText styles the elements your markdown renderer produces. Hand it a string for one paragraph.
 <MessageText>
-  <p>Save it as a JPEG, then run <code>npm run build</code> again.</p>
+  <p>Import Geist instead, then run <code>npm run build</code> again.</p>
   <ul>
-    <li>Halo: 38 seconds</li>
+    <li>Halo: 41 seconds</li>
   </ul>
 </MessageText>
 
@@ -94,17 +94,17 @@ type Run = string | { code: string } | { link: string; href: string };
 type Block = { p: Run[] } | { ul: Run[][] };
 
 const ANSWER: Block[] = [
-  { p: ["The Halo site build stopped in the image step at 06:12. The log shows an out of memory error on one file:"] },
+  { p: ["The Halo site build stopped at 06:12, six seconds in. The log shows a font it can't find:"] },
   {
     ul: [
-      [{ code: "public/work/hero.tiff" }, " is 148 MB, too large for the image step to hold."],
-      ["The two other images in that folder are fine, at 3 MB and 5 MB."],
+      [{ code: "src/app/layout.tsx" }, " still imports Inter from ", { code: "@fontsource/inter" }, "."],
+      ["The studio removed that package when it moved the site to Geist."],
     ],
   },
-  { p: ["Save it as a JPEG under 10 MB, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
+  { p: ["Import Geist in the layout instead, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
 ];
 
-const DONE: Block[] = [{ p: ["Done. ", { code: "hero.jpg" }, " is now 2 MB, and the Halo build finished in 38 seconds. The site is live again."] }];
+const DONE: Block[] = [{ p: ["Done. ", { code: "src/app/layout.tsx" }, " uses Geist now, and the Halo build finished in 41 seconds. The site is live again."] }];
 
 /* Device's own (plans/024, phase 3): the same thread about a take that clips, not a site build. */
 const TAKE_ANSWER: Block[] = [
@@ -205,7 +205,7 @@ function Answer({ blocks }: { blocks: Block[] }) {
 /** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. */
 function Frame({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={"flex w-full flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=flat],[data-material=matte]]:outline-0 " + className}>
+    <div className={"flex w-full flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=flat]]:outline-0 in-[[data-material=matte]]:bg-surface-1 " + className}>
       {children}
     </div>
   );
@@ -243,7 +243,7 @@ function ThreadDemo() {
         </Message>
         <Turn blocks={ANSWER.slice(0, 2)} />
         <Message from="user">
-          Save it as a JPEG and run the build again.
+          Move it to Geist and run the build again.
         </Message>
         <Turn blocks={DONE} />
       </Conversation>
@@ -378,7 +378,7 @@ function ProseDemo() {
           <MessageText>
             <h4>What changed in the Halo build</h4>
             <p>
-              The build now takes <strong>38 seconds</strong>, down from two minutes, and the site is <em>live</em> again. The details are in the{" "}
+              The build passes in <strong>41 seconds</strong> and the site is <em>live</em> again. The details are in the{" "}
               <a href="#build-log" onClick={(e) => e.preventDefault()}>
                 build log
               </a>
@@ -386,43 +386,45 @@ function ProseDemo() {
             </p>
             <ol>
               <li>
-                Saved <code>hero.tiff</code> as <code>hero.jpg</code>, 2 MB.
+                Installed <code>geist</code>.
               </li>
-              <li>Cleared the image cache for the work folder.</li>
+              <li>
+                Moved <code>src/app/layout.tsx</code> from Inter to Geist.
+              </li>
               <li>
                 Ran <code>npm run build</code> again.
               </li>
             </ol>
             <pre>
-              <code>{"npm run build\n✓ 12 pages in 38 s\n✓ 3 images resized"}</code>
+              <code>{"npm run build\n✓ Compiled successfully in 27.3s\n✓ Generating static pages (12/12)"}</code>
             </pre>
             <blockquote>
-              <p>The image step runs out of memory on a very large file, so keep every picture in the work folder under 10 MB.</p>
+              <p>The build stops at the first import it can't find, so take a package out only when no file imports it.</p>
             </blockquote>
             <table>
               <thead>
                 <tr>
                   <th>Site</th>
                   <th>Build</th>
-                  <th>Largest file</th>
+                  <th>Font</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>Halo site</td>
-                  <td>38 s</td>
-                  <td>5 MB</td>
+                  <td>41 s</td>
+                  <td>Geist</td>
                 </tr>
                 <tr>
                   <td>Northwind</td>
                   <td>52 s</td>
-                  <td>9 MB</td>
+                  <td>Inter</td>
                 </tr>
               </tbody>
             </table>
             <hr />
             <p>
-              Next time, check the size of a new picture before it goes into the folder: <code>du -h public/work</code> lists them.
+              Next time, look before you take a package out: <code>grep -r @fontsource src</code> lists the files that still import it.
             </p>
           </MessageText>
         </Message>
@@ -474,7 +476,7 @@ const HISTORY: [string, string][] = [
 ];
 
 const FOLLOW_UPS: [string, string][] = [
-  ["Which of those sites is slowest to build?", "The Halo site, at 52 seconds on average. Most of that is the image step, which handles 64 files from the work folder. Two of them are TIFF scans over 100 MB, so it is also the build most likely to run out of memory again. Moving the scans to an image host would take the image step down to about 20 seconds."],
+  ["Which of those sites is slowest to build?", "The Halo site, at 52 seconds on average. Most of that is the image step, which handles 64 files from the work folder. Two of them are TIFF scans over 100 MB, so it is also the build most likely to run out of memory. Moving the scans to an image host would take the image step down to about 20 seconds."],
   ["Can you move them this week?", "Yes, if the client agrees to an image host. I would upload the two scans, swap the file links on the work page, remove the originals from the repo and run a preview build, so you can check the page before it goes live. It is about an hour of work, and nothing publishes until you say so."],
   ["Start with the preview, then.", "Starting now. I will upload the scans first, because the preview needs their new addresses. When the preview build finishes I will send you its link and a list of the pages that changed."],
 ];
@@ -548,7 +550,7 @@ function PhoneDemo() {
           <Conversation label="Halo build thread on a phone" className="flex-1">
             <Message from="user">Why did the Halo site build fail this morning?</Message>
             <Turn blocks={ANSWER} />
-            <Message from="user">Save it as a JPEG and run the build again.</Message>
+            <Message from="user">Move it to Geist and run the build again.</Message>
             <Turn blocks={DONE} />
           </Conversation>
         </Frame>

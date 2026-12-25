@@ -68,6 +68,10 @@ const SYNTAX =
   "[--sh-string:color-mix(in_oklab,var(--accent-text)_90%,var(--fg))] [--sh-jsxliterals:var(--sh-string)] " +
   "[--sh-space:currentColor] [--sh-break:currentColor]";
 
+const BESIDE_COPY = "max-sm:mr-12 pointer-coarse:mr-12 group-data-coarse/code:mr-12 ";
+/* Matte's coloured bands run to both edges, so there a diff starts under Copy. */
+const BELOW_COPY = "max-sm:pt-11 pointer-coarse:pt-11 group-data-coarse/code:pt-11 ";
+
 /* The band behind an added or removed line: the foreground at 4%, so it follows both themes. Device draws none: the sign
    in its column says it, on the body. */
 const BAND = "bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=device]]:bg-transparent";
@@ -184,6 +188,7 @@ export function CodeBlock({
   const paper = material === "flat" || material === "matte";
   const Code = byWorld(material, { press: Lines, matte: CodeBlockMatteLines });
   const diff = lang === "diff";
+  const diffClear = byWorld(material, { press: BESIDE_COPY, matte: BELOW_COPY });
 
   const rows = useMemo<Row[]>(() => {
     /* One trailing line break is the end of the last line, not a blank line. */
@@ -214,7 +219,7 @@ export function CodeBlock({
           className={
             "m-0 max-h-[28rem] overflow-auto rounded-surface py-4 font-mono text-small font-normal text-fg [tab-size:2] " +
             /* Where Copy always shows, the code stops short of it, so no line ever runs under it. */
-            "max-sm:mr-12 pointer-coarse:mr-12 group-data-coarse/code:mr-12 " +
+            (diff ? diffClear : BESIDE_COPY) +
             "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           }
         >

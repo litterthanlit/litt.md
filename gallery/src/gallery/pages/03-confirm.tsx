@@ -446,7 +446,7 @@ export default function ConfirmPage() {
             title: "Publish a site",
             code: "SlideSiteDemo",
             caption:
-              "Drag the slab. It follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it rests there with a check, the words say Done, and onConfirm runs once. Tab to the slab and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
+              "Drag the slab. It follows the pointer one to one and passes under the words, so you can read them the whole way. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it rests there with a check, the words say Done, and onConfirm runs once. Tab to the slab and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
           },
           flat: { demo: <SlideLetterDemo key={round} />, title: "Send a letter", code: "SlideLetterDemo" },
           device: {

@@ -27,9 +27,9 @@
  * - Nothing here validates. Your code decides what is wrong and returns it.
  */
 import { Children, Fragment, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
-import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
+import { CheckCircleIcon, StatusIcon, XCircleIcon } from "@/components/icons";
 import { FieldErrorWords } from "@/components/input";
-import { useMaterial } from "@/motion";
+import { byWorld, useMaterial } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
 /* ------------------------------------------------------------------ focus helpers */
@@ -88,11 +88,18 @@ const link =
 const saidOf = (answer: FormError[] | string) =>
   typeof answer === "string" ? answer : `${sentence(inWords(answer.length))} ${answer.length === 1 ? "thing" : "things"} to fix`;
 
+/* Matte's are the filled marks its fields use for an error. */
+const MARKS = {
+  press: { worked: <CheckCircleIcon />, wrong: <XCircleIcon /> },
+  matte: { worked: <StatusIcon status="done" />, wrong: <StatusIcon status="failed" /> },
+};
+
 /* The list of problems, or the words that say it worked: a mark and words on the page, focusable so focus can read it out.
    No ring of its own: it is not a control, and a ring around it would draw the box the anatomy leaves out. */
 function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDivElement> }) {
   const id = useId();
   const worked = typeof answer === "string";
+  const mark = byWorld(useMaterial(), MARKS);
   return (
     <div
       ref={ref}
@@ -103,7 +110,7 @@ function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDi
     >
       {/* The mark takes the first line's height, so it centres on the words beside it. */}
       <span aria-hidden="true" className={"flex h-[1lh] shrink-0 items-center " + (worked ? "text-success-mark" : "text-danger-mark")}>
-        {worked ? <CheckCircleIcon /> : <XCircleIcon />}
+        {worked ? mark.worked : mark.wrong}
       </span>
       <div className="min-w-0 flex-1">
         <p id={id} className={worked ? "text-fg" : "font-title text-fg"}>
