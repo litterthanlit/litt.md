@@ -3,7 +3,7 @@
  * pages, folders of assets. The WAI-ARIA tree pattern, from data: pass `items` and the tree draws and wires itself.
  *
  * - Loud: the selected row, on the world's soft selected fill at the title weight. Depth's is its pale blue tint, the
- *   other worlds' a neutral fill, and Plain, which has no fills, holds the word in its four corner brackets.
+ *   other worlds' a neutral fill, and Plain, which has no fills, sets the word in the ink.
  * - Rows: 34px (44px on a touch screen), labels in ink, a grey chevron and a grey 14px icon. Depth is indent alone,
  *   18px a level, with no guide lines in any world.
  * - A row's detail waits until the row is hovered or has focus. It is always shown on touch and in forced colors, and

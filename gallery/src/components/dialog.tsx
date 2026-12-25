@@ -325,7 +325,7 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBod
         <div
           data-dialog-footer
           className={
-            /* Plain's main key stands its corner marks 10px outside itself, so its pair needs more room. */
+            /* Plain's keys are words with no box, so its pair needs more room. */
             "flex flex-wrap justify-end gap-3 in-[[data-material=plain]]:gap-5 px-6 sm:px-8 " +
             (compact
               ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-transparent"

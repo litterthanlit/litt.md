@@ -36,8 +36,8 @@
  * - Device: under data-material="device" the search and the results set in the mono (font-field), the group labels
  *   are engraved (matter-legend), and its own footer holds keys and the count in plain words.
  * - Plain: the panel is the page inside its line (matter-glass). The search has one 1px --line-control rule under the
- *   words, drawn as a background so the text never moves. Rows are grey words; the row under the keys is --fg with
- *   four corner brackets round its label, and the glide's wash and ring are removed.
+ *   words, drawn as a background so the text never moves. Rows are grey words; the row under the keys is --fg,
+ *   and the glide's wash and ring are removed.
  */
 import {
   useEffect,

@@ -17,7 +17,7 @@
  * - Flat: a solid surface-1 card (no glass, no hairline), the float shadow; rows are grey bubbles at the panel
  *   radius less its 4px padding, and a separator is a gap, not a line.
  * - Plain: the page inside one line (matter-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
- *   words, the one under the hand or the keys is --fg in four corner brackets, and the glide draws no wash or ring.
+ *   words, the one under the hand or the keys is --fg, and the glide draws no wash or ring.
  * - Surface: floating glass (matter-glass, default float shadow), rounded-surface,
  *   p-1 (4px), min width 240. Rows are 44px and rounded-control, which sits
  *   concentric inside the 4px inset. A submenu is opened from a floating
