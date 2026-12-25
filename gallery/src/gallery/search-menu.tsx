@@ -5,7 +5,8 @@
  * - Before you type: Recent (the last four pages, without the one you are on), then Components, Instruments, Blocks,
  *   Screens and Docs in the list's order, and last the two themes not in use. Outside a world, the worlds and the
  *   gallery's own pages stand before the themes.
- * - Typing gives matches only, best first, from the same search as the list (findParts), so the two answer alike.
+ * - Typing gives matches only, best first, from the same search as the list (findParts), so the two answer alike,
+ *   parts of other worlds included.
  * - The themes say what they will do from where you are, so the menu only offers a change, never the current state.
  */
 import { useCallback, useMemo } from "react";
@@ -72,7 +73,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     if (theme) return setTheme(theme as ThemeChoice);
     const part = partOrder(material).find((p) => p.route === id);
     /* From a gallery page that is not the home page, a part with a page opens in the world the gallery picks for it. */
-    if (part?.page && !world && routeFromHref(location.pathname) !== pages[0]?.id) navigate(part.id);
+    if (part?.page && !world && !lastWorld() && routeFromHref(location.pathname) !== pages[0]?.id) navigate(part.id);
     else navigate(part?.route ?? id);
   };
 

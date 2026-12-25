@@ -20,7 +20,7 @@ import { useFinishSync } from "./finish";
 import { WorldContext } from "./kit";
 import { materialOf, type Material } from "./look";
 import { useMuted, useMuteKey } from "./mute";
-import { fullScreenApp, partOrder, type PartSectionId } from "./part-index";
+import { fullScreenApp, partElsewhere, partOrder, type PartSectionId } from "./part-index";
 import { noteVisit } from "./recent";
 import { Breadcrumb, PageToc, PrevNextNav, type Crumb } from "./page-frame";
 import { inWorld, pages, type PageEntry } from "./registry";
@@ -163,6 +163,7 @@ function WorldPages({ material, route }: { material: Material; route: string }) 
     document.title = tabTitle;
   }, [tabTitle]);
 
+  const elsewhere = partElsewhere(material, takeId ?? studyId ?? sub);
   let body: ReactNode;
   if (here === "about") body = <World material={material} />;
   else if (here === "components") body = <WorldGallery material={material} />;
@@ -192,6 +193,14 @@ function WorldPages({ material, route }: { material: Material; route: string }) 
         </h1>
         <p className="text-body text-fg-muted">
           There is no {takeId ?? studyId ?? sub} in {world.name}.{" "}
+          {elsewhere && (
+            <>
+              <a href={routeHref(elsewhere.route)} className="underline underline-offset-4">
+                {materialOf(elsewhere.route.split("/")[0] as Material).name} has {elsewhere.title}
+              </a>
+              .{" "}
+            </>
+          )}
           <a href={routeHref(material)} className="underline underline-offset-4">
             Back to {world.name}
           </a>
