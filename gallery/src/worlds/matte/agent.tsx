@@ -2,9 +2,8 @@
  * Agent, Matte's run rows (the screen is blocks/agent.tsx): every run has its mark from the one set, and the one that
  * needs you sits on a pale yellow tint (R13).
  */
+import type { RunRowStatus } from "@/blocks/agent";
 import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
-
-export type RunRowStatus = "needs" | "working" | "done" | "failed" | "stopped";
 
 const MARK: Record<Exclude<RunRowStatus, "needs">, { status: StepStatus; tone: string }> = {
   working: { status: "running", tone: "text-now-mark" },

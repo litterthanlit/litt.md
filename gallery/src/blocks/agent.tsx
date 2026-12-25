@@ -58,7 +58,7 @@ import { Thinking } from "@/components/thinking";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
 import { byWorld, readDismiss, useDevice, useMaterial, useTransition, useVisibleScreen } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
-import { AGENT_ROWS_MATTE, type RunRowStatus } from "@/worlds/matte/agent";
+import { AGENT_ROWS_MATTE } from "@/worlds/matte/agent";
 
 /* ---------------------------------------------------------------- the script
 
@@ -442,6 +442,7 @@ function useReview(): Review {
 /* ---------------------------------------------------------------- the studio's runs */
 
 /** One run as a row: its title, and one line on where it stands. */
+export type RunRowStatus = "needs" | "working" | "done" | "failed" | "stopped";
 type StudioRun = { title: string; under: string; status: RunRowStatus };
 
 /** The studio's other runs, the one that needs you first. The Halo run joins them from the chat. */
