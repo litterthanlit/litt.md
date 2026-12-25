@@ -25,15 +25,17 @@
 
 @media (forced-colors: none) {
   [data-material="flat"] {
-    /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen; secondary and danger are the neutral
-       glass, with the words in the ink. A dialog's danger confirm stays a flat danger fill. A press only drops the lift
+    /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen, a dialog's and a cart's final yes
+       included; secondary is the neutral glass and danger the same with red words. In a dialog's footer the cancel stays
+       quiet and the danger confirm a flat red fill. A press only drops the lift
        (the 0.96 scale is the button's), hover is a touch brighter and quiet buttons light up on hover and focus. */
-    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"]:not([data-icon-only]), [data-variant="danger"]:not([data-icon-only])):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
+    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"]:not([data-icon-only]), [data-variant="danger"]:not([data-icon-only])):not([data-dialog-footer] *:not([data-variant="primary"])):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
       color: var(--flat-study-ink);
-      &[data-variant="danger"] { background-color: var(--status-danger-fill); }
+      /* status-ok: destructive action. Its red word names what it does, not a state. */
+      &[data-variant="danger"] { background-color: var(--status-danger-fill); color: var(--danger); }
       &[data-variant="primary"] {
         background-color: var(--flat-glass-primary-base);
         background-image: var(--flat-glass-primary);
