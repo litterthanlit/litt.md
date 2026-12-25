@@ -1,6 +1,7 @@
 import { useMaterial } from "@/motion";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
+import { StatSwitch } from "@/components/stat-switch";
 import { Table } from "@/components/table";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -17,8 +18,8 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["sparkline"],
-  exports: ["Sparkline"],
+  components: ["sparkline", "stat-switch"],
+  exports: ["Sparkline", "StatSwitch"],
   usage: `import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 
@@ -104,7 +105,29 @@ const VIEWS = [812, 640, 1204, 903, 771, 698, 540, 480, 960, 1120, 1010, 890, 12
 
 /* ----------------------------------------------------------------- demos */
 
+/** The last 14 days, oldest first, named. */
+const days = (values: number[]) => values.map((value, i) => ({ label: `${i + 3} Oct`, value }));
+
+/** Press's four numbers in one tray. Active projects has no daily figures: its two are what the change states, 12 now and two fewer a month ago. */
+function WeekSwitchDemo() {
+  return (
+    <div className="w-full max-w-[32.5rem]">
+      <StatSwitch
+        label="This week"
+        stats={[
+          { label: "Deploys this week", value: "38", change: "Up 12% on last week", period: "Last 14 days", points: days(DEPLOYS) },
+          { label: "Median build", value: "41s", change: "Down 6 s on last week", period: "Last 14 days", points: days(BUILD), format: seconds },
+          { label: "Uptime", value: "99.98%", period: "Last 14 days", points: days(UPTIME), format: percent },
+          { label: "Active projects", value: "12", change: "Up 2 on last month", period: "Since last month", points: [{ label: "Last month", value: 10 }, { label: "Now", value: 12 }] },
+        ]}
+      />
+    </div>
+  );
+}
+
 function BesideAFigureDemo() {
+  const press = useMaterial() === "press";
+  if (press) return <WeekSwitchDemo />;
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
