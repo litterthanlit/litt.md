@@ -514,7 +514,7 @@ export function Combobox<Multiple extends boolean = false>({
   const names = picked.map(labelOf);
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div className={"grid content-start gap-2 " + className}>
       <label
         id={labelId}
         htmlFor={inputId}
