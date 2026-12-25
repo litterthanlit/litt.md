@@ -163,7 +163,8 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
         <div style={{ maxWidth: cols * (WIDEST + 1) - 1, minWidth: cols * ((stacks ? 3 : NARROWEST) + 1) - 1 }}>
           {hasTicks && (
             <div aria-hidden="true" className="grid h-6 gap-px text-small text-fg-subtle" style={tracks}>
-              {columnTicks!.map((t) => (
+              {/* At the closest columns the last label, held to the end, would run into the one before it, so it goes. */}
+              {columnTicks!.filter((t, i, all) => !(scrolls && i > 0 && t.index > cols - 4 && t.index - all[i - 1]!.index < 7)).map((t) => (
                 <span key={t.index} className="row-start-1 whitespace-nowrap" style={t.index > cols - 4 ? { gridColumnEnd: -1, justifySelf: "end" } : { gridColumnStart: t.index + 1 }}>
                   {t.label}
                 </span>

@@ -94,8 +94,8 @@ function DeploymentDemo() {
       </DetailsItem>
       <DetailsItem label="Build time">41 s</DetailsItem>
       <DetailsItem label="Shipped by">
-        <span className="inline-flex items-center gap-2">
-          <Avatar name="Nick" size="sm" aria-hidden />
+        <span className="inline-flex items-baseline gap-2">
+          <Avatar name="Nick" size="sm" aria-hidden className="self-center" />
           Nick, today at 14:32
         </span>
       </DetailsItem>
