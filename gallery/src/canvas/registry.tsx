@@ -220,7 +220,7 @@ const CALLS_Y = NO_UI_Y + 1320 + 240;
 const CALL = { width: 1120, gap: 120, heights: [1140, 1180, 1560] };
 const PRESS_CALLS: { call: PressCallId; name: string }[] = [
   { call: 1, name: "Press call 1 · raised only where a hand presses" },
-  { call: 2, name: "Press call 2 · only a fault takes colour" },
+  { call: 2, name: "Press call 2 · only a fault takes color" },
   { call: 3, name: "Press call 3 · the primary, Blue 4, raised once, no glow" },
   { call: 4, name: "Press call 4 · keep the shallow cut for fields" },
   { call: 5, name: "Press call 5 · a stage stays the surface, not a plate" },
@@ -248,7 +248,7 @@ const FLAT_CALLS: { call: FlatCallId; name: string }[] = [
   { call: 1, name: "Flat call 1 · the grey ground, white and ink on it" },
   { call: 2, name: "Flat call 2 · paper has no edge, no ring, no shadow" },
   { call: 3, name: "Flat call 3 · a real cover, not a wireframe" },
-  { call: 4, name: "Flat call 4 · the ink card, one vivid colour" },
+  { call: 4, name: "Flat call 4 · the ink card, one vivid color" },
   { call: 5, name: "Flat call 5 · the accent stays the ink" },
   { call: 6, name: "Flat call 6 · a status is a word after a circle" },
   { call: 7, name: "Flat call 7 · off keeps its outline" },
@@ -274,8 +274,8 @@ const HYPHER_TAKES: { take: HypherTake; name: string }[] = [
    y 22200): three directions, light over dark each, then Flat's own new parts. */
 const DIRS = { x: 3600 + 240, y: 18480 + 240, width: 1120, gap: 120, height: 2300, parts: 2880 };
 const FLAT_DIRECTIONS: { dir: FlatDirection; name: string }[] = [
-  { dir: "soft", name: "Flat · A soft colour" },
-  { dir: "pops", name: "Flat · B colour pops" },
+  { dir: "soft", name: "Flat · A soft color" },
+  { dir: "pops", name: "Flat · B color pops" },
   { dir: "playful", name: "Flat · C playful" },
 ];
 /* Flat's data in colour (flat-data.tsx; Nick 2026-11-18, after the directions: "I meant the data visualization and

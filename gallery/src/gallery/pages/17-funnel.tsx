@@ -248,7 +248,7 @@ export default function FunnelPage() {
             title: "From install to a backed-up card",
             code: "RecorderAppDemo",
             caption:
-              "Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a 4px rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The rails are the ink, because on Device colour is a signal and a count is not one. Nothing animates.",
+              "Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a 4px rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The rails are the ink, because on Device color is a signal and a count is not one. Nothing animates.",
           },
         }}
         caption="Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a 4px rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The whole funnel is one hue, because it is one quantity. Nothing animates."

@@ -328,7 +328,7 @@ export default function TimeScrubberPage() {
             title: "A day of takes, and disabled",
             code: "TakesTodayDemo",
             caption:
-              "Any units: here hours, in quarter-hour steps with a labelled tick every hour, formatted as a clock. A take is marked in the ink, and the one that clipped in red, as a fault; the needle is the slider's cap, never a colour, and a take it lands on slides under it while the label row names it. Disabled lies flat, the well and the cap alike, is skipped by Tab and ignores the pointer.",
+              "Any units: here hours, in quarter-hour steps with a labelled tick every hour, formatted as a clock. A take is marked in the ink, and the one that clipped in red, as a fault; the needle is the slider's cap, never a color, and a take it lands on slides under it while the label row names it. Disabled lies flat, the well and the cap alike, is skipped by Tab and ignores the pointer.",
           },
         }}
       >

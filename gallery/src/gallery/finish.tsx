@@ -11,9 +11,13 @@ import { useFinish, type Finish } from "@/motion";
 
 const KEY = "matter-gallery:finish";
 
-function write(finish: Finish) {
+function paint(finish: Finish) {
   if (finish === "silver") document.documentElement.dataset.finish = "silver";
   else delete document.documentElement.dataset.finish;
+}
+
+function write(finish: Finish) {
+  paint(finish);
   try {
     localStorage.setItem(KEY, finish);
   } catch {
@@ -21,11 +25,11 @@ function write(finish: Finish) {
   }
 }
 
-/** Follows a pick made in another tab. */
+/** Follows a pick made in another tab, which has stored it already: writing it back would bounce between the two. */
 export function useFinishSync() {
   useEffect(() => {
     const storage = (e: StorageEvent) => {
-      if (e.key === KEY) write(e.newValue === "silver" ? "silver" : "screen");
+      if (e.key === KEY) paint(e.newValue === "silver" ? "silver" : "screen");
     };
     window.addEventListener("storage", storage);
     return () => window.removeEventListener("storage", storage);

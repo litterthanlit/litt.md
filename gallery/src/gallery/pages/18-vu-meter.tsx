@@ -39,7 +39,7 @@ export const docs: PageDocs = {
   a11y: [
     "The meter is a group named by its label, described by the figure and the word (\"−12 dB. Good level.\").",
     "Each new word is said once in a polite status, so the level can be followed without watching the bars.",
-    "Too loud is said in words as well as in the danger colour.",
+    "Too loud is said in words as well as in the danger color.",
     "Under reduced motion the bars show each level at once, with no ballistics.",
   ],
 };
