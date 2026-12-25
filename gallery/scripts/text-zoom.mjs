@@ -32,6 +32,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants, routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -146,7 +147,7 @@ const WIDTHS = [
   { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, frames: true, pages: pages.filter(narrow) },
 ];
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 
 const found = [];
 const framedPages = [];

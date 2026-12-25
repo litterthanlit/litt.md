@@ -26,6 +26,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { routes, openVariants } from "./routes.mjs";
 import { parseShard, shardOf } from "./shard.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -66,7 +67,7 @@ const server = http.createServer((req, res) => {
 }).listen(0);
 const port = server.address().port;
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "light" });
 
 const CONTROL = 'button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"]';

@@ -21,6 +21,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `range-chart`: The total is one ink in every world.
 - **fixed** `lap-timer`, `agent-throttle`, `composer`, `heat-composer`, `heat-agent-throttle`, `heat-lap-timer`: Drawn sizes are back, and phones line up.
 - **fixed** `dialog`, `heat-dialog`, `heat-command-menu`, `hover-card`, `heat-hover-card`, `menu`, `heat-select`, `heat-stat`: One unbroken frame in Heat, no soft shadow.
+- **fixed** `plan`, `rack-plan`: Rack's cells fit a narrow screen instead of running off it.
 - **fixed** `app-shell`, `heat-app-shell`, `tree`, `heat-tree`, `tune-menu`, `heat-tune-menu`: The chosen row wears brackets in Heat.
 - **fixed** `agent`, `deployment`, `usage`, `distribution`: Heat's cards have an edge, Stop sits inside its field, legend marks are square.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.

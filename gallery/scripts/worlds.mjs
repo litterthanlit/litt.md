@@ -67,6 +67,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 import { routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -147,7 +148,7 @@ const claim = (name, bad) => {
   if (bad) claims.get(name).push(bad);
 };
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 
 /* Read in the page: the accent fills (as wall.mjs reads them), how wide the page is, and the hero's way in. */
 function inspect() {

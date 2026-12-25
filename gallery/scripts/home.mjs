@@ -38,6 +38,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -73,7 +74,7 @@ const problems = [];
 const passed = [];
 const check = (ok, claim) => (ok ? passed : problems).push(claim);
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 
 async function open(hash, { phone = false, query = "" } = {}) {
   const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 } });
