@@ -14,6 +14,7 @@
  * - Actions: Stop on a running row and Archive on a finished one (done, failed, stopped) are ghost icon buttons in a
  *   Tooltip, named with the row ("Stop Fix the Halo build"), at the row's end. They show on hover or focus, and always on a
  *   coarse pointer at 44px. A run that needs you has none: you answer it in the run. Without `onAction` there are none.
+ * - Heat fills the row that needs you and, with `onAllow`, puts an Allow button on it: Right reaches it, and so does Tab.
  * - Selected is lifted: the raised block (--block, --block-lift) behind the row, with aria-current. Hover is a faint fill.
  *   A row is a link (`href`) or a button.
  * - Keys: the rows take one Tab stop with a roving focus (the run last focused, else the selected, else the first). Up and Down
@@ -32,7 +33,8 @@ import { Button } from "@/components/button";
 import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
+import { RUN_LIST_HEAT } from "@/worlds/heat/run-list";
 
 /** Where an agent's run stands. "needs-you" is a run waiting on the person: an approval, a question. */
 export type RunStatus = "running" | "needs-you" | "done" | "failed" | "stopped";
@@ -65,6 +67,8 @@ export type RunListProps = {
   onSelect?: (run: AgentRun) => void;
   /** Shows Stop on running rows and Archive on finished ones (done, failed, stopped), and is called with the run and which one was pressed. Without it there are no actions. */
   onAction?: (run: AgentRun, action: RunAction) => void;
+  /** Heat shows an Allow button on each row that needs you, and calls this with its run. Other worlds do not. */
+  onAllow?: (run: AgentRun) => void;
   /** The list's name, shown in grey in its header and read out for the list. */
   label?: string;
   /** Extra classes for the list, such as a width. It fills its container and does not scroll itself. */
@@ -148,10 +152,11 @@ const ACTION_SLOT =
  * An agent's runs as a list: a filter, then a row per run with its mark, title and one grey line. The runs that need you
  * come first, the open run is the lifted row, and Stop or Archive sits on the row when it is reached for.
  */
-export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", className = "" }: RunListProps) {
+export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label = "Runs", className = "" }: RunListProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const { coarse } = useDevice();
+  const heat = byWorld<typeof RUN_LIST_HEAT | null>(useMaterial(), { press: null, heat: RUN_LIST_HEAT });
   const [filter, setFilter] = useState<Filter>("all");
 
   const seen = new Set<string>();
@@ -202,12 +207,13 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
 
   /* A pressed action that had focus can leave with its row. After the commit, focus goes to the row that takes its place,
      so a keyboard never falls back to the page. */
-  const refocus = useRef<{ id: string; at: number } | null>(null);
+  const refocus = useRef<{ id: string; at: number; answered?: boolean } | null>(null);
   useLayoutEffect(() => {
     const was = refocus.current;
     if (!was) return;
     refocus.current = null;
-    if (actions.current.has(was.id)) return;
+    /* Allow gives way to another control, so its focus always goes to the row. */
+    if (!was.answered && actions.current.has(was.id)) return;
     const next = order.find((r) => r.id === was.id) ?? order[Math.min(was.at, order.length - 1)];
     if (next) rows.current.get(next.id)?.focus({ preventScroll: true });
   });
@@ -243,6 +249,8 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
           const selected = run.id === selectedId;
           const action = handlerFor(look.action);
           const percent = percentOf(run);
+          const needs = !!heat && look.needsYou;
+          const allow = needs && !!onAllow;
           const describedBy = percent === null ? undefined : `${id}-${run.id}-percent`;
           const lit = selected ? " forced-colors:[forced-color-adjust:none] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText]" : "";
           const shared = {
@@ -254,11 +262,11 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (onAction ? " " + ROOM : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]"),
+            className: ROW + (allow ? " pr-24" : onAction ? " " + ROOM : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : ""),
           };
           const content = (
             <>
-              <span aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + lit}>
+              <span aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + lit + (needs ? " " + heat.needsMark : "")}>
                 {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
               <span className="grid min-w-0">
@@ -284,9 +292,9 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
             </>
           );
           return (
-            <li key={run.id} className="group/run relative">
+            <li key={run.id} data-body={heat?.body} className={"group/run relative " + (needs ? heat.needsItem : "")}>
               {selected && (
-                <span aria-hidden="true" className="absolute inset-0 rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]" />
+                <span aria-hidden="true" className={"absolute inset-0 " + (heat ? (needs ? heat.selectedNeeds : heat.selected) : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")} />
               )}
               {run.href ? (
                 <a href={run.href} {...shared}>
@@ -306,6 +314,23 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
                     <span className="block h-full origin-left bg-fg-muted transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]" style={{ transform: `scaleX(${percent / 100})` }} />
                   </span>
                 </>
+              )}
+              {allow && (
+                <span className="absolute top-1/2 right-3 z-2 -translate-y-1/2">
+                  <Button
+                    ref={keep(actions.current, run.id)}
+                    size="sm"
+                    className="pointer-coarse:h-control-md group-data-coarse/runs:h-control-md"
+                    aria-label={`Allow ${run.title}`}
+                    onKeyDown={(e) => onActionKey(e, run)}
+                    onClick={(e) => {
+                      if (hadFocus(e)) refocus.current = { id: run.id, at: order.indexOf(run), answered: true };
+                      onAllow(run);
+                    }}
+                  >
+                    Allow
+                  </Button>
+                </span>
               )}
               {action && (
                 <span className={ACTION_SLOT}>
