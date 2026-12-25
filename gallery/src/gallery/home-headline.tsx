@@ -22,7 +22,7 @@ import { navigate } from "./route";
    world. So as the parts change, the words round them stay where they are and no part leaves a gap. */
 const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
   { part: "Button", Render: () => <Merge /> },
-  { part: "Select", Render: () => <Select aria-label="Sample choice" defaultValue="view" options={[{ value: "view", label: "View" }, { value: "edit", label: "Edit" }]} /> },
+  { part: "Select", Render: () => <Select aria-label="Sample choice" defaultValue="list" options={[{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]} /> },
   { part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" /> },
   { part: "Segmented", Render: () => <Segmented className="w-full" label="Sample half of the day" defaultValue="am" options={[{ value: "am", label: "AM" }, { value: "pm", label: "PM" }]} /> },
 ];
