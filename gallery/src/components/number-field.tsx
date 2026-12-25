@@ -9,7 +9,8 @@
  *   inside the field, in the subtle ink, drawn aria-hidden and said in aria-valuetext.
  * - Out of range says the limit in words on the note line under the field ("Up to 64 GB", "At least 1 seat"), with
  *   the danger mark, and keeps what you typed until you leave the field; then the number is kept between min and max.
- *   The note is also said once in a polite status. A value that a parent holds out of range says the same.
+ *   The note is also said once in a polite status. A value that a parent holds out of range says the same. While you
+ *   type it waits for a pause, so "1" on the way to "12" is not told off.
  * - Typing is free: what is typed is read when the field is left or Enter is pressed, in the page's locale (group
  *   separators, a comma decimal). Then it is kept in range and put on the step. Text that is not a number goes back to
  *   the last value. Empty is allowed unless `required`, and gives null. A step with decimals shows them ("0.5" steps
@@ -141,6 +142,7 @@ function PressBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, 
 
 const HOLD_DELAY = 400; // ms before a held stepper starts repeating
 const HOLD_EVERY = 70; // ms between repeats
+const PAUSE = 900; // ms without a keystroke before a typed number hears its limit
 const KICK = 4; // fun mode: px a step starts the number from, the way it went
 
 /** The decimals a step has, so 0.1 + 0.2 lands on 0.3 and not 0.30000000000000004. */
@@ -266,12 +268,22 @@ export function NumberField({
   /* Out of range, said in words: what is being typed, else the value a parent holds. */
   const typed = draft !== null ? parse(draft) : value;
   const unitText = unit ? ` ${unit}` : "";
-  const note =
+  const limit =
     typeof typed === "number" && max !== undefined && typed > max
       ? `Up to ${show(max)}${unitText}`
       : typeof typed === "number" && min !== undefined && typed < min
         ? `At least ${show(min)}${unitText}`
         : null;
+
+  /* Only its first showing waits: once up, it follows the typing. */
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (draft === null || !limit) return setPaused(false);
+    if (paused) return;
+    const wait = window.setTimeout(() => setPaused(true), PAUSE);
+    return () => window.clearTimeout(wait);
+  }, [draft, limit, paused]);
+  const note = draft === null || paused ? limit : null;
 
   /* Fun mode: the number lands from the way it went. */
   const fun = useFun();

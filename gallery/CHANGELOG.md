@@ -6,6 +6,13 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `sign-in`: The fields have names and the form posts, so a password manager can use it. After signing in, focus goes to the words that say so, and in development the sign-in now finishes.
+- **fixed** `form`: The list of problems goes once every field it names is fixed.
+- **fixed** `number-field`: The note about a limit waits until you pause typing.
+- **fixed** `slider`, `flat-slider`, `device-slider`, `rack-slider`, `heat-slider`, `plain-slider`, `matte-slider`: In a right-to-left page the fill starts at the right and the arrow keys follow it.
+- **fixed** `confirm`: In a right-to-left page a held button fills from the right, and in Rack its words stay readable on the yellow.
+- **changed** `date-picker`: BookingCalendar's month keys, Book and Change time are each world's Button.
+- **fixed** `agent-workspace`: A comment describes Device's screen as it is.
 - **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
 - **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
 - **changed** `run`, `device-run`: In Device, the run shows the step it is on.
@@ -116,6 +123,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `legend`, `press-legend`: Names wrap on a phone.
 - **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
 - **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: In Press, clearer orange, quieter group names, a clear peak label, a cross on every chip.
+- **fixed** `composer`: The model's name sits on its level's line again.
 - **changed** `button`, `plain-button`, `switch`, `plain-switch`, `tabs`, `plain-tabs`, `segmented`, `plain-segmented`, `select`, `plain-select`, `checkbox`, `plain-checkbox`, `tag`, `plain-tag`, `card`, `plain-card`: Plain is only words, with no boxes, brackets or blue.
 - **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: In Plain, ink words and shared status marks, without rules.
 - **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: In Plain, lines between rows and plain words for the pages.
@@ -131,6 +139,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `rule-builder`, `plain-rule-builder`: Even spaces, and a changed join is announced.
 - **added** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`: `align` lines the panel up with the trigger's start or end.
 - **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `plain-tree`: Only their comments changed: they no longer mention Plain's brackets.
+- **fixed** `tabs`, `plain-tabs`, `number-field`, `plain-number-field`: In Plain, nothing runs past a narrow box when text is twice as large.
 - **changed** `press-add-row`, `press-card-picker`, `press-header`, `press-slider`, `press-tree`, `flat-add-row`, `flat-card-picker`, `flat-header`, `flat-slider`, `flat-tree`, `device-add-row`, `device-card-picker`, `device-header`, `device-slider`, `device-tree`, `rack-add-row`, `rack-card-picker`, `rack-header`, `rack-slider`, `rack-tree`, `heat-add-row`, `heat-card-picker`, `heat-header`, `heat-slider`, `heat-tree`, `matte-add-row`, `matte-card-picker`, `matte-header`, `matte-slider`, `matte-tree`: These install a file that changed for Plain. Nothing else about them changed.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.

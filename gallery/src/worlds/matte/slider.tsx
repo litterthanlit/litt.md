@@ -35,7 +35,7 @@ export function SliderMatte({ range, caps, held, disabled, plateRef, root, thumb
       data-body="matte"
       data-no-drag=""
       data-held={held ? "" : undefined}
-      className={tray + (range ? "" : trayRing)}
+      className={tray + " rtl:-scale-x-100" + (range ? "" : trayRing)}
     >
       <span
         aria-hidden="true"

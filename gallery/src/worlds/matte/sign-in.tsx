@@ -7,7 +7,7 @@
  *
  * The checks, the call, the refusal and where focus goes are the block's (blocks/sign-in.tsx).
  */
-import { LINKS, PRODUCT, useSignIn } from "@/blocks/sign-in";
+import { LINKS, PRODUCT, SignedIn, useSignIn } from "@/blocks/sign-in";
 import { Button } from "@/components/button";
 import { Callout } from "@/components/callout";
 import { Heading, Main } from "@/components/framed";
@@ -29,15 +29,16 @@ export function SignInMatteBody() {
         </Heading>
 
         {signedIn ? (
-          <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
+          <SignedIn />
         ) : (
           <>
             <div className="matter-paper rounded-surface p-5.5 forced-colors:border @min-[36rem]:p-8">
-              <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-5">
+              <form ref={form} method="post" noValidate aria-label="Sign in" onSubmit={submit} className="grid grid-cols-[minmax(0,1fr)] gap-5">
                 {refused && <Callout tone="danger" title="Could not sign in">{refused}</Callout>}
                 <TextField
                   label="Email"
                   type="email"
+                  name="email"
                   inputMode="email"
                   autoComplete="email"
                   value={fields.email}
@@ -47,6 +48,7 @@ export function SignInMatteBody() {
                 <TextField
                   label="Password"
                   type="password"
+                  name="password"
                   autoComplete="current-password"
                   value={fields.password}
                   error={errors.password}

@@ -27,7 +27,7 @@ import type { SliderBodyProps, SliderBodyCap } from "@/components/slider";
 /* The root is as tall as the bead, with 2px above and below it so the row keeps the control's 44px, and a touch target
    (matter-target) that grows it to 44px for a finger. It has no face: the track is the recessed thing. */
 const rootLook =
-  "matter-target group relative my-0.5 block h-10 min-w-0 w-full cursor-grab touch-pan-y select-none rounded-pill " +
+  "rtl:-scale-x-100 matter-target group relative my-0.5 block h-10 min-w-0 w-full cursor-grab touch-pan-y select-none rounded-pill " +
   "[--sl-pad:20px] pl-(--sl-pad) data-held:cursor-grabbing " +
   "data-disabled:cursor-not-allowed";
 /* The track: a deep glass tube, the fill's window, clipping the blue to its round ends. */

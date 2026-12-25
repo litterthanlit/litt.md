@@ -550,15 +550,15 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
         }
       >
         <span className="truncate">{done ? confirmedLabel : label}</span>
-        {/* The fill: an ink band slid in from the left under the button's own clip, its words held still, so only a transform changes. */}
+        {/* The fill: an ink band slid in from the start edge (mirrored right to left, its words mirrored back) under the button's own clip, its words held still, so only a transform changes. Rack turns a held key to ink with yellow words, so there the band is yellow and takes that ink for its words. */}
         <motion.span
           aria-hidden="true"
           data-part={depth ? "mark" : undefined}
-          className="absolute inset-0 overflow-hidden bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+          className="absolute inset-0 overflow-hidden bg-fg text-canvas in-[[data-material=rack]_button:active:not([aria-disabled])]:text-(--rack-press) rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
           style={{ x: outer }}
         >
           <motion.span className="absolute inset-0 grid place-items-center px-4" style={{ x: inner }}>
-            <span className="truncate">{done ? confirmedLabel : label}</span>
+            <span className="truncate rtl:-scale-x-100">{done ? confirmedLabel : label}</span>
           </motion.span>
         </motion.span>
       </button>
