@@ -516,10 +516,10 @@ export function Composer({
     if (to === "send" && button && !button.disabled) button.focus();
     else area.current?.focus();
   }, [reason]);
-  /* The bodies draw Send, so its description is set here, once for all of them. */
+  /* The bodies draw Send, so its description is set here, once for all of them. Stop, on the same button, is not blocked. */
   useEffect(() => {
     const button = action.current;
-    if (!button || !reason) return;
+    if (!button || !reason || streaming) return;
     button.setAttribute("aria-describedby", reasonId);
     return () => button.removeAttribute("aria-describedby");
   });
@@ -781,9 +781,9 @@ export function Composer({
       status={
         <>
           {blocked && (
-            <div data-part="blocked" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 ps-5 pt-2.5">
-              <p className="flex min-w-0 flex-[1_1_14rem] items-center gap-2 text-small text-fg">
-                <WarningIcon size={16} aria-hidden="true" className="shrink-0 text-warning-mark" />
+            <div data-part="blocked" className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-2 ps-5 pt-2.5">
+              <p className="flex min-w-0 flex-[1_1_14rem] items-baseline gap-2 text-small text-fg">
+                <WarningIcon size={16} aria-hidden="true" className="shrink-0 self-center text-warning-mark" />
                 <span id={reasonId} className="min-w-0 [overflow-wrap:anywhere]">
                   {blocked.reason}
                 </span>
