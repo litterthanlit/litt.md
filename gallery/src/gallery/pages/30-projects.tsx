@@ -2,7 +2,6 @@ import { Projects } from "@/blocks/projects";
 import { Toaster } from "@/components/toast";
 import { AppFrame, Page, Stage, useReplay, type PageMeta } from "../kit";
 import { PROJECT_PICTURES } from "../screen-pictures";
-import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "projects",
@@ -22,8 +21,12 @@ export const meta: PageMeta = {
 };
 
 export const usage = `import { Projects } from "@/components/matter-blocks/projects";
+import { Toaster } from "@/components/matter/toast";
 
-<Projects />`;
+// Mount one Toaster near the root of your app: in Matte, archiving is undone from it.
+<Toaster>
+  <Projects />
+</Toaster>`;
 
 function DesktopDemo() {
   return (
@@ -44,7 +47,7 @@ function PhoneDemo() {
 export default function ProjectsPage() {
   const [desktop, replay] = useReplay();
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Toaster>
       <Stage
         title="Desktop"
@@ -82,12 +85,6 @@ export default function ProjectsPage() {
         <PhoneDemo />
       </Stage>
       </Toaster>
-      <div className="part-doc-sections">
-        <section aria-labelledby="usage" className="grid content-start gap-4">
-          <h2 id="usage" className="scroll-mt-24">Usage</h2>
-          <CodeBlock code={usage} label="Usage code" className="doc-example" />
-        </section>
-      </div>
     </Page>
   );
 }

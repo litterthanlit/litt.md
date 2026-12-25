@@ -2,7 +2,6 @@ import { CaseStudy } from "@/blocks/case-study";
 import { useMaterial } from "@/motion";
 import { AppFrame, Page, Stage, type PageMeta } from "../kit";
 import { CASE_PICTURES, PROJECT_PICTURES } from "../screen-pictures";
-import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "case-study",
@@ -43,7 +42,7 @@ function PhoneDemo() {
 
 export default function CaseStudyPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="expressive"
@@ -77,12 +76,6 @@ export default function CaseStudyPage() {
       >
         <PhoneDemo />
       </Stage>
-      <div className="part-doc-sections">
-        <section aria-labelledby="usage" className="grid content-start gap-4">
-          <h2 id="usage" className="scroll-mt-24">Usage</h2>
-          <CodeBlock code={usage} label="Usage code" className="doc-example" />
-        </section>
-      </div>
     </Page>
   );
 }

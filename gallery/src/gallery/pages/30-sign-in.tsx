@@ -1,6 +1,5 @@
 import { SignIn } from "@/blocks/sign-in";
 import { AppFrame, Page, Stage, type PageMeta } from "../kit";
-import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "sign-in",
@@ -40,7 +39,7 @@ function PhoneDemo() {
 
 export default function SignInPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="instant"
@@ -74,12 +73,6 @@ export default function SignInPage() {
       >
         <PhoneDemo />
       </Stage>
-      <div className="part-doc-sections">
-        <section aria-labelledby="usage" className="grid content-start gap-4">
-          <h2 id="usage" className="scroll-mt-24">Usage</h2>
-          <CodeBlock code={usage} label="Usage code" className="doc-example" />
-        </section>
-      </div>
     </Page>
   );
 }

@@ -3,7 +3,6 @@ import { AgentChat } from "@/blocks/agent";
 import { DeviceProvider } from "@/motion";
 import { HALO_PICTURE } from "../halo-picture";
 import { MAT, MAT_WINDOW, Page, Stage, useReplay, type PageMeta } from "../kit";
-import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "agent",
@@ -63,6 +62,7 @@ export default function AgentPage() {
   const [phone, replayPhone] = useReplay();
   return (
     <Page
+      usage={usage}
       meta={meta}
       tile={
         <Frame label="Halo build chat, waiting on you" className="h-180">
@@ -93,12 +93,6 @@ export default function AgentPage() {
       >
         <PhoneDemo key={phone} />
       </Stage>
-      <div className="part-doc-sections">
-        <section aria-labelledby="usage" className="grid content-start gap-4">
-          <h2 id="usage" className="scroll-mt-24">Usage</h2>
-          <CodeBlock code={usage} label="Usage code" className="doc-example" />
-        </section>
-      </div>
     </Page>
   );
 }

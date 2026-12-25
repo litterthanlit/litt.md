@@ -1,7 +1,6 @@
 import { Settings } from "@/blocks/settings";
 import { Toaster } from "@/components/toast";
 import { AppFrame, Page, Stage, type PageMeta } from "../kit";
-import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "settings",
@@ -22,8 +21,12 @@ export const meta: PageMeta = {
 };
 
 export const usage = `import { Settings } from "@/components/matter-blocks/settings";
+import { Toaster } from "@/components/matter/toast";
 
-<Settings />`;
+// Mount one Toaster near the root of your app: it says when the studio is deleted.
+<Toaster>
+  <Settings />
+</Toaster>`;
 
 function DesktopDemo() {
   return (
@@ -48,7 +51,7 @@ const PHONE_CAPTION =
 
 export default function SettingsPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Toaster>
         <Stage
           title="Desktop"
@@ -92,12 +95,6 @@ export default function SettingsPage() {
           <PhoneDemo />
         </Stage>
       </Toaster>
-      <div className="part-doc-sections">
-        <section aria-labelledby="usage" className="grid content-start gap-4">
-          <h2 id="usage" className="scroll-mt-24">Usage</h2>
-          <CodeBlock code={usage} label="Usage code" className="doc-example" />
-        </section>
-      </div>
     </Page>
   );
 }
