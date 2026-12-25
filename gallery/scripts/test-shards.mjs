@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Every page in exactly one shard: for test:a11y, test:motion (weighted) and test:targets (unweighted), read the CI
+ * Every page in exactly one shard: for test:a11y, test:motion (weighted), test:targets and test:text-zoom (unweighted), read the CI
  * --shard k/n jobs from .github/workflows/gallery.yml, deal routes() as each job would (shard.mjs, page-costs.json) and
  * fail if a job is missing or doubled, or a page lands in no shard or in two. It prints each shard's measured load, so
  * a drift shows before CI does. Part of verify; needs no build and no browser.
@@ -16,7 +16,7 @@ import { costsOf, deal, parseShard, weigh } from "./shard.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WORKFLOW = fs.readFileSync(path.join(here, "..", "..", ".github", "workflows", "gallery.yml"), "utf8");
-const CHECKS = { "test:a11y": "a11y", "test:motion": "motion", "test:targets": "targets" };
+const CHECKS = { "test:a11y": "a11y", "test:motion": "motion", "test:targets": "targets", "test:text-zoom": "text-zoom" };
 const ALL = routes();
 
 /** The problems with the workflow's shards of every check in CHECKS, printing each shard's load unless quiet. */
@@ -53,6 +53,7 @@ if (process.argv.includes("--self-test")) {
     "a job dropped": WORKFLOW.replace(/^.*test:a11y --prefix gallery -- --shard 3\/\d+.*\n/m, ""),
     "a job doubled": WORKFLOW.replace("test:motion --prefix gallery -- --shard 2/", "test:motion --prefix gallery -- --shard 1/"),
     "a targets shard dropped": WORKFLOW.replace(/^.*test:targets --prefix gallery -- --shard 2\/\d+.*\n/m, ""),
+    "a text zoom shard dropped": WORKFLOW.replace(/^.*test:text-zoom --prefix gallery -- --shard 2\/\d+.*\n/m, ""),
     "a page lost": [WORKFLOW, { dealer: (pages, o) => deal(pages.slice(1), o) }],
     "a page in two shards": [WORKFLOW, { dealer: (pages, o) => { const bins = deal(pages, o); bins[1].pages.push(bins[0].pages[0]); return bins; } }],
   };
