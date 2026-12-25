@@ -5,10 +5,8 @@
  *
  * - Bodies (proposals/worlds.md): this file measures the box, scales the values and writes the summary once, resolves
  *   them into SparklineBodyProps and renders the body the material picks (byWorld). The box is the caller's height in
- *   every world, so a row of tiles lines up whatever the material. Press, here, is a line in a groove: a sunken well
- *   (--tray, --tray-shade) with the line along its floor, 4px in from the edge (8px at the two ends, where a round well
- *   curves in), and the latest value a raised bead
- *   (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
+ *   every world, so a row of tiles lines up whatever the material. Press, here, is the line on the surface itself over one
+ *   hairline base, with no box, and the latest value a raised bead (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
  *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
  *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it. Matte
  *   (worlds/matte/sparkline.tsx) is an ink line with a small dot on the paper. Plain (worlds/plain/sparkline.tsx) is a
@@ -157,24 +155,19 @@ export type SparklineBodyProps = {
 
 const STROKE = 2; // the line's width
 const BEAD = 10; // the bead's width, and its core is 6px
-const WALL = 4; // the line's inset from the well's edge, all round
-const END = 4; // more, at the two ends, where a round well curves in
-const AIR = 3; // between the line's edge and the floor's edge, above and below, so the bead stays on the floor
+const AIR = 4; // above and below the line, so the bead stays inside the box, over the base line
 const DASH = "4 3";
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Press: a line in a groove. A sunken well the size of the box, the line along its floor and a raised bead on the latest value. */
+/** Press: the line on the surface itself over one hairline base, with a raised bead on the latest value. No box. */
 function PressBody({ boxRef, width, height, text, data, at, goal, tone, className }: SparklineBodyProps) {
   const n = data.length;
-  const innerW = Math.max(0, width - 2 * WALL);
-  const innerH = Math.max(0, height - 2 * WALL);
   const top = AIR + STROKE / 2;
-  const plotH = Math.max(0, innerH - 2 * top);
+  const plotH = Math.max(0, height - 2 * top);
   const y = (v: number) => round(top + (1 - at(v)) * plotH);
-  /* The line starts and ends a little in from the floor's ends, which the well's round corners curve away from, and
-     its last point is the bead's centre, so the bead stays on the floor. */
-  const left = STROKE / 2 + END;
-  const right = Math.max(left, innerW - BEAD / 2 - END);
+  /* The last point is the bead's centre, so the bead stays inside the box. */
+  const left = STROKE / 2;
+  const right = Math.max(left, width - BEAD / 2);
   const x = (i: number) => round(n > 1 ? left + (i * (right - left)) / (n - 1) : right);
 
   /* Fun mode: the line draws itself and the bead lands as the pen reaches it; each hands over to the plain mark. */
@@ -189,12 +182,12 @@ function PressBody({ boxRef, width, height, text, data, at, goal, tone, classNam
 
   return (
     <div ref={boxRef} data-body="press" className={"relative w-full min-w-0 " + className} style={{ height }}>
-      <div aria-hidden="true" data-well="" className="absolute inset-0 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade) forced-colors:border" />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-line-strong" />
       {width > 0 && (
-        <div className="absolute" style={{ left: WALL, top: WALL, width: innerW, height: innerH }}>
-          <svg width={innerW} height={innerH} role="img" aria-label={text} className="absolute top-0 left-0 block overflow-visible">
+        <div className="absolute inset-0">
+          <svg width={width} height={height} role="img" aria-label={text} className="absolute top-0 left-0 block overflow-visible">
             {goal !== null && (
-              <line x1={0} x2={innerW} y1={goalY} y2={goalY} strokeWidth={1} strokeDasharray={DASH} shapeRendering="crispEdges" className="stroke-line-strong" />
+              <line x1={0} x2={width} y1={goalY} y2={goalY} strokeWidth={1} strokeDasharray={DASH} shapeRendering="crispEdges" className="stroke-line-strong" />
             )}
             {n > 1 &&
               (fun && drawing ? (

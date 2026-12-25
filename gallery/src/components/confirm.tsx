@@ -30,7 +30,8 @@
  *   --fg-subtle, because they still say what it would do.
  * - One contract, several bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the drag and its
  *   thresholds, the keyboard confirm, the confirmed state and the reset. It resolves them once into ConfirmBodyProps
- *   and renders the body the material picks (byWorld). PressBody, below, is the default (a plate, a slot and a gripped cap).
+ *   and renders the body the material picks (byWorld). PressBody, below, is the default (a block with a slot that gets deeper and a small key);
+ *   worlds/plain/confirm.tsx is the plate and slot,
  *   worlds/flat/confirm.tsx is the pill, worlds/matte/confirm.tsx the Slider's slab in its tray (no red: the check and
  *   Done say it), worlds/device/confirm.tsx a latch key in a well, worlds/rack/confirm.tsx a
  *   track box with a flat key, worlds/heat/confirm.tsx a square track.
@@ -43,12 +44,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/motion";
-import { CheckIcon, ChevronRightIcon } from "@/components/icons";
+import { CheckIcon, ChevronRightIcon, StatusIcon } from "@/components/icons";
 import { ConfirmDeviceBody } from "@/worlds/device/confirm";
 import { ConfirmFlatBody } from "@/worlds/flat/confirm";
 import { ConfirmRackBody } from "@/worlds/rack/confirm";
 import { ConfirmHeatBody } from "@/worlds/heat/confirm";
 import { ConfirmMatteBody } from "@/worlds/matte/confirm";
+import { ConfirmPlainBody } from "@/worlds/plain/confirm";
 
 type ConfirmSize = "md" | "lg";
 
@@ -67,6 +69,8 @@ export type ConfirmProps = {
   disabled?: boolean;
   /** Extra classes for the track, such as a width. It fills its container by default. */
   className?: string;
+  /** What happened, in place of "Done" once it confirms, such as "Atelier Nord is live". Press draws it on the block and says it; the other materials keep "Done". */
+  doneLabel?: string;
 };
 
 /** The words once it has confirmed. */
@@ -95,6 +99,10 @@ export type ConfirmBodyProps = {
   band: MotionValue<number>;
   /** The words' opacity, by the thumb's position. */
   words: MotionValue<number>;
+  /** The thumb's place between the start, 0, and the end, 1. */
+  progress: MotionValue<number>;
+  /** The caller's own classes, for a body that sets its own height in place of `track`. */
+  className: string;
   /** The thumb's chevron, or the check once confirmed (fun mode pops it in). */
   glyph: ReactNode;
   /** The thumb button's props: its ref, name, handlers, position and aria. A body adds only its look. */
@@ -108,72 +116,101 @@ const trackSizes: Record<ConfirmSize, string> = {
   lg: "h-control-lg",
 };
 
+/* How far the key's face stands over the slot's floor at the start, in px; it comes down to the floor at the end. */
+const LIFT = 5;
+/* The floor: the top of the key's face, from the top of the block, when it is all the way down. */
+const FLOOR = 9;
+const SKIRT = "bg-[color-mix(in_oklab,var(--slot-fill)_82%,var(--block))]";
+
 /**
- * Press, the instrument: a plate that stands on the page (--block, --plate-lift) with a slot cut into it (--slot,
- * --slot-shade, 8px in from the plate's edge). The words are in the slot's floor, the part the cap has pulled out is a
- * step darker (--slot-fill, --slot-fill-shade), and a small raised stop (--block, --block-lift) at the slot's end is
- * what the cap comes to rest against. The cap (--cap, --cap-lift) is 48px wide, stands 4px proud of the slot with
- * grip lines on its face (--cap-grip), and sinks --press-depth with --cap-press while it is held.
+ * Press, the instrument: a white block on a blue-grey skirt. A slot in its face gets deeper from the start to the end,
+ * where a small raised mark waits, and the words sit under the slot, where the key never covers them. The key stands
+ * LIFT px over the slot's floor and comes down as it goes, by its position; under reduced motion it keeps one height.
+ * Confirmed, the whole block is one key down, edged in the accent, with a green check and what happened.
  */
-function PressBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
-  /* The words sit in the slot's floor, a step darker than the plate, so they take the full ink to keep 4.5:1 there;
-     disabled, the slot is surface-3 and the words stay fg-subtle, as a disabled Slider's end words do. */
-  const ink = disabled && !done ? "text-fg-subtle" : "text-fg";
-  const grip = "w-px " + (disabled ? "bg-line" : "bg-cap-grip");
+function PressBody({ label, confirmedLabel, done, disabled, className, box, progress, thumb, tail }: ConfirmBodyProps) {
+  const { reduced } = useMotionDial();
+  const lift = useTransform(progress, (p) => (disabled ? 0 : LIFT * (reduced ? 1 : 1 - p)));
+  const top = useTransform(lift, (up) => FLOOR - up);
+  const height = useTransform(lift, (up) => 24 + up);
   return (
     <div
       ref={box}
       data-body="press"
       data-no-drag=""
-      className={
-        "relative isolate flex w-full items-center rounded-control px-4 py-1 select-none forced-colors:border " +
-        (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] " : "bg-block shadow-(--plate-lift) ") +
-        track
-      }
+      className={"relative isolate w-full px-2.5 pb-[3px] select-none " + className}
     >
-      {/* The slot, cut into the plate. Its floor holds the part the cap has passed: a full-width band scaled from the start edge, so only a transform changes. */}
       <span
         aria-hidden="true"
         className={
-          "pointer-events-none absolute inset-2 overflow-hidden rounded-[calc(var(--radius-control)-8px)] forced-colors:border " +
-          (disabled ? "bg-surface-3" : "bg-slot shadow-(--slot-shade)")
-        }
-      >
-        <motion.span
-          className={"absolute inset-y-0 left-2 w-[calc(100%-1rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]" : "bg-slot-fill shadow-(--slot-fill-shade) forced-colors:bg-[Highlight]")}
-          style={{ scaleX: band }}
-        />
-        {/* The end stop: a small raised block the cap comes to rest against. */}
-        <span className={"absolute inset-y-1 end-0.5 w-1 rounded-pill " + (disabled ? "bg-surface-2" : "bg-block shadow-(--block-lift)")} />
-      </span>
-      <motion.span
-        aria-hidden="true"
-        className={"pointer-events-none absolute inset-2 grid place-items-center ps-16 pe-10 text-center text-small " + ink}
-        style={{ opacity: done ? 1 : words }}
-      >
-        <span className="max-w-full min-w-0 truncate">{done ? confirmedLabel : label}</span>
-      </motion.span>
-      <motion.button
-        {...thumb}
-        className={
-          "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-4px)] [-webkit-tap-highlight-color:transparent] " +
-          "transition-[translate,background-color] duration-(--dur-instant) ease-matter " +
-          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
-          (disabled
-            ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
-            : "bg-cap text-fg shadow-(--cap-lift) " + (done ? "cursor-default" : "cursor-grab active:translate-y-(--press-sink) active:cursor-grabbing active:bg-cap-held active:shadow-(--cap-press)"))
+          "pointer-events-none absolute inset-x-0 top-0 bottom-0 rounded-surface " +
+          (done
+            ? "translate-y-[3px] bg-accent forced-colors:bg-[Highlight]"
+            : disabled
+              ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border"
+              : SKIRT + " shadow-[0_0_0_0.5px_rgba(13,16,20,0.2),0_2px_4px_-1px_rgba(13,16,20,0.2)]")
         }
       >
         {done ? (
-          glyph
+          <span className="absolute inset-[3px] rounded-[calc(var(--radius-surface)-3px)] bg-block shadow-[inset_0_2px_3px_rgba(13,16,20,0.12)] forced-colors:border" />
         ) : (
-          <span aria-hidden="true" className="flex h-4 items-stretch gap-1">
-            <span className={grip} />
-            <span className={grip} />
-            <span className={grip} />
+          !disabled && <span className="absolute inset-x-0 top-0 bottom-[3px] rounded-surface bg-block shadow-[var(--highlight)] forced-colors:border" />
+        )}
+        {!done && (
+          <span
+            className={
+              "absolute inset-x-2 top-[7px] h-7 rounded-[calc(var(--radius-control)+1px)] forced-colors:border " +
+              (disabled
+                ? "bg-surface-3"
+                : "bg-linear-to-r from-[light-dark(var(--tray),color-mix(in_oklab,var(--block)_45%,var(--slot)))] to-[light-dark(color-mix(in_oklab,var(--slot-fill),var(--slot)_8%),var(--slot))] rtl:bg-linear-to-l shadow-(--slot-shade)")
+            }
+          >
+            <span className="absolute end-[5px] top-[5px] h-[18px] w-[3px] rounded-pill bg-block forced-colors:bg-[CanvasText]" />
+          </span>
+        )}
+      </span>
+      {/* The words are in the flow, under the slot, so a long name wraps and the block grows around it. */}
+      <span
+        aria-hidden="true"
+        className={
+          "pointer-events-none relative flex min-h-[3.875rem] min-w-0 items-center justify-center gap-2 px-1 text-center text-small font-title wrap-anywhere " +
+          (done ? "translate-y-[3px] py-2 " : "pt-9 pb-1 ") +
+          (disabled && !done ? "text-fg-subtle" : "text-fg")
+        }
+      >
+        {done && <StatusIcon status="done" size={16} className="shrink-0 text-done-mark forced-colors:text-[CanvasText]" />}
+        <span className="min-w-0">{done ? confirmedLabel : label}</span>
+      </span>
+      {/* The hit area is the block's whole height and the key's width; the key is drawn inside it. */}
+      <motion.button
+        {...thumb}
+        className={
+          "group/key absolute start-2.5 top-0 h-full min-h-11 w-14 touch-none outline-none [-webkit-tap-highlight-color:transparent] " +
+          (disabled ? "cursor-not-allowed" : done ? "cursor-default" : "cursor-grab active:cursor-grabbing")
+        }
+      >
+        {!done && (
+          <span aria-hidden="true" className="absolute inset-0 transition-[translate] duration-(--dur-instant) ease-matter group-active/key:translate-y-0.5 group-disabled/key:translate-y-0">
+            <motion.span
+              className={"absolute inset-x-0 rounded-[calc(var(--radius-control)+1px)] " + (disabled ? "" : SKIRT + " shadow-[0_0_0_0.5px_rgba(13,16,20,0.2),0_1px_3px_-1px_rgba(13,16,20,0.3)]")}
+              style={{ top, height }}
+            />
+            <motion.span
+              className={
+                "absolute inset-x-0 flex h-6 items-center justify-center gap-1 rounded-control group-focus-visible/key:outline-(length:--focus-width) group-focus-visible/key:outline-offset-(--focus-gap) group-focus-visible/key:outline-focus forced-colors:border " +
+                (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]" : "bg-block shadow-[var(--highlight),0_0_0_0.5px_rgba(13,16,20,0.14)]")
+              }
+              style={{ top }}
+            >
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={"h-3.5 w-px forced-colors:bg-[CanvasText] " + (disabled ? "bg-line" : "bg-[color-mix(in_oklab,var(--fg)_35%,transparent)]")} />
+              ))}
+            </motion.span>
           </span>
         )}
       </motion.button>
+      {/* Once it is one key, focus is the ring on the whole of it. */}
+      {done && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[3px] bottom-0 hidden rounded-surface outline-(length:--focus-width) outline-offset-(--focus-gap) outline-focus [button:focus-visible~&]:block [button:focus-visible~&]:outline" />}
       {tail}
     </div>
   );
@@ -185,11 +222,11 @@ const SLACK = 4;
 const SLOP = 6;
 
 /** A track with a thumb to slide to the end. The thumb is also a button: Enter, Space or a screen reader confirms. */
-function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
-  const confirmedLabel = DONE;
+function SlideConfirm({ label, onConfirm, disabled = false, className = "", doneLabel }: Omit<ConfirmProps, "method">) {
   const size: ConfirmSize = "md";
   const material = useMaterial();
-  const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody });
+  const confirmedLabel = (material === "press" && doneLabel) || DONE;
+  const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, plain: ConfirmPlainBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody });
   const springHome = useTransition("responsive");
   /* Device's key goes home in three steps on the instant tier, as the Switch's detent does: no spring. */
   const instant = useTransition("instant");
@@ -261,6 +298,7 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
   span.current = { max, inner };
   const words = useTransform(x, (v) => Math.max(0, 1 - v / Math.max(1, span.current.max * 0.6)));
   const band = useTransform(x, (v) => (span.current.inner > 0 && thumb.current ? (v + thumb.current.offsetWidth) / span.current.inner : 0));
+  const progress = useTransform(x, (v) => (span.current.max > 0 ? Math.min(1, Math.max(0, v / span.current.max)) : 0));
   /* Fun mode's walls: a throw's spring may carry x past an end, but the thumb stops there and squashes by how far it
      went, against the wall it hit, then springs back to its shape as x comes back. */
   const slid = useTransform(x, (v) => v * way.current);
@@ -384,6 +422,8 @@ function SlideConfirm({ label, onConfirm, disabled = false, className = "" }: Om
       track={trackSizes[size] + " " + className}
       box={box}
       band={band}
+      progress={progress}
+      className={className}
       words={words}
       glyph={glyph}
       thumb={{
@@ -423,10 +463,11 @@ const REWIND_MS = 220;
 const straight = (t: number) => t;
 
 /** A button that fills while it is held. Let go early and it runs back; full, it confirms once. */
-function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omit<ConfirmProps, "method">) {
-  const confirmedLabel = DONE;
+function HoldConfirm({ label, onConfirm, disabled = false, className = "", doneLabel }: Omit<ConfirmProps, "method">) {
+  const material = useMaterial();
+  const confirmedLabel = (material === "press" && doneLabel) || DONE;
   /* These parts are named in Depth's materials, so only Depth names them. */
-  const depth = useMaterial() === "flat";
+  const depth = material === "flat";
   const { reduced } = useMotionDial();
   const hintId = useId();
   const fill = useMotionValue(0);

@@ -221,6 +221,7 @@ function PublishProjectDemo() {
       <Confirm
         key={round}
         label="Slide to publish Atelier Nord"
+        doneLabel="Atelier Nord is live"
         onConfirm={() => setSaid("Publishing atelier-nord.")}
       />
       <div className="flex items-center justify-between gap-4">

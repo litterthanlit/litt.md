@@ -21,6 +21,7 @@
  * - Motion: none on the steps. A status swaps at once and its colors fade on the instant tier. The list opening is the
  *   reader's own press, and it snaps.
  */
+import { useMaterial } from "@/motion";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
 import { inWords, sentence } from "@/motion/words";
@@ -100,6 +101,8 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
   const id = useId();
   const listId = useId();
   const [open, setOpen] = useState(defaultOpen);
+  /* Press stands the running step up as a white key, so it is found by its shape, and the key moves as the work does. */
+  const press = useMaterial() === "press";
 
   const total = steps.length;
   const done = steps.filter((s) => s.status === "done").length;
@@ -169,7 +172,12 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
             <li
               key={i}
               aria-current={step.status === "running" ? "step" : undefined}
-              className="grid min-h-8 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-1.5"
+              className={
+                "grid min-h-8 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-1.5 " +
+                (press && step.status === "running"
+                  ? "-mx-3.5 mt-1.5 mb-2.5 rounded-control bg-block px-3.5 pt-2.5 pb-[11px] shadow-[0_3px_0_color-mix(in_oklab,var(--slot-fill)_60%,var(--block)),var(--block-lift)] first:mt-1 forced-colors:border"
+                  : "")
+              }
             >
               <span className={`flex h-[1lh] items-center text-small ${FADE} ${ICON_TONE[step.status]}`}>
                 <StatusIcon status={step.status} />

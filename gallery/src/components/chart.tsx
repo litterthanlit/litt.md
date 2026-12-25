@@ -468,7 +468,8 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {active !== null && (
+              {/* Press's one line or row of bars answers in the large value above, so it says nothing twice. */}
+              {active !== null && (body !== "press" || many) && (
                 <Tip key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}
@@ -584,6 +585,8 @@ export type ChartTrace = {
   key: string;
   series: number;
   points: { x: number; y: number }[];
+  /** The values behind the points, for a body that names one. */
+  values: number[];
   /** The series' rest fill class, used when it carries a data hue. */
   fill: string;
   hue: boolean;
@@ -676,6 +679,7 @@ function lineTraces(g: Geometry, series: ChartSeries[], paint: Paint[], n: numbe
     key: s.name,
     series: j,
     points: Array.from({ length: n }, (_, i) => ({ x: g.cx(i), y: g.y(s.values[i] ?? 0) })),
+    values: s.values,
     fill: paint[j]!.rest,
     hue: paint[j]!.rest.startsWith("fill-data-"),
     dashed: Boolean(paint[j]!.dash),
@@ -731,17 +735,27 @@ function BarRects({ bars, ring, enter }: Pick<ChartBodyProps, "bars" | "ring" | 
   );
 }
 
-/** Press: the plot is a sunken well and the marks stand on its floor. */
-function PressBody({ width, height, text, g, labels, marks, band }: ChartBodyProps) {
+/** Press: the marks stand on the page over one baseline, with no frame. A single line names its highest point, and the
+    category under the hand gets a thin guide down to the baseline; the large value above is what answers it. */
+function PressBody({ width, height, text, g, labels, marks, band, traces, fmt, active }: ChartBodyProps) {
+  const points = traces.length === 1 ? traces[0]!.points : [];
+  const peak = points.length > 1 ? points.reduce((best, p, i) => (p.y < points[best]!.y ? i : best), 0) : null;
+  const top = peak === null ? null : points[peak]!;
+  const under = active === null ? null : points[active];
+  /* The word sits after its point, or before it where it would run off the end. */
+  const before = top !== null && top.x > width - 56;
   return (
-    <>
-      <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
-      <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-        <ChartAxis g={g} labels={labels} />
-        {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
-        {marks}
-      </svg>
-    </>
+    <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
+      <ChartAxis g={g} labels={labels} />
+      {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
+      {under && <line x1={under.x} x2={under.x} y1={Math.min(under.y + 8, g.base)} y2={g.base} strokeWidth={1} className="stroke-line-strong" />}
+      {marks}
+      {top && (
+        <text aria-hidden="true" x={top.x + (before ? -10 : 10)} y={top.y + 5} textAnchor={before ? "end" : "start"} className="fill-fg-subtle text-caption tabular-nums">
+          {fmt(traces[0]!.values[peak!] ?? 0)}
+        </text>
+      )}
+    </svg>
   );
 }
 
