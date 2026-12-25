@@ -31,6 +31,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 import { costsOf, parseShard, recordCosts, reportShard, shardOf } from "./shard.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -216,7 +217,7 @@ const VIEWPORTS = [
   { label: "desktop", viewport: { width: 1440, height: 900 } },
   { label: "phone", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
 ];
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const found = [];
 let actions = 0;
 const seconds = {}; // page -> seconds in a tab, summed over the desktop and the phone

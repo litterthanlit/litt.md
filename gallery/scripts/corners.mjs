@@ -45,6 +45,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { openVariants, routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -248,7 +249,7 @@ function measure(within) {
   return found;
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const failures = [];
 /* Each page loads once and takes each shape in turn, written on <body> as the Customize panel writes it
    (customize-state.tsx): the control radius and the surface radius that goes with it. */
