@@ -177,7 +177,7 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
   box-shadow: inset 0 0 0 1px light-dark(transparent, var(--world-line));
 }
 [data-material="flat"] .stage-ground { --ground-day: color-mix(in oklab, var(--world-canvas), var(--fg) 4%); }
-[data-material="plain"] .stage-ground { --ground-day: var(--world-canvas); }
+[data-material="plain"] .stage-ground { background-color: var(--world-canvas); }
 [data-material="rack"] .stage-ground { --ground-day: #d4d4d4; } /* matter-allow: Rack's box, a shade lighter than its canvas, gallery only */
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 

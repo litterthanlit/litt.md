@@ -4750,3 +4750,15 @@ textarea { border-radius: var(--radius-control); }
   text-decoration: underline 2px;
   text-underline-offset: 0.4em;
 }
+/* A table that a divider follows drops its last line, so the two are one. */
+[data-material="plain"] :has(> hr) table:has(+ hr) tbody tr:last-child > *,
+[data-material="plain"] :has(> table + hr) > table tbody tr:last-child > *,
+[data-material="plain"] :has(+ hr) > table tbody tr:last-child > * {
+  border-bottom-width: 0;
+}
+/* In forced colors a line of the rule needs no frame: its words, joins and underlines are all there. */
+@media (forced-colors: active) {
+  [data-material="plain"] [data-part="rule-item"] [role="group"] {
+    border-width: 0;
+  }
+}
