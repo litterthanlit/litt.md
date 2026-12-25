@@ -112,7 +112,7 @@ function laidOut(pictures?: Photo[]) {
   return { hero, series: rest.filter(wide), details: rest.filter((p) => !wide(p)).sort((a, b) => Number(a.width > a.height) - Number(b.width > b.height)) };
 }
 
-function CaseStudyPage({ pictures }: CaseStudyProps) {
+function CaseStudyPage({ pictures, nextPicture }: CaseStudyProps) {
   const { hero, series, details } = laidOut(pictures);
   const all = [hero, ...series, ...details];
   const page = useRef<HTMLElement>(null);
@@ -206,7 +206,11 @@ function CaseStudyPage({ pictures }: CaseStudyProps) {
       <Section title="Next">
         <Card cover="inset" className="max-w-sm">
           <CardCover>
-            <ProjectCover name="landing" />
+            {nextPicture ? (
+              <img {...nextPicture} sizes="24rem" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+            ) : (
+              <ProjectCover name="landing" />
+            )}
           </CardCover>
           <CardBody>
             <CardTitle>
@@ -235,10 +239,12 @@ function CaseStudyPage({ pictures }: CaseStudyProps) {
 export type CaseStudyProps = {
   /** Your pictures, the first one large, each with its width and height. 16:9 ones make the series; the rest are details. */
   pictures?: Photo[];
+  /** The next project's picture, on its card at the end. Without one the card shows a drawn cover. Matte names the next project in words alone. */
+  nextPicture?: { src: string; srcSet?: string; alt: string };
 };
 
 /** One project told as a page. */
-export function CaseStudy({ pictures }: CaseStudyProps) {
+export function CaseStudy({ pictures, nextPicture }: CaseStudyProps) {
   const Body = byWorld(useMaterial(), { press: CaseStudyPage, matte: CaseStudyMatteBody });
-  return <Body pictures={pictures} />;
+  return <Body pictures={pictures} nextPicture={nextPicture} />;
 }

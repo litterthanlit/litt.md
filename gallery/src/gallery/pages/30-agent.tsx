@@ -54,7 +54,15 @@ export default function AgentPage() {
   const [run, replayRun] = useReplay();
   const [phone, replayPhone] = useReplay();
   return (
-    <Page meta={meta}>
+    <Page
+      meta={meta}
+      /* A tile holds still, so it shows the run's end: Halo live, and not the empty chat it starts from. */
+      tile={
+        <Frame label="Halo build chat" className="h-180">
+          <AgentChat finished picture={HALO_PICTURE} />
+        </Frame>
+      }
+    >
       <Stage
         title="The run, on a desktop"
         tier="responsive"
