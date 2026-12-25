@@ -13,12 +13,12 @@ import type { ExportDoc, PropDoc } from "../docs-data";
 
 const WRAP = "[overflow-wrap:anywhere]"; // a long generic type must wrap, never push the page wide
 
-/* A description is a JSDoc comment, so what it puts in backticks is code. Generated descriptions use Depth's original
-   name: it is swapped in the prose only, never inside the code. */
+/* A description is a JSDoc comment, so what it puts in backticks is code, and \` is a backtick inside it. Generated
+   descriptions use Depth's original name: it is swapped in the prose only, never inside the code. */
 function Description({ text }: { text: string }) {
-  return text.split(/`([^`]+)`/).map((part, i) =>
+  return text.split(/`((?:\\`|[^`])+)`/).map((part, i) =>
     i % 2 ? (
-      <code key={i} className={"font-mono text-[0.92em] font-normal text-fg " + WRAP}>{part}</code>
+      <code key={i} className={"font-mono font-normal text-fg " + WRAP}>{part.replaceAll("\\`", "`")}</code>
     ) : (
       part.replace(/\bFlat\b/g, "Depth")
     ),
