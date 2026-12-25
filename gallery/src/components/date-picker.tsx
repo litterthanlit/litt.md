@@ -571,12 +571,12 @@ export function Calendar<M extends CalendarMode = "single">({
           })}
         </div>
       )}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {/* The grid's name, and a polite live region, so paging is announced. The animated title is only seen. */}
         <span id={titleId} aria-live="polite" aria-atomic="true" className="sr-only">
           {title}
         </span>
-        <div aria-hidden="true" className="relative min-w-0 flex-1">
+        <div aria-hidden="true" className="relative flex-1">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={month}

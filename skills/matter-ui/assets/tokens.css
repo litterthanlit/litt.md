@@ -4835,6 +4835,12 @@ textarea { border-radius: var(--radius-control); }
     max-width: none;
     margin-inline-end: -5.5rem;
   }
+  /* A row inside a group reserves no room for them (its padding is 0 above), so its values stop at its own end. */
+  [data-material="plain"] [data-hook="rule-item"] [role="group"] [data-hook="rule-row"] > [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) {
+    flex-basis: 100%;
+    max-width: 100%;
+    margin-inline-end: 0;
+  }
   [data-material="plain"] [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) > *,
   [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] {
     width: 100%;

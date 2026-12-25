@@ -277,8 +277,8 @@ export function ScheduleDeck({
       </div>
 
       {/* Selected day's scheduled agent runs */}
-      <div className="grid min-w-0 gap-2 border-t border-line pt-2.5">
-        <div className="flex items-baseline justify-between gap-2">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 border-t border-line pt-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-caption font-title text-fg">
             {monthName.slice(0, 3)} {clampedSelected}
           </span>
@@ -297,13 +297,13 @@ export function ScheduleDeck({
                 role="listitem"
                 className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
               >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="flex min-w-0 grow basis-32 items-center gap-2">
                   <JobLamp mode={job.mode} />
                   <span className="shrink-0 font-mono text-caption tabular-nums text-fg-subtle">{job.time}</span>
                   <span className="min-w-0 truncate text-small font-title text-fg">{job.name}</span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 max-w-full">
                   <span className="text-caption text-fg-subtle">{MODE_WORD[job.mode]}</span>
                   <button
                     type="button"

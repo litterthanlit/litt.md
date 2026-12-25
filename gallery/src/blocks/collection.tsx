@@ -159,7 +159,7 @@ function CollectionGrid({ products = PRODUCTS }: { products?: CollectionProduct[
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Segmented label="Show" options={shows} value={show} onValueChange={setShow} />
-        <div className="w-48">
+        <div className="w-48 max-w-full">
           <Select aria-label="Order" options={ORDER} value={order} onValueChange={setOrder} />
         </div>
       </div>

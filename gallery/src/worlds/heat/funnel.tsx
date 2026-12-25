@@ -39,7 +39,7 @@ export function FunnelHeatBody({ label, reading, spoken, rows, max, className }:
             <span aria-hidden="true" className="text-right text-small font-title whitespace-nowrap tabular-nums text-fg">
               {row.shown}
             </span>
-            <span className="min-w-[8.5ch] text-right text-caption font-normal whitespace-nowrap tabular-nums text-fg-muted @max-[26rem]:col-start-2 @max-[26rem]:col-end-[-1] @max-[26rem]:text-left">
+            <span className="min-w-[8.5ch] text-right text-caption font-normal whitespace-nowrap tabular-nums text-fg-muted @max-[26rem]:col-start-2 @max-[26rem]:col-end-[-1] @max-[26rem]:text-left @max-[12rem]:col-start-1 @max-[12rem]:whitespace-normal">
               {row.between}
             </span>
           </li>

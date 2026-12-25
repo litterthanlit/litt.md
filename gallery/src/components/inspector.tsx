@@ -309,8 +309,8 @@ export function Inspector<T>({
       {open && (
         <Fold id={bodyId} labelledBy={titleId} className="flex min-h-0 flex-1 flex-col">
           <Scroller>
-            <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
-              <div className="min-w-0 flex-1">
+            <div ref={versionRow} className="flex flex-wrap items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
+              <div className="min-w-0 flex-[1_1_6rem]">
                 <Select
                   aria-label="Version"
                   options={options.map(({ value: v, label }) => ({ value: v, label }))}

@@ -49,10 +49,10 @@ export function UsageRackBody({ spend, compared, rack }: UsageBodyProps) {
         </div>
         <ul role="list" className="m-0 mt-3 mb-5 grid list-none gap-1.5 p-0 text-small">
           {models.map((m, i) => (
-            <li key={m.name} className="flex items-center justify-between gap-4">
+            <li key={m.name} className="flex flex-wrap items-center justify-between gap-x-4">
               <span className="flex min-w-0 items-center gap-2 text-fg-subtle">
                 <span aria-hidden="true" className={"size-2.5 shrink-0 forced-colors:border " + CLIPS[i % CLIPS.length]!.full} />
-                <span className="truncate">{m.name}</span>
+                <span className="min-w-0">{m.name}</span>
               </span>
               <span className="shrink-0 tabular-nums text-fg">
                 {dollars(m.spend)}

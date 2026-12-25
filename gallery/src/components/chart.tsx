@@ -396,7 +396,7 @@ function ChartCore({
   const large = shown === null || series.length === 0 ? null : stacked ? stackTotal(series, shown) : value(series[0]!, shown);
 
   return (
-    <div data-chart={kind} data-body={body} className={"w-full " + className}>
+    <div data-chart={kind} data-body={body} className={"w-full min-w-0 " + className}>
       <div className={"grid gap-1 " + (body === "device" && !many ? "-mb-2" : "mb-4")}>
         <span className="text-small text-fg-subtle">{label}</span>
         {large !== null && <Figure value={fmt(large)} at={labels[shown!]!} pointed={active !== null} several={many && !stacked} />}

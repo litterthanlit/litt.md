@@ -416,8 +416,8 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
 
   return (
     <world.Root data-coarse={coarse ? "" : undefined} className={"group/runs grid min-w-0 grid-cols-1 content-start gap-2 " + className}>
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <p id={labelId} className="min-w-0 truncate pl-3 text-small text-fg-subtle">
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p id={labelId} className="min-w-0 grow basis-6 truncate pl-3 text-small text-fg-subtle">
           {label}
         </p>
         <Segmented label="Filter runs" options={FILTERS} value={filter} onValueChange={setFilter} />

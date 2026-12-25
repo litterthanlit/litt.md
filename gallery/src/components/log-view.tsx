@@ -165,9 +165,9 @@ export function LogView({
   }, [lines]);
 
   return (
-    <div data-hook="panel" className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
-      <div className="flex h-control-sm items-center justify-between gap-2 pr-1 pl-4 in-[[data-material=plain]]:px-0 pointer-coarse:h-control-md">
-        <span className="min-w-0 truncate text-caption font-normal text-fg-subtle">{label}</span>
+    <div data-hook="panel" className={"relative grid min-w-0 max-w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
+      <div className="flex min-h-control-sm flex-wrap items-center justify-between gap-x-2 pr-1 pl-4 in-[[data-material=plain]]:px-0 pointer-coarse:min-h-control-md">
+        <span className="grow basis-0 text-caption font-normal text-fg-subtle">{label}</span>
         <div className="flex shrink-0 items-center gap-1 in-[[data-material=plain]]:-me-2">
           {actions}
           <Button icon={copied === "copied" ? <CheckIcon /> : <CopyIcon />}
@@ -200,14 +200,14 @@ export function LogView({
             {lines.map((line, i) => {
               const level = line.level ?? "info";
               return (
-                <li key={line.id ?? firstNumber + i} className={"flex items-baseline gap-3 px-4 in-[[data-material=plain]]:px-0 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]" + (level === "error" && failed ? failed.row : "")}>
+                <li key={line.id ?? firstNumber + i} className={(wrap ? "flex-wrap " : "") + "flex items-baseline gap-x-3 px-4 in-[[data-material=plain]]:px-0 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]" + (level === "error" && failed ? failed.row : "")}>
                   {/* The gutter: the number, then a 12px cell for the level's mark. */}
                   <span aria-hidden="true" className="flex shrink-0 items-baseline gap-1.5 select-none">
                     {lineNumbers && <span className="w-(--log-gutter) text-right text-caption text-fg-subtle tabular-nums">{firstNumber + i}</span>}
                     <span className="inline-grid w-3 translate-y-0.5 place-items-center">{level === "error" && failed ? failed.mark : MARK[level]}</span>
                   </span>
                   {timeWidth > 0 && <span className="w-(--log-time) shrink-0 text-right text-caption text-fg-subtle tabular-nums">{line.time}</span>}
-                  <span className={"min-w-0 grow " + (level === "error" && failed ? failed.text : TEXT[level]) + " " + (wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre")}>
+                  <span className={"grow " + (level === "error" && failed ? failed.text : TEXT[level]) + " " + (wrap ? "basis-0 min-w-[min(100%,8ch)] whitespace-pre-wrap [overflow-wrap:anywhere]" : "min-w-0 whitespace-pre")}>
                     {SAID[level] && <span className="sr-only select-none">{SAID[level]}</span>}
                     {line.text}
                   </span>

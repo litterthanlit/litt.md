@@ -519,7 +519,7 @@ export function Combobox<Multiple extends boolean = false>({
   const names = picked.map(labelOf);
 
   return (
-    <div className={"grid content-start gap-2 in-[[data-material=plain]]:gap-1 " + className}>
+    <div className={"grid grid-cols-[minmax(0,1fr)] content-start gap-2 in-[[data-material=plain]]:gap-1 " + className}>
       <label
         id={labelId}
         htmlFor={inputId}

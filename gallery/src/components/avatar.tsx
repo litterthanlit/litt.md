@@ -306,7 +306,7 @@ export function AvatarGroup({
         role="img"
         aria-label={said}
         {...rest}
-        className={`isolate inline-flex items-center ${square ? "gap-1" : ""} ${className}`}
+        className={`isolate inline-flex flex-wrap items-center ${square ? "gap-1" : ""} ${className}`}
       >
         {shown.map((child, i) => (
           <span

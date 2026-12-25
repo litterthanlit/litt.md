@@ -787,7 +787,7 @@ function CountingTotal({ text }: { text: string }) {
 
 function Legend({ fills, empty, cell, shape }: { fills: readonly string[]; empty: string; cell: number; shape: string }) {
   return (
-    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 flex items-center gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
+    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 flex flex-wrap items-center justify-end gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
       <span>Less</span>
       <span className="flex items-center" style={{ gap: GAP }}>
         {[empty, ...fills].map((fill, i) => (

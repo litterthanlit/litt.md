@@ -175,7 +175,7 @@ const RING = "focus-visible:outline-(length:--focus-width) focus-visible:outline
 const CAP_RING =
   "[&:has([data-edge=from]:focus-visible)_[data-cap=from]]:outline-2 [&:has([data-edge=from]:focus-visible)_[data-cap=from]]:outline-offset-2 [&:has([data-edge=from]:focus-visible)_[data-cap=from]]:outline-focus " +
   "[&:has([data-edge=to]:focus-visible)_[data-cap=to]]:outline-2 [&:has([data-edge=to]:focus-visible)_[data-cap=to]]:outline-offset-2 [&:has([data-edge=to]:focus-visible)_[data-cap=to]]:outline-focus";
-const EDGE = "pointer-events-none absolute top-0 left-0 h-full w-6 -translate-x-1/2 outline-none pointer-coarse:w-11";
+const EDGE = "pointer-events-none absolute top-0 left-0 h-full w-[min(1.5rem,24px)] -translate-x-1/2 outline-none pointer-coarse:w-[min(2.75rem,44px)]";
 /** A drawn bar grows from its base when fun mode lifts it. Static, so the rest frame is the same with fun mode off. */
 const FROM_BASE = { transformBox: "fill-box", transformOrigin: "50% 100%" } as const;
 
