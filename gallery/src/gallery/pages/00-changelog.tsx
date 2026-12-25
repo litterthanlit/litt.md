@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/button";
 import { Tag } from "@/components/tag";
 import { CodeBlock } from "../docs/code-block";
 import { pages } from "../registry";
@@ -21,6 +22,9 @@ type Release = { version: string; date: string; title: string; intro: string[]; 
 
 const KIND_LABEL: Record<string, string> = { added: "Added", changed: "Changed", fixed: "Fixed", breaking: "Breaking", removed: "Removed" };
 const KIND_STATUS: Record<string, "danger" | "warning" | undefined> = { breaking: "danger", removed: "warning" };
+
+/** How many releases the page opens on. The history only grows, so the rest wait behind a button and the page stays light. */
+const NEWEST = 20;
 
 const pageIds = new Set(pages.map((p) => p.id));
 
@@ -68,7 +72,7 @@ function ReleaseSection({ release }: { release: Release }) {
   return (
     <section aria-labelledby={id} className="grid content-start gap-4">
       <header className="grid gap-1">
-        <h2 id={id} className="text-h3 text-fg text-balance">
+        <h2 id={id} tabIndex={-1} className="rounded-control text-h3 text-fg text-balance">
           {release.title}
         </h2>
         <p className="tabular-nums text-caption font-normal text-fg-subtle">
@@ -106,6 +110,12 @@ function ReleaseSection({ release }: { release: Release }) {
 export default function ChangelogPage() {
   const releases = changelog.releases as Release[];
   const latest = releases[0];
+  const [all, setAll] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  /* The button goes once it is pressed, so focus moves to the first release it brought. */
+  useEffect(() => {
+    if (all) list.current?.querySelectorAll<HTMLElement>("section > header > h2")[NEWEST]?.focus({ preventScroll: true });
+  }, [all]);
   return (
     <article aria-labelledby="page-changelog" className="grid gap-12 pb-24">
       <PageTitle id="page-changelog" title="Changelog" lede={meta.lede} />
@@ -124,9 +134,16 @@ export default function ChangelogPage() {
         />
       </section>
 
-      {releases.map((r) => (
-        <ReleaseSection key={r.version} release={r} />
-      ))}
+      <div ref={list} className="grid gap-12">
+        {(all ? releases : releases.slice(0, NEWEST)).map((r) => (
+          <ReleaseSection key={r.version} release={r} />
+        ))}
+      </div>
+      {!all && releases.length > NEWEST && (
+        <Button className="justify-self-start" onClick={() => setAll(true)}>
+          Show {releases.length - NEWEST} earlier releases
+        </Button>
+      )}
     </article>
   );
 }
