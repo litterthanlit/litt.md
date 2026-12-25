@@ -112,7 +112,8 @@ export function readRoute(): string {
   }
 
   /* Legacy #... URLs (e.g. #flat/button, #device, #button, #flat#only-here) upgrade cleanly in place to path URLs. */
-  if (hashRaw && (!pathRaw || pathRaw === homePage() || isKnownRoute(hashRaw))) {
+  /* A bare word after # that names no page is a place on the home page, not an old address. */
+  if (hashRaw && (isKnownRoute(hashRaw) || ((!pathRaw || pathRaw === homePage()) && hashRaw.includes("/")))) {
     let now = canonical(hashRaw);
     if (hashAnchor && WORLDS.includes(now)) {
       now = `${now}/about`;

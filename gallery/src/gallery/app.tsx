@@ -7,7 +7,7 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MotionDialProvider } from "@/motion";
 import { pages, type PageEntry } from "./registry";
-import { useRoute } from "./route";
+import { routeHref, useRoute } from "./route";
 import { Arrival, useLinkOrigins } from "./arrival";
 import { TooltipProvider } from "@/components/tooltip";
 import { Avatar } from "@/components/avatar";
@@ -17,7 +17,7 @@ import { CustomizeProvider, lastWorld, useCustomize, type ThemeChoice } from "./
 import { LiveAnnouncer } from "./live-announce";
 import { PageToc } from "./page-frame";
 import { noteVisit } from "./recent";
-import { SearchProvider } from "./search";
+import { SearchButton, SearchProvider } from "./search";
 import { SiteHeader } from "./site-header";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 
@@ -118,7 +118,28 @@ function FocusOnArrival({ main }: { main: RefObject<HTMLElement | null> }) {
   return null;
 }
 
-function Shell({ page }: { page: PageEntry | undefined }) {
+/** An address nothing answers to: it says so, with the search and a way back, and never stands in for the home page. */
+function NotFound({ path }: { path: string }) {
+  return (
+    <section className="grid gap-4 py-24">
+      <h1 tabIndex={-1} className="text-h3 text-fg outline-none">
+        Page not found
+      </h1>
+      <p className="text-body break-words text-fg-muted">
+        There is nothing at /{path}.{" "}
+        <a href={routeHref(pages[0]!.id)} className="underline underline-offset-4">
+          Back to home
+        </a>
+        .
+      </p>
+      <div>
+        <SearchButton place="hero" />
+      </div>
+    </section>
+  );
+}
+
+function Shell({ page, route }: { page: PageEntry | undefined; route: string }) {
   const mainRef = useRef<HTMLElement>(null);
   useLinkOrigins();
   const { look } = useCustomize();
@@ -131,7 +152,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
   /* Each page names itself in the tab, so history and screen readers can tell them apart. */
   useEffect(() => {
-    document.title = !page || page.id === pages[0]?.id ? "Matter UI Gallery" : `${page.title} · Matter UI Gallery`;
+    document.title = page?.id === pages[0]?.id ? "Matter UI Gallery" : `${page?.title ?? "Page not found"} · Matter UI Gallery`;
   }, [page]);
 
   const railed = Boolean(page && !page.wall);
@@ -169,7 +190,10 @@ function Shell({ page }: { page: PageEntry | undefined }) {
                     <Arrival key={`arrive-${page.id}`} route={page.id} main={mainRef} />
                   </>
                 ) : (
-                  <p>No pages yet.</p>
+                  <>
+                    <NotFound path={route} />
+                    <FocusOnArrival key={`focus-${route}`} main={mainRef} />
+                  </>
                 )}
               </Suspense>
             </PageErrorBoundary>
@@ -202,8 +226,8 @@ function Shell({ page }: { page: PageEntry | undefined }) {
 
 export function App() {
   const route = useRoute();
-  /* A world owns the routes under it: /device/button is Button's page, in Device. */
-  const page = pages.find((p) => p.id === route || route.startsWith(`${p.id}/`)) ?? pages[0];
+  /* A world owns the routes under it: /device/button is Button's page, in Device. Any other address is a page's own or nothing's. */
+  const page = pages.find((p) => p.id === route || (p.world && route.startsWith(`${p.id}/`)));
   const searchPageId = page?.world ? route.split("/").pop() : page?.id;
   return (
     /* One provider for the whole gallery, so the 300ms tooltip skip window carries across pages.
@@ -227,7 +251,7 @@ export function App() {
                   </Suspense>
                 </PageErrorBoundary>
               ) : (
-                <Shell page={page} />
+                <Shell page={page} route={route} />
               )}
             </SearchProvider>
           )}
