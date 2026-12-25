@@ -10,12 +10,12 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import type { TabsListBodyProps, TabsTriggerBodyProps } from "@/components/tabs";
 
-/** The row: words in a line. It steps back by a word's side room (-mx-3), so the first word is flush. */
+/** The row: words in a line. It steps back by a word's side room, so the first word is flush, and ends where its box ends. */
 export function TabsListPlainBody({ className, rootProps }: TabsListBodyProps) {
   return (
     <TabsPrimitive.List
       data-body="plain"
-      className={"-mx-control-pad-md flex w-[calc(100%+2*var(--control-pad-md))] max-w-[calc(100%+2*var(--control-pad-md))] overflow-x-auto [scrollbar-width:none] " + className}
+      className={"-ms-control-pad-md flex w-[calc(100%+var(--control-pad-md))] max-w-[calc(100%+var(--control-pad-md))] overflow-x-auto [scrollbar-width:none] " + className}
       {...rootProps}
     />
   );

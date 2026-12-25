@@ -43,7 +43,8 @@ export function NumberFieldPlainBody({ sz, invalid, disabled, unit, input, input
       <button {...minus} data-dir="minus" className={key}>
         <MinusIcon />
       </button>
-      <button {...plus} data-dir="plus" className={key + " -me-2"}>
+      {/* In px: at larger text a step in rem would carry the sign out of a narrow box. */}
+      <button {...plus} data-dir="plus" className={key + " -me-[8px]"}>
         <PlusIcon />
       </button>
     </div>
