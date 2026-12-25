@@ -57,6 +57,7 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { ComposerPlainBody, FileChipPlainBody } from "@/worlds/plain/composer";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
 import { ArrowUpIcon, ChevronDownIcon, FileIcon, MicIcon, PlusIcon, StopIcon, WarningIcon, XIcon } from "@/components/icons";
@@ -208,7 +209,7 @@ function ChipPressBody({ name, sizeText, uploading, percent, onRemove, className
  * onRemove it lies flat, a plain label for the files of a message already sent.
  */
 export function FileChip({ name, size, progress, preview, onRemove, className = "" }: FileChipProps) {
-  const Body = byWorld(useMaterial(), { press: ChipPressBody, flat: FileChipFlatBody, device: FileChipDeviceBody, rack: FileChipRackBody, heat: FileChipHeatBody, matte: FileChipMatteBody });
+  const Body = byWorld(useMaterial(), { press: ChipPressBody, flat: FileChipFlatBody, device: FileChipDeviceBody, rack: FileChipRackBody, heat: FileChipHeatBody, matte: FileChipMatteBody, plain: FileChipPlainBody });
   const percent = Math.round(Math.min(100, Math.max(0, progress ?? 100)));
   return (
     <Body
@@ -659,8 +660,8 @@ export function Composer({
     if (how === "key" || !coarse) after.current = next ? next.id : "field";
   }
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: ComposerFlatBody, device: ComposerDeviceBody, rack: ComposerRackBody, heat: ComposerHeatBody, matte: ComposerMatteBody });
-  const own = material === "matte";
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: ComposerFlatBody, device: ComposerDeviceBody, rack: ComposerRackBody, heat: ComposerHeatBody, matte: ComposerMatteBody, plain: ComposerPlainBody });
+  const own = material === "matte" || material === "plain";
   const grow = big ? "md" : "sm";
   const quiet = own ? (
     tools

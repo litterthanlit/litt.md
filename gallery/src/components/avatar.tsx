@@ -16,6 +16,7 @@
  * - AvatarGroup shows the first three and then a "+N" circle. It is one image whose label has every name: "Ines Duarte,
  *   Tomas Berg, Ava Okafor and 23 more", so no member is read twice. `total` is how many there are when you pass only the
  *   first few. One face is cut out of the next by a 2px mask, not a ring, so a stack looks right on any surface.
+ * - Plain (tokens.css): grey initials with no disc, colour or edge, a square photo, and a stack that stands side by side.
  * - Static: no hover, no focus stop, no motion. Wrapping an avatar in a link or a button is the caller's job.
  */
 import {
@@ -300,6 +301,7 @@ export function AvatarGroup({
       <span
         role="img"
         aria-label={said}
+        data-avatar-group=""
         {...rest}
         className={`isolate inline-flex items-center ${className}`}
       >
