@@ -1,0 +1,28 @@
+/**
+ * Rule builder, Plain's words (proposals/plain.md): the rule reads as a sentence. The join stands at the start of each
+ * line after the first, and a group is introduced by "one of these" or "all of these". The line layout is Plain's
+ * rules in tokens.css; the rows, the keys and the drag are rule-builder.tsx's.
+ */
+import type { RuleBuilderJoin } from "@/components/rule-builder";
+
+/** The "and" or "or" before a line. A press changes it for the whole group. */
+export function RulePlainJoin({ join, disabled, onJoinChange }: { join: RuleBuilderJoin; disabled: boolean; onJoinChange: (join: RuleBuilderJoin) => void }) {
+  const next = join === "and" ? "or" : "and";
+  return (
+    <button
+      type="button"
+      data-body="plain"
+      data-part="rule-join"
+      disabled={disabled}
+      aria-label={`Joined with ${join}. Change to ${next}`}
+      onClick={() => onJoinChange(next)}
+      className={
+        "matter-target relative cursor-pointer bg-transparent text-body text-fg-muted underline decoration-(--underline) decoration-1 underline-offset-[0.3em] " +
+        "matter-press hover:text-fg disabled:cursor-not-allowed disabled:no-underline " +
+        "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus"
+      }
+    >
+      {join}
+    </button>
+  );
+}
