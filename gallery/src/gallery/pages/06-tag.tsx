@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   lede: "A small label. The word leads.",
   order: 3.08, group: "Selection",
   summary:
-    "A small label that names a thing or says how it stands. The word leads: grey words on a soft tint, with no border and no icon unless it is a status mark. A status tag puts its mark beside the word, and only the mark takes the colour. A removable tag shows its × when you reach for it, and in a field Backspace removes the last one. Nothing moves.",
+    "A small label that names a thing or says how it stands. The word leads: grey words on a soft tint, with no border and no icon unless it is a status mark. A status tag puts its mark beside the word, and only the mark takes the color. A removable tag shows its × when you reach for it, and in a field Backspace removes the last one. Nothing moves.",
   tiers: [],
 };
 
@@ -21,7 +21,7 @@ export const docs: PageDocs = {
 // A plain label: the kind of thing, the client, the platform.
 <Tag>Framer</Tag>
 
-// A status: a mark in the status colour beside the word. Info is under way; warning needs you.
+// A status: a mark in the status color beside the word. Info is under way; warning needs you.
 <Tag status="success">Ready</Tag>
 <Tag status="info">In review</Tag>
 <Tag status="warning">Needs you</Tag>
@@ -42,7 +42,7 @@ export const docs: PageDocs = {
     "It would hold a sentence, or something that needs to be read. Put it in body text.",
     "It tells someone what just happened, such as saved or failed. Use Toast.",
     "It names a keyboard shortcut. Use Kbd.",
-    "You want it to stand out with a colour. A tag's colour is only ever its status mark.",
+    "You want it to stand out with a color. A tag's color is only ever its status mark.",
   ],
   keyboard: [
     [["Tab"], "Skips a plain tag: it is a label and never takes focus. On a removable tag it reaches the ×."],
@@ -51,7 +51,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "A tag is a plain span of text, so a screen reader reads its label like any other text.",
-    "The status is the word, never the colour alone. Write \"Failed\", not \"Red\", and check that the label would still make sense in greyscale. The mark is hidden from assistive tech.",
+    "The status is the word, never the color alone. Write \"Failed\", not \"Red\", and check that the label would still make sense in greyscale. The mark is hidden from assistive tech.",
     "The words reach 4.5:1 on the tag's tint in light and dark. The status mark reaches 3:1 as a graphic.",
     "A removable tag's × is a real button named \"Remove\" and the tag's word, so a row of them reads \"Remove Billing\", \"Remove Q1\". It is 24px under a mouse and 44px on a touch screen, and it stays in the tab order while it is hidden; focus shows it.",
     "When a tag is removed, move focus somewhere sensible, such as the field it sat in.",
@@ -373,7 +373,7 @@ export default function TagPage() {
 
       <Stage
         title="Status"
-        caption="A status tag puts its mark beside the word, and only the mark takes the colour, so a row of tags stays calm. Every tag says its state in words, and neutral Draft and Idea differ by theirs."
+        caption="A status tag puts its mark beside the word, and only the mark takes the color, so a row of tags stays calm. Every tag says its state in words, and neutral Draft and Idea differ by theirs."
         code="StatusDemo"
         byWorld={{
           flat: { demo: <PostStatusDemo />, code: "PostStatusDemo" },

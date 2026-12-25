@@ -39,7 +39,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Each agent that asks is a group named for its question, and its buttons say whose they are (\"Allow Tester\").",
-    "The fold is a button with aria-expanded. Each state is an icon and also text for a screen reader, so colour never says it alone.",
+    "The fold is a button with aria-expanded. Each state is an icon and also text for a screen reader, so color never says it alone.",
     "A decision, and an agent that finishes or fails, is announced once in a polite status.",
   ],
 };

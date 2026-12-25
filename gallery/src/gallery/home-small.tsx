@@ -36,6 +36,7 @@ import { Tree } from "@/components/tree";
 import { useMaterial } from "@/motion";
 import { useDemoHref } from "./kit";
 import { navigate, routeFromHref } from "./route";
+import { APPLE } from "./search-keys";
 import { TESTER } from "./crew-task";
 import { BLUE_HOUR } from "./plates";
 import { eur, PLATES, PRODUCTS, PrintCover } from "./shop";
@@ -157,7 +158,7 @@ const SMALL: Record<string, (here: string) => ReactNode> = {
   kbd: () => (
     <div className="flex flex-wrap items-center justify-center gap-2">
       <span className="flex gap-1">
-        <Kbd>⌘</Kbd>
+        <Kbd>{APPLE ? "⌘" : "Ctrl"}</Kbd>
         <Kbd>K</Kbd>
       </span>
       <Kbd>esc</Kbd>

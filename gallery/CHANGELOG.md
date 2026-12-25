@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `agent-mark`, `model-logos`, `tag`, `chart`, `callout`, `distribution`, `option-picker`, `product`: The registry's descriptions spell color one way.
 - **fixed** `button`, `plain-button`: In Windows high contrast, Plain's buttons have an edge, so they read as buttons. The ghost stays a bare word.
 - **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Plain, the first series is the full ink, as a single series is, a fifth is told from the other four, and a pointed column keeps its own strengths.
 - **fixed** `matter`, `plain-matter`: In Plain, a presence mark stands at the foot of its letters and covers none of them, and a stack of people stands one short space apart.

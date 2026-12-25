@@ -244,7 +244,7 @@ export function FlatTogetherPreview() {
       <div className="grid max-w-[80ch] gap-1">
         <p className="text-small text-fg-muted">
           The same small screen twice: Flat as it ships, and with every recommendation below on. A grey ground with white and ink
-          on it, paper with no edge, a real cover, one ink card with one colour, statuses as a word after a circle, a figure
+          on it, paper with no edge, a real cover, one ink card with one color, statuses as a word after a circle, a figure
           that stands up, and a reader&apos;s words. The motion stays as you picked it on 16 November.
         </p>
         <p className="text-small font-title text-fg">Recommend: all nine, as below</p>
@@ -310,15 +310,15 @@ const CALLS: Record<FlatCallId, Call> = {
     pick: "right",
   },
   4: {
-    why: "Your second reference is black cards, each one live status in one vivid colour. It fits Flat as one object: the ink as a rounded square, its colour a data hue on its data only. One per view, so it stays the thing you look at first.",
-    recommend: "Recommend: yes, the ink card, at most one per view (a stat, a live run, a timer); its colour the first data hue, no shadow",
+    why: "Your second reference is black cards, each one live status in one vivid color. It fits Flat as one object: the ink as a rounded square, its color a data hue on its data only. One per view, so it stays the thing you look at first.",
+    recommend: "Recommend: yes, the ink card, at most one per view (a stat, a live run, a timer); its color the first data hue, no shadow",
     left: today(() => <StatToday voice={READERS} />),
     right: proposal(() => <StatInk voice={READERS} />),
     pick: "right",
   },
   5: {
-    why: "Flat's accent is the ink (decision 14), and plan 012's six colour looks found no hue that is clear of Blue 4, danger and the data hues but the violet. With the ink card and data carrying colour, the primary stays black on white, white on black.",
-    recommend: "Recommend: keep the ink as Flat's accent; colour lives in data and the ink card (the violet, shown left, is the alternative)",
+    why: "Flat's accent is the ink (decision 14), and plan 012's six color looks found no hue that is clear of Blue 4, danger and the data hues but the violet. With the ink card and data carrying color, the primary stays black on white, white on black.",
+    recommend: "Recommend: keep the ink as Flat's accent; color lives in data and the ink card (the violet, shown left, is the alternative)",
     left: {
       label: "Alternative: an accent, plan 012's violet",
       call: "ground",
@@ -343,8 +343,8 @@ const CALLS: Record<FlatCallId, Call> = {
     pick: "right",
   },
   6: {
-    why: "Today a status colours its word inside a grey pill, so a row of statuses is green, amber and red words. A circle is one of Flat's three shapes, and colour belongs where it says something. The word still says the status (R5).",
-    recommend: "Recommend: the word in the ink after a small circle in the status colour; the pill stays",
+    why: "Today a status colors its word inside a grey pill, so a row of statuses is green, amber and red words. A circle is one of Flat's three shapes, and color belongs where it says something. The word still says the status (R5).",
+    recommend: "Recommend: the word in the ink after a small circle in the status color; the pill stays",
     left: today(() => (
       <>
         <Statuses voice={READERS} />
