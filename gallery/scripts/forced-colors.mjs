@@ -32,6 +32,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -236,7 +237,7 @@ function apart([a, b]) {
   return Promise.all([load(a), load(b)]).then(([x, y]) => Math.max(own(x, y), own(y, x)));
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const scratch = await browser.newPage();
 const found = [];
 const seen = [];
