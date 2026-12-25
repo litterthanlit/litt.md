@@ -18,6 +18,7 @@
  */
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { AlertIcon } from "./icons";
+import { useMaterial } from "@/motion";
 
 /** The panel Empty and ErrorState sit in: a surface-2 fill and a line hairline, no shadow. Flat: paper on the ground (v1.17), no hairline. */
 const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none";
@@ -97,12 +98,15 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
 
 /* Matte's surface-2 is all but its ground by day, so its blocks take the track grey there; night is surface-2 as before. */
 const FILL = "bg-surface-2 in-[[data-material=matte]]:bg-[light-dark(color-mix(in_oklab,var(--fg)_8%,transparent),var(--surface-2))]";
+/* Press's surface-2 is its mist ground by day, so its blocks take the step below. */
+const PRESS_FILL = "bg-surface-3";
 
 /**
- * A placeholder at the real content's dimensions, filled with surface-2 (Matte's track grey by day). Static, and hidden from
+ * A placeholder at the real content's dimensions, filled with surface-2 (surface-3 in Press, Matte's track grey by day). Static, and hidden from
  * screen readers: wrap blocks in Loading to say what is loading.
  */
 export function Skeleton({ text, radius = "control", className = "", ...rest }: SkeletonProps) {
+  const fill = useMaterial() === "press" ? PRESS_FILL : FILL;
   if (text) {
     return (
       <div
@@ -112,7 +116,7 @@ export function Skeleton({ text, radius = "control", className = "", ...rest }: 
         className={`flex h-lh items-center ${TEXT[text]} ${className}`}
         {...rest}
       >
-        <div className={`h-[0.75em] w-full ${FILL} ${RADIUS[radius]}`} />
+        <div className={`h-[0.75em] w-full ${fill} ${RADIUS[radius]}`} />
       </div>
     );
   }
@@ -121,7 +125,7 @@ export function Skeleton({ text, radius = "control", className = "", ...rest }: 
       data-depth-part="states"
       data-states-kind="skeleton"
       aria-hidden="true"
-      className={`${FILL} ${RADIUS[radius]} ${className}`}
+      className={`${fill} ${RADIUS[radius]} ${className}`}
       {...rest}
     />
   );
