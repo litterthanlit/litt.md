@@ -2,7 +2,8 @@
    would: lazily, at the size the frame needs, fading in when they arrive.
 
    There are two sets with the same nine names. The first is what is sold, framed or shown small. The second (the
-   `_PAGE` ones, looser and stronger) is for one picture that fills a page: the Case study and the Carousel. The files
+   `_PAGE` ones, looser and stronger) is for one picture that fills a page: the Case study and the Carousel. Two of them also stand among eight project
+   covers (fixtures.ts), where the wide crop would cut the first set's moon and buds. The files
    are in gallery/public/plates, a full size and a half size of each, as WebP. */
 
 export type Plate = {
