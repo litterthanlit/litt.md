@@ -20,5 +20,12 @@ export default function StageCode({ pageId, name, title }: { pageId: string; nam
       </div>
     );
   }
-  return <CodeBlock tone="flush" code={result.code} label={`${title} code`} />;
+  return (
+    <>
+      <CodeBlock tone="flush" code={result.code} label={`${title} code`} />
+      {result.files.map((file) => (
+        <CodeBlock key={file.path} tone="flush" className="border-t border-line" code={file.code} label={file.path} />
+      ))}
+    </>
+  );
 }

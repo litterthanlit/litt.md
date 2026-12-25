@@ -50,7 +50,8 @@ export function HomeHeadline() {
   const Gone = leaving && LINEUP[leaving.at]!.Render;
 
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-6 pb-2 sm:pt-12">
+    /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-6 pb-2 sm:pt-12">
       <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline grid text-fg outline-none">
         <span className="flex flex-wrap items-center gap-x-4">
           <span>Every</span>
@@ -79,7 +80,7 @@ export function HomeHeadline() {
           {paused ? "Play" : "Pause"}
         </button>
       )}
-    </header>
+    </div>
   );
 }
 

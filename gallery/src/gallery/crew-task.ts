@@ -4,7 +4,7 @@
  * clock ticks only while the run is live.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CrewAgent, CrewState } from "@/components/agent-crew";
+import type { CrewAgent, CrewState } from "@/components/agent-crew";
 import type { ParallelAgent } from "@/components/parallel-agents";
 import type { ContextSource } from "@/components/context-meter";
 import type { RunStep } from "@/components/run";

@@ -1,6 +1,6 @@
 /**
  * The other names people call parts by, for the one search (findParts, part-index.ts). One row: the words someone types,
- * then the parts they mean, best first. A world shows only the parts it has. PartId is written from the pages
+ * then the parts they mean, best first (or the AI & MCP page, which says how to install). A world shows only the parts it has. PartId is written from the pages
  * (scripts/gen-parts.mjs), so a part that does not exist fails the typecheck.
  */
 import type { PartId } from "@/generated/parts";
@@ -8,7 +8,7 @@ import type { PartId } from "@/generated/parts";
 /** Misspellings too far off for one letter, read as the word meant. */
 export const MISSPELT: Readonly<Record<string, string>> = { calander: "calendar" };
 
-export const SYNONYMS: readonly (readonly [names: readonly string[], parts: readonly PartId[]])[] = [
+export const SYNONYMS: readonly (readonly [names: readonly string[], parts: readonly (PartId | "ai")[]])[] = [
   [["dropdown"], ["menu", "select", "combobox"]],
   [["context menu", "actions"], ["menu", "action-bar"]],
   [["modal", "drawer", "sheet"], ["dialog"]],
@@ -81,7 +81,8 @@ export const SYNONYMS: readonly (readonly [names: readonly string[], parts: read
   [["input otp", "verification code", "2fa"], ["code-input"]],
   [["data table", "grid"], ["table", "cohort-grid"]],
   [["empty", "empty state"], ["states"]],
-  [["fab", "cta"], ["button"]],
+  [["fab", "cta", "copy", "clipboard"], ["button"]],
+  [["install", "setup", "get started", "registry", "shadcn", "agent setup"], ["ai"]],
   [["picker"], ["select", "date-picker", "color-picker"]],
   [["listbox", "popup button"], ["select"]],
   [["searchable select", "lookup"], ["combobox"]],

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ContextMeter } from "@/components/context-meter";
+import { ContextMeter, type ContextSource } from "@/components/context-meter";
 import { useMaterial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask } from "../crew-task";
@@ -58,14 +58,26 @@ import { ContextMeter } from "@/components/context-meter";
   a11y: ["The percent and its words are plain text, so a screen reader reads \"62% of context\" and then each part.", "The parts are a list with each name and share in words, so colour never says which is which."],
 };
 
-function ContextDemo() {
+const SOURCES = [
+  { name: "Files", tokens: 344000 },
+  { name: "Conversation", tokens: 163000 },
+  { name: "Tools", tokens: 81000 },
+  { name: "Other", tokens: 98000 },
+];
+
+function ContextDemo({ sources = SOURCES }: { sources?: ContextSource[] }) {
+  return <ContextMeter sources={sources} limit={1000000} />;
+}
+
+/* The same meter, fed by the crew's task where a demo runs by itself. */
+function ContextRun() {
   const task = useCrewTask(7);
   const self = useSelfRun(() => {
     if (!task.live) task.start();
   }, { every: 3000, first: 1000 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <ContextMeter sources={task.sources} limit={1000000} />
+      <ContextDemo sources={task.sources} />
     </div>
   );
 }
@@ -96,9 +108,9 @@ function FullDemo() {
 
 export default function ContextMeterPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<ContextDemo />}>
+    <Page meta={meta} docs={docs} tile={<ContextRun />}>
       <Stage title="Filling up" code="ContextDemo" caption="As the crew works, the percent and the parts under it follow.">
-        <ContextDemo />
+        <ContextRun />
       </Stage>
       <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
         <CompactDemo />
