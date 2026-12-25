@@ -35,7 +35,6 @@ import { CommandMenu, CommandPanel, useCommandShortcut, type CommandGroup, type 
 import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem, type FileStatus } from "@/components/file-browser";
 import { Gauge } from "@/components/gauge";
 import { CodeIcon, FileIcon, PlayIcon, RetryIcon, SearchIcon, SlidersIcon, TerminalIcon } from "@/components/icons";
-import { SevenSegment } from "@/components/seven-segment";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
 import { Progress } from "@/components/progress";
@@ -57,7 +56,6 @@ type SessionFile = FileItem & {
   spec: string;
   phase: AgentPhase;
   seed: number;
-  playhead?: number;
   diff?: DiffRow[];
   gatePending?: boolean;
 };
@@ -125,11 +123,9 @@ const INITIAL_FILES: SessionFile[] = [
     kind: "audio",
     folder: "Library / Session 12",
     meta: "0:03",
-    lengthSec: 3,
     spec: "0:03 · 48 kHz · 24 bit · Mono",
     phase: "reading",
     seed: 1191,
-    playhead: 0.14,
   },
   {
     id: "agent-indicator",
@@ -151,11 +147,9 @@ const INITIAL_FILES: SessionFile[] = [
     kind: "audio",
     folder: "Library / Session 12",
     meta: "0:07",
-    lengthSec: 7,
     spec: "0:07 · 48 kHz · 24 bit · Mono",
     phase: "thinking",
     seed: 1192,
-    playhead: 0.36,
   },
 ];
 
@@ -547,7 +541,6 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                                 seed={item.seed}
                                 name={item.name}
                                 spec={item.spec}
-                                playhead={item.playhead}
                               />
                             );
                           }
@@ -732,12 +725,8 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                               <SignalLamp status={gateStatus} />
                               <span>{gateWord}</span>
                             </span>
-                            <span className="truncate text-caption tabular-nums text-fg-subtle">00M 19S 04F</span>
                           </div>
-                          <div className="flex items-baseline gap-1">
-                            <SevenSegment value={tokensK} digits={4} label="Session kilotokens" className="text-caption" />
-                            <span className="text-caption tabular-nums text-fg-subtle">k</span>
-                          </div>
+                          <span className="text-caption tabular-nums text-fg-subtle">{tokensK}k tokens</span>
                         </div>
                       </section>
 

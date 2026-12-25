@@ -19,7 +19,7 @@
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { CopyButtonPressBody, type ButtonBodyProps, type ButtonVariant, type CopyButtonBodyProps } from "@/components/button";
+import { Button, CopyButtonPressBody, type ButtonBodyProps, type ButtonVariant, type CopyButtonBodyProps } from "@/components/button";
 import { useFinish } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { CheckIcon, CopyIcon } from "@/components/icons";

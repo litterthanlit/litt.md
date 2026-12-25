@@ -21,8 +21,9 @@
  */
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useExit, useTransition, useTravel } from "@/motion";
+import { byWorld, useExit, useMaterial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
 import { Empty } from "@/components/states";
 import { Tag, type TagStatus } from "@/components/tag";
 import { ProjectCover, type CoverName } from "./list-cover";
@@ -248,8 +249,14 @@ export type ProjectCardProps = {
  * checkbox sits above it.
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
+  /* Device draws its own latching key; elsewhere the box is the browser's. */
+  const ownBox = byWorld(useMaterial(), { press: false, device: true });
   /* A box that nothing listens to could not be ticked, so there is none. */
-  const select = onSelectedChange && (
+  const select = onSelectedChange && ownBox ? (
+    <span className="absolute top-2 right-2 z-10">
+      <Checkbox label={<span className="sr-only">Select {project.name}</span>} checked={selected} onCheckedChange={onSelectedChange} />
+    </span>
+  ) : onSelectedChange && (
     <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
       <input
         type="checkbox"
