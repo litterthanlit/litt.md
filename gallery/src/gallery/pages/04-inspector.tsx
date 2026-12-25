@@ -141,7 +141,7 @@ function TunedToast({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-success-mark" />
@@ -223,7 +223,7 @@ function CardVersionsDemo() {
     <div className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float" : CARD_EDGE)}
+          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : CARD_EDGE)}
           style={{ borderRadius: card.radius, padding: card.padding }}
         >
           <p className="text-body font-title text-fg">Atelier Nord</p>
@@ -308,7 +308,7 @@ function TunedNotice({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-fg" />
@@ -384,7 +384,7 @@ function TakeCardVersionsDemo() {
     <div className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float" : CARD_EDGE)}
+          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : CARD_EDGE)}
           style={{ borderRadius: card.radius, padding: card.padding }}
         >
           <p className="text-body font-title text-fg">take_04.wav</p>
@@ -467,7 +467,7 @@ function TunedSentNote({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-success-mark" />
@@ -672,7 +672,7 @@ function ShapeInspector({ title, mark, message }: { title: string; mark: string;
     <div className="@container w-full">
       <div className="grid w-full items-center justify-items-center gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+          className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
           style={{ borderRadius: look.radius, padding: look.padding }}
         >
           <CheckCircleIcon className={"shrink-0 " + mark} />

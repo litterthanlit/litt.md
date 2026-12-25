@@ -20,7 +20,7 @@ export function StatHeatBody({ label, figure, text, change, mark, trend, classNa
       className={"relative flex h-full min-w-0 flex-col rounded-none border border-line-strong bg-canvas pt-2 forced-colors:border " + className}
     >
       <span data-stat-own="" aria-hidden="true">
-        <HeatEdge />
+        <HeatEdge bordered />
         <HeatCorners />
       </span>
       <dt className="px-5 pt-4 text-small text-fg-muted">{label}</dt>
@@ -56,7 +56,7 @@ export function StatGroupHeat({ className, children }: { className: string; chil
   return (
     <div data-body="heat" className="@container p-2">
       <div className="relative border border-line-strong bg-canvas pt-2 forced-colors:border">
-        <HeatEdge />
+        <HeatEdge bordered />
         <HeatCorners />
         <div className="overflow-hidden">
           <dl

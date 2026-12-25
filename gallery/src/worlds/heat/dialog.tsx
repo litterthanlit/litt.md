@@ -40,12 +40,12 @@ export const HEAT_LIT =
   "[&_[data-ring]]:[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom] " +
   "[&_[data-active]]:font-title [&_[data-active]]:text-fg";
 
-/** Heat's stripe along a frame's top edge. */
-export function HeatEdge() {
+/** Heat's stripe along a frame's top edge. `bordered`: the frame draws a real border, so the stripe starts inside it already. */
+export function HeatEdge({ bordered = false }: { bordered?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-px top-px z-10 h-2 border-b border-line bg-surface-1 [background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]"
+      className={(bordered ? "inset-x-0 top-0 " : "inset-x-px top-px ") + "pointer-events-none absolute z-10 h-2 border-b border-line bg-surface-1 [background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]"}
     />
   );
 }
@@ -63,7 +63,7 @@ export function DialogHeatPanel({ sheet, grows: _grows, switches: _switches, cla
         "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] rounded-none pt-1 " +
         HEAT_GROUND +
         /* The centred panel has the corners to mark it, so its edge is the quiet one. */
-        (sheet ? " h-full w-[400px] max-w-[calc(100%-2rem)] [--glass-border:var(--fg)]! " : " max-h-full w-full max-w-[480px] [--glass-border:var(--line-strong)]! ") +
+        (sheet ? " h-full w-[400px] max-w-[calc(100%-2rem)] px-px [--glass-border:var(--fg)]! " : " max-h-full w-full max-w-[480px] [--glass-border:var(--line-strong)]! ") +
         className
       }
       style={{ ...style, gridTemplateAreas: '"head close" "body body" "foot foot"' }}

@@ -3687,6 +3687,9 @@
   --glass-bg: var(--heat-glass-bg);
   --glass-bg-solid: var(--heat-glass-bg-solid);
   --glass-border: var(--heat-glass-border);
+  --shadow-tooltip: 0 0 0 0 transparent;
+  --shadow-float: 0 0 0 0 transparent;
+  --shadow-modal: 0 0 0 0 transparent;
   /* Nothing sinks: a pressed key answers with its outline, its fill and a 0.98 scale, on the frame. */
   --press-depth: 0px;
   --dur-down: 70ms;
