@@ -122,6 +122,12 @@ const WORDS: [string, string] = ["Off", "On"];
 
 /** How far the block crosses in Press, in px: the tray's 92, less 2px on each side, less the block's own 44. Flat and Device set their own through --sw-travel. */
 const TRAVEL = 44;
+/** --sw-travel in px. A knob sized in rem sets it in rem, so it still reaches the far side when text is larger. */
+function travelOf(el: Element) {
+  const set = getComputedStyle(el).getPropertyValue("--sw-travel");
+  const unit = set.trim().endsWith("rem") ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1;
+  return parseFloat(set) * unit || TRAVEL;
+}
 /** How far a finger moves before a press becomes a drag, in px. */
 const SLOP = 4;
 
@@ -131,7 +137,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
    is stretched over the whole row, so the tray sits above it (z-1) and a press on the tray itself still lands on the
    button. It clips the block, so a cast never spills past its walls. */
 const tray =
-  "[--sw-travel:44px] " +
+  "[--sw-travel:2.75rem] " +
   "peer relative z-1 inline-flex h-8 w-23 shrink-0 cursor-pointer touch-pan-y items-center self-start overflow-hidden rounded-control p-0.5 " +
   "bg-tray shadow-(--tray-shade) " +
   "matter-press " +
@@ -224,7 +230,7 @@ export function Switch({
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     const scale = el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
-    const travel = parseFloat(getComputedStyle(el).getPropertyValue("--sw-travel")) || TRAVEL;
+    const travel = travelOf(el);
     const from = on ? travel : 0;
     hand.current = { id: e.pointerId, x0: e.clientX, from, at: from, scale, travel, moved: false };
   };

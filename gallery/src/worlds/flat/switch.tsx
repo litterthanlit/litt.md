@@ -16,8 +16,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type 
 import type { SwitchBodyProps } from "@/components/switch";
 import { useMotionDial } from "@/motion";
 
-/* The pill, in px: 52 by 32, the circle 24 and 4px in, so it crosses 20. */
-const TRAVEL = 20;
+/* The thumb crosses 20px, in rem as the pill is, so larger text keeps both ends. */
+const TRAVEL_REM = 1.25;
 
 /* The mechanism, in travel (0 is off, 1 is on) and seconds: the components repo's numbers. */
 const BREAKOUT = 0.03;
@@ -54,7 +54,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
 
 /* The track, in px: 48 by 28, the thumb 20 and 4px in, so it crosses 20. */
 const pill =
-  "[--sw-travel:20px] [--x:0] " +
+  "[--sw-travel:1.25rem] [--x:0] " +
   "peer relative z-1 inline-flex h-7 w-12 shrink-0 cursor-pointer matter-press touch-pan-y self-center overflow-hidden rounded-[calc(var(--radius-surface)-8px)] " +
   "shadow-[inset_0_0_0_1.5px_var(--line-control)] [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:opacity-40 " +
@@ -202,7 +202,7 @@ export function SwitchFlatBody({ disabled, root: rootProps, className }: SwitchB
     ghost.current = null;
     const rel = s.side ? 1 - s.x : s.x;
     const p = s.side ? 1 - fingerFor(rel) : fingerFor(rel);
-    hand.current = { id: e.pointerId, anchorX: e.clientX, anchorP: p, lastX: e.clientX, startX: e.clientX, travelPx: TRAVEL * scale, samples: [[e.timeStamp, e.clientX]], moved: false, flying: 0 };
+    hand.current = { id: e.pointerId, anchorX: e.clientX, anchorP: p, lastX: e.clientX, startX: e.clientX, travelPx: TRAVEL_REM * parseFloat(getComputedStyle(document.documentElement).fontSize) * scale, samples: [[e.timeStamp, e.clientX]], moved: false, flying: 0 };
   };
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
     const h = hand.current;
