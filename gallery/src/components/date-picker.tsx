@@ -1015,12 +1015,6 @@ function bkMonthWeeks({ year, month }: BkMonth): (string | null)[][] {
   return weeks;
 }
 
-const BK_CIRCLE_NAV =
-  "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill in-[[data-material=device]]:rounded-control bg-block in-[[data-material=device]]:shadow-(--key-lift) text-fg " +
-  "matter-press hover:bg-(--block-hover) " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
-
 /** The booking calendar, an option of the date picker: pick an open day, pick a timeslot, confirm on one white paper. */
 export function BookingCalendar({
   title = "Portfolio chat",
@@ -1043,7 +1037,6 @@ export function BookingCalendar({
   /* Press's keys are square-cornered and 44 high, its chosen ones carry a cobalt edge, and Book is its one blue key. The
      other worlds that draw this body keep their rounds. */
   const press = useMaterial() === "press";
-  const nav = press ? BK_CIRCLE_NAV.replace("size-9", "size-control-md").replace("rounded-pill", "rounded-control") + " shadow-(--block-lift)" : BK_CIRCLE_NAV;
   const picked = "border-2 border-accent bg-block text-fg shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
@@ -1264,7 +1257,7 @@ export function BookingCalendar({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
+                <Button
                   ref={(el) => {
                     changeBtnRef.current = el;
                     if (el && pendingFocusRef.current === "booked") {
@@ -1272,14 +1265,12 @@ export function BookingCalendar({
                       el.focus({ preventScroll: true });
                     }
                   }}
-                  type="button"
                   data-part={depth ? "pill" : undefined}
-                    data-hook={depth ? undefined : "booking-change"}
+                  data-hook={depth ? undefined : "booking-change"}
                   onClick={edit}
-                  className={(press ? "h-control-md rounded-control shadow-(--block-lift) " : "h-10 rounded-pill in-[[data-material=device]]:rounded-control in-[[data-material=device]]:shadow-(--key-lift) ") + "matter-target relative inline-flex cursor-pointer items-center bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"}
                 >
                   Change time
-                </button>
+                </Button>
               </div>
             </motion.div>
           ) : (
@@ -1306,12 +1297,8 @@ export function BookingCalendar({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Previous month" disabled={!canPrev} onClick={() => stepMonth(-1)} className={nav}>
-                      <ChevronLeftIcon />
-                    </button>
-                    <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => stepMonth(1)} className={nav}>
-                      <ChevronRightIcon />
-                    </button>
+                    <Button icon={<ChevronLeftIcon />} size={press ? "md" : "sm"} variant="secondary" aria-label="Previous month" disabled={!canPrev} onClick={() => stepMonth(-1)} />
+                    <Button icon={<ChevronRightIcon />} size={press ? "md" : "sm"} variant="secondary" aria-label="Next month" disabled={!canNext} onClick={() => stepMonth(1)} />
                   </div>
                 </div>
 
@@ -1435,26 +1422,16 @@ export function BookingCalendar({
                 )}
 
                 <div className="grid gap-1.5 pt-1 in-[.flat-stage]:hidden in-[.depth-tile]:hidden">
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    className="w-full justify-center tabular-nums"
                     data-part={depth ? "pill" : undefined}
                     data-book=""
                     disabled={!selectedSlot}
                     onClick={confirm}
-                    className={
-                      "matter-target relative flex w-full items-center justify-center px-4 text-small font-label tabular-nums " +
-                      (press ? "h-control-md rounded-control " : "h-10 rounded-pill in-[[data-material=device]]:rounded-control ") +
-                      "matter-press " +
-                      "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
-                      (selectedSlot
-                        ? press
-                          ? "cursor-pointer bg-accent text-accent-fg shadow-(--block-lift) hover:bg-accent-hover"
-                          : "cursor-pointer bg-fg text-canvas hover:opacity-90"
-                        : "cursor-not-allowed bg-block text-fg-disabled")
-                    }
                   >
                     {selectedSlot ? `${actionLabel} ${selectedSlot}` : actionLabel}
-                  </button>
+                  </Button>
                   <p className="truncate text-center text-caption font-normal text-fg-muted">
                     {title}
                     {detail ? ` · ${detail}` : ""}
