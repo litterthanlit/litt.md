@@ -28,7 +28,7 @@ import { ToolCall } from "@/components/tool-call";
 
 // One shape for the card, the list and a search's results. A source's number is its place in this list.
 const sources: Source[] = [
-  { id: "fonts", title: "Font optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "The next/font module automatically optimizes your fonts and removes external network requests." },
+  { id: "fonts", title: "Font Optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "The next/font module automatically optimizes your fonts and removes external network requests." },
   { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm" },
 ];
 

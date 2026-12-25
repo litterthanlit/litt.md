@@ -151,10 +151,10 @@ function Controls() {
 const SOURCES: Source[] = [
   {
     id: "fonts",
-    title: "Optimizing: Fonts",
+    title: "Font Optimization",
     url: "https://nextjs.org/docs/app/getting-started/fonts",
     site: "nextjs.org",
-    passage: "next/font self-hosts font files, so the browser makes no request to Google.",
+    passage: "The next/font module automatically optimizes your fonts and removes external network requests for improved privacy and performance.",
   },
 ];
 

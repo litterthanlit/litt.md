@@ -46,7 +46,7 @@ const SCRIPT: LogLine[] = [
   { text: "Creating an optimized production build ..." },
   { text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
   { text: "✓ Compiled successfully in 13.8s" },
-  { text: "✓ Generating static pages using 3 workers (12/12)" },
+  { text: "✓ Generating static pages using 3 workers (12/12) in 1.6s" },
   { text: "Uploading build output: 38 files, 2.1 MB" },
   { text: "Assigning domains: halo.studio, www.halo.studio" },
   { text: "Build completed in 29s. halo.studio is live.", level: "success" },

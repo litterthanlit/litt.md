@@ -21,7 +21,7 @@ const WINDOWS: UsageWindow[] = [
   {
     id: "5h",
     label: "5h",
-    usedPct: 42,
+    usedPct: 43,
     summary: "1.7M of 4M tokens",
     reset: "Resets in 2h 14m",
     back: "Back to full in 2 hours",
@@ -51,11 +51,11 @@ const NEAR_LIMIT_WINDOWS: UsageWindow[] = [
     id: "5h",
     label: "5h",
     usedPct: 94,
-    summary: "3.8M of 4M tokens",
+    summary: "3.76M of 4M tokens",
     reset: "Resets in 18m",
     back: "More in 18 minutes",
     items: [
-      { label: "Coding", amount: "2.4M", share: 65 },
+      { label: "Coding", amount: "2.44M", share: 65 },
       { label: "Tool calls", amount: "870k", share: 23 },
       { label: "Search", amount: "450k", share: 12 },
     ],

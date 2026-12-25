@@ -909,9 +909,9 @@ const USED_5H = 1700;
 const CAP_5H = 4000;
 const USED_WEEK = 16300;
 const CAP_WEEK = 24000;
-const TURN_TOKENS = 10;
-/** Thousands of tokens as "1.7M". */
-const millions = (k: number) => `${Number((k / 1000).toFixed(1))}M`;
+const TURN_TOKENS = 100;
+/** Thousands of tokens as "560k" or "1.7M". */
+const tokenCount = (k: number) => (k < 1000 ? `${k}k` : `${Number((k / 1000).toFixed(1))}M`);
 const WORD_MS = 24;
 
 /* ---------- Subtle soft-blue Flat accents, authentic company brand colors & keyboard map ---------- */
@@ -2305,21 +2305,21 @@ function WorkspaceInner({
     usageWindow === "week"
       ? {
           pct: usedPctWeek,
-          summary: `${millions(USED_WEEK + spent)} of ${millions(CAP_WEEK)} tokens`,
+          summary: `${tokenCount(USED_WEEK + spent)} of ${tokenCount(CAP_WEEK)} tokens`,
           reset: "Resets Mon 00:00",
           items: [
             { label: "Studio sweeps", amount: "7.8M", share: "48%" },
-            { label: "Code edits", amount: millions(5900 + spent), share: "36%" },
+            { label: "Code edits", amount: tokenCount(5900 + spent), share: "36%" },
             { label: "Drafting", amount: "2.6M", share: "16%" },
           ],
         }
       : {
           pct: usedPct5h,
-          summary: `${millions(USED_5H + spent)} of ${millions(CAP_5H)} tokens`,
+          summary: `${tokenCount(USED_5H + spent)} of ${tokenCount(CAP_5H)} tokens`,
           reset: "Resets in 2h 14m",
           items: [
             { label: "Studio sweeps", amount: "850k", share: "50%" },
-            { label: "Code edits", amount: `${560 + spent}k`, share: "33%" },
+            { label: "Code edits", amount: tokenCount(560 + spent), share: "33%" },
             { label: "Drafting", amount: "290k", share: "17%" },
           ],
         };

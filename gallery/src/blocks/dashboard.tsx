@@ -196,7 +196,7 @@ const SOURCES: ChartSeries[] = [
 const total = (values: number[]) => values.reduce((s, v) => s + v, 0);
 const groupDigits = (n: number) => n.toLocaleString("en-GB");
 
-/** Retention by signup week: each cohort starts at 100% and settles, and later cohorts have fewer weeks behind them. */
+/** Retention by signup week: each cohort starts at 100% and settles, and later cohorts have fewer weeks behind them. Its size is that week's sign-ups. */
 function cohorts(): Cohort[] {
   const next = Growthseeded(21);
   return WEEKS.slice(-8).map((label, c) => {
@@ -207,7 +207,8 @@ function cohorts(): Cohort[] {
       level = level * (w === 1 ? 0.46 + next() * 0.06 : 0.86 + next() * 0.06);
       return Math.round(level);
     });
-    return { label: `Week of ${label}`, size: Math.round(260 + next() * 120 + c * 18), values };
+    next(); // The run's spare draw, so the shares above stay as they are.
+    return { label: `Week of ${label}`, size: total(SOURCES.map((s) => s.values[WEEKS.length - 8 + c]!)), values };
   });
 }
 const COHORTS = cohorts();

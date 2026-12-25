@@ -141,7 +141,7 @@ const BUILD_FAILED: LogLine[] = [
 ];
 
 const INSTALLED: LogLine[] = [
-  { time: "2.9s", text: "added 1 package, and audited 318 packages in 3s" },
+  { time: "2.9s", text: "added 1 package, and audited 414 packages in 3s" },
   { time: "3.1s", level: "success", text: "found 0 vulnerabilities" },
 ];
 
@@ -153,7 +153,7 @@ const BUILD_PASSED: LogLine[] = [
   { time: "27.9s", level: "success", text: "✓ Compiled successfully in 27.3s" },
   { time: "28.0s", text: "Running TypeScript ..." },
   { time: "35.1s", text: "Collecting page data using 3 workers ..." },
-  { time: "39.8s", level: "success", text: "✓ Generating static pages using 3 workers (14/14)" },
+  { time: "39.8s", level: "success", text: "✓ Generating static pages using 3 workers (12/12) in 4.6s" },
   { time: "41.0s", text: "Finalizing page optimization ..." },
 ];
 

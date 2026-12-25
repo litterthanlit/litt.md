@@ -1188,7 +1188,7 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
 
   const Heading = headingAs;
   const activeSweepStage = SWEEP_STAGES[Math.min(sweepIndex, SWEEP_STAGES.length - 1)]!;
-  const usagePct = usageWindow === "5h" ? 42 : 68;
+  const usagePct = usageWindow === "5h" ? 43 : 68;
 
   return (
     <div
@@ -1315,10 +1315,10 @@ function PressWorkspaceInner({ headingAs = "h2", topActions, className = "" }: A
             >
               <span className="flex items-center justify-between gap-2 text-caption">
                 <span className="font-title text-fg">matter press</span>
-                <span className="tabular-nums text-fg-subtle">42% used</span>
+                <span className="tabular-nums text-fg-subtle">43% used</span>
               </span>
               <span className="block h-1.5 w-full overflow-hidden rounded-pill bg-slot shadow-(--slot-shade)">
-                <span className="block h-full w-[42%] rounded-pill bg-accent" />
+                <span className="block h-full w-[43%] rounded-pill bg-accent" />
               </span>
             </button>
           </div>

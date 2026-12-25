@@ -92,7 +92,7 @@ function DeploymentDemo() {
       <DetailsItem label="Region">
         fra1
       </DetailsItem>
-      <DetailsItem label="Build time">41 s</DetailsItem>
+      <DetailsItem label="Build time">31 s</DetailsItem>
       <DetailsItem label="Shipped by">
         <span className="inline-flex items-center gap-2">
           <Avatar name="Nick" size="sm" aria-hidden />
@@ -380,7 +380,7 @@ export default function DetailsPage() {
               fra1
             </DetailsItem>,
             <DetailsItem key="b" label="Build time">
-              41 s
+              31 s
             </DetailsItem>,
           ],
         }}

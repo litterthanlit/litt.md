@@ -55,17 +55,23 @@ const [lines, setLines] = useState<LogLine[]>([]);
 const BUILD: LogLine[] = [
   { time: "12:04:00", text: "Cloning github.com/halo-studio/site (branch main, commit 7be04d1)" },
   { time: "12:04:01", text: "Running \"npm ci\"" },
-  { time: "12:04:07", text: "added 418 packages in 6s", level: "debug" },
+  { time: "12:04:07", text: "added 412 packages in 6s", level: "debug" },
   { time: "12:04:07", text: "Running \"npm run build\"" },
   { time: "12:04:08", text: "▲ Next.js 16.5.3 (Turbopack)" },
   { time: "12:04:09", text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
   { time: "12:04:23", text: "✓ Compiled successfully in 14.2s" },
   { time: "12:04:23", text: "Running TypeScript ..." },
-  { time: "12:04:28", text: "✓ Generating static pages using 3 workers (12/12)" },
+  { time: "12:04:28", text: "✓ Generating static pages using 3 workers (12/12) in 1.6s" },
   { time: "12:04:28", text: "Finalizing page optimization ..." },
   { time: "12:04:29", text: "Route (app)" },
   { time: "12:04:29", text: "┌ ○ /" },
-  { time: "12:04:29", text: "└ ○ /work" },
+  { time: "12:04:29", text: "├ ○ /_not-found" },
+  { time: "12:04:29", text: "├ ○ /work" },
+  { time: "12:04:29", text: "└   /work/[slug]" },
+  { time: "12:04:29", text: "  ├ ● /work/atlas" },
+  { time: "12:04:29", text: "  ├ ● /work/lumen" },
+  { time: "12:04:29", text: "  ├ ● /work/northwind" },
+  { time: "12:04:29", text: "  └ ● [+5 more paths]" },
   { time: "12:04:29", text: "Uploading build output: 38 files, 2.1 MB" },
   { time: "12:04:30", text: "Assigning domains: halo.studio, www.halo.studio" },
   { time: "12:04:31", text: "Build completed in 31s. halo.studio is live.", level: "success" },
@@ -88,7 +94,7 @@ function useRunLog(all: LogLine[], live: boolean) {
   return settled().slice(0, count);
 }
 
-/* Shorter than the sixteen lines, so there is something to scroll back to; it ends on a whole line. */
+/* Shorter than the log, so there is something to scroll back to; it ends on a whole line. */
 const RUN_HEIGHT = "14.5rem";
 
 function BuildDemo({ live = false }: { live?: boolean }) {

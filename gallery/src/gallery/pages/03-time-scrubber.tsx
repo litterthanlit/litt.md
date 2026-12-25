@@ -75,7 +75,7 @@ const RUN: (LogLine & { at: number })[] = [
   { at: 9.6, time: "+9.6s", text: "added 412 packages in 7s" },
   { at: 10.2, time: "+10.2s", text: "Running npm run build" },
   { at: 12.1, time: "+12.1s", level: "warn", text: "Image is 2.4 MB; it will be served as is." },
-  { at: 18.7, time: "+18.7s", text: "Compiled 38 pages" },
+  { at: 18.7, time: "+18.7s", text: "✓ Compiled successfully in 6.4s" },
   { at: 31, time: "+31.0s", level: "error", text: "Upload failed: the connection was reset" },
   { at: 31.2, time: "+31.2s", text: "Retrying the upload" },
   { at: 39.5, time: "+39.5s", text: "Uploaded 38 files" },
