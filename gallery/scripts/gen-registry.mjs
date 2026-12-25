@@ -1651,7 +1651,7 @@ function collectDemos(extractDemo) {
       skipped.push({ page: f, why: `${name} imports ${outside}, which does not ship` });
       continue;
     }
-    const exported = code.replace(new RegExp(`^function ${name}\\(`, "m"), `export default function ${name}(`);
+    const exported = code.replace(new RegExp(`^(?:export )?function ${name}\\(`, "m"), `export default function ${name}(`);
     if (exported === code) {
       skipped.push({ page: f, why: `${name} is not a plain function declaration` });
       continue;
@@ -2576,6 +2576,8 @@ async function main() {
   const shadcn = await loadShadcnSchema();
   const { extractDemo } = await loadExtract();
   const { demos, skipped } = collectDemos(extractDemo);
+  /* Skipping is quiet, one page at a time, so a change that drops every example has to stop here. */
+  if (!demos.length) throw new Error(`No page gave an example. The first says: ${skipped[0]?.page}: ${skipped[0]?.why}`);
   const built = build(demos);
   const { items, targets, transformed } = built;
   const worlds = await loadWorlds();

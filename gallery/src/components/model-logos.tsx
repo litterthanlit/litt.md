@@ -14,7 +14,7 @@ export type ModelLogoProps = {
 
 function Mark({ size = 16, children }: ModelLogoProps & { children: ReactNode }) {
   return (
-    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" className="shrink-0 text-fg">
+    <svg aria-hidden="true" data-artwork="" width={size} height={size} viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" className="shrink-0 text-fg">
       {children}
     </svg>
   );

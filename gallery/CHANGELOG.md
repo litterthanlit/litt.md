@@ -6,6 +6,10 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** The registry: every part's ready-made example installs again.
+- **fixed** `thinking`, `deployment`, `distribution`: At twice the text size on a phone, nothing pushes the page sideways.
+- **fixed** `model-logos`: The makers' marks are marked as artwork, so a world's colour check leaves them alone.
+- **fixed** `matte-tag`, `list`, `deployment`: In Matte, a tray's corners follow the chips inside it.
 - **fixed** `stat`: Quick changes no longer leave a digit blank.
 - **fixed** `matte-stat`: The arrow stays on the first line.
 - **fixed** `chart`, `matte-chart`, `plain-chart`, `rack-chart`: Two bar series are ink and grey, so they can be told apart.
