@@ -3,7 +3,8 @@
  * parts, to copy and make your own. Swap the sample projects at the top for yours (the Project shape is the list's);
  * the toolbar, the views and the empty states stay.
  *
- * A title with the count, then one toolbar: the status filters, a search field and a list or grid switch. The rows are a
+ * A title with the count, then one toolbar: the status filters, a search field and a list or grid switch. It opens on the
+ * grid, so the pictures show first. The rows are a
  * List: a title, one grey line and one grey value, with no lines between them. A project needs only a name, so the last
  * row makes one (AddRow), and with no projects yet it is the only thing under the toolbar. Every empty result says why
  * and offers the way back: a search with no match clears the search, and an empty status shows everything.
@@ -89,7 +90,7 @@ export function NoMatch({ query, onClear, bare }: { query: string; onClear: () =
 function ProjectsViews({ pictures }: ProjectsProps) {
   const { projects, found, query, setQuery, selected, setSelected, archive, add } = useProjects();
   const [filter, setFilter] = useState<ProjectFilter>("all");
-  const [view, setView] = useState("list");
+  const [view, setView] = useState("grid");
 
   const shown = found.filter((p) => matchesFilter(p, filter));
   const live = projects.filter((p) => p.status === "live").length;
@@ -176,7 +177,7 @@ export type ProjectsProps = {
   pictures?: ProjectPictures;
 };
 
-/** The studio's projects: rows or cards, or under Matte one card of rows with pictures. */
+/** The studio's projects: cards or rows, or under Matte one list of rows with pictures. */
 export function Projects({ pictures }: ProjectsProps) {
   const Body = byWorld(useMaterial(), { press: ProjectsViews, matte: ProjectsMatteBody });
   return <Body pictures={pictures} />;

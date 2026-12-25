@@ -6,13 +6,13 @@ import { PROJECT_PICTURES } from "../screen-pictures";
 export const meta: PageMeta = {
   id: "projects",
   title: "Projects",
-  lede: "A studio's projects, as rows or cards.",
+  lede: "A studio's projects, as cards or rows.",
   ledeByWorld: { matte: "Every project in one list, with its picture." },
   order: 30.6,
   group: "Blocks",
   verbs: ["select", "type", "press"],
   summary:
-    "A studio's projects as one screen: a title with the count, one toolbar with the status filters, a search and a list or grid switch, then the rows or the cards. The last row makes a new project from its name. Every empty result says why and offers the way back.",
+    "A studio's projects as one screen: a title with the count, one toolbar with the status filters, a search and a list or grid switch, then the cards, or the rows. The last row makes a new project from its name. Every empty result says why and offers the way back.",
   summaryByWorld: {
     matte: "A studio's projects as one quiet page: the count in words over how many are live, search behind its icon, New project as the one accent button, and one list with a picture, a name, a client and a status on each row. Select, under the list, archives several at once, with Undo.",
   },
@@ -55,7 +55,7 @@ export default function ProjectsPage() {
           },
         }}
         onReplay={replay}
-        caption="The rows arrive in one cascade, the view's expressive moment, and filtering after that is instant. Pick a status, type in the search, or switch to Grid: the cards take the same filter and let you select several. Search for something that is not there and the empty state offers to clear it. The row under the list makes a draft from a name and shows everything, so it never lands hidden behind a filter."
+        caption="It opens on the cards, each with its picture. Pick a status or type in the search: cards that stay slide into place. Tick several to archive them at once, or switch to List: the rows take the same filter. Search for something that is not there and the empty state offers to clear it. The row under the list makes a draft from a name and shows everything, so it never lands hidden behind a filter."
       >
         <DesktopDemo key={desktop} />
       </Stage>
@@ -72,7 +72,7 @@ export default function ProjectsPage() {
             caption: "The same list. New project says New, and the search field opens on a line of its own under the count.",
           },
         }}
-        caption="The same screen in one column. The toolbar wraps: the filters first, then the search across the full width with the view switch beside it. Each row keeps the name and the status, and drops the client's line under it before it would crowd them."
+        caption="The same screen in one column. The toolbar wraps: the filters first, then the search across the full width with the view switch beside it. The cards stack, one to a row."
       >
         <PhoneDemo />
       </Stage>
