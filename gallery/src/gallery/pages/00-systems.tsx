@@ -2,12 +2,12 @@
  * The home page (/, and matterui.dev/systems/), in the world you were in last (Matte on a first visit): a headline whose
  * one word is a real part, changing for the next (home-headline.tsx); a row of worlds, in reach while you scroll; and a
  * wall led by one large scene from the world, with small parts round it. The scene changes with the world. The small
- * parts keep their places, so what you see change is the world. Every part's name and a search follow (parts-list.tsx).
+ * parts keep their places, so what you see change is the world. Under the first view, every world at once on one shared
+ * value (seven-worlds.tsx). Every part's name and a search end the page (parts-list.tsx).
  */
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Toaster } from "@/components/toast";
 import { MaterialProvider } from "@/motion";
-import { inWords } from "@/motion/words";
 import { SoundProvider } from "@/motion/sound";
 import { useCustomize } from "../customize-state";
 import { WorldContext, type PageMeta } from "../kit";
@@ -17,6 +17,9 @@ import { inWorld, pages } from "../registry";
 import { routeHref } from "../route";
 import { HomeHeadline } from "../home-headline";
 import { HomeLead, HomeTile } from "../home-tile";
+
+/* All seven worlds' panels load as they near the screen, so the first view does not wait for them. */
+const SevenWorlds = lazy(() => import("../seven-worlds"));
 
 export const meta: PageMeta = {
   id: "systems",
@@ -32,22 +35,42 @@ export const meta: PageMeta = {
 /* Parts every world has, each one small enough to stand whole in a tile. Their order is the wall's, in every world. */
 const WALL = ["button", "switch", "slider", "segmented", "input", "select", "checkbox", "tabs", "progress", "number-field", "menu"];
 
-const WORLD_NAME =
-  "matter-target relative inline-flex min-h-7 items-center rounded-control text-small font-title text-fg underline decoration-line underline-offset-4 " +
-  "select-none [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-control-md " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
-
 const WORLD =
   "matter-target relative inline-flex h-control-sm shrink-0 -scroll-mt-48 cursor-pointer items-center justify-center rounded-control px-1.5 text-small sm:px-3 font-title whitespace-nowrap " +
   "select-none [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus ";
+
+const WALL_GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
+/* The small parts that stand beside the large tile, before the seven worlds. */
+const FIRST_VIEW = 2;
+
+/** The seven panels, mounted once within a screen of the reader. Their room is held until then. */
+function Seven() {
+  const ref = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "100% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  return (
+    <section ref={ref} aria-labelledby="seven-worlds" className="grid min-h-156 grid-cols-[minmax(0,1fr)] content-start gap-6 py-10">
+      {near && (
+        <Suspense fallback={null}>
+          <SevenWorlds />
+        </Suspense>
+      )}
+    </section>
+  );
+}
 
 export default function HomePage() {
   const { look, chooseWorld } = useCustomize();
   const material = look.material;
   const world = materialOf(material);
   const wall = WALL.flatMap((id) => pages.find((p) => p.id === id && inWorld(p, material)) ?? []);
-  const count = inWords(MATERIALS.length);
   /* Where the row is too narrow for every world it starts at its left edge, unless the world you are in is past the
      right one: then it starts at the first name that leaves room for it. Never the page. */
   const row = useRef<HTMLDivElement>(null);
@@ -59,6 +82,12 @@ export default function HomePage() {
     const first = end <= el.clientWidth ? undefined : ([...el.children] as HTMLElement[]).find((c) => end - c.offsetLeft <= el.clientWidth);
     el.scrollLeft = first?.offsetLeft ?? 0;
   }, [material]);
+  const tiles = (list: typeof wall) =>
+    list.map((p) => (
+      <li key={p.id} className="grid min-w-0">
+        <HomeTile page={p} href={routeHref(`${material}/${p.id}`)} />
+      </li>
+    ));
   return (
     <WorldContext.Provider value={material}>
     <MaterialProvider material={material}>
@@ -89,15 +118,15 @@ export default function HomePage() {
       </div>
 
       <Toaster>
-        <ul data-home-wall="" aria-label={`Live parts in ${world.name}`} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul data-home-wall="" aria-label={`Live parts in ${world.name}`} className={WALL_GRID}>
           <li className="grid min-w-0 sm:col-span-2 lg:row-span-2">
             <HomeLead world={material} href={routeHref(material)} />
           </li>
-          {wall.map((p) => (
-            <li key={p.id} className="grid min-w-0">
-              <HomeTile page={p} href={routeHref(`${material}/${p.id}`)} />
-            </li>
-          ))}
+          {tiles(wall.slice(0, FIRST_VIEW))}
+        </ul>
+        <Seven />
+        <ul data-home-wall="" aria-label={`More live parts in ${world.name}`} className={WALL_GRID}>
+          {tiles(wall.slice(FIRST_VIEW))}
         </ul>
       </Toaster>
 
@@ -110,26 +139,6 @@ export default function HomePage() {
         </nav>
       </section>
 
-      <section aria-labelledby="systems-worlds" className="grid gap-4 pt-12">
-        <h2 id="systems-worlds" className="text-h2 text-fg">
-          {count.charAt(0).toUpperCase() + count.slice(1)} worlds, one set of parts
-        </h2>
-        <ul aria-label="Worlds" className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-          {MATERIALS.map((m) => (
-            <li key={m.id} className="border-t border-line py-4">
-              <a href={routeHref(`${m.id}/about`)} className={WORLD_NAME}>
-                {m.name}
-              </a>
-              <p className="text-small text-fg-muted">{m.line}</p>
-            </li>
-          ))}
-        </ul>
-        <p>
-          <a href={routeHref("compare-worlds")} className={WORLD_NAME}>
-            Compare worlds
-          </a>
-        </p>
-      </section>
     </article>
     </SoundProvider>
     </MaterialProvider>
