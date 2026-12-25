@@ -87,10 +87,10 @@ function AgentWorkspacePressBody({ headingAs: Heading = "h2", topActions, classN
     <div data-body="press" className={"min-h-screen w-full bg-canvas px-5 pt-5 pb-10 text-fg sm:px-10 " + className}>
       {topActions && <div className="flex flex-wrap items-center justify-end gap-2">{topActions}</div>}
       <div className="mx-auto w-full max-w-[35rem] pt-5">
-        <Heading className="m-0 text-[1.5rem] leading-8 font-title tracking-[-0.02em]">{answer ? "Nothing needs you" : "One thing needs you"}</Heading>
+        <Heading className="m-0 text-figure font-title">{answer ? "Nothing needs you" : "One thing needs you"}</Heading>
 
         <section aria-labelledby={`${id}-ask`} className="mt-7 rounded-surface bg-block p-5 shadow-(--plate-lift) forced-colors:border">
-          <p id={`${id}-ask`} className="m-0 text-[1rem] leading-6 font-title wrap-anywhere">
+          <p id={`${id}-ask`} className="m-0 text-h1 font-title wrap-anywhere">
             {answer === "live" ? "The new Halo checkout is live." : answer === "later" ? "The new Halo checkout is kept for later." : "Put the new Halo checkout live?"}
           </p>
           <p className="m-0 mt-1 text-small text-fg-muted">

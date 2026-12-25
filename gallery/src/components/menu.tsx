@@ -363,7 +363,7 @@ const DEFAULT_LOOK: MenuLook = {
 const PRESS_LOOK: MenuLook = {
   ...DEFAULT_LOOK,
   tone: "text-fg " + ON_SELECT,
-  labelRow: "flex items-end px-3 pt-3 pb-1 text-[0.6875rem] leading-4 font-title text-fg-muted",
+  labelRow: "flex items-end px-3 pt-3 pb-1 text-caption font-title text-fg-muted",
 };
 
 const useLook = (): MenuLook =>

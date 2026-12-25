@@ -411,7 +411,7 @@ function CommandPanelDefaultBody({
                   s.hideHeading || s.rows[0]?.fallback
                     ? "sr-only"
                     : material === "press"
-                      ? "flex items-end justify-between gap-2 px-3 pt-3 pb-1 text-[0.6875rem] leading-4 font-title text-fg-muted"
+                      ? "flex items-end justify-between gap-2 px-3 pt-3 pb-1 text-caption font-title text-fg-muted"
                       : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
                 }
               >
