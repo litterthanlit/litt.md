@@ -56,7 +56,7 @@ export const docs: PageDocs = {
     flat: [
       "Starts stopped so nothing moves or flashes on mount; Play and Stop say so once in a polite status.",
       "The steps are a grid, a row per lane with its name as the row header. It is one tab stop, and the arrows move in it.",
-      "Every step is a native button with aria-pressed and a label naming its lane and step, and a set step is filled while an empty one is grey, so the state never rests on a colour; a firing step takes its lane's colour only while it fires.",
+      "Every step is a native button with aria-pressed and a label naming its lane and step, and a set step stands up as blue glass while an empty one lies flat and grey, so the state never rests on a colour; the column that is playing is ringed.",
       "The tempo is a slider named Tempo: the arrow keys change it a beat at a time, Page Up and Page Down by ten.",
       "Under reduced motion it still plays when asked, but nothing scales.",
     ],

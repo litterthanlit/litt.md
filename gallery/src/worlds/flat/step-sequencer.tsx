@@ -5,9 +5,10 @@
  * - The paper: white on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no edge and nothing cast). At its
  *   top the tempo is the one large figure (`text-figure`, "112 BPM"), with − and + as grey circles and Play as the ink
  *   circle. Under it a row per lane: its name in the muted ink, then its steps.
- * - A step: a grey square (`bg-block`, 8px corners: the surface radius less 8, drawn 4px inside a 12px hit area) when
- *   empty, the ink when set. While it fires, the step under the playhead pops a little larger in its lane's data hue
- *   (Flat's Candy hues, as the study lights its tracks), and its lane's name takes the ink. The playhead's column darkens its empty steps a shade.
+ * - A step: Depth's glass, drawn from the buttons' tokens (depth-media.css). Empty, it lies flat and grey. Set, it is
+ *   the primary button's blue glass and stands up. A pointer floats it 2px; a finger shrinks it and drops its lift.
+ *   The playhead's column is ringed in ink, inside each step; keyboard focus is ringed outside one step. While it
+ *   fires, a set step under the playhead is a little larger, and its lane's name takes the ink.
  * - Steps: as many as the lanes carry (sixteen by default). Below 33rem it shows eight at a time and follows the
  *   playhead, with 1–8 and 9–16 to turn the page; a hand on the grid holds the page for three seconds.
  * - Tempo: drag the figure (right or up is faster, a beat per 4px), use the arrow keys on it (it is a slider), or press
@@ -16,7 +17,7 @@
  *   read the same queue on the frame, so the groove never drifts with the frame rate. Flat has no voice: the beat is
  *   seen, not heard.
  * - Nothing moves until Play (R4). Under reduced motion it still plays when asked, but nothing scales: the step under
- *   the playhead is simply the ink.
+ *   the playhead only takes its ring.
  * - Keys: the grid is one tab stop (the step focused last). Arrows move a step, Home and End go to the lane's ends (with Ctrl or ⌘, the grid's),
  *   Enter or Space toggles. Play says "Playing, 112 BPM" and "Stopped" in a polite status.
  */
@@ -45,15 +46,6 @@ const FLAT_LANES: StepLane[] = GROOVE.map(([name, hue, on]) => ({
   hue,
   steps: Array.from({ length: 16 }, (_, i) => on.includes(i)),
 }));
-
-/** A firing step lights in its lane's data hue (Flat's Candy hues), as the study's do. */
-const FIRE: Record<StepLane["hue"], string> = {
-  blue: "bg-data-blue",
-  amber: "bg-data-amber",
-  teal: "bg-data-teal",
-  violet: "bg-data-violet",
-  rose: "bg-data-rose",
-};
 
 const CIRCLE =
   "matter-target relative grid shrink-0 cursor-pointer place-items-center rounded-pill matter-press " +
@@ -256,20 +248,13 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
                       data-r={r}
                       data-c={c}
                       data-current-step={c === lit || undefined}
+                      data-firing={(firing && !reduced) || undefined}
                       tabIndex={r === at.r && c === at.c ? 0 : -1}
                       aria-pressed={on}
                       aria-label={`${lane.name}, step ${c + 1}`}
                       onClick={() => toggle(r, c)}
-                      className="group/step relative block h-7 w-full cursor-pointer matter-press rounded-[calc(var(--radius-surface)-4px)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent] sm:h-8"
-                    >
-                      <i
-                        className={
-                          "absolute inset-0.5 rounded-[calc(var(--radius-surface)-8px)] matter-press motion-safe:group-active/step:scale-90 forced-colors:border " +
-                          (firing ? FIRE[lane.hue] + " forced-colors:bg-[CanvasText] " : on ? "bg-fg forced-colors:bg-[CanvasText] " : c === lit ? "bg-[color-mix(in_oklab,var(--block),var(--fg)_12%)] " : "bg-block ") +
-                          (firing && !reduced ? "scale-110" : "")
-                        }
-                      />
-                    </button>
+                      className="relative block h-7 w-full cursor-pointer matter-press rounded-[calc(var(--radius-surface)-4px)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-1 focus-visible:outline-focus [-webkit-tap-highlight-color:transparent] sm:h-8"
+                    />
                   </span>
                 );
               })}
