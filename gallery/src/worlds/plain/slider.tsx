@@ -11,7 +11,7 @@ import type { CSSProperties } from "react";
 import type { SliderBodyProps } from "@/components/slider";
 
 const rootLook =
-  "group relative block h-control-md w-full min-w-0 cursor-ew-resize touch-pan-y select-none bg-transparent pl-(--sl-pad) [--sl-pad:6px] " +
+  "rtl:-scale-x-100 group relative block h-control-md w-full min-w-0 cursor-ew-resize touch-pan-y select-none bg-transparent pl-(--sl-pad) [--sl-pad:6px] " +
   "data-disabled:cursor-not-allowed";
 const line =
   "pointer-events-none absolute inset-x-0 top-1/2 h-px bg-line-control group-data-disabled:bg-transparent group-data-disabled:border-t group-data-disabled:border-dashed group-data-disabled:border-line-control forced-colors:bg-[CanvasText]";

@@ -135,7 +135,7 @@ export type RangeSliderProps = {
    carries the focus ring. Disabled, it lies flat. With a value to carry it is 68px tall, so the face that says the
    value rides above the cap (tall); without, it is the control's height (44, md). Its --sl-pad is the cap's inset. */
 const plateBase =
-  "group relative block w-full cursor-grab touch-pan-y select-none rounded-control bg-block shadow-(--plate-lift) " +
+  "group relative block w-full cursor-grab rtl:-scale-x-100 touch-pan-y select-none rounded-control bg-block shadow-(--plate-lift) " +
   "pl-(--sl-pad) data-held:cursor-grabbing " +
   "data-disabled:cursor-not-allowed data-disabled:bg-surface-2 data-disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border";
@@ -225,9 +225,19 @@ function measure(plate: HTMLElement, clientX: number) {
   const r = plate.getBoundingClientRect();
   const w = plate.offsetWidth || r.width;
   const scale = r.width / w || 1;
-  return { x: (clientX - r.left) / scale, w, pad: padOf(plate) };
+  return { x: (mirrored(plate) ? r.right - clientX : clientX - r.left) / scale, w, pad: padOf(plate) };
 }
 type Measure = ReturnType<typeof measure>;
+
+/* Every body mirrors its root right to left (rtl:-scale-x-100), so the hand and the arrow keys read it from there. */
+const mirrored = (plate: Element) => getComputedStyle(plate).scale.startsWith("-");
+
+/* Radix is held left to right, so on a mirrored slider ← and → are answered here. Returns 1 to go up, -1 down, 0 for other keys. */
+function mirroredArrow(event: KeyboardEvent<Element>) {
+  const way = event.key === "ArrowLeft" ? 1 : event.key === "ArrowRight" ? -1 : 0;
+  const plate = event.currentTarget.closest("[data-no-drag]");
+  return plate && mirrored(plate) ? way * (event.shiftKey ? 10 : 1) : 0;
+}
 
 /** Where the cap's center is on the plate when it is p of the way along. */
 const capAt = (p: number, m: Measure) => m.pad + p * (m.w - 2 * m.pad);
@@ -283,7 +293,7 @@ function Cap({ p, held, lean, glide, ring = false, shown }: { p: number; held: b
           className={faceBox + " " + faceLook(held) + (glide ? glides : "")}
           style={{ transform: `translate(${((1 - p) * 100).toFixed(3)}%, ${sink})` }}
         >
-          {shown}
+          <span className="rtl:-scale-x-100">{shown}</span>
         </span>
       )}
       <span className={shown !== undefined ? capBoxTall : capBox} style={{ transform: `translateY(${sink}) rotate(${lean}deg)` }}>
@@ -493,9 +503,11 @@ export function Slider({
 
   /* Radix moves ten steps on Page Up and Page Down. The spec says about a tenth of the range, in whole steps. */
   const pageKeys = (event: KeyboardEvent<HTMLSpanElement>) => {
-    if (disabled || (event.key !== "PageUp" && event.key !== "PageDown")) return;
+    if (disabled) return;
+    const steps = event.key === "PageUp" ? pageSteps(min, max, step) : event.key === "PageDown" ? -pageSteps(min, max, step) : mirroredArrow(event);
+    if (!steps) return;
     event.preventDefault();
-    const raw = value + (event.key === "PageUp" ? 1 : -1) * pageSteps(min, max, step) * step;
+    const raw = value + steps * step;
     const next = snapToStep(raw, min, max, step);
     if (next === value) return;
     change(next);
@@ -682,7 +694,11 @@ export function RangeSlider({
     else if (event.key === "End") target = max;
     else if (event.key === "PageUp") target = at + pageSteps(min, max, step) * step;
     else if (event.key === "PageDown") target = at - pageSteps(min, max, step) * step;
-    else return;
+    else {
+      const steps = mirroredArrow(event);
+      if (!steps) return;
+      target = at + steps * step;
+    }
     event.preventDefault();
     const snapped = snapToStep(target, min, max, step);
     const held = hold(i === 0 ? [snapped, to] : [from, snapped]);
