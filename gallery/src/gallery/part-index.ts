@@ -192,8 +192,8 @@ function oneLetterOff(a: string, b: string): boolean {
  * In order: the title is it, or its plural, with or without its spaces; the title starts with it; a word of the title
  * does (several words in any order); another name (synonyms.ts); the title holds it. Only when none of those find
  * anything, one letter wrong in a word of five letters or more, a whole title first. A group's name lists its group,
- * after everything else. A part only another world has is found too, after this world's own unless it is named whole,
- * and its row says the world, where it opens.
+ * after everything else. A part only another world has is found when this world has no answer of its own, or when it
+ * is named whole, and its row says the world, where it opens.
  */
 export function findParts(material: Material, query: string): PartMatch[] {
   const trimmed = fold(query).trim().replace(/\s+/g, " ");
@@ -257,9 +257,10 @@ export function findParts(material: Material, query: string): PartMatch[] {
   const all = partOrder(material);
   const away = partsElsewhere(material);
   const worldOf = (item: PartItem) => materialOf(item.route.split("/")[0] as Material).name;
-  const abroad = (hits: Found[]) =>
-    hits.map((hit): Found => ({ ...hit, word: worldOf(hit.item), score: hit.score < 0 ? hit.score : hit.score + 1000 }));
-  let found = [...direct(all), ...abroad(direct(away))];
+  const abroad = (hits: Found[]) => hits.map((hit): Found => ({ ...hit, word: worldOf(hit.item) }));
+  const here = direct(all);
+  /* With an answer at home, a half-typed word must not fill the list from elsewhere: only a part named whole joins it. */
+  let found = [...here, ...abroad(direct(away).filter((hit) => !here.length || hit.score < 0))];
   if (!found.length) found = [...near(all), ...abroad(near(away))];
 
   /* A group's own name, whole or three letters of it, lists what is under it. */
