@@ -73,7 +73,8 @@ const look = {
 
 function useCardLook(): typeof look {
   /* Matte reads .matter-lit as its black key (tokens.css), so a lit card there is paper like any other. */
-  return byWorld(useMaterial(), { press: look, plain: cardPlainLook, /* Matte's paper and picture hold still under the pointer: a fade there reads as switched off. */
+  /* Press has no light of the card's own: a wash of color behind the words reads as decoration. */
+  return byWorld(useMaterial(), { press: { ...look, lit: "" }, flat: look, device: look, rack: look, heat: look, plain: cardPlainLook, /* Matte's paper and picture hold still under the pointer: a fade there reads as switched off. */
     matte: { card: "", cover: "bg-surface-2", link: "", lit: "" } });
 }
 
@@ -82,7 +83,7 @@ export type CardProps = HTMLAttributes<HTMLElement> & {
   as?: "article" | "div" | "li" | "section";
   /** How a CardCover sits: inset pads the card by 4px and gives the cover the control radius, bleed runs it to the card's edges. Leave it out for a card with no cover. */
   cover?: "inset" | "bleed";
-  /** Adds the card's own light: a soft accent falloff from the top, with a trace of grain. Keep it to one card per page. */
+  /** Adds the card's own light: a soft accent falloff from the top, with a trace of grain. Keep it to one card per page. Press and Matte draw none. */
   lit?: boolean;
   /** "ink" makes it Flat's ink card: the ink as a rounded square for one live thing, at most one per view, its one color the first data hue on its data. Outside Flat it is the world's own card. Leave it out for paper. */
   tone?: "ink";

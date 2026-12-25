@@ -27,6 +27,7 @@
  */
 import { useEffect, useId, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { BreakdownRackBody } from "@/worlds/rack/breakdown";
 import { partPoints, PointReader } from "@/worlds/matte/tooltip";
 
 /** What reads a value off the bar under a pointer, a finger or the arrow keys. Only Matte has one. */
@@ -94,7 +95,24 @@ export type BreakdownProps = {
   className?: string;
 };
 
-type Part = { label: string; value: number; fill: string };
+type Part = { label: string; value: number; fill: string; hue: BreakdownHue | null };
+
+/** What a world's own body gets: the parts with their hues (null is Other), the whole, and how a value is written. */
+export type BreakdownBodyProps = {
+  id: string;
+  label: string;
+  parts: Part[];
+  free: number;
+  whole: number;
+  reading: string;
+  summary: string;
+  layout: "rows" | "legend";
+  share: (value: number) => number;
+  percent: (share: number) => string;
+  withUnit: (value: number) => string;
+  format: (value: number) => string;
+  className: string;
+};
 
 /**
  * Cuts the items into drawn parts: the first five (eight under Flat) keep their own hue, the rest fold into Other. Hues
@@ -123,9 +141,9 @@ function plan(items: BreakdownItem[], name: string, slots: number, other = OTHER
       hue = ORDER.slice(0, slots).find((h) => !taken.has(h)) ?? ORDER[0];
       taken.add(hue);
     }
-    return { label: item.label, value: clean(item.value), fill: hue === "blue" ? first : MARK[hue] };
+    return { label: item.label, value: clean(item.value), fill: hue === "blue" ? first : MARK[hue], hue };
   });
-  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: other });
+  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: other, hue: null });
   return { parts, problems };
 }
 
@@ -160,6 +178,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
     plain: () => plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 4 ? 3 : 4, MARK.violet, "bg-fg"),
   })();
   const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
+  const Body = byWorld<((props: BreakdownBodyProps) => ReactNode) | null>(material, { press: null, rack: BreakdownRackBody });
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);
@@ -174,6 +193,11 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
     (parts.length || free > 0
       ? ": " + [...parts.map((p) => `${p.label} ${withUnit(p.value)}`), ...(free > 0 ? [`${withUnit(free)} free`] : [])].join(", ")
       : "");
+
+  if (Body) {
+    const share = (v: number) => (whole > 0 ? Math.min(1, v / whole) : 0);
+    return <Body id={id} label={label} parts={parts} free={free} whole={whole} reading={reading} summary={summary} layout={layout} share={share} percent={percent} withUnit={withUnit} format={fmt} className={className} />;
+  }
 
   /* The split rail: parts of zero draw nothing, and an empty Breakdown is one quiet track. */
   const segments = [

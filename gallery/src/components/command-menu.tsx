@@ -410,7 +410,9 @@ function CommandPanelDefaultBody({
                   /* A fallback's row says what it is ("Search the docs for teel"), so its label is for screen readers only. */
                   s.hideHeading || s.rows[0]?.fallback
                     ? "sr-only"
-                    : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
+                    : material === "press"
+                      ? "flex items-end justify-between gap-2 px-3 pt-3 pb-1 text-caption font-normal text-fg-subtle"
+                      : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
                 }
               >
                 <span className="truncate">{s.heading}</span>
@@ -434,7 +436,7 @@ function CommandPanelDefaultBody({
                     "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small matter-press matter-press-wide aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
-                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg in-[[data-material=plain]]:text-fg in-[[data-material=plain]]:data-[active]:font-title in-[[data-material=plain]]:aria-disabled:text-fg-disabled")
+                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] data-[active]:text-fg in-[[data-material=plain]]:text-fg in-[[data-material=plain]]:data-[active]:font-title in-[[data-material=plain]]:aria-disabled:text-fg-disabled " + (material === "press" ? "text-fg" : "text-fg-muted"))
                   }
                 >
                   {r.icon !== undefined && (

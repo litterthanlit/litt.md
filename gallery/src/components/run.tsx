@@ -45,12 +45,14 @@ export type RunProps = {
   onStop?: () => void;
   /** Called by Try again on a failed run. Matte shows it, beside why it failed: pass the why as `answer`. Leave it out and there is no Try again. */
   onRetry?: () => void;
+  /** What the run is for, such as "Fix checkout retry". Press heads the card with it and keeps Stop on its line; without one it says "Run". */
+  title?: string;
   className?: string;
 };
 
 /** What a world's body gets: the props, and the run read once. */
 export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
-  Pick<RunProps, "answer" | "onStop" | "onRetry" | "className"> & {
+  Pick<RunProps, "answer" | "onStop" | "onRetry" | "title" | "className"> & {
     /** The state in a word: "Working", "Didn't finish". */
     word: string;
     /** "4 steps · 1m 12s". */
@@ -74,7 +76,7 @@ const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", w
 const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
 /** One agent's run: the answer, and its steps folded into one line. */
-export function Run({ steps, answer, state, elapsed, onStop, onRetry, className = "" }: RunProps) {
+export function Run({ steps, answer, state, elapsed, onStop, onRetry, title, className = "" }: RunProps) {
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
@@ -130,6 +132,7 @@ export function Run({ steps, answer, state, elapsed, onStop, onRetry, className 
       state={state}
       onStop={working ? stop : undefined}
       onRetry={state === "failed" ? retry : undefined}
+      title={title}
       className={className}
       word={WORD[state]}
       fold={fold}
@@ -144,16 +147,26 @@ export function Run({ steps, answer, state, elapsed, onStop, onRetry, className 
 }
 
 /** Press: a raised card with its state, the steps folded under one line, and the answer. */
-function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
+function RunPressBody({ steps, answer, state, title, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
+  /* Rack, Heat and Matte share this card and keep "Run" with Stop beside the steps. */
+  const press = useMaterial() === "press";
+  const stopKey = onStop && (
+    <Button size="sm" variant="secondary" type="button" aria-keyshortcuts="Escape" onClick={onStop}>
+      Stop
+    </Button>
+  );
   return (
     <div ref={rootRef} role="group" aria-label="Run" data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
-      <div className="flex min-w-0 items-baseline justify-between gap-3">
-        <p className="m-0 min-w-0 truncate text-body font-title">Run</p>
-        <p className="m-0 shrink-0 text-small text-fg-muted">{word}</p>
+      <div className={"flex min-w-0 justify-between gap-3 " + (press ? "items-center" : "items-baseline")}>
+        <p className="m-0 min-w-0 truncate text-body font-title">{(press && title) || "Run"}</p>
+        <div className="flex shrink-0 items-center gap-3">
+          <p className="m-0 shrink-0 text-small text-fg-muted">{word}</p>
+          {press && stopKey}
+        </div>
       </div>
 
-      {(steps.length > 0 || onStop) && (
-        <div className="flex min-h-8 items-center justify-between gap-3">
+      {(steps.length > 0 || (!press && onStop)) && (
+        <div className={"flex items-center justify-between gap-3 " + (press ? "min-h-6" : "min-h-8")}>
           {steps.length > 0 ? (
             <button
               type="button"
@@ -168,11 +181,7 @@ function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, 
           ) : (
             <span />
           )}
-          {onStop && (
-            <Button size="sm" variant="secondary" type="button" aria-keyshortcuts="Escape" onClick={onStop}>
-              Stop
-            </Button>
-          )}
+          {!press && stopKey}
         </div>
       )}
 

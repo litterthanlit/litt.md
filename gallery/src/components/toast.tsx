@@ -84,6 +84,7 @@ import { ToastDeviceBody } from "@/worlds/device/toast";
 import { ToastFlatBody } from "@/worlds/flat/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
+import { XCircleIcon } from "@/components/icons";
 
 export type ToastOptions = {
   /** What happened, in one line. It wraps to two lines at most. */
@@ -135,6 +136,8 @@ export type ToastBodyProps = {
 /** The card of Press, Plain, Rack and Heat: glass in the world's tokens, one line and the action. */
 function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
   const { style, ...root } = rootProps;
+  /* Press marks a failure as Callout does; the group's name already says "Error". */
+  const failed = useMaterial() === "press" && rootProps["data-toast-kind"] === "error";
   return (
     <motion.div
       {...root}
@@ -145,6 +148,7 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
       {/* A folded toast cut to the front's height hides the rest here: clipping the glass itself would cut its shadow. */}
       <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
         <motion.div ref={contentRef} className="flex min-h-18 items-center gap-3 px-4 py-3" initial={false} animate={{ opacity: showContent ? 1 : 0, transition: move }}>
+          {failed && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
           <div ref={wordsRef} className="min-w-0 flex-1">
             <p className="line-clamp-2 text-small font-title text-fg">{message}</p>
           </div>

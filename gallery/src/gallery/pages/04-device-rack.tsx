@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   verbs: ["drag", "select"],
   worlds: ["rack"],
   summary:
-    "An Ableton Live audio effect rack: a grey module with a bypass toggle, instant preset buttons, and a row of rotary macro dials, each in a color of its own. Drag vertically on any dial (1:1 pointer capture) or step with arrow keys, double-click to reset to home, and switch presets to cut every macro on the frame. It belongs to Rack.",
+    "An Ableton Live audio effect rack: a grey module with an On key that bypasses it, instant preset buttons, and a row of rotary macro dials, each in a color of its own. Drag vertically on any dial (1:1 pointer capture) or step with arrow keys, double-click to reset to home, and switch presets to cut every macro on the frame. It belongs to Rack.",
   tiers: ["instant"],
 };
 
@@ -81,7 +81,7 @@ export default function DeviceRackPage() {
         title="Custom synth macros"
         tier="instant"
         code="SynthRackDemo"
-        caption="Pass your own macro list and presets. Press the power dot in the title bar to bypass the whole device."
+        caption="Pass your own macro list and presets. Press the On key in the title bar to bypass the whole device."
       >
         <SynthRackDemo />
       </Stage>

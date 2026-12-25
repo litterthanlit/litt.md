@@ -17,7 +17,7 @@ const KEY =
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + TOUCH;
 const END =
   KEY +
-  " px-4 font-title enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) enabled:forced-colors:border " +
+  " px-4 font-title enabled:bg-block enabled:text-fg enabled:shadow-[inset_var(--block-lift)] enabled:hover:bg-(--block-hover) enabled:active:shadow-[inset_var(--block-press)] enabled:forced-colors:border " +
   "enabled:pointer-coarse:active:bg-(--block-hover) disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] disabled:forced-colors:border";
 
 /** Rack, the keys: the range in ink words, then Previous and Next as keys in outlines. */

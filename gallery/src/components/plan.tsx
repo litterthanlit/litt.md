@@ -24,6 +24,8 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
 import { inWords, sentence } from "@/motion/words";
+import { byWorld, useMaterial } from "@/motion";
+import { PlanRackBody } from "@/worlds/rack/plan";
 
 /** One step of a plan. */
 export type PlanStep = {
@@ -44,6 +46,21 @@ export type PlanProps = {
   defaultOpen?: boolean;
   /** Extra classes for the plan, such as a width. It fills its container. */
   className?: string;
+};
+
+/** What a world's own plan gets: the steps and how far they have got, the open state, and the list and live region built here. */
+export type PlanBodyProps = {
+  label: string;
+  steps: PlanStep[];
+  /** "Three of seven done". */
+  count: string;
+  open: boolean;
+  toggle: () => void;
+  listId: string;
+  labelId: string;
+  list: ReactNode;
+  status: ReactNode;
+  className: string;
 };
 
 /* ----------------------------------------------------------------- lookups */
@@ -100,6 +117,8 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
   const id = useId();
   const listId = useId();
   const [open, setOpen] = useState(defaultOpen);
+  /* Press stands the running step up as a white key, so it is found by its shape, and the key moves as the work does. */
+  const press = useMaterial() === "press";
 
   const total = steps.length;
   const done = steps.filter((s) => s.status === "done").length;
@@ -125,6 +144,52 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
     }
     if (lines.length) setSaid(lines.join(". "));
   });
+
+  const list = (
+    <ol id={listId} role="list" aria-labelledby={id} className={"m-0 list-none p-0 " + (shown.length ? "" : "hidden")}>
+      {shown.map((i) => {
+        const step = steps[i]!;
+        const word = SHOWN[step.status];
+        const detail = step.detail != null && step.detail !== false && (step.status === "running" || step.status === "failed");
+        return (
+          <li
+            key={i}
+            aria-current={step.status === "running" ? "step" : undefined}
+            className={
+              "grid min-h-8 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-1.5 " +
+              (press && step.status === "running"
+                ? "-mx-3.5 mt-1.5 mb-2.5 rounded-control bg-block px-3.5 pt-2.5 pb-[11px] shadow-[var(--tray-skirt),var(--block-lift)] first:mt-1 forced-colors:border"
+                : "")
+            }
+          >
+            <span className={`flex h-[1lh] items-center text-small ${FADE} ${ICON_TONE[step.status]}`}>
+              <StatusIcon status={step.status} />
+            </span>
+            <div className="min-w-0">
+              <p className={`text-small ${FADE} ${LABEL_LOOK[step.status]}`}>
+                {step.label}
+                <span className="sr-only">, {SAID[step.status]}</span>
+                {word && (
+                  <span aria-hidden="true" className="ml-2 text-caption font-normal whitespace-nowrap text-fg-subtle">
+                    {word}
+                  </span>
+                )}
+              </p>
+              {detail && <p className="mt-0.5 text-caption font-normal text-fg-subtle">{step.detail}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+  const status = (
+    <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+      {said}
+    </div>
+  );
+  const count = `${sentence(inWords(done, "none"))} of ${inWords(total)} done`;
+  const Body = byWorld<((props: PlanBodyProps) => ReactNode) | null>(useMaterial(), { press: null, rack: PlanRackBody });
+  if (Body) return <Body label={label} steps={steps} count={count} open={open} toggle={() => setOpen(!open)} listId={listId} labelId={id} list={list} status={status} className={className} />;
 
   return (
     <div className={"min-w-0 " + className}>
@@ -160,40 +225,9 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
         </span>
       </button>
 
-      <ol id={listId} role="list" aria-labelledby={id} className={"m-0 list-none p-0 " + (shown.length ? "" : "hidden")}>
-        {shown.map((i) => {
-          const step = steps[i]!;
-          const word = SHOWN[step.status];
-          const detail = step.detail != null && step.detail !== false && (step.status === "running" || step.status === "failed");
-          return (
-            <li
-              key={i}
-              aria-current={step.status === "running" ? "step" : undefined}
-              className="grid min-h-8 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-1.5"
-            >
-              <span className={`flex h-[1lh] items-center text-small ${FADE} ${ICON_TONE[step.status]}`}>
-                <StatusIcon status={step.status} />
-              </span>
-              <div className="min-w-0">
-                <p className={`text-small ${FADE} ${LABEL_LOOK[step.status]}`}>
-                  {step.label}
-                  <span className="sr-only">, {SAID[step.status]}</span>
-                  {word && (
-                    <span aria-hidden="true" className="ml-2 text-caption font-normal whitespace-nowrap text-fg-subtle">
-                      {word}
-                    </span>
-                  )}
-                </p>
-                {detail && <p className="mt-0.5 text-caption font-normal text-fg-subtle">{step.detail}</p>}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+      {list}
 
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-        {said}
-      </div>
+      {status}
     </div>
   );
 }

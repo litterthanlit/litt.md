@@ -27,6 +27,7 @@ import { Children, isValidElement, useEffect, useId, useState, type ReactNode } 
 import { AnimatePresence, motion } from "motion/react";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { ProgressDeviceBody } from "@/worlds/device/progress";
+import { progressRackRail } from "@/worlds/rack/progress";
 
 export type ProgressProps = {
   /** What is in progress, in words that say what is happening: "Uploading brief.pdf", "Preparing export". It is also the bar's name. */
@@ -126,9 +127,10 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
   const sweep = useTransition("responsive");
   const material = useMaterial();
   const isDepth = material === "flat";
+  const rail = byWorld<{ track: string; fill: string } | null>(material, { press: null, rack: progressRackRail });
   const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
-  /* One series is the data colour, and the ink in Rack, where yellow leads and blue would read as the accent (SKILL.md, Rack yellow). */
-  const fill = material === "rack" ? "bg-fg" : "bg-data-blue";
+  /* One series is the data colour, and grey in Rack, where yellow leads and blue would read as the accent (SKILL.md, Rack yellow). */
+  const fill = rail ? rail.fill : "bg-data-blue";
 
   return (
     <div data-body={material} className="grid min-w-0 grid-cols-1 gap-2 pt-px pb-px">
@@ -145,14 +147,15 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
         aria-valuemax={max}
         aria-valuenow={known ? Math.round(share * max) : undefined}
         aria-valuetext={reading || undefined}
-        className={"relative h-1.5 overflow-hidden rounded-control forced-colors:border " + slot}
+        className={"relative overflow-hidden forced-colors:border " + (rail ? rail.track : "h-1.5 rounded-control " + slot)}
       >
         {known ? (
           /* A full-width band scaled from the left: only a transform changes as the value grows. */
           <div
             data-progress-fill=""
             className={"h-full w-full origin-left transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
-            style={{ transform: `scaleX(${share})` }}
+            /* Rack slides the band in, so its end line keeps its 2px. */
+            style={{ transform: rail ? `translateX(${(share - 1) * 100}%)` : `scaleX(${share})` }}
           />
         ) : (
           /* Not known yet: a short band travels the floor. Standing at the start under reduced motion. */
@@ -164,7 +167,7 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
             transition={reduced ? sweep : { ...sweep, repeat: Infinity, repeatType: "reverse" }} /* matter-allow: anatomies.md, Progress: with no number the bar moves while the work runs, and it ends when value arrives */
           />
         )}
-        {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
+        {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control in-[[data-material=rack]]:rounded-none shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
       </div>
     </div>
   );

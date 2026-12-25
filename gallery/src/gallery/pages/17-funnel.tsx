@@ -242,13 +242,18 @@ export default function FunnelPage() {
         title="A product funnel"
         code="StoreDemo"
         byWorld={{
+          rack: {
+            demo: <StoreDemo />,
+            caption:
+              "Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a square rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The whole funnel is one gray, because it is one quantity. Nothing animates.",
+          },
           flat: { demo: <ReaderPathDemo />, title: "From a post to the letter", code: "ReaderPathDemo" },
           device: {
             demo: <RecorderAppDemo />,
             title: "From install to a backed-up card",
             code: "RecorderAppDemo",
             caption:
-              "Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a 4px rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The rails are the ink, because on Device colour is a signal and a count is not one. Nothing animates.",
+              "Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a 4px rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The rails are the ink, because on Device color is a signal and a count is not one. Nothing animates.",
           },
         }}
         caption="Each step is a row in the Meter's anatomy: the label, the count and its share of the first step, and a 4px rail filled to that share. Between two steps a quiet line says how many of the step before went on, in words. The header ends with the overall conversion. The whole funnel is one hue, because it is one quantity. Nothing animates."
@@ -260,6 +265,11 @@ export default function FunnelPage() {
         title="Another hue and a unit"
         code="SignupDemo"
         byWorld={{
+          rack: {
+            demo: <SignupDemo />,
+            caption:
+              "The rails stay gray here whatever hue is set, so the counts lead. The unit is said after every number to screen readers, so a step reads as 2,410 people and not a bare number. Under 10% the shares keep one decimal, so the small end of a funnel still reads.",
+          },
           device: {
             demo: <FirstTakeDemo />,
             title: "A unit",

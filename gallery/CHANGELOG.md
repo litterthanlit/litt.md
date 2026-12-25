@@ -19,6 +19,49 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `log-view`, `press-log-view`, `flat-log-view`, `device-log-view`, `plain-log-view`, `rack-log-view`, `heat-log-view`, `matte-log-view`: A warning or an error line starts with "Warning:" or "Error:" for everyone to read, not only screen readers. A line that already starts with the word does not get it twice. Copy still gives the run's own text. Long lines wrap on a phone unless you pass `wrap={false}`.
 - **changed** `deployment`: The build log says "Warning:" and "Error:" the same way.
 - **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: A toast with `mark: "needs-you"` says "Needs you" to screen readers.
+- **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
+- **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
+- **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
+- **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
+- **changed** `usage`: Rack shows spend by model, this month against last, with a named key.
+- **changed** `device-rack`, `rack-device-rack`: In Rack, 46px dials and a yellow On key.
+- **changed** `chart`, `rack-chart`, `funnel`, `rack-funnel`, `bar-list`, `rack-bar-list`: Square ink bars, and the Rack line chart has headroom.
+- **changed** `distribution`, `rack-distribution`, `breakdown`, `rack-breakdown`: In Rack, shares and storage are clips.
+- **changed** `gauge`, `rack-gauge`, `plan`, `rack-plan`: In Rack, an arc gauge and a plan as cells.
+- **fixed** `heatmap`, `rack-heatmap`: In Rack, square cells, every day in view, a month stacks on a phone.
+- **changed** `cohort-grid`, `rack-cohort-grid`: In Rack, the whole cell is coloured.
+- **fixed** `clip-launcher`: In Rack, no side stripes, one-line names, every track on a phone.
+- **fixed** `segmented`, `rack-segmented`, `switch`, `rack-switch`, `step-sequencer`: Phone rows and key alignment in Rack.
+- **fixed** `confirm`, `rack-confirm`, `tag`, `rack-tag`, `button`, `rack-button`, `time-scrubber`, `list`, `code-block`, `app-shell`: Rack edges, marks and disabled states.
+- **fixed** `glide`, `menu`, `command-menu`, `rack-glide`: Arrow keys move the highlight at once.
+- **changed** `sparkline`, `rack-sparkline`: In Rack, a column a day.
+- **fixed** `rack-heatmap`: In Rack, a sliding finger reads each day.
+- **changed** `usage`, `progress`, `rack-progress`, `chart`, `rack-chart`: In Rack, one square rail.
+- **fixed** `rack-button`, `rack-select`, `rack-tabs`, `rack-switch`, `rack-checkbox`, `rack-number-field`, `rack-pagination`, `rack-confirm`, `rack-composer`: In Rack, outlines sit inside.
+- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, dialogs included, green done and blue working.
+- **changed** `date-picker`, `combobox`, `rack-tag`, `file-drop`: Rack's own keys, and remove marks always show.
+- **fixed** `message`, `clip-launcher`, `step-sequencer`, `deployment`, `dashboard`, `rack-clip-launcher`, `rack-step-sequencer`: In Rack, spacing, a double line and state words.
+- **fixed** `plan`, `rack-plan`: Rack's cells fit a narrow screen instead of running off it.
+- **changed** `press-funnel`, `press-progress`, `press-glide`, `flat-funnel`, `flat-progress`, `flat-glide`, `device-funnel`, `device-glide`, `plain-funnel`, `plain-progress`, `plain-glide`, `heat-funnel`, `heat-progress`, `heat-glide`, `matte-funnel`, `matte-progress`, `matte-glide`: These install a file that changed for Rack. Nothing else about them changed.
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: In Press a picked day is black everywhere: the booking calendar's chosen day and time take the ink, as the calendar's and the date picker's do, in place of the cobalt edge. Cobalt stays on Book. Open days and times answer the pointer, today has a thin ring by day and by night, and the focus ring stands over its neighbours.
+- **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
+- **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: In Press, the running step is a white key, and marks are green and blue.
+- **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: In Press, no well or frame around the marks.
+- **changed** `combobox`, `press-combobox`, `code-block`, `press-code-block`, `avatar`, `press-avatar`: In Press, the chosen row is a white key, diff lines are green and red, faces are fuller, and labels match other fields.
+- **changed** `matter`, `press-matter`: Press marks and amber reach 3:1 on the ground, and two skirt tokens are new.
+- **fixed** `states`, `press-states`, `media`, `press-media`, `tool-call`, `press-tool-call`: In Press, loading blocks and wells show on the ground.
+- **fixed** `menu`, `press-menu`, `command-menu`, `press-command-menu`: In Press, group names no longer read as rows.
+- **fixed** `toast`, `press-toast`, `input`, `press-input`, `number-field`, `press-number-field`: In Press, failures carry a red mark.
+- **changed** `run`, `press-run`: `title` heads the card, with Stop on its line.
+- **fixed** `composer`, `press-composer`, `segmented`, `press-segmented`, `legend`, `press-legend`, `env-switch`, `press-env-switch`: In Press, narrow rows no longer wrap or cut words.
+- **fixed** `card`, `press-card`, `pagination`, `press-pagination`, `run-list`, `press-run-list`, `tag`, `press-tag`, `date-picker`, `press-date-picker`, `approval`, `press-approval`: In Press, no card light, plain range text, full run titles, no empty chip tail, square booking keys and a capital "Asked by".
+- **added** `stat-switch`, `press-stat-switch`: Numbers in one tray, with a line under the pressed one.
+- **changed** `confirm`, `press-confirm`: Press's slot gets deeper, and `label` can say what happened.
+- **fixed** `legend`, `press-legend`: Names wrap on a phone.
+- **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
+- **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: In Press, clearer orange, quieter group names, a clear peak label, a cross on every chip.
+- **fixed** `composer`: The model's name sits on its level's line again.
+- **changed** `agent-mark`, `model-logos`, `tag`, `chart`, `callout`, `distribution`, `option-picker`, `product`: The registry's descriptions spell color one way.
 - **fixed** `button`, `plain-button`: In Windows high contrast, Plain's buttons have an edge, so they read as buttons. The ghost stays a bare word.
 - **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Plain, the first series is the full ink, as a single series is, a fifth is told from the other four, and a pointed column keeps its own strengths.
 - **fixed** `matter`, `plain-matter`: In Plain, a presence mark stands at the foot of its letters and covers none of them, and a stack of people stands one short space apart.

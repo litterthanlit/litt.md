@@ -167,6 +167,8 @@ function useFieldParts(idProp: string | undefined, hint: ReactNode, error: React
 
 /* Press: the surface the field sits on is the plate already, so the label sits on it above the cut, the hint or the error under. */
 function PressField({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
+  /* Press marks an error as its other fields do. Heat shares this frame and keeps its own words. */
+  const marked = useMaterial() === "press";
   return (
     <div data-body="press" className="grid content-start gap-2">
       <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
@@ -174,7 +176,12 @@ function PressField({ id, labelId, noteId, label, note, error, disabled, childre
       </label>
       {children}
       {note && (
-        <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
+        <p id={noteId} className={"text-small " + (error ? (marked ? "flex gap-2 text-danger" : "text-danger") : "text-fg-subtle")}>
+          {error && marked && (
+            <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center text-danger-mark">
+              <XCircleIcon size={16} />
+            </span>
+          )}
           {note}
         </p>
       )}

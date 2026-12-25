@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Button } from "@/components/button";
 import { Confirm } from "@/components/confirm";
 import { useMaterial, useMotionDial } from "@/motion";
@@ -132,6 +132,12 @@ export const study: PageStudy = {
     ),
   },
   partsByWorld: {
+    press: [
+      { name: "The block", selector: "[data-no-drag]" },
+      { name: "The slot", selector: "[data-no-drag] > span:first-child > span:nth-child(3)" },
+      { name: "The words", selector: "[data-no-drag] > span:nth-child(2) > span" },
+      { name: "The key and its grip", selector: "[data-no-drag] > button > span > span:nth-child(2)" },
+    ],
     matte: [
       { name: "The tray", selector: "[data-no-drag]" },
       { name: "The words", selector: "[data-no-drag] > span:nth-child(2)" },
@@ -181,7 +187,7 @@ function Status({ children }: { children: string }) {
 }
 
 /** The track alone. What it did is said to a screen reader; on screen the track says it. */
-function Alone({ label }: { label: string }) {
+function Alone({ label }: { label: ComponentProps<typeof Confirm>["label"] }) {
   const [said, setSaid] = useState("");
   return (
     <div className="w-full max-w-sm">
@@ -194,7 +200,7 @@ function Alone({ label }: { label: string }) {
 }
 
 function SlidePublishDemo() {
-  return <Alone label="Slide to publish Kiln" />;
+  return <Alone label={["Slide to publish Kiln", "Kiln is live"]} />;
 }
 
 function SlideSiteDemo() {
@@ -220,7 +226,7 @@ function PublishProjectDemo() {
       </div>
       <Confirm
         key={round}
-        label="Slide to publish Atelier Nord"
+        label={["Slide to publish Atelier Nord", "Atelier Nord is live"]}
         onConfirm={() => setSaid("Publishing atelier-nord.")}
       />
       <div className="flex items-center justify-between gap-4">
@@ -441,6 +447,11 @@ export default function ConfirmPage() {
         replayLabel="Reset"
         caption="Drag the thumb. It follows the pointer one to one and the words fade as it goes; the part it has passed is not drawn, the thumb says it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the thumb stays there with a check, the track says Done, and onConfirm runs once. Tab to the thumb and press the right arrow or End to confirm by key; a mouse click alone does nothing."
         byWorld={{
+          press: {
+            demo: <SlidePublishDemo key={round} />,
+            caption:
+              "Drag the key. It follows the pointer one to one and comes down as the slot gets deeper, and the words stay clear of it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the whole block is one key down that says what happened, and onConfirm runs once. Tab to the key and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
+          },
           matte: {
             demo: <SlideSiteDemo key={round} />,
             title: "Publish a site",
@@ -480,7 +491,10 @@ export default function ConfirmPage() {
         tier="responsive"
         code="PublishDemo"
         caption="It is 44 tall, and grows to 56 on a coarse pointer, because a finger does the sliding. Disabled is flat, skipped by Tab and ignores the pointer; its words stay readable, because they still say what it would do."
-        byWorld={{ device: { demo: <SendTakesDemo />, code: "SendTakesDemo" } }}
+        byWorld={{
+          press: { demo: <PublishDemo />, caption: "Disabled is flat, skipped by Tab and ignores the pointer. Its words stay readable, because they still say what it would do." },
+          device: { demo: <SendTakesDemo />, code: "SendTakesDemo" },
+        }}
       >
         <PublishDemo />
       </Stage>
@@ -506,7 +520,7 @@ export default function ConfirmPage() {
         <HoldDemo />
       </Stage>
 
-      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={["label", "method", "disabled"]} />
+      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={[{ name: "label", type: "text" }, "method", "disabled"]} />
     </Page>
   );
 }

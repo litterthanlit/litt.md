@@ -53,6 +53,7 @@ import { CHIP } from "@/worlds/matte/tooltip";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, spring, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import { byWorld, countText, FUN_SPRINGS, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
+import { HeatmapRackBody } from "@/worlds/rack/heatmap";
 
 /* ----------------------------------------------------------------- types */
 
@@ -95,6 +96,22 @@ export type HeatmapProps = {
 };
 
 /* ----------------------------------------------------------------- tokens and helpers */
+
+/** What a world's own heatmap gets: the rows, the scale as a step for each value, and the words for each cell. */
+export type HeatmapBodyProps = {
+  label: string;
+  rows: HeatmapRow[];
+  cols: number;
+  cell: number;
+  columnTicks?: { index: number; label: string }[];
+  hue?: HeatmapHue;
+  /** 0 for nothing, then 1 to 4. */
+  level: (value: number) => number;
+  cellName: (row: number, column: number) => string;
+  valueText: (row: number, column: number) => string;
+  summary: string;
+  className: string;
+};
 
 const GAP = 4; // air between dots
 const LABEL_H = 16; // a row label needs this much height
@@ -437,8 +454,11 @@ export function Heatmap({
   /* Edges with more dots beyond them: the last whole column there is drawn fainter, and a half one not at all. */
   const [mask, setMask] = useState<string>();
   const [tick, setTick] = useState(0);
+  /* How far the grid is scrolled: a column's name cut by the edge is left out too, as its half dots are. */
+  const [scrolled, setScrolled] = useState(0);
   const readEdges = (el: HTMLElement) => {
     const left = el.scrollLeft;
+    setScrolled(left);
     const start = left > 1;
     const end = left + el.clientWidth < el.scrollWidth - 1;
     if (!start && !end) return setMask(undefined);
@@ -585,7 +605,10 @@ export function Heatmap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, label, rows, columns, fmt]);
 
+  const Body = byWorld<((props: HeatmapBodyProps) => ReactNode) | null>(material, { press: null, rack: HeatmapRackBody });
+
   if (rows.length === 0 || cols === 0) return null;
+  if (Body) return <Body label={label} rows={rows} cols={cols} cell={cell} columnTicks={columnTicks} hue={hue} level={(v) => levelOf(v, scale)} cellName={cellName} valueText={valueText} summary={text} className={className} />;
 
   const tickLeft = (index: number, text: string) => {
     const x = index * pitch;
@@ -624,7 +647,11 @@ export function Heatmap({
               style={{ height: TICK_H, marginBottom: TICK_GAP }}
             >
               {columnTicks!.map((t) => (
-                <span key={t.index} className="absolute top-0 flex items-center" style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}>
+                <span
+                  key={t.index}
+                  className={"absolute top-0 flex items-center" + (PAD + t.index * pitch < scrolled ? " invisible" : "")}
+                  style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}
+                >
                   <span className="matter-trim">{t.label}</span>
                 </span>
               ))}

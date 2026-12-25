@@ -205,7 +205,7 @@ function DeploymentPressBody({ project, state, at, lines, cancel, redeploy, visi
           })}
         </ol>
 
-        <div data-hook="deployment-actions" className="-mx-2 -mb-2 mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div data-hook="deployment-actions" className="-mx-2 -mb-2 mt-4 in-[[data-material=rack]]:mr-0 in-[[data-material=rack]]:mb-0 in-[[data-material=rack]]:-ml-3 flex flex-wrap items-center justify-between gap-3">
           <Button variant="ghost" size="sm" aria-expanded={showLogs} aria-controls={logsId} onClick={() => setShowLogs((v) => !v)}>
             Logs
           </Button>

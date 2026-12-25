@@ -985,8 +985,8 @@ const COPY = {
   },
   "agent-mark": {
     title: "Agent mark",
-    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
-    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws a halftone dot matrix.",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese color with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
+    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colors the glyph; Device draws a halftone dot matrix.",
   },
   "spotlight-card": {
     title: "Spotlight card",
@@ -1070,7 +1070,7 @@ const COPY = {
   },
   "model-logos": {
     title: "Model logos",
-    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colours, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
+    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colors, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
     docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
   },
   "brand-logos": {
@@ -1130,7 +1130,7 @@ const COPY = {
   },
   tag: {
     title: "Tag",
-    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status colour beside the word, which says the status. A removable tag shows its × when reached for.",
+    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status color beside the word, which says the status. A removable tag shows its × when reached for.",
     docs: "Import Tag from components/matter/tag. It takes children, status (success, warning, danger or neutral) and onRemove, which shows a × named \"Remove\" and the tag's word on hover or focus, and always on touch.",
   },
   popover: {
@@ -1160,7 +1160,7 @@ const COPY = {
   },
   chart: {
     title: "Chart",
-    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data colour and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
+    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data color and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
     docs: "Import Chart, BarChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, and format((value) => string) to say a value in your unit. Chart takes baseline for a line that lives far from zero. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
   },
 
@@ -1188,12 +1188,12 @@ const COPY = {
   },
   callout: {
     title: "Callout",
-    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status colour, and a warning or an error is announced once.",
+    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status color, and a warning or an error is announced once.",
     docs: "Import Callout from components/matter/callout. It takes tone (neutral, success, warning or danger), title (the sentence), children (a grey second line), action ({ label, onClick }) and onDismiss. Information is a note; success and warning are polite statuses and danger an alert.",
   },
   distribution: {
     title: "Distribution",
-    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data colour, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
+    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data color, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
     docs: "Import Distribution from components/matter/distribution. Pass a label and parts as { name, value }, in any order: the four biggest keep their own and the rest fold into Other. format((value, total) => string) says each value in your unit; the default is the share as a percent.",
   },
 
@@ -1263,6 +1263,11 @@ const COPY = {
     title: "Legend",
     description: "Toggles which series a chart shows: a wrapping row of buttons, each a 12 by 4px hued rail swatch, the name and an optional mono reading, pressed while its series shows. Hidden turns the swatch to the grey track and the name to the subtle ink. The last shown series cannot be hidden.",
     docs: "Import Legend and legendHues from components/matter/legend. Pass a label and the items as { name, hue?, value? } in the chart's order, five at most. Control it with hidden and onHiddenChange, or start it with defaultHidden. Pass the chart only the shown series, each with hue: legendHues(items)[name], so a series keeps its color when another is hidden, and turn the chart's own legend off with legend={false}. Alt with a click or Enter shows only that series.",
+  },
+  "stat-switch": {
+    title: "Stat switch",
+    description: "Four numbers in one tray with the pressed one raised as a white key; its change, its days and its line show under the tray, and the line is read by pointing, touching or arrowing along it. A Press part.",
+    docs: "Import StatSwitch from components/matter/stat-switch and give each stat its value, its period and its points, oldest first.",
   },
   sparkline: {
     title: "Sparkline",
@@ -1545,7 +1550,7 @@ const COPY = {
   },
   "option-picker": {
     title: "Option picker",
-    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
+    description: "One option of a product (a size, a fit, a color) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colors and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
     docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give every value a swatch ({ color } or { image }) to show circles. optionsFor from product-card marks which values are sold out among the other picks.",
   },
   "product-card": {
@@ -1570,7 +1575,7 @@ const COPY = {
   },
   product: {
     title: "Product block",
-    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colours and Add to cart.",
+    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colors and Add to cart.",
     docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Or pass your own as product; under Matte its pictures are the art alone, since the page draws the frame. Mount the Toaster once near your root.",
   },
   collection: {

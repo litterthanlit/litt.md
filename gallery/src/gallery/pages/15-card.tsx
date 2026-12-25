@@ -699,6 +699,7 @@ function TakeLightDemo() {
 
 
 export default function CardPage() {
+  const press = useMaterial() === "press";
   return (
     <Toaster>
       <Page meta={meta} docs={docs} tile={<OneCardDemo />} tileByWorld={{ device: <TakeOneCardDemo />, flat: <FlatOneCardDemo /> }}>
@@ -719,7 +720,7 @@ export default function CardPage() {
               title: "A take in the library",
               code: "TakeOneCardDemo",
               caption:
-                "A take, with its waveform as the cover. Hover it and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are colour fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
+                "A take, with its waveform as the cover. Hover it and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
             },
             matte: {
               demo: <OneCardDemo />,
@@ -764,31 +765,34 @@ export default function CardPage() {
           <CoverStylesDemo />
         </Stage>
 
-        <Stage
-          title="Light, and no link"
-          tier="instant"
-          size="lg"
-          code="LightDemo"
-          byWorld={{
-            device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
-            matte: {
-              demo: <NoLinkDemo />,
-              title: "No link",
-              code: "NoLinkDemo",
-              caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
-            },
-            flat: {
-              demo: <FlatInkDemo />,
-              title: "The ink card, and no link",
-              code: "FlatInkDemo",
-              caption:
-                "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
-            },
-          }}
-          caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
-        >
-          <LightDemo />
-        </Stage>
+        {/* Press draws no card light, so it has no example of one. */}
+        {!press && (
+          <Stage
+            title="Light, and no link"
+            tier="instant"
+            size="lg"
+            code="LightDemo"
+            byWorld={{
+              device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
+              matte: {
+                demo: <NoLinkDemo />,
+                title: "No link",
+                code: "NoLinkDemo",
+                caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
+              },
+              flat: {
+                demo: <FlatInkDemo />,
+                title: "The ink card, and no link",
+                code: "FlatInkDemo",
+                caption:
+                  "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
+              },
+            }}
+            caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
+          >
+            <LightDemo />
+          </Stage>
+        )}
 
         <Stage
           title="Images being added"

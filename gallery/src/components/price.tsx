@@ -104,7 +104,8 @@ export function Price({ price, compareAt, from = false, saving = false, unitPric
   if (!unitPrice) return <span className={"inline-block " + className}>{line}</span>;
   return (
     <span className={"inline-grid gap-1 " + className}>
-      {line}
+      {/* A block of its own, so the caller's text-right moves the amount with the unit price under it. */}
+      <span className="block">{line}</span>
       <span className="text-caption font-normal text-fg-subtle tabular-nums">
         {formatMoney(unitPrice.price, locale)} / {unitPrice.per}
       </span>

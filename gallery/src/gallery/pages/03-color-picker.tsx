@@ -1,3 +1,5 @@
+import { useMaterial } from "@/motion";
+import { XCircleIcon } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
@@ -61,7 +63,7 @@ const [brand, setBrand] = useState<string | null>(null);
     "The square is two visually hidden range inputs, Saturation and Brightness. Saturation is in the tab order; Brightness is skipped by Tab and still reachable by a screen reader.",
     "Every input's aria-valuetext says the color in words and as hex, such as \"Saturation 64%, Dark blue, #1f3a8a\", so the color is heard, not only seen.",
     "The swatches are native radios named by their label and hex, so the arrow keys move between them and the chosen one is announced. It is ringed in ink.",
-    "The field is a button with aria-haspopup=\"dialog\", named by its label and the color in words, or \"No colour\". aria-invalid and aria-describedby go on it, for an error you write.",
+    "The field is a button with aria-haspopup=\"dialog\", named by its label and the color in words, or \"No color\". aria-invalid and aria-describedby go on it, for an error you write.",
     "A partly typed hex changes nothing, and leaving the field puts the last color back.",
     "A handle shows a focus ring when its input has keyboard focus. A press moves it without the ring.",
   ],
@@ -115,13 +117,13 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
   const [sent, setSent] = useState("");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(`Saved ${String(new FormData(e.currentTarget).get("colour")).toUpperCase()}.`);
+    setSent(`Saved ${String(new FormData(e.currentTarget).get("color")).toUpperCase()}.`);
   };
   return (
     <form onSubmit={submit} className="grid w-full max-w-xs grid-cols-[minmax(0,1fr)] gap-6">
       <ColorPicker
         label={label}
-        name="colour"
+        name="color"
         value={colour}
         onValueChange={(hex) => {
           setColour(hex);
@@ -158,7 +160,7 @@ function BrandColorDemo() {
 }
 
 function TrackColourDemo() {
-  return <ColorField label="Track colour" swatches={TRACKS} start={TRACKS[0]!.value} name="CH 1 · Dialogue" detail="take_04" />;
+  return <ColorField label="Track color" swatches={TRACKS} start={TRACKS[0]!.value} name="CH 1 · Dialogue" detail="take_04" />;
 }
 
 function ThemeFormDemo() {
@@ -166,7 +168,7 @@ function ThemeFormDemo() {
 }
 
 function TrackFormDemo() {
-  return <ColorForm label="Track colour" swatches={TRACKS} start={TRACKS[0]!.value} save="Save colour" name="CH 1 · Dialogue" detail="take_04" />;
+  return <ColorForm label="Track color" swatches={TRACKS} start={TRACKS[0]!.value} save="Save color" name="CH 1 · Dialogue" detail="take_04" />;
 }
 
 /* ---------------------------------------------------------- the panel on its own */
@@ -196,19 +198,21 @@ function ProjectCoverDemo() {
 }
 
 function ExportCoverDemo() {
-  return <CoverDemo label="Cover colour" swatches={TRACKS.slice(0, 5)} start={TRACKS[1]!.value} title="Valley, dawn chorus" detail="Field recordings, volume 2 · 14 takes" />;
+  return <CoverDemo label="Cover color" swatches={TRACKS.slice(0, 5)} start={TRACKS[1]!.value} title="Valley, dawn chorus" detail="Field recordings, volume 2 · 14 takes" />;
 }
 
 /* ---------------------------------------------------------- no colour, and disabled */
 
 function StatesDemo() {
   const [label, setLabel] = useState<string | null>(null);
+  const press = useMaterial() === "press";
   return (
     <div className="grid w-full max-w-xs gap-6">
       <div className="grid gap-2">
         <ColorPicker label="Label color" value={label} onValueChange={setLabel} swatches={BRAND.slice(0, 5)} aria-invalid={!label} aria-describedby="label-color-note" />
         {/* status-ok: field error */}
-        <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : "text-danger")}>
+        <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : press ? "flex items-center gap-2 text-danger" : "text-danger")}>
+          {press && !label && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
           {label ? "Shown on every card for this client." : <FieldErrorWords>Choose a color for the client's label.</FieldErrorWords>}
         </p>
       </div>
@@ -242,9 +246,9 @@ export default function ColorPickerPage() {
         byWorld={{
           device: {
             demo: <TrackColourDemo />,
-            title: "A track's colour on the screen",
+            title: "A track's color on the screen",
             code: "TrackColourDemo",
-            caption: "A recorder colours each channel so you can tell them apart. Press the field, then drag the square or the hue line, and channel 1's strip changes at once. The swatches keep clear of red, orange and blue, the recorder's own signals.",
+            caption: "A recorder colors each channel so you can tell them apart. Press the field, then drag the square or the hue line, and channel 1's strip changes at once. The swatches keep clear of red, orange and blue, the recorder's own signals.",
           },
         }}
       >

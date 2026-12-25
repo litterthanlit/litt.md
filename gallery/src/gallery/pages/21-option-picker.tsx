@@ -8,12 +8,12 @@ import { PRODUCTS } from "../shop";
 export const meta: PageMeta = {
   id: "option-picker",
   title: "Option picker",
-  lede: "One option of a product, such as its size or its colour.",
+  lede: "One option of a product, such as its size or its color.",
   order: 12.02,
   group: "Commerce",
   verbs: ["select"],
   summary:
-    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colours are round swatches, and a value that is sold out stays pickable with a line across it.",
+    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colors are round swatches, and a value that is sold out stays pickable with a line across it.",
   tiers: ["instant"],
 };
 
@@ -37,16 +37,16 @@ const variant = findVariant(product, picks);
   />
 ))}
 
-// When every value has a swatch, they show as circles. The colour is the product's (Shopify's hex).
-<OptionPicker name="Colour" values={colours.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
+// When every value has a swatch, they show as circles. The color is the product's (Shopify's hex).
+<OptionPicker name="Color" values={colors.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
   use: [
     "A product's option: a size, a fit, a finish. Two to five short words are segments. More of them, or long ones such as 30W x 30L, open as a Select.",
-    "A colour or a material, where the swatch is the fastest way to tell values apart. Give every value a swatch.",
+    "A color or a material, where the swatch is the fastest way to tell values apart. Give every value a swatch.",
     "Any value can be sold out among the other picks. optionsFor works that out from the variants.",
   ],
   skip: [
     "A choice that is not a product's option, such as Light or Dark. Use the Segmented control.",
-    "A colour someone mixes freely, not one from a product's list. Use the Color picker.",
+    "A color someone mixes freely, not one from a product's list. Use the Color picker.",
   ],
   keyboard: [
     [["Tab"], "Moves into the option, onto its chosen value, and on to the next option."],
@@ -54,7 +54,7 @@ const variant = findVariant(product, picks);
   ],
   a11y: [
     "Each option is a group of native radios named by the option (\"Size\"), so a screen reader says which option and how many values.",
-    "A swatch's radio is named by its value (\"Sand\"), and the chosen value is written after the option's name, so colour is never the only label.",
+    "A swatch's radio is named by its value (\"Sand\"), and the chosen value is written after the option's name, so color is never the only label.",
     "A sold-out value's name ends in \", sold out\". It stays focusable and pickable, so the reason is found.",
     "The line above the values is read as the option's name alone; the choice is heard once, on the checked radio.",
     "Targets are at least 24px under a mouse and 44px on a touch screen.",
@@ -89,7 +89,7 @@ function OvershirtDemo() {
   return (
     <div className="grid w-fit max-w-full gap-6">
       <OptionPicker
-        name="Colour"
+        name="Color"
         values={[
           { value: "Sand", swatch: { color: "#d9c7a7" } }, // matter-allow: user data, a product's colour
           { value: "Ink", swatch: { color: "#22252b" } }, // matter-allow: user data
@@ -107,7 +107,7 @@ export default function OptionPickerPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="An overshirt's colour and size"
+        title="An overshirt's color and size"
         tier="instant"
         code="OvershirtDemo"
         caption="The chosen value is written after the option's name. Clay and XL are sold out: each keeps its place with a line across it, and choosing one adds the words sold out."

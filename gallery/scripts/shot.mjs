@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
 const port = server.address().port;
 fs.mkdirSync(out, { recursive: true });
 
-const browser = await chromium.launch({ executablePath: fs.existsSync("/opt/pw-browsers/chromium-1194/chrome-linux/chrome") ? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome" : undefined });
+const browser = await chromium.launch();
 const report = [];
 for (const [w, h, label] of [[1440, 900, "desktop"], [390, 844, "phone"]]) {
   for (const theme of ["light", "dark"]) {

@@ -15,11 +15,12 @@
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
  *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a bar of 24
  *   segments with the sources as a listbox that lights each one's share, and one Compact key.
- * - One contract, four bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
- *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Rack, Heat and Plain draw
+ * - Rack, worlds/rack/context-meter.tsx: the sources are the Breakdown's coloured clips, each named beside its square.
+ * - One contract, five bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
+ *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Heat and Plain draw
  *   Press's in their own tokens.
  * - Semantics: a group named "Context"; the percent and its words are text and the parts are a list. Where a world draws a
- *   bar (Press, Device) it is a meter with the share used and the full sentence as its value text and its steps aria-hidden.
+ *   bar (Press, Device, Rack) it is a meter with the share used and the full sentence as its value text and its steps aria-hidden.
  */
 import { byWorld, useMaterial } from "@/motion";
 import { WarningIcon } from "@/components/icons";
@@ -27,6 +28,7 @@ import { Button } from "@/components/button";
 import { ContextMeterDeviceBody } from "@/worlds/device/context-meter";
 import { ContextMeterFlatBody } from "@/worlds/flat/context-meter";
 import { ContextMeterMatteBody } from "@/worlds/matte/context-meter";
+import { ContextMeterRackBody } from "@/worlds/rack/context-meter";
 
 export type ContextSource = {
   /** What it is: "Files", "Conversation", "Tools". */
@@ -63,9 +65,9 @@ export type ContextMeterBodyProps = {
   className: string;
 };
 
-/** A context window: the share used as the one figure, its parts beneath (Press, Device and Matte draw them as a bar). */
+/** A context window: the share used as the one figure, its parts beneath (Press, Device, Rack and Matte draw them as a bar). */
 export function ContextMeter({ sources, limit, onCompact, className = "" }: ContextMeterProps) {
-  const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody, matte: ContextMeterMatteBody });
+  const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody, rack: ContextMeterRackBody, matte: ContextMeterMatteBody });
   const used = sources.reduce((a, s) => a + s.tokens, 0);
   const share = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (

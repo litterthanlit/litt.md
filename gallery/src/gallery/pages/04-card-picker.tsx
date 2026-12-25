@@ -38,7 +38,7 @@ const [delivery, setDelivery] = useState<string | null>(null);
   ]}
 />
 
-// Depth only, when the picture is the choice: covers are your artwork, five colour stops each, dark to light.
+// Depth only, when the picture is the choice: covers are your artwork, five color stops each, dark to light.
 <CoverPicker covers={covers} value={cover} onValueChange={setCover} />`,
   use: [
     "One choice from two to six where each answer carries a picture or a price: a delivery, a plan, an onboarding question.",
@@ -48,7 +48,7 @@ const [delivery, setDelivery] = useState<string | null>(null);
   skip: [
     "A choice with neither a picture nor a price. It needs no box: use the Segmented control, or a CheckboxGroup for several.",
     "More than six options, or a long list. Use a RadioGroup or a Select.",
-    "A product's size or colour. Use the Option picker, which writes the choice after its name and says when it is sold out.",
+    "A product's size or color. Use the Option picker, which writes the choice after its name and says when it is sold out.",
     "Cards that hold links or buttons. A card here is one label around one radio; use Cards beside a RadioGroup.",
   ],
   keyboard: [
@@ -59,7 +59,7 @@ const [delivery, setDelivery] = useState<string | null>(null);
     "A fieldset of native radios named by its legend, or by aria-label when there is none.",
     "A card's radio is named by its title, then described by its line and its detail: Express, Tomorrow by noon, $12.",
     "Pictures are hidden from screen readers, so the title must stand alone.",
-    "The chosen card is told by the width of its ring, never by colour alone, in forced colors too.",
+    "The chosen card is told by the width of its ring, never by color alone, in forced colors too.",
     "A card is at least 64px tall. A disabled card is greyed and skipped by the arrow keys; its line stays readable, since it says why.",
     "aria-invalid draws every hairline in the danger color and marks the radios. Draw the message yourself and link it with aria-describedby.",
   ],

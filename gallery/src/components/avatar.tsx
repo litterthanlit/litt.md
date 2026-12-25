@@ -47,6 +47,15 @@ const FILL: Record<Hue, string> = {
   rose: "bg-data-rose-tint text-data-rose-text",
 };
 
+/* Press: fuller faces with ink letters, so none reads as brown or washed out on the blue. */
+const PRESS_FILL: Record<Hue, string> = {
+  blue: "bg-[color-mix(in_oklab,var(--data-blue)_var(--face-mix),white)] text-(--face-ink)",
+  amber: "bg-[color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_var(--face-mix),white)] text-(--face-ink)",
+  teal: "bg-[color-mix(in_oklab,var(--data-teal)_var(--face-mix),white)] text-(--face-ink)",
+  violet: "bg-[color-mix(in_oklab,var(--data-violet)_var(--face-mix),white)] text-(--face-ink)",
+  rose: "bg-[color-mix(in_oklab,var(--data-rose)_var(--face-mix),white)] text-(--face-ink)",
+};
+
 /* The edge sits on its own layer above the fill and any photo. */
 const EDGE: Record<Hue, string> = {
   blue: "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--data-blue)_24%,transparent),var(--highlight)]",
@@ -173,6 +182,7 @@ export function Avatar({
 }: AvatarProps) {
   const size = useContext(GroupContext)?.size ?? own;
   /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
+  const press = useMaterial() === "press";
   const tone = hueOf(name, byWorld(useMaterial(), { press: 0, matte: 28 }));
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
@@ -193,7 +203,7 @@ export function Avatar({
   const isCompany = company !== undefined && company !== null && company !== false;
   /* A mark on its own white, or grey initials: neither takes a hue. */
   const mark = isCompany && company !== true && !photo;
-  const fill = !isCompany ? FILL[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
+  const fill = !isCompany ? (press ? PRESS_FILL : FILL)[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
 
   return (
     <span
@@ -223,13 +233,13 @@ export function Avatar({
         ) : mark ? (
           <span className="grid size-1/2 place-items-center [&>svg]:size-full">{company}</span>
         ) : (
-          <span className={`matter-trim font-normal ${UNCOVER} ${TEXT[size]}`}>
+          <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}
           </span>
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 rounded-pill ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : EDGE[tone]}`}`}
+          className={`pointer-events-none absolute inset-0 rounded-pill ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : press ? "shadow-(--highlight)" : EDGE[tone]}`}`}
         />
       </span>
       {status && (
