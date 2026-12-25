@@ -17,7 +17,7 @@
  *   needs a Toaster mounted once near the root.
  * - CartSummary: an optional free-shipping Meter in --fg, never a hue ("€12 to free shipping", then "Free shipping"),
  *   the subtotal as a labelled figure at the end of its row, its figure a Rolling number, "Taxes and shipping at
- *   checkout." at the small size in --fg-subtle, and Check out: a primary md button the width of the sheet, the open
+ *   checkout." at the small size in --fg-subtle ("Taxes at checkout." once shipping is free), and Check out: a primary md button the width of the sheet, the open
  *   cart's one accent fill (R6). It goes to checkoutUrl (Shopify's hosted checkout), or runs onCheckout.
  * - Empty: the Empty state, "Your cart is empty", and one secondary action back to the products. No Check out.
  * - CartButton: the header's way in, a ghost button with the bag icon and the count in tabular figures, named "Cart, 3 items".
@@ -174,7 +174,7 @@ export type CartSummaryProps = {
   subtotal: Money;
   /** The subtotal that ships free. Shows a Meter of how far there is to go. */
   freeShippingAt?: Money;
-  /** The words under the subtotal. */
+  /** The words under the subtotal. Left out, they say what is still to come: taxes, and shipping until it is free. */
   note?: ReactNode;
   /** Where Check out goes: the store's checkout page. */
   checkoutUrl?: string;
@@ -194,7 +194,7 @@ export type CartSummaryProps = {
 export function CartSummary({
   subtotal,
   freeShippingAt,
-  note = "Taxes and shipping at checkout.",
+  note,
   checkoutUrl,
   onCheckout,
   checkoutLabel = "Check out",
@@ -204,6 +204,7 @@ export function CartSummary({
   className = "",
 }: CartSummaryProps) {
   const left = freeShippingAt ? Math.max(0, amount(freeShippingAt) - amount(subtotal)) : 0;
+  const toCome = note === undefined ? (freeShippingAt && left === 0 ? "Taxes at checkout." : "Taxes and shipping at checkout.") : note;
   return (
     <div className={"grid w-full gap-4 " + className}>
       {freeShippingAt && (
@@ -222,7 +223,7 @@ export function CartSummary({
             <RollingNumber value={amount(subtotal)} format={moneyFormat(subtotal)} locale={locale} />
           </dd>
         </dl>
-        {note && <p className="text-small text-fg-subtle">{note}</p>}
+        {toCome && <p className="text-small text-fg-subtle">{toCome}</p>}
       </div>
       <Button className="w-full"
         variant="primary"

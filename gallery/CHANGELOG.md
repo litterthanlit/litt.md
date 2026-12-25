@@ -10,6 +10,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away. The sample projects have shorter lines, so no card cuts one off.
 - **added** `chart`: Meter takes `goal`, for a bar where full is good news, so Matte gives no warning.
 - **fixed** `cart`: In Matte, reaching free shipping no longer turns the bar red or says Full.
+- **fixed** `cart`: Once shipping is free, the line under the subtotal says "Taxes at checkout." and no longer promises shipping. A `note` of your own stays as you wrote it.
 - **fixed** `settings`: In Matte, Delete Halo Studio is in the danger colour.
 - **changed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: It is called Header, and its page no longer says it is glass.
 - **fixed** `button`, `plain-button`: In Windows high contrast, Plain's buttons have an edge, so they read as buttons. The ghost stays a bare word.
