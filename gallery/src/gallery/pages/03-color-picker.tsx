@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
 import { ColorPanel, ColorPicker, describeColor, getContrastInk, type ColorSwatch } from "@/components/color-picker";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -208,7 +209,7 @@ function StatesDemo() {
         <ColorPicker label="Label color" value={label} onValueChange={setLabel} swatches={BRAND.slice(0, 5)} aria-invalid={!label} aria-describedby="label-color-note" />
         {/* status-ok: field error */}
         <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : "text-danger")}>
-          {label ? "Shown on every card for this client." : "Choose a color for the client's label."}
+          {label ? "Shown on every card for this client." : <FieldErrorWords>Choose a color for the client's label.</FieldErrorWords>}
         </p>
       </div>
       <div className="grid gap-2">

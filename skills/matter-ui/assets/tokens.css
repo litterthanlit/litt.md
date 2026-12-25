@@ -763,6 +763,7 @@
   --matte-bad: #c81e2b;
   --matte-info: #0957fd;
   --matte-status-warning-mark: #FFB224;
+  --matte-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white and on the ground (3:1) */
   --matte-status-warning-fill: #FFF1C2;
   --matte-status-success-mark: #10A06C;
   --matte-status-success-fill: #E2F4EC;
@@ -850,8 +851,11 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
+  --status-warning-edge: transparent;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #1FA55B;
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: #E3F6EB;
   --status-danger-mark: #E5484D;
   --status-danger-fill: #FDE8E8;
@@ -1393,10 +1397,10 @@
      and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
      border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
   --matte-ground: #0b0b0b;
-  --matte-paper: #171717;
-  --matte-well: #202020;
-  --matte-card-tint: #34363b;
-  --matte-hairline: #242424;
+  --matte-paper: #1a1a1a;
+  --matte-well: #232323;
+  --matte-card-tint: #37393e;
+  --matte-hairline: #272727;
   --matte-line-strong: #333333;
   --matte-line-control: #7c7c7c;
   --matte-ink: #f6f6f6;
@@ -1410,6 +1414,7 @@
   --matte-bad: #f2566b;
   --matte-info: #6b9bff;
   --matte-status-warning-mark: #FFB224;
+  --matte-status-warning-edge: transparent;
   --matte-status-warning-fill: #3A2E0C;
   --matte-status-success-mark: #3EC58F;
   --matte-status-success-fill: #0E2B21;
@@ -1434,10 +1439,10 @@
   --matte-ring: rgba(255, 255, 255, 0.06);
   --matte-key-ring: rgba(255, 255, 255, 0.07);
   --matte-ink-ring: rgba(0, 0, 0, 0.3);
-  --matte-key-white-a: #262626;
-  --matte-key-white-b: #1d1d1d;
-  --matte-chosen-a: #333333;
-  --matte-chosen-b: #333333;
+  --matte-key-white-a: #292929;
+  --matte-key-white-b: #202020;
+  --matte-chosen-a: #363636;
+  --matte-chosen-b: #363636;
   --matte-key-hi: 60%;
   --matte-key-lo: 10%;
   --matte-glow: rgba(255, 255, 255, 0.07);
@@ -1454,8 +1459,8 @@
   --matte-field-edge-hover: color-mix(in srgb, var(--fg) 22%, transparent);
   --matte-field-off: var(--matte-field-off);
   --matte-field-off-edge: var(--matte-field-off-edge);
-  --matte-tray: #202020;
-  --matte-slab: #3a3a3a;
+  --matte-tray: #232323;
+  --matte-slab: #3d3d3d;
   --matte-slab-grip: #a5a5a5;
   --matte-slab-edge: rgba(255, 255, 255, 0.06);
   --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -1486,8 +1491,11 @@
   --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #5aa8f4;
   --status-warning-mark: #FFB224;
+  --status-warning-edge: transparent;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: #0E2E1F;
   --status-danger-mark: #FF6A63;
   --status-danger-fill: #3A1416;
@@ -1981,10 +1989,10 @@
        and links, and four agent hues that show as a 22% tint or a 6px dot. Depth is a 0.5px ring and a top glow, never a
        border. Check 20 holds every text token to WCAG on the surfaces it sits on, in both themes. */
     --matte-ground: #0b0b0b;
-    --matte-paper: #171717;
-    --matte-well: #202020;
-    --matte-card-tint: #34363b;
-    --matte-hairline: #242424;
+    --matte-paper: #1a1a1a;
+    --matte-well: #232323;
+    --matte-card-tint: #37393e;
+    --matte-hairline: #272727;
     --matte-line-strong: #333333;
     --matte-line-control: #7c7c7c;
     --matte-ink: #f6f6f6;
@@ -1998,6 +2006,7 @@
     --matte-bad: #f2566b;
     --matte-info: #6b9bff;
     --matte-status-warning-mark: #FFB224;
+    --matte-status-warning-edge: transparent;
     --matte-status-warning-fill: #3A2E0C;
     --matte-status-success-mark: #3EC58F;
     --matte-status-success-fill: #0E2B21;
@@ -2022,10 +2031,10 @@
     --matte-ring: rgba(255, 255, 255, 0.06);
     --matte-key-ring: rgba(255, 255, 255, 0.07);
     --matte-ink-ring: rgba(0, 0, 0, 0.3);
-    --matte-key-white-a: #262626;
-    --matte-key-white-b: #1d1d1d;
-    --matte-chosen-a: #333333;
-    --matte-chosen-b: #333333;
+    --matte-key-white-a: #292929;
+    --matte-key-white-b: #202020;
+    --matte-chosen-a: #363636;
+    --matte-chosen-b: #363636;
     --matte-key-hi: 60%;
     --matte-key-lo: 10%;
     --matte-glow: rgba(255, 255, 255, 0.07);
@@ -2042,8 +2051,8 @@
     --matte-field-edge-hover: color-mix(in srgb, var(--fg) 22%, transparent);
     --matte-field-off: var(--matte-field-off);
     --matte-field-off-edge: var(--matte-field-off-edge);
-    --matte-tray: #202020;
-    --matte-slab: #3a3a3a;
+    --matte-tray: #232323;
+    --matte-slab: #3d3d3d;
     --matte-slab-grip: #a5a5a5;
     --matte-slab-edge: rgba(255, 255, 255, 0.06);
     --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -2074,8 +2083,11 @@
     --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
     --info: #5aa8f4;
     --status-warning-mark: #FFB224;
+    --status-warning-edge: transparent;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
+    --status-done-mark: var(--fg-muted);
+    --status-now-mark: var(--fg);
     --status-success-fill: #0E2E1F;
     --status-danger-mark: #FF6A63;
     --status-danger-fill: #3A1416;
@@ -2290,8 +2302,11 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2502,8 +2517,11 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2693,8 +2711,11 @@
   --danger: var(--matte-bad);
   --info: var(--matte-info);
   --status-warning-mark: var(--matte-status-warning-mark);
+  --status-warning-edge: var(--matte-status-warning-edge);
   --status-warning-fill: var(--matte-status-warning-fill);
   --status-success-mark: var(--matte-status-success-mark);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--matte-status-success-fill);
   --status-danger-mark: var(--matte-status-danger-mark);
   --status-danger-fill: var(--matte-status-danger-fill);
@@ -3005,8 +3026,11 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--device-status-success-fill);
   --status-danger-mark: var(--device-status-danger-mark);
   --status-danger-fill: var(--device-status-danger-fill);
@@ -3223,8 +3247,11 @@
   --warning: var(--plain-warning);
   --info: var(--plain-info);
   --status-warning-mark: var(--plain-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--plain-status-success-fill);
   --status-danger-mark: var(--plain-status-danger-mark);
   --status-danger-fill: var(--plain-status-danger-fill);
@@ -3416,8 +3443,11 @@
   --danger: var(--rack-danger);
   --info: var(--rack-info);
   --status-warning-mark: var(--rack-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--rack-status-success-fill);
   --status-danger-mark: var(--rack-status-danger-mark);
   --status-danger-fill: var(--rack-status-danger-fill);
@@ -3598,8 +3628,11 @@
   --danger: var(--heat-danger);
   --info: var(--heat-info);
   --status-warning-mark: var(--heat-status-warning-mark);
+  --status-warning-edge: transparent;
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
+  --status-done-mark: var(--fg-muted);
+  --status-now-mark: var(--fg);
   --status-success-fill: var(--heat-status-success-fill);
   --status-danger-mark: var(--heat-status-danger-mark);
   --status-danger-fill: var(--heat-status-danger-fill);

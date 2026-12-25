@@ -259,7 +259,7 @@ function StudioDemo() {
 
 function FilesDemo() {
   const [names, setNames] = useState(["northwind-brief.pdf", "atlas-moodboard.pdf"]);
-  const files: ComposerFile[] = names.map((name, i) => ({ id: name, name, ...(i === 1 ? { progress: 64 } : { size: 2516582 }), onRemove: () => setNames((all) => all.filter((x) => x !== name)) }));
+  const files: ComposerFile[] = names.map((name, i) => ({ id: name, name, ...(i === 1 ? { progress: 64 } : { size: 2516582, progress: 100 }), onRemove: () => setNames((all) => all.filter((x) => x !== name)) }));
   return (
     <div className="grid w-full max-w-md max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:-mx-5">
       <Composer aria-label="Ask about these files" placeholder="Ask about these files" files={files} tools={<Model />} />
@@ -284,10 +284,10 @@ function PhoneChat() {
     <div
       role="group"
       aria-label="A chat on a phone"
-      className="flex h-136 w-full max-w-sm flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0"
+      className="flex h-136 w-full max-w-sm flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1"
     >
       <div className="grid flex-1 content-start gap-4 p-4">
-        <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg">The Halo build failed again. Can you look?</p>
+        <p className="matter-raised max-w-[85%] justify-self-end rounded-surface px-4 py-3 text-body text-fg in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">The Halo build failed again. Can you look?</p>
       </div>
       <div className="px-4 pb-4">
         <Composer placeholder="Message Matter" files={files} tools={<Model />} />

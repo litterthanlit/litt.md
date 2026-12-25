@@ -19,7 +19,9 @@
  * - Corners: rows are rounded-control, and cards are rounded-surface with the cover inset 4px (concentric), and so are
  *   the chips and tags.
  */
-import type { ReactNode } from "react";
+import { byWorld, useMaterial } from "@/motion";
+import { TRAY } from "@/worlds/matte/tag";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
@@ -155,7 +157,7 @@ export type ListProps = {
 
 /* The row fills on hover and on a held touch. The fill is the row's edge: nothing else is drawn around it. */
 const rowFill =
-  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 " +
+  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 " +
   PRESS_FILL;
 
 const rowOpen =
@@ -176,17 +178,28 @@ function RowText({ item }: { item: ListItem }) {
 
 /** One row per item: the title in ink, one grey line under it and one grey value at the end. No cards and no lines between rows; the hover fill shows the row. */
 export function List({ items, onOpen, label, empty = "Nothing here yet.", children, className = "" }: ListProps) {
+  const list = useRef<HTMLUListElement>(null);
+  const none = useRef<HTMLParagraphElement>(null);
+  /* An action such as Archive takes its own row away, and the focus with it: it goes to the same button of the row that
+     moved up, or to the line that says the list is empty. */
+  const held = useRef<{ row: number; action: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!held.current || document.activeElement !== document.body) return;
+    const row = list.current?.children[Math.min(held.current.row, items.length - 1)];
+    const to = row?.querySelector<HTMLElement>(held.current.action ? "[data-row-action]" : "a, button") ?? row?.querySelector<HTMLElement>("a, button");
+    (to ?? none.current)?.focus({ preventScroll: true });
+  }, [items]);
   if (items.length === 0 && !children) {
     return (
-      <p role="status" className={"px-4 py-3 text-small text-fg-subtle " + className}>
+      <p ref={none} tabIndex={-1} role="status" className={"rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-focus px-4 py-3 text-small text-fg-subtle " + className}>
         {empty}
       </p>
     );
   }
   return (
-    <ul data-depth-part="list" data-list-rows="" aria-label={label} className={"grid w-full " + className}>
-      {items.map((item) => (
-        <li key={item.id} className={"group/row flex flex-wrap items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
+    <ul ref={list} data-depth-part="list" data-list-rows="" aria-label={label} onBlur={() => (held.current = null)} className={"grid w-full " + className}>
+      {items.map((item, i) => (
+        <li key={item.id} onFocus={(e) => (held.current = { row: i, action: e.target.hasAttribute("data-row-action") })} className={"group/row flex flex-wrap items-center rounded-control transition-[background-color] duration-(--dur-instant) ease-matter " + rowFill}>
           {item.href ? (
             <a href={item.href} className={rowOpen}>
               <RowText item={item} />
@@ -199,6 +212,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", childr
           {item.action && (
             <button
               type="button"
+              data-row-action=""
               onClick={item.action.onClick}
               aria-label={`${item.action.label} ${item.title}`}
               className={
@@ -248,6 +262,8 @@ export type ProjectCardProps = {
  * checkbox sits above it.
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
+  /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
+  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1.5 mb-1.5 gap-1.5 ${TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
   /* A box that nothing listens to could not be ticked, so there is none. */
   const select = onSelectedChange && (
     <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
@@ -302,7 +318,9 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         <h3 className="truncate text-body font-title text-fg">{project.name}</h3>
         {project.description && <p className="truncate text-small text-fg-subtle">{project.description}</p>}
       </div>
-      <div className="mt-auto flex flex-wrap gap-2 px-3 pt-4 pb-3">
+      {/* The tray sits low in the card and needs its own air above. */}
+      {tray && <div className="h-3 shrink-0" />}
+      <div className={"mt-auto flex flex-wrap " + (tray ? "mt-auto " + tray : "gap-2 px-3 pt-4 pb-3")}>
         <StatusTag status={project.status} />
         {project.tags?.map((t) => (
           <ProjectTag key={t}>{t}</ProjectTag>
@@ -343,6 +361,7 @@ export function ProjectFilters({
   /** Extra classes for the row of chips. */
   className?: string;
 }) {
+  const chosen = byWorld(useMaterial(), { press: "", matte: "in-[[data-material=matte]]:bg-(--matte-chosen-a) in-[[data-material=matte]]:shadow-(--matte-key-shadow)" });
   return (
     <div
       data-depth-part="list"
@@ -364,7 +383,7 @@ export function ProjectFilters({
               "matter-press [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (on
-                ? "bg-surface-3 text-fg"
+                ? "bg-surface-3 text-fg " + chosen
                 : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg")
             }
           >

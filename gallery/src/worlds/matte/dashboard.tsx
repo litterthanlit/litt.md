@@ -15,6 +15,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
+import { ArrowDownIcon, ArrowUpIcon, StatusDot, type StatusTone } from "@/components/icons";
 
 /** The last seven days' deploys, oldest first. The last one is today. */
 const WEEK = [
@@ -34,9 +35,10 @@ const FAILED = { project: "Lumen docs", reason: "The image host didn't answer.",
 const LATEST = [
   { project: "Halo site", state: "Live", when: "2 minutes ago" },
   { project: "Northwind rebrand", state: "Building", when: "9 minutes ago" },
-  { project: "Atlas portfolio", state: "Live", when: "1 hour ago" },
-  { project: "Kassa pitch deck", state: "Live", when: "yesterday" },
+  { project: "Atlas portfolio", state: "In review", when: "yesterday" },
 ];
+
+const DOT: Record<string, StatusTone> = { Live: "success", Building: "info", "In review": "info", Failed: "danger" };
 
 /** The links in the nav. Point them at your own routes. */
 const NAV = [
@@ -160,7 +162,8 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
             {rows.map((r) => (
               <li key={r.project} className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-4 first:border-t-0">
                 <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{r.project}</span>
-                <span className="text-small text-fg-muted">
+                <span className="flex items-center gap-2 text-small text-fg-muted">
+                  <StatusDot tone={DOT[r.state] ?? "neutral"} />
                   {r.state}, {r.when}
                 </span>
               </li>
@@ -233,7 +236,11 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
               <span>{words}</span>
               <span aria-hidden="true" className="invisible">deploys on Wednesday</span>
             </span>
-            <span className={"text-body text-fg-muted " + (day === null ? "" : "invisible")}>{against(total, LAST_WEEK)}</span>
+            {/* More deploys is the good way here. */}
+            <span className={"flex items-center gap-1.5 text-body text-fg-muted " + (day === null ? "" : "invisible")}>
+              {total > LAST_WEEK ? <ArrowUpIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" /> : total < LAST_WEEK ? <ArrowDownIcon size={14} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
+              {against(total, LAST_WEEK)}
+            </span>
           </span>
         </p>
 

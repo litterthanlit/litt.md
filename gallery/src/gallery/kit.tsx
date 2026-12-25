@@ -11,7 +11,7 @@ import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
-import { takeAddress } from "./route";
+import { routeHref, takeAddress } from "./route";
 import { UsedIn } from "./used-in";
 import { isScreen } from "./sections";
 import { Segmented } from "@/components/segmented";
@@ -512,6 +512,12 @@ export function PageTitle({ id, title, lede, className = "" }: { id: string; tit
   );
 }
 
+/** Where a demo's own link goes: a real page of the current world, since a bare "#id" names nothing and opens nothing. */
+export function useDemoHref(id: string): string {
+  const world = useContext(WorldContext);
+  return routeHref(world ? `${world}/${id}` : id);
+}
+
 /** A block's links point at an app's routes. In the gallery they go nowhere, and must not move its own hash. */
 const stayPut = (e: MouseEvent) => {
   if (e.target instanceof Element && e.target.closest("a[href]")) e.preventDefault();
@@ -533,7 +539,7 @@ export function AppFrame({ label, phone = false, bare = false, className = "", c
       data-screen-frame={phone ? "phone" : ""}
       onClickCapture={stayPut}
       className={
-        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
+        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:outline-offset-0 in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         "[&>*]:mx-auto " + // a column narrower than the window sits in its middle, as it would in an app
         (bare ? "" : phone ? "p-4 " : "p-4 sm:p-8 ") +

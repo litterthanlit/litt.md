@@ -229,7 +229,7 @@ export function Inspector<T>({
     setSaved((list) => list.filter((v) => v !== version));
     setStatus("");
     const back = () => setSaved((list) => (list.includes(version) ? list : [...list.slice(0, i), version, ...list.slice(i)]));
-    const shown = toast({ message: `${version.label} deleted`, action: { label: "Undo", keys: "⌘Z", onClick: back } });
+    const shown = toast({ mark: "done", message: `${version.label} deleted`, action: { label: "Undo", keys: "⌘Z", onClick: back } });
     if (!shown) setStatus(`Deleted ${version.label}.`);
     /* The trash key leaves with the version, so focus moves to the list, or to Save once the list is empty. */
     requestAnimationFrame(() => {

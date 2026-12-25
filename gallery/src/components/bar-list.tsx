@@ -107,7 +107,7 @@ const NARROW = "@max-[28rem]:grid-cols-[0.5rem_[lead]_auto_[label]_minmax(0,1fr)
 const ROW = "col-span-full grid min-h-control-md grid-cols-subgrid items-center rounded-control py-2 text-left";
 const PRESS =
   "w-full cursor-pointer [-webkit-tap-highlight-color:transparent] matter-press " +
-  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
+  "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function Row({
@@ -167,7 +167,7 @@ function Row({
       </span>
       {item.delta && (
         <span className={"col-start-[delta] row-start-1 inline-flex items-center gap-1.5 pl-4 text-caption whitespace-nowrap " + TONE[tone]}>
-          {deltaMark(item.delta, tone)}
+          <span className="grid w-3 shrink-0 place-items-center">{deltaMark(item.delta, tone)}</span>
           {item.delta}
           <span className="sr-only">{TONE_WORD[tone]}</span>
         </span>

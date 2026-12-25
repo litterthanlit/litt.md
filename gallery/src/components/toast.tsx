@@ -4,6 +4,8 @@
  *
  * - <Toaster> is a provider plus a portal. Mount it once around the part of the app that fires toasts; children call
  *   useToast(). A bare toast() also works and routes to the Toaster mounted last.
+ * - `mark` says what happened ("done", "working", "failed", "needs-you") as a shape and colour before the words, in a body
+ *   that draws one (Matte). The words still say it. toast.error is "failed" unless told otherwise.
  * - `toast({ message, action })`: the message is one line (it wraps to two at most). The action is one small button, such as
  *   Undo; give it `keys: "⌘Z"` and the key shows beside the label and presses it while the toast is up (never from inside a
  *   text field, which keeps its own undo).
@@ -45,7 +47,7 @@
  *   compact screens it docks at the top edge, --space-2 below the safe-area inset where
  *   the command menu sits; it arrives from above, older toasts peek below the newest,
  *   and a timeout lifts it by --travel. Wider screens have the sheet on the right, so it
- *   docks bottom left. A toast already up moves when a sheet opens, and stays where it is
+ *   docks bottom left, no wider than the room beside the sheet. A toast already up moves when a sheet opens, and stays where it is
  *   until the stack empties, so it never jumps back when the sheet closes. Pressing a
  *   toast never closes the dialog under it.
  * - coarse (a finger): the front toast follows a sideways drag one to one, through
@@ -85,6 +87,8 @@ import { Button } from "@/components/button";
 export type ToastOptions = {
   /** What happened, in one line. It wraps to two lines at most. */
   message: ReactNode;
+  /** What happened, as a mark at the start, in a world that draws one (Matte): a green check ("done"), a blue half disc ("working"), a red cross ("failed") or a yellow triangle ("needs-you"). Without it a toast is plain; toast.error is "failed". The words still have to say it. */
+  mark?: "done" | "working" | "failed" | "needs-you";
   /** One small button on the right, such as Undo. Pressing it runs onClick and dismisses the toast. `keys` ("⌘Z") shows the key beside the label and presses it from the keyboard while the toast is up. */
   action?: { label: string; onClick: () => void; keys?: string };
 };
@@ -120,6 +124,8 @@ export type ToastBodyProps = {
   /** The responsive tier, for what fades with the stack. */
   move: Transition;
   message: ReactNode;
+  /** What happened, for a body that draws a mark for it. */
+  mark?: ToastOptions["mark"];
   action?: { label: string; onClick: () => void; keys?: string };
   /** Runs the action, then dismisses. */
   onAction: () => void;
@@ -246,7 +252,7 @@ function ToasterRoot({ children }: { children?: ReactNode }) {
     const id = `toast-${++counter.current}`;
     /* An error with no action still needs a way out for a mouse: Dismiss, which does nothing but close it. */
     const action = options.action ?? (error ? { label: "Dismiss", onClick: () => {} } : undefined);
-    setItems((list) => [...list, { ...options, action, error, id }]);
+    setItems((list) => [...list, { ...options, mark: options.mark ?? (error ? "failed" : undefined), action, error, id }]);
     return id;
   }, []);
   const fail = useCallback((options: ToastOptions) => push(options, true), [push]);
@@ -424,7 +430,8 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
           ? "inset-x-gutter top-[calc(var(--space-2)+env(safe-area-inset-top,0px))] mx-auto max-w-[40rem] "
           : compact
             ? "inset-x-gutter bottom-[calc(var(--space-4)+env(safe-area-inset-bottom,0px))] mx-auto max-w-[40rem] "
-            : (docked ? "left-6 " : "right-6 ") + "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] w-90 ") +
+            : /* Docked, it also stops short of the 25rem sheet, which on a narrow window reaches past the usual width. */
+            (docked ? "left-6 w-[min(22.5rem,calc(100vw-25rem-2.5rem))] " : "right-6 w-90 ") + "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] ") +
         /* A modal dialog turns the body's pointer events off; the toast's action still has to be pressed. */
         (count === 0 ? "pointer-events-none" : "pointer-events-auto")
       }
@@ -613,6 +620,7 @@ function ToastView({
       showContent={showContent}
       move={matte ? calm.menuIn : move}
       message={item.message}
+      mark={item.mark}
       action={item.action}
       onAction={() => {
         item.action?.onClick();

@@ -22,9 +22,9 @@
  * - Motion: none, apart from the jump back, which is the browser's own smooth scroll.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useMotionDial } from "@/motion";
+import { byWorld, useMaterial, useMotionDial } from "@/motion";
 import { Button } from "@/components/button";
-import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon, WarningIcon } from "@/components/icons";
+import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon, StatusIcon, WarningIcon } from "@/components/icons";
 
 export type LogLevel = "debug" | "info" | "success" | "warn" | "error";
 
@@ -94,6 +94,8 @@ export function LogView({
   className = "",
 }: LogViewProps) {
   const { reduced } = useMotionDial();
+  /* Matte sits the failing line on pale red; a warning keeps only its mark. */
+  const failed = byWorld<{ row: string; text: string; mark: ReactNode } | null>(useMaterial(), { press: null, matte: { row: " bg-danger-fill", text: "text-fg", mark: <StatusIcon status="failed" size={12} aria-hidden="true" className="text-danger-mark" /> } });
   const lines = useMemo(() => (allLines.length > maxLines ? allLines.slice(-maxLines) : allLines), [allLines, maxLines]);
   const firstNumber = allLines.length - lines.length + 1;
   const scroller = useRef<HTMLDivElement>(null);
@@ -186,14 +188,14 @@ export function LogView({
             {lines.map((line, i) => {
               const level = line.level ?? "info";
               return (
-                <li key={line.id ?? firstNumber + i} className="flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]">
+                <li key={line.id ?? firstNumber + i} className={"flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]" + (level === "error" && failed ? failed.row : "")}>
                   {/* The gutter: the number, then a 12px cell for the level's mark. */}
                   <span aria-hidden="true" className="flex shrink-0 items-baseline gap-1.5 select-none">
                     {lineNumbers && <span className="w-(--log-gutter) text-right text-caption text-fg-subtle tabular-nums">{firstNumber + i}</span>}
-                    <span className="inline-grid w-3 translate-y-0.5 place-items-center">{MARK[level]}</span>
+                    <span className="inline-grid w-3 translate-y-0.5 place-items-center">{level === "error" && failed ? failed.mark : MARK[level]}</span>
                   </span>
                   {timeWidth > 0 && <span className="w-(--log-time) shrink-0 text-right text-caption text-fg-subtle tabular-nums">{line.time}</span>}
-                  <span className={"min-w-0 grow " + TEXT[level] + " " + (wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre")}>
+                  <span className={"min-w-0 grow " + (level === "error" && failed ? failed.text : TEXT[level]) + " " + (wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre")}>
                     {SAID[level] && <span className="sr-only select-none">{SAID[level]}</span>}
                     {line.text}
                   </span>

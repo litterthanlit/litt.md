@@ -553,7 +553,7 @@ type Billing = "monthly" | "yearly" | "lifetime";
 
 const PLANS: Record<Billing, { label: string; amount: string; per: string; note: string }> = {
   monthly: { label: "Monthly", amount: "$9", per: "a month", note: "Billed every month. Stop any time." },
-  yearly: { label: "Yearly", amount: "$84", per: "a year", note: "Two months free, billed once a year." },
+  yearly: { label: "Yearly", amount: "$90", per: "a year", note: "Two months free, billed once a year." },
   lifetime: { label: "Lifetime", amount: "$249", per: "once", note: "Yours for good, every future issue." },
 };
 

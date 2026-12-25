@@ -35,8 +35,8 @@ export type ToolCallStatus = "running" | "done" | "failed" | "waiting" | "denied
 /** The mark each status draws. Literal strings, so Tailwind sees every class. */
 const MARK: Record<ToolCallStatus, StepStatus> = { running: "running", done: "done", failed: "failed", waiting: "pending", denied: "skipped", stopped: "skipped" };
 const TONE: Record<ToolCallStatus, string> = {
-  running: "text-fg",
-  done: "text-fg-muted",
+  running: "text-now-mark",
+  done: "text-done-mark",
   failed: "text-danger-mark",
   waiting: "text-fg-subtle",
   denied: "text-fg-subtle",
@@ -312,8 +312,39 @@ export function ToolCallGroup({ summary, children, className = "" }: ToolCallGro
 /** The apps a call can name, each drawn as a built-in monochrome mark. */
 export type ToolBrand = "github" | "linear" | "figma" | "slack" | "postgres" | "terminal" | "browser" | "notion";
 
-/** A crisp 16px monochrome mark for a tool (currentColor, no external assets). Decorative: the tool's name sits beside it. */
-export function ToolLogo({ brand }: { brand: ToolBrand }) {
+const MARKS = {
+  figma: {
+    mono: "M15.852 8.981h-4.588V0h4.588c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.491-4.49 4.491zM12.735 7.51h3.117c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-3.117V7.51zm0 1.471H8.148c-2.476 0-4.49-2.014-4.49-4.49S5.672 0 8.148 0h4.588v8.981zm-4.587-7.51c-1.665 0-3.019 1.355-3.019 3.019s1.354 3.02 3.019 3.02h3.117V1.471H8.148zm4.587 15.019H8.148c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h4.588v8.98zM8.148 8.981c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h3.117V8.981H8.148zM8.172 24c-2.489 0-4.515-2.014-4.515-4.49s2.014-4.49 4.49-4.49h4.588v4.441c0 2.503-2.047 4.539-4.563 4.539zm-.024-7.51a3.023 3.023 0 0 0-3.019 3.019c0 1.665 1.365 3.019 3.044 3.019 1.705 0 3.093-1.376 3.093-3.068v-2.97H8.148zm7.704 0h-.098c-2.476 0-4.49-2.014-4.49-4.49s2.014-4.49 4.49-4.49h.098c2.476 0 4.49 2.014 4.49 4.49s-2.014 4.49-4.49 4.49zm-.097-7.509c-1.665 0-3.019 1.355-3.019 3.019s1.355 3.019 3.019 3.019h.098c1.665 0 3.019-1.355 3.019-3.019s-1.355-3.019-3.019-3.019h-.098z",
+    box: "0 0 256 384",
+    colour: [
+      ["#0acf83", "M64 384c35.328 0 64-28.672 64-64v-64H64c-35.328 0-64 28.672-64 64s28.672 64 64 64"], // matter-allow: color
+      ["#a259ff", "M0 192c0-35.328 28.672-64 64-64h64v128H64c-35.328 0-64-28.672-64-64"], // matter-allow: color
+      ["#f24e1e", "M0 64C0 28.672 28.672 0 64 0h64v128H64C28.672 128 0 99.328 0 64"], // matter-allow: color
+      ["#ff7262", "M128 0h64c35.328 0 64 28.672 64 64s-28.672 64-64 64h-64z"], // matter-allow: color
+      ["#1abcfe", "M256 192c0 35.328-28.672 64-64 64s-64-28.672-64-64s28.672-64 64-64s64 28.672 64 64"], // matter-allow: color
+    ],
+  },
+  slack: {
+    mono: "M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z",
+    box: "0 0 256 256",
+    colour: [
+      ["#e01e5a", "M53.841 161.32c0 14.832-11.987 26.82-26.819 26.82S.203 176.152.203 161.32c0-14.831 11.987-26.818 26.82-26.818H53.84zm13.41 0c0-14.831 11.987-26.818 26.819-26.818s26.819 11.987 26.819 26.819v67.047c0 14.832-11.987 26.82-26.82 26.82c-14.83 0-26.818-11.988-26.818-26.82z"], // matter-allow: color
+      ["#36c5f0", "M94.07 53.638c-14.832 0-26.82-11.987-26.82-26.819S79.239 0 94.07 0s26.819 11.987 26.819 26.819v26.82zm0 13.613c14.832 0 26.819 11.987 26.819 26.819s-11.987 26.819-26.82 26.819H26.82C11.987 120.889 0 108.902 0 94.069c0-14.83 11.987-26.818 26.819-26.818z"], // matter-allow: color
+      ["#2eb67d", "M201.55 94.07c0-14.832 11.987-26.82 26.818-26.82s26.82 11.988 26.82 26.82s-11.988 26.819-26.82 26.819H201.55zm-13.41 0c0 14.832-11.988 26.819-26.82 26.819c-14.831 0-26.818-11.987-26.818-26.82V26.82C134.502 11.987 146.489 0 161.32 0s26.819 11.987 26.819 26.819z"], // matter-allow: color
+      ["#ecb22e", "M161.32 201.55c14.832 0 26.82 11.987 26.82 26.818s-11.988 26.82-26.82 26.82c-14.831 0-26.818-11.988-26.818-26.82V201.55zm0-13.41c-14.831 0-26.818-11.988-26.818-26.82c0-14.831 11.987-26.818 26.819-26.818h67.25c14.832 0 26.82 11.987 26.82 26.819s-11.988 26.819-26.82 26.819z"], // matter-allow: color
+    ],
+  },
+};
+
+/** A crisp 16px mark for a tool, monochrome in currentColor (no external assets). Decorative: the tool's name sits beside it. */
+export function ToolLogo({
+  brand,
+  colored = false,
+}: {
+  brand: ToolBrand;
+  /** Figma and Slack in their own colours. Other marks stay in currentColor. */
+  colored?: boolean;
+}) {
   switch (brand) {
     case "github":
       return (
@@ -328,21 +359,19 @@ export function ToolLogo({ brand }: { brand: ToolBrand }) {
         </svg>
       );
     case "figma":
-      return (
-        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" aria-hidden="true">
-          <path d="M6.25 2h1.75v3.5H6.25a1.75 1.75 0 1 1 0-3.5Z" />
-          <path d="M8 2h1.75a1.75 1.75 0 1 1 0 3.5H8V2Z" />
-          <path d="M6.25 5.5H8V9H6.25a1.75 1.75 0 1 1 0-3.5Z" />
-          <circle cx="9.75" cy="7.25" r="1.75" />
-          <path d="M6.25 9H8v1.75a1.75 1.75 0 1 1-1.75-1.75Z" />
+    case "slack": {
+      // Figma and Slack paths: Simple Icons 13.21.0 (mono) and gilbarbara/logos (colour), both CC0. The marks belong to their owners.
+      const mark = MARKS[brand];
+      return colored ? (
+        <svg viewBox={mark.box} width={15} height={15} aria-hidden="true">
+          {mark.colour.map(([fill, d]) => <path key={d} fill={fill} d={d} />)}
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" width={15} height={15} fill="currentColor" aria-hidden="true">
+          <path d={mark.mono} />
         </svg>
       );
-    case "slack":
-      return (
-        <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden="true">
-          <path d="M6 2.5v11M10 2.5v11M2.5 6h11M2.5 10h11" />
-        </svg>
-      );
+    }
     case "postgres":
       return (
         <svg viewBox="0 0 16 16" width={15} height={15} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

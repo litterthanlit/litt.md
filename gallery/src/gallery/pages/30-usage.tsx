@@ -21,27 +21,27 @@ const WINDOWS: UsageWindow[] = [
   {
     id: "5h",
     label: "5h",
-    usedPct: 42,
-    summary: "84k of 200k tokens",
+    usedPct: 43,
+    summary: "1.7M of 4M tokens",
     reset: "Resets in 2h 14m",
     back: "Back to full in 2 hours",
     items: [
-      { label: "Coding", amount: "49k", share: 58 },
-      { label: "Tool calls", amount: "22k", share: 26 },
-      { label: "Search", amount: "13k", share: 16 },
+      { label: "Coding", amount: "990k", share: 58 },
+      { label: "Tool calls", amount: "440k", share: 26 },
+      { label: "Search", amount: "270k", share: 16 },
     ],
   },
   {
     id: "week",
     label: "Week",
     usedPct: 68,
-    summary: "612k of 900k tokens",
+    summary: "16.3M of 24M tokens",
     reset: "Resets Mon 00:00",
     back: "Back to full on Monday",
     items: [
-      { label: "Coding", amount: "368k", share: 60 },
-      { label: "Tool calls", amount: "152k", share: 25 },
-      { label: "Search", amount: "92k", share: 15 },
+      { label: "Coding", amount: "9.8M", share: 60 },
+      { label: "Tool calls", amount: "4.1M", share: 25 },
+      { label: "Search", amount: "2.4M", share: 15 },
     ],
   },
 ];
@@ -51,13 +51,13 @@ const NEAR_LIMIT_WINDOWS: UsageWindow[] = [
     id: "5h",
     label: "5h",
     usedPct: 94,
-    summary: "188k of 200k tokens",
+    summary: "3.76M of 4M tokens",
     reset: "Resets in 18m",
     back: "More in 18 minutes",
     items: [
-      { label: "Coding", amount: "122k", share: 65 },
-      { label: "Tool calls", amount: "44k", share: 23 },
-      { label: "Search", amount: "22k", share: 12 },
+      { label: "Coding", amount: "2.44M", share: 65 },
+      { label: "Tool calls", amount: "870k", share: 23 },
+      { label: "Search", amount: "450k", share: 12 },
     ],
   },
 ];
@@ -116,7 +116,7 @@ export default function UsagePage() {
         title="Near the limit"
         tier="expressive"
         code="NearLimitDemo"
-        caption={matte ? "The words carry it: 6% left, and when there is more. The number stays in ink, because running low is not an error." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
+        caption={matte ? "A yellow triangle stands before the words, and the words carry it: 6% left, and when there is more. The parts keep their colours, so you still see what used it. At nothing left it says Full and the triangle is red." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
       >
         <NearLimitDemo />
       </Stage>

@@ -22,10 +22,10 @@ import { DeploymentMatteBody } from "@/worlds/matte/deployment";
 /* ----------------------------------------------------------------- data */
 
 /** The deploy. Point the links at your routes. */
-const DEPLOY = { id: "8f2ka1c", project: "Halo site", domain: "halo.studio" };
+const DEPLOY = { id: "7be04d1", branch: "main", project: "Halo site", domain: "halo.studio" };
 
 /** Why a build failed, in one sentence, as Matte says it. Take yours from the error. */
-const REASON = "An image is missing on the home page.";
+const REASON = "The home page needs hero.png, and it was not found.";
 
 /** The steps, each one the lines of the script it covers: [first line, one past the last]. */
 const STEPS = [
@@ -37,16 +37,16 @@ const STEPS = [
 
 /** The build's output, in order. useBuild plays it; replace it with your build's stream. */
 const SCRIPT: LogLine[] = [
-  { text: "Cloning github.com/halo-studio/site (branch main, commit 8f2ka1c)" },
+  { text: "Cloning github.com/halo-studio/site (branch main, commit 7be04d1)" },
   { text: "Restored build cache from the last deploy" },
   { text: 'Running "npm ci"' },
   { text: "added 412 packages in 6s", level: "debug" },
   { text: 'Running "npm run build"' },
-  { text: "▲ Next.js 16.3.6" },
+  { text: "▲ Next.js 16.5.3 (Turbopack)" },
   { text: "Creating an optimized production build ..." },
   { text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
   { text: "✓ Compiled successfully in 13.8s" },
-  { text: "Generating static pages (12/12)" },
+  { text: "✓ Generating static pages using 3 workers (12/12) in 1.6s" },
   { text: "Uploading build output: 38 files, 2.1 MB" },
   { text: "Assigning domains: halo.studio, www.halo.studio" },
   { text: "Build completed in 29s. halo.studio is live.", level: "success" },
@@ -106,6 +106,9 @@ export type DeploymentProps = {
 
 export type DeploymentBodyProps = {
   project: string;
+  /** The branch being built, and the commit. */
+  branch: string;
+  commit: string;
   /** Where it goes live. */
   domain: string;
   /** Why it failed, in one sentence. */
@@ -146,6 +149,8 @@ export function Deployment({ failsAt }: DeploymentProps) {
   return (
     <Body
       project={DEPLOY.project}
+      branch={DEPLOY.branch}
+      commit={DEPLOY.id}
       domain={DEPLOY.domain}
       reason={REASON}
       state={state}
@@ -191,7 +196,7 @@ function DeploymentPressBody({ project, state, at, lines, cancel, redeploy, visi
                   status={past ? "done" : current ? (state === "Failed" ? "failed" : state === "Cancelled" ? "skipped" : "running") : "pending"}
                   size={14}
                   aria-hidden="true"
-                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-fg-muted" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-fg") : "text-fg-subtle")}
+                  className={"shrink-0 forced-colors:text-[CanvasText] " + (past ? "text-done-mark" : current ? (state === "Failed" ? "text-danger-mark" : state === "Cancelled" ? "text-fg-subtle" : "text-now-mark") : "text-fg-subtle")}
                 />
                 <span className={past ? "text-fg" : current ? "font-title text-fg" : "text-fg-subtle"}>{step.label}</span>
                 <span className="sr-only">{past ? ", done" : current ? (state === "Failed" ? ", failed" : state === "Cancelled" ? ", stopped" : ", now") : ", waiting"}</span>

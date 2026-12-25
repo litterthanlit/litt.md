@@ -5,7 +5,7 @@
  * - Radix Dialog is the accessibility layer (focus trap, Esc, focus return, the page held still behind it).
  *   Everything visual is ours.
  * - Layer: the whole screen. A solid canvas scrim that only fades (instant tier), so the image sits on the theme's
- *   own ground in light and dark and the page behind is a trace. No blur, no glass: the image is the surface.
+ *   own ground in light and dark and none of the page shows through. No blur, no glass: the image is the surface.
  * - Image: as large as the screen allows less the bars, at its own shape, in a Media frame (the surface radius and the
  *   hairline, surface-2 while it loads, its words when it fails). Pass width and height so the frame has its shape
  *   before the image arrives; without them it takes the image's own once it loads.

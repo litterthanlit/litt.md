@@ -4,12 +4,14 @@
  * - A 2px line in ink with round joins, ending in a small dot ringed in the surface color. A hued line takes its hue;
  *   the quiet one is full ink, not a grey.
  * - An optional dashed 1px baseline. No ground, no fill.
+ * - Pointing, dragging or arrowing along it says each value in the shared label (tooltip.tsx).
  * - In fun mode (motion/fun.tsx) the line draws itself and the dot lands as the pen reaches it.
  */
 import { useState } from "react";
 import { motion } from "motion/react";
 import { useFun } from "@/motion";
 import type { SparklineBodyProps } from "@/components/sparkline";
+import { PointReader } from "./tooltip";
 
 const STROKE = 2; // the line's width
 const DOT = 3.5; // the dot's radius: 7px across
@@ -20,7 +22,7 @@ const DASH = "4 3";
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Matte: an ink line on the paper. */
-export function SparklineMatteBody({ boxRef, width, height, text, data, at, goal, tone, hued, ring, className }: SparklineBodyProps) {
+export function SparklineMatteBody({ boxRef, width, height, label, points, text, data, at, goal, tone, hued, ring, className }: SparklineBodyProps) {
   const stroke = hued ? tone.line : "stroke-fg";
   const n = data.length;
   const top = AIR + STROKE / 2;
@@ -94,6 +96,7 @@ export function SparklineMatteBody({ boxRef, width, height, text, data, at, goal
             ))}
         </svg>
       )}
+      {width > 0 && <PointReader label={label} points={points.map((p, i) => ({ ...p, x: x(i) / width, end: n > 1 ? (x(i) + (x(1) - x(0)) / 2) / width : 1 }))} />}
     </div>
   );
 }

@@ -49,6 +49,7 @@
  *     dots it reaches, and lets go of each one as it leaves. The ring and the tooltip work as they always do.
  *   At rest it is the static Heatmap exactly. Reduced motion turns all of it off.
  */
+import { CHIP } from "@/worlds/matte/tooltip";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, spring, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import { byWorld, countText, FUN_SPRINGS, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
@@ -768,8 +769,11 @@ function Legend({ fills, cell, shape }: { fills: readonly string[]; cell: number
 
 /* ----------------------------------------------------------------- tooltip */
 
+const TIP = "rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:px-3 in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-float in-[[data-material=flat],[data-material=matte]]:inset-shadow-none";
+
 /** The chart's tooltip look: solid surface-3, shadow-tooltip, above the dot and kept inside the heatmap. */
 function Tip({ cx, markTop, width, children }: { cx: number; markTop: number; width: number; children: ReactNode }) {
+  const look = byWorld(useMaterial(), { press: TIP, matte: CHIP });
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
@@ -783,7 +787,7 @@ function Tip({ cx, markTop, width, children }: { cx: number; markTop: number; wi
     <div aria-hidden="true" className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full" style={{ left, top: markTop - 8 }}>
       <motion.div
         ref={ref}
-        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:px-3 in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-float in-[[data-material=flat],[data-material=matte]]:inset-shadow-none"
+        className={"origin-bottom " + look}
         initial={{ opacity: 0, scale: 0.98, y: travel / 4 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: enter }}
         exit={{ opacity: 0, scale: 0.98, transition: exit }}

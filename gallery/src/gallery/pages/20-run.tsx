@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Button } from "@/components/button";
+import { useMaterial } from "@/motion";
 import { Run } from "@/components/run";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask, END } from "../crew-task";
@@ -67,10 +69,13 @@ const DONE_STEPS = [
 ];
 
 function EndsDemo() {
+  const [again, setAgain] = useState(false);
+  /* Matte says why it failed in one line and offers Try again. */
+  const why = useMaterial() === "matte" ? "Two tests failed." : undefined;
   return (
     <div className="grid w-full max-w-md gap-4">
       <Run state="done" steps={DONE_STEPS} answer={ANSWER} />
-      <Run state="failed" steps={DONE_STEPS.slice(0, 2)} />
+      <Run state={again ? "working" : "failed"} steps={DONE_STEPS.slice(0, 2)} answer={again ? undefined : why} onRetry={() => setAgain(true)} />
     </div>
   );
 }

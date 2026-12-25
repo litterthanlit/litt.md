@@ -86,6 +86,8 @@
   --color-warning-mark: var(--status-warning-mark);
   --color-warning-fill: var(--status-warning-fill);
   --color-success-mark: var(--status-success-mark);
+  --color-done-mark: var(--status-done-mark);
+  --color-now-mark: var(--status-now-mark);
   --color-success-fill: var(--status-success-fill);
   --color-danger-mark: var(--status-danger-mark);
   --color-danger-fill: var(--status-danger-fill);

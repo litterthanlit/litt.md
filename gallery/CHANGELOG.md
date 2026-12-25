@@ -6,6 +6,58 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `stat`: Quick changes no longer leave a digit blank.
+- **fixed** `matte-stat`: The arrow stays on the first line.
+- **fixed** `chart`, `matte-chart`, `plain-chart`, `rack-chart`: Two bar series are ink and grey, so they can be told apart.
+- **fixed** `usage`: Near a limit the parts keep their colours and a triangle warns.
+- **fixed** `deployment`: The reason matches the log.
+- **fixed** `team`, `dashboard`: Times and states agree with Activity and Projects.
+- **fixed** `activity`: Faces sit level with the first line.
+- **fixed** `settings`: Labels are one size.
+- **fixed** `list`: Focus moves to the next row when one goes; Matte's filter, hover and Review mark show.
+- **fixed** `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: "No change" lines up; Matte's hover shows.
+- **fixed** `cohort-grid`, `states`, `press-cohort-grid`, `flat-cohort-grid`, `device-cohort-grid`, `plain-cohort-grid`, `rack-cohort-grid`, `heat-cohort-grid`, `matte-cohort-grid`: Matte's cards have their edge.
+- **fixed** `avatar`: The "+23" count shows on Matte's grey.
+- **fixed** `matte-steps`: Every step's name starts under its own piece.
+- **fixed** `matte-confirm`: The slab passes under the words, so they stay readable.
+- **fixed** `parallel-agents`, `flat-parallel-agents`, `matte-parallel-agents`: Deny and Allow sit evenly in the tint, and the dividing line is straight.
+- **fixed** `approval`, `flat-approval`, `matte-approval`: The line on who asked has room and starts with a capital.
+- **fixed** `file-changes`, `flat-file-changes`, `matte-file-changes`: A deleted file shows only the lines removed.
+- **fixed** `agent`: After Not yet nothing says the site is going live, Undo's focus ring is whole, and Matte's phone run list is white.
+- **fixed** `code-block`: In Matte on a phone, a diff's bands reach both edges.
+- **fixed** `combobox`: Its label matches each world's Input.
+- **fixed** `form`: Matte's submit answer uses the same filled marks as its fields.
+- **fixed** `time-scrubber`, `log-view`, `states`, `breakdown`, `distribution`: Matte's looks install and type check in every world.
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every world sets an edge for its yellow mark, and only Matte's shows, by day. Matte's dark cards, wells and keys are a step lighter, so they stand off the ground.
+- **changed** `icons`: One set of marks: a check for done, a half disc for working, a triangle for needs you, a cross for failed. The triangle can take a darker edge.
+- **added** `run`, `matte-run`, `run-list`, `matte-run-list`: In Matte a failed run says why in one line and offers Try again, progress is blue, and the first run that needs you is on pale yellow.
+- **added** `parallel-agents`, `matte-parallel-agents`: In Matte the crew uses the one set of marks, tints the one that needs you and says what its question touches.
+- **added** `approval`, `matte-approval`, `press-approval`, `flat-approval`, `device-approval`, `plain-approval`, `rack-approval`, `heat-approval`: In Matte the question is plain words, the exact command is under it, and chips say what it may touch.
+- **changed** `context-meter`, `matte-context-meter`: A window of a million tokens reads as 1M. Past 90% Matte asks "Nearly full. Sum it up?".
+- **changed** `code-block`, `matte-code-block`, `file-changes`, `matte-file-changes`: In Matte removed lines are on pale red and added lines on pale green, and a kept file has the done mark.
+- **changed** `tag`, `matte-tag`, `thinking`, `matte-thinking`, `message`, `matte-message`, `agent`, `press-thinking`, `flat-thinking`, `device-thinking`, `plain-thinking`, `rack-thinking`, `heat-thinking`: In Matte a status tag has its mark, the agent's answer is ink, its working lines are grey, and the run menu shows each run's mark.
+- **changed** `toast`, `matte-toast`: A toast can say what happened with a `mark`: done, working, failed or needs you. Matte draws it before the words.
+- **changed** `steps`, `press-steps`, `flat-steps`, `device-steps`, `plain-steps`, `rack-steps`, `heat-steps`, `matte-steps`: Matte draws steps as a row of low pieces with their names under them; the other worlds look as before.
+- **changed** `file-drop`, `press-file-drop`, `flat-file-drop`, `device-file-drop`, `plain-file-drop`, `rack-file-drop`, `heat-file-drop`, `matte-file-drop`, `composer`, `matte-composer`: Matte marks each file as in, going up or failed, and edges the well red when a file is refused.
+- **fixed** `time-scrubber`, `matte-time-scrubber`: In Matte a failure stands above the needle, so the needle no longer hides it.
+- **added** `confirm`, `press-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: A `danger` slide for deleting, which Matte fills with red.
+- **fixed** `input`, `matte-input`, `checkbox`, `press-checkbox`, `flat-checkbox`, `device-checkbox`, `plain-checkbox`, `rack-checkbox`, `heat-checkbox`, `matte-checkbox`, `code-input`, `token-input`, `number-field`, `form`, `press-form`, `flat-form`, `device-form`, `plain-form`, `rack-form`, `heat-form`, `matte-form`: Matte shows every field error the same way: a red edge, a small cross and the words.
+- **fixed** `team`, `settings`: An error leaves once the value is right, not at the first key.
+- **changed** `cart`, `inspector`, `agent-workspace`, `collection`, `product`: Their toasts say what happened.
+- **changed** `projects`, `dashboard`: Matte puts a status dot beside each status word, and a change has a green or red arrow. The demo figures, dates and statuses agree with each other.
+- **added** `stat`, `matte-stat`: `good` says which way is good news, and Matte colours the arrow.
+- **changed** `log-view`, `matte-log-view`, `deployment`: In Matte the failing line is on pale red, and Deployment shows its branch and commit as chips.
+- **added** `gauge`, `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `heat-gauge`, `matte-gauge`: `limit` marks a value that counts toward a limit, and Matte warns near it.
+- **changed** `chart`, `matte-chart`, `usage`: Matte turns yellow in the last tenth of a limit and red at it, with words.
+- **changed** `avatar`, `matte-avatar`, `activity`: Matte spreads people's colours better, and Activity shows faces.
+- **added** `sparkline`, `matte-sparkline`: `labels` names each value, and Matte says it on hover, touch and arrow keys.
+- **changed** `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `heatmap`, `matte-heatmap`, `range-chart`, `press-range-chart`, `flat-range-chart`, `device-range-chart`, `plain-range-chart`, `rack-range-chart`, `heat-range-chart`, `matte-range-chart`, `tooltip`, `matte-tooltip`, `distribution`, `matte-distribution`: Matte's charts share one small ink label, and each part of a distribution has its own colour.
+- **added** `states`, `matte-states`: Matte draws quiet blocks on empty and error screens, and `search` marks a search that found nothing.
+- **changed** `list`, `matte-list`, `hover-card`: Matte holds a project card's status and tags as white chips in a grey tray.
+- **fixed** `agent`, `agent-workspace`, `deployment`, `usage`, `click-wheel`, `depth-context`, `device-click-wheel`: The examples tell one story on Next.js 16.5.3 with real build output, a 1M context window and limits that fit the month.
+- **fixed** `tool-call`: Figma and Slack have their real marks, and `ToolLogo` takes `colored` for their own colours.
+- **changed** `sources`, `code-block`, `file-changes`, `log-view`, `time-scrubber`: The examples use links that open and facts that can be checked.
+- **fixed** `segmented`, `heat-segmented`: Heat's chosen segment keeps both chevrons where the cells are narrow.
 - **changed** `matter`, `matte-matter`, `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`, `input`, `matte-input`, `select`, `matte-select`, `code-input`: in Matte the blue ring is for the keyboard. Clicking into a field, or picking from a menu with the mouse, lights nothing up; a field's edge turns a firmer grey and the next Tab or arrow brings the ring back. `<html>` carries `data-hand` for it.
 - **changed** `context-meter`, `matte-context-meter`: Matte draws what fills the context as one low bar in four colours with a line of names. Point at a part, touch it or arrow to it, and the big number becomes its share.
 - **fixed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Matte's teal is a real green teal, so it no longer matches violet.
@@ -46,7 +98,14 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `tool-call`: The output well shows in Matte.
 - **fixed** `run-list`: The ask wraps to two lines.
 - **fixed** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: Focus stays in the thread when Retry starts the turn again.
-- **fixed** `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`: Going into a filled field selects its value, so typing replaces it.
+- **fixed** `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`, `matte-input`, `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `plain-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`, `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`, `settings`: Going into a filled number field, combobox, date field, colour field or settings name selects its value, every time you come back to it, so typing replaces it. Input on its own does not select on entry.
+- **fixed** `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Clicking the field again after a pick selects the value, so typing replaces it.
+- **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: A date in words keeps its year when left unchanged or edited.
+- **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu on a button at the end of its block lines up with the button's end.
+- **fixed** `table`, `rack-table`, `heat-table`: The first header cell keeps the header's colour when scrolled sideways, and the held column has a divider in forced colours.
+- **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: Beside a right-hand sheet on a narrow window, a toast no longer covers the sheet's buttons.
+- **fixed** `matte-tabs`: The chosen tab's 2px rule shows in full on a 1x screen.
+- **fixed** `dashboard`: Creating the rule keeps keyboard focus on the button.
 - **fixed** `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: A click opens the list and selects the pick, and a field with several picks no longer leaves an empty line.
 - **fixed** `number-field`, `flat-number-field`: A filled number is replaced by typing and is no longer clipped.
 - **fixed** `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`: The hex value is replaced by typing.

@@ -621,6 +621,11 @@ export default function StatesPage() {
             caption:
               "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import a mix fills the list, and the row appears at once, because this state does not move.",
           },
+          matte: {
+            demo: <EmptyDemo key={emptyKey} />,
+            caption:
+              "Three quiet blocks hold the place of what will be there, one sentence says what that is, and one action makes it appear. Import from Framer fills the list, and the row appears at once, because this state does not move.",
+          },
         }}
         caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import from Framer fills the list, and the row appears at once, because this state does not move."
       >

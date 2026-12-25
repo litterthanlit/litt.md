@@ -23,7 +23,7 @@ import type { SystemScenes } from "./scene";
 
 const RUN_STEPS = [
   { id: "read", text: "Read the build log" },
-  { id: "find", text: "Find the missing font import", detail: "src/styles/fonts.css, line 3" },
+  { id: "find", text: "Find the missing font import", detail: "src/app/layout.tsx, line 1" },
   { id: "edit", text: "Switch to next/font" },
 ];
 
@@ -35,7 +35,7 @@ function AgentRun() {
       <ToolCallGroup summary={stopped ? "Read two files, edited one" : "Read two files, editing one"}>
         <ToolCall status="done" action="Read" target="package.json" />
         <ToolCall status="done" action="Ran" target="npm run build" result="Exit 1" />
-        <ToolCall status={stopped ? "done" : "running"} action={stopped ? "Edited" : "Editing"} target="src/styles/fonts.css" />
+        <ToolCall status={stopped ? "done" : "running"} action={stopped ? "Edited" : "Editing"} target="src/app/layout.tsx" />
       </ToolCallGroup>
     </div>
   );
@@ -87,12 +87,12 @@ function Runs() {
 const DIFF = `--- a/src/app/layout.tsx
 +++ b/src/app/layout.tsx
 @@ -1,5 +1,5 @@
--import "@fontsource/geist-mono";
-+import { GeistMono } from "geist/font/mono";
+-import "@fontsource/inter/400.css";
++import { GeistSans } from "geist/font/sans";
 
  export default function Layout({ children }) {
 -  return <html>{children}</html>;
-+  return <html className={GeistMono.variable}>{children}</html>;
++  return <html className={GeistSans.className}>{children}</html>;
  }`;
 
 function Approve() {
@@ -151,10 +151,10 @@ function Controls() {
 const SOURCES: Source[] = [
   {
     id: "fonts",
-    title: "Optimizing: Fonts",
+    title: "Font Optimization",
     url: "https://nextjs.org/docs/app/getting-started/fonts",
     site: "nextjs.org",
-    passage: "next/font self-hosts font files, so the browser makes no request to Google.",
+    passage: "The next/font module automatically optimizes your fonts and removes external network requests for improved privacy and performance.",
   },
 ];
 

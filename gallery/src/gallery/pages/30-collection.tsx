@@ -12,6 +12,9 @@ export const meta: PageMeta = {
   verbs: ["select", "press", "open"],
   summary:
     "A store's products as a grid: the title and the count in two inks, the cart at the end, a filter row with what to show and the order, and product cards two across on a phone and in 14rem columns when wide. No buy buttons, so the page has no accent fill until the cart opens. A filter with nothing in it says so and offers the way back.",
+  summaryByWorld: {
+    matte: "A store's prints on a wall: the count in words as the title, one menu for what to show and the order, Cart beside it, and each print framed over its name and price, two across on a phone and four when wide. No buy buttons, so the page has no accent fill until the cart opens. A filter with nothing in it says so and offers the way back.",
+  },
   tiers: ["instant", "responsive", "expressive"],
   block: "collection",
 };

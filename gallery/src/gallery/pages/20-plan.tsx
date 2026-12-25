@@ -177,10 +177,10 @@ function PanelDemo() {
     <div className="@container w-full">
       <div className="grid grid-cols-1 items-start gap-8 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="grid grid-cols-1 content-start gap-6">
-          <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg">
+          <p className="matter-raised ml-auto max-w-[80%] rounded-surface px-4 py-3 text-body text-fg in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">
             Halo wants the case study live today. Swap in the new hero images and publish a preview.
           </p>
-          <p className="max-w-[68ch] text-body text-fg-muted">
+          <p className="max-w-[68ch] text-body text-fg-muted in-[[data-material=matte]]:text-fg">
             On it. The steps are in the panel. If the build needs another one, I will add it there.
           </p>
         </div>
@@ -195,12 +195,12 @@ function PanelDemo() {
 function PhoneDemo() {
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg">Move the Northwind site to the new grid.</p>
+            <p className="matter-raised ml-auto max-w-[85%] rounded-surface px-4 py-3 text-body text-fg in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">Move the Northwind site to the new grid.</p>
             <div className="grid gap-3">
-              <p className="text-body text-fg-muted">Here is the plan. I am on the build.</p>
+              <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Here is the plan. I am on the build.</p>
               <Plan
                 label="Move the Northwind site to the new grid"
                 steps={[
@@ -244,7 +244,7 @@ const RUN: ({ id: string; label: string; doing: string; did: string; target: str
   { id: "read", label: "Read the layout of the Northwind site", doing: "Reading", did: "Read", target: "src/app/layout.tsx", seconds: 0.2 },
   { id: "grid", label: "Move the case studies to the new grid", doing: "Editing", did: "Edited", target: "src/pages/work.tsx", seconds: 1.4 },
   { id: "build", label: "Run the build", doing: "Running", did: "Ran", target: "npm run build", seconds: 31 },
-  { id: "preview", label: "Publish a preview", doing: "Publishing", did: "Published", target: "northwind-git-grid.vercel.app", seconds: 4 },
+  { id: "preview", label: "Publish a preview", doing: "Publishing", did: "Published", target: "northwind-git-grid-halo-studio.vercel.app", seconds: 4 },
 ];
 
 /** While the pointer rests on the tile, the plan works through its steps with a tool call for each, holds the finished

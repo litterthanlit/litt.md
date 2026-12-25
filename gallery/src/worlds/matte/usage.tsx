@@ -6,24 +6,34 @@
  *   its name, touch it, or arrow to it, and the figure becomes that part's, its name in place of the grey words. Leave, or
  *   press Escape, and it is the whole again.
  * - Allowance has no period switch: of the limits you pass it shows the one that runs out first. The grey end of its bar is
- *   what is left.
+ *   what is left. In the last tenth a yellow triangle stands before the words, red with "Full" when nothing is left, and
+ *   the parts keep their own colours, so you still see what used it. A bar of one part has no parts to tell apart, so it
+ *   turns yellow or red itself.
  *
  * Nothing animates. The numbers are the block's (blocks/usage.tsx): replace them there.
  */
 import { useState, type ReactNode } from "react";
 import type { AllowanceBodyProps, UsageBodyProps, UsageBreakdownItem } from "@/blocks/usage";
 import { foldParts, SplitBar } from "./context-meter";
+import { LIMIT_FILL, limitOf, limitWords, WarningIcon } from "@/components/icons";
 
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
-/** The card: a figure, 56px and 48px on a phone, its grey words, and the bar. */
-function Card({ label, part, figure, words, children }: { label: string; part: string; figure: string; words: string | undefined; children: ReactNode }) {
+/** The card: a figure, 56px and 48px on a phone, its grey words, after a triangle where a limit is close, and the bar. */
+function Card({ label, part, figure, words, warn, children }: { label: string; part: string; figure: string; words: string | undefined; warn?: "near" | "full"; children: ReactNode }) {
   return (
     <section aria-label={label} data-body="matte" data-depth-part={part} className="@container w-full max-w-md min-w-0">
       <div className="matter-paper grid min-w-0 grid-cols-1 gap-8 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <div className="grid gap-3">
           <p className="text-figure-lg text-[length:min(3.5rem,14cqi)]! leading-none! tracking-[-0.04em]! text-fg tabular-nums">{figure}</p>
-          <p className="text-body text-fg-muted [overflow-wrap:anywhere]">{words}</p>
+          <p className="flex min-w-0 items-start gap-2 text-body text-fg-muted">
+            {warn && (
+              <span className="flex h-[1lh] shrink-0 items-center">
+                <WarningIcon size={16} aria-hidden="true" className={(warn === "full" ? "text-danger-mark" : "text-warning-mark") + " forced-colors:text-[CanvasText]"} />
+              </span>
+            )}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{words}</span>
+          </p>
         </div>
         {children}
       </div>
@@ -60,12 +70,14 @@ export function AllowanceMatteBody({ title, windows, windowId }: AllowanceBodyPr
   /* Without items the bar is one part, what was used. */
   const parts = foldParts(shown.items.length > 0 ? shown.items.map((item, i) => ({ name: item.label, weight: (share[i]! / whole) * used })) : used > 0 ? [{ name: "Used", weight: used }] : []);
   const on = picked === null ? undefined : parts[picked];
+  const limit = limitOf(used, 100);
+  const split = parts.length > 1;
   const percent = (weight: number) => `${Math.round(weight)}%`;
   /* An item's own amount goes beside its name: "Coding, 368k". The rest, folded together, have no one amount to say. */
   const amount = on && !on.folded ? shown.items.find((i) => i.label === on.name)?.amount : undefined;
   return (
-    <Card label={title} part="allowance" figure={on ? percent(on.weight) : `${100 - used}% left`} words={on ? [on.name, amount].filter(Boolean).join(", ") : (shown.back ?? shown.reset ?? shown.summary)}>
-      <SplitBar label={`${title}, ${shown.label}`} parts={parts.map((p) => ({ ...p, said: percent(p.weight) }))} rest={100 - used} on={on ? picked : null} onPick={setPicked} />
+    <Card label={title} part="allowance" warn={(split && !on && limit) || undefined} figure={on ? percent(on.weight) : (limitWords(used, 100) ?? `${100 - used}% left`)} words={on ? [on.name, amount].filter(Boolean).join(", ") : ((limit === "full" ? (shown.reset ?? shown.back) : (shown.back ?? shown.reset)) ?? shown.summary)}>
+      <SplitBar label={`${title}, ${shown.label}`} parts={parts.map((p) => ({ ...p, said: percent(p.weight) }))} rest={100 - used} fill={limit && !split ? LIMIT_FILL[limit] : undefined} on={on ? picked : null} onPick={setPicked} />
     </Card>
   );
 }

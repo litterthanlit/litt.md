@@ -14,11 +14,16 @@
  *   form there is nothing to press, so keep a Back button beside it.
  * - Accessibility: an ordered list inside a nav named by label. The current step has aria-current="step", and done
  *   and not started are said in hidden text. The narrow form keeps the whole list for a screen reader.
+ * - Bodies: this file holds the states, the words said for them and going back. PressBody is every world's but Matte's
+ *   (worlds/matte/steps.tsx: a row of low pieces in colour with the names under them; there the done pieces are buttons
+ *   at every width).
  * - Nothing animates.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type Ref } from "react";
 import { CheckIcon } from "@/components/icons";
+import { byWorld, useMaterial } from "@/motion";
 import { inWords } from "@/motion/words";
+import { StepsMatteBody } from "@/worlds/matte/steps";
 
 export type Step = {
   /** Unique, and the React key. */
@@ -46,22 +51,11 @@ const INK: Record<State, string> = { done: "text-fg-muted", current: "font-title
 
 const word = "inline-flex min-h-6 items-center gap-1.5 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-/** Where someone is in a flow of a few steps: said in words, then the steps in a row. */
-export function Steps({ steps, current, onStepSelect, label, className = "" }: StepsProps) {
-  const stateOf = (i: number): State => (i < current ? "done" : i === current ? "current" : "todo");
+function PressBody({ steps, current, label, className, stateOf, said, here, onBack }: StepsBodyProps) {
   const finished = current >= steps.length;
   const now = steps[current];
-
-  /* The button that was pressed becomes plain words, which would drop focus to the page. */
-  const chosen = useRef<number | null>(null);
-  const here = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (chosen.current === current) here.current?.focus();
-    chosen.current = null;
-  }, [current]);
-
   return (
-    <nav aria-label={label} className={"@container w-full " + className}>
+    <nav data-body="press" aria-label={label} className={"@container w-full " + className}>
       <p className="text-body text-fg @min-[29rem]:mb-2 @min-[29rem]:text-small @min-[29rem]:text-fg-muted">
         {finished ? (
           `All ${inWords(steps.length)} steps done`
@@ -86,19 +80,16 @@ export function Steps({ steps, current, onStepSelect, label, className = "" }: S
               {state === "done" && <CheckIcon size={13} aria-hidden="true" className="shrink-0" />}
               <span>
                 {step.label}
-                <span className="sr-only">{SAID[state]}</span>
+                <span className="sr-only">{said[state]}</span>
               </span>
             </>
           );
           return (
             <li key={step.id} aria-current={state === "current" ? "step" : undefined} className="flex flex-1 items-center gap-2.5 whitespace-nowrap text-body last:flex-none">
-              {state === "done" && onStepSelect ? (
+              {state === "done" && onBack ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    chosen.current = i;
-                    onStepSelect(i);
-                  }}
+                  onClick={() => onBack(i)}
                   className={"matter-target relative cursor-pointer hover:text-fg " + word + " " + INK.done}
                 >
                   {words}
@@ -119,10 +110,48 @@ export function Steps({ steps, current, onStepSelect, label, className = "" }: S
         {steps.map((step, i) => (
           <li key={step.id} aria-current={i === current ? "step" : undefined}>
             {step.label}
-            {SAID[stateOf(i)]}
+            {said[stateOf(i)]}
           </li>
         ))}
       </ol>
     </nav>
   );
+}
+
+/** What a body draws the flow from. */
+export type StepsBodyProps = {
+  steps: Step[];
+  current: number;
+  label: string;
+  className: string;
+  stateOf: (index: number) => State;
+  /** The hidden words after each name, by state. */
+  said: Record<State, string>;
+  /** The current step's element, which takes focus when a done step was chosen and became it. */
+  here: Ref<HTMLSpanElement>;
+  /** Goes back to a done step, when the flow allows it. */
+  onBack: ((index: number) => void) | undefined;
+};
+
+/** Where someone is in a flow of a few steps: said in words, then the steps in a row. */
+export function Steps({ steps, current, onStepSelect, label, className = "" }: StepsProps) {
+  const stateOf = (i: number): State => (i < current ? "done" : i === current ? "current" : "todo");
+
+  /* The button that was pressed becomes plain words, which would drop focus to the page. */
+  const chosen = useRef<number | null>(null);
+  const here = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (chosen.current === current) here.current?.focus();
+    chosen.current = null;
+  }, [current]);
+
+  const onBack = onStepSelect
+    ? (index: number) => {
+        chosen.current = index;
+        onStepSelect(index);
+      }
+    : undefined;
+
+  const Body = byWorld(useMaterial(), { press: PressBody, matte: StepsMatteBody });
+  return <Body steps={steps} current={current} label={label} className={className} stateOf={stateOf} said={SAID} here={here} onBack={onBack} />;
 }

@@ -127,7 +127,7 @@ export type UsageWindow = {
   label: string;
   /** Percentage of allowance used (0 to 100). */
   usedPct: number;
-  /** Total tokens or requests used in this window, e.g. "612k of 900k tokens". */
+  /** Total tokens or requests used in this window, e.g. "16.3M of 24M tokens". */
   summary: string;
   /** Quiet reset note, e.g. "Resets in 2h 14m" or "Resets Mon 00:00". */
   reset?: string;

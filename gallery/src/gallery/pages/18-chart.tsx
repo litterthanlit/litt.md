@@ -251,6 +251,12 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="DeploysDemo"
+        byWorld={{
+          matte: {
+            demo: <DeploysDemo />,
+            caption: "Bars stand on the same baseline, with soft corners, 60% of their slot and at most 32px thick. The latest bar is ink and the others rest in pale grey; the large value is its count, and it follows the pointer from bar to bar.",
+          },
+        }}
         caption="Bars stand on the same baseline, 60% of their slot at most 32px thick with square tops. The latest bar is full strength and the others rest; the large value is its count, and it follows the pointer from bar to bar."
       >
         <DeploysDemo />

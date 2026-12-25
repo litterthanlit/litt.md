@@ -58,7 +58,9 @@ export const docs: PageDocs = {
 /* No store here, so a press on a card says what it would open. */
 const opened = (e: MouseEvent) => {
   const title = (e.target as Element).closest('a[href="#product-card"]')?.textContent;
-  if (title) toast({ message: `${title} would open its own page` });
+  if (!title) return;
+  e.preventDefault();
+  toast({ message: `${title} would open its own page` });
 };
 
 /** The lead: three prints. The third steps out where only two fit across, so no row is left short. */

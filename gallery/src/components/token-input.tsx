@@ -24,8 +24,7 @@ import { AnimatePresence, motion, type Transition, type Variants } from "motion/
 import { AT_ONCE, byWorld, lastInput, useDevice, useExit, useMaterial, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
-import { XCircleIcon } from "@/components/icons";
-import { FieldFrame } from "@/components/input";
+import { FieldErrorWords, FieldFrame } from "@/components/input";
 import { Tag, TagRemove } from "@/components/tag";
 import { TokenFieldHeatBody } from "@/worlds/heat/token-input";
 
@@ -413,8 +412,7 @@ export function TokenInput({
         {name && value.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
       </Field>
       <p id={noteId} className={"flex min-h-5 items-center gap-2 text-small in-[[data-material=flat]]:px-0.5 " + (problem !== undefined ? "text-danger" : "text-fg-subtle")}>
-        {problem !== undefined && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
-        <span className="min-w-0">{problem ?? (full ? limit : HINT)}</span>
+        {problem !== undefined ? <FieldErrorWords mark>{problem}</FieldErrorWords> : <span className="min-w-0">{full ? limit : HINT}</span>}
       </p>
     </div>
   );

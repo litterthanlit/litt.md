@@ -256,7 +256,7 @@ function LightDemo() {
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
           {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
           <div className="pt-6">
-            <Button size="sm" onClick={() => toast({ message: "Opening the invoice" })}>Edit invoice</Button>
+            <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the invoice" })}>Edit invoice</Button>
           </div>
         </CardBody>
       </Card>
@@ -515,7 +515,7 @@ function FlatInkDemo() {
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">412 subscribers</p>
           {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
           <div className="pt-6">
-            <Button size="sm" onClick={() => toast({ message: "Opening the letter" })}>Edit the letter</Button>
+            <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the letter" })}>Edit the letter</Button>
           </div>
         </CardBody>
       </Card>
@@ -651,7 +651,7 @@ function TakeLightDemo() {
           <CardDescription>Card A, at wrap.</CardDescription>
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">42 GB</p>
           <div className="pt-6">
-            <Button size="sm" onClick={() => toast({ message: "Backup started" })}>Back up now</Button>
+            <Button size="sm" onClick={() => toast({ mark: "working", message: "Backup started" })}>Back up now</Button>
           </div>
         </CardBody>
       </Card>

@@ -26,9 +26,9 @@ import { Stat } from "@/components/stat";
 <Stat
   label="Median build"
   value={41}
-  unit="s"
-  delta="Down 6 s on last week"
-  tone="good"
+  format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+  change="Down 6 s on last week"
+  good="down"
   trend={
     <Sparkline
       label="Median build time, last 14 days"
@@ -111,12 +111,14 @@ function BesideAFigureDemo() {
         <Stat
           label="Deploys this week"
           value={38}
+          good="up"
           change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
         <Stat
           label="Median build"
           value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+          good="down"
           change="Down 6 s on last week"
           trend={<Sparkline label="Median build time, last 14 days" values={BUILD} formatValue={seconds} baseline={45} />}
         />
@@ -125,7 +127,7 @@ function BesideAFigureDemo() {
           value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }}
           trend={<Sparkline label="Uptime, last 14 days" values={UPTIME} hue="teal" formatValue={percent} />}
         />
-        <Stat label="Active projects" value={12} change="Up 2 on last month" />
+        <Stat label="Active projects" value={12} good="up" change="Up 2 on last month" />
       </StatGroup>
     </div>
   );
@@ -320,7 +322,7 @@ function OneFigureDemo() {
   const hue = world === "matte" || world === "plain" ? undefined : "blue";
   return (
     <div className="w-full max-w-xs">
-      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
+      <Stat label="Deploys this week" value={38} good="up" change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
     </div>
   );
 }

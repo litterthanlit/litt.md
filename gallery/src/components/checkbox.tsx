@@ -47,9 +47,10 @@ import {
   type Ref,
 } from "react";
 import { animate } from "motion/react";
+import { FieldErrorWords } from "@/components/input";
 import { ChoiceMatteBody } from "@/worlds/matte/checkbox";
 import { byWorld, useFun, useMaterial } from "@/motion";
-import { CheckIcon, XCircleIcon } from "@/components/icons";
+import { CheckIcon } from "@/components/icons";
 import { ChoiceDeviceBody } from "@/worlds/device/checkbox";
 import { ChoiceFlatBody } from "@/worlds/flat/checkbox";
 import { ChoicePlainBody } from "@/worlds/plain/checkbox";
@@ -258,8 +259,7 @@ function Choice({
           /* A disabled box keeps its description readable: it is often what says why the box is off-limits. status-ok: field error */
           className={"col-start-2 row-start-2 mt-1 text-small " + (error ? "flex items-center gap-2 text-danger" : "text-fg-subtle")}
         >
-          {error && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
-          {error ? <span>{description}</span> : description}
+          {error ? <FieldErrorWords mark>{description}</FieldErrorWords> : description}
         </p>
       )}
     </div>
@@ -372,8 +372,7 @@ function GroupShell({
       {/* Always in the document and in the accessibility tree, so an error that appears is said once, politely. With
           nothing to say it is visually hidden (never display:none, which would drop the live region) and takes no room. */}
       <p id={noteId} aria-live="polite" className={note ? "flex items-center gap-2 text-small " + (error ? "text-danger" : "text-fg-subtle") : "sr-only"}>
-        {error ? <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
-        {note ? <span>{note}</span> : null}
+        {error ? <FieldErrorWords mark>{note}</FieldErrorWords> : note ? <span>{note}</span> : null}
       </p>
     </fieldset>
   );

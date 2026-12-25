@@ -19,6 +19,7 @@ export const meta: PageMeta = {
   summary:
     "A number tile for one figure: a small label, the value large in the sans with tabular numbers, an optional change in words and an optional trend at the foot. In a group only the first figure is large. A group of tiles measures itself, and nothing about a tile moves.",
   summaryByWorld: {
+    matte: "A white paper card for one figure: a small grey label, the value large in ink on the first card or a card alone and row-sized on the rest, an optional change in words after an arrow that is green for good news and red for bad, and an optional trend at the foot. When the value changes, only the digits that differ roll; the first paint is still.",
     flat: "A paper card for one figure: a small label, the value standing up in the ink with tabular numbers (28px on the first card or a card alone, a row-sized value on the rest), an optional change in words after an arrow mark, and an optional trend at the foot. When the value changes, each digit rolls to its new figure on its own spring, the rightmost first; the first paint is still.",
     heat: "A telemetry slab for one figure: the label on a striped band, the value in its own square cell with tabular numbers, an optional change in words and an optional trend at the foot. A group of tiles measures itself, and nothing about a tile moves.",
   },
@@ -35,7 +36,7 @@ export const docs: PageDocs = {
 <StatGroup>
   <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
   <Stat label="Active projects" value={12} />
-  <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+  <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
   <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last week" />
 </StatGroup>
 
@@ -52,7 +53,8 @@ export const docs: PageDocs = {
 <Stat
   label="Deploys this week"
   value={38}
-  change="Up 12% on last week"
+  good="up"
+          change="Up 12% on last week"
   trend="Last week: 34"
 />`,
   use: [
@@ -82,9 +84,9 @@ function StudioStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Active projects" value={12} change="Up 2 this month" />
-        <Stat label="Deploys this week" value={38} change="Up 12% this week" />
-        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s this week" />
+        <Stat label="Active projects" value={12} good="up" change="Up 2 this month" />
+        <Stat label="Deploys this week" value={38} good="up" change="Up 12% this week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s this week" />
         <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
       </StatGroup>
     </div>
@@ -95,9 +97,9 @@ function NewsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
-        <Stat label="Failed deploys" value={3} change="Up 2 on last week" />
-        <Stat label="Deploys this week" value={38} change="Same as last week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
+        <Stat label="Failed deploys" value={3} good="down" change="Up 2 on last week" />
+        <Stat label="Sites live" value={14} change="Same as last week" />
         <Stat label="Clients" value={9} />
       </StatGroup>
     </div>
@@ -118,6 +120,7 @@ function TrendDemo() {
         <Stat
           label="Deploys this week"
           value={38}
+          good="up"
           change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
@@ -129,7 +132,7 @@ function TrendDemo() {
         <Stat
           label="Failed deploys"
           value={3}
-          change="Up 2 on last week"
+          good="down" change="Up 2 on last week"
           trend={<Sparkline label="Failed deploys per day, last 14 days" values={FAILED} />}
         />
         <Stat label="Clients" value={9} />
@@ -145,7 +148,7 @@ function NarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 22rem wide</p>
         <StatGroup>
           <Stat label="Active projects" value={12} />
-          <Stat label="Deploys this week" value={38} change="Up 12% this week" />
+          <Stat label="Deploys this week" value={38} good="up" change="Up 12% this week" />
           <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} />
           <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
         </StatGroup>
@@ -154,7 +157,7 @@ function NarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 16rem wide</p>
         <StatGroup>
           <Stat label="Active projects" value={12} />
-          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s this week" />
+          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s this week" />
         </StatGroup>
       </div>
     </div>
@@ -174,7 +177,8 @@ function StatTile() {
       <Stat
         label="Deploys this week"
         value={38}
-        change="Up 12% on last week"
+        good="up"
+          change="Up 12% on last week"
         trend={<Sparkline label="Deploys per day, last 14 days" values={TILE_DEPLOYS} hue={hue} />}
       />
     </div>
@@ -230,9 +234,9 @@ function ShootStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Scenes" value={12} change="Up 2 on last week" />
+        <Stat label="Scenes" value={12} good="down" change="Up 2 on last week" />
         <Stat label="Takes this week" value={38} change="Up 12% on last week" />
-        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
         <Stat label="Card A left" value={62} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
       </StatGroup>
     </div>
@@ -243,8 +247,8 @@ function ClipsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
-        <Stat label="Clipped takes" value={3} change="Up 2 on last week" />
+        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
+        <Stat label="Clipped takes" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Takes this week" value={38} change="Same as last week" />
         <Stat label="Cards" value={9} />
       </StatGroup>
@@ -272,7 +276,7 @@ function TakesTrendDemo() {
         <Stat
           label="Clipped takes"
           value={3}
-          change="Up 2 on last week"
+          good="down" change="Up 2 on last week"
           trend={<Sparkline label="Clipped takes per day, last 14 days" values={CLIPPED} />}
         />
         <Stat label="Cards" value={9} />
@@ -297,7 +301,7 @@ function ShootNarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 16rem wide</p>
         <StatGroup>
           <Stat label="Scenes" value={12} />
-          <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+          <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
         </StatGroup>
       </div>
     </div>
@@ -346,7 +350,7 @@ function LetterNewsDemo() {
     <div className="w-full max-w-3xl">
       <StatGroup>
         <Stat label="Time on a post" value={4} format={{ style: "unit", unit: "minute", unitDisplay: "short" }} change="Up 30 s on last week" />
-        <Stat label="Unsubscribed" value={3} change="Up 2 on last week" />
+        <Stat label="Unsubscribed" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Replies this week" value={14} change="Same as last week" />
         <Stat label="Series" value={3} />
       </StatGroup>
@@ -434,7 +438,7 @@ function RollDemo() {
   return (
     <div className="grid w-full max-w-xl gap-4">
       <StatGroup>
-        <Stat label="Deploys this week" value={deploys} change="Up 12% on last week" />
+        <Stat label="Deploys this week" value={deploys} good="up" change="Up 12% on last week" />
         <Stat label="Credits left" value={credits} change="About 120 a deploy" />
       </StatGroup>
       <div className="flex flex-wrap items-center gap-4">
@@ -488,7 +492,7 @@ export default function StatPage() {
             title: "The shoot this week",
             code: "ShootStatsDemo",
             caption:
-              "Four tiles in a group. The label is engraved and quiet, the value is the largest thing on the tile, in seven segments on the body, and a change says what changed in words. The tiles in a row share its height, so the one without a changa stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere.",
+              "Four tiles in a group. The label is engraved and quiet, the value is the largest thing on the tile, in seven segments on the body, and a change says what changed in words. The tiles in a row share its height, so the one without a change stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere.",
           },
           heat: {
             demo: <RaceStatsDemo />,
@@ -498,7 +502,7 @@ export default function StatPage() {
               "Four Heat telemetry slabs framed by corner marks and a diagonal hazard-stripe header band. Best lap, Top speed, Bounty and Heat level share one height across the row.",
           },
         }}
-        caption="Four tiles in a group. The label is small and quiet, the value is the largest thing on the tile, and a change says what changed in words. The tiles in a row share its height, so the one without a changa stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere."
+        caption="Four tiles in a group. The label is small and quiet, the value is the largest thing on the tile, and a change says what changed in words. The tiles in a row share its height, so the one without a change stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere."
       >
         <StudioStatsDemo />
       </Stage>
@@ -507,6 +511,11 @@ export default function StatPage() {
         title="A change, from before to now"
         code="NewsDemo"
         byWorld={{
+          matte: {
+            demo: <NewsDemo />,
+            caption:
+              "The change reads from before to now in words, after an arrow mark drawn from them, and never as a bare +6. Say which way is good and the arrow turns green or red; the words stay grey, so the figure stays the loud thing.",
+          },
           flat: {
             demo: <LetterNewsDemo />,
             code: "LetterNewsDemo",

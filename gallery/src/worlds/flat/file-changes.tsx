@@ -14,7 +14,7 @@
  * - Semantics: a group named "Files changed"; the files are a list, each row's counts read as "12 added, 3 removed". A polite
  *   status says what was undone or kept.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
 import { CodeBlock } from "@/components/code-block";
@@ -27,7 +27,7 @@ const split = (path: string) => {
 };
 
 /** Depth: names in ink, folders grey, Undo on hover, and Undo all and Keep below. */
-export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = false, onOpenChange, className = "" }: FileChangesBodyProps) {
+export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = false, onOpenChange, className = "", keptMark, "data-body": as }: FileChangesBodyProps & { keptMark?: ReactNode; "data-body"?: "matte" }) {
   const { reduced } = useMotionDial();
   const rise = useTransition("responsive");
   const uid = useId();
@@ -55,7 +55,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
   });
 
   return (
-    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-2 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " + className}>
+    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" {...(as && { "data-body": as })} data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-2 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " + className}>
       <ul className="m-0 grid min-h-10 grid-cols-[minmax(0,1fr)] list-none content-start p-0">
         <AnimatePresence initial={false}>
           {rows.map((row, i) => {
@@ -96,7 +96,12 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
                   ) : (
                     path
                   )}
-                  {state !== "pending" && <span className="text-small text-fg-subtle">{state === "kept" ? "Kept" : "Undone"}</span>}
+                  {state !== "pending" && (
+                    <span className="inline-flex items-center gap-1.5 text-small text-fg-subtle">
+                      {state === "kept" && keptMark}
+                      {state === "kept" ? "Kept" : "Undone"}
+                    </span>
+                  )}
                   {onDecide && state !== "kept" && (
                     <Button
                       size="sm"
@@ -116,9 +121,9 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
                   )}
                   <span aria-hidden="true" className="font-mono text-small whitespace-nowrap tabular-nums">
                     {/* status-ok: diff count */}
-                    <span className="text-success">+{row.added}</span>
+                    {(row.added > 0 || row.removed === 0) && <span className="text-success">+{row.added}</span>}
                     {/* status-ok: diff count */}
-                    {row.removed > 0 && <span className="text-danger"> −{row.removed}</span>}
+                    {row.removed > 0 && <span className="text-danger">{row.added > 0 && " "}−{row.removed}</span>}
                   </span>
                   <span className="sr-only">{`${row.added} added${row.removed ? `, ${row.removed} removed` : ""}${state === "pending" ? "" : `, ${state}`}`}</span>
                 </div>

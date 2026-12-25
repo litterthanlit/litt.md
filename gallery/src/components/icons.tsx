@@ -119,7 +119,15 @@ export const InfoIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 
 export const AlertIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 7.2L12 12.5", dot: "M10.6 16.2a1.4 1.4 0 1 1 2.8 0a1.4 1.4 0 1 1 -2.8 0z" }} />;
 export const CheckCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8 12.4L9.72 14.12Q11 15.4 12.11 13.97L16 9" }} />;
 export const XCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8.8 8.8L15.2 15.2M15.2 8.8L8.8 15.2" }} />;
-export const WarningIcon = (p: IconProps) => <Icon {...p} draw={{ dot: "M10.26 3.65Q12 0.57 13.74 3.65L22.2 18.62Q23.88 21.6 20.46 21.6L3.54 21.6Q0.12 21.6 1.8 18.62ZM10.8 9L10.8 13.2A1.2 1.2 0 0 0 13.2 13.2L13.2 9A1.2 1.2 0 0 0 10.8 9ZM10.7 16.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z" }} />;
+/* Where the triangle is the warning yellow, a world may give it a thin darker edge (--status-warning-edge, clear unless a
+   world sets it): Matte's, so the yellow shows on white. */
+const WARNING_EDGE =
+  "in-[.text-warning-mark]:[stroke:var(--status-warning-edge)] forced-colors:in-[.text-warning-mark]:[stroke:none]";
+export const WarningIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path className={WARNING_EDGE} strokeWidth={1.5} fill="currentColor" stroke="none" d="M10.26 3.65Q12 0.57 13.74 3.65L22.2 18.62Q23.88 21.6 20.46 21.6L3.54 21.6Q0.12 21.6 1.8 18.62ZM10.8 9L10.8 13.2A1.2 1.2 0 0 0 13.2 13.2L13.2 9A1.2 1.2 0 0 0 10.8 9ZM10.7 16.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z" />
+  </Icon>
+);
 export const HelpIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM9.2 9.4A2.8 2.8 0 1 1 13.4 11.8C12.5 12.4 12 12.9 12 14", dot: "M10.7 17a1.3 1.3 0 1 1 2.6 0a1.3 1.3 0 1 1 -2.6 0z" }} />;
 export const BellIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M6 17L6 10A6 6 0 0 1 18 10L18 17M3 17L21 17M10 21L14 21" }} />;
 export const ClockIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 6.8L12 11.1Q12 12 12.77 12.47L15.6 14.2" }} />;
@@ -159,8 +167,8 @@ export type StepStatus = "pending" | "running" | "done" | "failed" | "skipped";
 /**
  * The status mark for steps and tool calls: an empty ring (pending), a ring half filled (running, never spinning or
  * pulsing), a dashed ring (skipped), and a filled disc with the check (done) or the x (failed) cut out. It takes the
- * text color, so the caller sets the tone (--fg for running, --fg-muted for done, --danger for failed, --fg-subtle for
- * pending and skipped). Decorative: say the status in words beside it.
+ * text color, so the caller sets the tone (text-now-mark for running, text-done-mark for done, text-danger-mark for failed, --fg-subtle
+ * for pending and skipped; each world decides how loud now and done are). Decorative: say the status in words beside it.
  */
 export function StatusIcon({ status, ...p }: IconProps & { status: StepStatus }) {
   const mask = useId().replace(/[^\w-]/g, "");
@@ -206,3 +214,21 @@ export const MARK_TEXT: Record<StatusTone, string> = {
 export function StatusDot({ tone, className = "" }: { tone: StatusTone; className?: string }) {
   return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill forced-colors:bg-[CanvasText] ${MARK_BG[tone]} ${className}`} />;
 }
+
+/** How close a quantity is to the most it may reach: "near" in the last 10%, "full" at it. */
+export type Limit = "near" | "full" | null;
+
+export function limitOf(value: number, max: number): Limit {
+  if (!(max > 0) || value < max * 0.9) return null;
+  return value >= max ? "full" : "near";
+}
+
+/** The limit in words, so the colour is never alone: "9% left", or "Full". */
+export function limitWords(value: number, max: number): string | null {
+  const limit = limitOf(value, max);
+  if (limit === null) return null;
+  return limit === "full" ? "Full" : `${Math.max(1, Math.round((1 - value / max) * 100))}% left`;
+}
+
+/** The mark's colour at a limit: yellow near it, red at it. */
+export const LIMIT_FILL: Record<NonNullable<Limit>, string> = { near: "bg-warning-mark", full: "bg-danger-mark" };

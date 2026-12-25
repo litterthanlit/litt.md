@@ -7,7 +7,8 @@
  * - Depth: the percent is the one figure ("62% of context"), with the parts in grey words
  *   under it, in the order you pass them ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would
  *   say the figure a second time. The percent changes in place. The other worlds keep a bar of their own.
- * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink.
+ * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink (Matte says it on a line at
+ *   the foot, with "Sum it up?").
  * - Props: `sources`, `limit`, `onCompact`.
  * - Compact appears on demand: pass `onCompact` and a ghost Compact shows on hover or focus (always on touch). The caller
  *   owns the sources, so Compact only says it was pressed.
@@ -37,9 +38,9 @@ export type ContextSource = {
 export type ContextMeterProps = {
   /** The sources in the window, largest first reads best. */
   sources: ContextSource[];
-  /** The window's size in tokens: 128000. */
+  /** The window's size in tokens: 1000000. */
   limit: number;
-  /** Called by Compact. Leave it out and there is no Compact. */
+  /** Called by Compact, and past 90% in Matte by "Sum it up?". Leave it out and there is neither. */
   onCompact?: () => void;
   /** Extra classes on the meter. */
   className?: string;
@@ -82,7 +83,7 @@ export function ContextMeter({ sources, limit, onCompact, className = "" }: Cont
   );
 }
 
-const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
+const k = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
 
 /** Each source a step lighter than the last, all one fill. */
 const STEP = [

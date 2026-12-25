@@ -36,7 +36,7 @@ import { useDevice } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 import type { ComponentGroup } from "./catalog";
 import type { Material } from "./look";
-import { findParts, partSections, type PartItem, type PartMatch, type PartSectionId } from "./part-index";
+import { findParts, partsElsewhere, partSections, type PartItem, type PartMatch, type PartSectionId } from "./part-index";
 import { prefetchPage } from "./registry";
 import { navigate, routeHref } from "./route";
 import { useOpenSearch } from "./search";
@@ -46,7 +46,7 @@ import { useOpenSearch } from "./search";
 const COLUMNS = "grid grid-cols-1 content-start gap-x-6 @min-[16rem]:grid-cols-2 @min-[38rem]:grid-cols-3 @min-[60rem]:grid-cols-4";
 
 /* Each heading's icon, by the name it stands beside. */
-const HEADING_ICONS = {
+export const HEADING_ICONS = {
   Actions: CursorIcon,
   Inputs: EditIcon,
   Selection: CheckCircleIcon,
@@ -146,6 +146,11 @@ export function PartsList({
   const openSearch = useOpenSearch();
   const sections = useMemo(() => partSections(material), [material]);
   const matches = useMemo(() => findParts(material, needle), [material, needle]);
+  useEffect(() => {
+    if (!window.requestIdleCallback) return;
+    const idle = window.requestIdleCallback(() => partsElsewhere(material));
+    return () => window.cancelIdleCallback(idle);
+  }, [material]);
   /* Said once typing pauses, not on every key. */
   useEffect(() => {
     if (!needle) return setAnnouncement("");

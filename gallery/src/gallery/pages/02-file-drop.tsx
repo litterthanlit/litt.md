@@ -6,11 +6,16 @@ export const meta: PageMeta = {
   id: "file-drop",
   title: "File drop",
   lede: "A sentence in a dashed well. Drop files in, or choose them.",
+  ledeByWorld: { matte: "A sentence in a white well. Drop files in, or choose them." },
   order: 2.05,
   group: "Inputs",
   verbs: ["drag", "press"],
   summary:
     "A dashed well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the line turns solid ink. A file it can't take says why on its own row, and the files that got in land as rows: name, size, a thin line while they upload, and a × when reached for.",
+  summaryByWorld: {
+    matte:
+      "A white well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the edge turns to thick ink. A file it can't take says why on its own row, and the files that got in land as rows: a mark, the name, the size, a thin line while they upload, and a × when reached for.",
+  },
   tiers: ["instant"],
 };
 
@@ -158,6 +163,10 @@ export default function FileDropPage() {
         code="InvoicesDemo"
         caption={"Drag files over the well and its line turns solid. Drop them, or press \"choose files\". A file that isn't a PDF, or is over ten megabytes, gets its own row with the reason. Each one that gets in uploads under its row; the third you add stops partway and offers Retry."}
         byWorld={{
+          matte: {
+            demo: <InvoicesDemo />,
+            caption: "Drag files over the well and its edge turns to thick ink. Drop them, or press \"choose files\". A file that isn't a PDF, or is over ten megabytes, gets its own row with the reason. Each one that gets in uploads under its row; the third you add stops partway and offers Retry.",
+          },
           device: {
             demo: <CopyTakesDemo />,
             title: "Copy takes to the card",

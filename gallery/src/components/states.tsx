@@ -2,7 +2,7 @@
  * Empty, loading and error states (components.md, "Empty and loading states").
  *
  * - Empty: what will appear here, in one sentence, and one action to make it appear.
- *   Left-aligned in its container. No illustration.
+ *   Left-aligned in its container. No illustration, but for Matte's quiet blocks (worlds/matte/states.tsx).
  * - Where a name is enough to make the thing, a list takes an AddRow (add-row.tsx) as its first row instead; Empty is
  *   for inviting, connecting, importing, carts, activity and searches that found nothing.
  * - Skeleton: a surface-2 block at the real content's dimensions, so nothing jumps when
@@ -18,9 +18,23 @@
  */
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { AlertIcon } from "./icons";
+import { byWorld, useMaterial } from "@/motion";
+import { StateArt } from "@/worlds/matte/states";
 
 /** The panel Empty and ErrorState sit in: a surface-2 fill and a line hairline, no shadow. Flat: paper on the ground (v1.17), no hairline. */
-const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none";
+const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat]]:shadow-none";
+
+/** Matte's cards stand on its own soft edge; the other worlds' panel is PANEL alone. */
+function usePanel(bare: boolean) {
+  const edge = byWorld(useMaterial(), { press: "", matte: "in-[[data-material=matte]]:shadow-(--matte-shadow) " });
+  return bare ? "" : PANEL + " " + edge;
+}
+
+/** The drawing over a whole empty or error screen: only Matte has one, and a bare state (inside another box) has none. */
+function useArt(bare: boolean) {
+  const Art = byWorld<((props: { kind: "new" | "search" | "error" }) => ReactNode) | null>(useMaterial(), { press: null, matte: StateArt });
+  return bare ? null : Art;
+}
 
 /* -------------------------------------------------------------------------- */
 /* Empty                                                                      */
@@ -33,6 +47,8 @@ export type EmptyProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   /** The one action that makes it appear, usually a Button. A ghost button needs -ml-control-pad-sm so its label lines up with the text. */
   action?: ReactNode;
+  /** A search or filter found nothing, not that there is nothing yet. Matte draws the two differently. */
+  search?: boolean;
   /** Drops the fill, hairline and padding, for a container that already draws its own box. */
   bare?: boolean;
   /** Extra classes for the panel. */
@@ -40,18 +56,21 @@ export type EmptyProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 /**
- * What will appear here, and the one action that makes it appear. Left-aligned, no illustration.
+ * What will appear here, and the one action that makes it appear. Left-aligned, no illustration (Matte draws a few quiet blocks).
  * Pass role="status" when it shows up in answer to something, such as a filter, so it is announced.
  */
-export function Empty({ title, children, action, bare = false, className = "", ...rest }: EmptyProps) {
+export function Empty({ title, children, action, bare = false, search = false, className = "", ...rest }: EmptyProps) {
+  const Art = useArt(bare);
+  const panel = usePanel(bare);
   return (
     <div
       data-depth-part="states"
       data-states-kind="empty"
       data-bare={bare ? "" : undefined}
-      className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className}
+      className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + panel + className}
       {...rest}
     >
+      {Art && <Art kind={search ? "search" : "new"} />}
       <div className="grid max-w-(--measure) gap-1">
         {title && <p className="text-body font-title text-fg-muted">{title}</p>}
         <p className={"text-pretty " + (title ? "text-small text-fg-subtle" : "text-body text-fg-muted")}>{children}</p>
@@ -175,15 +194,10 @@ export type ErrorStateProps = HTMLAttributes<HTMLDivElement> & {
  * say it too. It is a role="alert", so it is announced when it appears; pass role="status" if it is not urgent.
  */
 export function ErrorState({ title, children, action, bare = false, className = "", ...rest }: ErrorStateProps) {
-  return (
-    <div
-      data-depth-part="states"
-      data-states-kind="error"
-      data-bare={bare ? "" : undefined}
-      role="alert"
-      className={"flex items-start gap-2 " + (bare ? "" : PANEL + " ") + className}
-      {...rest}
-    >
+  const Art = useArt(bare);
+  const panel = usePanel(bare);
+  const message = (
+    <>
       {/* The wrapper takes the title's line height, so the 16px icon centres on the first line. */}
       <span className="grid h-lh shrink-0 place-items-center text-body text-danger-mark">
         <AlertIcon />
@@ -195,6 +209,25 @@ export function ErrorState({ title, children, action, bare = false, className = 
         </div>
         {action}
       </div>
+    </>
+  );
+  return (
+    <div
+      data-depth-part="states"
+      data-states-kind="error"
+      data-bare={bare ? "" : undefined}
+      role="alert"
+      className={(Art ? "grid justify-items-start gap-6 " : "flex items-start gap-2 ") + panel + className}
+      {...rest}
+    >
+      {Art ? (
+        <>
+          <Art kind="error" />
+          <div className="flex items-start gap-2">{message}</div>
+        </>
+      ) : (
+        message
+      )}
     </div>
   );
 }

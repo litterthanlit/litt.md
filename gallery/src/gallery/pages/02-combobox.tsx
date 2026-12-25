@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/combobox";
 import { Dialog } from "@/components/dialog";
-import { TextField } from "@/components/input";
+import { TextField, FieldErrorWords } from "@/components/input";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -201,7 +201,7 @@ function FieldError({ id, children }: { id: string; children: string | null }) {
   /* status-ok: a field's validation note */
   return (
     <p id={id} className="min-h-5 text-small text-danger">
-      {children}
+      {children && <FieldErrorWords>{children}</FieldErrorWords>}
     </p>
   );
 }

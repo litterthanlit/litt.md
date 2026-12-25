@@ -38,7 +38,7 @@ const [open, setOpen] = useState(false);
     soldOut={!variant.available}
     onAdd={async () => {
       await cart.add({ variantId: variant.id, title: product.title, variantTitle: "A2 · Natural oak", price: variant.price, image });
-      toast({ message: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
+      toast({ mark: "done", message: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
     }}
   />
 
@@ -71,7 +71,7 @@ const [open, setOpen] = useState(false);
 };
 
 /* No store here, so a press says where Check out would go. */
-const checkout = () => void toast({ message: "Off to checkout" });
+const checkout = () => void toast({ mark: "working", message: "Off to checkout" });
 
 /** The lead: one button that says what it opens. */
 function CartDemo() {
@@ -82,7 +82,7 @@ function CartDemo() {
       <Button icon={<BagIcon />} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         View cart · {cart.count} {cart.count === 1 ? "item" : "items"}
       </Button>
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} onCheckout={checkout} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
     </>
   );
 }
@@ -94,7 +94,7 @@ function HeaderDemo() {
     <div className="flex w-full max-w-md items-center justify-between gap-4">
       <p className="text-body font-title text-fg">Field studies</p>
       <CartButton count={cart.count} onClick={() => setOpen(true)} />
-      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(350)} onCheckout={checkout} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
     </div>
   );
 }
@@ -121,7 +121,7 @@ function AddDemo() {
         onAdd={async () => {
           await new Promise((done) => setTimeout(done, 450)); // a store's round trip
           cart.add(lineFor(product, picks));
-          toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
+          toast({ mark: "done", message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setOpen(true) } });
         }}
       />
       <Cart open={open} onOpenChange={setOpen} cart={cart} onCheckout={checkout} />
@@ -141,13 +141,13 @@ function LinesDemo() {
             onQuantityChange={(q) => cart.update(item.id, q)}
             onRemove={() => {
               cart.remove(item.id);
-              toast({ message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => cart.restore(item, i) } });
+              toast({ mark: "done", message: `Removed ${item.title}`, action: { label: "Undo", keys: "⌘Z", onClick: () => cart.restore(item, i) } });
             }}
           />
         ))}
       </ul>
       <div className="border-t border-line pt-6">
-        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(350)} disabled={cart.items.length === 0} onCheckout={checkout} />
+        <CartSummary subtotal={cart.subtotal} freeShippingAt={eur(250)} disabled={cart.items.length === 0} onCheckout={checkout} />
       </div>
     </section>
   );

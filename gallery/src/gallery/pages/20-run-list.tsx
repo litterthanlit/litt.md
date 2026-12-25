@@ -34,7 +34,9 @@ const [runId, setRunId] = useState("world");
   runs={runs}
   selectedId={runId}
   onSelect={(run) => setRunId(run.id)}  // a row with an href is a link and calls this too
-  onAction={(run, action) => (action === "stop" ? agent.stop(run.id) : setRuns((all) => all.filter((r) => r.id !== run.id)))}
+  onAction={(run, action) =>
+    action === "archive" ? setRuns((all) => all.filter((r) => r.id !== run.id)) : action === "stop" ? agent.stop(run.id) : agent.retry(run.id)
+  }
 />`,
   use: [
     "An app runs agents in the background and the person needs to see them all: in a sidebar beside the chat, or as an inbox of their own.",
@@ -74,7 +76,7 @@ const STUDIO: AgentRun[] = [
   { id: "world", title: "Creating your world", status: "running", progress: 0.45 },
   { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },
   { id: "framer", title: "Compress the Framer site images", status: "running", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },
+  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing", retryable: true },
   { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },
   { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "Left partway" },
 ];
@@ -86,6 +88,8 @@ function useStudio(start: AgentRun[]) {
     setRuns((all) =>
       action === "archive"
         ? all.filter((r) => r.id !== run.id)
+        : action === "retry"
+          ? all.map((r) => (r.id === run.id ? { ...r, status: "running", detail: "Trying again", progress: 0.1 } : r))
         : all.map((r) => (r.id === run.id ? { ...r, status: "stopped", detail: r.detail && `At ${r.detail[0].toLowerCase()}${r.detail.slice(1)}`, progress: undefined } : r)),
     );
   return { runs, act };
@@ -123,7 +127,7 @@ function useFrame(count: number, ms: number) {
 const INBOX: AgentRun[] = [
   { id: "case", title: "Write the Halo case study from the launch notes", status: "needs-you", detail: "Pick one of three intros" },
   { id: "framer", title: "Compress every image on the Framer portfolio site", status: "running", detail: "The project pages", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site to the new grid", status: "failed", detail: "The build could not find Geist Mono" },
+  { id: "northwind", title: "Move the Northwind site to the new grid", status: "failed", detail: "The build could not find Geist Mono", retryable: true },
   { id: "cosmos", title: "Import the Cosmos catalog into the shop", status: "done", detail: "1,240 products, 3 skipped" },
   { id: "atelier", title: "Rename the Atelier Nord pages to the new names", status: "stopped", detail: "Left partway" },
 ];
@@ -180,7 +184,7 @@ function PhoneDemo() {
   const [runId, setRunId] = useState("halo");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
           <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
         </DeviceProvider>

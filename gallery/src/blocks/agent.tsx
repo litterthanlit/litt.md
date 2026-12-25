@@ -55,8 +55,9 @@ import { Popover } from "@/components/popover";
 import { Citation, SourceList, Sources, unlinkCitations, type Source } from "@/components/sources";
 import { Thinking } from "@/components/thinking";
 import { ToolCall, ToolCallGroup } from "@/components/tool-call";
-import { readDismiss, useDevice, useMaterial, useTransition, useVisibleScreen } from "@/motion";
+import { byWorld, readDismiss, useDevice, useMaterial, useTransition, useVisibleScreen } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
+import { AGENT_ROWS_MATTE, type RunRowStatus } from "@/worlds/matte/agent";
 
 /* ---------------------------------------------------------------- the script
 
@@ -132,44 +133,44 @@ src/app/layout.tsx:1  import "@fontsource/inter/400.css";`;
 const BUILD_FAILED: LogLine[] = [
   { time: "0.0s", text: "> halo-site@1.4.0 build" },
   { time: "0.0s", text: "> next build" },
-  { time: "0.4s", text: "▲ Next.js 15.1.0" },
+  { time: "0.4s", text: "▲ Next.js 16.5.3 (Turbopack)" },
   { time: "0.6s", text: "Creating an optimized production build ..." },
-  { time: "6.1s", level: "error", text: "Failed to compile." },
-  { time: "6.1s", text: "./src/app/layout.tsx" },
-  { time: "6.1s", level: "error", text: "Module not found: Can't resolve '@fontsource/inter/400.css'" },
-  { time: "6.4s", level: "error", text: "> Build failed because of webpack errors" },
+  { time: "6.1s", level: "error", text: "> Build error occurred" },
+  { time: "6.1s", level: "error", text: "Error: Turbopack build failed with 1 error:" },
+  { time: "6.1s", text: "./src/app/layout.tsx:1:1" },
+  { time: "6.1s", level: "error", text: "Error: Module not found: Can't resolve '@fontsource/inter/400.css'" },
 ];
 
 const INSTALLED: LogLine[] = [
-  { time: "2.9s", text: "added 1 package, and audited 318 packages in 3s" },
+  { time: "2.9s", text: "added 1 package, and audited 414 packages in 3s" },
   { time: "3.1s", level: "success", text: "found 0 vulnerabilities" },
 ];
 
 const BUILD_PASSED: LogLine[] = [
   { time: "0.0s", text: "> halo-site@1.4.0 build" },
   { time: "0.0s", text: "> next build" },
-  { time: "0.4s", text: "▲ Next.js 15.1.0" },
+  { time: "0.4s", text: "▲ Next.js 16.5.3 (Turbopack)" },
   { time: "0.6s", text: "Creating an optimized production build ..." },
-  { time: "27.9s", level: "success", text: "✓ Compiled successfully" },
-  { time: "33.6s", level: "success", text: "✓ Linting and checking validity of types" },
-  { time: "35.1s", level: "success", text: "✓ Collecting page data" },
-  { time: "39.8s", level: "success", text: "✓ Generating static pages (14/14)" },
-  { time: "41.0s", level: "success", text: "✓ Finalizing page optimization" },
+  { time: "27.9s", level: "success", text: "✓ Compiled successfully in 27.3s" },
+  { time: "28.0s", text: "Running TypeScript ..." },
+  { time: "35.1s", text: "Collecting page data using 3 workers ..." },
+  { time: "39.8s", level: "success", text: "✓ Generating static pages using 3 workers (12/12) in 4.6s" },
+  { time: "41.0s", text: "Finalizing page optimization ..." },
 ];
 
 /** What the answer cites, in the order it cites them. */
 const FOUND: Source[] = [
   {
     id: "next-font",
-    title: "Optimizing: Fonts",
-    url: "https://nextjs.org/docs/app/building-your-application/optimizing/fonts",
-    passage: "next/font will automatically optimize your fonts (including custom fonts) and remove external network requests for improved privacy and performance.",
+    title: "Font Optimization",
+    url: "https://nextjs.org/docs/app/getting-started/fonts",
+    passage: "The next/font module automatically optimizes your fonts and removes external network requests for improved privacy and performance.",
   },
   {
     id: "geist",
     title: "geist",
     url: "https://www.npmjs.com/package/geist",
-    passage: "Import GeistSans from geist/font/sans and add its className to the html element of your root layout.",
+    passage: "GeistSans is exported from geist/font/sans and GeistMono from geist/font/mono.",
   },
 ];
 
@@ -186,12 +187,12 @@ const LAYOUT_DIFF = `@@ -1,9 +1,9 @@
      </html>
    );`;
 
-const PACKAGE_DIFF = `@@ -11,6 +11,7 @@
+const PACKAGE_DIFF = `@@ -11,5 +11,6 @@
    "dependencies": {
-+    "geist": "^1.3.1",
-     "next": "15.1.0",
-     "react": "19.0.0",
-     "react-dom": "19.0.0"
++    "geist": "^1.10.0",
+     "next": "16.5.3",
+     "react": "19.3.1",
+     "react-dom": "19.3.1"
    },`;
 
 const LAYOUT = "src/app/layout.tsx";
@@ -346,7 +347,7 @@ const ALLOW: Beat[] = [
   ...answer(LIVE),
 ];
 
-const DENY: Beat[] = [{ ms: 600, to: (view) => ({ ...view, steps: mark(view.steps, 4, "skipped") }) }, ...answer(LEFT)];
+const DENY: Beat[] = [{ ms: 600, to: (view) => view }, ...answer(LEFT)];
 
 const fold = (start: View, beats: Beat[]): View[] => {
   const views = [start];
@@ -361,7 +362,7 @@ const WAITING = RUN_VIEWS[RUN_VIEWS.length - 1]!;
 const TRACKS: Record<Track, { beats: Beat[]; views: View[] }> = {
   run: { beats: RUN, views: RUN_VIEWS },
   allow: { beats: ALLOW, views: fold({ ...WAITING, approval: "allowed" }, ALLOW) },
-  deny: { beats: DENY, views: fold({ ...WAITING, approval: "denied" }, DENY) },
+  deny: { beats: DENY, views: fold({ ...WAITING, approval: "denied", steps: mark(WAITING.steps, 4, "skipped") }, DENY) },
 };
 const FINISHED = TRACKS.allow.views[TRACKS.allow.views.length - 1]!;
 
@@ -437,15 +438,15 @@ function useReview(): Review {
 /* ---------------------------------------------------------------- the studio's runs */
 
 /** One run as a row: its title, and one line on where it stands. */
-type StudioRun = { title: string; under: string; needs?: boolean };
+type StudioRun = { title: string; under: string; status: RunRowStatus };
 
 /** The studio's other runs, the one that needs you first. The Halo run joins them from the chat. */
 const STUDIO: StudioRun[] = [
-  { title: "Write the Halo case study", under: "Pick one of three intros", needs: true },
-  { title: "Compress the Framer site images", under: "Working" },
-  { title: "Move the Northwind site", under: "Failed: font file missing" },
-  { title: "Import the Cosmos catalog", under: "Done" },
-  { title: "Rename the Atelier Nord pages", under: "Stopped" },
+  { title: "Write the Halo case study", under: "Pick one of three intros", status: "needs" },
+  { title: "Compress the Framer site images", under: "Working", status: "working" },
+  { title: "Move the Northwind site", under: "Failed: font file missing", status: "failed" },
+  { title: "Import the Cosmos catalog", under: "Done", status: "done" },
+  { title: "Rename the Atelier Nord pages", under: "Stopped", status: "stopped" },
 ];
 
 const TITLE = "Fix the Halo build";
@@ -453,12 +454,16 @@ const TITLE = "Fix the Halo build";
 /** The Halo run as a row, read from the moment the chat shows: no state of its own, so the two never disagree. */
 const haloRun = ({ view, stopped }: Chat): StudioRun =>
   view.approval === "pending"
-    ? { title: TITLE, under: QUESTION, needs: true }
-    : { title: TITLE, under: stopped ? "Stopped" : view.done ? "Done" : "Working" };
+    ? { title: TITLE, under: QUESTION, status: "needs" }
+    : stopped
+      ? { title: TITLE, under: "Stopped", status: "stopped" }
+      : view.done
+        ? { title: TITLE, under: "Done", status: "done" }
+        : { title: TITLE, under: "Working", status: "working" };
 
 /** How many of some runs wait on the person, said as a sentence starts: "Two need you". */
 const needing = (runs: StudioRun[], other = "") => {
-  const n = runs.filter((r) => r.needs).length;
+  const n = runs.filter((r) => r.status === "needs").length;
   return `${sentence(inWords(n))}${other}${n > 1 && other ? "s" : ""} ${n > 1 ? "need" : "needs"} you`;
 };
 const OTHERS = needing(STUDIO, " other");
@@ -687,7 +692,7 @@ function MatterTurn({ run, question, files, phone = false }: { run: Chat; questi
   const work = <Work key="work" view={view} stopped={stopped} phone={phone} />;
   const says = view.approval !== "none" && (
     <MessageText key="says">
-      <p className={view.words ? "text-fg" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
+      <p className={view.words ? "text-fg" : view.deploy === "running" ? "text-fg-muted" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
     </MessageText>
   );
   return (
@@ -1030,26 +1035,35 @@ function Ground({ run, ui, setUi, shown, className, children }: Pick<ScreenProps
 
 /* ---------------------------------------------------------------- the runs */
 
-/** The runs, the ones that need you first, with an amber dot and heavier words. The one on the screen takes focus as "run". */
+const AMBER_DOTS = {
+  tint: "",
+  Mark: ({ status }: { status: RunRowStatus }) => (
+    <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + (status === "needs" ? "bg-data-amber forced-colors:bg-[CanvasText]" : "")} />
+  ),
+};
+
+/** The runs, the ones that need you first, with an amber dot and heavier words (Matte draws every run's mark). The one on the screen takes focus as "run". */
 function RunRows({ run, onPick }: { run: Chat; onPick: () => void }) {
   const halo = haloRun(run);
+  const look = byWorld(useMaterial(), { press: AMBER_DOTS, matte: AGENT_ROWS_MATTE });
+  const needs = (r: StudioRun) => r.status === "needs";
   return (
     <ul role="list" className="m-0 grid list-none p-0">
       {[halo, ...STUDIO]
-        .sort((a, b) => Number(!!b.needs) - Number(!!a.needs))
-        .map((r) => (
+        .sort((a, b) => Number(needs(b)) - Number(needs(a)))
+        .map((r, at) => (
           <li key={r.title}>
             <button
               data-spot={r === halo ? "run" : undefined}
               type="button"
               aria-current={r === halo ? "true" : undefined}
               onClick={onPick}
-              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + RING}
+              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + RING + (at === 0 && needs(r) ? look.tint : "")}
             >
-              <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + (r.needs ? "bg-data-amber forced-colors:bg-[CanvasText]" : "")} />
+              <look.Mark status={r.status} />
               <span className="grid min-w-0 wrap-anywhere">
-                <span className={"text-body " + (r.needs ? "font-title text-fg" : "text-fg-muted")}>
-                  {r.needs && <span className="sr-only">Needs you: </span>}
+                <span className={"text-body " + (needs(r) ? "font-title text-fg" : "text-fg-muted")}>
+                  {needs(r) && <span className="sr-only">Needs you: </span>}
                   {r.title}
                 </span>
                 <span className="text-small text-fg-muted">{r.under}</span>
@@ -1290,7 +1304,7 @@ function Phone(screen: ScreenProps) {
       }}
     >
       {ui.runs && (
-        <div className={"min-h-0 flex-1 overflow-y-auto bg-canvas pb-4 in-[[data-material=device]]:bg-surface-1 " + SIDE}>
+        <div className={"min-h-0 flex-1 overflow-y-auto bg-canvas pb-4 in-[[data-material=device],[data-material=matte]]:bg-surface-1 " + SIDE}>
           <div className="flex items-start justify-between gap-3 pt-[max(1.5rem,env(safe-area-inset-top))] pb-3">
             <h3 className="m-0 min-w-0 pt-1 text-figure font-title! text-fg">{needing([haloRun(run), ...STUDIO])}</h3>
             <Button variant="ghost" icon={<XIcon />} aria-label="Close runs" className="-me-[min(0.75rem,12px)]" onClick={closeRuns} />
@@ -1377,7 +1391,7 @@ function Phone(screen: ScreenProps) {
           ) : (
             <div className="grid gap-3 pt-1">
               {ui.receipt && now === "rest" && (
-                <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 pt-0.5">
                   <span className="text-body text-fg">{view.approval === "allowed" ? "Put live" : "Not put live"}</span>
                   <Quiet data-spot="undo" onKeyDown={once} onClick={run.undo}>
                     Undo

@@ -49,12 +49,14 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValueEvent, useTransform } from "motion/react";
 import { byWorld, countText, useExit, useFun, useFunValue, useMaterial, useTransition, useTravel } from "@/motion";
+import { LIMIT_FILL, limitOf, limitWords } from "@/components/icons";
 import { ChartDeviceBody } from "@/worlds/device/chart";
 import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
 import { ChartPlainBody } from "@/worlds/plain/chart";
 import { ChartMatteBody } from "@/worlds/matte/chart";
 import { ChartRackBody } from "@/worlds/rack/chart";
+import { CHIP } from "@/worlds/matte/tooltip";
 
 /* ----------------------------------------------------------------- types */
 
@@ -149,6 +151,8 @@ type Paint = { rest: string; strong: string; stroke: string; marker: string; edg
 
 /** The ink: a single series in Rack, where the data colour would be taken for the accent. At 55% at rest and full when emphasised. */
 const INK: Paint = { rest: FILL[1]!, strong: FILL[0]!, stroke: STROKE[0]!, marker: STROKE[0]!, edge: false };
+/** The same ink beside a second series: full strength, as a line already is, so the two bars are not two greys. */
+const INK_FIRST: Paint = { ...INK, rest: FILL[0]! };
 /** The grey of a second series: the foreground at 40%, a mark that reaches 3:1 on every surface. */
 const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)]", strong: "fill-[color-mix(in_oklab,var(--fg)_55%,transparent)]", stroke: mix(40), marker: mix(55), edge: false };
 
@@ -165,7 +169,7 @@ function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: 
       const [rest, strong, stroke, marker] = HUE_PAINT[hue];
       return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
     }
-    return j === 0 ? INK : GREY;
+    return j > 0 ? GREY : series.length > 1 ? INK_FIRST : INK;
   });
 }
 
@@ -361,6 +365,8 @@ function ChartCore({
   const tipCx = active === null ? 0 : g.cx(active);
 
   const enter = useTransition("responsive");
+  /* In Matte the large value already answers for one series, so only several get a label, the shared one. */
+  const tip = byWorld(body, { press: { one: true, look: TIP }, matte: { one: false, look: CHIP } });
   const empty = n === 0 || series.length === 0;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
   const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody, plain: ChartPlainBody, matte: ChartMatteBody });
@@ -468,8 +474,8 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {active !== null && (
-                <Tip key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
+              {active !== null && (tip.one || many) && (
+                <Tip look={tip.look} key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}
                     series={series}
@@ -872,7 +878,9 @@ function Legend({ series, kind, paint }: { series: ChartSeries[]; kind: Kind; pa
 
 /* ----------------------------------------------------------------- tooltip */
 
-function Tip({ cx, markTop, height, width, children }: { cx: number; markTop: number; height: number; width: number; children: ReactNode }) {
+const TIP = "rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight";
+
+function Tip({ cx, markTop, height, width, look, children }: { cx: number; markTop: number; height: number; width: number; look: string; children: ReactNode }) {
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
@@ -890,7 +898,7 @@ function Tip({ cx, markTop, height, width, children }: { cx: number; markTop: nu
     >
       <motion.div
         ref={ref}
-        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight"
+        className={"origin-bottom " + look}
         initial={{ opacity: 0, scale: 0.98, y: travel / 4 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: enter }}
         exit={{ opacity: 0, scale: 0.98, transition: exit }}
@@ -1000,8 +1008,12 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const id = useId();
   const share = (v: number) => (max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0);
   const percent = share(value);
-  const reading = valueText ?? `${Math.round(percent)}%`;
-  const fill = hue ? METER_FILL[hue] : "bg-fg";
+  /* Matte says when a limit is close. Steps are a count of things done, where the last one is good news. */
+  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !(steps && steps > 1);
+  const limit = warns ? limitOf(value, max) : null;
+  const left = warns ? limitWords(value, max) : null;
+  const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");
+  const fill = limit ? LIMIT_FILL[limit] : hue ? METER_FILL[hue] : "bg-fg";
   const count = steps && steps > 1 ? Math.round(steps) : 0;
   const filled = Math.round((percent / 100) * count);
   const aim = target === undefined ? null : share(target);
@@ -1034,7 +1046,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
     return () => runs.forEach((r) => r?.stop());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the arrival plays on mount only
   }, []);
-  const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) : reading;
+  const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) + (left ? `, ${left}` : "") : reading;
 
   return (
     <div className={"grid gap-2 " + className}>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ContextMeter, type ContextSource } from "@/components/context-meter";
+import { useMaterial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask } from "../crew-task";
 import { useSelfRun } from "../self-run";
@@ -29,10 +30,10 @@ export const docs: PageDocs = {
 import { ContextMeter } from "@/components/context-meter";
 
 <ContextMeter
-  limit={128000}
+  limit={1000000}
   sources={[
-    { name: "Files", tokens: 49000 },
-    { name: "Conversation", tokens: 25000 },
+    { name: "Files", tokens: 380000 },
+    { name: "Conversation", tokens: 200000 },
   ]}
   onCompact={compact}
 />`,
@@ -58,14 +59,14 @@ import { ContextMeter } from "@/components/context-meter";
 };
 
 const SOURCES = [
-  { name: "Files", tokens: 44000 },
-  { name: "Conversation", tokens: 20900 },
-  { name: "Tools", tokens: 10400 },
-  { name: "Other", tokens: 12500 },
+  { name: "Files", tokens: 344000 },
+  { name: "Conversation", tokens: 163000 },
+  { name: "Tools", tokens: 81000 },
+  { name: "Other", tokens: 98000 },
 ];
 
 function ContextDemo({ sources = SOURCES }: { sources?: ContextSource[] }) {
-  return <ContextMeter sources={sources} limit={128000} />;
+  return <ContextMeter sources={sources} limit={1000000} />;
 }
 
 /* The same meter, fed by the crew's task where a demo runs by itself. */
@@ -83,38 +84,39 @@ function ContextRun() {
 
 function CompactDemo() {
   const [sources, setSources] = useState([
-    { name: "Files", tokens: 52000 },
-    { name: "Conversation", tokens: 26000 },
-    { name: "Tools", tokens: 34000 },
-    { name: "Other", tokens: 6000 },
+    { name: "Files", tokens: 400000 },
+    { name: "Conversation", tokens: 200000 },
+    { name: "Tools", tokens: 270000 },
+    { name: "Other", tokens: 50000 },
   ]);
-  return <ContextMeter sources={sources} limit={128000} onCompact={() => setSources((all) => all.map((s) => (s.name === "Tools" || s.name === "Conversation" ? { ...s, tokens: Math.round(s.tokens * 0.35) } : s)))} />;
+  return <ContextMeter sources={sources} limit={1000000} onCompact={() => setSources((all) => all.map((s) => (s.name === "Tools" || s.name === "Conversation" ? { ...s, tokens: Math.round(s.tokens * 0.35) } : s)))} />;
 }
 
+const FULL = [
+  { name: "Files", tokens: 530000 },
+  { name: "Conversation", tokens: 240000 },
+  { name: "Tools", tokens: 90000 },
+  { name: "Other", tokens: 50000 },
+];
+
 function FullDemo() {
-  return (
-    <ContextMeter
-      limit={128000}
-      sources={[
-        { name: "Files", tokens: 68000 },
-        { name: "Conversation", tokens: 31000 },
-        { name: "Tools", tokens: 12000 },
-        { name: "Other", tokens: 6000 },
-      ]}
-    />
-  );
+  const [sources, setSources] = useState(FULL);
+  /* Matte asks "Sum it up?", so there it has something to call. */
+  const matte = useMaterial() === "matte";
+  return <ContextMeter limit={1000000} sources={sources} onCompact={matte ? () => setSources((all) => all.map((s) => ({ ...s, tokens: Math.round(s.tokens * 0.35) }))) : undefined} />;
 }
 
 export default function ContextMeterPage() {
+  const matte = useMaterial() === "matte";
   return (
     <Page meta={meta} docs={docs} tile={<ContextRun />}>
       <Stage title="Filling up" code="ContextDemo" caption="As the crew works, the percent and the parts under it follow.">
         <ContextRun />
       </Stage>
-      <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
+      <Stage title="Compact" code="CompactDemo" caption={matte ? "Sum it up is yours to run: here it folds the tools and the conversation to a third." : "Compact is the caller's to run: here it folds the tools and the conversation to a third."}>
         <CompactDemo />
       </Stage>
-      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full beside an amber triangle.">
+      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full with an amber triangle.">
         <FullDemo />
       </Stage>
     </Page>
