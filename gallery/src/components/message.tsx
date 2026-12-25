@@ -417,7 +417,8 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
                   }}
                 />
               ) : (
-                <div className="flex items-center justify-end gap-1.5 self-stretch">
+                /* Plain sets the person's words at the start, so the pencil follows them. */
+                <div className="flex items-center justify-end gap-1.5 self-stretch in-[[data-material=plain]]:flex-row-reverse">
                   <Tooltip content="Edit">
                     <Button
                       ref={pencil}
