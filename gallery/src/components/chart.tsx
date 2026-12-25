@@ -151,6 +151,8 @@ type Paint = { rest: string; strong: string; stroke: string; marker: string; edg
 
 /** The ink: a single series in Rack, where the data colour would be taken for the accent. At 55% at rest and full when emphasised. */
 const INK: Paint = { rest: FILL[1]!, strong: FILL[0]!, stroke: STROKE[0]!, marker: STROKE[0]!, edge: false };
+/** The same ink beside a second series: full strength, as a line already is, so the two bars are not two greys. */
+const INK_FIRST: Paint = { ...INK, rest: FILL[0]! };
 /** The grey of a second series: the foreground at 40%, a mark that reaches 3:1 on every surface. */
 const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)]", strong: "fill-[color-mix(in_oklab,var(--fg)_55%,transparent)]", stroke: mix(40), marker: mix(55), edge: false };
 
@@ -167,7 +169,7 @@ function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: 
       const [rest, strong, stroke, marker] = HUE_PAINT[hue];
       return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
     }
-    return j === 0 ? INK : GREY;
+    return j > 0 ? GREY : series.length > 1 ? INK_FIRST : INK;
   });
 }
 
