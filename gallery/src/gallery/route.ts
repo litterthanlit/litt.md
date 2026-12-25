@@ -218,23 +218,47 @@ function claimEntry(dropQuery: boolean) {
   history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
 }
 
+/* Where a page was left, on its own history entry, so Back returns there: the scroll, and the link that led away. */
+type Place = { matterScroll?: number; matterFrom?: string | null };
+let returnTo: Place | null = null;
+
+function leave(from: string | null) {
+  const state: unknown = history.state;
+  const place: Place = { matterScroll: window.scrollY, matterFrom: from };
+  history.replaceState({ ...(state && typeof state === "object" ? state : {}), ...place }, "");
+}
+
+/** Puts the reader back once the page is drawn and tall enough; anything that scrolls a new page to its top has run by then. */
+function goBackTo({ matterScroll = 0, matterFrom }: Place, tries = 60) {
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (tries > 0 && document.documentElement.scrollHeight - innerHeight < matterScroll) return goBackTo({ matterScroll, matterFrom }, tries - 1);
+      window.scrollTo({ top: matterScroll });
+      const link = matterFrom ? document.querySelector<HTMLElement>(`main a[href="${CSS.escape(matterFrom)}"]`) : null;
+      link?.focus({ preventScroll: true });
+    }),
+  );
+}
+
 let navigated = false;
 /** Whether this visit has moved from the page it opened on: a page that arrives then takes focus, a first load never. */
 export const hasNavigated = () => navigated;
 
 /** Programmatic SPA navigation to a clean path route (no #). */
-export function navigate(route: string, opts?: { replace?: boolean; preserveQuery?: boolean }) {
+export function navigate(route: string, opts?: { replace?: boolean; preserveQuery?: boolean; from?: string | null }) {
   const clean = route.replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
   const now = canonical(clean || homePage());
   const search = opts?.preserveQuery ? location.search : lookSearch(location.search);
   const url = routeHref(now) + search;
   const currentUrl = location.pathname + location.search + location.hash;
   navigated = true;
+  returnTo = null;
   if (url !== currentUrl) {
     if (opts?.replace) {
       const state: unknown = history.state;
       history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
     } else {
+      leave(opts?.from ?? null);
       history.pushState({ [SEEN]: true }, "", url);
     }
   }
@@ -254,7 +278,11 @@ export function useRoute(): string {
       startTransition(() => setRoute(next));
     };
     const onNav = () => sync(false);
-    const onPopOrHash = () => sync(true);
+    const onPopOrHash = (e: Event) => {
+      const place = e.type === "popstate" ? (history.state as Place | null) : null;
+      if (place?.matterScroll) returnTo = place;
+      sync(true);
+    };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
@@ -269,7 +297,7 @@ export function useRoute(): string {
       const target = routeFromHref(href);
       if (!target) return;
       e.preventDefault();
-      navigate(target);
+      navigate(target, { from: href });
     };
     window.addEventListener(NAV_EVENT, onNav);
     window.addEventListener("popstate", onPopOrHash);
@@ -289,6 +317,9 @@ export function useRoute(): string {
     if (shown.current === route) return;
     shown.current = route;
     window.scrollTo({ top: 0 });
+    /* Several of these hooks are mounted at once; the first to see the new page takes the return. */
+    if (returnTo) goBackTo(returnTo);
+    returnTo = null;
   }, [route]);
   return route;
 }
