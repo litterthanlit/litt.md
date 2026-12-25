@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `activity`: In Matte it is a white page in the grey frame, with lines between the rows and no cards.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
 - **added** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: `info`, for what is under way. In Matte it is a blue dot.
