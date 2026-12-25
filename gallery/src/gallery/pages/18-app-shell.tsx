@@ -81,7 +81,7 @@ const PROJECTS = [
   ["Northwind rebrand", "Identity and the marketing site. Building now."],
   ["Atlas portfolio", "A portfolio on the Atlas template. Deployed an hour ago."],
   ["Lumen docs", "Docs for the Lumen product. The last deploy failed."],
-  ["Kassa pitch deck", "A deck and its landing page. Deployed yesterday."],
+  ["Kassa pitch deck", "A deck and its landing page. Not deployed yet."],
   ["Case study template", "The template behind the studio's case studies."],
 ];
 

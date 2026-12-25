@@ -244,7 +244,7 @@ const RUN: ({ id: string; label: string; doing: string; did: string; target: str
   { id: "read", label: "Read the layout of the Northwind site", doing: "Reading", did: "Read", target: "src/app/layout.tsx", seconds: 0.2 },
   { id: "grid", label: "Move the case studies to the new grid", doing: "Editing", did: "Edited", target: "src/pages/work.tsx", seconds: 1.4 },
   { id: "build", label: "Run the build", doing: "Running", did: "Ran", target: "npm run build", seconds: 31 },
-  { id: "preview", label: "Publish a preview", doing: "Publishing", did: "Published", target: "northwind-git-grid.vercel.app", seconds: 4 },
+  { id: "preview", label: "Publish a preview", doing: "Publishing", did: "Published", target: "northwind-git-grid-halo-studio.vercel.app", seconds: 4 },
 ];
 
 /** While the pointer rests on the tile, the plan works through its steps with a tool call for each, holds the finished

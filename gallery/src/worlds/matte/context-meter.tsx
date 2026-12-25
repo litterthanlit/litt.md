@@ -12,7 +12,7 @@ import { Button } from "@/components/button";
 import type { ContextMeterBodyProps } from "@/components/context-meter";
 import { WarningIcon } from "@/components/icons";
 
-const short = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
+const short = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
 
 export function ContextMeterMatteBody({ title, sources, limit, free, share, nearly, onCompact, className }: ContextMeterBodyProps) {
   const [picked, setPicked] = useState<number | null>(null);

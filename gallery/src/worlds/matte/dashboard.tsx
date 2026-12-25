@@ -35,7 +35,7 @@ const LATEST = [
   { project: "Halo site", state: "Live", when: "2 minutes ago" },
   { project: "Northwind rebrand", state: "Building", when: "9 minutes ago" },
   { project: "Atlas portfolio", state: "Live", when: "1 hour ago" },
-  { project: "Kassa pitch deck", state: "Live", when: "yesterday" },
+  { project: "Halden gallery", state: "Live", when: "yesterday" },
 ];
 
 /** The links in the nav. Point them at your own routes. */

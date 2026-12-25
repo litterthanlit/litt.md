@@ -132,12 +132,12 @@ src/app/layout.tsx:1  import "@fontsource/inter/400.css";`;
 const BUILD_FAILED: LogLine[] = [
   { time: "0.0s", text: "> halo-site@1.4.0 build" },
   { time: "0.0s", text: "> next build" },
-  { time: "0.4s", text: "▲ Next.js 15.1.0" },
+  { time: "0.4s", text: "▲ Next.js 16.5.3 (Turbopack)" },
   { time: "0.6s", text: "Creating an optimized production build ..." },
-  { time: "6.1s", level: "error", text: "Failed to compile." },
-  { time: "6.1s", text: "./src/app/layout.tsx" },
-  { time: "6.1s", level: "error", text: "Module not found: Can't resolve '@fontsource/inter/400.css'" },
-  { time: "6.4s", level: "error", text: "> Build failed because of webpack errors" },
+  { time: "6.1s", level: "error", text: "> Build error occurred" },
+  { time: "6.1s", level: "error", text: "Error: Turbopack build failed with 1 error:" },
+  { time: "6.1s", text: "./src/app/layout.tsx:1:1" },
+  { time: "6.1s", level: "error", text: "Error: Module not found: Can't resolve '@fontsource/inter/400.css'" },
 ];
 
 const INSTALLED: LogLine[] = [
@@ -148,28 +148,28 @@ const INSTALLED: LogLine[] = [
 const BUILD_PASSED: LogLine[] = [
   { time: "0.0s", text: "> halo-site@1.4.0 build" },
   { time: "0.0s", text: "> next build" },
-  { time: "0.4s", text: "▲ Next.js 15.1.0" },
+  { time: "0.4s", text: "▲ Next.js 16.5.3 (Turbopack)" },
   { time: "0.6s", text: "Creating an optimized production build ..." },
-  { time: "27.9s", level: "success", text: "✓ Compiled successfully" },
-  { time: "33.6s", level: "success", text: "✓ Linting and checking validity of types" },
-  { time: "35.1s", level: "success", text: "✓ Collecting page data" },
-  { time: "39.8s", level: "success", text: "✓ Generating static pages (14/14)" },
-  { time: "41.0s", level: "success", text: "✓ Finalizing page optimization" },
+  { time: "27.9s", level: "success", text: "✓ Compiled successfully in 27.3s" },
+  { time: "28.0s", text: "Running TypeScript ..." },
+  { time: "35.1s", text: "Collecting page data using 3 workers ..." },
+  { time: "39.8s", level: "success", text: "✓ Generating static pages using 3 workers (14/14)" },
+  { time: "41.0s", text: "Finalizing page optimization ..." },
 ];
 
 /** What the answer cites, in the order it cites them. */
 const FOUND: Source[] = [
   {
     id: "next-font",
-    title: "Optimizing: Fonts",
-    url: "https://nextjs.org/docs/app/building-your-application/optimizing/fonts",
-    passage: "next/font will automatically optimize your fonts (including custom fonts) and remove external network requests for improved privacy and performance.",
+    title: "Font Optimization",
+    url: "https://nextjs.org/docs/app/getting-started/fonts",
+    passage: "The next/font module automatically optimizes your fonts and removes external network requests for improved privacy and performance.",
   },
   {
     id: "geist",
     title: "geist",
     url: "https://www.npmjs.com/package/geist",
-    passage: "Import GeistSans from geist/font/sans and add its className to the html element of your root layout.",
+    passage: "GeistSans is exported from geist/font/sans and GeistMono from geist/font/mono.",
   },
 ];
 
@@ -186,12 +186,12 @@ const LAYOUT_DIFF = `@@ -1,9 +1,9 @@
      </html>
    );`;
 
-const PACKAGE_DIFF = `@@ -11,6 +11,7 @@
+const PACKAGE_DIFF = `@@ -11,5 +11,6 @@
    "dependencies": {
-+    "geist": "^1.3.1",
-     "next": "15.1.0",
-     "react": "19.0.0",
-     "react-dom": "19.0.0"
++    "geist": "^1.10.0",
+     "next": "16.5.3",
+     "react": "19.3.1",
+     "react-dom": "19.3.1"
    },`;
 
 const LAYOUT = "src/app/layout.tsx";

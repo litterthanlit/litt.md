@@ -77,15 +77,15 @@ const decide = (ids: string[], decision: FileDecision) => {
    every font resolves, the old Inter styles gone, and the type styles renamed to point at the new imports. */
 
 const FONTS_DIFF = `@@ -1,8 +1,8 @@
- @import "@fontsource/geist-sans/400.css";
  @import "@fontsource/geist-sans/500.css";
--@import "@fontsource/geist-mono/400.css";
-+@import "@fontsource-variable/geist-mono/index.css";
+ @import "@fontsource/geist-mono/400.css";
+-@import "@fontsource/inter/400.css";
++@import "@fontsource/geist-sans/400.css";
 
  :root {
-   --font-sans: "Geist", system-ui, sans-serif;
--  --font-mono: "Geist Mono", ui-monospace, monospace;
-+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+-  --font-sans: "Inter", system-ui, sans-serif;
++  --font-sans: "Geist Sans", system-ui, sans-serif;
+   --font-mono: "Geist Mono", ui-monospace, monospace;
  }`;
 
 const TEST_DIFF = `@@ -0,0 +1,12 @@
@@ -98,7 +98,7 @@ const TEST_DIFF = `@@ -0,0 +1,12 @@
 +  it("resolves every font the site imports", () => {
 +    expect(() => require.resolve("@fontsource/geist-sans/400.css")).not.toThrow();
 +    expect(() => require.resolve("@fontsource/geist-sans/500.css")).not.toThrow();
-+    expect(() => require.resolve("@fontsource-variable/geist-mono/index.css")).not.toThrow();
++    expect(() => require.resolve("@fontsource/geist-mono/400.css")).not.toThrow();
 +  });
 +});`;
 

@@ -95,6 +95,8 @@ const ADDRESS = [
   { key: "name", label: "Full name", message: "Add your full name", autoComplete: "name", className: "" },
   { key: "street", label: "Street", message: "Add a street", autoComplete: "address-line1", className: "" },
   { key: "postcode", label: "Postcode", message: "Add a postcode", autoComplete: "postal-code", className: "max-w-40" },
+  { key: "city", label: "City", message: "Add a city", autoComplete: "address-level2", className: "" },
+  { key: "country", label: "Country", message: "Add a country", autoComplete: "country-name", className: "" },
 ];
 
 function ShippingDemo() {

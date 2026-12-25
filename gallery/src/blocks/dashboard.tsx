@@ -52,7 +52,7 @@ const FIRST_PAGE: PressDeploy[] = [
   { project: "Northwind rebrand", branch: "redesign/nav", status: "building", time: "9 min ago" },
   { project: "Atlas portfolio", branch: "main", status: "ready", time: "1 hour ago" },
   { project: "Lumen docs", branch: "fix/search", status: "failed", time: "3 hours ago" },
-  { project: "Kassa pitch deck", branch: "main", status: "ready", time: "yesterday" },
+  { project: "Halden gallery", branch: "main", status: "ready", time: "yesterday" },
   { project: "Case study template", branch: "content/q4", status: "ready", time: "2 days ago" },
 ];
 
@@ -187,10 +187,10 @@ function weekly(seed: number, level: number, growth: number) {
 
 /* Each source keeps one hue everywhere on the page (R7): the legend, the chart and the tooltip agree. */
 const SOURCES: ChartSeries[] = [
-  { name: "Search", values: weekly(11, 120, 0.06), hue: "blue" },
-  { name: "Social", values: weekly(12, 70, 0.11), hue: "amber" },
-  { name: "Referral", values: weekly(13, 40, 0.09), hue: "teal" },
-  { name: "Direct", values: weekly(14, 30, 0.03), hue: "violet" },
+  { name: "Search", values: weekly(11, 540, 0.06), hue: "blue" },
+  { name: "Social", values: weekly(12, 315, 0.11), hue: "amber" },
+  { name: "Referral", values: weekly(13, 180, 0.09), hue: "teal" },
+  { name: "Direct", values: weekly(14, 135, 0.03), hue: "violet" },
 ];
 
 const total = (values: number[]) => values.reduce((s, v) => s + v, 0);
@@ -250,7 +250,7 @@ export function Growth() {
         <StatGroup>
           <Stat label="Visitors" value="64,210" change="Up 18% on the 12 weeks before" trend={<Sparkline label="Visitors per week" values={weekly(31, 4200, 0.05)} />} />
           <Stat label="Sign-ups" value={groupDigits(total(SOURCES.flatMap((s) => s.values)))} change="Up 24%" trend={<Sparkline label="Sign-ups per week" values={WEEKS.map((_, i) => total(SOURCES.map((s) => s.values[i] ?? 0)))} />} />
-          <Stat label="Paid" value={748} change="Up 9%" trend={<Sparkline label="New paid accounts per week" values={weekly(33, 52, 0.03)} />} />
+          <Stat label="Paid" value={2106} change="Up 9%" trend={<Sparkline label="New paid accounts per week" values={weekly(33, 150, 0.03)} />} />
           <Stat label="Week 4 retention" value={34} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Down 2 points" />
         </StatGroup>
 
@@ -468,7 +468,7 @@ function Shortcuts() {
 
 const CAUGHT = [
   { from: "Stripe", subject: "Invoice #4821 is ready" },
-  { from: "Ramp", subject: "Your March invoice" },
+  { from: "Ramp", subject: "Your October invoice" },
   { from: "Brex", subject: "Your invoice is paid" },
 ];
 

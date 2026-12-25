@@ -97,14 +97,14 @@ const ANSWER: Block[] = [
   { p: ["The Halo site build stopped in the image step at 06:12. The log shows an out of memory error on one file:"] },
   {
     ul: [
-      [{ code: "public/work/hero-loop.mov" }, " is 148 MB, and the optimizer gives up above 128 MB."],
-      ["The two other videos in that folder are fine, at 31 MB and 54 MB."],
+      [{ code: "public/work/hero.tiff" }, " is 148 MB, too large for the image step to hold."],
+      ["The two other images in that folder are fine, at 3 MB and 5 MB."],
     ],
   },
-  { p: ["Compress the loop to under 100 MB, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
+  { p: ["Save it as a JPEG under 10 MB, then run ", { code: "npm run build" }, " again. The full trace is in the ", { link: "build log", href: "#build-log" }, "."] },
 ];
 
-const DONE: Block[] = [{ p: ["Done. ", { code: "hero-loop.mov" }, " is now 71 MB, and the Halo build finished in 38 seconds. The site is live again."] }];
+const DONE: Block[] = [{ p: ["Done. ", { code: "hero.jpg" }, " is now 2 MB, and the Halo build finished in 38 seconds. The site is live again."] }];
 
 /* Device's own (plans/024, phase 3): the same thread about a take that clips, not a site build. */
 const TAKE_ANSWER: Block[] = [
@@ -386,7 +386,7 @@ function ProseDemo() {
             </p>
             <ol>
               <li>
-                Compressed <code>hero-loop.mov</code> from 148 MB to 71 MB.
+                Saved <code>hero.tiff</code> as <code>hero.jpg</code>, 2 MB.
               </li>
               <li>Cleared the image cache for the work folder.</li>
               <li>

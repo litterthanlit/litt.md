@@ -26,7 +26,7 @@ export const docs: PageDocs = {
 
 <ParallelAgents
   agents={[
-    { name: "Tester", hue: "bubblegum", state: "waiting", question: "wants to run a migration" },
+    { name: "Tester", hue: "bubblegum", state: "waiting", question: "wants to run npm run db:migrate" },
     { name: "Builder", hue: "violet", state: "working", line: "Running tests" },
   ]}
   onAnswer={(agent, answer) => {}}
@@ -47,12 +47,12 @@ export const docs: PageDocs = {
 const START: CrewRow[] = [
   { ...SCOUT, state: "done", line: "Wrote the release notes" },
   { ...BUILDER, state: "working", line: "Running tests" },
-  { ...TESTER, state: "waiting", question: "wants to run a migration" },
+  { ...TESTER, state: "waiting", question: "wants to run npm run db:migrate" },
   { ...DOCS, state: "queued", line: "Queued" },
 ];
 
 const TWO_ASK: CrewRow[] = [
-  { ...TESTER, state: "waiting", question: "wants to run a migration" },
+  { ...TESTER, state: "waiting", question: "wants to run npm run db:migrate" },
   { ...BUILDER, state: "waiting", question: "wants to push to main" },
   { ...SCOUT, state: "working", line: "Reading the Stripe docs" },
   { ...DOCS, state: "working", line: "Updating the README" },

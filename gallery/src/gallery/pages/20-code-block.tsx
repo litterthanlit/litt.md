@@ -86,37 +86,38 @@ addPropertyControls(BuildBadge, {
   status: { type: ControlType.Enum, options: ["live", "building", "failed"], defaultValue: "live" },
 });`;
 
-/* The build that failed on the missing font file. */
+/* The build that failed on the old font import. */
 const BUILD_LOG = [
   "$ npm run build",
   "",
-  "> halo-site@0.4.2 build",
+  "> halo-site@1.4.0 build",
   "> next build",
   "",
-  "   Creating an optimized production build ...",
-  "Failed to compile.",
+  "▲ Next.js 16.5.3 (Turbopack)",
+  "  Creating an optimized production build ...",
   "",
-  "./app/layout.tsx",
-  "Module not found: Can't resolve './fonts/Geist.woff2'",
+  "> Build error occurred",
+  "Error: Turbopack build failed with 1 error:",
+  "./src/app/layout.tsx:1:1",
+  "Error: Module not found: Can't resolve '@fontsource/inter/400.css'",
   "",
-  "Import trace for requested module:",
-  "./app/layout.tsx",
-  "",
-  "> Build failed because of webpack errors",
+  "https://nextjs.org/docs/messages/module-not-found",
 ].join("\n");
 
 /* The fix Matter made. The first character of each line is its sign. */
 const FIX = [
   "@@ -1,9 +1,9 @@",
-  " import type { Metadata } from \"next\";",
-  "-import localFont from \"next/font/local\";",
-  "+import { Geist } from \"next/font/google\";",
+  "-import \"@fontsource/inter/400.css\";",
+  "+import { GeistSans } from \"geist/font/sans\";",
   " import \"./globals.css\";",
   " ",
-  "-const sans = localFont({ src: \"./fonts/Geist.woff2\" });",
-  "+const sans = Geist({ subsets: [\"latin\"], display: \"swap\" });",
-  " ",
-  " export const metadata: Metadata = { title: \"Halo\" };",
+  " export default function RootLayout({ children }: { children: React.ReactNode }) {",
+  "   return (",
+  "-    <html lang=\"en\" className=\"font-inter\">",
+  "+    <html lang=\"en\" className={GeistSans.className}>",
+  "       <body>{children}</body>",
+  "     </html>",
+  "   );",
 ].join("\n");
 
 /* next.config.ts of the Halo site. */

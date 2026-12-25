@@ -73,52 +73,60 @@ export const docs: PageDocs = {
 
    Matter is fixing the Halo site's failing build. The log is long on purpose: past 16rem the well scrolls inside. */
 
-const SEARCH_MATCHES = `src/styles/fonts.css:1    @import "@fontsource/geist-sans/400.css";
-src/styles/fonts.css:2    @import "@fontsource/geist-mono/400.css";
-package.json:17           "@fontsource/geist-sans": "^5.3.0",`;
+const SEARCH_MATCHES = `src/app/layout.tsx:1    import "@fontsource/inter/400.css";`;
 
-const BUILD_LOG = `> halo-site@0.4.0 build
-> vite build
+const BUILD_LOG = `> halo-site@1.4.0 build
+> next build
 
-vite v5.4.8 building for production...
-transforming (38) src/styles/fonts.css
-error during build:
-[vite:css] Failed to resolve import "@fontsource/geist-mono/400.css" from "src/styles/fonts.css".
-Did you forget to install "@fontsource/geist-mono"?
-    at ensureVersion (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:38218:11)
-    at resolveId (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:38041:13)
-    at PluginContainer.resolveId (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49024:34)
-    at async TransformContext.resolve (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:48853:17)
-    at async Object.resolveId (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:46790:21)
-    at async PluginContainer.resolveId (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:49022:15)
-    at async resolve (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:36120:20)
-    at async Promise.all (index 0)
-    at async compileCSS (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:36308:25)
-    at async TransformContext.transform (node_modules/vite/dist/node/chunks/dep-D_zLpgQd.js:35990:18)
-npm ERR! Lifecycle script \`build\` failed with error: exit code 1`;
+▲ Next.js 16.5.3 (Turbopack)
+  Creating an optimized production build ...
 
-const TEST_LOG = `> vitest run
+> Build error occurred
+Error: Turbopack build failed with 1 error:
+./src/app/layout.tsx:1:1
+Error: Module not found: Can't resolve '@fontsource/inter/400.css'
+> 1 | import "@fontsource/inter/400.css";
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  2 | import "./globals.css";
+  3 |
+  4 | export default function RootLayout({ children }: { children: React.ReactNode }) {
 
- PASS  src/pages/index.test.tsx (3 tests)
- PASS  src/styles/fonts.test.ts (2 tests)
+https://nextjs.org/docs/messages/module-not-found
+
+    at printBuildErrors (node_modules/next/dist/build/print-build-errors.js:134:15)
+    at turbopackBuild (node_modules/next/dist/build/turbopack-build/impl.js:160:69)
+    at async build (node_modules/next/dist/build/index.js:491:16)`;
+
+const TEST_LOG = `> halo-site@1.4.0 test
+> vitest run
+
+ RUN  v5.1.2 /halo-site
 
  Test Files  2 passed (2)
       Tests  5 passed (5)`;
 
 const BUILD_LINES: LogLine[] = [
-  { time: "0.0s", text: "> halo-site@0.4.0 build" },
-  { time: "0.1s", text: "> vite build" },
-  { time: "0.4s", text: "vite v5.4.8 building for production..." },
-  { time: "1.2s", text: "transforming (38) src/styles/fonts.css" },
-  { time: "1.3s", level: "error", text: '[vite:css] Failed to resolve import "@fontsource/geist-mono/400.css" from "src/styles/fonts.css".' },
-  { time: "1.3s", level: "warn", text: 'Did you forget to install "@fontsource/geist-mono"?' },
-  { time: "1.4s", level: "error", text: "npm ERR! Lifecycle script `build` failed with error: exit code 1" },
+  { time: "0.0s", text: "> halo-site@1.4.0 build" },
+  { time: "0.1s", text: "> next build" },
+  { time: "0.4s", text: "▲ Next.js 16.5.3 (Turbopack)" },
+  { time: "0.6s", text: "Creating an optimized production build ..." },
+  { time: "1.3s", level: "error", text: "Error: Turbopack build failed with 1 error:" },
+  { time: "1.3s", text: "./src/app/layout.tsx:1:1" },
+  { time: "1.4s", level: "error", text: "Error: Module not found: Can't resolve '@fontsource/inter/400.css'" },
 ];
 
-const FONTS_DIFF = `@@ -1,2 +1,2 @@
- @import "@fontsource/geist-sans/400.css";
--@import "@fontsource/geist-mono/400.css";
-+@import "geist/font/mono.css";`;
+const FONTS_DIFF = `@@ -1,9 +1,9 @@
+-import "@fontsource/inter/400.css";
++import { GeistSans } from "geist/font/sans";
+ import "./globals.css";
+
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+-    <html lang="en" className="font-inter">
++    <html lang="en" className={GeistSans.className}>
+       <body>{children}</body>
+     </html>
+   );`;
 
 /* ---------------------------------------------------------------- demos */
 
@@ -127,8 +135,8 @@ function RunDemo() {
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
       <div className="grid">
-        <ToolCall status="done" action="Read" target="src/pages/index.tsx" />
-        <ToolCall status="done" action="Searched" target={'"fontsource"'} result="three matches">
+        <ToolCall status="done" action="Read" target="src/app/page.tsx" />
+        <ToolCall status="done" action="Searched" target={'"fontsource"'} result="one match">
           {SEARCH_MATCHES}
         </ToolCall>
         <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">
@@ -148,8 +156,8 @@ function FoundDemo() {
       <ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">
         <LogView label="npm run build" lines={BUILD_LINES} height="12rem" />
       </ToolCall>
-      <ToolCall action="Edited" target="src/styles/fonts.css" result="+1 −1">
-        <CodeBlock lang="diff" filename="src/styles/fonts.css" code={FONTS_DIFF} />
+      <ToolCall action="Edited" target="src/app/layout.tsx" result="+2 −2">
+        <CodeBlock lang="diff" filename="src/app/layout.tsx" code={FONTS_DIFF} />
       </ToolCall>
       <ToolCall action="Ran" target="npm run build" result="Exit 0" />
     </div>
@@ -160,16 +168,16 @@ function GroupDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
-      <ToolCallGroup summary="Read two files and ran the build">
+      <ToolCallGroup summary="Read two files and ran the tests">
         <ToolCall status="done" action="Read" target="package.json" />
-        <ToolCall status="done" action="Read" target="src/styles/fonts.css" />
-        <ToolCall status="done" action="Ran" target="npm run build" result="Exit 0">
+        <ToolCall status="done" action="Read" target="src/app/layout.tsx" />
+        <ToolCall status="done" action="Ran" target="npm test" result="Exit 0">
           {TEST_LOG}
         </ToolCall>
       </ToolCallGroup>
       <ToolCallGroup>
         <ToolCall status="done" action="Read" target="package.json" />
-        <ToolCall status="done" action="Read" target="src/styles/fonts.css" />
+        <ToolCall status="done" action="Read" target="src/app/layout.tsx" />
         <ToolCall status="done" action="Edited" target="package.json" result="+1 −0" />
         <ToolCall status="running" action="Running" target="npm run build" />
       </ToolCallGroup>
@@ -182,7 +190,7 @@ function PhoneDemo() {
     <div className="w-full min-w-0 max-w-[22.375rem]">
       <div role="region" aria-label="Matter on a phone" className="grid rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <ToolCallGroup summary="Read a file and ran the tests">
-          <ToolCall status="done" action="Read" target="src/styles/fonts.css" />
+          <ToolCall status="done" action="Read" target="src/app/layout.tsx" />
           <ToolCall status="done" action="Ran" target="npm test" result="Exit 0">
             {TEST_LOG}
           </ToolCall>

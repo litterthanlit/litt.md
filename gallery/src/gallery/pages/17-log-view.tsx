@@ -53,22 +53,22 @@ const [lines, setLines] = useState<LogLine[]>([]);
 };
 
 const BUILD: LogLine[] = [
-  { text: "Cloning github.com/halo-studio/site (branch main, commit 8f2ka1c)" },
-  { text: "Cloning completed: 412ms", level: "debug" },
-  { text: "Running \"npm ci\"" },
-  { text: "added 418 packages in 6s", level: "debug" },
-  { text: "Running \"npm run build\"" },
-  { text: "▲ Next.js 16.3.6" },
-  { text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
-  { text: "✓ Compiled successfully in 14.2s" },
-  { text: "Collecting page data ..." },
-  { text: "Generating static pages (12/12)" },
-  { text: "Route (app)                Size     First Load JS" },
-  { text: "┌ ○ /                       4.1 kB   102 kB" },
-  { text: "└ ● /work/[slug]            3.6 kB   102 kB" },
-  { text: "Uploading build output: 38 files, 2.1 MB" },
-  { text: "Assigning domains: halo.studio, www.halo.studio" },
-  { text: "Build completed in 31s. halo.studio is live.", level: "success" },
+  { time: "12:04:00", text: "Cloning github.com/halo-studio/site (branch main, commit 7be04d1)" },
+  { time: "12:04:01", text: "Running \"npm ci\"" },
+  { time: "12:04:07", text: "added 418 packages in 6s", level: "debug" },
+  { time: "12:04:07", text: "Running \"npm run build\"" },
+  { time: "12:04:08", text: "▲ Next.js 16.5.3 (Turbopack)" },
+  { time: "12:04:09", text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
+  { time: "12:04:23", text: "✓ Compiled successfully in 14.2s" },
+  { time: "12:04:23", text: "Running TypeScript ..." },
+  { time: "12:04:28", text: "✓ Generating static pages using 3 workers (12/12)" },
+  { time: "12:04:28", text: "Finalizing page optimization ..." },
+  { time: "12:04:29", text: "Route (app)" },
+  { time: "12:04:29", text: "┌ ○ /" },
+  { time: "12:04:29", text: "└ ○ /work" },
+  { time: "12:04:29", text: "Uploading build output: 38 files, 2.1 MB" },
+  { time: "12:04:30", text: "Assigning domains: halo.studio, www.halo.studio" },
+  { time: "12:04:31", text: "Build completed in 31s. halo.studio is live.", level: "success" },
 ];
 
 const clock = (s: number) => `12:04:${String(Math.floor(s) % 60).padStart(2, "0")}`;
@@ -77,7 +77,7 @@ const clock = (s: number) => `12:04:${String(Math.floor(s) % 60).padStart(2, "0"
 function useRunLog(all: LogLine[], live: boolean) {
   const settled = () => {
     let at = 3;
-    return all.map((line, i) => ({ ...line, id: i, time: clock((at += 0.4 + (i % 4) * 0.6)) }));
+    return all.map((line, i) => ({ ...line, id: i, time: line.time ?? clock((at += 0.4 + (i % 4) * 0.6)) }));
   };
   const [count, setCount] = useState(live ? 0 : all.length);
   useEffect(() => {
@@ -97,11 +97,11 @@ function BuildDemo({ live = false }: { live?: boolean }) {
 
 const FAILED: LogLine[] = [
   { time: "+0.0s", text: "Running \"npm run build\"" },
-  { time: "+1.2s", text: "▲ Next.js 16.3.6" },
+  { time: "+1.2s", text: "▲ Next.js 16.5.3 (Turbopack)" },
   { time: "+12.1s", level: "warn", text: "Image /public/og.png is 2.4 MB; it will be served as is. Smaller images load faster on a phone." },
-  { time: "+31.0s", level: "error", text: "Module not found: Can't resolve '@fontsource/inter/400.css' in '/vercel/path0/src/app'" },
-  { time: "+31.0s", level: "error", text: "Import trace: ./src/app/layout.tsx" },
-  { time: "+31.1s", level: "error", text: "Build failed because of webpack errors. Fix the import in src/app/layout.tsx, then deploy again." },
+  { time: "+31.0s", level: "error", text: "Error: Turbopack build failed with 1 error:" },
+  { time: "+31.0s", level: "error", text: "./src/app/layout.tsx:1:1 Module not found: Can't resolve '@fontsource/inter/400.css'" },
+  { time: "+31.1s", level: "error", text: "Build failed. Fix the import in src/app/layout.tsx, then deploy again." },
 ];
 
 function FailedDemo() {
