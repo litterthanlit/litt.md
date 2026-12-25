@@ -8,7 +8,7 @@ export const meta: PageMeta = {
   title: "Progress",
   lede: "How far along the work is, while it happens.",
   ledeByWorld: {
-    device: "How far along the work is, as tape moving between two reels.",
+    device: "How far along the work is, as one thin tape with a red head.",
   },
   order: 8.02,
   group: "Feedback",

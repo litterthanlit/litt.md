@@ -488,7 +488,7 @@ export default function StatPage() {
             title: "The shoot this week",
             code: "ShootStatsDemo",
             caption:
-              "Four tiles in a group. The label is engraved and quiet, the value is the largest thing on the tile, in seven segments on the body, and a change says what changed in words. The tiles in a row share its height, so the one without a changa stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere.",
+              "Four tiles in a group. The label is grey, the value is the largest thing in the cell, and a change says what changed in words. Cells sit straight on the body with a hairline between rows, so figures line up. Nothing here moves, and a tile has no hover because it links nowhere.",
           },
           heat: {
             demo: <RaceStatsDemo />,
