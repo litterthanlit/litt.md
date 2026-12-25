@@ -49,7 +49,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `rack-heatmap`: In Rack, a sliding finger reads each day.
 - **changed** `usage`, `progress`, `rack-progress`, `chart`, `rack-chart`: In Rack, one square rail.
 - **fixed** `rack-button`, `rack-select`, `rack-tabs`, `rack-switch`, `rack-checkbox`, `rack-number-field`, `rack-pagination`, `rack-confirm`, `rack-composer`: In Rack, outlines sit inside.
-- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, green done and blue working.
+- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, dialogs included, green done and blue working.
 - **changed** `date-picker`, `combobox`, `rack-tag`, `file-drop`: Rack's own keys, and remove marks always show.
 - **fixed** `message`, `clip-launcher`, `step-sequencer`, `deployment`, `dashboard`, `rack-clip-launcher`, `rack-step-sequencer`: In Rack, spacing, a double line and state words.
 - **fixed** `plan`, `rack-plan`: Rack's cells fit a narrow screen instead of running off it.
@@ -72,6 +72,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
 - **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: In Press, clearer orange, quieter group names, a clear peak label, a cross on every chip.
 - **fixed** `composer`: The model's name sits on its level's line again.
+- **changed** `agent-mark`, `model-logos`, `tag`, `chart`, `callout`, `distribution`, `option-picker`, `product`: The registry's descriptions spell color one way.
 - **fixed** `button`, `plain-button`: In Windows high contrast, Plain's buttons have an edge, so they read as buttons. The ghost stays a bare word.
 - **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Plain, the first series is the full ink, as a single series is, a fifth is told from the other four, and a pointed column keeps its own strengths.
 - **fixed** `matter`, `plain-matter`: In Plain, a presence mark stands at the foot of its letters and covers none of them, and a stack of people stands one short space apart.

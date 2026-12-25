@@ -305,6 +305,16 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
     check(await now() === first, "under reduced motion the headline's part stays until asked");
     await pg.getByRole("button", { name: "Next part" }).click();
     check(await now() !== first, "under reduced motion, Next part changes it");
+    await pg.setViewportSize({ width: 1280, height: 800 });
+    const words = pg.getByText("has a world view.", { exact: true });
+    const places = new Set();
+    for (let i = 0; i < 4; i++) {
+      const part = await slot.locator("[data-body]").first().boundingBox(), after = await words.boundingBox();
+      places.add(`${await now()}: ${Math.round(after.x)}, ${Math.round(after.x - part.x - part.width)} after the part`);
+      await pg.getByRole("button", { name: "Next part" }).click();
+    }
+    const at = [...places].map((p) => p.split(": ")[1]);
+    check(places.size === 4 && new Set(at).size === 1, `the words after the headline's part stand still and close to it (${[...places].join("; ")})`);
   } else {
     const seen = new Set([first]);
     const tops = new Set([top]);

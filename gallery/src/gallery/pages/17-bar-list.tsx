@@ -373,7 +373,7 @@ export default function BarListPage() {
             title: "Most-used keys",
             code: "RecorderKeysDemo",
             caption:
-              "Each row is a key cap, a name, a 4px rail and a count of presses this week. The rail is the Meter's: a quiet track with the fill in the ink, as wide as the row's share of the largest count. No hue, because on Device colour is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a key cap, a name, a 4px rail and a count of presses this week. The rail is the Meter's: a quiet track with the fill in the ink, as wide as the row's share of the largest count. No hue, because on Device color is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
           },
         }}
         caption="Each row is a key cap, a name, a 4px rail and a count. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count presses and nothing else. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge."
@@ -396,7 +396,7 @@ export default function BarListPage() {
             title: "Scenes by takes kept",
             code: "ScenesDemo",
             caption:
-              "The bars are the ink. A small slate leads each row. The change since last week is a word and a number at the caption size, and the word says whether it is good news, so it never rests on a colour. A hidden good news or bad news says it for screen readers. One row has no news.",
+              "The bars are the ink. A small slate leads each row. The change since last week is a word and a number at the caption size, and the word says whether it is good news, so it never rests on a color. A hidden good news or bad news says it for screen readers. One row has no news.",
           },
         }}
         caption="With no hue the bars are the foreground, the quiet default. A small repo icon leads each row. The change is a word and a number at the caption size. Green is for news that is good and red for news that is bad, whichever way the number went, so a fall in commits on a repo you care about is red. A hidden good news or bad news says it for screen readers. One row has no news and stays gray."

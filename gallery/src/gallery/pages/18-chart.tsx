@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   order: 10.01, group: "Charts",
   verbs: ["hover"],
   summary:
-    "The latest value written large above a line that ends in a dot at it. There are no gridlines and no frame, only the baseline, and the axis names its two ends. One series is the data colour and a second is grey; hover or focus moves the large value to the category under the pointer. Bars, stacked rails and a meter share the same quiet drawing.",
+    "The latest value written large above a line that ends in a dot at it. There are no gridlines and no frame, only the baseline, and the axis names its two ends. One series is the data color and a second is grey; hover or focus moves the large value to the category under the pointer. Bars, stacked rails and a meter share the same quiet drawing.",
   summaryByWorld: {
     heat: "The latest reading written large above a square telemetry trace that ends in a square mark at it. No gridlines and no frame: only the baseline in mono figures, an amber crosshair on the active reading, and a tooltip on hover and focus.",
   },
@@ -57,7 +57,7 @@ const days = ["3 Oct", "4 Oct", "5 Oct", /* … */ "16 Oct"];
   use: [
     "A person needs the shape of a few dozen numbers and, above all, where it is now: build time over two weeks, deploys per day, traffic by month.",
     "The chart sits on a card or a stage and must stay quiet. Its marks are never the accent, so the one accent on the view stays on the primary action.",
-    "You have one or two series to compare. The first is the data colour, the second grey.",
+    "You have one or two series to compare. The first is the data color, the second grey.",
     "A line that lives far from zero. Set baseline so the line uses the plot.",
     "The chart must work at any width. It measures its container, so it fits a tile, a column and a phone.",
     "A single value against a limit, such as storage used or a quota. Use a Meter.",
@@ -241,7 +241,7 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="TwoSeriesDemo"
-        caption="The first series is the data colour, or the ink in worlds that draw with it, and the second is grey, so the eye goes to this week. Each line ends in a dot at its latest value and a legend names both. The large value is the first series'."
+        caption="The first series is the data color, or the ink in worlds that draw with it, and the second is grey, so the eye goes to this week. Each line ends in a dot at its latest value and a legend names both. The large value is the first series'."
       >
         <TwoSeriesDemo />
       </Stage>
