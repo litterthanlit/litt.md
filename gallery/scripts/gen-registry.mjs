@@ -117,7 +117,7 @@ import ts from "typescript";
 import { createHash } from "node:crypto";
 import { compareVersions, itemVersions, readChangelog } from "./changelog.mjs";
 import { depthItems } from "./depth-registry.mjs";
-import { buyerComment, matteDarkWithPage, matteSetupCss, pruneForeign, QUIET_SOUND } from "./matte-install.mjs";
+import { buyerComment, matteDarkWithPage, matteSetupCss, pruneForeign, QUIET_SOUND, withMatteWeights } from "./matte-install.mjs";
 
 // Anything this script cannot resolve is a message and exit 1, not a stack trace.
 process.on("uncaughtException", (e) => {
@@ -657,6 +657,16 @@ function matteValue(theme, name) {
 const matteFonts = (() => {
   const values = tokensCss.filter((n) => n.k === "rule" && n.selector.includes('[data-material="matte"]')).flatMap((n) => n.nodes.filter((d) => d.k === "decl" && d.prop === "--font-sans"));
   return /^var\(--font-choice, (.+)\)$/s.exec(values.at(-1)?.value ?? "")?.[1] ?? fail("tokens.css: Matte's --font-sans is not var(--font-choice, <fonts>)");
+})();
+
+/* The weights Matte is drawn at: app.css's rule, since check.mjs holds tokens.css to one weight per role (R8). */
+const MATTE_WEIGHTS = (() => {
+  const isWeight = (d) => d.k === "decl" && /^--weight(?:-title|-label)?$/.test(d.prop);
+  const drawn = parseCss(read(path.join(srcDir, "app.css")), "app.css").find((n) => n.k === "rule" && n.selector.includes('[data-material="matte"]') && n.nodes.some(isWeight));
+  const root = tokensCss.find((n) => n.k === "rule" && n.selector === ":root" && n.nodes.some(isWeight));
+  if (!drawn || !root) fail("Matte's weights: app.css or tokens.css no longer sets --weight, --weight-title and --weight-label");
+  const [weights, defaults] = [drawn, root].map((r) => Object.fromEntries(r.nodes.filter(isWeight).map((d) => [renameVars(d.prop), renameVars(d.value)])));
+  return { weights, defaults };
 })();
 const matteSetup = matteSetupCss({ tokens: matteValue, fonts: matteFonts });
 
@@ -1809,7 +1819,7 @@ function build(demos = []) {
     title: COPY.matter.title,
     description: COPY.matter.description,
     cssVars: { theme: themeVars },
-    css: matteDarkWithPage(withMatteGround(baseCssObject)),
+    css: matteDarkWithPage(withMatteGround(withMatteWeights(baseCssObject, MATTE_WEIGHTS.weights, MATTE_WEIGHTS.defaults))),
     docs: COPY.matter.docs,
   }));
   items.push(base({
@@ -1997,7 +2007,7 @@ function oneWorld(file, text, world) {
 /**
  * Drop what a rewrite left unused, as noUnusedLocals would flag it in a host: a top-level declaration (not exported)
  * or an imported name that `before` used and `after` no longer does. Repeats until nothing more goes, since a body
- * that goes can leave its own helpers unused.
+ * that goes can leave its own helpers unused. A component's own prop goes too, from where its parameter takes it apart.
  */
 function dropUnused(file, before, after) {
   const uses = (sf) => {
@@ -2016,7 +2026,8 @@ function dropUnused(file, before, after) {
     const p = node.parent;
     if (ts.isPropertyAccessExpression(p) || ts.isQualifiedName(p)) return (p.name ?? p.right) === node;
     if (ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignature(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isEnumMember(p) || ts.isJsxAttribute(p)) return p.name === node;
-    if (ts.isBindingElement(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
+    if (ts.isBindingElement(p)) return p.initializer !== node;
+    if (ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
     return false;
   };
   const wasUsed = uses(parseTsx(file, before));
@@ -2042,6 +2053,14 @@ function dropUnused(file, before, after) {
         edits.push([st.getFullStart(), st.getEnd(), ""]);
       } else fail(`${rel(file)}: "${st.getText(sf).slice(0, 60)}" declares several names and some went unused; dropUnused() removes whole statements only`);
     }
+    (function walk(node) {
+      if (ts.isParameter(node) && ts.isObjectBindingPattern(node.name) && !node.name.elements.some((e) => e.dotDotDotToken)) {
+        const { elements } = node.name;
+        const keep = elements.filter((e) => !(ts.isIdentifier(e.name) && gone(e.name)));
+        if (keep.length < elements.length) edits.push([node.name.getStart(sf), node.name.getEnd(), `{ ${keep.map((e) => e.getText(sf)).join(", ")} }`]);
+      }
+      ts.forEachChild(node, walk);
+    })(sf);
     if (!edits.length) return after;
     after = applyEdits(after, edits);
   }
@@ -2195,7 +2214,7 @@ function buildWorlds(worlds, { targets: shared, transformed, itemFiles }) {
     }
     if (matte) {
       if (done.has("setup")) fail('a part is named "setup", which is Matte\'s setup item (r/matte/setup.json)');
-      tokens.css = matteDarkWithPage(withMatteGround(pruneForeign(tokens.css, themeVars, out.flatMap((i) => (i.files ?? []).map((f) => f.content)))));
+      tokens.css = matteDarkWithPage(withMatteGround(pruneForeign(withMatteWeights(tokens.css, MATTE_WEIGHTS.weights), themeVars, out.flatMap((i) => (i.files ?? []).map((f) => f.content)))));
       out.push({
         $schema: SCHEMA_URL,
         name: "matte-setup",
@@ -2203,7 +2222,7 @@ function buildWorlds(worlds, { targets: shared, transformed, itemFiles }) {
         type: "registry:lib",
         title: "Matte setup",
         description: "Run once in a new app, so it looks like Matte's gallery: Geist, the pale grey page, the blue focus ring and dark mode. It reads the white and greys shadcn init wrote as Matte's, and keeps every other --background, --foreground, --primary, --radius and font you set.",
-        dependencies: ["@fontsource/geist-mono", "@fontsource/geist-sans"],
+        dependencies: ["@fontsource-variable/geist", "@fontsource/geist-mono"],
         registryDependencies: [worldUrlOf(w.id, "matter")],
         css: matteSetup,
         docs: `Added to your global CSS. Put ${attr} on <html> (app/layout.tsx in Next.js). A plain white --background now reads as Matte's grey, as white is what shadcn init writes; for a white page, delete the --matter-canvas and --matter-well lines this added. The page is dark under .dark, so add dark mode the way shadcn's guide does (next-themes), and it can follow the computer.`,

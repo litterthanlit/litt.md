@@ -247,7 +247,7 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
 
 /* Matte's Geist weights for text (380) and titles (450). Weight by role (R8) holds 400, 500 and 600 in the shipped
    tokens, so the gallery sets these two here from tokens.css's --matte-w-* values (named without "weight", which the
-   check reads); the registry stylesheet keeps 400 and 500. The one big figure's 380 ships in tokens.css itself. */
+   check reads), and gen-registry.mjs copies this rule into what a buyer installs. The one big figure's 380 ships in tokens.css itself. */
 /* Doubled, as the matte block is, so these beat it. */
 :root[data-material="matte"][data-material="matte"],
 [data-material="matte"][data-material="matte"] {

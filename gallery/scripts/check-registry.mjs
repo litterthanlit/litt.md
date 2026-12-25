@@ -257,7 +257,10 @@ try {
     noEmit: true,
     skipLibCheck: true,
     types: [],
+    // As `npm create vite` sets them, so an install never fails a new app's own build.
     erasableSyntaxOnly: true,
+    noUnusedLocals: true,
+    noUnusedParameters: true,
   });
   const errors = ts.getPreEmitDiagnostics(program);
   const distinct = new Map();

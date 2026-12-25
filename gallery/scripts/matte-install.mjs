@@ -21,6 +21,21 @@ export function matteDarkWithPage(css) {
   return { ...css, [SYSTEM_DARK]: Object.fromEntries(Object.entries(block).map(([k, v]) => [k.replace(SYSTEM_ROOT, SYSTEM_ROOT_MATTE_ASKS), v])) };
 }
 
+/* ------------------------------------------------------------------- weights as drawn */
+
+const MATTE_BLOCK = ':root[data-material="matte"][data-material="matte"], [data-material="matte"][data-material="matte"]';
+/** A part of another world on a Matte page goes back to its own weights. */
+const OTHER_IN_MATTE = '[data-material="matte"] [data-material]:not([data-material="matte"])';
+
+/**
+ * Matte's Geist at 380 and 450, as the gallery draws it. `weights` is app.css's own rule, so the two cannot drift, and
+ * `defaults` the same names from :root. A static Geist has neither weight and draws the nearest it has, 400 and 500.
+ */
+export function withMatteWeights(css, weights, defaults) {
+  if (!css[MATTE_BLOCK]) throw new Error(`matte-install.mjs: the CSS has no ${MATTE_BLOCK} to put Matte's weights in`);
+  return { ...css, [MATTE_BLOCK]: { ...css[MATTE_BLOCK], ...weights }, ...(defaults && { [OTHER_IN_MATTE]: defaults }) };
+}
+
 /* -------------------------------------------------------------------------- the setup */
 
 /** The greys `shadcn init` writes and nobody chose: --background, then --muted-foreground and --ring, light and dark. */
@@ -67,11 +82,10 @@ export function matteSetupCss({ tokens, fonts }) {
   const both = (greys, name) => [[greys[0], matte("light", name)], [greys[1], matte("dark", name)]];
   const muted = swap("var(--muted-foreground, var(--matter-matte-muted))", both(SHADCN.muted, "--matte-muted"));
   const ground = swap("var(--background, var(--matter-matte-ground))", [[SHADCN.white, matte("light", "--matte-ground")]]);
-  const font = `var(--font-sans, var(--font-geist-sans, ${fonts}))`;
+  const font = `var(--font-sans, var(--font-geist-sans, "Geist Variable", ${fonts}))`;
   return {
-    '@import "@fontsource/geist-sans/400.css"': {},
-    '@import "@fontsource/geist-sans/500.css"': {},
-    '@import "@fontsource/geist-sans/600.css"': {},
+    /* The variable Geist: Matte's 380 and 450 are between the weights a static one has. */
+    '@import "@fontsource-variable/geist"': {},
     '@import "@fontsource/geist-mono/400.css"': {},
     "@layer base": {
       /* shadcn init leaves --font-sans pointing at itself, which is no font at all, and only then is Geist read. It goes

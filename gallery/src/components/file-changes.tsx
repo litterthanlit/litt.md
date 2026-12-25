@@ -140,12 +140,12 @@ const other = (d: FileDecision): FileDecision => (d === "kept" ? "undone" : "kep
 
 /** Lines added and removed, read from the diff as CodeBlock reads it: with hunks, nothing before the first @@ counts. */
 function countDiff(diff: string): { added: number; removed: number } {
-  const lines = diff.replace(/\r\n?/g, "\n").split("\n");
-  const hunks = lines.some((l) => l.startsWith("@@"));
+  const text = diff.replace(/\r\n?/g, "\n").split("\n");
+  const hunks = text.some((l) => l.startsWith("@@"));
   let inHunk = !hunks;
   let added = 0;
   let removed = 0;
-  for (const line of lines) {
+  for (const line of text) {
     if (line.startsWith("@@")) inHunk = true;
     else if (!inHunk || (!hunks && (line.startsWith("+++") || line.startsWith("---")))) continue;
     else if (line.startsWith("+")) added++;
