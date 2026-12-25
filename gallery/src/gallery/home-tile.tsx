@@ -24,8 +24,9 @@ import { scenesOf } from "./systems";
 /* The wall's small versions of tall and wide parts (home-small.tsx), loaded when one comes near. */
 const Small = lazy(() => import("./home-small"));
 const Still = lazy(() => import("./overlay-stills"));
-/* On the components wall these show the part drawn open, not the button that opens it. Take an id out to get its
-   button back; each id needs a drawing in overlay-stills.tsx. */
+/* The one switch: on the components wall the parts below are drawn open, not as the button that opens them. Set it
+   to false to get every button back. Each id needs a drawing in overlay-stills.tsx. */
+const OVERLAYS_OPEN = true;
 const OPEN_OVERLAYS = ["dialog", "toast", "command-menu", "tooltip", "menu", "popover", "hover-card"];
 const SMALL = ["accordion", "app-shell", "checkpoints", "cohort-grid", "composer", "details", "file-changes", "form", "funnel", "header", "kbd", "legend", "list", "log-view", "message", "parallel-agents", "price", "product-card", "range-chart", "resizable", "rule-builder", "scroll-area", "shopify", "sparkline", "table", "thinking", "time-scrubber", "tree"];
 
@@ -126,7 +127,7 @@ export function HomeTile({ page, href, fit }: { page: PageEntry; href: string; /
   }, [on]);
   /* The side margin gives way to large text (16px, 8px at 200%), so a row that cannot wrap still fits a phone. */
   const room = "px-[clamp(8px,24px-0.5rem,16px)] pt-5 pb-1";
-  const open = fit && OPEN_OVERLAYS.includes(page.id);
+  const open = OVERLAYS_OPEN && fit && OPEN_OVERLAYS.includes(page.id);
   const name = (
     <h2 className={"flex min-w-0 " + (fit ? "row-start-2" : "")}>
       <TileName href={href} covers={open}>{page.title}</TileName>
