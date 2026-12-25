@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { XCircleIcon } from "@/components/icons";
@@ -251,6 +252,7 @@ function length(r: DateRange) {
 }
 
 function ReportPeriodDemo() {
+  const press = useMaterial() === "press";
   const today = getToday();
   const presets: DatePreset<"range">[] = [
     { label: "Last week", value: { start: addDays(today, -6), end: today } },
@@ -262,7 +264,7 @@ function ReportPeriodDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <DatePicker mode="range" label="Report period" name="period" range={{ max: today, presets }} value={period} onValueChange={setPeriod} />
-      <Status>{`${inWords(days)} of deploys for Grotta Type`}</Status>
+      <Status>{`${press ? sentence(inWords(days)) : inWords(days)} of deploys for Grotta Type`}</Status>
     </div>
   );
 }

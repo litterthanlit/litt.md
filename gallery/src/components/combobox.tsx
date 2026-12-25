@@ -252,6 +252,7 @@ export function Combobox<Multiple extends boolean = false>({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: ComboboxProps<Multiple>) {
+  const material = useMaterial();
   const many = multiple === true;
   const uid = useId();
   const inputId = idProp ?? `${uid}-input`;
@@ -518,7 +519,7 @@ export function Combobox<Multiple extends boolean = false>({
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted")}
+        className={label === undefined ? "sr-only" : "text-small " + (material === "press" ? "font-title " : "font-normal ") + (disabled ? "text-fg-disabled" : material === "press" ? "text-fg" : "text-fg-muted")}
       >
         {label ?? ariaLabel}
       </label>

@@ -138,6 +138,8 @@ function ApprovalPressBody({
   className, label, before, command, after, risk, riskId, agentLabel, answer, outcome, allowRef, undoRef, decide, onKeyDown, status,
 }: ApprovalBodyProps) {
   const description = risk ? riskId : undefined;
+  /* A line with no risk before it starts with a capital. The worlds that share this body keep theirs. */
+  const asked = useMaterial() === "press" && !risk ? "Asked by" : "asked by";
   const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1";
   const gaps = "gap-2 in-[[data-material=plain]]:gap-x-6";
   return (
@@ -158,7 +160,7 @@ function ApprovalPressBody({
               {risk} ·{" "}
             </span>
           )}
-          asked by {agentLabel}
+          {asked} {agentLabel}
         </p>
       </div>
       <div className="grid min-w-0">
