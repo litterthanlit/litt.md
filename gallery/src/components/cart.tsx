@@ -212,6 +212,7 @@ export function CartSummary({
           value={Math.min(amount(subtotal), amount(freeShippingAt))}
           max={amount(freeShippingAt)}
           valueText={left > 0 ? `${formatMoney(subtotal, locale)} of ${formatMoney(freeShippingAt, locale)}` : "Included"}
+          goal
         />
       )}
       <div className="grid gap-1">
