@@ -21,7 +21,7 @@ export function CodeInputPlainBody({ length, code, at, focused, disabled, error,
               ? "border-b-2 border-focus text-field-ink"
               : "border-b border-line-control text-field-ink";
         return (
-          <span key={i} className={"grid h-13 min-w-7 flex-1 basis-0 place-items-center text-h3 font-title tabular-nums " + line}>
+          <span key={i} className={"grid h-8 min-w-7 flex-1 basis-0 place-items-center pointer-coarse:h-control-md text-h3 font-title tabular-nums " + line}>
             {char ? (
               <span
                 data-selected={selected || undefined}

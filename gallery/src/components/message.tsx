@@ -291,7 +291,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
       className={`group/turn ${className}`}
     >
       <TurnContext value={turn}>
-        <div data-part={person ? "person" : undefined} className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
+        <div data-part={person ? "person" : "answer"} className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
           {named ? (
             <div className={`flex items-center gap-2 ${person ? "justify-end" : ""}`}>
               <Avatar name={name} size="sm" aria-hidden />

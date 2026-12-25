@@ -317,7 +317,7 @@ export function Table<R extends TableRowData = TableRowData>({
                     {inner}
                   </th>
                 ) : (
-                  <td key={column.id} className={cls}>
+                  <td key={column.id} data-sorted={sort?.column === column.id ? "" : undefined} className={cls}>
                     {inner}
                   </td>
                 );

@@ -15,14 +15,14 @@ export function TabsListPlainBody({ className, rootProps }: TabsListBodyProps) {
   return (
     <TabsPrimitive.List
       data-body="plain"
-      className={"-mx-3 flex w-[calc(100%+24px)] max-w-[calc(100%+24px)] overflow-x-auto [scrollbar-width:none] " + className}
+      className={"-mx-control-pad-md flex w-[calc(100%+2*var(--control-pad-md))] max-w-[calc(100%+2*var(--control-pad-md))] overflow-x-auto [scrollbar-width:none] " + className}
       {...rootProps}
     />
   );
 }
 
 const trigger =
-  "matter-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap select-none px-3 font-title " +
+  "matter-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap select-none font-title " +
   "text-fg-muted enabled:hover:text-fg data-[state=active]:cursor-default data-[state=active]:text-fg " +
   "[-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:text-fg-disabled disabled:line-through " +
   "forced-colors:data-[state=active]:underline forced-colors:data-[state=active]:decoration-2 forced-colors:data-[state=active]:underline-offset-4 " +

@@ -102,7 +102,9 @@ const REACH =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted opacity-0 hover:text-fg " +
   "matter-press group-hover/row:opacity-100 group-focus-within/row:opacity-100 " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus " +
-  "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
+  "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100 " +
+  /* Plain: always there to press, or it leaves a blank tail, and its sign ends where the row does. */
+  "in-[[data-material=plain]]:opacity-100 in-[[data-material=plain]]:pointer-fine:-mr-1.5 in-[[data-material=plain]]:pointer-coarse:-mr-4";
 
 /* The one row every list here is made of, before a world gives it its hairline. */
 const ROW = "group/row grid min-h-11 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-2 py-1.5";
@@ -380,7 +382,7 @@ export function FileRow({ file, progress, error, onRetry, onRemove }: FileRowPro
           </button>
         ) : (
           /* Its room is kept, so sizes line up down the list. */
-          <span aria-hidden="true" className="w-6" />
+          <span aria-hidden="true" className="w-6 in-[[data-material=plain]]:w-4.5" />
         )}
       </span>
       {uploading && (

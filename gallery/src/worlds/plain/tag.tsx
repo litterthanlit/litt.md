@@ -13,7 +13,7 @@ export function TagPlainBody({ status, label, remove, rest, className }: TagBody
       className={
         "group/tag inline-flex h-6 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap text-caption font-normal " +
         /* The × is always there to press: hidden, it left a blank tail after the word. */
-        "[&>button]:opacity-100 " +
+        "[&>button]:-ms-1 [&>button]:opacity-100 " +
         (status ? "text-fg " : "text-fg-muted ") +
         className
       }

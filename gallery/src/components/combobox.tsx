@@ -212,10 +212,10 @@ const ONE_FIELD = "h-control-md";
 /* Several values: the Tags sit as far in from the side as a 24px Tag sits from the top of a 44px field (10px), so a
    Tag's corner nests in the field's at any radius, and the field grows by whole rows of Tags. The chevron cancels the
    padding to fill the field's height and keeps the control padding from the right edge. */
-const MANY_FIELD = "min-h-control-md px-2.5 py-2";
+const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-0 py-2";
 
 const CHEVRON =
-  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md text-field-ink-subtle outline-none " +
+  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-0 text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
 
@@ -514,11 +514,11 @@ export function Combobox<Multiple extends boolean = false>({
   const names = picked.map(labelOf);
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div className={"grid gap-2 in-[[data-material=plain]]:gap-1 " + className}>
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted")}
+        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted in-[[data-material=plain]]:text-fg")}
       >
         {label ?? ariaLabel}
       </label>
@@ -609,7 +609,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + (many ? " -my-2 -mr-2.5" : "")}
+              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();

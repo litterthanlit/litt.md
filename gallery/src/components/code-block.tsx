@@ -200,7 +200,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
+      <div data-part="panel" className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}
@@ -215,7 +215,7 @@ export function CodeBlock({
         >
           <code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
             {rows.map((row, i) => (
-              <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`}>
+              <span key={i} className={`flex items-baseline gap-3 px-4 in-[[data-material=plain]]:px-0 ${ROW_COLOR[row.kind]}`}>
                 {lineNumbers && (
                   <span aria-hidden="true" className="w-(--code-gutter) shrink-0 select-none text-right font-mono text-caption font-normal text-fg-subtle">
                     {i + 1}

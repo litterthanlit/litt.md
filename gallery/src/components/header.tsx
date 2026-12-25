@@ -111,7 +111,7 @@ export function Header({
   const draw = renderLink ?? ((l: HeaderLink, props: HeaderLinkProps) => <a href={l.href} {...props} />);
   return (
     /* Full-bleed, so no corners: .matter-glass carries the surface radius. */
-    <header className={"matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat],[data-material=matte]]:before:shadow-none " + className}>
+    <header className={"matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat],[data-material=matte]]:before:shadow-none in-[[data-material=plain]]:before:shadow-none! in-[[data-material=plain]]:before:border-b in-[[data-material=plain]]:before:border-line " + className}>
       {/* The bar is the container, so the layout follows the width it is given. */}
       <div className="@container">
         <div className="mx-auto flex h-(--header-h) max-w-wide items-center gap-4 px-gutter @min-[40rem]:gap-6">

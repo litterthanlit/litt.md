@@ -168,6 +168,7 @@ function AllowancePressBody({
 }: AllowanceBodyProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
+  const ends = byWorld(useMaterial(), { press: "999px", plain: "0px" });
   const { reduced } = useMotionDial();
   const spring = useTransition("expressive");
   const titleId = useId();
@@ -229,6 +230,7 @@ function AllowancePressBody({
           </div>
 
           <div
+            data-part="usage-bar"
             data-limit={nearLimit ? "near" : "normal"}
             role="progressbar"
             aria-label={`${title}, ${shown.label}`}
@@ -240,8 +242,8 @@ function AllowancePressBody({
           >
             <motion.span
               aria-hidden="true"
-              initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
-              animate={{ clipPath: `inset(0 ${((1 - barFrac) * 100).toFixed(2)}% 0 0 round 999px)` }}
+              initial={reduced ? false : { clipPath: `inset(0 100% 0 0 round ${ends})` }}
+              animate={{ clipPath: `inset(0 ${((1 - barFrac) * 100).toFixed(2)}% 0 0 round ${ends})` }}
               transition={spring}
               className={"block size-full transition-colors duration-(--dur-instant) ease-matter " + (nearLimit ? "bg-danger" : "bg-fg")}
             />

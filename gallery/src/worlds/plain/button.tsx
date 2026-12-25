@@ -4,6 +4,7 @@
  * - No box, no fill, no side padding. What can be pressed is a word at the title weight, with its sign in front of it
  *   or, where it has none, over a thin line. The main action is in the ink, the others in grey. So what presses is
  *   told from a caption at rest, on a phone too, without colour.
+ * - Wider than its word, as a full-width one, it starts at the column's edge like any other line of words.
  * - Beside another button it stands 16px further off, so two words never read as one line.
  * - A submit button with no icon of its own takes a check.
  * - The line is grey under a quiet word and ink, 2px, under a main one. The hand brings a quiet word to the ink, and a
@@ -16,12 +17,13 @@ import { CheckIcon } from "@/components/icons";
 import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
 
 const base =
-  "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none cursor-pointer " +
+  "matter-target relative inline-flex shrink-0 items-center gap-control whitespace-nowrap select-none cursor-pointer " +
   "matter-press bg-transparent font-title underline-offset-[0.4em] [-webkit-tap-highlight-color:transparent] " +
   "disabled:cursor-not-allowed disabled:font-normal disabled:text-fg-disabled disabled:no-underline data-loading:cursor-wait " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus " +
-  /* Words side by side stand 28px apart where their row gives 12: with no box, space is what parts them. */
-  "[[data-body=plain][data-variant]+&]:ms-4";
+  /* Words side by side stand 28px apart where their row gives 12: with no box, space is what parts them. The space is
+     after the word, so one that wraps to a new line starts at its edge. */
+  "[&:has(+[data-body=plain][data-variant])]:me-4";
 
 const sizes: Record<ButtonSize, string> = {
   sm: "h-control-sm text-small",
@@ -29,8 +31,8 @@ const sizes: Record<ButtonSize, string> = {
   lg: "h-control-lg text-(length:--control-text-lg)",
 };
 
-/* A word with no sign keeps its line. `!` because the press's own rule draws the line only while held. */
-const bare = "[&:not(:has(svg))]:underline";
+/* A word with no sign keeps its line. A sign that is not showing yet, as Add to cart's check, does not count. */
+const bare = "[&:not(:has(svg:not([aria-hidden=true]_*)))]:underline";
 
 const variants: Record<ButtonVariant, string> = {
   primary: "text-fg decoration-2 " + bare,
@@ -52,7 +54,7 @@ export function ButtonPlainBody({ variant, size, iconOnly, shapeClass, className
     <button
       {...root}
       data-body="plain"
-      className={[base, sizes[size], variants[variant], check ? "no-underline! [&:has(span>svg)>svg:first-child]:hidden" : "", shapeClass, flush(className)].join(" ")}
+      className={[base, iconOnly ? "justify-center" : "", sizes[size], variants[variant], check ? "no-underline! [&:has(span>svg)>svg:first-child]:hidden" : "", shapeClass, flush(className)].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {check && <CheckIcon className="size-4 shrink-0" />}

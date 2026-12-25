@@ -48,6 +48,7 @@ export function Empty({ title, children, action, bare = false, className = "", .
     <div
       data-depth-part="states"
       data-states-kind="empty"
+      data-part={bare ? undefined : "panel"}
       data-bare={bare ? "" : undefined}
       className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className}
       {...rest}
@@ -181,6 +182,7 @@ export function ErrorState({ title, children, action, bare = false, className = 
       data-states-kind="error"
       data-bare={bare ? "" : undefined}
       role="alert"
+      data-part={bare ? undefined : "panel"}
       className={"flex items-start gap-2 " + (bare ? "" : PANEL + " ") + className}
       {...rest}
     >

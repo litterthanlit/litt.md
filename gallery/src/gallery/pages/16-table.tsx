@@ -145,7 +145,7 @@ function DeployHistoryDemo() {
     <div className="grid w-full max-w-3xl gap-3">
       <Table
         aria-label="Deploy history"
-        className="max-h-96"
+        className="max-h-96 in-[[data-material=plain]]:max-h-none"
         columns={COLUMNS}
         rows={rows}
         sort={sort}

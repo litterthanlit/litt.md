@@ -200,7 +200,7 @@ function Bar({
       <span data-count="" className="me-auto min-w-0 text-small font-title text-fg tabular-nums">
         {phrase}
       </span>
-      <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0">
+      <div data-part="action-bar-actions" className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0">
         {children}
         <Button variant="ghost" icon={<XIcon />} aria-label="Clear selection" onClick={onClear} />
       </div>

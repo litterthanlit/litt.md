@@ -231,7 +231,7 @@ export function FormSection({ title, description, headingLevel = 2, children }: 
   const Heading = `h${headingLevel}` as const;
   return (
     /* A section after a section takes more air than the fields do, so the parting reads before the hairline. */
-    <section aria-labelledby={titleId} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 border-t border-line pt-4 [section+&]:mt-4">
+    <section aria-labelledby={titleId} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 border-t border-line in-[[data-material=plain]]:border-transparent pt-4 [section+&]:mt-4">
       <div className="grid gap-0.5">
         <Heading id={titleId} className="text-body font-title text-fg">
           {title}
