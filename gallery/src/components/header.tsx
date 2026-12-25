@@ -1,5 +1,5 @@
 /**
- * Header: the site header. Sticky glass, a wordmark, a nav and right-aligned actions.
+ * Header: the site header. A sticky bar, a wordmark, a nav and right-aligned actions.
  *
  * - Surface: matter-glass on a sticky bar of --header-h, full-bleed so it sets rounded-none
  *   (.matter-glass carries the surface radius). It sticks at the safe-area inset, like the
@@ -95,7 +95,7 @@ const other =
   "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
-/** The sticky glass header. It sits at the top of the page, with content that scrolls under it. */
+/** The sticky header. It sits at the top of the page, with content that scrolls under it. */
 export function Header({
   wordmark,
   links,
