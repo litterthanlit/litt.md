@@ -63,7 +63,7 @@ import { LayoutGroup, animate, motion, useMotionValue, useMotionValueEvent, useT
 import { Button } from "@/components/button";
 import { RollingNumber } from "@/components/stat";
 import { byWorld, useDevice, useFun, useFunGrab, useMaterial, useTransition } from "@/motion";
-import { RANGE_CHART_HEAT_READ } from "@/worlds/heat/range-chart";
+import { RANGE_CHART_HEAT_BAR } from "@/worlds/heat/range-chart";
 import { snap, useHand, useSettle } from "@/motion/hand";
 import { rangeChartFlatDress } from "@/worlds/flat/range-chart";
 
@@ -366,7 +366,7 @@ export function RangeChart({
   const [plotRef, plotW] = useWidth();
   const material = useMaterial();
   /* Matte keeps Press's rail: byWorld would hand it Depth's glass. */
-  const dress = byWorld(material, { press: pressDress, flat: rangeChartFlatDress, heat: { ...pressDress, bar: { ...pressDress.bar, hovered: RANGE_CHART_HEAT_READ } }, matte: matteDress });
+  const dress = byWorld(material, { press: pressDress, flat: rangeChartFlatDress, heat: { ...pressDress, bar: { ...pressDress.bar, ...RANGE_CHART_HEAT_BAR } }, matte: matteDress });
   const geo = useMemo(() => plan(plotW, values, dress.barMax), [plotW, values, dress.barMax]);
   const segs = useMemo(() => segmentsOf(segments, prefix, n), [segments, prefix, n]);
   const starts = useMemo(() => segs.map((s) => s.start), [segs]);
