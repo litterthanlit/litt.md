@@ -21,6 +21,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `rule-builder`, `plain-rule-builder`: Even spaces, and a changed join is announced.
 - **added** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`: `align` lines the panel up with the trigger's start or end.
 - **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `plain-tree`: Only their comments changed: they no longer mention Plain's brackets.
+- **fixed** `product-card`, `product`, `collection`: A framed print is marked as artwork, so a world's colour check leaves its white mat alone.
 - **changed** `press-add-row`, `press-card-picker`, `press-header`, `press-slider`, `press-tree`, `flat-add-row`, `flat-card-picker`, `flat-header`, `flat-slider`, `flat-tree`, `device-add-row`, `device-card-picker`, `device-header`, `device-slider`, `device-tree`, `rack-add-row`, `rack-card-picker`, `rack-header`, `rack-slider`, `rack-tree`, `heat-add-row`, `heat-card-picker`, `heat-header`, `heat-slider`, `heat-tree`, `matte-add-row`, `matte-card-picker`, `matte-header`, `matte-slider`, `matte-tree`: These install a file that changed for Plain. Nothing else about them changed.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
