@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.11",
+  "latest": "2027.03.12",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -543,8 +543,8 @@
       "hash": "42dbe6f99b0cca9f"
     },
     "device-select": {
-      "version": "2027.03.11",
-      "hash": "aadc8b73a1897cf6"
+      "version": "2027.03.12",
+      "hash": "063761625a80c47f"
     },
     "device-seven-segment": {
       "version": "2027.03.11",
@@ -1003,8 +1003,8 @@
       "hash": "f3857cd2f31ee072"
     },
     "flat-select": {
-      "version": "2027.03.11",
-      "hash": "fba8e437f6b62084"
+      "version": "2027.03.12",
+      "hash": "0d5139c202aaa7ed"
     },
     "flat-shopify": {
       "version": "2027.02.23",
@@ -1443,8 +1443,8 @@
       "hash": "564feeb13b75e02e"
     },
     "heat-select": {
-      "version": "2027.03.11",
-      "hash": "69ea1444b48a3a93"
+      "version": "2027.03.12",
+      "hash": "495cf8528cbaed0f"
     },
     "heat-shopify": {
       "version": "2027.02.23",
@@ -1883,8 +1883,8 @@
       "hash": "7a28ff8d1285eec2"
     },
     "matte-select": {
-      "version": "2027.03.11",
-      "hash": "e3aa96d8b520d7cb"
+      "version": "2027.03.12",
+      "hash": "287c2b6f2da7fd47"
     },
     "matte-shopify": {
       "version": "2027.02.23",
@@ -2311,8 +2311,8 @@
       "hash": "e5a85a83d0030f1d"
     },
     "plain-select": {
-      "version": "2027.03.11",
-      "hash": "10e8bb9b250e6baa"
+      "version": "2027.03.12",
+      "hash": "958a129a33ff09a2"
     },
     "plain-shopify": {
       "version": "2027.02.23",
@@ -2707,8 +2707,8 @@
       "hash": "2c6f6f1827581717"
     },
     "press-select": {
-      "version": "2027.03.11",
-      "hash": "4bc4d0cf850a7b04"
+      "version": "2027.03.12",
+      "hash": "88c96b296f238aa2"
     },
     "press-shopify": {
       "version": "2027.02.23",
@@ -3123,8 +3123,8 @@
       "hash": "d2d58230343b56dd"
     },
     "rack-select": {
-      "version": "2027.03.11",
-      "hash": "7a9b01f0f0f3dc2b"
+      "version": "2027.03.12",
+      "hash": "675f5bc30dca079e"
     },
     "rack-shopify": {
       "version": "2027.02.23",
@@ -3255,8 +3255,8 @@
       "hash": "6aa30cbf2ea876ca"
     },
     "select": {
-      "version": "2027.03.11",
-      "hash": "0ffd2985ee33f3d0"
+      "version": "2027.03.12",
+      "hash": "5083764cb5f9dfeb"
     },
     "settings": {
       "version": "2027.03.09",
