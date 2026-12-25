@@ -167,7 +167,13 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   /* A caller who names columns gets a grid of them, with the large tile across the top. The default of two is :where(),
      so theirs wins whatever its number. */
   const columns = className.includes("grid-cols-");
-  const layout = lead
+  /* Device sets no card, so its rows of figures are parted by a hairline under each row instead. */
+  const ruled = byWorld(useMaterial(), {
+    press: "",
+    device:
+      "grid grid-cols-2 gap-x-10 gap-y-6 *:border-line-strong *:nth-[n+3]:border-t *:nth-[n+3]:pt-6 @max-[20rem]:grid-cols-1 @max-[20rem]:*:nth-2:border-t @max-[20rem]:*:nth-2:pt-6 @min-[40rem]:grid-cols-4 @min-[40rem]:*:nth-[-n+4]:border-t-0 @min-[40rem]:*:nth-[-n+4]:pt-0 ",
+  });
+  const layout = ruled ? ruled + (columns ? className : "") : lead
     ? columns
       ? "grid gap-4 [:where(&)]:grid-cols-2 *:min-w-0 *:first:not-only:col-span-full "
       : "flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_9.5rem] "
@@ -175,7 +181,7 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   return (
     <InGroup.Provider value>
       <div className="@container">
-        <dl className={layout + className}>
+        <dl className={ruled && columns ? layout : layout + className}>
           {children}
         </dl>
       </div>

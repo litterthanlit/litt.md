@@ -163,7 +163,7 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
       <span data-body="device" className="grid cursor-default gap-1 px-3 pt-3 pb-2 text-body leading-5">
         <span aria-hidden="true" className="flex justify-between gap-3">
           <span className="text-fg-muted">Thinking</span>
-          <span className="font-title">{value}</span>
+          <span className="font-title text-fg">{value}</span>
         </span>
         <span
           aria-hidden="true"

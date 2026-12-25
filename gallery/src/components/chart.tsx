@@ -49,7 +49,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValueEvent, useTransform } from "motion/react";
 import { byWorld, countText, useExit, useFun, useFunValue, useMaterial, useTransition, useTravel } from "@/motion";
-import { ChartDeviceBody } from "@/worlds/device/chart";
+import { ChartDeviceBody, ChartDeviceFigure } from "@/worlds/device/chart";
 import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
 import { ChartPlainBody } from "@/worlds/plain/chart";
@@ -104,7 +104,7 @@ type Frame = { top: number };
 const FRAME: Record<World, Frame> = {
   press: { top: TOP },
   flat: { top: TOP },
-  device: { top: 44 }, // the readout sits on the bezel above the screen
+  device: { top: 44 }, // the figure stands well clear of the dots
   rack: { top: TOP },
   heat: { top: TOP },
   plain: { top: TOP },
@@ -378,8 +378,10 @@ function ChartCore({
 
   return (
     <div data-chart={kind} data-body={body} className={"w-full " + className}>
-      <div className="mb-4 grid gap-1">
+      <div className={"grid gap-1 " + (body === "device" && !many ? "-mb-2" : "mb-4")}>
         <span className="text-small text-fg-subtle">{label}</span>
+        {/* Device names no series by its first alone: several unstacked ones have no one figure. */}
+        {large !== null && body === "device" && (stacked || !many) && <ChartDeviceFigure value={fmt(large)} at={active === null ? undefined : labels[shown!]} />}
         {large !== null && body !== "device" && (
           <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
@@ -468,7 +470,7 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {active !== null && (
+              {active !== null && (many || body !== "device") && (
                 <Tip key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}
