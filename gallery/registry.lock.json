@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.11",
+  "latest": "2027.03.12",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -455,8 +455,8 @@
       "hash": "4ac4d2ed2ee5a946"
     },
     "device-menu": {
-      "version": "2027.03.11",
-      "hash": "b4dce49cf35df41b"
+      "version": "2027.03.12",
+      "hash": "69f7f99219a185bf"
     },
     "device-message": {
       "version": "2027.02.24",
@@ -919,8 +919,8 @@
       "hash": "f39aa08c9d381ecc"
     },
     "flat-menu": {
-      "version": "2027.03.11",
-      "hash": "b4dce49cf35df41b"
+      "version": "2027.03.12",
+      "hash": "69f7f99219a185bf"
     },
     "flat-message": {
       "version": "2027.02.24",
@@ -1359,8 +1359,8 @@
       "hash": "f39aa08c9d381ecc"
     },
     "heat-menu": {
-      "version": "2027.03.11",
-      "hash": "b4dce49cf35df41b"
+      "version": "2027.03.12",
+      "hash": "69f7f99219a185bf"
     },
     "heat-message": {
       "version": "2027.02.24",
@@ -1803,8 +1803,8 @@
       "hash": "f39aa08c9d381ecc"
     },
     "matte-menu": {
-      "version": "2027.02.24",
-      "hash": "e6e55366374d942b"
+      "version": "2027.03.12",
+      "hash": "5d142ec5c160858a"
     },
     "matte-message": {
       "version": "2027.02.24",
@@ -1987,8 +1987,8 @@
       "hash": "4ac4d2ed2ee5a946"
     },
     "menu": {
-      "version": "2027.03.11",
-      "hash": "635b164d74425cfb"
+      "version": "2027.03.12",
+      "hash": "1af0d626002d2fa4"
     },
     "message": {
       "version": "2027.02.24",
@@ -2231,8 +2231,8 @@
       "hash": "f39aa08c9d381ecc"
     },
     "plain-menu": {
-      "version": "2027.03.11",
-      "hash": "b4dce49cf35df41b"
+      "version": "2027.03.12",
+      "hash": "69f7f99219a185bf"
     },
     "plain-message": {
       "version": "2027.02.24",
@@ -2627,8 +2627,8 @@
       "hash": "f39aa08c9d381ecc"
     },
     "press-menu": {
-      "version": "2027.03.11",
-      "hash": "b4dce49cf35df41b"
+      "version": "2027.03.12",
+      "hash": "69f7f99219a185bf"
     },
     "press-message": {
       "version": "2027.02.24",
@@ -3043,8 +3043,8 @@
       "hash": "f39aa08c9d381ecc"
     },
     "rack-menu": {
-      "version": "2027.03.11",
-      "hash": "b4dce49cf35df41b"
+      "version": "2027.03.12",
+      "hash": "69f7f99219a185bf"
     },
     "rack-message": {
       "version": "2027.02.24",

@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-12 · Menu icons, all or none
+
+- **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu with an icon on only some of its rows shows none of them, as its docs always said. The rule was a selector browsers drop, so the stray icons stayed. A submenu decides for itself, beside its row or in the same panel on a phone. Checks, radio marks and arrows always show. An `icon` of `null` or `false` now counts as no icon. To see the icons, give one to every `MenuItem` and `MenuSub` in the list.
+
 ## 2027-03-11 · Device is one body
 
 Device is one material, light by day and dark at night, and only the body is metal: the page is near white or near black. The day body is a light silver (a light page, a silver body and white keys are three clear steps), and the Silver finish is one step darker. Its parts sit straight on the body. The dark screens set into the body and the glass fields inside them are gone. Reinstall `matter` first, then any Device part you use: a part from this release needs the new tokens.
