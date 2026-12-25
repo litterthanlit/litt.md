@@ -74,7 +74,7 @@ function sentence(s: ThrottleState): string {
 }
 
 const CHEVRON =
-  "grid h-11 w-full cursor-pointer place-items-center text-h2 font-title leading-none select-none aria-disabled:cursor-default aria-disabled:text-fg-disabled pointer-fine:not-data-active:invisible";
+  "grid h-11 w-full cursor-pointer place-items-center text-[length:1.375rem]! font-title leading-none select-none aria-disabled:cursor-default aria-disabled:text-fg-disabled pointer-fine:not-data-active:invisible";
 
 /** Heat's agent overdrive: three 12-dash settings, the run in one sentence, and Halt. */
 export function AgentThrottle({ label = "Agent overdrive", defaultState, onStateChange, interactive = true, className = "" }: AgentThrottleProps) {
@@ -137,7 +137,7 @@ export function AgentThrottle({ label = "Agent overdrive", defaultState, onState
       className={"@container w-full min-w-0 p-2 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus " + className}
     >
       <div role="group" aria-labelledby={titleId} className="relative border border-line-strong bg-canvas pt-2 forced-colors:border">
-        <HeatEdge />
+        <HeatEdge bordered />
         <HeatCorners />
         <p id={titleId} className="px-4 pt-4 text-small font-title">
           {label}

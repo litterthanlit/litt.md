@@ -6,8 +6,8 @@
  *   brackets rest in `--fg` and snap to `--accent-text` while the field is focused.
  * - Field: dark `--field` interior with a crisp `›` command chevron beside the growing textarea.
  * - Toolbar: flat `--surface-1` foot holding square Heat keys (the caller's tools, and Send / Stop). Disabled lies flat on `--surface-2` with `--line` and `--fg-disabled`.
- * - FileChipHeatBody: sharp square dark cell (`bg-block border border-line`) with a 2px amber left edge on removable
- *   files, tabular upload progress in `--accent-text`, and a square remove key.
+ * - FileChipHeatBody: sharp square dark cell (`bg-block border border-line`), stronger on a removable file, tabular
+ *   upload progress in `--accent-text`, and a square remove key.
  * - The contract (text area, keys, files, live regions) stays in composer.tsx.
  */
 import { cloneElement, useRef, useState, type KeyboardEvent } from "react";
@@ -147,7 +147,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
 }
 
 const STEP =
-  "grid size-8 cursor-pointer place-items-center rounded-none bg-transparent text-h3 font-title text-fg select-none pointer-coarse:size-11 " +
+  "grid size-8 cursor-pointer place-items-center rounded-none bg-transparent text-[length:1.625rem]! leading-none font-title text-fg select-none pointer-coarse:size-11 " +
   "hover:bg-block aria-disabled:cursor-default aria-disabled:text-fg-disabled aria-disabled:hover:bg-transparent " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
@@ -217,7 +217,7 @@ export function ModelPickerHeat({ trigger, models, value, onPick, levels, level,
             (rows.current.get(value) ?? rows.current.values().next().value)?.focus({ preventScroll: true });
           }}
           className={
-            "matter-glass @container z-50 max-h-(--radix-popover-content-available-height) w-[clamp(min(20rem,100vw-1.5rem),var(--radix-popover-trigger-width),35rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-none pt-2 text-fg " +
+            "matter-glass @container z-50 max-h-(--radix-popover-content-available-height) w-[clamp(min(20rem,100vw-1.5rem),var(--radix-popover-trigger-width),35rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-none px-px pt-2 pb-px text-fg " +
             HEAT_FRAME
           }
         >
@@ -274,7 +274,7 @@ export function ModelPickerHeat({ trigger, models, value, onPick, levels, level,
                   aria-valuemax={levels.length - 1}
                   aria-valuenow={Math.max(0, at)}
                   aria-valuetext={level}
-                  className="mt-1 -ml-0.5 self-start text-figure-lg font-title [font-stretch:112%] text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                  className="mt-1 -ml-0.5 self-start text-figure-lg text-[length:min(2.75rem,14cqi)]! leading-[1.09]! font-title [font-stretch:112%] text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   {level}
                 </div>

@@ -169,7 +169,7 @@ export function LapTimer({ track = "Camden Beach sprint", lap = 3, totalLaps = 5
       className={"@container w-full min-w-0 p-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus " + className}
     >
       <div role="group" aria-labelledby={titleId} className="relative border border-line-strong bg-canvas pt-2 text-fg forced-colors:border">
-        <HeatEdge />
+        <HeatEdge bordered />
         <HeatCorners />
         <div className="px-5 pt-4.5 pb-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -181,7 +181,7 @@ export function LapTimer({ track = "Camden Beach sprint", lap = 3, totalLaps = 5
             </p>
           </div>
           {/* Sized by the slab, so the whole time fits on a narrow one. */}
-          <p role="timer" aria-label="Lap time" className="mt-4 -ml-0.5 font-title tabular-nums [font-stretch:112%]" style={{ fontSize: "min(calc(var(--type-figure-lg-size) * 1.25), 15cqi)", lineHeight: 1.07 }}>
+          <p role="timer" aria-label="Lap time" className="mt-4 -ml-[3px] text-figure text-[length:min(3.75rem,15cqi)]! leading-[1.07]! font-title tabular-nums [font-stretch:112%]">
             {formatClock(clock)}
           </p>
           <p className="mt-1.5 flex items-center gap-2 text-small tabular-nums">
