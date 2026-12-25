@@ -539,7 +539,7 @@ export const MAT_WINDOW =
   "sm:in-[[data-material=matte]]:rounded-[calc(var(--radius-surface)-0.75rem)]"; // matter-allow: the mat's corner less its 12px gap, so the two share one centre
 
 /**
- * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
+ * A window onto an app: the canvas with a hairline (in Plain the hairline alone, the page's own white by day, app.css; under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
  * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
  * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
@@ -568,7 +568,7 @@ export function AppFrame({ label, phone = false, bare = false, window = false, c
       data-screen-frame={phone ? "phone" : ""}
       onClickCapture={stayPut}
       className={
-        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:outline-offset-0 in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
+        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:outline-offset-0 in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=plain]]:outline-transparent in-[[data-material=plain]]:border in-[[data-material=plain]]:border-line " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         "[&>*]:mx-auto " + // a column narrower than the window sits in its middle, as it would in an app
         (bare ? "" : phone ? "p-4 " : "p-4 sm:p-8 ") +
@@ -634,7 +634,7 @@ export function TryIt(props: import("./docs/try-it").TryItProps) {
   const world = useContext(WorldContext);
   /* The stage's own ground at about its size, so the page under it does not jump as the knobs load. */
   return (
-    <Suspense fallback={<div aria-hidden="true" data-demo-box="" className={stageGround(world) + " order-1 min-h-140 w-full sm:min-h-80"} />}>
+    <Suspense fallback={<div aria-hidden="true" data-demo-box="" data-part={world === "device" ? "plate" : undefined} className={stageGround(world) + " order-1 min-h-140 w-full sm:min-h-80"} />}>
       <LazyTryIt {...props} />
     </Suspense>
   );

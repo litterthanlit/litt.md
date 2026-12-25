@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   id: "header",
   title: "Glass header",
   lede: "A sticky glass bar that folds when narrow.",
-  ledeByWorld: { flat: "A sticky navigation bar that folds when narrow." },
+  ledeByWorld: { flat: "A sticky navigation bar that folds when narrow.", plain: "A sticky navigation bar that folds when narrow." },
   order: 6.01, group: "Navigation",
   summary:
     "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
@@ -170,7 +170,7 @@ function Frame({
       aria-label={label}
       tabIndex={0}
       className={
-        "@container relative scroll-pt-[calc(var(--header-h)+var(--space-6))] w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+        "@container relative scroll-pt-[calc(var(--header-h)+var(--space-6))] w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=plain]]:border in-[[data-material=plain]]:border-line in-[[data-material=plain]]:shadow-none " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }

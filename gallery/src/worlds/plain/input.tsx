@@ -7,7 +7,7 @@
  *   it too, so it never rests on color alone. Disabled thins the rule to --line and the words to --fg-disabled.
  * - The label is words above in --fg at the text weight, the hint grey words below (--fg-subtle), the error --danger.
  * - A textarea is the same: one rule under the last line.
- * - The rule is a 1px background along the foot (--rule, --rule-w), so it never moves the text; forced colors
+ * - The rule is a 1px background along the foot (--plain-rule, --plain-rule-w), so it never moves the text; forced colors
  *   draws a real bottom border there too.
  */
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
@@ -15,10 +15,10 @@ import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/compon
 const field =
   "w-full min-w-0 rounded-none bg-transparent px-0 font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
-  "bg-[linear-gradient(var(--rule),var(--rule))] bg-[length:100%_var(--rule-w)] bg-bottom bg-no-repeat [--rule:var(--line-control)] [--rule-w:1px] " +
-  "focus-visible:outline-none focus-visible:[--rule:var(--focus)] focus-visible:[--rule-w:2px] " +
-  "aria-invalid:[--rule:var(--danger)] aria-invalid:[--rule-w:2px] " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:[--rule:var(--line)] " +
+  "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
+  "focus-visible:outline-none focus-visible:[--plain-rule:var(--focus)] focus-visible:[--plain-rule-w:2px] " +
+  "aria-invalid:[--plain-rule:var(--danger)] aria-invalid:[--plain-rule-w:2px] " +
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:[--plain-rule:var(--line)] " +
   "forced-colors:border-b forced-colors:focus-visible:border-b-2";
 
 const inputLook = "h-control-md text-body";

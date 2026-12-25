@@ -1,3 +1,4 @@
+import { byWorld, useMaterial } from "@/motion";
 import { useState } from "react";
 import { BarChart, Chart, type ChartSeries } from "@/components/chart";
 import { Legend, legendHues, type LegendItem } from "@/components/legend";
@@ -76,8 +77,10 @@ const ACTIVITY: ChartSeries[] = [
 /* ---------------------------------------------------------------- demos */
 
 function ChartDemo() {
-  /* Rollbacks is pinned to rose: Matte draws teal and violet alike, so two of the four would look the same. */
-  const items: LegendItem[] = ACTIVITY.map((s) => ({ name: s.name, hue: s.name === "Rollbacks" ? "rose" : undefined }));
+  /* Rollbacks is pinned to rose: Matte draws teal and violet alike, so two of the four would look the same. Plain's four
+     strengths of ink end at violet. */
+  const last = byWorld<"rose" | "violet">(useMaterial(), { press: "rose", plain: "violet" });
+  const items: LegendItem[] = ACTIVITY.map((s) => ({ name: s.name, hue: s.name === "Rollbacks" ? last : undefined }));
   const hues = legendHues(items);
   const [hidden, setHidden] = useState<string[]>([]);
   /* Pin each series' hue from the whole list, so Previews stays amber when Builds is hidden. */

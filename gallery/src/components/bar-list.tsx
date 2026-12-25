@@ -31,7 +31,7 @@
  */
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { animate, motion, useTransform } from "motion/react";
-import { useFun, useFunValue } from "@/motion";
+import { byWorld, useFun, useFunValue, useMaterial } from "@/motion";
 import { deltaMark } from "@/components/stat";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
@@ -99,12 +99,12 @@ export type BarListProps = {
 
 /*
  * The columns, named by their start line. 0.5rem edge tracks hold the rows' side padding, so a fill reaches past
- * the text. Cells carry their own air (no column gap), so a column that no row uses is 0px wide.
+ * the text (Plain has no fills, so its edge is 0). Cells carry their own air (no column gap), so a column that no row uses is 0px wide.
  */
-const WIDE = "grid-cols-[0.5rem_[lead]_auto_[label]_fit-content(14rem)_[bar]_minmax(6rem,1fr)_[value]_auto_[delta]_auto_[end]_0.5rem]";
-const NARROW = "@max-[28rem]:grid-cols-[0.5rem_[lead]_auto_[label]_minmax(0,1fr)_[value]_auto_[delta]_auto_[end]_0.5rem]";
+const WIDE = "[--bar-edge:0.5rem] in-[[data-material=plain]]:[--bar-edge:0px] grid-cols-[var(--bar-edge)_[lead]_auto_[label]_fit-content(14rem)_[bar]_minmax(6rem,1fr)_[value]_auto_[delta]_auto_[end]_var(--bar-edge)]";
+const NARROW = "@max-[28rem]:grid-cols-[var(--bar-edge)_[lead]_auto_[label]_minmax(0,1fr)_[value]_auto_[delta]_auto_[end]_var(--bar-edge)]";
 
-const ROW = "col-span-full grid min-h-control-md grid-cols-subgrid items-center rounded-control py-2 text-left";
+const ROW = "col-span-full grid min-h-control-md grid-cols-subgrid items-center rounded-control py-2 text-left in-[[data-material=plain]]:hover:bg-transparent";
 const PRESS =
   "w-full cursor-pointer [-webkit-tap-highlight-color:transparent] matter-press " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
@@ -142,7 +142,7 @@ function Row({
     <>
       {item.lead != null && (
         <span aria-hidden="true" className="col-start-[lead] row-start-1 pr-3">
-          <span className="flex max-w-12 items-center gap-1">{item.lead}</span>
+          <span className="flex max-w-12 items-center gap-1 in-[[data-material=plain]]:[&>kbd]:min-w-0 in-[[data-material=plain]]:[&>kbd]:px-0 in-[[data-material=plain]]:gap-2">{item.lead}</span>
         </span>
       )}
       <span className="relative col-start-[label] row-start-1 block min-w-0 truncate text-small text-fg">
@@ -195,7 +195,13 @@ function Row({
 export function BarList({ label, items, max, formatValue, unit, hue, onSelect, className = "" }: BarListProps) {
   const fmt = formatValue ?? groupDigits;
   const top = max ?? Math.max(0, ...items.map((item) => item.value));
-  const fill = hue ? HUE[hue] : "bg-fg";
+  /* In Plain one series is the ink, and rows of different kinds take the strengths of ink in the order the kinds
+     appear (the first the strongest), past four the palest. Each row is named, so the strength is never the only cue. */
+  const material = useMaterial();
+  const kinds = [...new Set(items.flatMap((item) => (item.hue ? [item.hue] : [])))];
+  const strengths = ["bg-fg", HUE.amber, HUE.teal, HUE.violet];
+  const fill = hue ? byWorld(material, { press: HUE[hue], plain: "bg-fg" }) : "bg-fg";
+  const own = (h: BarListHue) => byWorld(material, { press: HUE[h], plain: strengths[Math.min(kinds.indexOf(h), 3)]! });
   const unitFor = (v: number) => (Array.isArray(unit) ? (v === 1 ? unit[0] : unit[1]) : unit);
 
   /* Fun mode: rows keep their identity by label (when labels are unique), and a row that changed place slides from
@@ -231,7 +237,7 @@ export function BarList({ label, items, max, formatValue, unit, hue, onSelect, c
               item={item}
               index={i}
               share={share}
-              fill={item.hue ? HUE[item.hue] : fill}
+              fill={item.hue ? own(item.hue) : fill}
               shown={fmt(item.value)}
               format={fmt}
               said={said}

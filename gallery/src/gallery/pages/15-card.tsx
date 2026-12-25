@@ -719,7 +719,7 @@ export default function CardPage() {
               demo: <OneCardDemo />,
               code: "OneCardDemo",
               caption:
-                "A square sheet inside a hairline, with a second hairline under its cover. The title is an underlined link, and its line thickens under the pointer; the card has no fill to move. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
+                "A cover with its words under it, on the page itself, with no box and no fill. The title is an underlined link, and its line thickens under the pointer. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
             },
           }}
           caption="Hover the card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link."

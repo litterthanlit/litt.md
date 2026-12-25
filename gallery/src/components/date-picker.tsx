@@ -52,7 +52,7 @@ import {
   type Ref,
 } from "react";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
-import { useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
@@ -538,6 +538,7 @@ export function Calendar<M extends CalendarMode = "single">({
       ref={root}
       role={label ? "group" : undefined}
       aria-label={label}
+      data-hook="calendar"
       className={"grid w-full max-w-max content-start gap-3 " + className}
     >
       {presets && presets.length > 0 && (
@@ -758,7 +759,9 @@ const opener =
   "matter-target absolute inset-y-0 start-0 z-10 grid w-11 place-items-center rounded-control text-fg-subtle " +
   "[-webkit-tap-highlight-color:transparent] matter-press " +
   "enabled:cursor-pointer enabled:hover:text-fg data-[state=open]:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
+  /* Plain: the sign ends the line, where a Select has its chevron, so the date starts under its label. */
+  "in-[[data-material=plain]]:start-auto in-[[data-material=plain]]:end-0 in-[[data-material=plain]]:justify-items-end";
 
 /**
  * A form field for a day or a range: the date in words, typed or picked from a Calendar in a popover (a bottom sheet on a
@@ -795,6 +798,8 @@ export function DatePicker<M extends CalendarMode = "single">({
   const noteId = `${id}-note`;
   const picked = readValue(value);
   const text = draft ?? fieldText(value, today) ?? "";
+  /* The month opens under the field, so it lines up with the end that the button is at. */
+  const align = byWorld<"start" | "end">(useMaterial(), { press: "start", plain: "end" });
 
   const set = (next: CalendarValue<M>) => {
     setInner(next);
@@ -850,7 +855,7 @@ export function DatePicker<M extends CalendarMode = "single">({
   return (
     <div className={"min-w-0 " + className}>
       <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={note} disabled={disabled}>
-        <div data-date-field="" className="relative">
+        <div data-date-field="" className="relative [--date-start:2.75rem] in-[[data-material=plain]]:[--date-start:0px] in-[[data-material=plain]]:[&_input]:pe-8">
           <Input
             id={id}
             value={text}
@@ -871,12 +876,13 @@ export function DatePicker<M extends CalendarMode = "single">({
             placeholder={range ? "Pick or type dates" : "Pick or type a date"}
             aria-invalid={invalid || undefined}
             aria-describedby={[describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined}
-            style={{ paddingInlineStart: "2.75rem" }}
+            style={{ paddingInlineStart: "var(--date-start)" }}
             className="tabular-nums"
           />
           <Popover
             open={open}
             onOpenChange={setOpen}
+            align={align}
             trigger={
               <button type="button" disabled={disabled} aria-label={`Calendar for ${label}`} className={opener}>
                 <CalendarIcon />
@@ -1259,6 +1265,7 @@ export function BookingCalendar({
                   }}
                   type="button"
                   data-part={depth ? "pill" : undefined}
+                    data-hook={depth ? undefined : "booking-change"}
                   onClick={edit}
                   className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >

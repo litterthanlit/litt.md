@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { useState } from "react";
 import { RuleBuilder, isGroup, type RuleBuilderField, type RuleBuilderGroup, type RuleBuilderNode } from "@/components/rule-builder";
 import { DeviceProvider } from "@/motion";
@@ -168,10 +169,14 @@ function reads(node: RuleBuilderNode, fields: RuleBuilderField[], top = true): s
 
 function ExpensePolicyDemo() {
   const [rule, setRule] = useState(POLICY);
+  /* Plain's builder reads as this sentence itself, so it takes the words as its lead and does not say them twice. */
+  const plain = useMaterial() === "plain";
   return (
     <div className="grid w-full max-w-2xl gap-6">
-      <RuleBuilder label="Expense approval" fields={EXPENSE_FIELDS} value={rule} onValueChange={setRule} />
+      <RuleBuilder label="Expense approval" fields={EXPENSE_FIELDS} value={rule} onValueChange={setRule} lead={plain ? "Needs a manager's approval when" : undefined} />
+      {!plain && (
       <p className="max-w-[60ch] text-small text-fg-subtle">Needs a manager's approval when {reads(rule, EXPENSE_FIELDS)}.</p>
+      )}
     </div>
   );
 }

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { StatusDot } from "@/components/icons";
+import { useMaterial } from "@/motion";
 import { Pagination } from "@/components/pagination";
 import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
@@ -75,6 +77,7 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
+  const plain = useMaterial() === "plain";
   const [page, setPage] = useState(1);
   const size = 5;
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
@@ -83,7 +86,15 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) =>
+        plain ? (
+          <span className="inline-flex items-center gap-2 capitalize">
+            <StatusDot tone={d.status === "building" ? "info" : TONE[d.status]} />
+            {d.status}
+          </span>
+        ) : (
+          <Tag status={TONE[d.status]}>{d.status}</Tag>
+        ) },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}
