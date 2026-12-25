@@ -71,6 +71,19 @@ for (const file of fs.readdirSync(pagesDir).filter((f) => f.endsWith(".tsx"))) {
   }
 }
 
+// Two items of one world never write different words into one file, or the second install asks "overwrite?" over the first.
+const written = new Map();
+for (const [id, item] of items) {
+  const world = id.includes("/") ? id.split("/")[0] : "";
+  if (world && !WORLDS.includes(world)) continue;
+  for (const f of item.files ?? []) {
+    const key = `${world}/${f.target}`;
+    const first = written.get(key);
+    if (!first) written.set(key, { id, content: f.content });
+    else if (first.content !== f.content) broken.push(`${id}: writes ${f.target} differently from ${first.id}`);
+  }
+}
+
 // One world's install is that world's alone: no other world's body, no dependency outside it.
 for (const [id, item] of items) {
   const world = id.includes("/") ? id.split("/")[0] : null;

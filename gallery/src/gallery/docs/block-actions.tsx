@@ -21,6 +21,21 @@ export function WorldSetting({ world }: { world: MaterialInfo }) {
   );
 }
 
+/** Beside the title: the page's own install and, before it, the world's setup, which a new app needs first. */
+export function CopyInstall({ command, world }: { command: string; world?: string }) {
+  const setup = setupCommand(world);
+  return (
+    <div className="doc-install-action">
+      {setup && (
+        <CopyButton text={setup} variant="ghost" label="Copy setup, once per app">
+          Copy setup
+        </CopyButton>
+      )}
+      <CopyButton text={command}>Copy install</CopyButton>
+    </div>
+  );
+}
+
 /**
  * What a reader runs, in order: the world's setup, once per app, then the command for what the page shows. `all` is the
  * same install with every world's body, and `children` more ways to run it.
@@ -86,12 +101,7 @@ export function ShortNames({ command, world }: { command: string; world: Materia
 
 export default function BlockActions({ block, show }: { block: string; show: "copy" | "command" | "source" }) {
   const world = worldPageOf(location.pathname, location.hash);
-  if (show === "copy")
-    return (
-      <div className="doc-install-action">
-        <CopyButton text={installCommand(block, world?.id)}>Copy install</CopyButton>
-      </div>
-    );
+  if (show === "copy") return <CopyInstall command={installCommand(block, world?.id)} world={world?.id} />;
   if (show === "command")
     return (
       <div className="part-doc-sections">
