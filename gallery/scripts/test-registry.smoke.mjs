@@ -1551,7 +1551,6 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           }
           return `grows from the pointer, rows ${p.rows.join("/")}px${held}`;
         });
-        await attempt("menu icons show only in a list whose every row has one, in every world, wide and on a phone", () => menuIcons(browser, url, theme));
       }
       if (has("select")) {
         await attempt("select opens as glass and picks with the keyboard", async () => {
@@ -3887,6 +3886,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
 
   if (matter && has("button")) await (look ? accentContract(browser, url, { accent, look, app }, record) : darkModeContract(browser, url, accent, record));
   if (matter && has("button") && look) await materialContract(browser, url, { accent }, record);
+  if (has("menu")) await menuIcons(browser, url, record);
   if (has("app-shell")) await shellOnAPhone(browser, url, record);
   return { checks, errors: allErrors };
 }
@@ -4110,54 +4110,66 @@ const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
  * A menu list with an icon on some rows shows none of them, and one with an icon on every row shows them all. A
  * submenu decides for itself, beside its row at 1280px and in the same panel at 390px, and the marks of a checkbox, a
  * radio, a submenu row and Back always show. Each row reads as what it draws, then its words.
+ *
+ * Every mounted part reads the motion tokens again when the world changes, which takes seconds on the `all` page. So
+ * the other parts leave the page, and each world is set once for both themes and both widths.
  */
-async function menuIcons(browser, url, theme) {
+async function menuIcons(browser, url, record) {
+  const name = "menu icons show only in a list whose every row has one, in every world, light and dark, wide and on a phone";
   const cases = [
     { menu: "Some icons", rows: ["Duplicate", "Rename", "mark Move to", "mark Show hidden files"], sub: ["icon Templates", "icon Archive 2025"] },
     { menu: "Every icon", rows: ["icon Duplicate", "icon mark Move to", "mark Newest first", "icon Delete"], sub: ["Templates", "Archive 2025"] },
   ];
   const wrong = [];
-  for (const width of [1280, 390]) {
-    const { context, page } = await openPage(browser, url, theme, { viewport: { width, height: 900 }, reducedMotion: "reduce" });
-    try {
-      const reads = async (where, menu, want) => {
-        const read = () =>
-          menu.evaluate((el) =>
-            [...el.querySelectorAll("[role^=menuitem]")]
-              .filter((row) => !row.closest("[inert]"))
-              .map((row) => {
-                const drawn = [...row.querySelectorAll("svg")].filter((svg) => svg.checkVisibility({ opacityProperty: true }));
-                return [...drawn.map((svg) => (svg.dataset.testid === "menu-icon" ? "icon" : "mark")), row.textContent.trim()].join(" ");
-              }),
-          );
-        const until = Date.now() + 1500;
-        let got = await read();
-        while (got.join() !== want.join() && Date.now() < until) {
-          await page.waitForTimeout(50);
-          got = await read();
-        }
-        if (got.join() !== want.join()) wrong.push(`${where}: ${got.join(", ")}`);
-      };
-      for (const world of WORLDS) {
-        await page.evaluate((w) => document.documentElement.setAttribute("data-material", w), world);
-        for (const c of cases) {
-          const where = `${world} ${width}px "${c.menu}"`;
-          await itemOn(page, "menu").getByRole("button", { name: c.menu }).click();
-          const menu = page.getByRole("menu", { name: c.menu });
-          await reads(where, menu, c.rows);
-          await menu.getByRole("menuitem", { name: "Move to" }).click();
-          if (width === 390) await reads(`${where} submenu`, menu, ["mark Back", ...c.sub]);
-          else await reads(`${where} submenu`, page.getByRole("menu", { name: "Move to" }), c.sub);
-          await page.keyboard.press("Escape");
-          await page.waitForFunction(() => !document.querySelector("[role=menu]"));
+  let lists = 0;
+  const { context, page } = await openPage(browser, url, "light", { reducedMotion: "reduce" });
+  const reads = async (where, menu, want) => {
+    const read = () =>
+      menu.evaluate((el) =>
+        [...el.querySelectorAll("[role^=menuitem]")]
+          .filter((row) => !row.closest("[inert]"))
+          .map((row) => {
+            const drawn = [...row.querySelectorAll("svg")].filter((svg) => svg.checkVisibility({ opacityProperty: true }));
+            return [...drawn.map((svg) => (svg.dataset.testid === "menu-icon" ? "icon" : "mark")), row.textContent.trim()].join(" ");
+          }),
+      );
+    const until = Date.now() + 1500;
+    let got = await read();
+    while (got.join() !== want.join() && Date.now() < until) {
+      await page.waitForTimeout(50);
+      got = await read();
+    }
+    lists += 1;
+    if (got.join() !== want.join()) wrong.push(`${where}: ${got.join(", ")}`);
+  };
+  try {
+    await page.evaluate(() => document.querySelectorAll("[data-item]:not([data-item=menu])").forEach((el) => el.remove()));
+    for (const world of WORLDS) {
+      await page.evaluate((w) => document.documentElement.setAttribute("data-material", w), world);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), theme === "dark");
+        for (const width of [1280, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          for (const c of cases) {
+            const where = `${world} ${theme} ${width}px "${c.menu}"`;
+            await itemOn(page, "menu").getByRole("button", { name: c.menu }).click();
+            const menu = page.getByRole("menu", { name: c.menu });
+            await reads(where, menu, c.rows);
+            await menu.getByRole("menuitem", { name: "Move to" }).click();
+            if (width === 390) await reads(`${where} submenu`, menu, ["mark Back", ...c.sub]);
+            else await reads(`${where} submenu`, page.getByRole("menu", { name: "Move to" }), c.sub);
+            await page.keyboard.press("Escape");
+            await page.waitForFunction(() => !document.querySelector("[role=menu]"));
+          }
         }
       }
-    } finally {
-      await context.close();
     }
+    record(name, !wrong.length, wrong.length ? `${wrong.length} of ${lists} lists wrong. ${wrong.join(" | ")}` : `${lists} lists`);
+  } catch (e) {
+    record(name, false, String(e.message || e).split("\n")[0]);
+  } finally {
+    await context.close();
   }
-  if (wrong.length) throw new Error(`${wrong.length} list(s) wrong. ${wrong.join(" | ")}`);
-  return `${WORLDS.length} worlds, 2 widths, ${cases.length * 2} lists each`;
 }
 
 /**
