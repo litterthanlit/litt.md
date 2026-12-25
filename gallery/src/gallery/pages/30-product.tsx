@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   summary:
     "One product's page: the pictures in the wider column beside the details (a carousel of one and a peek on a phone), the title as the page's one 18px line, the price under it, the options, the quantity and Add to cart as the one accent fill, and the rest in an accordion. Picking a frame changes the frame round the print; a sold-out pick says so and Add to cart turns to Sold out. Adding says Added, rolls the cart's count and offers View cart in a toast.",
   summaryByWorld: {
-    matte: "One print's page: the framed print beside its name, its price in one line, the sizes, the frame colours and one Add to cart, with paper, printing and shipping behind one quiet line. Picking a frame changes the frame round the print; a pick that is sold out turns Add to cart to Sold out. Cart says how many are in it.",
+    matte: "One print's page: the framed print beside its name, its price in one line, the sizes, the frame colors and one Add to cart, with paper, printing and shipping behind one quiet line. Picking a frame changes the frame round the print; a pick that is sold out turns Add to cart to Sold out. Cart says how many are in it.",
   },
   tiers: ["instant", "responsive", "expressive"],
   block: "product",
@@ -60,10 +60,10 @@ export default function ProductBlockPage() {
         byWorld={{
           matte: {
             demo: <DesktopDemo />,
-            caption: "The framed print beside its name, price, sizes and frame colours. Pick a frame and the print's frame takes its colour. Pick A1 and Natural oak and Add to cart turns to Sold out. Press the print for the lightbox. Add to cart says Added, and Cart says how many are in it; change the amount there.",
+            caption: "The framed print beside its name, price, sizes and frame colors. Pick a frame and the print's frame takes its color. Pick A1 and Natural oak and Add to cart turns to Sold out. Press the print for the lightbox. Add to cart says Added, and Cart says how many are in it; change the amount there.",
           },
         }}
-        caption="The framed print stands beside the name, the price, the sizes and the frames. Pick a frame and the print's frame takes its colour. A1 in Natural oak is sold out: pick A1 and Natural oak fades in the frame row; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press the print for the lightbox."
+        caption="The framed print stands beside the name, the price, the sizes and the frames. Pick a frame and the print's frame takes its color. A1 in Natural oak is sold out: pick A1 and Natural oak fades in the frame row; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press the print for the lightbox."
       >
         <DesktopDemo />
       </Stage>

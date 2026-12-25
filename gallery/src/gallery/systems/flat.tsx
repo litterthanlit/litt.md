@@ -237,9 +237,9 @@ function Reading() {
 }
 
 const scenes: Scene[] = [
-  { id: "this-week", title: "This week", line: "Your readers by the hour, on the sunset ramp that warms where they read; a pill switches the week, and the people who wrote back each wear their own colour.", Render: ThisWeek },
-  { id: "a-post", title: "A post", line: "A post's top: a real picture on paper, the words in ink, and a tag for each thing it is filed under, in that thing's colour.", Render: Post },
-  { id: "your-posts", title: "Your posts", line: "The posts read most this month, each bar in its kind's colour, and a pill that filters them; no rules and no frames.", Render: YourPosts },
+  { id: "this-week", title: "This week", line: "Your readers by the hour, on the sunset ramp that warms where they read; a pill switches the week, and the people who wrote back each wear their own color.", Render: ThisWeek },
+  { id: "a-post", title: "A post", line: "A post's top: a real picture on paper, the words in ink, and a tag for each thing it is filed under, in that thing's color.", Render: Post },
+  { id: "your-posts", title: "Your posts", line: "The posts read most this month, each bar in its kind's color, and a pill that filters them; no rules and no frames.", Render: YourPosts },
   { id: "the-letter", title: "The letter", line: "Friday's letter: the last issue's opens walk the sunset round the arc, and one white field on the ground to join.", Render: Letter },
   { id: "reading", title: "Reading", line: "A post's top in ink, with who wrote it, a standfirst and a pager to step on.", Render: Reading },
 ];

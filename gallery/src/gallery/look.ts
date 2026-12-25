@@ -118,13 +118,13 @@ export const MATERIALS: readonly MaterialInfo[] = [
     ownAccent: null,
     accentName: "Depth blue",
     face: "Geist",
-    tagline: "Glass you can touch. Colour that's glad to see you.",
+    tagline: "Glass you can touch. Color that's glad to see you.",
     audience: "Apps and tools where people work alongside agents.",
     object: "page",
-    line: "Glassy, colourful and friendly, for apps with agents in them",
+    line: "Glassy, colorful and friendly, for apps with agents in them",
     hero: "case-study",
     foundations: {
-      color: "Blue glass marks the one action that moves work forward. Each agent has its own colour from a traditional Japanese palette, and it only ever marks that agent. Status always has a word.",
+      color: "Blue glass marks the one action that moves work forward. Each agent has its own color from a traditional Japanese palette, and it only ever marks that agent. Status always has a word.",
       type: "Geist at 15px for reading, 14px for supporting detail and 21px for a decision.",
       light: "Glass is anything you touch. Press a button, type in a field or slide a bead. Buttons catch light above. Recessed fields and tracks catch light below. Content sits on white paper. Anything that floats is frosted.",
       shape: "Use 16px corners on dense cards and up to 26px on a standalone panel. Keep nested corners concentric.",
@@ -134,7 +134,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
       "Buttons catch light from above. Fields catch light along the lower edge and show a blue rim on focus.",
       "The tube slider: a clear glass tube with Depth blue inside, a still top shine and a glass bead that squeezes while held.",
       "A frosted float: menus, popovers, tooltips, toasts and dialogs frost over the page with a lit edge.",
-      "The agent team: eight agents, each with its own glyph and traditional Japanese colour, moving only while work runs.",
+      "The agent team: eight agents, each with its own glyph and traditional Japanese color, moving only while work runs.",
     ],
   },
   {
@@ -194,25 +194,25 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "rack",
     name: "Rack",
-    note: "Grey panels in 1px outlines and bright clip colours, what is on lit yellow",
+    note: "Grey panels in 1px outlines and bright clip colors, what is on lit yellow",
     attribute: "rack",
     ownAccent: null,
     accentName: "Yellow",
     face: "Inter",
-    tagline: "An instrument. Grey to work in, and the colour is the music's.",
+    tagline: "An instrument. Grey to work in, and the color is the music's.",
     audience: "Creative tools, editors and pro apps: screens full of parameters you touch all day.",
     object: "module",
-    line: "Grey panels and coloured clips, for creative tools and pro apps",
+    line: "Grey panels and colored clips, for creative tools and pro apps",
     hero: "dashboard",
     foundations: {
-      color: "Neutral greys, so the colour is the music's: five clip colours, a pastel clip with a dark mark in light and a deep clip with a bright mark in dark, each meaning one thing everywhere it shows. Yellow, its own accent, lights a switch that is on; links and the focus ring are the ink. A project may ask for Blue 4, monochrome or pink.",
+      color: "Neutral greys, so the color is the music's: five clip colors, a pastel clip with a dark mark in light and a deep clip with a bright mark in dark, each meaning one thing everywhere it shows. Yellow, its own accent, lights a switch that is on; links and the focus ring are the ink. A project may ask for Blue 4, monochrome or pink.",
       type: "Inter in the three role weights, dense and small. 12px labels stay in sentence case. Nothing above 18px.",
       light: "None, and nothing casts. A 1px outline says a thing is a key or a well, and its fill says which: a key is light, a well is dark, and a key that is on is lit.",
       shape: "Square: 2px controls in 6px panels, concentric.",
       motion: "Things cut in on the beat. A set appears in place, column by column like a scene launching across tracks; an overlay is there on the frame. Nothing travels, grows or bounces.",
     },
     abilities: [
-      "Clip colours: a track, a clip or a category keeps one of five bright fills everywhere it shows, its mark and words on it.",
+      "Clip colors: a track, a clip or a category keeps one of five bright fills everywhere it shows, its mark and words on it.",
       "Lit switches: a toggle that is on fills with the one yellow, inside the outline it always has.",
       "Every value in reach: dense panels of small values, each a box you can set, in a sans built for small sizes.",
       "On the beat: a set cuts in column by column, all at once per column, and stops all at once.",
@@ -269,7 +269,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
       "A ring, not a border: depth is a 0.5px shadow ring with a glow on its top edge, and a 1px ring on a low-resolution screen.",
       "Ink first: the primary key is ink, lit from above; blue is for focus and links, and data-accent swaps the primary to blue or pink.",
       "Two keys: an ink primary and a white secondary, both lit from above with a hairline ring.",
-      "A host's own colours: set --background, --primary or --radius the way a shadcn project does and Matte follows.",
+      "A host's own colors: set --background, --primary or --radius the way a shadcn project does and Matte follows.",
     ],
   },
 ];
@@ -425,9 +425,9 @@ function edits(look: Look, blackByDay = false): string[] {
           : material === "plain"
           ? `   Plain is only words: near-white paper (#fcfcfc), ink and one grey in the system's own face (nothing to load), links in ink over a thin grey line, controls as words (the main action over a heavier line, the current choice in the ink, the rest grey), a field as one line under the text, lines only on fields, table rows and overlays, square corners, green and blue only in marks, and no box, fill, shadow, glass or motion. Never set it from an effect.`
           : material === "rack"
-          ? `   Rack says the depth ladder as a software instrument: grey panels on a darker grey body, keys and wells in 1px outlines, square corners, five clip colours for what you make (each a fill you see: a pastel clip with a dark mark in light, a deep clip with a bright mark in dark), yellow as its own accent (only ever a fill, the light of a switch that is on), and Inter (load it at 400, 500 and 600). Never set it from an effect.`
+          ? `   Rack says the depth ladder as a software instrument: grey panels on a darker grey body, keys and wells in 1px outlines, square corners, five clip colors for what you make (each a fill you see: a pastel clip with a dark mark in light, a deep clip with a bright mark in dark), yellow as its own accent (only ever a fill, the light of a switch that is on), and Inter (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "matte"
-          ? `   ${materialOf(look.material).name} says the depth ladder in ink and white: the ground #f2f2f2 (#0b0b0b at night), paper white (#1a1a1a), a 0.5px shadow ring and a top glow where Depth has borders, ink as the primary key and blue only for focus and links, Geist at 380, 450 and 300, corners of 14 (controls) and 22 (cards), a press at 0.97. It lays --matte-accent over the primary key: asking for blue or pink recolours that one key and nothing else. A shadcn project's own --background, --foreground, --card, --muted-foreground, --border, --primary, --primary-foreground, --ring and --radius win when they are set. Load Geist as a variable font.`
+          ? `   ${materialOf(look.material).name} says the depth ladder in ink and white: the ground #f2f2f2 (#0b0b0b at night), paper white (#1a1a1a), a 0.5px shadow ring and a top glow where Depth has borders, ink as the primary key and blue only for focus and links, Geist at 380, 450 and 300, corners of 14 (controls) and 22 (cards), a press at 0.97. It lays --matte-accent over the primary key: asking for blue or pink recolors that one key and nothing else. A shadcn project's own --background, --foreground, --card, --muted-foreground, --border, --primary, --primary-foreground, --ring and --radius win when they are set. Load Geist as a variable font.`
           : material === "heat"
           ? `   Heat says the depth ladder as a street-racing front end: black slabs at night and bleached sepia paper by day, keys as flat dark cells in 1px outlines, nothing cast or sunk, square corners, amber as its own accent (the light of what is selected: its words at night, only a fill by day with links in the ink), motion that whips in from the side, and Saira (load it with its width axis, wdth 75 to 125, at 400, 500 and 600: https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..125,400;75..125,500;75..125,600&display=swap). A Gauge's figure is as wide as its value; without the axis it keeps one width. Never set it from an effect.`
           : `   Device says the depth ladder in hardware on crisp light and dark grounds: brushed-aluminium plates, recessed wells, keys on a 2px skirt that sink the whole 2px, fields as wells you type in, what floats as a lifted plate of the same body, Device's own em radii (plate 1.25, well 1.05, key 0.7, chip 0.4), Geist for copy and controls, and Geist Mono for fields and figures (load both at 400, 500 and 600). It is monochrome: the primary key is the ink key. Red is REC and a fault; orange is only a lamp beside its word and the focus ring, never a key's fill, a link or any text; one blue marks a selection; a chart is the ink at three levels, with no data hues. Never set it from an effect.`,

@@ -210,7 +210,7 @@ export function HomeLead({ world, href, fit }: { world: Material; href: string; 
         onPointerEnter={(e) => e.pointerType !== "touch" && setAwake(true)}
         onPointerDown={() => setAwake(true)}
         onFocus={() => setAwake(true)}
-        className={"@container grid min-w-0 place-items-center px-4 " + (fit ? "min-h-134 pt-3 pb-1" : "min-h-133 pt-3 pb-2 sm:min-h-140 sm:pt-7")}
+        className={"@container grid min-w-0 place-items-center px-4 max-[360px]:px-[clamp(8px,24px-0.5rem,16px)] " + (fit ? "min-h-134 pt-3 pb-1" : "min-h-133 pt-3 pb-2 sm:min-h-140 sm:pt-7")}
       >
         <StillMotion active={!awake}>
           <div data-tile-part="" className="grid w-full max-w-md min-w-0 [&>*]:w-full [&>*]:justify-self-center">

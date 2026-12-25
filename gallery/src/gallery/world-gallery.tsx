@@ -29,7 +29,7 @@ export function WorldGallery({ material }: { material: Material }) {
   const id = useId();
   return (
     <article aria-labelledby={`${id}-title`} className="grid gap-6 pb-24">
-      <h1 id={`${id}-title`} tabIndex={-1} className="pt-6 text-h1 text-balance text-fg outline-none">
+      <h1 id={`${id}-title`} tabIndex={-1} className="pt-6 text-h1 text-balance text-fg outline-none hyphens-auto [overflow-wrap:anywhere]">
         Every component in {world.name}
       </h1>
       <nav aria-label="World" className="-mx-gutter flex gap-0 overflow-x-auto px-gutter sm:-ml-[calc(var(--spacing)*3+var(--gutter,0px))] sm:gap-1">

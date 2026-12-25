@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   group: "Selection",
   verbs: ["press"],
   summary:
-    "Real checkboxes and radios. The option's words lead; the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all is a dash, and unchecked has no colour. A group has a grey legend above it and no frame, and an error takes its help line with a mark and words. Fill, edge and mark fade on the instant tier, and nothing moves.",
+    "Real checkboxes and radios. The option's words lead; the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all is a dash, and unchecked has no color. A group has a grey legend above it and no frame, and an error takes its help line with a mark and words. Fill, edge and mark fade on the instant tier, and nothing moves.",
   summaryByWorld: {
     press: "Real checkboxes and radios, drawn as a small cut, like a field: a 20px box at the control radius, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small bead at its middle. The words lead and the whole row is the target. A group has a grey legend and no frame. Fill, edge and mark fade on the instant tier, and nothing moves.",
-    flat: "Real checkboxes and radios. The option's words lead, in ink; the 20px box sits left of them, recessed into the paper with no colour. Checked, the ink fills it around a tick; some-but-not-all is a dash. A group has a grey legend and no frame, and an error takes its help line with a mark and words. Nothing moves.",
+    flat: "Real checkboxes and radios. The option's words lead, in ink; the 20px box sits left of them, recessed into the paper with no color. Checked, the ink fills it around a tick; some-but-not-all is a dash. A group has a grey legend and no frame, and an error takes its help line with a mark and words. Nothing moves.",
     matte: "Real checkboxes and radios: a 20px well with a subtle ring, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small dot at its middle. The words lead and the whole row is the target. A group has a grey legend and no frame. Fill, edge and mark fade on the instant tier, and nothing moves.",
     heat: "Real checkboxes and radios: a 20px square cell in a 1px line, or a ring for a radio. On, a checkbox takes four corner brackets and a lit check, and a chosen radio a small lit dot. The accent fill stays for the one primary action. The words lead and the whole row is the target. Edge, brackets and marks fade on the instant tier, and nothing moves.",
   },
@@ -340,7 +340,7 @@ export default function CheckboxPage() {
             demo: <IssueOptionsDemo />,
             code: "IssueOptionsDemo",
             caption:
-              "What goes in this week's issue. The option's words lead, in ink. An empty box is recessed into the paper with no colour and a checked one fills with the ink around its tick. Untick every box: the help line says what to fix, with a mark and words. The paid plan's group is frosted and skipped by Tab.",
+              "What goes in this week's issue. The option's words lead, in ink. An empty box is recessed into the paper with no color and a checked one fills with the ink around its tick. Untick every box: the help line says what to fix, with a mark and words. The paid plan's group is frosted and skipped by Tab.",
           },
           device: {
             demo: <RecordingOptionsDemo />,

@@ -74,11 +74,14 @@ function pageMeta(): Plugin {
 }
 
 const PAGES = here("./src/gallery/pages/");
+const SCENES = here("./src/gallery/systems/");
 
 // The page a visit opens is named by the hash, and its chunk is asked for only once the main chunk has run, so on a
 // slow phone it downloads after it. This writes each page's chunk files into index.html with a script that preloads
 // the current page's, so the two download together. No hash, or one that names no page, opens the page the path ends
-// in or else the first page, as the app does (route.ts). Dev serves modules as they are asked for and has no bundle, so it gets nothing.
+// in or else the first page, as the app does (route.ts). Where the page leads with a world's large tile (home and
+// <world>/components), that one world's scene comes with it, and data-lead tells main.tsx to import it at once. The
+// worlds set in Geist also get its one latin file, ahead of the stylesheet that names it. Dev serves modules as they are asked for and has no bundle, so it gets nothing.
 function pagePreload(): Plugin {
   let base = "/";
   return {
@@ -112,14 +115,42 @@ function pagePreload(): Plugin {
           files[meta.id] = own;
         }
         if (!first) return;
+        const scenes: Record<string, string[]> = {};
+        for (const chunk of chunks) {
+          const file = chunk.facadeModuleId;
+          if (!file?.startsWith(SCENES)) continue;
+          const world = path.basename(file, ".tsx");
+          const own: string[] = [];
+          const walk = (name: string) => {
+            if (shared.has(name) || own.includes(name)) return;
+            own.push(name);
+            const dep = bundle[name];
+            if (dep?.type === "chunk") dep.imports.forEach(walk);
+          };
+          walk(chunk.fileName);
+          scenes[world] = own;
+        }
+        if (Object.keys(scenes).length !== 7) throw new Error(`the lead preload found ${Object.keys(scenes).length} worlds' scenes in ${SCENES}, not 7`);
+        const font = Object.keys(bundle).find((f) => /(^|\/)geist-latin-wght-normal-[^/]*\.woff2$/.test(f));
+        if (!font) throw new Error("the Geist latin file is not in the bundle, so it cannot be preloaded");
         /* Every chunk is `assets/<name>-<hash>.js`; the map keeps the names only, so it weighs a tenth of the main chunk's gzip. */
         const dir = entry.fileName.slice(0, entry.fileName.lastIndexOf("/") + 1);
         const name = (f: string) => {
           if (!f.startsWith(dir) || !f.endsWith(".js")) throw new Error(`${f}: a chunk outside ${dir}*.js, which the page preload map cannot name`);
           return f.slice(dir.length, -3);
         };
-        const names = Object.fromEntries(Object.entries(files).map(([id, own]) => [id, own.map(name)]));
-        const script = `(function(){var m=${JSON.stringify(names)};var p="",h="";try{p=decodeURIComponent(location.pathname).replace(/^\\/+|\\/+$|^index\\.html$/g,"").replace(/^systems(?:\\/|$)/,"");h=decodeURIComponent(location.hash.slice(1)).replace(/^\\/+|\\/+$/g,"")}catch(e){}var a=m[p]||m[p.split("/")[0]]||m[h]||m[h.split("/")[0]]||m[${JSON.stringify(first.id)}];var tail=(p||h).split("/").pop();var b=tail&&m[tail]&&m[tail]!==a?m[tail]:[];var seen={};a.concat(b).forEach(function(f){if(seen[f])return;seen[f]=1;var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=${JSON.stringify(base + dir)}+f+".js";document.head.appendChild(l)})})();`;
+        const short = (map: Record<string, string[]>) => Object.fromEntries(Object.entries(map).map(([id, own]) => [id, own.map(name)]));
+        const names = short(files);
+        /* The world this page shows: its path's, on home the last one visited, else Matte, as index.html's own script has it. */
+        const lead =
+          `var S=${JSON.stringify(short(scenes))},r=p||h,x=/^(press|flat|depth|device|plain|rack|heat|matte|calm|quiet)(?=\\/|$)/.exec(r),w=x?x[1]:"matte";` +
+          `if(!r)try{var s=localStorage.getItem("matter-gallery:world");if(S.hasOwnProperty(s))w=s}catch(e){}` +
+          `if(w==="depth")w="flat";if(w==="calm"||w==="quiet")w="matte";` +
+          `var add=function(rel,f,as){var l=document.createElement("link");l.rel=rel;l.crossOrigin="";if(as){l.as=as;l.type="font/woff2"}l.href=${JSON.stringify(base + dir)}+f;document.head.appendChild(l)};` +
+          /* Only the worlds set in Geist: the others would fetch a file they never draw with. */
+          `if(w==="matte"||w==="flat"||w==="device")add("preload",${JSON.stringify(font.slice(dir.length))},"font");` +
+          `if(!r||/^(?:[a-z]+\\/)?components$/.test(r)){document.documentElement.dataset.lead=w;S[w].forEach(function(f){if(!seen[f])add("modulepreload",f+".js")})}`;
+        const script = `(function(){var m=${JSON.stringify(names)};var p="",h="";try{p=decodeURIComponent(location.pathname).replace(/^\\/+|\\/+$|^index\\.html$/g,"").replace(/^systems(?:\\/|$)/,"");h=decodeURIComponent(location.hash.slice(1)).replace(/^\\/+|\\/+$/g,"")}catch(e){}var a=m[p]||m[p.split("/")[0]]||m[h]||m[h.split("/")[0]]||m[${JSON.stringify(first.id)}];var tail=(p||h).split("/").pop();var b=tail&&m[tail]&&m[tail]!==a?m[tail]:[];var seen={};a.concat(b).forEach(function(f){if(seen[f])return;seen[f]=1;var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=${JSON.stringify(base + dir)}+f+".js";document.head.appendChild(l)});${lead}})();`;
         /* Before the first stylesheet: a script after one waits for it, and the fonts' is a round trip to Google. */
         const at = /<link\b[^>]*rel="stylesheet"/.exec(html)?.index ?? html.indexOf("</head>");
         return `${html.slice(0, at)}<script>${script}</script>\n${html.slice(at)}`;
