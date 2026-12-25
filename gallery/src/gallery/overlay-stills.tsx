@@ -14,7 +14,7 @@ import { MenuDefaultPanel, useMenuLook } from "@/components/menu";
 import { FLAT_PANEL as POPOVER_FLAT } from "@/components/popover";
 import { ToastDefaultBody } from "@/components/toast";
 import { TooltipDefaultBody } from "@/components/tooltip";
-import { byWorld, useMaterial } from "@/motion";
+import { byWorld, useMaterial, useTransition } from "@/motion";
 import { MATTE_SHELL } from "@/worlds/matte/command-menu";
 import { DialogMattePanel, DialogMatteSlots } from "@/worlds/matte/dialog";
 import { ToastDeviceBody } from "@/worlds/device/toast";
@@ -22,8 +22,6 @@ import { ToastFlatBody } from "@/worlds/flat/toast";
 import { MenuMattePanel } from "@/worlds/matte/menu";
 import { ToastMatteBody } from "@/worlds/matte/toast";
 import { TooltipMatteBody } from "@/worlds/matte/tooltip";
-
-const STILL = { duration: 0 };
 
 function DialogStill() {
   const material = useMaterial();
@@ -48,12 +46,13 @@ function DialogStill() {
 function ToastStill() {
   const content = useRef<HTMLDivElement>(null);
   const words = useRef<HTMLDivElement>(null);
+  const move = useTransition("instant");
   const Body = byWorld(useMaterial(), { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody });
   return (
     <div className="grid w-full justify-items-center gap-6">
       <Button>Save changes</Button>
       <div className="relative h-18 w-full">
-        <Body rootProps={{}} place="top-0" fit={undefined} contentRef={content} wordsRef={words} showContent move={STILL} message="Settings saved" onAction={() => {}} />
+        <Body rootProps={{}} place="top-0" fit={undefined} contentRef={content} wordsRef={words} showContent move={move} message="Settings saved" onAction={() => {}} />
       </div>
     </div>
   );
