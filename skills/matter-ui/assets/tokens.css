@@ -567,17 +567,18 @@
   --plain-status-info-mark: #2563eb;
   --plain-status-info-fill: #f4f4f4;
   /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
-     is named by its words, never by colour. rose, the fifth, takes amber's again, which it never stands beside in the fixed order. */
-  --plain-data-blue: #171717;
-  --plain-data-blue-text: #171717;
-  --plain-data-amber: #4d4d4d;
-  --plain-data-amber-text: #4d4d4d;
+     is named by its words, never by colour. The strongest stops short of the accent's full ink (R6), and rose, the
+     fifth, takes amber's again, which it never stands beside in the fixed order. */
+  --plain-data-blue: #373737;
+  --plain-data-blue-text: #373737;
+  --plain-data-amber: #565656;
+  --plain-data-amber-text: #565656;
   --plain-data-teal: #717171;
   --plain-data-teal-text: #5f5f5f;
-  --plain-data-violet: #929292;
+  --plain-data-violet: #8d8d8d;
   --plain-data-violet-text: #5f5f5f;
-  --plain-data-rose: #4d4d4d;
-  --plain-data-rose-text: #4d4d4d;
+  --plain-data-rose: #565656;
+  --plain-data-rose-text: #565656;
   /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
   --plain-accent: #171717;
   --plain-accent-hover: #000000;
@@ -1232,16 +1233,16 @@
   --plain-status-danger-fill: #191919;
   --plain-status-info-mark: #5b95f5;
   --plain-status-info-fill: #191919;
-  --plain-data-blue: #ededed;
-  --plain-data-blue-text: #ededed;
-  --plain-data-amber: #b4b4b4;
-  --plain-data-amber-text: #b4b4b4;
-  --plain-data-teal: #8a8a8a;
+  --plain-data-blue: #c4c4c4;
+  --plain-data-blue-text: #b0b0b0;
+  --plain-data-amber: #a4a4a4;
+  --plain-data-amber-text: #a8a8a8;
+  --plain-data-teal: #848484;
   --plain-data-teal-text: #a4a4a4;
-  --plain-data-violet: #646464;
+  --plain-data-violet: #666666;
   --plain-data-violet-text: #a4a4a4;
-  --plain-data-rose: #b4b4b4;
-  --plain-data-rose-text: #b4b4b4;
+  --plain-data-rose: #a4a4a4;
+  --plain-data-rose-text: #a8a8a8;
   --plain-accent: #ededed;
   --plain-accent-hover: #ffffff;
   --plain-accent-fg: #0e0e0e;
@@ -1824,16 +1825,16 @@
     --plain-status-danger-fill: #191919;
     --plain-status-info-mark: #5b95f5;
     --plain-status-info-fill: #191919;
-    --plain-data-blue: #ededed;
-    --plain-data-blue-text: #ededed;
-    --plain-data-amber: #b4b4b4;
-    --plain-data-amber-text: #b4b4b4;
-    --plain-data-teal: #8a8a8a;
+    --plain-data-blue: #c4c4c4;
+    --plain-data-blue-text: #b0b0b0;
+    --plain-data-amber: #a4a4a4;
+    --plain-data-amber-text: #a8a8a8;
+    --plain-data-teal: #848484;
     --plain-data-teal-text: #a4a4a4;
-    --plain-data-violet: #646464;
+    --plain-data-violet: #666666;
     --plain-data-violet-text: #a4a4a4;
-    --plain-data-rose: #b4b4b4;
-    --plain-data-rose-text: #b4b4b4;
+    --plain-data-rose: #a4a4a4;
+    --plain-data-rose-text: #a8a8a8;
     --plain-accent: #ededed;
     --plain-accent-hover: #ffffff;
     --plain-accent-fg: #0e0e0e;
