@@ -153,13 +153,15 @@ function PressBody({ label, confirmedLabel, done, disabled, className, box, prog
             ? "translate-y-[3px] bg-accent forced-colors:bg-[Highlight]"
             : disabled
               ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border"
-              : SKIRT + " shadow-(--block-lift)")
+              : "")
         }
       >
-        {done ? (
-          <span className="absolute inset-[3px] rounded-control bg-block shadow-(--cut-shade) forced-colors:border" />
-        ) : (
-          !disabled && <span className="absolute inset-x-0 top-0 bottom-[3px] rounded-surface bg-block shadow-[var(--highlight)] forced-colors:border" />
+        {done && <span className="absolute inset-[3px] rounded-control bg-block shadow-(--cut-shade) forced-colors:border" />}
+        {!done && !disabled && (
+          <>
+            <span className={"absolute inset-0 rounded-surface shadow-(--block-lift) " + SKIRT} />
+            <span className="absolute inset-x-0 top-0 bottom-[3px] rounded-surface bg-block shadow-[var(--highlight)] forced-colors:border" />
+          </>
         )}
         {!done && (
           <span

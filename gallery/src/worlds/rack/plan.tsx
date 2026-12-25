@@ -20,7 +20,7 @@ export function PlanRackBody({ label, steps, count, open, toggle, listId, labelI
     <div
       data-body="rack"
       data-shut={open ? undefined : ""}
-      className={"w-[25.25rem] max-w-full min-w-0 [&[data-shut]_li]:grid-cols-1 [&[data-shut]_li]:py-0 [&[data-shut]_li>span]:hidden [&[data-shut]_li_p:first-child]:text-body " + className}
+      className={"grid grid-cols-[minmax(0,25.25rem)] content-start min-w-0 [&[data-shut]_li]:grid-cols-1 [&[data-shut]_li]:py-0 [&[data-shut]_li>span]:hidden [&[data-shut]_li_p:first-child]:text-body " + className}
     >
       <button
         type="button"
