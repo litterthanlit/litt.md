@@ -57,6 +57,8 @@ export function watchTabs(browser, limit = LIMIT) {
       pg.on("pageerror", (e) => tab.errors.push(e.message.split("\n")[0]));
       pg.on("request", (request) => tab.asked.add(name(request)));
       for (const over of ["requestfinished", "requestfailed"]) pg.on(over, (request) => tab.asked.delete(name(request)));
+      /* A check that reads many pages in one tab starts its two minutes again on each. */
+      pg.on("framenavigated", (frame) => { if (frame === pg.mainFrame()) tab.since = Date.now(); });
       open.set(pg, tab);
       pg.once("close", () => open.delete(pg));
       return pg;

@@ -37,6 +37,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /* Every world, in the order look.ts's MATERIALS lists them. */
@@ -127,7 +128,7 @@ const C = {
   wide: "a study page does not scroll sideways at 390 or 320",
 };
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 
 async function open(page, { width, height, scheme, world, phone = width < 640 }) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, hasTouch: phone, isMobile: phone && width >= 390 });

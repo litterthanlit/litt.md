@@ -38,6 +38,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -182,7 +183,7 @@ function inspect(heading) {
   return { lead: tiles[0]?.dataset.tile, across, heights, misnamed, extras: [...extras, ...filters], material: document.documentElement.dataset.material, tileNames: tiles.map((t) => t.dataset.tile), count: tiles.length, fills, inks, close, sideways, unframed, pageWide: document.documentElement.scrollWidth > innerWidth, twice, mains, h1s, names };
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const problems = [];
 let count = 0;
 const ATTRIBUTE = { press: undefined, flat: "flat", device: "device", plain: "plain", rack: "rack", heat: "heat", matte: "matte" };
