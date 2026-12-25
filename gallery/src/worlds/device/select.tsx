@@ -29,7 +29,7 @@ const stepped: CSSProperties = { transitionTimingFunction: `${STEPS}` };
 
 /* The well holds the value and the keys, 4px in, so their corners are the well's less 4px. */
 const wellLook =
-  "group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-field p-1 text-field-ink " +
+  "matter-edge group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-field p-1 text-field-ink " +
   "shadow-(--field-shade) forced-colors:border " +
   "has-[:focus-visible]:outline-(length:--focus-width) has-[:focus-visible]:outline-offset-(--focus-gap) has-[:focus-visible]:outline-focus " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +

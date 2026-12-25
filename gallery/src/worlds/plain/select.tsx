@@ -16,7 +16,7 @@ import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const field =
-  "group/trigger flex w-full min-w-0 cursor-pointer matter-press items-center gap-control rounded-none bg-transparent px-0 text-left font-normal text-fg " +
+  "matter-rule group/trigger flex w-full min-w-0 cursor-pointer matter-press items-center gap-control rounded-none bg-transparent px-0 text-left font-normal text-fg " +
   "data-placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) [-webkit-tap-highlight-color:transparent] " +
   "bg-[linear-gradient(var(--rule),var(--rule))] bg-[length:100%_var(--rule-w)] bg-bottom bg-no-repeat [--rule:var(--line-control)] [--rule-w:1px] " +
   "enabled:hover:[--rule:var(--fg)] data-[state=open]:[--rule:var(--fg)] data-[state=open]:[--rule-w:2px] " +

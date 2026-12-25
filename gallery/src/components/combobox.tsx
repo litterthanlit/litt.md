@@ -190,7 +190,7 @@ const toList = (value: string | string[] | undefined): string[] | undefined =>
    control radius, but never past half the one-line height, so a field that wraps to more rows of Tags keeps the
    corners it had on one line. */
 const FIELD =
-  "matter-field relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-body text-field-ink " +
+  "matter-edge matter-field relative flex w-full min-w-0 cursor-text bg-field font-field font-normal text-body text-field-ink " +
   "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +

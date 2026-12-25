@@ -17,7 +17,7 @@ import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer
 import { FileIcon, StopIcon, XIcon } from "@/components/icons";
 
 const PAPER =
-  "matter-paper group/box relative grid w-full min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg transition-[box-shadow] duration-(--dur-instant) ease-matter sm:p-5 " +
+  "matter-paper matter-edge group/box relative grid w-full min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg transition-[box-shadow] duration-(--dur-instant) ease-matter sm:p-5 " +
   "has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-gap) has-[textarea:focus-visible]:outline-focus " +
   "data-[disabled]:bg-surface-2 forced-colors:border";
 

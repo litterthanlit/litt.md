@@ -20,14 +20,14 @@ const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surfac
 const BRACKETS =
   "pointer-events-none absolute -inset-px bg-no-repeat text-fg " +
   "transition-colors duration-(--dur-instant) ease-matter " +
-  "group-has-[textarea:focus-visible]/box:text-accent-text " +
+  "not-in-data-[hand=pointer]:group-has-[textarea:focus-visible]/box:text-accent-text " +
   "group-data-[disabled]/box:opacity-0 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 const SLAB =
-  "group/box relative flex flex-col rounded-none border border-line-strong bg-canvas font-field font-normal text-field-ink " +
+  "matter-edge group/box relative flex flex-col rounded-none border border-line-strong bg-canvas font-field font-normal text-field-ink " +
   "transition-[border-color] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-gap) has-[textarea:focus-visible]:outline-focus " +
   "data-[disabled]:border-line data-[disabled]:bg-surface-2 " +

@@ -133,7 +133,7 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
           if (!name.trim()) close(false);
         }}
         className={
-          "flex min-h-14 flex-wrap content-center items-center gap-x-3 gap-y-1 px-4 py-1 text-fg [grid-area:1/1] " +
+          "matter-rule flex min-h-14 flex-wrap content-center items-center gap-x-3 gap-y-1 px-4 py-1 text-fg [grid-area:1/1] " +
           "bg-[linear-gradient(var(--rule),var(--rule))] bg-[length:100%_var(--rule-w)] bg-bottom bg-no-repeat [--rule:var(--focus)] [--rule-w:0px] " +
           "has-[input:focus-visible]:[--rule-w:var(--focus-width)] has-[input[aria-invalid=true]]:[--rule:var(--danger)] has-[input[aria-invalid=true]]:[--rule-w:var(--focus-width)] " +
           /* Forced colors drops the gradient, so the line becomes a real outline round the row. */

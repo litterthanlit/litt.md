@@ -26,7 +26,7 @@ const PANEL =
   "shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border";
 
 const WELL =
-  "relative flex flex-col overflow-hidden rounded-control bg-field " +
+  "matter-edge relative flex flex-col overflow-hidden rounded-control bg-field " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
   "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-[inset_0_0_0_1px_var(--line)] " +

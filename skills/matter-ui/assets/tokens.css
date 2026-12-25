@@ -834,6 +834,7 @@
   --accent-fg: var(--accent-blue-fg);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   /* Pink, the other accent ([data-accent="pink"], below): a hot raspberry at Blue 4's weight, so white still reads
      past 5.5:1. Its fill and text keep 0.12 (OKLab) from the rose data hue like Blue 4's do, which is why the text
@@ -1477,6 +1478,7 @@
   --accent-fg: var(--accent-blue-fg);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --accent-pink: #bd1d98;
   --accent-pink-hover: #cd1c89; /* a step lighter in dark */
@@ -2069,6 +2071,7 @@
     --accent-fg: var(--accent-blue-fg);
     --accent-text: var(--accent-blue-text);
     --accent-tint: var(--accent-blue-tint);
+    --focus-tone: var(--focus-blue);
     --focus: var(--focus-blue);
     --accent-pink: #bd1d98;
     --accent-pink-hover: #cd1c89;
@@ -2187,6 +2190,8 @@
   --field-ink-subtle: var(--fg-subtle);
   --field-line: var(--line-control);
   --field-shade: var(--cut-shade);
+  /* The firm edge a field wears on a click, in place of the ring (see "The ring is for the keyboard"). */
+  --field-firm: color-mix(in oklab, var(--fg) 70%, transparent);
   /* A 12px label (R8): sentence case, no engraving. Device engraves it in capitals. */
   --label-case: none;
   --label-tracking: var(--type-caption-tracking);
@@ -2205,6 +2210,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
@@ -2226,6 +2232,7 @@
   --accent-hover: var(--accent-pink-hover);
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
+  --focus-tone: var(--focus-pink);
   --focus: var(--focus-pink);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
@@ -2249,6 +2256,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus-tone: var(--fg);
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
@@ -2322,6 +2330,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus-tone: var(--flat-focus);
   --focus: var(--flat-focus);        /* the one thing Depth's ink accent does not colour: a blue ring reads on paper, glass and ink */
   --light: none;
   --glow: var(--block-lift);
@@ -2406,9 +2415,10 @@
   --press-sink: 0px;
   --focus-width: 2px;
   --focus-gap: 2px;
-  --selection: color-mix(in oklab, var(--focus) 24%, var(--canvas));
+  --selection: color-mix(in oklab, var(--focus-tone) 24%, var(--canvas));
   --selection-ink: var(--fg);
-  --caret: var(--focus);
+  --field-firm: color-mix(in oklab, var(--fg) 70%, transparent);
+  --caret: var(--focus-tone);
   /* A block takes a light hover, so the words on it keep 4.5:1 (check 5); on paper it is the grey bubble again, with the
      same share (.matter-paper, below). */
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 2.5%);
@@ -2457,6 +2467,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
@@ -2473,6 +2484,7 @@
   --accent-hover: var(--accent-pink-hover);
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
+  --focus-tone: var(--focus-pink);
   --focus: var(--focus-pink);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
@@ -2538,6 +2550,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --light: none;
   --glow: var(--block-lift);
@@ -2629,6 +2642,7 @@
   --focus-gap: 3px;
   --selection: color-mix(in oklab, var(--fg) 16%, var(--canvas));
   --selection-ink: var(--fg);
+  --field-firm: var(--fg-subtle);
   --caret: var(--fg);
   /* A block takes a light hover, so the words on it keep 4.5:1 (check 5); on paper it is the grey bubble again, with the
      same share (.matter-paper, below). */
@@ -2730,6 +2744,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--matte-link);
   --accent-tint: var(--matte-well);
+  --focus-tone: var(--ring, var(--matte-focus));
   --focus: var(--ring, var(--matte-focus));
   --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus);
   --light: none;
@@ -2856,14 +2871,6 @@
   --matte-on-accent: var(--primary-foreground, var(--matte-on-ink));
 }
 
-/* The blue ring is for the keyboard. A click into a field, or a menu that hands focus back after a click, lights nothing
-   up: the caret and the field's edge say where you are, and the next Tab or arrow brings the ring back. data-hand is on
-   <html>, written by motion/deal.ts. In forced colors a transparent outline is drawn, so the ring stays there. */
-:root[data-material="matte"][data-hand="pointer"],
-:root[data-hand="pointer"] [data-material="matte"] {
-  --focus: transparent;
-}
-
 /* A low-resolution screen draws a 0.5px line at half a device pixel and loses it: the ring is 1px there, at the same alpha. */
 @media (max-resolution: 1dppx) {
   :root[data-material="matte"][data-material="matte"],
@@ -2876,6 +2883,27 @@
    field with; by night only the edge is set and revert-layer hands each part back its own well. Forced colors keep the
    part's own borders. */
 @media (forced-colors: none) {
+  /* The ring is for the keyboard, in every world. After a click or a tap nothing lights up: a field only firms its edge
+     (--field-firm) under the caret, and the next Tab or arrow brings the ring back. data-hand is on <html>, written by
+     motion/deal.ts; without it the ring shows. --focus-tone keeps the colour for what is not a ring (a caret, a chosen
+     card). Forced colors keep their own outlines. */
+  :root[data-hand="pointer"][data-hand],
+  :root[data-hand="pointer"][data-hand] * {
+    --focus: transparent;
+    --focus-ring: 0 0 #0000;
+  }
+  /* A ring drawn in another ink, on a filled tab or key, does not read --focus. */
+  :root[data-hand="pointer"] :is([class*="outline-current"], [class*="outline-canvas"], [class*="dial-ink"]):focus-visible {
+    outline-color: transparent;
+  }
+  /* A boxed field takes .matter-edge, one that is a line takes .matter-rule. An error keeps its red edge. */
+  :root[data-hand="pointer"] :is(.matter-edge, .matter-rule):is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
+    --rule: var(--field-firm);
+  }
+  :root[data-hand="pointer"] .matter-edge:is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
+    outline: 1px solid var(--field-firm);
+    outline-offset: -1px;
+  }
   [data-material="matte"] .matter-field {
     --matte-field-rest: inset 0 0 0 1px var(--matte-field-edge);
     --matte-field-over: inset 0 0 0 1px var(--matte-field-edge-hover);
@@ -3019,6 +3047,7 @@
   --accent-blue-hover: var(--device-accent-blue-hover);
   --accent-blue-text: var(--device-accent-blue-text);
   --focus-blue: var(--device-focus-blue);
+  --focus-tone: var(--device-focus);
   --focus: var(--device-focus);
   --focus-pink: var(--device-focus-pink);
   --success: var(--device-success);
@@ -3076,8 +3105,9 @@
   --press-sink: 2px;
   --focus-width: 2px;
   --focus-gap: 2px;
-  --selection: color-mix(in oklab, var(--focus) 26%, var(--canvas));
+  --selection: color-mix(in oklab, var(--focus-tone) 26%, var(--canvas));
   --selection-ink: var(--fg);
+  --field-firm: color-mix(in oklab, var(--fg) 70%, transparent);
   --caret: var(--field-ink);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
 
@@ -3184,6 +3214,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
@@ -3200,6 +3231,7 @@
   --accent-hover: var(--accent-pink-hover);
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
+  --focus-tone: var(--focus-pink);
   --focus: var(--focus-pink);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
@@ -3216,6 +3248,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus-tone: var(--fg);
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
@@ -3276,6 +3309,7 @@
   --accent-fg: var(--plain-accent-fg);
   --accent-tint: var(--plain-accent-tint);
   --accent-text: var(--plain-accent-text);
+  --focus-tone: var(--plain-focus);
   --focus: var(--plain-focus);
   --light: none;
   --glow: 0 0 0 0 transparent;
@@ -3331,9 +3365,10 @@
   --press-sink: 0px;
   --focus-width: 2px;
   --focus-gap: 2px;
-  --selection: color-mix(in oklab, var(--focus) 20%, var(--canvas));
+  --selection: color-mix(in oklab, var(--focus-tone) 20%, var(--canvas));
   --selection-ink: var(--fg);
-  --caret: var(--focus);
+  --field-firm: var(--fg);
+  --caret: var(--focus-tone);
   --block-wall: 0px;
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 5%);
 
@@ -3375,6 +3410,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-blue);
 }
@@ -3386,6 +3422,7 @@
   --accent-hover: var(--accent-pink-hover);
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
+  --focus-tone: var(--focus-pink);
   --focus: var(--focus-pink);
   --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--focus-pink);
 }
@@ -3397,6 +3434,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus-tone: var(--fg);
   --focus: var(--fg);
   --focus-ring: 0 0 0 var(--focus-gap) var(--canvas), 0 0 0 calc(var(--focus-gap) + var(--focus-width)) var(--fg);
 }
@@ -3437,6 +3475,7 @@
   --accent-blue-hover: var(--rack-accent-blue-hover);
   --accent-blue-text: var(--rack-accent-blue-text);
   --focus-blue: var(--rack-focus-blue);
+  --focus-tone: var(--rack-focus);
   --focus: var(--rack-focus);
   --success: var(--rack-success);
   --warning: var(--rack-warning);
@@ -3502,6 +3541,7 @@
   --focus-gap: 0px;
   --selection: var(--fg);
   --selection-ink: var(--canvas);
+  --field-firm: color-mix(in oklab, var(--fg) 70%, transparent);
   --caret: var(--fg);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 6%);
 
@@ -3548,6 +3588,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
@@ -3564,6 +3605,7 @@
   --accent-hover: var(--accent-pink-hover);
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
+  --focus-tone: var(--focus-pink);
   --focus: var(--focus-pink);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
@@ -3580,6 +3622,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus-tone: var(--fg);
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);
@@ -3622,6 +3665,7 @@
   --accent-blue-hover: var(--heat-accent-blue-hover);
   --accent-blue-text: var(--heat-accent-blue-text);
   --focus-blue: var(--heat-focus-blue);
+  --focus-tone: var(--heat-focus);
   --focus: var(--heat-focus);
   --success: var(--heat-success);
   --warning: var(--heat-warning);
@@ -3687,6 +3731,7 @@
   --focus-gap: 2px;
   --selection: var(--heat-slab);
   --selection-ink: var(--heat-slab-ink);
+  --field-firm: color-mix(in oklab, var(--fg) 70%, transparent);
   --caret: var(--accent-text);
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 6%);
 
@@ -3732,6 +3777,7 @@
   --accent-hover: var(--accent-blue-hover);
   --accent-text: var(--accent-blue-text);
   --accent-tint: var(--accent-blue-tint);
+  --focus-tone: var(--focus-blue);
   --focus: var(--focus-blue);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-blue) var(--light-strength), transparent) 0%,
@@ -3748,6 +3794,7 @@
   --accent-hover: var(--accent-pink-hover);
   --accent-text: var(--accent-pink-text);
   --accent-tint: var(--accent-pink-tint);
+  --focus-tone: var(--focus-pink);
   --focus: var(--focus-pink);
   --light: radial-gradient(120% 70% at 50% -10%,
            color-mix(in oklab, var(--accent-pink) var(--light-strength), transparent) 0%,
@@ -3764,6 +3811,7 @@
   --accent-fg: var(--canvas);
   --accent-text: var(--fg);
   --accent-tint: color-mix(in oklab, var(--fg) 7%, var(--canvas));
+  --focus-tone: var(--fg);
   --focus: var(--fg);
   --light: none;
   --glow: var(--block-lift);

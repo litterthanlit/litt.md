@@ -288,7 +288,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         aria-hidden="true"
         className={
           "pointer-events-none absolute inset-0 rounded-surface border transition-[border-color] duration-(--dur-instant) ease-matter " +
-          (selected ? "border-focus" : "border-line group-hover:border-line-strong pointer-coarse:group-active:border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:group-hover:border-transparent")
+          (selected ? "border-(--focus-tone)" : "border-line group-hover:border-line-strong pointer-coarse:group-active:border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:group-hover:border-transparent")
         }
       />
 

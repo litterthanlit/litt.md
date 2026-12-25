@@ -33,7 +33,7 @@ const rowBrackets =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 const field =
-  "group/trigger relative flex w-full min-w-0 cursor-pointer items-center gap-control rounded-none border border-line bg-block text-left font-title text-fg " +
+  "matter-edge group/trigger relative flex w-full min-w-0 cursor-pointer items-center gap-control rounded-none border border-line bg-block text-left font-title text-fg " +
   "data-placeholder:font-normal data-placeholder:text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +

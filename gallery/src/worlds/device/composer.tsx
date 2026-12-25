@@ -26,7 +26,7 @@ const steps: CSSProperties = {
 };
 
 const BOX =
-  "group/box relative flex flex-col overflow-hidden rounded-surface bg-field text-field-ink shadow-(--field-shade) " +
+  "matter-edge group/box relative flex flex-col overflow-hidden rounded-surface bg-field text-field-ink shadow-(--field-shade) " +
   "has-[textarea:focus-visible]:shadow-[var(--field-shade),var(--focus-ring)] " +
   "data-[disabled]:bg-transparent data-[disabled]:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
   "forced-colors:border forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
