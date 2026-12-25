@@ -2196,7 +2196,6 @@
   --field-line: var(--line-control);
   --field-shade: var(--cut-shade);
   /* A 12px label (R8): sentence case, no engraving. Device engraves it. */
-  --label-case: none;
   --label-tracking: var(--type-caption-tracking);
   --engrave: 0 0 0 transparent;
 }
@@ -3102,8 +3101,6 @@
   --type-figure-leading: 1;
   --type-figure-tracking: -0.03em;
   --type-figure-weight: var(--weight-title);
-  --label-case: none;
-  --label-tracking: normal;
   --engrave: var(--device-engrave);
   /* The Slab player: brushed rim, pale glass sheet, opposite-finish dial, red signal. */
   --dial: var(--device-dial);
@@ -4321,7 +4318,6 @@ textarea { border-radius: var(--radius-control); }
   /* A 12px label (R8) as a legend: sentence case in every world, engraved under Device
      (proposals/device.md). Pair it with text-caption, whose tracking it keeps outside Device. */
   .matter-legend {
-    text-transform: var(--label-case);
     letter-spacing: var(--label-tracking);
     text-shadow: var(--engrave);
   }

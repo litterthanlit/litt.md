@@ -2,7 +2,7 @@
  * Tag, the Device body (proposals/worlds.md, Bodies; material.md, 8): the word in normal letters on a small plate.
  *
  * - A plate (--block with --plate-lift; `data-part="plate"`) at the control radius, 24px tall, the word in --fg-muted
- *   as a legend (matter-legend: --label-case, --label-tracking, --engrave).
+ *   as a legend (matter-legend: --label-tracking, --engrave).
  * - A status tag adds the chip's glyph before the word (`data-part="light"`), never green or amber: success an ink dot
  *   (ready), warning an orange dot (a hand needed, the one place orange is a lamp), danger a red square (a fault, the
  *   stop's shape so it never reads as a run), neutral an unlit dot. The word still says the status (R5); the glyph is
