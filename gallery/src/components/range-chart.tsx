@@ -59,6 +59,7 @@
  * - Worlds: one chart, two dresses (RangeChartDress). Press's is above and every world but Depth wears it. Depth's is
  *   worlds/flat/range-chart.tsx: blue bars with grey ones outside the range, and the Slider's glass tube and beads.
  */
+import { CHIP } from "@/worlds/matte/tooltip";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { LayoutGroup, animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { Button } from "@/components/button";
@@ -366,6 +367,9 @@ function Cap({ x, edge, held, disabled, faceRef, dress }: { x: MotionValue<numbe
 const same = (p: Range, q: Range) => p[0] === q[0] && p[1] === q[1];
 
 /** A range of bars you brush by hand, read as one rolling figure. The edges follow the pointer 1:1 and settle on a bar or a segment start. */
+/** Matte is Press's chart with the shared ink label on a pointed bar. */
+const matteDress: RangeChartDress = { ...pressDress, tip: CHIP };
+
 export function RangeChart({
   label,
   bars,
@@ -391,7 +395,7 @@ export function RangeChart({
   const [plotRef, plotW] = useWidth();
   const material = useMaterial();
   /* Matte keeps Press's rail: byWorld would hand it Depth's glass. */
-  const dress = byWorld(material, { press: pressDress, flat: rangeChartFlatDress, matte: pressDress });
+  const dress = byWorld(material, { press: pressDress, flat: rangeChartFlatDress, matte: matteDress });
   const geo = useMemo(() => plan(plotW, values, dress.barMax), [plotW, values, dress.barMax]);
   const segs = useMemo(() => segmentsOf(segments, prefix, n), [segments, prefix, n]);
   const starts = useMemo(() => segs.map((s) => s.start), [segs]);

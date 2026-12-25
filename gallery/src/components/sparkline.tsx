@@ -33,7 +33,8 @@
  *   box and adds nothing to its size, so a box in a table cell or a flex row can still shrink: give that box a width (a
  *   `w-32` wrapper), because a cell sizes itself from its content and an empty box has none.
  * - Accessibility: the SVG is `role="img"` named by a summary ("Median build time, last 14 days: from 44 s to 41 s,
- *   low 37 s, high 46 s", from `formatValue`), the same in every world. It is not interactive: no tab stop, no tooltip.
+ *   low 37 s, high 46 s", from `formatValue`), the same in every world. It is not interactive: no tab stop, no tooltip, except in
+ *   Matte, where pointing, dragging or arrowing says each value (worlds/matte/tooltip.tsx).
  *   Because it shows shape and not values, the exact figure belongs beside it, in a Stat or a table cell.
  * - Motion: none. New data redraws at once. In fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on) the
  *   line draws itself on arrival at a steady hand and the dot (Press: the bead) lands as the pen reaches it; each then
@@ -123,6 +124,8 @@ export type SparklineProps = {
   min?: number;
   /** The value at the top of the box. Fix it, with `min`, so sparklines in a column compare. Default: the highest value. */
   max?: number;
+  /** A name or day for each value, in the same order: "Mon 6". Matte's label says it with the number when a value is pointed at. */
+  labels?: string[];
   /** Replaces the generated summary that names the image, such as "Median build time, last 14 days: from 44 s to 41 s, low 37 s, high 46 s". */
   summary?: string;
   /** The surface the sparkline sits on, which the ring behind the dot matches. Cards, tiles and table rows are surface-1. */
@@ -139,8 +142,12 @@ export type SparklineBodyProps = {
   width: number;
   /** The caller's height, which every body's box keeps. */
   height: number;
+  /** What it shows. */
+  label: string;
   /** The summary that names the image. */
   text: string;
+  /** Each value's name (empty without `labels`) and written number, for a body that answers a pointer. */
+  points: { name: string; value: string }[];
   /** The finite values, oldest first; the last is the latest. */
   data: number[];
   /** Where a value sits between 0 at the bottom of the box and 1 at the top, held at the edge outside a fixed scale. */
@@ -248,6 +255,7 @@ export function Sparkline({
   baseline,
   min,
   max,
+  labels,
   summary,
   surface = "surface-1",
   className = "",
@@ -282,6 +290,8 @@ export function Sparkline({
       height={height}
       text={text}
       data={data}
+      points={values.flatMap((v, i) => (Number.isFinite(v) ? [{ name: labels?.[i] ?? "", value: fmt(v) }] : []))}
+      label={label}
       at={at}
       goal={goal === undefined ? null : at(goal)}
       hued={hue !== undefined}
