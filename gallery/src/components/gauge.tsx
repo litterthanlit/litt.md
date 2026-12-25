@@ -154,6 +154,8 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
+  /* Device under 12rem wide: no room for a label over the figure, so it is not drawn and the figure stays on one line. */
+  const narrow = byWorld(material, { press: { root: "", label: "", figure: "" }, device: { root: "@container ", label: " @max-[12rem]:hidden", figure: "whitespace-nowrap @max-[12rem]:[&>span]:text-[1.125rem]!" } });
   /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
      gauge grows with it and it stays clear of what sits above. */
   const grows = byWorld(material, { press: false, heat: figure !== undefined });
@@ -169,7 +171,7 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       aria-valuenow={now}
       aria-valuetext={valueText}
       aria-describedby={caption ? captionId : undefined}
-      className={(grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
+      className={narrow.root + (grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
       style={{ maxWidth: size }}
     >
       <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full"}>
@@ -186,8 +188,10 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
         </g>
       </svg>
       <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center"} style={{ paddingInline: pad }}>
-        <span className="text-caption text-fg-subtle matter-legend">{label}</span>
-        <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />
+        <span className={"text-caption text-fg-subtle matter-legend" + narrow.label}>{label}</span>
+        <span className={narrow.figure || "contents"}>
+          <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />
+        </span>
         {caption && (
           <span id={captionId} className="text-caption font-normal text-fg-subtle">
             {caption}
