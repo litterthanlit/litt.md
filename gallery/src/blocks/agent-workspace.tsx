@@ -32,8 +32,8 @@ export type AgentWorkspaceProps = {
 
 /**
  * The agent workspace: one full-bleed screen, carried into each world. Press draws one question, a quiet list and a
- * message box, Depth one white page of jobs led by their agents, Device a machined workstation with a screen, a tape and a
- * click wheel. The props, the heading level and the corner actions are the same in all three.
+ * message box, Depth one white page of jobs led by their agents, Device one question, plain rows with a light and the
+ * message box. The props, the heading level and the corner actions are the same in all three.
  */
 export function AgentWorkspace(props: AgentWorkspaceProps) {
   const Body = byWorld(useMaterial(), { press: AgentWorkspacePressBody, flat: AgentWorkspaceFlatBody, device: AgentWorkspaceDeviceBody });
