@@ -2345,6 +2345,7 @@
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
   --radius-control: 28px;
   --radius-surface: 16px;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
 
@@ -2786,6 +2787,7 @@
   /* Concentric corners, and the shadcn radius when the host has one: 22 paper, 18 popover, 10 control, 6 chip, 7 check. Inner = outer less the gap. A control sits 12px in from the 22px paper, a chip 16px, a well 8px. */
   --radius-control: var(--radius, 10px);
   --radius-surface: calc(var(--radius, 10px) + 12px);
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
   --matte-r-popover: 18px;
@@ -3149,6 +3151,7 @@
      size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. */
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-plate);
   --radius-key: 0.7em;
   --radius-chip: 0.4em;
@@ -3304,6 +3307,7 @@
   /* Square, as a page is: the Customize shapes still override it. */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -3538,7 +3542,8 @@
   /* A dense grotesque, Inter, for a screen full of small values, unless a face is chosen. */
   --font-sans: var(--font-choice, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   /* Rack opens square: 2px controls in 6px panels (a Customize shape still overrides it). */
-  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. */
+  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. The other worlds
+     say 999px for themselves, so one drawn inside a Rack page keeps its rounds. */
   --radius-pill: 2px;
   /* Rack casts no soft shadow: what floats is held by a 1px line. */
   --shadow-float: 0 0 0 1px var(--line-strong);
@@ -3730,6 +3735,7 @@
   /* Heat is square: every corner 0, as a cut sheet of metal (a Customize shape still overrides it). */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
