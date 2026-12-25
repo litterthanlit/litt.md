@@ -61,7 +61,7 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
   return (
     <div data-body="device" className={"min-h-screen w-full px-5 pt-5 pb-10 text-fg [background:var(--plate-face)] sm:px-10 " + className}>
       {topActions && <div className="flex flex-wrap items-center justify-end gap-2">{topActions}</div>}
-      <div className="mx-auto w-full max-w-[35rem] pt-5">
+      <div className="mx-auto w-full max-w-[40rem] pt-5">
         <Heading className="m-0 text-figure font-title">{answer ? "Nothing needs you" : "One thing needs you"}</Heading>
 
         <section data-part="plate" aria-labelledby={`${id}-ask`} className={"mt-6 p-5 " + plate}>
@@ -90,11 +90,11 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
                   aria-expanded={changes}
                   aria-controls={changes ? `${id}-changes` : undefined}
                   onClick={() => setChanges((v) => !v)}
-                  className={"matter-target matter-press relative me-auto h-8 cursor-pointer rounded-control text-body text-fg-muted hover:text-fg " + RING}
+                  className={"matter-target matter-press relative me-auto min-h-8 cursor-pointer rounded-control text-left text-body text-fg-muted hover:text-fg " + RING}
                 >
                   {changes ? "Hide the changes" : "See the changes"}
                 </button>
-                <div ref={keys} className="flex gap-2">
+                <div ref={keys} className="flex flex-wrap justify-end gap-2">
                   <Button variant="secondary" type="button" onClick={() => setAnswer("later")}>
                     Not now
                   </Button>
