@@ -6,7 +6,7 @@
 import type { RuleBuilderJoin } from "@/components/rule-builder";
 
 /** The "and" or "or" before a line. A press changes it for the whole group. */
-export function RulePlainJoin({ join, disabled, onJoinChange }: { join: RuleBuilderJoin; disabled: boolean; onJoinChange: (join: RuleBuilderJoin) => void }) {
+function RulePlainJoin({ join, disabled, onJoinChange }: { join: RuleBuilderJoin; disabled: boolean; onJoinChange: (join: RuleBuilderJoin) => void }) {
   const next = join === "and" ? "or" : "and";
   return (
     <button
@@ -26,3 +26,15 @@ export function RulePlainJoin({ join, disabled, onJoinChange }: { join: RuleBuil
     </button>
   );
 }
+
+/** What stands where a group's title would: which of its lines have to be true. */
+function RulePlainGroupName({ join }: { join: RuleBuilderJoin }) {
+  return (
+    <span data-body="plain" className="text-body text-fg">
+      {join === "or" ? "one of these" : "all of these"}
+    </span>
+  );
+}
+
+/** The words that make the rule a sentence, reached through byWorld. */
+export const rulePlainWords = { Join: RulePlainJoin, GroupName: RulePlainGroupName };

@@ -69,8 +69,8 @@ import { Input } from "@/components/input";
 import { NumberField } from "@/components/number-field";
 import { Segmented } from "@/components/segmented";
 import { Select, type SelectOption } from "@/components/select";
-import { useExit, useMaterial, useTransition } from "@/motion";
-import { RulePlainJoin } from "@/worlds/plain/rule-builder";
+import { byWorld, useExit, useMaterial, useTransition } from "@/motion";
+import { rulePlainWords } from "@/worlds/plain/rule-builder";
 import { useHand, useSettle, type Settle } from "@/motion/hand";
 
 /** How a group combines its children: and needs every one, or needs any one. */
@@ -650,6 +650,9 @@ function useBuilder(): BuilderContext {
 
 /* ---------------------------------------------------------------- the parts */
 
+/** A world that writes the rule as a sentence brings its own join between the lines and its own name for a group; the others keep the switch at the head of the group. */
+const useWords = () => byWorld<typeof rulePlainWords | null>(useMaterial(), { press: null, plain: rulePlainWords });
+
 /* A row at rest is flat; a held one is the raised block, at once (R2: a shadow never fades). */
 /* A row's corners: the control radius, but never past half its one-line height, so a row that wraps (a narrow
    builder, a field of picks, an error under it) keeps the corners it had on one line, concentric with the fields in
@@ -779,7 +782,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
         )}
         {condition.locked ? (
           <p className={WORDS_CELL + " truncate px-control-pad-sm text-small text-fg-muted"}>
-            {field?.label ?? condition.field} {operators.find((o) => o.id === condition.operator)?.label ?? condition.operator}
+            <span data-part="rule-field">{field?.label ?? condition.field}</span> {operators.find((o) => o.id === condition.operator)?.label ?? condition.operator}
           </p>
         ) : (
           <>
@@ -821,7 +824,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
 /** A nested group: its handle, "Group · 3 conditions" and remove, then its own join, rows and Add condition. */
 function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilderGroup; depth: number; held: boolean; handle: ReactNode; remove: ReactNode }) {
   const words = conditionWords(conditionsIn(group));
-  const plain = useMaterial() === "plain";
+  const own = useWords();
   return (
     <div
       role="group"
@@ -831,8 +834,8 @@ function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilder
       <div data-part="rule-group-head" className="flex min-w-0 flex-wrap items-center gap-2">
         {handle}
         <p className="min-w-0 flex-[1_1_6rem] truncate text-small">
-          {plain ? (
-            <span className="text-body text-fg">{group.join === "or" ? "one of these" : "all of these"}</span>
+          {own ? (
+            <own.GroupName join={group.join} />
           ) : (
             <>
               <span className="font-title text-fg">Group</span>
@@ -852,7 +855,7 @@ function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilder
 /** One child of a group: its place on the rail, the row or panel that moves inside it, its handle and its remove. */
 function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; group: RuleBuilderGroup; index: number; depth: number; reorder: Reorder }) {
   const b = useBuilder();
-  const plain = useMaterial() === "plain";
+  const own = useWords();
   const y = useMotionValue(0);
   const settle = useSettle([y]);
   const slot = useRef<Slot | null>(null);
@@ -915,7 +918,16 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
       data-part="rule-item"
       className={"relative " + RAIL + (index < count - 1 ? " " + RAIL_ON : "")}
     >
-      {plain && index > 0 && <RulePlainJoin join={group.join} disabled={b.disabled} onJoinChange={(join) => b.apply((rule) => edit(rule, group.id, (g) => (isGroup(g) ? { ...g, join } : g)))} />}
+      {own && index > 0 && (
+        <own.Join
+          join={group.join}
+          disabled={b.disabled}
+          onJoinChange={(join) => {
+            b.apply((rule) => edit(rule, group.id, (g) => (isGroup(g) ? { ...g, join } : g)));
+            b.say(`Joined with ${join}.`);
+          }}
+        />
+      )}
       <motion.div
         ref={(el: HTMLDivElement | null) => {
           slot.current!.body = el;
@@ -941,7 +953,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
   const b = useBuilder();
   const reorder = useReorder(group);
   const n = group.children.length;
-  const plain = useMaterial() === "plain";
+  const own = useWords();
   const add = (node: RuleBuilderNode, focus: string, words: string) => {
     b.focusLater(focus);
     b.apply((rule) => appendTo(rule, group.id, node));
@@ -959,7 +971,7 @@ function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number })
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
       {n > 0 ? (
         <>
-          {!plain && (
+          {!own && (
             <Segmented
               label="Join conditions with"
               options={JOINS}
