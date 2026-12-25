@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   ledeByWorld: {
     press: "One question that needs you, four quiet jobs and a message box.",
     flat: "One white page where a small studio reads what its agents finished.",
-    device: "A full-bleed hardware workstation: a file browser, a command menu, status lamps, a tape timeline and a click wheel.",
+    device: "An agent home on the silver body: the one question that needs you, what is running or done, and a message box.",
   },
   order: 30.6,
   group: "Blocks",
@@ -22,7 +22,7 @@ export const meta: PageMeta = {
     "An agent workspace that asks for one thing at a time: what needs you as one question with its two keys, what is going on as a quiet list of plain rows that open one at a time, and one message box to ask for more. It belongs to Press.",
   summaryByWorld: {
     flat: "One white Depth page: a single header line, how many jobs are ready, and each job led by its agent's own mark. The open job says what changed and how it was checked over one glass button; Activity, Rules, Apps and a new job sit behind the header. It belongs to Depth.",
-    device: "A full-bleed hardware agent workstation: one body with everything set into it: a frameless FileBrowser and Quick Look previews, the CommandMenu (⌘K) with cobalt selection, 3x2 AgentIndicator wells, the gate in words, a hairline tape timeline with a red playhead, and a circular click-wheel D-pad. It belongs to Device.",
+    device: "An agent home on the silver body: one plate asks the question that needs you with two keys, plain rows with a blue or green light say what is running or done and open one at a time, and the message box picks the model. It belongs to Device.",
   },
   tiers: ["instant", "responsive", "expressive"],
   block: "agent-workspace",

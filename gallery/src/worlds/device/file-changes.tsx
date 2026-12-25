@@ -9,7 +9,7 @@
  * - Sound and R4: silent and still at rest. Stepping through files (`notch`) and the keys (`key-down`) answer a real
  *   hand and say it once in a polite status.
  */
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useSound } from "@/motion/sound";
 import type { FileChangesBodyProps } from "@/components/file-changes";
 
@@ -29,6 +29,14 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
   const { rows } = review;
   const [selectedId, setSelectedId] = useState(rows[0]?.change.id ?? "");
   const [live, setLive] = useState("");
+  /* A pressed Keep or Undo leaves once its change is decided, so the list takes the focus it had. */
+  const list = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  useLayoutEffect(() => {
+    if (!pressed.current || (document.activeElement && document.activeElement !== document.body)) return;
+    pressed.current = false;
+    list.current?.focus({ preventScroll: true });
+  });
   const activeIdx = Math.max(0, rows.findIndex((r) => r.change.id === selectedId));
   const active = rows[activeIdx];
   const pending = rows.filter((r) => r.state === "pending").map((r) => r.change.id);
@@ -45,6 +53,7 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
     if (!ids.length) return;
     play("key-down");
     setLive(said);
+    pressed.current = true;
     onDecide?.(ids, decision);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -73,6 +82,7 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
         <p className="text-small text-fg-subtle">No files changed.</p>
       ) : (
         <div
+          ref={list}
           role="listbox"
           tabIndex={0}
           aria-label="Files changed"

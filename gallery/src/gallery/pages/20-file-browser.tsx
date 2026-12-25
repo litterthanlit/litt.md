@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   worlds: ["device"],
   verbs: ["select", "press"],
   summary:
-    "Browse session takes or workspace files straight on the body, parted by 1px hairlines. Arrow keys or pointer move the cobalt selection bar; Space opens the Quick Look split preview pane beside the list with a monochrome waveform and red playhead. Built for Device.",
+    "Browse session takes or workspace files straight on the body, parted by 1px hairlines. Arrow keys or pointer move the cobalt selection bar; Space opens the Quick Look split preview pane beside the list with a monochrome waveform. Built for Device.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Focus stays on the listbox. Arrow keys move the cobalt selection bar cleanly between rows and play Device's detent voice; Space, ArrowRight, or the space keycap opens the Quick Look preview pane beside the list, drawing the rows in from the right so names stay clear. Nothing moves or sounds on load.",
@@ -25,8 +25,8 @@ export const docs: PageDocs = {
 import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem } from "@/components/file-browser";
 
 const takes: (FileItem & { seed: number; spec: string })[] = [
-  { id: "1188", name: "take_1188.wav", icon: <WaveformGlyph seed={1188} />, meta: "0:04", lengthSec: 4, seed: 1188, spec: "0:04 · 48 kHz · 24 bit · Mono" },
-  { id: "1191", name: "take_1191.wav", icon: <WaveformGlyph seed={1191} />, meta: "0:03", lengthSec: 3, seed: 1191, spec: "0:03 · 48 kHz · 24 bit · Mono" },
+  { id: "1188", name: "take_1188.wav", icon: <WaveformGlyph seed={1188} />, meta: "0:04", seed: 1188, spec: "0:04 · 48 kHz · 24 bit · Mono" },
+  { id: "1191", name: "take_1191.wav", icon: <WaveformGlyph seed={1191} />, meta: "0:03", seed: 1191, spec: "0:03 · 48 kHz · 24 bit · Mono" },
 ];
 
 export function SessionFiles() {
@@ -67,15 +67,15 @@ export function SessionFiles() {
   ],
 };
 
-type TakeFile = FileItem & { seed: number; spec: string; playhead: number };
+type TakeFile = FileItem & { seed: number; spec: string };
 
 const SESSION_TAKES: TakeFile[] = [
-  { id: "1188", name: "take_1188.wav", icon: <WaveformGlyph seed={1188} />, meta: "0:04", lengthSec: 4, seed: 1188, spec: "0:04 · 48 kHz · 24 bit · Mono", playhead: 0.22 },
-  { id: "1189", name: "take_1189.wav", icon: <WaveformGlyph seed={1189} />, meta: "0:06", lengthSec: 6, seed: 1189, spec: "0:06 · 48 kHz · 24 bit · Mono", playhead: 0.34 },
-  { id: "1190", name: "take_1190.wav", icon: <WaveformGlyph seed={1190} />, meta: "0:05", lengthSec: 5, seed: 1190, spec: "0:05 · 48 kHz · 24 bit · Mono", playhead: 0.18 },
-  { id: "1191", name: "take_1191.wav", icon: <WaveformGlyph seed={1191} />, meta: "0:03", lengthSec: 3, seed: 1191, spec: "0:03 · 48 kHz · 24 bit · Mono", playhead: 0.12 },
-  { id: "1192", name: "take_1192.wav", icon: <WaveformGlyph seed={1192} />, meta: "0:07", lengthSec: 7, seed: 1192, spec: "0:07 · 48 kHz · 24 bit · Mono", playhead: 0.41 },
-  { id: "1193", name: "take_1193.wav", icon: <WaveformGlyph seed={1193} />, meta: "0:04", lengthSec: 4, seed: 1193, spec: "0:04 · 48 kHz · 24 bit · Mono", playhead: 0.28 },
+  { id: "1188", name: "take_1188.wav", icon: <WaveformGlyph seed={1188} />, meta: "0:04", seed: 1188, spec: "0:04 · 48 kHz · 24 bit · Mono" },
+  { id: "1189", name: "take_1189.wav", icon: <WaveformGlyph seed={1189} />, meta: "0:06", seed: 1189, spec: "0:06 · 48 kHz · 24 bit · Mono" },
+  { id: "1190", name: "take_1190.wav", icon: <WaveformGlyph seed={1190} />, meta: "0:05", seed: 1190, spec: "0:05 · 48 kHz · 24 bit · Mono" },
+  { id: "1191", name: "take_1191.wav", icon: <WaveformGlyph seed={1191} />, meta: "0:03", seed: 1191, spec: "0:03 · 48 kHz · 24 bit · Mono" },
+  { id: "1192", name: "take_1192.wav", icon: <WaveformGlyph seed={1192} />, meta: "0:07", seed: 1192, spec: "0:07 · 48 kHz · 24 bit · Mono" },
+  { id: "1193", name: "take_1193.wav", icon: <WaveformGlyph seed={1193} />, meta: "0:04", seed: 1193, spec: "0:04 · 48 kHz · 24 bit · Mono" },
 ];
 
 function SessionBrowserDemo() {
@@ -106,7 +106,7 @@ function SessionBrowserDemo() {
         status={opened}
         noun="take"
         renderPreview={(item) => (
-          <WaveformPreview seed={item.seed} name={item.name} spec={item.spec} playhead={item.playhead} />
+          <WaveformPreview seed={item.seed} name={item.name} spec={item.spec} />
         )}
       />
     </div>
@@ -128,7 +128,7 @@ function ListOnlyDemo() {
         onPreviewChange={setPreviewing}
         noun="take"
         renderPreview={(item) => (
-          <WaveformPreview seed={item.seed} name={item.name} spec={item.spec} playhead={item.playhead} />
+          <WaveformPreview seed={item.seed} name={item.name} spec={item.spec} />
         )}
       />
     </div>

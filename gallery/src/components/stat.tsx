@@ -61,18 +61,23 @@ const MARK: Record<StatTone, StatusTone> = { good: "success", bad: "danger", neu
 
 /** The mark before a delta: an arrow when the words say Up or Down (or lead with + or −), otherwise a dot, in the tone's mark colour. */
 export function deltaMark(delta: string, tone: StatTone): ReactNode {
-  const up = /^(up|\+|increase)/i.test(delta);
-  const down = /^(down|[−-]|decrease)/i.test(delta);
-  const cls = "shrink-0 " + MARK_TEXT[MARK[tone]];
-  if (up) return <ArrowUpIcon size={12} aria-hidden="true" className={cls} />;
-  if (down) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
-  return <StatusDot tone={MARK[tone]} />;
+  return <DeltaMark delta={delta} tone={tone} />;
 }
 /** The tone of a change, when the app has said which way is good. Without that, or for words with no direction, neutral. */
 export function toneOf(change: string, good?: "up" | "down"): StatTone {
   const way = /^(up|\+|increase)/i.test(change) ? "up" : /^(down|[−-]|decrease)/i.test(change) ? "down" : null;
   return !good || !way ? "neutral" : way === good ? "good" : "bad";
 }
+
+/* Device's four mark colours say where work stands (tokens.css), and a change is not work, so its arrow is grey there. */
+function DeltaMark({ delta, tone }: { delta: string; tone: StatTone }) {
+  const mark = MARK[useMaterial() === "device" ? "neutral" : tone];
+  const cls = "shrink-0 " + MARK_TEXT[mark];
+  if (/^(up|\+|increase)/i.test(delta)) return <ArrowUpIcon size={12} aria-hidden="true" className={cls} />;
+  if (/^(down|[−-]|decrease)/i.test(delta)) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
+  return <StatusDot tone={mark} />;
+}
+
 const InGroup = createContext(false);
 
 export type StatProps = {
@@ -178,7 +183,13 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   /* A caller who names columns gets a grid of them, with the large tile across the top. The default of two is :where(),
      so theirs wins whatever its number. */
   const columns = className.includes("grid-cols-");
-  const layout = lead
+  /* Device sets no card, so its rows of figures are parted by a hairline under each row instead. */
+  const ruled = byWorld(useMaterial(), {
+    press: "",
+    device:
+      "grid grid-cols-2 gap-x-10 gap-y-6 *:border-line-strong *:nth-[n+3]:border-t *:nth-[n+3]:pt-6 @max-[20rem]:grid-cols-1 @max-[20rem]:*:nth-2:border-t @max-[20rem]:*:nth-2:pt-6 @min-[40rem]:grid-cols-4 @min-[40rem]:*:nth-[-n+4]:border-t-0 @min-[40rem]:*:nth-[-n+4]:pt-0 ",
+  });
+  const layout = ruled ? ruled + (columns ? className : "") : lead
     ? columns
       ? "grid gap-4 [:where(&)]:grid-cols-2 *:min-w-0 *:first:not-only:col-span-full "
       : "flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_9.5rem] "
@@ -193,7 +204,7 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   return (
     <InGroup.Provider value>
       <div className="@container">
-        <dl className={layout + className}>
+        <dl className={ruled && columns ? layout : layout + className}>
           {children}
         </dl>
       </div>

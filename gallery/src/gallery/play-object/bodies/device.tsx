@@ -285,7 +285,7 @@ const LEGEND_ON = {
 } as const;
 const legend =
   "pointer-events-none absolute top-[calc(100%+0.25rem)] left-1/2 z-10 hidden -translate-x-1/2 items-center whitespace-nowrap rounded-chip bg-chip px-1.5 py-0.5 " +
-  "text-caption text-chip-ink uppercase forced-colors:border ";
+  "text-caption text-chip-ink forced-colors:border ";
 
 const side =
   "absolute top-1/4 grid h-1/2 w-1/4 cursor-pointer place-items-center text-dial-ink opacity-80 hover:opacity-100 " +

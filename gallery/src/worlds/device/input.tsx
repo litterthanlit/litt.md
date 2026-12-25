@@ -57,7 +57,7 @@ export function TextareaDeviceBody({ className, control }: TextareaBodyProps) {
 /** Device, the label above the well and the hint or error under it. */
 export function FieldDeviceBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
-    <div data-body="device" className="grid gap-1.5">
+    <div data-body="device" className="grid content-start gap-1.5">
       <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>

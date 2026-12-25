@@ -1,5 +1,5 @@
 /**
- * Chart, the Device body (proposals/worlds.md, Bodies): dots on the body, the reading in seven segments.
+ * Chart, the Device body (proposals/worlds.md, Bodies): dots on the body, the reading large under the title.
  *
  * - The plot is the body itself, with no screen set into it. A matrix of unlit dots covers it, one dot every 6px, the ink
  *   at 10%. Every mark is dots of that matrix lit, so a value is a whole number of dots.
@@ -12,27 +12,41 @@
  * - A stack is one column of dots per category, each part lit at its series' level from the baseline up, one unlit dot
  *   between parts. While a category is active the others dim to 55% of that.
  * - The dots are `data-part="matrix"`.
- * - No value axis and no gridlines. The readout above the plot shows, in seven segments (the Seven-segment part), a
- *   single series' emphasised value or the active stack's total: the number the formatted value starts with, without
- *   its unit ("41 s" shows 41). A value that does not start with a number shows no readout. The tooltip and the hidden
- *   table say every value, with its unit.
+ * - No value axis and no gridlines. Under the title the reading stands large (ChartDeviceFigure): a single series'
+ *   emphasised value, or the active stack's total, with its unit. A single series needs no tooltip, so none covers the
+ *   trace; several series keep it. The hidden table says every value.
  * - The first and last category labels are engraved under the plot (matter-legend), at its two ends. Nothing grows or fades in: the dots are lit (R4,
  *   Device switches where it stands).
  */
 import { useId, type ReactNode } from "react";
-import { SevenSegment } from "@/components/seven-segment";
-import type { ChartBodyProps } from "@/components/chart";
+import type { ChartBodyProps, ChartFigureProps } from "@/components/chart";
 
 const PITCH = 6; // a dot and the gap after it
 const DOT = 2; // a dot's radius
 const LEVEL = [1, 0.55, 0.3];
 /** A line's marker: the dot at the point and its four neighbours. */
 const PLUS: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
-/** The number a formatted value starts with ("41 s", "2.5 GB", "1204"): what seven segments can show. */
-const NUMBER = /^-?[0-9]+(?:\.[0-9]+)?/;
+/**
+ * The reading, under the chart's title: the number large and its unit small beside it, and the category it belongs to in
+ * grey while one is under the pointer or the keys. It is the one readout of a single series, so no label covers the trace.
+ */
+export function ChartDeviceFigure({ value, at, pointed, several }: ChartFigureProps) {
+  /* Several unstacked series have no one figure, so none is named by its first. */
+  if (several) return null;
+  const [, number, unit] = /^([+−-]?[$€£]?\d(?:[\d.,]*\d)?)\s*(\D*)$/.exec(value) ?? [];
+  return (
+    <p aria-hidden="true" data-part="lettering" className="m-0 flex flex-wrap items-baseline gap-x-3">
+      <span className="text-figure-lg leading-10 tabular-nums text-fg [--type-figure-lg-size:2.25rem]">
+        {number ?? value}
+        {unit && <span className="ms-1 text-h1 font-normal text-fg-muted">{unit}</span>}
+      </span>
+      {pointed && <span className="text-small text-fg-muted">{at}</span>}
+    </p>
+  );
+}
 
 /** Device: a dot matrix on the body. */
-export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, reading, emphasis, active }: ChartBodyProps) {
+export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, emphasis, active }: ChartBodyProps) {
   const id = "dots" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const n = labels.length;
   const cols = Math.max(0, Math.floor(g.plotW / PITCH));
@@ -40,7 +54,6 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
   const x0 = g.left + (g.plotW - cols * PITCH) / 2;
   const y0 = g.base - rows * PITCH;
   const single = !bars.some((b) => b.series > 0);
-  const figure = reading === null ? null : (NUMBER.exec(reading.replace(/,/g, ""))?.[0] ?? null);
 
   /** The matrix column under an x and the row at a y, kept on the matrix. */
   const colOf = (x: number) => Math.max(0, Math.min(cols - 1, Math.round((x - x0) / PITCH - 0.5)));
@@ -112,11 +125,6 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
 
   return (
     <>
-      {figure !== null && (
-        <div aria-hidden="true" className="absolute top-0 right-0">
-          <SevenSegment value={figure} className="[font-size:var(--type-caption-size)]" />
-        </div>
-      )}
       <svg width={width} height={height} role="img" aria-label={text} data-part="matrix" className="block overflow-visible">
         <defs>
           <pattern id={id} patternUnits="userSpaceOnUse" x={x0} y={y0} width={PITCH} height={PITCH}>

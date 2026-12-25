@@ -1,7 +1,8 @@
 /**
  * Segmented control, the Device body (proposals/worlds.md, Bodies; material.md, 8): a row of keys on one skirt.
  *
- * - One well (--tray, --tray-shade) holds the keys, side by side, each the width of the widest word. A key is
+ * - One well (--tray, --tray-shade) holds the keys, side by side, each the width of the widest word. In a box too narrow for
+ *   that a key keeps its own word whole and the shorter ones give up the room. A key is
  *   --block on --key-lift, its corners the well's less its 2px inset, with 2px of the well left under it for its skirt.
  * - The chosen key stays latched down: sunk the whole --press-depth (2px) onto the skirt, so its skirt is gone, its
  *   face a step darker (--block mixed 55% toward --tray) and inset-shaded with --tray-shade, the well's own cut, its lamp lit in --fg.
@@ -22,17 +23,25 @@ const look = {
   bay: "max-sm:min-h-[calc(var(--control-md)-4px)] max-sm:min-w-min max-sm:grow",
 };
 
+/* A long row (more names than one line can hold) stands in rows of four, two on a phone, so no name is ever cut into the next. */
+const long = {
+  track: "grid-flow-row! h-auto grid-cols-4 gap-y-0.5 max-sm:grid-cols-2",
+  key: "px-3 text-small whitespace-nowrap",
+  bay: "min-h-[calc(var(--control-md)-4px)] min-w-0",
+};
+
 /** Device, the keys: a row of keys in one well, the chosen one latched down with its lamp lit. */
 export function SegmentedDeviceBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
   const { play } = useSound();
+  const fit = options.length > 6 ? long : look;
   return (
     <fieldset data-body="device" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
       <legend className="sr-only">{label}</legend>
       <div
         className={
-          "relative grid-flow-col auto-cols-fr items-stretch overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border forced-colors:p-px " +
+          "relative grid-flow-col auto-cols-[minmax(min-content,1fr)] items-stretch overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border forced-colors:p-px " +
           "grid w-full " +
-          look.track
+          fit.track
         }
       >
         {options.map((o) => {
@@ -43,7 +52,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
               key={o.value}
               className={
                 "group/key matter-target relative grid select-none [-webkit-tap-highlight-color:transparent] " +
-                look.bay + " " +
+                fit.bay + " " +
                 (off ? "cursor-not-allowed" : "cursor-pointer")
               }
             >
@@ -63,7 +72,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
                 data-press={off ? "off" : undefined}
                 className={
                   "matter-press relative mb-0.5 flex items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
-                  look.key +
+                  fit.key +
                   (off
                     ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
                     : selected

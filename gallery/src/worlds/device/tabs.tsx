@@ -2,8 +2,7 @@
  * Tabs, Device's body (proposals/worlds.md, Bodies; material.md, 8): legends engraved on the body, with a lamp under
  * the current one. It switches on in place and never glides.
  *
- * - Each tab is a legend, a caption in the mono as engraved capitals (matter-legend: --label-case,
- *   --label-tracking, --engrave), --fg-subtle until chosen and --fg when it is. Under every legend sits a small lamp
+ * - Each tab is a legend, an engraved caption in normal letters (matter-legend: --engrave), --fg-subtle until chosen and --fg when it is. Under every legend sits a small lamp
  *   (6px). The current one is lit in --fg, the rest are dim rings. A lamp never says the state alone: aria-selected does,
  *   and so does the word's ink. Tabs take no accent (R6 keeps it for the view's one accent). A hairline runs under the
  *   row, as on the other bodies.

@@ -15,7 +15,7 @@ export const meta: PageMeta = {
     "Where the person writes to an agent: what you write sits on one paper with no frame inside it, the context chips are quiet, the model is a ghost button and Send is the one primary action, with its key. Send turns into Stop while the agent answers. Only colors and the edge fade, on the instant tier, and a context chip enters on the responsive tier.",
   summaryByWorld: {
     matte: "One sheet of white paper you write on. Click anywhere on it and type; nothing lights up, and the ring is for the keyboard. Under the words are add, the model, your voice and Send. Files can be picked, dropped or pasted, @ offers files and / offers skills. Speaking turns the row into your voice as a line of bars while the words arrive in the field.",
-    device: "Where the person writes to an agent: a prompt typed in one well cut into the body, the files as chips in it, and a row of keys along its foot, where Send is the accent key and turns into Stop while the agent answers. Focus rings the well in steps on the instant tier, and the box never moves.",
+    device: "Where the person writes to an agent: one raised plate with the words, the files as chips above them, and the tools along its foot, where Send is a white key and turns into Stop while the agent answers. A click firms the plate's edge, the ring is for the keyboard, and the box never moves.",
   },
   tiers: ["instant", "responsive"],
 };

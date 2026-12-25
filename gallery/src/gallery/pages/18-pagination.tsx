@@ -273,7 +273,7 @@ export default function PaginationPage() {
             demo: <TakesDemo key={key} />,
             code: "TakesDemo",
             caption:
-              "Five takes to a page. Where you are is said in seven segments and, for a screen reader, in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
+              "Five takes to a page. Where you are is one sentence, with Previous and Next as Device keys, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
           },
         }}
         caption="Five rows to a page. Where you are is said in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped."

@@ -79,7 +79,8 @@ const paper = (flat: boolean, layout: string) =>
 const SIZES = [16, 20, 24, 32, 48] as const;
 
 function TeamDemo() {
-  const flat = useMaterial() === "flat";
+  const world = useMaterial();
+  const flat = world === "flat";
   const [state, setState] = useState<AgentMarkState>("idle");
   return (
     <div className="grid w-full max-w-2xl justify-items-center gap-6">
@@ -90,7 +91,7 @@ function TeamDemo() {
             key={a.id}
             {...paper(flat, "flex flex-col items-center gap-2 px-3 py-4 text-center")}
           >
-            <AgentMark agent={a.id} size={44} state={state} />
+            <AgentMark agent={a.id} size={world === "device" ? 48 : 44} state={state} />
             <div className="grid gap-0.5">
               <span className="text-body font-label text-fg">{a.name}</span>
               <span className="text-caption text-fg-muted">{a.label}</span>

@@ -3,6 +3,7 @@
  *
  * - 16px in a row, 14px on a button. Each wears its maker's own colours; OpenAI's and Grok's marks are ink, so they turn with day and night.
  * - They only say whose model it is. The name is always beside them, so they are hidden from screen readers.
+ * - Their colours are the makers', not the world's, so each is marked as artwork (`data-artwork`).
  * - The marks belong to their owners. Use them to name a model you really offer, unchanged. Paths: lobehub/lobe-icons, MIT.
  */
 import { useId, type ReactNode } from "react";

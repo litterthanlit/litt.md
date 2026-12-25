@@ -504,13 +504,16 @@
   --device-warning: #15171a;
   --device-danger: #981a20;
   --device-info: #2e3238;
-  --device-status-warning-mark: #121418;
+  /* The four state marks are the only colour a state gets (Nick, "all yes"): yellow waits on you, blue works, green is
+     done, red failed. Yellow cannot hold 3:1 on the body by itself, so it carries a darker edge. */
+  --device-status-warning-mark: #f5b400;
+  --device-status-warning-edge: #936a00;
   --device-status-warning-fill: #e4e5e8;
-  --device-status-success-mark: #3f434a;
+  --device-status-success-mark: #16834a;
   --device-status-success-fill: #ececef;
-  --device-status-danger-mark: #981a20;
+  --device-status-danger-mark: #d93036;
   --device-status-danger-fill: #f4e1e2;
-  --device-status-info-mark: #555860;
+  --device-status-info-mark: #0b72e7;
   --device-status-info-fill: #e8e9ec;
   --device-data-blue: #121418;
   --device-data-blue-text: #34383e;
@@ -985,6 +988,9 @@
   --device-accent-blue-text: #0034cc;
   --device-danger: #93191f;
   --device-status-danger-mark: #93191f;
+  --device-status-success-mark: #11693b;
+  --device-status-info-mark: #0958b8;
+  --device-status-warning-edge: #7a5800;
   --device-focus-blue: #0850ee;
   /* The darkest the grain paints the foot of the body, read off the screen: outlines are measured on this. */
   --device-plate-painted: #bcbdbf;
@@ -1176,11 +1182,11 @@
   --device-fg-disabled: #6d717a;
   --device-tray: #121315;
   --device-cut: #121315;
-  --device-block: #282a2e;
+  --device-block: #4d4f54;
   --device-slot: #121315;
   --device-slot-fill: #8b8f97;
-  --device-cap: #3a3c41;
-  --device-cap-held: #47494f;
+  --device-cap: #676a70;
+  --device-cap-held: #74777e;
   --device-field: #121315;
   --device-field-ink: #f4f5f6;
   --device-field-ink-subtle: #c6cad0;
@@ -1202,13 +1208,14 @@
   --device-warning: #f4f5f6;
   --device-danger: #ff8a84;
   --device-info: #a3a7ae;
-  --device-status-warning-mark: #f4f5f6;
+  --device-status-warning-mark: #f5b400;
+  --device-status-warning-edge: transparent;
   --device-status-warning-fill: #383b41;
-  --device-status-success-mark: #c9ccd2;
+  --device-status-success-mark: #3fc47e;
   --device-status-success-fill: #2e3136;
-  --device-status-danger-mark: #ff8a84;
+  --device-status-danger-mark: #ff7a7d;
   --device-status-danger-fill: #3d1d20;
-  --device-status-info-mark: #b6b9c0;
+  --device-status-info-mark: #5ea6ff;
   --device-status-info-fill: #31343a;
   --device-data-blue: #9a9ea5;
   --device-data-blue-text: #a3a7ae;
@@ -1220,17 +1227,17 @@
   --device-data-violet-text: #a3a7ae;
   --device-data-rose: #7d828a;
   --device-data-rose-text: #a3a7ae;
-  --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   --device-tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
   --device-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
   --device-field-shade: inset 0 0 0 1px var(--device-field-line), inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
-  --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
+  --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
   --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 0 transparent;
-  --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
+  --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
   --device-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
   --device-slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.5);
   --device-plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
-  --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
+  --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
   --device-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
   --device-cap-grip: rgba(255, 255, 255, 0.18);
   --device-engrave: 0 -1px 0 rgba(0, 0, 0, 0.6);
@@ -1799,11 +1806,11 @@
     --device-fg-disabled: #6d717a;
     --device-tray: #121315;
     --device-cut: #121315;
-    --device-block: #282a2e;
+    --device-block: #4d4f54;
     --device-slot: #121315;
     --device-slot-fill: #8b8f97;
-    --device-cap: #3a3c41;
-    --device-cap-held: #47494f;
+    --device-cap: #676a70;
+    --device-cap-held: #74777e;
     --device-field: #121315;
     --device-field-ink: #f4f5f6;
     --device-field-ink-subtle: #c6cad0;
@@ -1825,13 +1832,14 @@
     --device-warning: #f4f5f6;
     --device-danger: #ff8a84;
     --device-info: #a3a7ae;
-    --device-status-warning-mark: #f4f5f6;
+    --device-status-warning-mark: #f5b400;
+    --device-status-warning-edge: transparent;
     --device-status-warning-fill: #383b41;
-    --device-status-success-mark: #c9ccd2;
+    --device-status-success-mark: #3fc47e;
     --device-status-success-fill: #2e3136;
-    --device-status-danger-mark: #ff8a84;
+    --device-status-danger-mark: #ff7a7d;
     --device-status-danger-fill: #3d1d20;
-    --device-status-info-mark: #b6b9c0;
+    --device-status-info-mark: #5ea6ff;
     --device-status-info-fill: #31343a;
     --device-data-blue: #9a9ea5;
     --device-data-blue-text: #a3a7ae;
@@ -1843,17 +1851,17 @@
     --device-data-violet-text: #a3a7ae;
     --device-data-rose: #7d828a;
     --device-data-rose-text: #a3a7ae;
-    --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --device-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.2);
     --device-tray-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
     --device-cut-shade: inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 2px rgba(0, 0, 0, 0.7);
     --device-field-shade: inset 0 0 0 1px var(--device-field-line), inset 0 1px 2px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
-    --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
+    --device-block-lift: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
     --device-block-press: inset 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 0 0 0 transparent;
-    --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
+    --device-key-lift: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.75), 0 2px 0 0 rgba(0, 0, 0, 0.85), 0 3px 6px -3px rgba(0, 0, 0, 0.6);
     --device-slot-shade: inset 0 1px 2px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
     --device-slot-fill-shade: inset 0 1px 1.5px rgba(0, 0, 0, 0.5);
     --device-plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
-    --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
+    --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
     --device-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
     --device-cap-grip: rgba(255, 255, 255, 0.18);
     --device-engrave: 0 -1px 0 rgba(0, 0, 0, 0.6);
@@ -2281,8 +2289,7 @@
   --field-ink-subtle: var(--fg-subtle);
   --field-line: var(--line-control);
   --field-shade: var(--cut-shade);
-  /* A 12px label (R8): sentence case, no engraving. Device engraves it in capitals. */
-  --label-case: none;
+  /* A 12px label (R8): sentence case, no engraving. Device engraves it. */
   --label-tracking: var(--type-caption-tracking);
   --engrave: 0 0 0 transparent;
 }
@@ -3087,7 +3094,7 @@
    Device (R3, proposals/device.md): data-material="device" on <html> says the
    depth ladder in hardware. The canvas, a panel and a dialog are one body, a tray
    is a well cut into it, a field is an outlined box, and a block is a key that stands 2px on its
-   skirt and sinks the whole 2px when pressed. 12px labels are engraved capitals. Nothing moves on its own
+   skirt and sinks the whole 2px when pressed. Small labels are engraved, in normal letters. Nothing moves on its own
    (R4). Last in the file, after Flat; the two never share an element.
    -------------------------------------------------------------------------- */
 :root[data-material="device"],
@@ -3124,11 +3131,11 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
-  --status-warning-edge: transparent;
+  --status-warning-edge: var(--device-status-warning-edge);
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--device-status-success-fill);
   --status-danger-mark: var(--device-status-danger-mark);
   --status-danger-fill: var(--device-status-danger-fill);
@@ -3192,8 +3199,6 @@
   --type-figure-leading: 1;
   --type-figure-tracking: -0.03em;
   --type-figure-weight: var(--weight-title);
-  --label-case: uppercase;
-  --label-tracking: 0.08em;
   --engrave: var(--device-engrave);
   /* The Slab player: brushed rim, pale glass sheet, opposite-finish dial, red signal. */
   --dial: var(--device-dial);
@@ -4436,10 +4441,9 @@ textarea { border-radius: var(--radius-control); }
   }
 
   /* The light source: put it on a hero or section, once per view (R2). */
-  /* A 12px label (R8) as a legend: sentence case in Press and Flat, engraved capitals under Device
+  /* A 12px label (R8) as a legend: sentence case in every world, engraved under Device
      (proposals/device.md). Pair it with text-caption, whose tracking it keeps outside Device. */
   .matter-legend {
-    text-transform: var(--label-case);
     letter-spacing: var(--label-tracking);
     text-shadow: var(--engrave);
   }

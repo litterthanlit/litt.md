@@ -352,10 +352,9 @@ export function TokenInput({
                     transition={enter}
                   >
                     <Tag status={check(token) === true ? undefined : "danger"}>
-                      {/* One child, so a world's Tag that boxes its label keeps the × beside the word. A value is
-                          someone's text, so Device does not set it in capitals. */}
+                      {/* One child, so a world's Tag that boxes its label keeps the × beside the word. */}
                       <span className="flex min-w-0 items-center gap-1">
-                        <span className={"min-w-0 truncate in-[[data-material=device]]:normal-case in-[[data-material=device]]:tracking-normal " + (disabled ? "text-fg-subtle" : "")}>
+                        <span className={"min-w-0 truncate " + (disabled ? "text-fg-subtle" : "")}>
                           {token}
                           {check(token) !== true && <span className="sr-only">, needs fixing</span>}
                         </span>

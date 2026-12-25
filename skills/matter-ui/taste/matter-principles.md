@@ -58,8 +58,12 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
   - **Orange (`--accent`):** Strictly hardware waiting/hold lamps inside `data-part="light"` and keyboard `--focus` rings. **Never** on buttons, fills, links, or prose text.
   - **Red (`--signal` / `--danger`):** REC/tripped lamps and fault text/indicators.
   - **Cobalt (`--select` / `--select-ink`):** Active selection highlight inside listbox rows. It is also the one answer row's tint (R13); the ink confirm key is not an accent fill, so the two coexist under R6.
+  - **State marks:** a small status mark (`data-status-mark`, 24px at most, no words in it) takes its state's token and nothing else does: yellow waits on you, blue works, green is done, red failed. Never a word, a fill or a trend. The words beside a mark are ink.
   - **Zero data hues** (no green/teal/violet/amber bars outside standard lamp red/orange).
-- **Typography & sound:** All Geist (`--font-sans`) across UI, labels, and readouts; `--font-mono` reserved strictly for code/diffs/paths. `.matter-legend` sets engraved tracked capitals via CSS while keeping sentence-case DOM strings. `useSound()` fires synthesized key/notch/switch clicks only inside Device and strictly within 300ms of a trusted pointer/key event.
+- **Typography & sound:** All Geist (`--font-sans`) across UI, labels, and readouts; `--font-mono` reserved strictly for code/diffs/paths. Words are written in normal letters with no letter spacing; `.matter-legend` only engraves them. Seven-segment digits belong to the segment display part alone. `useSound()` fires synthesized key/notch/switch clicks only inside Device and strictly within 300ms of a trusted pointer/key event.
+- **Agents:** each agent prints its own shape in black dots (`AgentMark`), which move only while it works; a coloured mark beside it says waiting, done or failed. The thinking level is a slider inside the model menu, not a submenu.
+- **Progress:** a thin tape with a red head. The two reels are for `large`, the one piece of work a screen is about.
+- **Keys:** Copy is a white key like the rest. In the dark, a key and a switch cap take the raised tokens (`--block`, `--cap`), so they stand up from the body.
 - **Voice:** Concise desk-level precision; avoid Press/Flat hardware buzzwords (`cast`, `raised`, `tray`, `pill`, `stone`, `thrown`, `glide`, `lean`, `half a pixel`, or naming other worlds).
 
 ### Plain (documents, admin, forms, dense clarity)

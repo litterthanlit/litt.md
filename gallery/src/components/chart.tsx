@@ -50,7 +50,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { animate, AnimatePresence, motion, useMotionValueEvent, useTransform } from "motion/react";
 import { byWorld, countText, useExit, useFun, useFunValue, useMaterial, useTransition, useTravel } from "@/motion";
 import { LIMIT_FILL, limitOf, limitWords } from "@/components/icons";
-import { ChartDeviceBody } from "@/worlds/device/chart";
+import { ChartDeviceBody, ChartDeviceFigure } from "@/worlds/device/chart";
 import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
 import { ChartPlainBody } from "@/worlds/plain/chart";
@@ -106,7 +106,7 @@ type Frame = { air?: number; top: number };
 const FRAME: Record<World, Frame> = {
   press: { top: TOP },
   flat: { top: TOP },
-  device: { top: 44 }, // the readout sits on the bezel above the screen
+  device: { top: 44 }, // the figure stands well clear of the dots
   rack: { top: TOP, air: 0.1 }, // the panel is framed, so a line stops short of the frame
   heat: { top: TOP },
   plain: { top: TOP },
@@ -246,6 +246,18 @@ function layout(width: number, height: number, labels: string[], series: ChartSe
   };
 }
 
+/** The large value over the plot. `pointed`: it is the category under the pointer or the keys, not the latest. `several`: the first of several series, not all there is. */
+export type ChartFigureProps = { value: string; at: string; pointed: boolean; several: boolean };
+
+function PressFigure({ value, at }: ChartFigureProps) {
+  return (
+    <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
+      <span className="text-figure-lg tabular-nums text-fg">{value}</span>
+      <span className="text-small text-fg-subtle">{at}</span>
+    </p>
+  );
+}
+
 /** The container's width, measured before paint and kept current. 0 until the first measure. */
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -370,6 +382,7 @@ function ChartCore({
   const empty = n === 0 || series.length === 0;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
   const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody, plain: ChartPlainBody, matte: ChartMatteBody });
+  const Figure = byWorld(body, { press: PressFigure, device: ChartDeviceFigure });
   const marks = bars ? (
     <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} enter={enter} />
   ) : kind === "stack" ? (
@@ -384,14 +397,9 @@ function ChartCore({
 
   return (
     <div data-chart={kind} data-body={body} className={"w-full " + className}>
-      <div className="mb-4 grid gap-1">
+      <div className={"grid gap-1 " + (body === "device" && !many ? "-mb-2" : "mb-4")}>
         <span className="text-small text-fg-subtle">{label}</span>
-        {large !== null && body !== "device" && (
-          <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
-            <span className="text-small text-fg-subtle">{labels[shown!]}</span>
-          </p>
-        )}
+        {large !== null && <Figure value={fmt(large)} at={labels[shown!]!} pointed={active !== null} several={many && !stacked} />}
       </div>
       {many && !named && <Legend series={series} kind={kind} paint={paint} />}
       <div ref={boxRef} className="relative isolate w-full" style={{ height }}>
@@ -474,8 +482,8 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {/* Press's one line or row of bars answers in the large value above, so it says nothing twice. */}
-              {active !== null && ((tip.one && body !== "press") || many) && (
+              {/* The one line or row of bars of Press and Device answers in the large value above, so it says nothing twice. */}
+              {active !== null && ((tip.one && body !== "press" && body !== "device") || many) && (
                 <Tip look={tip.look} key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}

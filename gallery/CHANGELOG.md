@@ -6,6 +6,37 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `agent-mark`, `device-agent-mark`, `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`: Each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
+- **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
+- **changed** `run`, `device-run`: The run shows the step it is on.
+- **changed** `composer`, `device-composer`, `menu`, `slider`, `device-slider`: The thinking level is a slider in the model menu.
+- **changed** `stat`, `device-stat`, `chart`, `device-chart`: Large plain figures with hairlines, no cards or seven-segment digits.
+- **changed** `pagination`, `device-pagination`: Where you are reads as a sentence between two keys.
+- **changed** `progress`, `device-progress`: A thin tape, with reels for the `large` version.
+- **changed** `memory-bank`, `event-tape`, `device-memory-bank`: Plain lists with real keys and marks.
+- **changed** `switch`, `device-switch`: Keys and switch caps stand up in dark.
+- **fixed** `segmented`, `device-segmented`: More than six options wrap into a grid.
+- **fixed** `gauge`: A small gauge keeps its figure inside the arc.
+- **fixed** `select`, `device-select`: The list matches its field and narrow rows keep their words.
+- **fixed** `button`, `device-button`: Copy is a white key.
+- **fixed** `tag`, `device-tag`: Chips show their x.
+- **fixed** `click-wheel`: A drag from an arrow turns the wheel.
+- **fixed** `file-browser`, `agent-workspace`: Nothing pretends to play.
+- **fixed** `confirm`, `date-picker`, `list`: Device draws its own keys and checkbox.
+- **fixed** `file-changes`, `device-file-changes`, `checkpoints`, `device-checkpoints`, `file-drop`, `device-file-drop`: Keep, Rewind, Redo and Retry no longer drop focus to the page.
+- **fixed** `icons`: The warning edge follows the triangle, and the yellow dot has one.
+- **fixed** `file-drop`, `device-file-drop`: Retry keeps focus.
+- **fixed** `combobox`, `device-input`: Fields stay in line beside an error.
+- **fixed** `event-tape`, `file-browser`, `device-checkpoints`, `device-composer`: Key presses do not slide.
+- **changed** `chart`, `device-chart`, `list`, `device-list`: Device's parts ship only with Device.
+- **fixed** `device-segmented`: Words fit a narrow box.
+- **fixed** `agent`: Stop stands inside the field.
+- **changed** `tag`, `device-tag`, `token-input`, `rule-builder`, `tabs`, `device-tabs`, `legend`, `device-legend`, `chart`, `device-chart`, `gauge`, `menu`, `combobox`, `table`, `device-table`, `cohort-grid`, `app-shell`, `matter`: Device writes its labels in normal letters, engraved, with no capitals or spacing.
+- **changed** `agent-workspace`: Device's workspace is the agent home: one question, plain rows with a light, and the message box.
+- **changed** `composer`, `device-composer`, `agent-workspace`: Device's message box is a raised plate with a white Send key, and the question's buttons are full size.
+- **changed** `stat`: Trend arrows are grey in Device.
+- **fixed** `icons`, `log-view`: State icons are marked as status marks, and the warning's "!" is ink.
+- **fixed** `chart`, `device-chart`, `progress`, `device-progress`: Parts carry Device's own part names.
 - **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
 - **changed** `run`, `flat-run`: A Depth run says who is on what.
 - **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
