@@ -5,7 +5,7 @@
  *
  * - Header: the label in grey and a Segmented filter, All or Needs you. No count in the header and none in the filter. The
  *   filter is the list's own state: it is not controlled.
- * - Rows: the status mark (amber for a run that needs you), the title in ink, and one grey line under it (the run's `detail`, two lines at most). The status word starts that
+ * - Rows: the status mark (amber for a run that needs you), the title in ink (two lines on a finger where the percent and the button both show), and one grey line under it (the run's `detail`, two lines at most). The status word starts that
  *   line only for a run that needs you ("Needs you · Approve npm run deploy") or one that failed ("Failed · Font file
  *   missing"); a running, done or stopped run says it with its mark and a hidden word. Nothing reads a clock: there are no times.
  * - The runs that need you come first, then the rest, each in the caller's order. `lift` is the one place the rule lives.
@@ -179,6 +179,9 @@ const OVER_ACTION = " -mr-7" + AT_REST;
 const OVER_PERCENT = " -mr-11" + AT_REST;
 const OVER_BOTH = " -mr-18" + AT_REST;
 
+/* On a finger the percent and the button both stand in the row, so the title takes a second line there. */
+const WRAP_ON_TOUCH = " pointer-coarse:line-clamp-2 pointer-coarse:whitespace-normal group-data-coarse/runs:line-clamp-2 group-data-coarse/runs:whitespace-normal";
+
 const ACTION_SLOT =
   "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
   "group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100";
@@ -319,7 +322,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
               <span className="grid min-w-0">
-                <span className={"relative truncate text-small transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
+                <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
                   {run.title}
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
                 </span>
