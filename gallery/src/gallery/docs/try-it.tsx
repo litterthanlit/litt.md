@@ -1,5 +1,6 @@
 /**
- * Try it: a component on a stage beside controls for its props, and the JSX for what you set.
+ * Try it: a part on its page's first stage with the knobs for its props beside it (under it on a phone), Preview and
+ * Code under the stage, and the JSX for what you set in Code.
  *
  * - The controls are not written by hand. Each prop's type comes from src/generated/docs.json (gen-docs.mjs reads it
  *   from the component's own source), so a new variant shows up here the day it ships:
@@ -12,20 +13,21 @@
  * - The page names the export (`of`), passes the component itself (`component`), the props it always needs (`props`,
  *   such as the children or a label) and, optionally, which props to offer and in what order (`controls`). A DOM
  *   attribute that docs.json does not list, such as a Button's disabled, is offered with its own type.
- * - The code under the stage is what you would write: the props that differ from their defaults, then the children.
- *   It copies with the CodeBlock's button.
- * - Under the props, how a press feels (knobs.tsx): Give, Return and, for a part with the three control sizes, Size.
+ * - Code is what you would write: the props that differ from their defaults, then the children. It copies with the
+ *   CodeBlock's button.
+ * - Behind Feel, how a press feels (knobs.tsx): Give and Return.
  * - Reset puts every control back to where the page started it, and the press back to the world's.
  * - The component moves as it would anywhere else; letting go of a knob presses it once.
  */
-import { useContext, useMemo, useRef, useState, type ComponentType } from "react";
+import { useContext, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import { Button } from "@/components/button";
+import { ChevronDownIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { allExports, type PropDoc } from "../docs-data";
-import { WorldContext } from "../kit";
+import { stageGround, WorldContext } from "../kit";
 import { CodeBlock } from "./code-block";
 import { PressKnobs, useKnobs, type Knobs } from "./knobs";
 import { DocsBoundary } from "./page-docs";
@@ -47,6 +49,8 @@ export type TryItProps = {
   derive?: (values: Record<string, unknown>) => Record<string, unknown>;
   /** Which props to offer, in order. Default: every boolean and string-literal prop, and every prop in `props` with a text or number value. */
   controls?: ControlSpec[];
+  /** The part takes a set width on the stage, for one that sizes itself by the room it is given. */
+  fill?: boolean;
 };
 
 type Control =
@@ -137,7 +141,7 @@ export function toJsx(of: string, values: Record<string, unknown>, defaults: Rec
 
 const rowLabel = "font-mono text-small text-fg-muted";
 
-export function ControlRow({ control, value, onChange }: { control: Control; value: unknown; onChange: (v: unknown) => void }) {
+export function ControlRow({ control, value, onChange, labels }: { control: Control; value: unknown; onChange: (v: unknown) => void; /** What each option reads as, in the options' order, where the value alone says little. */ labels?: string[] }) {
   const { name } = control;
   switch (control.kind) {
     case "boolean":
@@ -153,7 +157,7 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
       const options = [...(control.optional ? [NONE] : []), ...control.options];
       const current = value === undefined ? NONE : String(value);
       const set = (v: string) => onChange(v === NONE ? undefined : v);
-      const label = (v: string) => (v === NONE ? "None" : v);
+      const label = (v: string) => (v === NONE ? "None" : (labels?.[control.options.indexOf(v)] ?? v));
       return (
         <div className="grid gap-2">
           <span aria-hidden="true" className={rowLabel}>
@@ -227,54 +231,73 @@ export function useTryItModel({ of, props: start = EMPTY, controls: asked, deriv
   return { controls, values, shown, code, changed };
 }
 
+/** At most this many knobs stand beside the part, in the page's order. */
+const BESIDE = 5;
+
 function Panel(props: TryItProps) {
   const { of, component: Component } = props;
   const [edits, setEdits] = useState<Record<string, unknown>>(EMPTY);
   const { controls, values, shown, code, changed } = useTryItModel(props, edits);
   const [knobs, setKnobs] = useState<Knobs>({});
+  const [view, setView] = useState<"preview" | "code">("preview");
+  const [feel, setFeel] = useState(false);
+  const feelId = useId();
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const press = useKnobs(useContext(WorldContext) ?? "press", of, host, knobs);
-  /* Button's sizes are the control heights, so they read in pixels with the press, not as one more prop. An Avatar's
-     sm, md and lg are not those heights. */
+  const world = useContext(WorldContext);
+  const press = useKnobs(world ?? "press", of, host, knobs);
+  /* Button's sizes are the control heights, so they read in pixels. An Avatar's sm, md and lg are not those heights. */
   const sized = of === "Button" ? controls.find((c) => c.name === "size") : undefined;
   const set = (name: string, v: unknown) => setEdits((old) => ({ ...old, [name]: v }));
 
   return (
-    <section aria-labelledby="try-it" className="grid gap-6">
-      <div className="matter-raised grid overflow-hidden rounded-surface text-fg md:grid-cols-[minmax(0,1fr)_18rem]">
-        <div ref={host} className="grid min-h-80 min-w-0">
-          <div ref={stage} data-knob-line={press.line || undefined} style={press.style} className="grid min-w-0 place-items-center p-8 sm:p-12">
-            <Component {...shown} />
-          </div>
-        </div>
-        <div className="grid content-start gap-6 border-t border-line p-6 md:border-t-0 md:border-l">
-          <div className="grid gap-4" role="group" aria-label={`${of} props`}>
-            {controls.filter((c) => c !== sized).map((c) => (
-              <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => set(c.name, v)} />
-            ))}
-          </div>
-          <PressKnobs model={press} stage={stage} onChange={(next) => setKnobs((old) => ({ ...old, ...next }))} size={sized && String(values.size)} onSize={(v) => set("size", v)} />
+    <>
+      <div className="order-3 ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+        <div data-stage-switch="">
+          <Segmented label={`${of} view`} value={view} onValueChange={setView} options={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]} />
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
-        <div className="grid max-w-[60ch] gap-1">
-          <h2 id="try-it" className="text-body font-title text-fg">
-            Try it
-          </h2>
-          <p className="text-small text-fg-subtle">Change a prop or the press and {of} changes with it. The code is what you would write.</p>
+      <div id="try-it" data-demo-box="" data-part={world === "device" ? "plate" : undefined} className={stageGround(world) + " @container relative order-1 grid w-full min-w-0 text-fg"}>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] @[34rem]:grid-cols-[minmax(0,1fr)_16.5rem]">
+          <div ref={host} className="grid min-h-64 min-w-0">
+            {view === "preview" ? (
+              <div ref={stage} role="group" aria-label={`${of}, preview`} data-knob-line={press.line || undefined} style={press.style} className="grid min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-4 min-[24rem]:p-8 sm:p-12">
+                {props.fill ? <div className="w-full max-w-xs"><Component {...shown} /></div> : <Component {...shown} />}
+              </div>
+            ) : (
+              <div role="group" aria-label={`${of}, code`} className="grid min-w-0 content-center gap-4 p-4">
+                <CodeBlock code={code} label={`${of} code`} />
+                {press.css && <CodeBlock code={press.css} lang="shell" label="Press CSS" />}
+              </div>
+            )}
+          </div>
+          <div className="m-2 grid min-w-0 content-center gap-4 rounded-surface bg-surface-1 p-5 shadow-[0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)]">
+            <div className="grid gap-4" role="group" aria-label={`${of} props`}>
+              {controls.slice(0, BESIDE).map((c) => (
+                <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => set(c.name, v)} labels={c === sized ? press.heights : undefined} />
+              ))}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              {press.none ? <span /> : (
+                <Button size="sm" variant="ghost" data-feel="" aria-expanded={feel} aria-controls={feelId} onClick={() => setFeel((f) => !f)}>
+                  Feel <ChevronDownIcon className={"transition-[rotate] duration-(--dur-responsive) ease-responsive " + (feel ? "rotate-180" : "")} />
+                </Button>
+              )}
+              <Button size="sm" variant="secondary" disabled={!changed && !press.changed} onClick={() => { setEdits(EMPTY); setKnobs({}); }}>
+                Reset
+              </Button>
+            </div>
+            <div id={feelId} hidden={!feel}>
+              {feel && <PressKnobs model={press} stage={stage} onChange={(next) => setKnobs((old) => ({ ...old, ...next }))} />}
+            </div>
+          </div>
         </div>
-        <Button size="sm" variant="secondary" disabled={!changed && !press.changed} onClick={() => { setEdits(EMPTY); setKnobs({}); }}>
-          Reset
-        </Button>
       </div>
-      <CodeBlock code={code} label={`${of} code`} />
-      {press.css && <CodeBlock code={press.css} lang="shell" label="Press CSS" />}
-    </section>
+    </>
   );
 }
 
-/** The panel, or what went wrong with it, on the page: a wrong prop name should not blank the gallery. */
+/** The part and its knobs, or what went wrong with them, on the page: a wrong prop name should not blank the gallery. */
 export function TryIt(props: TryItProps) {
   return (
     <DocsBoundary>

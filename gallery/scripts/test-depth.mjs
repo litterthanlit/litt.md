@@ -697,7 +697,7 @@ export function inspectDepthControls(id) {
       "Text links navigate, summaries expand, and rich text edits the document in place."],
     ['button[data-depth-part="button"]:is([data-variant="ghost"],[data-icon-only]):enabled:not(:hover,:focus-visible,:active)',
       "Quiet buttons are transparent until hover or keyboard focus."],
-    ['header button[aria-label*="switch world"], nav button[aria-expanded], button[data-variants], button[data-try-toggle], button[data-props]',
+    ['header button[aria-label*="switch world"], nav button[aria-expanded], button[data-variants], button[data-props]',
       "Navigation and documentation disclosures are text labels with a chevron."],
     ['button[role="tab"], button[role="radio"], button[data-day], button[data-iso]',
       "Tabs, segmented choices and dates share a moving selection surface. Separate fills obscure the selected item."],

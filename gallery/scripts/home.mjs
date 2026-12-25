@@ -185,9 +185,12 @@ for (const phone of [false, true]) {
   const command = await main.getByLabel("Install command", { exact: true }).textContent();
   await pg.waitForFunction(async text => (await navigator.clipboard.readText()) === text, command);
   check(command.includes("/r/flat/button.json"), "the header copies the same Depth command as Install");
-  await main.getByRole("button", { name: "Try it", exact: true }).click();
   await main.locator("#try-it").waitFor();
-  check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "Try it works independently of Variants");
+  check(await main.locator("#try-it").getByRole("group", { name: "Button props" }).isVisible(), "the knobs stand in the first stage");
+  check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "the knobs work independently of Variants");
+  const feel = main.getByRole("button", { name: "Feel", exact: true });
+  await feel.press("Enter");
+  check(await main.getByRole("group", { name: "The press" }).isVisible(), "the keyboard reaches the press knobs behind Feel");
   const alternatives = main.locator("section[aria-labelledby=install] details");
   check(!await alternatives.evaluate(el => el.open), "secondary installation paths start collapsed");
   await alternatives.locator("summary").press("Enter");
