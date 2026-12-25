@@ -70,7 +70,7 @@ const FRAME =
 
 const SELECTED =
   MARKS +
-  "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] inset-0 text-accent-text";
+  "[background-size:8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px,8px_2px,2px_8px] -z-1 inset-x-1.5 inset-y-0 bg-block text-accent-text";
 
 const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
@@ -253,7 +253,7 @@ export function TuneMenu({
               return (
                 <li
                   key={p.id}
-                  className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 px-3 py-1 @[24rem]:grid-cols-[minmax(0,1fr)_auto_minmax(6rem,10rem)_auto]"
+                  className="relative isolate grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-1 px-3 py-1 @[24rem]:grid-cols-[minmax(0,1fr)_auto_minmax(6rem,10rem)_auto]"
                   onPointerEnter={(e) => {
                     if (e.currentTarget.parentElement?.contains(document.activeElement)) focusRow(e.currentTarget, i);
                     else setActive(i);

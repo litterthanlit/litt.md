@@ -18,7 +18,8 @@
  */
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronRightIcon, FileIcon, FolderIcon } from "@/components/icons";
-import { lastInput } from "@/motion";
+import { byWorld, lastInput, useMaterial } from "@/motion";
+import { TREE_HEAT } from "@/worlds/heat/tree";
 
 export type TreeNode = {
   /** Unique in the tree. */
@@ -104,6 +105,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
   const [openList, setOpenList] = useState<string[]>(defaultExpanded);
   const open = useMemo(() => new Set(openList), [openList]);
   /* The hand behind the last open or close: a key's turn is drawn at once, a press's moves. */
+  const heat = byWorld(useMaterial(), { press: null, heat: TREE_HEAT });
   const [hand, setHand] = useState<"keyboard" | "pointer">("pointer");
   const [innerSelected, setInnerSelected] = useState<string | null>(defaultSelected);
   const selected = selectedProp !== undefined ? selectedProp : innerSelected;
@@ -195,7 +197,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
           className={"outline-none " + ITEM_FOCUS}
         >
           <div
-            className={ROW + " " + (isSelected ? SELECTED : IDLE)}
+            className={ROW + " " + (isSelected ? heat?.selected ?? SELECTED : IDLE)}
             style={{ paddingInlineStart: START + (level - 1) * INDENT }}
             onClick={() => {
               focus(node.id);
@@ -203,6 +205,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
               if (branch) toggle(node.id);
             }}
           >
+            {isSelected && heat?.marks}
             <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center text-fg-subtle [&>svg]:size-3.5">
               {branch && (
                 <ChevronRightIcon
@@ -224,7 +227,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
               data-label={node.label}
               className="relative me-auto min-w-0 after:invisible after:block after:h-0 after:overflow-hidden after:font-title after:content-[attr(data-label)]"
             >
-              {isSelected && <span aria-hidden="true" className={BRACKETS} />}
+              {isSelected && !heat && <span aria-hidden="true" className={BRACKETS} />}
               <span className="block truncate">{node.label}</span>
             </span>
             {node.detail !== undefined && <span className={DETAIL}>{node.detail}</span>}
