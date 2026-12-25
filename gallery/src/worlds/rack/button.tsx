@@ -46,6 +46,8 @@ const variants: Record<ButtonVariant, string> = {
     "in-[[data-dialog-footer]]:enabled:not-data-loading:active:bg-[color-mix(in_oklab,var(--danger),var(--fg)_18%)]",
 };
 
+/* A ghost has no key at rest, so disabled it grows none: a box there would sit out of its column. */
+const disabledGhost = "disabled:text-fg-disabled";
 const disabledLook = "disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)]";
 
 export function ButtonRackBody({ variant, iconOnly, sizeClass, shapeClass, className, children, rootProps }: ButtonBodyProps) {
@@ -57,7 +59,7 @@ export function ButtonRackBody({ variant, iconOnly, sizeClass, shapeClass, class
     <button
       {...root}
       data-body="rack"
-      className={[base, sizeClass, face, disabledLook, shapeClass, className].join(" ")}
+      className={[base, sizeClass, face, variant === "ghost" ? disabledGhost : disabledLook, shapeClass, className].join(" ")}
       style={style}
     >
       {children}

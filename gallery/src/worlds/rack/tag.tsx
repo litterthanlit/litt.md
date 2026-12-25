@@ -25,7 +25,7 @@ export function TagRackBody({ status, label, remove, rest, className }: TagBodyP
   return (
     <span
       data-body="rack"
-      className={"group/tag inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption forced-colors:border " + look + " " + className}
+      className={"group/tag inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption forced-colors:border " + (remove ? "pl-5 pr-0.5 " : "") + look + " " + className}
       {...rest}
     >
       {status && <span aria-hidden="true" data-status-mark="" className={"size-1.5 shrink-0 forced-colors:bg-[CanvasText] " + MARK[status]} />}
