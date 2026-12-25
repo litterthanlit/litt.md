@@ -26,25 +26,22 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["select"],
   exports: ["Select"],
-  usage: `import { Select } from "@/components/select";
+  usage: `import { useState } from "react";
+import { Select } from "@/components/select";
 
-const ROLES = [
-  { value: "designer", label: "Designer" },
-  { value: "developer", label: "Developer" },
-  { value: "producer", label: "Producer" },
-  { value: "studio-lead", label: "Studio lead" },
-];
+const ROLES = [{ value: "designer", label: "Designer" }, { value: "developer", label: "Developer" }, { value: "producer", label: "Producer" }];
+const SORTS = [{ value: "newest", label: "Newest" }, { value: "name", label: "Name" }];
+const [sort, setSort] = useState("newest");
 
 // A form field: the label is wired up for you. Pass name and a form sends the value.
 <Select label="Role" name="role" options={ROLES} defaultValue="designer" />
-<Select label="Hosting region" options={REGIONS} placeholder="Choose a region" aria-invalid aria-describedby="region-note" />
 
 // In a toolbar, leave the label out and give it an aria-label. Set the width on a wrapper.
 <div className="w-[min(11rem,100%)]">
   <Select aria-label="Sort by" options={SORTS} value={sort} onValueChange={setSort} />
 </div>
 
-// Past seven options it is a Combobox. Inside a dialog, a sheet or the header, the list turns solid by itself.`,
+// Past seven options it is a Combobox.`,
   use: [
     "One value from a short list: a role, a region, a plan, a Framer site. Give it a label, which sits above it in grey.",
     "A sort or a filter in a toolbar. Leave the label out, give it an aria-label, and set a width on a wrapper. It is the height of a Button beside it.",

@@ -29,41 +29,22 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["date-picker"],
   exports: ["DatePicker", "Calendar", "BookingCalendar", "getToday", "addDays", "getWeekday", "parseDay"],
-  usage: `import { DatePicker, Calendar, BookingCalendar, getToday, addDays, getWeekday } from "@/components/date-picker";
+  usage: `import { useState } from "react";
+import { DatePicker, getToday, addDays } from "@/components/date-picker";
 
-// One day. Values are YYYY-MM-DD strings, never Date objects. range says which days can be picked.
+// Values are YYYY-MM-DD strings, never Date objects. range says which days can be picked.
 const [launch, setLaunch] = useState<string | null>(null);
-<DatePicker label="Launch date" name="launch" range={{ min: getToday() }} value={launch} onValueChange={setLaunch} />
+const today = getToday();
+
+<DatePicker label="Launch date" name="launch" range={{ min: today }} value={launch} onValueChange={setLaunch} />
 
 // A range, with presets above the calendar. A form gets period-start and period-end.
-const today = getToday();
 <DatePicker
   mode="range"
   label="Report period"
   name="period"
   defaultValue={{ start: addDays(today, -6), end: today }}
-  range={{
-    max: today,
-    presets: [
-      { label: "Last week", value: { start: addDays(today, -6), end: today } },
-      { label: "Last month", value: { start: addDays(today, -29), end: today } },
-    ],
-  }}
-/>
-
-// The calendar on its own, with weekends ruled out.
-<Calendar label="Handover call" value={day} onValueChange={setDay} range={{ isDisabled: (d) => [0, 6].includes(getWeekday(d)) }} />
-
-// A day and a timeslot to book: only the days and times that are open.
-<BookingCalendar
-  title="Portfolio chat"
-  detail="20 min · Video"
-  today="2026-12-08"
-  availability={[
-    { date: "2026-12-08", slots: ["14:00", "16:30"] },
-    { date: "2026-12-10", slots: ["09:30", "11:00", "14:00"] },
-  ]}
-  onBook={(booking) => console.log(booking)}
+  range={{ max: today, presets: [{ label: "Last month", value: { start: addDays(today, -29), end: today } }] }}
 />`,
   use: [
     "A day for something that happens once: a launch, a deadline, a handover call. Use DatePicker in a form, with range.min or range.max where the past or the future makes no sense.",

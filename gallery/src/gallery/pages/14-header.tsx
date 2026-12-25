@@ -37,15 +37,7 @@ import { Header } from "@/components/header";
   actions={<Button variant="primary">Start a project</Button>}
 />
 
-// With a router, draw the links with its Link and navigate from the menu too.
-// In Next.js these are functions, so build the header in a "use client" file.
-<Header
-  wordmark={<Link href="/">Matter Studio</Link>}
-  links={links}
-  renderLink={(link, props) => <Link href={link.href} {...props} />}
-  onNavigate={(link) => router.push(link.href)}
-/>
-
+// With a router, pass renderLink and onNavigate (in Next.js, from a "use client" file).
 // Keep a focused control or an in-page anchor from hiding under the bar:
 // <html className="scroll-pt-[calc(var(--header-h)+var(--space-6))]">`,
   use: [

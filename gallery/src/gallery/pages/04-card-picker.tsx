@@ -21,7 +21,9 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["card-picker"],
   exports: ["CardPicker", "CoverPicker"],
-  usage: `import { CardPicker } from "@/components/card-picker";
+  usage: `import { useState } from "react";
+import { CardPicker } from "@/components/card-picker";
+import { BoxIcon, PinIcon, ZapIcon } from "@/components/icons";
 
 const [delivery, setDelivery] = useState<string | null>(null);
 
@@ -36,10 +38,7 @@ const [delivery, setDelivery] = useState<string | null>(null);
     { value: "express", label: "Express", description: "Tomorrow by noon", detail: "$12", picture: <ZapIcon /> },
     { value: "pickup", label: "Pick up", description: "Today, at Bay Street", detail: "Free", picture: <PinIcon /> },
   ]}
-/>
-
-// Depth only, when the picture is the choice: covers are your artwork, five colour stops each, dark to light.
-<CoverPicker covers={covers} value={cover} onValueChange={setCover} />`,
+/>`,
   use: [
     "One choice from two to six where each answer carries a picture or a price: a delivery, a plan, an onboarding question.",
     "A question in a form. The cards are native radios, so name, required and the form value work as usual.",

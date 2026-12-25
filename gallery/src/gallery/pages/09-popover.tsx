@@ -27,6 +27,7 @@ import { ChevronDownIcon, ShareIcon } from "@/components/icons";
 import { Popover } from "@/components/popover";
 
 const [open, setOpen] = useState(false);
+const link = "https://atelier-nord.example/preview";
 
 // The trigger is the element you press. The children are the one small task.
 // A title only when the trigger does not already say what this is for.
@@ -38,14 +39,12 @@ const [open, setOpen] = useState(false);
 >
   <p>Anyone with the link can see the latest draft.</p>
   <input aria-label="Preview link" readOnly value={link} />
-  <Button variant="primary" data-autofocus onClick={copy}>Copy</Button>
+  <Button variant="primary" data-autofocus onClick={() => navigator.clipboard.writeText(link)}>Copy</Button>
   <Button onClick={() => setOpen(false)}>Done</Button>
 </Popover>
 
-// open and onOpenChange are optional: left out, the popover keeps its own state.
-// There is no close X. Esc and a click outside close it; close it from a button with onOpenChange(false).
-// For a list of commands, use Menu instead.
-// On a phone (a screen narrower than 640px) the same popover is a bottom sheet, and title is its heading.`,
+// On a phone (a screen narrower than 640px) the same popover is a bottom sheet, and title is its heading.
+// For a list of commands, use Menu instead.`,
   use: [
     "A small form that belongs to one thing on the page: a due date and status, a rename, a filter set.",
     "A share panel or a detail card that needs a link, a button or a few lines of text next to the thing it describes.",

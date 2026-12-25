@@ -22,14 +22,14 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["card-toss"],
   exports: ["CardToss"],
-  usage: `import { CardToss, type TossCardItem } from "@/components/card-toss";
+  usage: `import { CardToss } from "@/components/card-toss";
 
 <CardToss
   cards={[
     { id: "dusk", title: "Dusk tide", tone: "amber" },
     { id: "water", title: "Open water", tone: "blue" },
   ]}
-  onToss={(card, side) => triage(card.id, side)}
+  onToss={(card, side) => console.log(card.id, side)}
 />`,
   use: [
     "Going through a short set one at a time and moving on, such as sorting a handful of pictures, with the way you throw saying keep or skip.",

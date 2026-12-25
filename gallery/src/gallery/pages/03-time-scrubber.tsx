@@ -20,7 +20,8 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["time-scrubber"],
   exports: ["TimeScrubber"],
-  usage: `import { TimeScrubber } from "@/components/time-scrubber";
+  usage: `import { useState } from "react";
+import { TimeScrubber } from "@/components/time-scrubber";
 
 const [at, setAt] = useState(48);
 
