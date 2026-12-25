@@ -27,7 +27,9 @@ export function NumberFieldPlainBody({ sz, invalid, disabled, unit, input, input
         ref={inputRef}
         {...input}
         className={
-          "h-full min-h-6 min-w-[1ch] max-w-full field-sizing-content not-supports-[field-sizing:content]:w-(--nf-w) bg-transparent px-0 tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
+          /* With no unit after it, a one-digit number is still a 24px thing to press. */
+          (unit ? "min-w-[1ch] " : "min-w-6 text-center ") +
+          "h-full min-h-6 max-w-full field-sizing-content not-supports-[field-sizing:content]:w-(--nf-w) bg-transparent px-0 tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
           "pointer-coarse:text-(length:--control-text-lg) " +
           sz.type
         }

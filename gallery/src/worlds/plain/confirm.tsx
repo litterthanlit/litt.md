@@ -13,7 +13,7 @@ import type { ConfirmBodyProps } from "@/components/confirm";
 export function ConfirmPlainBody({ label, confirmedLabel, done, disabled, track, box, band, glyph, thumb, tail }: ConfirmBodyProps) {
   return (
     <div data-body="plain" className="w-full">
-      <span aria-hidden="true" className={"block text-body font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
+      <span aria-hidden="true" className={"block text-body font-title " + (disabled ? "text-fg-muted" : "text-fg")}>
         {done ? confirmedLabel : label}
       </span>
       <div ref={box} data-no-drag="" className={"relative flex w-full items-center select-none " + track}>
