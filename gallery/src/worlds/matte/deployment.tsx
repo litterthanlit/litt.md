@@ -16,7 +16,7 @@ import type { DeploymentBodyProps } from "@/blocks/deployment";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
 import { StatusIcon, WarningIcon } from "@/components/icons";
-import { BAR, IDLE, PIECE } from "./context-meter";
+import { BAR_ROW, IDLE_PIECE, PIECE } from "./context-meter";
 import { Tray } from "./tag";
 
 /** Each state's mark: its shape, its colour, and the colour of the step it is in. */
@@ -87,9 +87,9 @@ export function DeploymentMatteBody({ branch, commit, project, domain, reason, s
 function Steps({ label, state, at, step, steps, progress }: { label: string } & Pick<DeploymentBodyProps, "state" | "at" | "step" | "steps" | "progress">) {
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-valuetext={step} className="@container grid min-w-0 grid-cols-1 gap-3">
-      <div aria-hidden="true" data-part="bar" className={BAR}>
+      <div aria-hidden="true" data-part="bar" className={BAR_ROW}>
         {steps.map((s, i) => (
-          <span key={s.label} className={PIECE + " flex-1 overflow-hidden forced-colors:border " + IDLE}>
+          <span key={s.label} className={PIECE + " flex-1 overflow-hidden forced-colors:border " + IDLE_PIECE}>
             <span style={{ width: `${i < at || (i === at && state === "Failed") ? 100 : i === at ? s.done * 100 : 0}%` }} className={"block h-full forced-colors:bg-[CanvasText] " + (i < at ? "bg-success-mark" : MARK[state].fill)} />
           </span>
         ))}

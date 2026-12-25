@@ -38,13 +38,13 @@ export function TagMatteBody({ status, label, remove, rest, className }: TagBody
 }
 
 /** The well's 14px corner is its chips' 6px and the 8px round them, and the card's 22px less the same 8px, so all three curves share a centre. */
-export const TRAY = "rounded-well bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-2 forced-colors:border";
-export const TRAY_CHIP = "bg-(--matte-chosen-a) shadow-(--matte-key-shadow)";
+export const TAG_TRAY = "rounded-well bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-2 forced-colors:border";
+const TRAY_CHIP = "bg-(--matte-chosen-a) shadow-(--matte-key-shadow)";
 
 export function Tray({ items, label }: { items: ReactNode[]; label: string }) {
   if (items.length < 2) return null;
   return (
-    <ul aria-label={label} data-body="matte" className={"flex min-w-0 flex-wrap gap-1.5 " + TRAY}>
+    <ul aria-label={label} data-body="matte" className={"flex min-w-0 flex-wrap gap-1.5 " + TAG_TRAY}>
       {items.map((item, i) => (
         <li key={i} className={"max-w-full rounded-[calc(var(--radius-control)-4px)] px-2.5 py-1 text-small text-fg [overflow-wrap:anywhere] forced-colors:border " + TRAY_CHIP}>
           {item}

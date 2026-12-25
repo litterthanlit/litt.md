@@ -2099,17 +2099,29 @@ function worldTargets(world, targets) {
     const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
     if (body?.[1] !== "flat") continue;
     const base = targets.has(path.join(worldsDir, "matte", `${body[2]}.tsx`));
-    own.set(f, `components/matter/bodies/${body[2]}.${base ? "matte-base" : "matte"}.tsx`);
+    own.set(f, `components/matter/bodies/${body[2]}${base ? "-base" : ""}.matte.tsx`);
   }
   return own;
+}
+
+/** What a Matte file calls the names of a Depth body it is, or imports: a base of Matte's own body, or Matte's body. */
+function borrowedNames(f, text) {
+  const files = [f, ...[...text.matchAll(/from "@\/worlds\/flat\/([\w-]+)"/g)].map((m) => path.join(worldsDir, "flat", `${m[1]}.tsx`))];
+  return files
+    .filter((file) => path.dirname(file) === path.join(worldsDir, "flat"))
+    .flatMap((file) => {
+      const as = fs.existsSync(path.join(worldsDir, "matte", path.basename(file))) ? "MatteBase" : "Matte";
+      return [...read(file).matchAll(/^export (?:function|const|class) (\w+)/gm)].map(([, name]) => [name, name.includes("Flat") ? name.replace("Flat", as) : `${as}${name}`]);
+    });
 }
 
 /** A source file as one world's install starts from it: for Matte, with nothing in it that belongs to this repo or another world. */
 function worldSource(world, f) {
   const r = norm(path.relative(srcDir, f));
   if (world === "matte" && r === "motion/sound.ts") return QUIET_SOUND;
-  const text = f.startsWith(motionDir + path.sep) ? read(f) : oneWorld(f, read(f), world);
+  let text = f.startsWith(motionDir + path.sep) ? read(f) : oneWorld(f, read(f), world);
   if (world !== "matte") return text;
+  for (const [from, to] of borrowedNames(f, text)) text = text.replace(new RegExp(`\\b${from}\\b`, "g"), to);
   const sf = parseTsx(f, text);
   const edits = commentRanges(sf).map((c) => [c.pos, c.end, buyerComment(text.slice(c.pos, c.end))]);
   return applyEdits(text, edits).replaceAll('data-body="flat"', 'data-body="matte"');

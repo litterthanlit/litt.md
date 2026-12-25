@@ -84,13 +84,28 @@ for (const [id, item] of items) {
   }
 }
 
-// One world's install is that world's alone: no other world's body, no dependency outside it.
+// What each world's bodies are called, read from the all-worlds items, as test-registry.mjs reads them from an installed app.
+const BODY = /^components\/matter\/bodies\/[\w-]+\.([\w-]+)\.tsx$/;
+const bodyNames = new Map();
+for (const [id, item] of items) {
+  if (id.includes("/")) continue;
+  for (const f of item.files ?? []) {
+    const world = BODY.exec(f.target)?.[1];
+    if (world) for (const m of f.content.matchAll(/^export\s+(?:function|const|class)\s+(\w+)/gm)) bodyNames.set(m[1], (bodyNames.get(m[1]) ?? new Set()).add(world));
+  }
+}
+
+// One world's install is that world's alone: no other world's body, no name one exports, no dependency outside it.
 for (const [id, item] of items) {
   const world = id.includes("/") ? id.split("/")[0] : null;
   if (!world || !WORLDS.includes(world)) continue;
   for (const f of item.files ?? []) {
-    const body = /^components\/matter\/bodies\/[\w-]+\.([\w-]+)\.tsx$/.exec(f.target)?.[1];
-    if (body && body !== world && !(world === "matte" && body === "matte-base")) broken.push(`${id}: ships ${f.target}`);
+    const body = BODY.exec(f.target)?.[1];
+    if (body && body !== world) broken.push(`${id}: ships ${f.target}`);
+    for (const word of new Set(f.content.match(/\b\w+\b/g))) {
+      const from = bodyNames.get(word);
+      if (from && !from.has(world)) broken.push(`${id} ${f.target}: names ${word}, from ${[...from].join(" and ")}'s body`);
+    }
   }
   for (const url of item.registryDependencies ?? []) if (!url.includes(`/r/${world}/`)) broken.push(`${id}: depends on ${url}`);
 }

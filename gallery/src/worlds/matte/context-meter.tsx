@@ -91,10 +91,10 @@ export type SplitPart = {
 };
 
 /** The bar's row, and the shape of one piece in it: 24px high, 3px apart, its corner 4px less than a button's. */
-export const BAR = "flex h-6 gap-[3px]";
+export const BAR_ROW = "flex h-6 gap-[3px]";
 export const PIECE = "min-w-1.5 basis-0 rounded-[calc(var(--radius-control)-4px)]";
 /** The part of the bar nothing fills yet. */
-export const IDLE = "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]";
+export const IDLE_PIECE = "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]";
 
 const HUES = ["bg-data-sky", "bg-data-violet", "bg-data-bubblegum", "bg-data-amber"];
 
@@ -110,7 +110,7 @@ export function foldParts<T extends { name: string; weight: number }>(parts: T[]
  * big number the card draws itself. ContextMeter, Usage and Allowance share it.
  *
  * - 24px high, a 6px corner (4px less than a button's), 3px between the parts. A thing you read is low and a thing you touch is 44px, so it never
- *   looks like the slider. PIECE and BAR are the shape alone, for Deployment's steps.
+ *   looks like the slider. PIECE and BAR_ROW are the shape alone, for Deployment's steps.
  * - `fill` paints the bar one colour instead, for a bar of one part at its limit.
  * - No part's amount is written. Point at a part or its name, touch it, or arrow to it, and `onPick` says which, so the card
  *   can turn its number into that part's while the others fade. Leave, or press Escape, and it is the whole again.
@@ -164,7 +164,7 @@ export function SplitBar({ label, parts, rest = 0, fill, on, onPick, children }:
       }}
       className="-mb-2 grid min-w-0 gap-4 pointer-coarse:-mb-3 pointer-coarse:gap-2"
     >
-      <div aria-hidden="true" data-part="bar" onMouseDown={(e) => e.preventDefault()} className={BAR}>
+      <div aria-hidden="true" data-part="bar" onMouseDown={(e) => e.preventDefault()} className={BAR_ROW}>
         {parts.map(
           (part, i) =>
             part.weight > 0 && (
@@ -177,7 +177,7 @@ export function SplitBar({ label, parts, rest = 0, fill, on, onPick, children }:
               />
             ),
         )}
-        {rest > 0 && <span style={{ flexGrow: rest }} onPointerEnter={() => onPick(null)} className={PIECE + " forced-colors:border " + IDLE} />}
+        {rest > 0 && <span style={{ flexGrow: rest }} onPointerEnter={() => onPick(null)} className={PIECE + " forced-colors:border " + IDLE_PIECE} />}
       </div>
 
       <div className="flex min-w-0 items-end justify-between gap-x-1 @min-[24rem]:gap-x-4">

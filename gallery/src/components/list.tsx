@@ -20,7 +20,7 @@
  *   the chips and tags.
  */
 import { byWorld, useMaterial } from "@/motion";
-import { TRAY } from "@/worlds/matte/tag";
+import { TAG_TRAY } from "@/worlds/matte/tag";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
@@ -265,7 +265,7 @@ export type ProjectCardProps = {
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
   /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
-  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
+  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TAG_TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
   /* A box that nothing listens to could not be ticked, so there is none. */
   const select = onSelectedChange && (
     <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
