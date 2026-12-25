@@ -54,8 +54,8 @@ import { ConfirmMatteBody } from "@/worlds/matte/confirm";
 type ConfirmSize = "md" | "lg";
 
 export type ConfirmProps = {
-  /** What the gesture does, naming the thing: in the track and as the slide button's name ("Slide to publish Atelier Nord"), or on the held button ("Hold to cancel the Studio plan"). */
-  label: string;
+  /** What the gesture does, naming the thing: in the track and as the slide button's name ("Slide to publish Atelier Nord"), or on the held button ("Hold to cancel the Studio plan"). Give two to say what happened once it confirms too: ["Slide to publish Atelier Nord", "Atelier Nord is live"]. Press says the second in place of "Done"; the other materials keep "Done". */
+  label: string | readonly [ask: string, happened: string];
   /** Runs once, when the slide reaches the end, the button fills, or a key or a screen reader's activate confirms. */
   onConfirm?: () => void;
   /**
@@ -68,9 +68,10 @@ export type ConfirmProps = {
   disabled?: boolean;
   /** Extra classes for the track, such as a width. It fills its container by default. */
   className?: string;
-  /** What happened, in place of "Done" once it confirms, such as "Atelier Nord is live". Press draws it on the block and says it; the other materials keep "Done". */
-  doneLabel?: string;
 };
+
+/** What a gesture gets: the label's two halves apart. */
+type GestureProps = Omit<ConfirmProps, "method" | "label"> & { label: string; happened?: string };
 
 /** The words once it has confirmed. */
 const DONE = "Done";
@@ -286,10 +287,10 @@ const SLACK = 4;
 const SLOP = 6;
 
 /** A track with a thumb to slide to the end. The thumb is also a button: Enter, Space or a screen reader confirms. */
-function SlideConfirm({ label, onConfirm, disabled = false, className = "", doneLabel }: Omit<ConfirmProps, "method">) {
+function SlideConfirm({ label, onConfirm, disabled = false, className = "", happened }: GestureProps) {
   const size: ConfirmSize = "md";
   const material = useMaterial();
-  const confirmedLabel = (material === "press" && doneLabel) || DONE;
+  const confirmedLabel = (material === "press" && happened) || DONE;
   const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, plain: PlateBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody });
   const springHome = useTransition("responsive");
   /* Device's key goes home in three steps on the instant tier, as the Switch's detent does: no spring. */
@@ -527,9 +528,9 @@ const REWIND_MS = 220;
 const straight = (t: number) => t;
 
 /** A button that fills while it is held. Let go early and it runs back; full, it confirms once. */
-function HoldConfirm({ label, onConfirm, disabled = false, className = "", doneLabel }: Omit<ConfirmProps, "method">) {
+function HoldConfirm({ label, onConfirm, disabled = false, className = "", happened }: GestureProps) {
   const material = useMaterial();
-  const confirmedLabel = (material === "press" && doneLabel) || DONE;
+  const confirmedLabel = (material === "press" && happened) || DONE;
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = material === "flat";
   const { reduced } = useMotionDial();
@@ -628,6 +629,8 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", doneL
  * A deliberate yes to a weighty action, never a deletion. `method` picks the gesture: slide to the end of a
  * track, or hold a button until it fills.
  */
-export function Confirm({ method = "slide", ...rest }: ConfirmProps) {
-  return method === "hold" ? <HoldConfirm {...rest} /> : <SlideConfirm {...rest} />;
+export function Confirm({ method = "slide", label, ...rest }: ConfirmProps) {
+  const [ask, happened] = typeof label === "string" ? [label] : label;
+  const Gesture = method === "hold" ? HoldConfirm : SlideConfirm;
+  return <Gesture {...rest} label={ask} happened={happened} />;
 }
