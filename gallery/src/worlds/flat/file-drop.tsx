@@ -1,7 +1,7 @@
 /**
  * File drop, the Flat bodies: a dashed well at the surface corner, unfilled on the ground, and rows on a hairline.
  * While a file is over the well its line turns solid ink and the floor takes a soft ink fill. Disabled keeps the
- * dashes, fainter. Matte draws these too, at its own corner. The contract is file-drop.tsx's.
+ * dashes, fainter. The contract is file-drop.tsx's.
  */
 import type { FileDropBodyProps, FileRowBodyProps } from "@/components/file-drop";
 

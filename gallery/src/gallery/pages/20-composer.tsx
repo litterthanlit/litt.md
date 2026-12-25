@@ -259,7 +259,7 @@ function StudioDemo() {
 
 function FilesDemo() {
   const [names, setNames] = useState(["northwind-brief.pdf", "atlas-moodboard.pdf"]);
-  const files: ComposerFile[] = names.map((name, i) => ({ id: name, name, ...(i === 1 ? { progress: 64 } : { size: 2516582 }), onRemove: () => setNames((all) => all.filter((x) => x !== name)) }));
+  const files: ComposerFile[] = names.map((name, i) => ({ id: name, name, ...(i === 1 ? { progress: 64 } : { size: 2516582, progress: 100 }), onRemove: () => setNames((all) => all.filter((x) => x !== name)) }));
   return (
     <div className="grid w-full max-w-md max-sm:w-[calc(100%+2.5rem)] max-sm:max-w-none max-sm:-mx-5">
       <Composer aria-label="Ask about these files" placeholder="Ask about these files" files={files} tools={<Model />} />
