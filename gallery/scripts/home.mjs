@@ -271,7 +271,7 @@ for (const phone of [false, true]) {
   const names = pg.getByRole("navigation", { name: "All parts" });
   const all = await names.getByRole("link").count();
   await search.fill("seg");
-  await pg.waitForTimeout(100);
+  await names.getByRole("list", { name: "Matches", exact: true }).waitFor(); // the list is drawn a beat behind the field
   check(all > 40 && await names.getByRole("link").count() === 1, `${where}, the names list filters as you type`);
   await search.press("Enter");
   await pg.waitForFunction(() => location.pathname === "/heat/segmented", null, { timeout: 3000 });

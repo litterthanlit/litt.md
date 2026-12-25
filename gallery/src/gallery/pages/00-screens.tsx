@@ -106,21 +106,22 @@ function ScreenRow({ page, world }: { page: PageEntry; world: Material }) {
   /* A phone's own window opens on the phone size, which it can read. */
   const [size, setSize] = useState<Size>(() => (matchMedia("(max-width: 639px)").matches ? "phone" : "desktop"));
   return (
-    <li onPointerEnter={() => prefetchPage(page)} onFocus={() => prefetchPage(page)} className="grid min-w-0 content-start gap-3">
+    /* The name's link covers the row, so pressing the picture opens the screen. The sizes and the install lie over it. */
+    <li onPointerEnter={() => prefetchPage(page)} onFocus={() => prefetchPage(page)} className="relative grid min-w-0 content-start gap-3">
       <ScreenPreview page={page} world={world} size={size} />
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="grid min-w-0 gap-0.5">
           <h2 className="text-body font-title text-fg">
             <a
               href={routeHref(`${world}/${page.id}`)}
-              className="matter-target relative inline-flex min-h-6 items-center rounded-control text-fg underline-offset-4 hover:underline focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+              className="inline-flex min-h-6 items-center rounded-control text-fg after:absolute after:inset-0 underline-offset-4 hover:underline focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
               {page.title}
             </a>
           </h2>
           <p className="text-small text-fg-muted">{lineIn(page, "lede", world)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex flex-wrap items-center gap-2">
           <Segmented
             label={`${page.title} preview size`}
             value={size}

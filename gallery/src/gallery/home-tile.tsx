@@ -152,7 +152,8 @@ export function HomeTile({ page, href, fit }: { page: PageEntry; href: string; /
             <StillMotion active={!awake}>
               <Fit><div data-tile-part="" className="grid w-full min-w-0 place-items-center [&>*]:min-w-0 [&>*]:max-w-[min(100%,20rem)]">
                 {open ? (
-                  <div aria-hidden="true" inert data-overlay-still="" className="pointer-events-none grid w-full min-w-0 justify-items-center">
+                  /* A dialog's shadow is made to fall over a whole page. In a tile it greys the ground and the name, so it takes a popover's. */
+                  <div aria-hidden="true" inert data-overlay-still="" className="[--matte-modal-shadow:var(--matte-pop-shadow)] [--shadow-modal:var(--shadow-float)] pointer-events-none grid w-full min-w-0 justify-items-center">
                     <Suspense fallback={null}><Still id={page.id} /></Suspense>
                   </div>
                 ) : OWN[page.id] ?? (
