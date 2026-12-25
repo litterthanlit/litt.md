@@ -191,7 +191,8 @@ function Row({ event, date, stop, onWalk }: { event: ActivityEvent; date: string
       {why && (
         <>
           <Button
-            className="ms-auto"
+            /* Too narrow to stand beside the sentence, it lines up under it, so the two still read as one. */
+            className="ms-auto @min-[12rem]:@max-[20rem]:-mt-1 @min-[12rem]:@max-[20rem]:mb-2 @min-[12rem]:@max-[20rem]:ms-12"
             aria-expanded={open}
             aria-controls={open ? id : undefined}
             /* Each failed deploy has its own See why: the sentence says which. */
