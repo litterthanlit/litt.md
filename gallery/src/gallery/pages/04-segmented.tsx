@@ -28,7 +28,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["segmented"],
   exports: ["Segmented"],
-  usage: `import { Button } from "@/components/button";
+  usage: `import { useState } from "react";
 import { Segmented } from "@/components/segmented";
 
 const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
@@ -44,9 +44,7 @@ const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   ]}
 />
 
-// In a form, put your own text above it and let it fill the width.
-<span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
-<Segmented label="Visibility" className="w-full" value={v} onValueChange={setV} options={options} />`,
+// In a form, put your own text above it and pass className="w-full".`,
   use: [
     "One choice from two to five short options, such as Viewer or Editor, or System, Light and Dark.",
     "A setting in a header or toolbar. The label is never drawn, and the options name the control.",

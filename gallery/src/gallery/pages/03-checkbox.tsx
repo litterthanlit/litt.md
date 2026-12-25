@@ -26,9 +26,11 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["checkbox"],
   exports: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
-  usage: `import { Checkbox, CheckboxGroup, Radio, RadioGroup, type CheckboxOption } from "@/components/checkbox";
+  usage: `import { useState } from "react";
+import { CheckboxGroup, Radio, RadioGroup } from "@/components/checkbox";
 
-<Checkbox label="Send me a copy" checked={copy} onCheckedChange={setCopy} />
+const [topics, setTopics] = useState(["comments"]);
+const [target, setTarget] = useState("preview");
 
 <CheckboxGroup
   legend="Email me about"
@@ -42,9 +44,6 @@ export const docs: PageDocs = {
   onValueChange={setTopics}
   error={topics.length ? undefined : "Pick at least one, or we can't reach you."}
 />
-
-// Select all: "mixed" draws a dash while only some of the items are on.
-<Checkbox label="All pages" checked={all ? true : some ? "mixed" : false} onCheckedChange={toggleAll} />
 
 <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
   <Radio value="production" label="Production" description="matterui.dev, visible to everyone." />

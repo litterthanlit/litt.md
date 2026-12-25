@@ -17,6 +17,10 @@ export const meta: PageMeta = {
   block: "sign-in",
 };
 
+export const usage = `import { SignIn } from "@/components/matter-blocks/sign-in";
+
+<SignIn />`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Sign in, desktop" bare>
@@ -35,7 +39,7 @@ function PhoneDemo() {
 
 export default function SignInPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="instant"

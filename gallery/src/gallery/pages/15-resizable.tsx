@@ -24,11 +24,11 @@ export const docs: PageDocs = {
 // Sizes are percents. autoSaveId keeps the layout someone chose in their browser.
 <ResizablePanelGroup direction="horizontal" autoSaveId="deploy-split" className="h-[32rem]">
   <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
-    <Tree label="Files" items={files} />
+    <p className="p-3">Files</p>
   </ResizablePanel>
   <ResizableHandle label="Resize the file tree" />
   <ResizablePanel minSize={40}>
-    <LogView label="Build log" lines={lines} />
+    <p className="p-3">Build log</p>
   </ResizablePanel>
 </ResizablePanelGroup>`,
   use: [

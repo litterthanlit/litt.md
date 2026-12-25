@@ -1152,8 +1152,8 @@ const COPY = {
     docs: "Import Popover from components/matter/popover. It takes trigger, children, title, open and onOpenChange. It turns solid when its trigger sits inside another floating surface.",
   },
   header: {
-    title: "Glass header",
-    description: "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls, and on a narrow bar the links fold behind a menu button instead of squeezing.",
+    title: "Header",
+    description: "A sticky bar with a wordmark, a nav and your actions. The page scrolls under it, and on a narrow bar the links fold behind a menu button instead of squeezing.",
     docs: "Import Header from components/matter/header. Pass a wordmark, links with a current flag and your actions. It needs no router and no provider; pass renderLink and onNavigate to use yours.",
   },
   card: {
@@ -1523,7 +1523,7 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the cards, or the rows, with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
     docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
@@ -1538,7 +1538,7 @@ const COPY = {
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, plain sentences on a white page with lines between the rows, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {

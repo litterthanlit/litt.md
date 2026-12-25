@@ -540,49 +540,52 @@
   --device-body-line: #cacdd4;
   --device-body-line-strong: #b9bdc4;
 
-  /* Plain's values (data-material="plain", below; proposals/plain.md): a page the way HTML draws one. White paper, black
-     words, link blue, 1px lines and no fills, nothing raised, nothing lit, nothing moving. */
-  --plain-canvas: #ffffff;
-  --plain-well: #ffffff;
-  --plain-surface-1: #ffffff;
-  --plain-surface-2: #f6f6f6;
+  /* Plain's values (data-material="plain", below; proposals/plain.md): only words. Near-white paper, ink
+     and one grey, a line where you type and between rows, no fills, nothing raised, nothing lit, nothing moving. */
+  --plain-canvas: #fcfcfc;
+  --plain-well: #fcfcfc;
+  --plain-surface-1: #fcfcfc;
+  --plain-surface-2: #f4f4f4;
   --plain-surface-3: #efefef;
-  --plain-line: #d6d6d6;
-  --plain-line-strong: #a8a8a8;
-  --plain-line-control: #767676;
-  --plain-fg: #000000;
-  --plain-fg-muted: #545454;
-  --plain-fg-subtle: #545454;
-  --plain-fg-disabled: #a3a3a3;
-  --plain-info: #0000ee;
-  --plain-warning: #000000;
+  --plain-line: #e7e7e7;
+  --plain-line-strong: #c4c4c4;
+  --plain-line-control: #8a8a8a;
+  --plain-fg: #171717;
+  --plain-fg-muted: #6b6b6b;
+  --plain-fg-subtle: #6b6b6b;
+  --plain-fg-disabled: #9a9a9a;
+  --plain-info: #1d55c4;
+  --plain-warning: #171717;
   --plain-success: #007c3b;
   --plain-danger: #be2e31;
   --plain-status-warning-mark: #FFB224;
-  --plain-status-warning-fill: #f6f6f6;
+  --plain-status-warning-fill: #f4f4f4;
   --plain-status-success-mark: #1a7f37;
-  --plain-status-success-fill: #f6f6f6;
+  --plain-status-success-fill: #f4f4f4;
   --plain-status-danger-mark: #cf222e;
-  --plain-status-danger-fill: #f6f6f6;
-  --plain-status-info-mark: #0000ee;
-  --plain-status-info-fill: #f6f6f6;
-  --plain-data-blue: #2d90e9;
-  --plain-data-blue-text: #006ebe;
-  --plain-data-amber: #c47d04;
-  --plain-data-amber-text: #986002;
-  --plain-data-teal: #099d95;
-  --plain-data-teal-text: #027972;
-  --plain-data-violet: #9579ef;
-  --plain-data-violet-text: #7658ca;
-  --plain-data-rose: #e25f93;
-  --plain-data-rose-text: #bb3c72;
-  /* Link blue, Plain's own accent: the blue a browser draws an unvisited link in. */
-  --plain-accent: #0000ee;
-  --plain-accent-hover: #0000b0;
-  --plain-accent-fg: #ffffff;
-  --plain-accent-tint: #ebebff;
-  --plain-accent-text: #0000ee;
-  --plain-focus: #0000ee;
+  --plain-status-danger-fill: #f4f4f4;
+  --plain-status-info-mark: #2563eb;
+  --plain-status-info-fill: #f4f4f4;
+  /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
+     is named by its words, never by colour. These stop short of the accent's full ink (R6). The parts draw
+     the first series in the ink itself, as they draw a single one, and give a fifth the strength blue leaves free. */
+  --plain-data-blue: #373737;
+  --plain-data-blue-text: #373737;
+  --plain-data-amber: #565656;
+  --plain-data-amber-text: #565656;
+  --plain-data-teal: #717171;
+  --plain-data-teal-text: #5f5f5f;
+  --plain-data-violet: #8d8d8d;
+  --plain-data-violet-text: #5f5f5f;
+  --plain-data-rose: #565656;
+  --plain-data-rose-text: #565656;
+  /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
+  --plain-accent: #171717;
+  --plain-accent-hover: #000000;
+  --plain-accent-fg: #fcfcfc;
+  --plain-accent-tint: #efefef;
+  --plain-accent-text: #171717;
+  --plain-focus: #171717;
   /* Rack's values (data-material="rack", below; proposals/rack.md): a software instrument's rack, after Ableton Live.
      Flat grey panels sit on a darker grey body, what you set is a light box inside a 1px outline, and a key is a flat
      fill in an outline that lights the one yellow when it is on. Nothing casts, glows or sinks. Neutral greys, chroma 0,
@@ -1206,20 +1209,20 @@
   --device-body-line-strong: #565a62;
 
   /* Plain's values (data-material="plain", below; proposals/plain.md). */
-  --plain-canvas: #0b0b0b;
-  --plain-well: #111111;
-  --plain-surface-1: #111111;
+  --plain-canvas: #0e0e0e;
+  --plain-well: #0e0e0e;
+  --plain-surface-1: #0e0e0e;
   --plain-surface-2: #191919;
-  --plain-surface-3: #1e1e1e;
-  --plain-line: #2e2e2e;
+  --plain-surface-3: #1f1f1f;
+  --plain-line: #262626;
   --plain-line-strong: #474747;
-  --plain-line-control: #858585;
-  --plain-fg: #ffffff;
-  --plain-fg-muted: #c4c4c4;
-  --plain-fg-subtle: #c4c4c4;
+  --plain-line-control: #707070;
+  --plain-fg: #ededed;
+  --plain-fg-muted: #b6b6b6;
+  --plain-fg-subtle: #b6b6b6;
   --plain-fg-disabled: #666666;
-  --plain-info: #b3c7ff;
-  --plain-warning: #ffffff;
+  --plain-info: #8ab4f8;
+  --plain-warning: #ededed;
   --plain-success: #4bc680;
   --plain-danger: #ff756f;
   --plain-status-warning-mark: #FFB224;
@@ -1228,24 +1231,24 @@
   --plain-status-success-fill: #191919;
   --plain-status-danger-mark: #ff7b72;
   --plain-status-danger-fill: #191919;
-  --plain-status-info-mark: #b3c7ff;
+  --plain-status-info-mark: #5b95f5;
   --plain-status-info-fill: #191919;
-  --plain-data-blue: #2c90e8;
-  --plain-data-blue-text: #5aa8f4;
-  --plain-data-amber: #c07b03;
-  --plain-data-amber-text: #d79540;
-  --plain-data-teal: #09a198;
-  --plain-data-teal-text: #42b4ab;
-  --plain-data-violet: #8f78df;
-  --plain-data-violet-text: #a896ef;
-  --plain-data-rose: #d55c8c;
-  --plain-data-rose-text: #eb81a7;
-  --plain-accent: #b3c7ff;
-  --plain-accent-hover: #ccd8ff;
-  --plain-accent-fg: #000000;
-  --plain-accent-tint: #1a1f33;
-  --plain-accent-text: #b3c7ff;
-  --plain-focus: #b3c7ff;
+  --plain-data-blue: #c4c4c4;
+  --plain-data-blue-text: #b0b0b0;
+  --plain-data-amber: #a4a4a4;
+  --plain-data-amber-text: #a8a8a8;
+  --plain-data-teal: #848484;
+  --plain-data-teal-text: #a4a4a4;
+  --plain-data-violet: #666666;
+  --plain-data-violet-text: #a4a4a4;
+  --plain-data-rose: #a4a4a4;
+  --plain-data-rose-text: #a8a8a8;
+  --plain-accent: #ededed;
+  --plain-accent-hover: #ffffff;
+  --plain-accent-fg: #0e0e0e;
+  --plain-accent-tint: #1f1f1f;
+  --plain-accent-text: #ededed;
+  --plain-focus: #ededed;
   /* Rack's values (data-material="rack", below; proposals/rack.md). */
   --rack-canvas: #161616;
   --rack-well: #262626;
@@ -1798,20 +1801,20 @@
     --device-body-line-strong: #565a62;
 
     /* Plain's values (data-material="plain", below; proposals/plain.md). */
-    --plain-canvas: #0b0b0b;
-    --plain-well: #111111;
-    --plain-surface-1: #111111;
+    --plain-canvas: #0e0e0e;
+    --plain-well: #0e0e0e;
+    --plain-surface-1: #0e0e0e;
     --plain-surface-2: #191919;
-    --plain-surface-3: #1e1e1e;
-    --plain-line: #2e2e2e;
+    --plain-surface-3: #1f1f1f;
+    --plain-line: #262626;
     --plain-line-strong: #474747;
-    --plain-line-control: #858585;
-    --plain-fg: #ffffff;
-    --plain-fg-muted: #c4c4c4;
-    --plain-fg-subtle: #c4c4c4;
+    --plain-line-control: #707070;
+    --plain-fg: #ededed;
+    --plain-fg-muted: #b6b6b6;
+    --plain-fg-subtle: #b6b6b6;
     --plain-fg-disabled: #666666;
-    --plain-info: #b3c7ff;
-    --plain-warning: #ffffff;
+    --plain-info: #8ab4f8;
+    --plain-warning: #ededed;
     --plain-success: #4bc680;
     --plain-danger: #ff756f;
     --plain-status-warning-mark: #FFB224;
@@ -1820,24 +1823,24 @@
     --plain-status-success-fill: #191919;
     --plain-status-danger-mark: #ff7b72;
     --plain-status-danger-fill: #191919;
-    --plain-status-info-mark: #b3c7ff;
+    --plain-status-info-mark: #5b95f5;
     --plain-status-info-fill: #191919;
-    --plain-data-blue: #2c90e8;
-    --plain-data-blue-text: #5aa8f4;
-    --plain-data-amber: #c07b03;
-    --plain-data-amber-text: #d79540;
-    --plain-data-teal: #09a198;
-    --plain-data-teal-text: #42b4ab;
-    --plain-data-violet: #8f78df;
-    --plain-data-violet-text: #a896ef;
-    --plain-data-rose: #d55c8c;
-    --plain-data-rose-text: #eb81a7;
-    --plain-accent: #b3c7ff;
-    --plain-accent-hover: #ccd8ff;
-    --plain-accent-fg: #000000;
-    --plain-accent-tint: #1a1f33;
-    --plain-accent-text: #b3c7ff;
-    --plain-focus: #b3c7ff;
+    --plain-data-blue: #c4c4c4;
+    --plain-data-blue-text: #b0b0b0;
+    --plain-data-amber: #a4a4a4;
+    --plain-data-amber-text: #a8a8a8;
+    --plain-data-teal: #848484;
+    --plain-data-teal-text: #a4a4a4;
+    --plain-data-violet: #666666;
+    --plain-data-violet-text: #a4a4a4;
+    --plain-data-rose: #a4a4a4;
+    --plain-data-rose-text: #a8a8a8;
+    --plain-accent: #ededed;
+    --plain-accent-hover: #ffffff;
+    --plain-accent-fg: #0e0e0e;
+    --plain-accent-tint: #1f1f1f;
+    --plain-accent-text: #ededed;
+    --plain-focus: #ededed;
     /* Rack's values (data-material="rack", below; proposals/rack.md). */
     --rack-canvas: #161616;
     --rack-well: #262626;
@@ -2961,6 +2964,10 @@
     background-color: CanvasText;
     forced-color-adjust: none;
   }
+  /* In Plain a line of the rule needs no frame: its words, joins and underlines are all there. */
+  [data-material="plain"] [data-hook="rule-item"] [role="group"] {
+    border-width: 0;
+  }
 }
 
 /* Matte's forms sit on paper when there is something to save: one white sheet at the card's corner, with the actions in
@@ -3223,12 +3230,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   Plain (R3, proposals/plain.md): data-material="plain" on <html> draws the
-   page the way HTML does. White paper and black words in the system's own
-   face, link blue as its own accent, links underlined, a 1px line around
-   everything a hand can use and no fill inside it, no frame around a group, square
-   corners, no glass, no light, no cast and no motion: a state changes in place,
-   at once. Last in the file, after Device; the two never share an element.
+   Plain (R3, proposals/plain.md): data-material="plain" on <html> is only words. Near-white paper and near-black
+   ink in the system's own face. No boxes and no fills: size, weight, space and small signs carry it. What can be
+   pressed is a word at the title weight (with its sign, or over a thin line where it has neither), the chosen or main
+   one in the ink, the others grey. A field is one line under what you type. No blue of its own: a link is ink over a
+   thin grey line, focus an ink outline. No glass, light, cast or motion. Last in the file, after Device; the two
+   never share an element.
    -------------------------------------------------------------------------- */
 :root[data-material="plain"],
 [data-material="plain"] {
@@ -3250,8 +3257,8 @@
   --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--plain-status-success-fill);
   --status-danger-mark: var(--plain-status-danger-mark);
   --status-danger-fill: var(--plain-status-danger-fill);
@@ -3270,7 +3277,7 @@
   --data-rose: var(--plain-data-rose);
   --data-rose-text: var(--plain-data-rose-text);
 
-  /* Plain's own accent is link blue. data-accent on the same element wins, restated after this block. */
+  /* Plain's own accent is the ink. data-accent on the same element wins, restated after this block. */
   --accent: var(--plain-accent);
   --accent-hover: var(--plain-accent-hover);
   --accent-fg: var(--plain-accent-fg);
@@ -3288,10 +3295,10 @@
   --radius-panel: 0px;
   --radius-well: 0px;
 
-  /* Nothing floats: an overlay is the page again, inside one line. */
+  /* Nothing floats: an overlay is the page again, parted by space and one hairline. */
   --glass-bg: var(--canvas);
   --glass-bg-solid: var(--canvas);
-  --glass-border: var(--line-control);
+  --glass-border: var(--line-strong);
   --glass-blur: 0px;
   --glass-saturate: 100%;
   --shadow-tooltip: 0 0 0 0 transparent;
@@ -3299,29 +3306,29 @@
   --shadow-modal: 0 0 0 0 transparent;
   --grain-opacity: 0;
 
-  /* The depth ladder as one line: nothing has a fill of its own and nothing frames a group. A block (a button, the
-     chosen segment) is the page inside one 1px control line, and a plate (the current tab, open on its foot) the same line outside it, drawn inside its box so it never doubles; pressed,
-     the line is the ink. A cut is a white field (its control line is the component's), a slot a bordered bar. Nothing
-     casts, catches light, sinks or has a wall. */
+  /* No depth ladder: a block, a tray and a cut are the page, with no line round them. What a hand moves (a slider's
+     end, a meter's fill) is ink, and the track it runs on a pale line. */
   --highlight: inset 0 0 0 0 transparent;
   --tray: transparent;
   --tray-shade: inset 0 0 0 0 transparent;
   --cut: var(--canvas);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--canvas);
-  --block-lift: inset 0 0 0 1px var(--line-control);
-  --block-press: inset 0 0 0 1px var(--fg);
-  --key-lift: inset 0 0 0 1px var(--line-control);
-  --slot: var(--canvas);
-  --slot-shade: inset 0 0 0 1px var(--line-control);
-  --slot-fill: var(--fg-muted);
+  --block-lift: inset 0 0 0 0 transparent;
+  --block-press: inset 0 0 0 0 transparent;
+  --key-lift: inset 0 0 0 0 transparent;
+  --slot: var(--line);
+  --slot-shade: inset 0 0 0 0 transparent;
+  --slot-fill: var(--fg);
   --slot-fill-shade: inset 0 0 0 0 transparent;
-  --plate-lift: 0 0 0 1px var(--line-control);
-  --cap: var(--canvas);
-  --cap-held: var(--surface-2);
-  --cap-lift: inset 0 0 0 1px var(--line-control);
-  --cap-press: inset 0 0 0 1px var(--fg);
-  --cap-grip: var(--line-control);
+  --plate-lift: 0 0 0 0 transparent;
+  --cap: var(--fg);
+  --cap-held: var(--fg);
+  --cap-lift: inset 0 0 0 0 transparent;
+  --cap-press: inset 0 0 0 0 transparent;
+  --cap-grip: var(--canvas);
+  /* The thin grey line under a link or a word with no sign of its own. */
+  --underline: color-mix(in oklab, var(--fg) 30%, var(--canvas));
   --press-depth: 0px;
   --dur-down: 0ms;
   --ease-down: var(--ease-out);
@@ -3335,7 +3342,7 @@
   --selection-ink: var(--fg);
   --caret: var(--focus);
   --block-wall: 0px;
-  --block-hover: color-mix(in oklab, var(--block), var(--fg) 5%);
+  --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
 
   /* Still: a page changes in place, at once, as reduced motion has it everywhere. The motion check reads the locked
      tiers without this block and holds it to zeroing every one (check 14). */
@@ -3353,17 +3360,22 @@
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
   --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
   --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
-  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. No ramp is set (--data-seq-1
-     to 4 are Flat's alone), so a part mixes its one hue as it always has. */
+  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. */
   --data-sky: var(--data-teal);
   --data-sky-text: var(--data-teal-text);
   --data-sky-tint: var(--data-teal-tint);
-  --data-bubblegum: var(--data-rose);
-  --data-bubblegum-text: var(--data-rose-text);
-  --data-bubblegum-tint: var(--data-rose-tint);
+  /* A crew's four (sky, violet, bubblegum, amber) each take their own strength, so bubblegum is the full ink here. */
+  --data-bubblegum: var(--data-blue);
+  --data-bubblegum-text: var(--data-blue-text);
+  --data-bubblegum-tint: var(--data-blue-tint);
   --data-sun: var(--data-amber);
   --data-sun-text: var(--data-amber-text);
   --data-sun-tint: var(--data-amber-tint);
+  /* The sequential steps (a heatmap, a cohort grid): the same four strengths, palest first. */
+  --data-seq-1: var(--data-violet);
+  --data-seq-2: var(--data-teal);
+  --data-seq-3: var(--data-amber);
+  --data-seq-4: var(--data-blue);
 }
 
 /* Blue 4, pink and monochrome on a Plain element: restated after Plain, so on <html> with both attributes the accent
@@ -3948,6 +3960,8 @@ textarea { border-radius: var(--radius-control); }
   :is(input, textarea).bg-transparent { border-radius: 0; }
   /* The cursor stands where the text starts, so the placeholder steps aside for it. */
   :is(input, textarea)::placeholder { padding-inline-start: 2px; }
+  /* Plain's field has no edge of its own, so its words stand flush with the label over them. */
+  [data-material="plain"] :is(input, textarea)::placeholder { padding-inline-start: 0; }
 
   :focus-visible {
     outline: var(--focus-width) solid var(--focus);
@@ -3957,8 +3971,14 @@ textarea { border-radius: var(--radius-control); }
      alone (WCAG 1.4.1). A link that stands alone, a nav row or a list of results, is left as its words. One
      attribute's weight, enough to beat a reset's bare `a`; in the base layer, so a utility still wins. */
   :where([data-material="plain"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link {
+    color: var(--fg);
     text-decoration-line: underline;
-    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--underline);
+    text-underline-offset: 0.25em;
+  }
+  :where([data-material="plain"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link:hover {
+    text-decoration-color: currentColor;
   }
   /* Device's link is the ink (--accent-text is its --fg, plans/024), so in running text it is underlined, as Plain's
      is: orange is a hand on it, never words. */
@@ -3998,6 +4018,12 @@ textarea { border-radius: var(--radius-control); }
     background: var(--surface-1);
     border-radius: var(--radius-surface);
     box-shadow: inset 0 0 0 1px var(--raised-line, var(--line)), var(--highlight);
+  }
+  /* Plain has no cards: what a surface holds sits on the page, parted by space. A floating one keeps its ground and its
+     one line (.matter-glass). */
+  [data-material="plain"] .matter-raised {
+    background: transparent;
+    box-shadow: inset 0 0 0 0 transparent;
   }
 
   /* Device: a panel is the body itself and what floats is a plate of it: the same light down its face and the same
@@ -4458,3 +4484,441 @@ textarea { border-radius: var(--radius-control); }
 }
 
 [data-material="flat"] :is(:disabled, [aria-disabled="true"], [data-loading]) > [data-depth-light] { display: none; }
+
+/* Plain's page rules for parts with no body of its own. Outside the layers, so they win over the part's utilities. */
+/* A conversation is a page: the question is a heading, the answer stands under it, pairs part by space. */
+[data-material="plain"] [data-hook="person"] {
+  align-items: flex-start;
+}
+[data-material="plain"] [data-hook="said"] {
+  max-width: none;
+  padding: 0;
+  color: var(--fg);
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-leading);
+  font-weight: var(--weight-title);
+}
+[data-material="plain"] [data-from="user"] + [data-from] {
+  margin-top: -1.25rem;
+}
+[data-material="plain"] [data-from] + [data-from="user"] {
+  margin-top: -1rem;
+}
+/* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
+   initials side by side, one short space apart, so they read as one line of people. A presence mark stands at the foot of
+   its own letters; on a photo it keeps its corner, with the photo cut 2px round it. */
+[data-material="plain"] [data-depth-part="avatar"],
+[data-material="plain"] [data-depth-part="avatar"] > span,
+[data-material="plain"] [data-avatar-edge],
+[data-material="plain"] [data-avatar-group] > span {
+  border-radius: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"] > span:not([data-avatar-dot]) {
+  background: none;
+  color: var(--fg-muted);
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-more] {
+  background: none;
+  box-shadow: none;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) [data-avatar-edge] {
+  box-shadow: none;
+}
+[data-material="plain"] [data-avatar-media] [data-avatar-edge] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-material="plain"] [data-depth-part="avatar"] .matter-trim {
+  padding-right: 0;
+}
+[data-material="plain"] [data-avatar-group] {
+  gap: 0.5rem;
+}
+[data-material="plain"] [data-avatar-group] > span {
+  margin-left: 0;
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-group] :is([data-depth-part="avatar"]:not([data-avatar-media]), [data-avatar-more]) {
+  width: max-content;
+  min-width: 0;
+  padding-inline: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) {
+  min-width: max-content;
+  grid-auto-flow: column;
+  align-content: center;
+  justify-content: center;
+  column-gap: 2px;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) > span {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+}
+[data-material="plain"] [data-depth-part="avatar"] > [data-avatar-dot] {
+  align-self: end;
+}
+[data-material="plain"] [data-avatar-media][data-avatar-status] > span:not([data-avatar-dot]) {
+  --cut: max(10px, 27.3%);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - var(--cut)) 100% no-repeat;
+}
+/* A run's bar is the work going on, so it takes the working blue. */
+[data-material="plain"] [data-hook="run-fill"] {
+  background: var(--status-now-mark);
+}
+/* The picture is the card: its name and its price share the line under it. */
+[data-material="plain"] :has(> [data-hook="product-price"]) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+  padding-inline: 0;
+}
+[data-material="plain"] :has(> [data-hook="product-price"]) > p {
+  flex-basis: 100%;
+}
+/* Combobox: its field is Input's line, and a row under the hand or chosen is ink and heavier, never filled. */
+[data-material="plain"] [data-combobox-field] {
+  --plain-rule: var(--line-control);
+  --plain-rule-w: 1px;
+  border-radius: 0;
+  background: linear-gradient(var(--plain-rule), var(--plain-rule)) bottom / 100% var(--plain-rule-w) no-repeat;
+  box-shadow: inset 0 0 0 0 transparent;
+}
+[data-material="plain"] [data-combobox-field]:has(input:focus-visible) {
+  --plain-rule: var(--focus);
+  --plain-rule-w: 2px;
+}
+[data-material="plain"] [data-combobox-field][data-invalid] {
+  --plain-rule: var(--danger);
+  --plain-rule-w: 2px;
+}
+[data-material="plain"] [data-combobox-field][data-disabled] {
+  --plain-rule: var(--line);
+}
+[data-material="plain"] [data-combobox-field] input {
+  padding-inline-start: 0;
+}
+/* Each cross stands by its own word, and more space parts one word from the next. */
+[data-material="plain"] [data-combobox-field] > div {
+  column-gap: 1rem;
+}
+[data-material="plain"] [data-depth-float="combobox"] [role="option"]:is([data-active], [aria-selected="true"]) {
+  color: var(--fg);
+  font-weight: var(--weight-title);
+}
+[data-material="plain"] [data-depth-float="combobox"] [data-ring="true"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+/* Rule builder: the rule is a sentence. No frames, fills or rails; the join has its own column and each value is
+   underlined in ink. The handle and the cross show when the line is pointed at. */
+[data-material="plain"] [data-hook="rule-lead"] {
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-leading);
+}
+[data-material="plain"] [data-hook="rule-list"] {
+  gap: 0;
+  padding-inline-start: 0;
+}
+[data-material="plain"] [data-hook="rule-item"] {
+  padding-inline-start: var(--rule-indent, 2.75rem);
+}
+[data-material="plain"] [data-hook="rule-item"]::before,
+[data-material="plain"] [data-hook="rule-item"]::after {
+  content: none;
+}
+[data-material="plain"] [data-hook="rule-join"] {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.5rem;
+}
+[data-material="plain"] [data-hook="rule-item"] [role="group"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 0 transparent;
+  padding: 0;
+  gap: 0;
+}
+[data-material="plain"] [data-hook="rule-item"] [role="group"] > div:not([data-hook]) {
+  padding-inline: 0;
+}
+[data-material="plain"] [data-hook="rule-group-head"] {
+  min-height: 2.5rem;
+}
+[data-material="plain"] [data-hook="rule-group-head"] > p {
+  flex: 0 1 auto;
+}
+[data-material="plain"] [data-hook="rule-row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0;
+}
+[data-material="plain"] [data-hook="rule-row"] > * {
+  max-width: 100%;
+}
+/* The lock of a fixed line stands where a join would. The handle moves to the end, beside the cross. */
+[data-material="plain"] [data-hook="rule-row"] > span:first-child {
+  position: absolute;
+  inset-inline-start: calc(var(--rule-indent, 2.75rem) * -1);
+  justify-items: start;
+}
+[data-material="plain"] [data-hook="rule-row"] > button:first-child {
+  order: 1;
+}
+[data-material="plain"] [data-hook="rule-row"] > div:last-of-type:has(> button) {
+  order: 2;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-material="plain"] [data-hook="rule-item"] :is([data-hook="rule-row"], [data-hook="rule-group-head"]):not(:hover, :focus-within) > :is(button, div:last-child:has(> button:only-child)) {
+    opacity: 0;
+  }
+}
+/* A value you can change is a word with an ink line under it; the field's name is ink and the operator grey. */
+[data-material="plain"] [data-hook="rule-row"] :is([role="combobox"]:not(input), input) {
+  width: auto;
+  height: 2.5rem;
+  min-width: 0;
+  padding: 0;
+  field-sizing: content;
+  font-size: var(--type-body-size);
+}
+[data-material="plain"] [data-hook="rule-row"] [role="combobox"]:not(input) {
+  background: none;
+}
+[data-material="plain"] [data-hook="rule-row"] [role="combobox"]:not(input) > svg {
+  display: none;
+}
+[data-material="plain"] [data-hook="rule-row"] > div:has([role="combobox"]) span {
+  text-decoration-line: none;
+}
+/* The operator can be two letters long, so it reaches into the spaces beside it for a target, and moves nothing. */
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-hook]) {
+  margin-inline: -0.375rem;
+}
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-hook]) [role="combobox"] {
+  min-width: 1.5rem;
+  padding-inline: 0.375rem;
+  color: var(--fg-muted);
+}
+[data-material="plain"] [data-hook="rule-field"] {
+  margin-inline-end: 0.125rem;
+  color: var(--fg);
+}
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] [role="combobox"]:not(input) {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+[data-material="plain"] [data-hook="rule-row"] > p {
+  padding-inline: 0;
+  font-size: var(--type-body-size);
+}
+[data-material="plain"] [data-hook="rule-group-head"] > button:first-child {
+  order: 1;
+}
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] input:not([role="combobox"]) {
+  --plain-rule: var(--fg);
+  /* An empty number still has a line to press. */
+  min-width: 1.5rem;
+  height: 1.75rem;
+  margin-top: -2px;
+  background-position: 0 calc(100% - 0.25rem);
+}
+/* Several values are words in the line, each with its cross. */
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field] {
+  width: auto;
+  min-height: 2.5rem;
+  padding-block: 0;
+  --plain-rule-w: 0px;
+}
+/* The words open the list; the sentence needs no chevron. */
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field] > button {
+  display: none;
+}
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field]:has(input:focus-visible) {
+  --plain-rule-w: 2px;
+}
+[data-material="plain"] [data-hook="rule-value"] [data-combobox-field] [data-body="plain"] {
+  color: var(--fg);
+  font-size: var(--type-body-size);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+[data-material="plain"] [data-hook="rule-list"] ~ div {
+  padding-inline-start: var(--rule-indent, 2.75rem);
+}
+/* Under a finger the handle and the cross hold the line's end, so they never wrap under the words. The joins stand
+   closer, so a short condition keeps to one line on a phone. */
+@media (pointer: coarse) {
+  [data-material="plain"] {
+    --rule-indent: 2rem;
+  }
+  [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] input {
+    height: 1.5rem;
+  }
+  [data-material="plain"] [data-hook="rule-join"] {
+    top: 0.625rem;
+  }
+  [data-material="plain"] [data-hook="rule-row"],
+  [data-material="plain"] [data-hook="rule-group-head"] {
+    position: relative;
+    min-height: 2.75rem;
+  }
+  [data-material="plain"] :is([data-hook="rule-row"], [data-hook="rule-group-head"]):has(> button, > div > button[aria-label^="Remove"]) {
+    padding-inline-end: 5.5rem;
+  }
+  [data-material="plain"] [data-hook="rule-row"] > button:first-child,
+  [data-material="plain"] [data-hook="rule-group-head"] > button:first-child {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 2.75rem;
+  }
+  [data-material="plain"] [data-hook="rule-row"] > div:last-of-type:has(> button),
+  [data-material="plain"] [data-hook="rule-group-head"] > button:last-child {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+  }
+  /* Several values take a line of their own, under the handle and cross too, so no name is cut short. */
+  [data-material="plain"] [data-hook="rule-row"] > [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) {
+    flex: 0 0 calc(100% + 5.5rem);
+    max-width: none;
+    margin-inline-end: -5.5rem;
+  }
+  [data-material="plain"] [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) > *,
+  [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] {
+    width: 100%;
+  }
+  [data-material="plain"] [data-hook="rule-row"] :is([role="combobox"]:not(input), input:not([role="combobox"])) {
+    height: 2.75rem;
+  }
+}
+[data-material="plain"] [data-hook="rule-group-head"] + div {
+  padding-inline: 0;
+}
+/* No panels: code, a log and an empty state stand on the page, and a wide grid keeps only its row lines. */
+[data-material="plain"] :is(.matter-raised, .matter-paper) {
+  padding: 0;
+  box-shadow: inset 0 0 0 0 transparent;
+}
+[data-material="plain"] [data-hook="panel"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 0 transparent;
+}
+[data-material="plain"] [data-hook="panel-edge"] {
+  box-shadow: inset 0 0 0 0 transparent;
+}
+[data-material="plain"] [data-hook="cohort-region"] {
+  border-color: transparent;
+}
+[data-material="plain"] [data-hook="cohort-region"] :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+/* The answer is what a chat is read for, so it is in the ink, as the question is. */
+[data-material="plain"] [data-hook="answer"] {
+  color: var(--fg);
+}
+/* An action bar is one line of words under a hairline: the count at the start, the actions at the end. It keeps the
+   page's ground, because the list scrolls under it. */
+[data-material="plain"] [data-depth-float="action-bar"] {
+  width: 100%;
+  padding-inline: 0;
+}
+[data-material="plain"] [data-depth-float="action-bar"]::before {
+  box-shadow: inset 0 1px 0 var(--line-strong);
+}
+[data-material="plain"] [data-hook="action-bar-actions"] {
+  flex-grow: 0;
+  justify-content: flex-end;
+  margin-inline: auto 0;
+}
+/* Its cross ends where the line does. */
+[data-material="plain"] [data-hook="action-bar-actions"] > :last-child {
+  width: 2rem;
+  margin-inline-end: -0.5rem;
+}
+/* A tuning panel set in the page is rows on the page, parted by their lines. Only one that floats over the page keeps
+   the line round it. */
+[data-material="plain"] [data-hook="inspector"]:not([data-floating] *)::before {
+  content: none;
+}
+[data-material="plain"] [data-hook="inspector"]:not([data-floating] *) > [data-hook="inspector-head"] {
+  padding-inline-end: 0;
+}
+[data-material="plain"] [data-hook="inspector"]:not([data-floating] *) > [data-hook="inspector-head"] > :last-child {
+  margin-inline-end: -0.5rem;
+}
+[data-material="plain"] [data-hook="inspector"] [data-part="well"] {
+  padding: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 0 transparent;
+}
+/* Card picker: rows, not cards. A hairline parts them, and the chosen one is heavier with a check at its end. */
+[data-material="plain"] [data-hook="picker-card"] {
+  padding-inline: 0;
+  background: transparent;
+}
+[data-material="plain"] [data-hook="picker-card"] > [data-edge] {
+  border-width: 0 0 1px;
+  border-color: var(--line);
+}
+[data-material="plain"] [data-hook="picker-card"]:last-child > [data-edge] {
+  border-width: 0;
+}
+[data-material="plain"] [data-hook="picker-card"]:has(input[aria-invalid="true"]) > [data-edge] {
+  border-width: 0 0 1px;
+  border-color: var(--danger);
+}
+[data-material="plain"] [data-hook="picker-card"]:not(:has(input:checked)) [data-hook="picker-label"] {
+  font-weight: var(--weight);
+}
+[data-material="plain"] [data-hook="picker-picture"] {
+  width: 1.5rem;
+  justify-items: start;
+  background: transparent;
+}
+/* A card's pulled-in action row stands flush: Plain's words have no padding to hang out by. */
+[data-material="plain"] [data-hook="deployment-actions"] {
+  margin-inline: 0;
+  margin-bottom: 0;
+}
+/* The usage bar has square ends, as every line here. */
+[data-material="plain"] [data-hook="usage-bar"] {
+  border-radius: 0;
+}
+/* The booking calendar is square like the main one: the same chosen square, and no unseen pill pushing words in. */
+[data-material="plain"] [data-depth-part="booking-calendar"] button {
+  border-radius: 0;
+}
+[data-material="plain"] [data-hook="booking-change"] {
+  padding-inline: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--underline);
+  text-underline-offset: 0.3em;
+}
+[data-material="plain"] [data-depth-part="booking-calendar"] [data-book] {
+  background: transparent;
+  color: var(--fg);
+  text-decoration: underline 2px;
+  text-underline-offset: 0.4em;
+}
+[data-material="plain"] [data-depth-part="booking-calendar"] [data-book]:disabled {
+  color: var(--fg-disabled);
+  text-decoration-line: none;
+}
+/* The calendar's month sits in the middle of its panel. */
+[data-material="plain"] [data-hook="calendar"] {
+  margin-inline: auto;
+}
+/* A table that a divider follows drops its last line, so the two are one. */
+[data-material="plain"] :has(> hr) table:has(+ hr) tbody tr:last-child > *,
+[data-material="plain"] :has(> table + hr) > table tbody tr:last-child > *,
+[data-material="plain"] :has(+ hr) > table tbody tr:last-child > * {
+  border-bottom-width: 0;
+}

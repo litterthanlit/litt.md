@@ -22,7 +22,10 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["steps"],
   exports: ["Steps"],
-  usage: `import { Steps } from "@/components/steps";
+  usage: `import { useState } from "react";
+import { Steps } from "@/components/steps";
+
+const [step, setStep] = useState(1);
 
 <Steps
   label="Checkout"

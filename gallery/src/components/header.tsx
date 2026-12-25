@@ -1,5 +1,5 @@
 /**
- * Header: the site header. Sticky glass, a wordmark, a nav and right-aligned actions.
+ * Header: the site header. A sticky bar, a wordmark, a nav and right-aligned actions.
  *
  * - Surface: matter-glass on a sticky bar of --header-h, full-bleed so it sets rounded-none
  *   (.matter-glass carries the surface radius). It sticks at the safe-area inset, like the
@@ -95,7 +95,7 @@ const other =
   "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
-/** The sticky glass header. It sits at the top of the page, with content that scrolls under it. */
+/** The sticky header. It sits at the top of the page, with content that scrolls under it. */
 export function Header({
   wordmark,
   links,
@@ -111,7 +111,7 @@ export function Header({
   const draw = renderLink ?? ((l: HeaderLink, props: HeaderLinkProps) => <a href={l.href} {...props} />);
   return (
     /* Full-bleed, so no corners: .matter-glass carries the surface radius. */
-    <header className={"matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat],[data-material=matte]]:before:shadow-none " + className}>
+    <header className={"matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none in-[[data-material=flat],[data-material=matte]]:before:shadow-none in-[[data-material=plain]]:before:shadow-none! in-[[data-material=plain]]:before:border-b in-[[data-material=plain]]:before:border-line " + className}>
       {/* The bar is the container, so the layout follows the width it is given. */}
       <div className="@container">
         <div className="mx-auto flex h-(--header-h) max-w-wide items-center gap-4 px-gutter @min-[40rem]:gap-6">

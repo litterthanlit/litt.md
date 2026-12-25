@@ -7,15 +7,11 @@ import { DUSK_TIDE, OPEN_WATER, SERIES, SILK, SPRIG, type Plate } from "../plate
 
 export const meta: PageMeta = {
   id: "header",
-  title: "Glass header",
-  lede: "A sticky glass bar that folds when narrow.",
-  ledeByWorld: { flat: "A sticky navigation bar that folds when narrow." },
+  title: "Header",
+  lede: "A sticky bar that folds when narrow.",
   order: 6.01, group: "Navigation",
   summary:
-    "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
-  summaryByWorld: {
-    flat: "A sticky bar with a wordmark, a nav and your actions. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
-  },
+    "A sticky bar with a wordmark, a nav and your actions. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
   tiers: ["instant", "responsive"],
 };
 
@@ -37,28 +33,20 @@ import { Header } from "@/components/header";
   actions={<Button variant="primary">Start a project</Button>}
 />
 
-// With a router, draw the links with its Link and navigate from the menu too.
-// In Next.js these are functions, so build the header in a "use client" file.
-<Header
-  wordmark={<Link href="/">Matter Studio</Link>}
-  links={links}
-  renderLink={(link, props) => <Link href={link.href} {...props} />}
-  onNavigate={(link) => router.push(link.href)}
-/>
-
+// With a router, pass renderLink and onNavigate (in Next.js, from a "use client" file).
 // Keep a focused control or an in-page anchor from hiding under the bar:
 // <html className="scroll-pt-[calc(var(--header-h)+var(--space-6))]">`,
   use: [
     "The top of a site or an app, on every page: a wordmark, a few links and the main action.",
-    "Pages that scroll. Glass only earns its blur when content passes under it.",
+    "Pages that scroll, where a sticky bar keeps navigation within reach.",
     "Four to six short links. They show in the bar from 1024px wide, or from 640px with navFrom=\"sm\", and fold behind a menu button below that.",
     "A studio site, a docs site or the shell of a small app, where one bar can stay put while the page moves.",
     "A phone. The nav stays behind the menu button, which opens a dropdown beside it, and the bar stays at the top of the screen while the page scrolls under it.",
   ],
   skip: [
-    "A page that does not scroll, or has nothing behind the bar. Glass over a flat page is a gray box. Use a plain bar with a hairline.",
+    "A page that does not scroll, or has nothing behind the bar. Use a plain bar.",
     "More than six links, or links with children. Keep the main pages in the bar and add a Command menu to actions.",
-    "A bar inside a card, a panel or a dialog. Glass is only for surfaces that float over the page. Use Tabs or a row of Buttons.",
+    "A bar inside a card, a panel or a dialog. Use Tabs or a row of Buttons.",
     "Switching between views of one page. Use Tabs.",
   ],
   keyboard: [
@@ -78,38 +66,8 @@ import { Header } from "@/components/header";
     "The bar never hides on scroll and never moves out of reach: it sticks at the top, below the safe-area inset on a notched phone, so the menu button is always where the thumb expects it. Add viewport-fit=cover to your viewport meta tag for the inset to apply.",
     "A sticky bar can cover the control you tab to. Set scroll-padding-top on the scrolling element to the header height plus some air, as the usage note shows. The header cannot do it for you.",
     "Add a \"Skip to content\" link before the header. The header does not include one, because only you know where the content starts.",
-    "Under reduced transparency the glass becomes solid surface-1, and where backdrop-filter is missing it goes almost opaque, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
+    "Under reduced transparency the bar becomes solid surface-1, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
   ],
-  useByWorld: {
-    flat: [
-      "The top of a site or an app, on every page: a wordmark, a few links and the main action.",
-      "Pages that scroll, where a sticky bar keeps navigation within reach.",
-      "Four to six short links. They show in the bar from 1024px wide, or from 640px with navFrom=\"sm\", and fold behind a menu button below that.",
-      "A studio site, a docs site or the shell of a small app, where one bar can stay put while the page moves.",
-      "A phone. The nav stays behind the menu button, which opens a dropdown beside it, and the bar stays at the top of the screen while the page scrolls under it.",
-    ],
-  },
-  skipByWorld: {
-    flat: [
-      "A page that does not scroll, or has nothing behind the bar. Use a plain bar.",
-      "More than six links, or links with children. Keep the main pages in the bar and add a Command menu to actions.",
-      "A bar inside a card, a panel or a dialog. Use Tabs or a row of Buttons.",
-      "Switching between views of one page. Use Tabs.",
-    ],
-  },
-  a11yByWorld: {
-    flat: [
-      "The nav is a real <nav> with a name (navLabel, Main by default). Only one is ever visible: the link list in the bar, or the menu button when the bar folds. The other is display: none, so a screen reader never meets two. If a page has several headers, give each its own navLabel.",
-      "Links are real anchors, so they open in a new tab and work with the middle click. The current page gets aria-current=\"page\" and the selected segment's look: the full text color on its own fill, so it shows without relying on a hue. In the menu, the current row carries a check and says \"current page\" in hidden text.",
-      "Menu rows are menu items, not anchors: choosing one loads its page, or calls onNavigate when you pass it. A modifier key or a middle click does not open a row in a new tab, so keep important pages reachable from the page too.",
-      "The menu button is a real button named by menuLabel, and Radix sets aria-haspopup and aria-expanded. The menu is named by navLabel. Menu documents the rest of its keyboard and focus behavior.",
-      "Keyboard focus draws a 2px outline at a 2px offset on every link, the wordmark link and the buttons. Links are 32px tall with a mouse. On touch screens the links, the wordmark link and the menu button are all 44px tall, and a pressed link fills the way a hovered one does, because a finger has no hover. The menu button and its rows are 44px on every screen.",
-      "The bar never hides on scroll and never moves out of reach: it sticks at the top, below the safe-area inset on a notched phone, so the menu button is always where the thumb expects it. Add viewport-fit=cover to your viewport meta tag for the inset to apply.",
-      "A sticky bar can cover the control you tab to. Set scroll-padding-top on the scrolling element to the header height plus some air, as the usage note shows. The header cannot do it for you.",
-      "Add a \"Skip to content\" link before the header. The header does not include one, because only you know where the content starts.",
-      "Under reduced transparency the bar becomes solid surface-1, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
-    ],
-  },
 };
 
 /* ---------------------------------------------------------------- shared demo parts */
@@ -178,7 +136,7 @@ function Frame({
       aria-label={label}
       tabIndex={0}
       className={
-        "@container relative scroll-pt-[calc(var(--header-h)+var(--space-6))] w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+        "@container relative scroll-pt-[calc(var(--header-h)+var(--space-6))] w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=plain]]:border in-[[data-material=plain]]:border-line in-[[data-material=plain]]:shadow-none " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }
@@ -927,10 +885,10 @@ export default function HeaderPage() {
             title: "Take library",
             code: "LibraryDesktopDemo",
             caption:
-              "The take library a recorder syncs to, under a glass bar: the takes blur under it as you scroll. That is the one place glass belongs in a page: it floats over content. Hover a link and it takes an fg fill and brighter text on the instant tier. The glass itself never animates. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Import card is the ink key.",
+              "The take library a recorder syncs to, under a sticky bar: the takes pass under it as you scroll. Hover a link and it takes an fg fill and brighter text on the instant tier. The bar itself never animates. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Import card is the ink key.",
           },
         }}
-        caption="The bar is glass, so the page blurs under it as you scroll. That is the one place glass belongs in a page: it floats over content. Hover a link and it takes an fg fill and brighter text on the instant tier. The glass itself never animates. This site has four short links, so the nav shows from 640px wide (navFrom sm) and folds below that."
+        caption="The bar stays at the top while the page scrolls under it. Hover a link and it takes an fg fill and brighter text on the instant tier. The bar itself never animates. This site has four short links, so the nav shows from 640px wide (navFrom sm) and folds below that."
       >
         <DesktopDemo />
       </Stage>

@@ -24,16 +24,16 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["number-field"],
   exports: ["NumberField"],
-  usage: `import { NumberField } from "@/components/number-field";
+  usage: `import { useState } from "react";
+import { NumberField } from "@/components/number-field";
 
 const [seats, setSeats] = useState<number | null>(8);
 
 // Bounds and a step go in range. The unit sits after the number.
 <NumberField label="Seats" unit="seats" range={{ min: 1, max: 50 }} value={seats} onValueChange={setSeats} />
 
-// A step with decimals shows them. Leave the label out only where the row says what it is, and pass aria-label.
-<NumberField label="Temperature" range={{ min: 0, max: 1, step: 0.1 }} defaultValue={0.2} />
-<NumberField aria-label="Quantity of Linen shirt" range={{ min: 1, max: 10 }} defaultValue={1} />`,
+// A step with decimals shows them.
+<NumberField label="Temperature" range={{ min: 0, max: 1, step: 0.1 }} defaultValue={0.2} />`,
   use: [
     "A count or an amount someone adjusts by small steps: seats, a quantity, a limit, a retry count.",
     "A number with bounds that matter, where the field should say the limit and keep it inside them.",
@@ -64,7 +64,7 @@ const [seats, setSeats] = useState<number | null>(8);
 /** A line under a field that the field points at, for what the demo works out from the number. */
 function Line({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} className="min-h-5 px-1 text-small text-fg-subtle">
+    <p id={id} className="min-h-5 px-1 text-small text-fg-subtle in-[[data-material=plain]]:px-0">
       {children}
     </p>
   );

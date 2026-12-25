@@ -29,31 +29,27 @@ import { Button } from "@/components/button";
 import { Form, FormSection, type FormError } from "@/components/form";
 import { TextField } from "@/components/input";
 
-function ShippingAddress() {
-  const [errors, setErrors] = useState<FormError[]>([]);
-  const error = (id: string) => errors.find((e) => e.id === id)?.message;
+const [errors, setErrors] = useState<FormError[]>([]);
+const error = (id: string) => errors.find((e) => e.id === id)?.message;
 
-  return (
-    <Form
-      aria-label="Shipping address"
-      onSubmit={async (data) => {
-        const found: FormError[] = [];
-        if (!data.get("name")) found.push({ id: "name", message: "Add your full name" });
-        if (!data.get("street")) found.push({ id: "street", message: "Add a street" });
-        setErrors(found); // the same list the form shows, so each field says its own
-        if (found.length) return found;
-        await saveAddress(data);
-        return "Address saved.";
-      }}
-    >
-      <FormSection title="Shipping address" description="Where the first box goes.">
-        <TextField id="name" name="name" label="Full name" error={error("name")} />
-        <TextField id="street" name="street" label="Street" error={error("street")} />
-      </FormSection>
-      <Button type="submit" variant="primary">Save address</Button>
-    </Form>
-  );
-}`,
+<Form
+  aria-label="Shipping address"
+  onSubmit={async (data) => {
+    const found: FormError[] = [];
+    if (!data.get("name")) found.push({ id: "name", message: "Add your full name" });
+    if (!data.get("street")) found.push({ id: "street", message: "Add a street" });
+    setErrors(found); // the same list the form shows, so each field says its own
+    if (found.length) return found;
+    // save data here
+    return "Address saved.";
+  }}
+>
+  <FormSection title="Shipping address" description="Where the first box goes.">
+    <TextField id="name" name="name" label="Full name" error={error("name")} />
+    <TextField id="street" name="street" label="Street" error={error("street")} />
+  </FormSection>
+  <Button type="submit" variant="primary">Save address</Button>
+</Form>`,
   use: [
     "Any page of fields with one submit. Return the problems from onSubmit and the form names them at the top, or return the words that say it worked.",
     "A settings page with several groups of fields. Give each group a FormSection: a heading under a hairline, then its fields.",

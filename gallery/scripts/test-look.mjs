@@ -45,10 +45,10 @@ check(L.sameLook({ accent: "mono", material: "matte", fun: false }, L.GALLERY_LO
 const depth = L.materialOf("flat");
 check(depth.tagline.includes("Glass you can touch") && /press.*type.*slide/i.test(depth.foundations.light),
   "Depth describes glass for pressing, typing and sliding");
-check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Depth blue" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Link blue" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
-check(L.accentsIn("plain").map((a) => a.id).join() === "world,blue4,mono,pink", "Plain offers link blue first, then every other accent");
-check(L.encodeLook({ accent: "pink", material: "plain", fun: false }) === "pink-plain" && L.encodeLook(L.decodeLook("plain")) === "plain", "Plain spells -plain, and alone for link blue");
-check(JSON.stringify(L.lookAttributes({ accent: "world", material: "plain" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "plain" }), "Plain's own link blue is the material and nothing else");
+check(L.accentName("world", "press") === "Blue 4" && L.accentName("world", "flat") === "Depth blue" && L.accentName("world", "device") === "Monochrome with orange lamps" && L.accentName("world", "plain") === "Ink" && L.accentName("world", "rack") === "Yellow" && L.accentName("world", "heat") === "Amber", "each world names its own accent");
+check(L.accentsIn("plain").map((a) => a.id).join() === "world,blue4,mono,pink", "Plain offers its ink first, then every other accent");
+check(L.encodeLook({ accent: "pink", material: "plain", fun: false }) === "pink-plain" && L.encodeLook(L.decodeLook("plain")) === "plain", "Plain spells -plain, and alone for its own ink");
+check(JSON.stringify(L.lookAttributes({ accent: "world", material: "plain" }, false)) === JSON.stringify({ "data-theme": "light", "data-material": "plain" }), "Plain's own ink is the material and nothing else");
 check(L.accentsIn("press").map((a) => a.id).join() === "world,mono,pink" && L.accentsIn("flat").map((a) => a.id).join() === "world,blue4,mono,pink" && L.accentsIn("device").map((a) => a.id).join() === "world,blue4,mono,pink", "a picker offers the world's own first, then every other accent");
 check(L.decodeLook("pink-fun-flat") === null, "the material comes before the motion in a slug");
 check(L.decodeLook("pink-fun-device") === null && L.decodeLook("pink-flat-device") === null, "one material per slug, before the motion");

@@ -19,22 +19,16 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["price"],
   exports: ["Price", "PlanCard", "formatMoney", "multiplyMoney", "sumMoney", "savingOf"],
-  usage: `import { Price } from "@/components/price";
+  usage: `import { Price, PlanCard } from "@/components/price";
 
-// Money is an amount and a currency code: Shopify's MoneyV2 as it comes, { amount: "90.0", currencyCode: "EUR" }.
-<Price price={{ amount: "90.0", currencyCode: "EUR" }} />
+// Money is an amount and a currency code: Shopify's MoneyV2 as it comes. from says the lowest of several.
+<Price price={{ amount: "90.0", currencyCode: "EUR" }} from />
 
-// A product whose variants differ in price shows its lowest after "From".
-<Price price={{ amount: 100, currencyCode: "EUR" }} from />
-
-// A sale: the old price struck through, and on a product page the saving as a tag.
+// A sale: the old price struck through, and the saving as a tag. formatMoney gives the words alone.
 <Price price={{ amount: 108, currencyCode: "EUR" }} compareAt={{ amount: 145, currencyCode: "EUR" }} saving />
 
-// A plan: Depth's pricing card, with a Monthly/Yearly switch and a rolling figure.
-<PlanCard name="Studio" monthlyPrice={24} yearlyPrice={19} yearlyNote="Billed yearly · save 20%" features={["Unlimited sites", "Custom domains"]} />
-
-// Anywhere you need the words: "€12.50", "€90".
-formatMoney({ amount: 12.5, currencyCode: "EUR" });`,
+// A plan: a card with a Monthly/Yearly switch and a rolling figure.
+<PlanCard name="Studio" monthlyPrice={24} yearlyPrice={19} yearlyNote="Billed yearly · save 20%" features={["Unlimited sites", "Custom domains"]} />`,
   use: [
     "Any amount someone pays: a product, a variant, a cart line, a plan.",
     "A sale, where the old price matters to the choice. Pass compareAt; it shows only when it is higher.",

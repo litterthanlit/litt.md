@@ -113,7 +113,8 @@ export function SettingsMatteBody() {
         type="button"
         aria-disabled={studio.deleted || undefined}
         onClick={studio.ask}
-        className={pressable + " min-h-11 justify-self-start rounded-control text-body text-fg-muted [overflow-wrap:anywhere] " + inset + (studio.deleted ? " cursor-default" : " cursor-pointer")}
+        /* status-ok: destructive action. Its red word names what it does, not a state. */
+        className={pressable + " min-h-11 justify-self-start rounded-control text-body [overflow-wrap:anywhere] " + inset + (studio.deleted ? " cursor-default text-fg-muted" : " cursor-pointer text-danger")}
       >
         {studio.deleted ? `${STUDIO} deleted` : `Delete ${STUDIO}`}
       </button>

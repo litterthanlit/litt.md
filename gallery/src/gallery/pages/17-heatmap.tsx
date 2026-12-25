@@ -32,22 +32,13 @@ export const docs: PageDocs = {
 <Heatmap
   label="Page views per day"
   hue="teal"
-  cell={12}
-  columns={Array.from({ length: 31 }, (_, i) => \`day \${i + 1}\`)}
+  cell={16}
+  columns={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
   unit={["view", "views"]}
   rows={[
-    { label: "August", values: [812, 640, 1204 /* … */], total: "25,998" },
-    { label: "September", values: [903, 771, 698 /* … */], total: "24,310" },
+    { label: "Last week", values: [812, 640, 1204, 903, 771, 210, 0], total: "4,540" },
+    { label: "This week", values: [698, 955, 1010, 870, null, null, null], total: "3,533" },
   ]}
-/>
-
-// A year of weeks: seven rows, 53 columns, month names over the columns it starts in.
-<Heatmap
-  label="Deploys per day, last 53 weeks"
-  rows={weekdays}
-  columns={weeks}
-  columnTicks={[{ index: 0, label: "Oct" }, { index: 3, label: "Nov" } /* … */]}
-  unit={["deploy", "deploys"]}
 />`,
   use: [
     "A person needs to see where the weight sits in a long run of values: usage per day across a few months, deploys across a year, mail by hour of the week. The eye reads pattern before it reads numbers.",

@@ -40,11 +40,7 @@ export const docs: PageDocs = {
   {/* the page */}
 </AppShell>
 
-// With a router, draw each link yourself. It receives the same props as an anchor.
-<SidebarLink as={Link} href="/projects" current={pathname === "/projects"}>Projects</SidebarLink>
-
-// In a scrolling frame instead of a page, say how tall the window is so the sidebar can stick.
-<AppShell viewportHeight="34rem" … />`,
+// With a router, pass as={Link} to SidebarLink. In a scrolling frame, set viewportHeight.`,
   use: [
     "An app has a handful of top-level pages that people move between all day: overview, projects, clients, settings. A sidebar keeps them one click away.",
     "The pages are long. The sidebar column fills the page, and its links stay in view while the page scrolls.",
@@ -114,7 +110,7 @@ function Frame({ label, className = "", children }: { label: string; className?:
       aria-label={label}
       tabIndex={0}
       className={
-        "relative h-136 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=flat],[data-material=matte]]:outline-0 " +
+        "relative h-136 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=plain]]:outline-transparent in-[[data-material=plain]]:border in-[[data-material=plain]]:border-line in-[[data-material=flat],[data-material=matte]]:outline-0 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }

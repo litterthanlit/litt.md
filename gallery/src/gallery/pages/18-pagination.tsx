@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { StatusDot } from "@/components/icons";
+import { useMaterial } from "@/motion";
 import { Pagination } from "@/components/pagination";
 import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
@@ -21,19 +23,13 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { Pagination } from "@/components/pagination";
 
+const deploys = Array.from({ length: 57 }, (_, i) => \`Deploy \${57 - i}\`);
 // You hold the page. Pagination shows the range and reports where to go next.
 const [page, setPage] = useState(1);
-const rows = deploys.slice((page - 1) * 20, page * 20);
+const rows = deploys.slice((page - 1) * 10, page * 10);
 
-<Table label="Deploys" animateChanges>{/* the rows */}</Table>
-<Pagination
-  className="mt-4"
-  label="deploys"
-  page={page}
-  pageSize={20}
-  total={deploys.length}
-  onPageChange={setPage}
-/>`,
+<ul>{rows.map((name) => <li key={name}>{name}</li>)}</ul>
+<Pagination className="mt-4" label="deploys" page={page} pageSize={10} total={deploys.length} onPageChange={setPage} />`,
   use: [
     "A table or list has more rows than fit: deploys, invoices, clients. Show one page and say how many there are in all.",
     "Rows come from a server and each page is a request. Pagination only reports the next page, so you fetch it.",
@@ -81,6 +77,7 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
+  const plain = useMaterial() === "plain";
   const [page, setPage] = useState(1);
   const size = 5;
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
@@ -89,7 +86,15 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) =>
+        plain ? (
+          <span className="inline-flex items-center gap-2 capitalize">
+            <StatusDot tone={d.status === "building" ? "info" : TONE[d.status]} />
+            {d.status}
+          </span>
+        ) : (
+          <Tag status={TONE[d.status]}>{d.status}</Tag>
+        ) },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}

@@ -31,13 +31,12 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["card"],
   exports: ["Card", "CardCover", "CardBody", "CardTitle", "CardDescription", "CardLink", "CardProgress"],
-  usage: `import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
+  usage: `import { Card, CardBody, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
 
-// A linked card with a cover inset by 4px. The link wraps the title and stretches over the whole card.
-<Card cover="inset">
-  <CardCover>
-    <img src="/halden.png" alt="The Halden wordmark on a grid" className="size-full object-cover" />
-  </CardCover>
+const sent: number = 40;
+
+// A linked card. The link wraps the title and stretches over the whole card. CardCover adds a picture above.
+<Card>
   <CardBody>
     <CardTitle>
       <CardLink href="/work/halden-gallery">Halden Gallery</CardLink>
@@ -46,23 +45,12 @@ export const docs: PageDocs = {
   </CardBody>
 </Card>
 
-// No cover: the card pads 24px itself. Leave out CardLink and the card is not a link, and has no hover.
-<Card>
-  <CardBody>
-    <CardTitle>Next invoice</CardTitle>
-    <CardDescription>Sends on 1 Nov.</CardDescription>
-  </CardBody>
-</Card>
-
-// Anything else you can press inside a linked card needs relative, or the link covers it.
-<a href="https://halden.example" className="relative">Visit site</a>
-
 // A card that is one job. CardProgress says how far it has got, under the name.
 <Card>
   <CardBody>
     <CardTitle>Weekly report</CardTitle>
     <CardProgress value={sent} label="Weekly report" done={sent === 100}>
-      {sent === 100 ? "Four cost more than last month" : \`Reading eleven invoices, \${sent}%\`}
+      {\`Reading eleven invoices, \${sent}%\`}
     </CardProgress>
   </CardBody>
 </Card>`,
@@ -731,7 +719,7 @@ export default function CardPage() {
               demo: <OneCardDemo />,
               code: "OneCardDemo",
               caption:
-                "A square sheet inside a hairline, with a second hairline under its cover. The title is an underlined link, and its line thickens under the pointer; the card has no fill to move. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
+                "A cover with its words under it, on the page itself, with no box and no fill. The title is an underlined link, and its line thickens under the pointer. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
             },
           }}
           caption="Hover the card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link."

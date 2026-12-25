@@ -36,23 +36,21 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["button", "icons"],
   exports: ["Button", "Spinner", "CopyButton"],
-  usage: `import { Button } from "@/components/button";
-import { PlusIcon, SettingsIcon } from "@/components/icons";
+  usage: `import { useState } from "react";
+import { Button, CopyButton } from "@/components/button";
+import { PlusIcon, SettingsIcon, TrashIcon } from "@/components/icons";
 
-<Button variant="primary" onClick={save}>Save changes</Button>
+const [saved, setSaved] = useState(false);
+
+<Button variant="primary" onClick={() => setSaved(true)}>{saved ? "Saved" : "Save changes"}</Button>
 <Button icon={<PlusIcon />}>New project</Button>
-<Button><PlusIcon /> New project</Button> {/* the same: an icon child sits beside the label */}
 <Button variant="ghost" aria-label="Settings" icon={<SettingsIcon />} /> {/* an icon and no words: an icon-only button */}
-<Button pending={saving}>Export</Button>
-<Button variant="primary" keys="⌘↵" onClick={save}>Save changes</Button>
 
-// A destructive action is a block with red words. In a dialog's footer the same variant is the confirm,
-// the one red fill, and it stays flat while it is disabled (see Dialog).
+// A destructive action is a block with red words. In a dialog's footer the same variant is the confirm (see Dialog).
 <Button variant="danger" icon={<TrashIcon />}>Delete project</Button>
 
-// A key that copies a command, beside the line that shows it. Press it and the line says Copied.
-<CopyButton text="npx shadcn@latest add https://matterui.dev/r/button.json" />
-<CopyButton text={"curl -H 'Authorization: Bearer $KEY' https://api.halden.studio/v1/projects"} command="curl api.halden.studio/v1/projects" />`,
+// A key that copies a command. Press it and the line says Copied.
+<CopyButton text="npx shadcn@latest add https://matterui.dev/r/button.json" />`,
   use: [
     "A person does something: save, create, send, start a project.",
     "The main action in a view. Make it primary, because one action per view takes the primary fill.",
@@ -579,6 +577,11 @@ export default function ButtonPage() {
         caption="A destructive action is the secondary block with its words in the danger color, so the red word is the only loud thing. It is not filled red and has no glow. Disabled, it lies flat and loses the red. The one red fill is the confirm of the dialog that asks: the same variant, in the dialog's footer. Open the Dialog page to see it light up."
         code="DangerDemo"
         byWorld={{
+          plain: {
+            demo: <RollbackDangerDemo />,
+            code: "RollbackDangerDemo",
+            caption: "A destructive action is its words in the danger color, underlined, so the red word is the only loud thing. Disabled, it goes grey, loses the line and the red.",
+          },
           press: {
             demo: <RollbackDangerDemo />,
             code: "RollbackDangerDemo",

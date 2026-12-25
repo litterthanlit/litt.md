@@ -21,31 +21,23 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["combobox"],
   exports: ["Combobox"],
-  usage: `import { Combobox } from "@/components/combobox";
+  usage: `import { useState } from "react";
+import { Combobox } from "@/components/combobox";
 
 const CLIENTS = [
   { value: "marlow-labs", label: "Marlow Labs", group: "Retainers" },
   { value: "grotta-type", label: "Grotta Type", group: "Retainers" },
   { value: "zurich-opera", label: "Zürich Opera House", group: "Past clients" },
-  // …
 ];
+const TOOLS = [{ value: "framer", label: "Framer" }, { value: "sanity", label: "Sanity" }, { value: "next", label: "Next.js" }];
 
 // One value is a string, "" while nothing is picked. Pass name and a form sends it.
 const [client, setClient] = useState("");
-<Combobox label="Client" name="client" options={CLIENTS} value={client} onValueChange={setClient} />
-
 // Several values are an array. Up to three sit in the field as Tags, more fold into words ("Four chosen").
 const [stack, setStack] = useState(["framer", "sanity"]);
-<Combobox multiple label="Stack" options={FRAMEWORKS} value={stack} onValueChange={setStack} />
 
-// Options can also come as groups. An error is yours to say: mark the field and link your message.
-<Combobox
-  label="Reviewer"
-  options={[{ label: "Design", options: DESIGNERS }, { label: "Engineering", options: ENGINEERS }]}
-  aria-invalid
-  aria-describedby="reviewer-error"
-/>
-<p id="reviewer-error">Choose who reviews the preview.</p>`,
+<Combobox label="Client" name="client" options={CLIENTS} value={client} onValueChange={setClient} />
+<Combobox multiple label="Stack" options={TOOLS} value={stack} onValueChange={setStack} />`,
   use: [
     "One value from a list too long to scan: a client, a teammate, a Framer site. A person types a few letters instead of scrolling.",
     "Several values from a known list, such as the frameworks a site is built with. Pass multiple, and the picks become Tags.",

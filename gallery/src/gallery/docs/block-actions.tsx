@@ -1,6 +1,7 @@
 /**
  * A block page's actions, without the docs data a component page loads: Copy install beside the title, the commands under
- * Install, and its source on GitHub beside About. The commands themselves are InstallSteps, which a part's page draws too.
+ * Install with a screen's usage after them, and its source on GitHub beside About. The commands themselves are
+ * InstallSteps, which a part's page draws too.
  */
 import type { ReactNode } from "react";
 import { ArrowUpRightIcon, ChevronDownIcon } from "@/components/icons";
@@ -99,7 +100,7 @@ export function ShortNames({ command, world }: { command: string; world: Materia
   );
 }
 
-export default function BlockActions({ block, show }: { block: string; show: "copy" | "command" | "source" }) {
+export default function BlockActions({ block, show, usage }: { block: string; show: "copy" | "command" | "source"; usage?: string }) {
   const world = worldPageOf(location.pathname, location.hash);
   if (show === "copy") return <CopyInstall command={installCommand(block, world?.id)} world={world?.id} />;
   if (show === "command")
@@ -113,6 +114,12 @@ export default function BlockActions({ block, show }: { block: string; show: "co
             <ShortNames command={`npx shadcn@latest add @matter/${block}`} world={world} />
           </InstallSteps>
         </section>
+        {usage && (
+          <section aria-labelledby="usage" className="grid content-start gap-4">
+            <h2 id="usage" className="scroll-mt-24">Usage</h2>
+            <CodeBlock code={usage} label="Usage code" className="doc-example" />
+          </section>
+        )}
       </div>
     );
   return (

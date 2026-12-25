@@ -19,23 +19,16 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["color-picker"],
   exports: ["ColorPicker", "ColorPanel", "describeColor", "getContrastInk"],
-  usage: `import { ColorPicker, ColorPanel, getContrastInk } from "@/components/color-picker";
+  usage: `import { useState } from "react";
+import { ColorPicker, getContrastInk } from "@/components/color-picker";
 
 // A field in a form. A form gets the hex under name.
 const [brand, setBrand] = useState<string | null>(null);
-<ColorPicker
-  label="Brand color"
-  name="brand"
-  value={brand}
-  onValueChange={setBrand}
-  swatches={palette} // [{ label: "Atelier blue", value: hex }, …]
-/>
 
-// The panel on its own, in the page.
-<ColorPanel label="Cover color" value={cover} onValueChange={setCover} />
+<ColorPicker label="Brand color" name="brand" value={brand} onValueChange={setBrand} />
 
 // Text on the user's color: black or white, whichever reads.
-<div style={{ backgroundColor: brand, color: getContrastInk(brand) }}>Atelier Nord</div>`,
+{brand && <div style={{ backgroundColor: brand, color: getContrastInk(brand) }}>Atelier Nord</div>}`,
   use: [
     "A color that belongs to the person's content, not to the interface: a brand color, a project's cover, a label they made.",
     "People should feel their way to a color and also be able to paste one. The hex field takes three or six digits, with or without the hash.",

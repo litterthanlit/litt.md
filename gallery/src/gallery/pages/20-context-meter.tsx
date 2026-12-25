@@ -26,8 +26,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["context-meter"],
   exports: ["ContextMeter"],
-  usage: `import { useState } from "react";
-import { ContextMeter } from "@/components/context-meter";
+  usage: `import { ContextMeter } from "@/components/context-meter";
 
 <ContextMeter
   limit={1000000}
@@ -35,7 +34,7 @@ import { ContextMeter } from "@/components/context-meter";
     { name: "Files", tokens: 380000 },
     { name: "Conversation", tokens: 200000 },
   ]}
-  onCompact={compact}
+  onCompact={() => console.log("compact")}
 />`,
   use: ["An agent or a crew sharing one context window, where what filled it explains what to drop."],
   skip: ["Monthly spend or a plan's quota. Use Allowance in the Usage block.", "Progress on a finite task. Use Progress."],
