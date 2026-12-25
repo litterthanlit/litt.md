@@ -449,7 +449,7 @@ export default function RunListPage() {
         <ReleasesDemo />
       </Stage>
 
-      <TryIt of="RunList" component={TryRunList} props={{ label: "Runs" }} controls={["label"]} />
+      <TryIt lead={false} of="RunList" component={TryRunList} props={{ label: "Runs" }} controls={["label"]} />
     </Page>
   );
 }

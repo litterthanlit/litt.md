@@ -187,7 +187,7 @@ export default function FileDropPage() {
         <OneFileDemo />
       </Stage>
 
-      <TryIt of="FileDrop" component={FileDrop} props={{ label: "Supplier invoices", accept: [".pdf"], maxSize: 10 * 1024 * 1024, onFiles: () => {}, className: "w-full max-w-md" }} controls={["multiple", "disabled"]} />
+      <TryIt lead={false} of="FileDrop" component={FileDrop} props={{ label: "Supplier invoices", accept: [".pdf"], maxSize: 10 * 1024 * 1024, onFiles: () => {}, className: "w-full max-w-md" }} controls={["multiple", "disabled"]} />
     </Page>
   );
 }

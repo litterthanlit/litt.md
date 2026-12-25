@@ -230,7 +230,7 @@ export default function PricePage() {
         </>
       )}
 
-      <TryIt of="Price" component={Price} props={{ price: eur(145), compareAt: eur(180) }} />
+      <TryIt of="Price" component={Price} props={{ price: eur(145), compareAt: eur(180), saving: true }} />
     </Page>
   );
 }

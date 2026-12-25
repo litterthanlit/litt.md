@@ -4,7 +4,8 @@
  *
  * - Loud: the word. Grey words on a soft tint, no border, and no icon unless it is a status mark.
  * - A status tag puts its mark beside the word; the colour is only on the mark, and the word says the status (R5), so
- *   colour never carries it alone. The status set is the tokens' own: success, warning and danger, plus neutral.
+ *   colour never carries it alone. The status set is the tokens' own: success, info (under way, such as In review),
+ *   warning and danger, plus neutral. Keep warning for what needs the person.
  * - A removable tag (`onRemove`) shows its × when reached for: on hover or focus, and always on a touch screen. The ×
  *   is a real button named for its tag ("Remove Billing"), 24px under a mouse and 44px on a coarse pointer, as its own
  *   box. In a field, Backspace removes the last one: that key belongs to the field that holds the tags.
@@ -27,7 +28,7 @@ import { TagMatteBody } from "@/worlds/matte/tag";
 import { TagPlainBody } from "@/worlds/plain/tag";
 import { TagRackBody } from "@/worlds/rack/tag";
 
-export type TagStatus = "success" | "warning" | "danger" | "neutral";
+export type TagStatus = "success" | "info" | "warning" | "danger" | "neutral";
 
 export type TagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** The word. Keep it to a word or two, because a tag never wraps. */

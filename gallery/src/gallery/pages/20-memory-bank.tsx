@@ -82,6 +82,7 @@ export default function MemoryBankPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="MemoryBank"
         component={MemoryBank}
         props={{ title: "Memory bank", capacity: 12 }}

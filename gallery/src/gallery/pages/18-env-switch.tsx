@@ -92,6 +92,7 @@ export default function EnvSwitchPage() {
         <PreviewEnvDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="EnvSwitch"
         component={EnvSwitch}
         props={{ defaultValue: "prod" }}

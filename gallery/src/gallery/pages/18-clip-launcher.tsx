@@ -127,6 +127,7 @@ export default function ClipLauncherPage() {
         <CompactLiveSetDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="ClipLauncher"
         component={ClipLauncher}
         props={{ title: "Ghost town · Session", bpm: 124, className: "max-w-3xl" }}

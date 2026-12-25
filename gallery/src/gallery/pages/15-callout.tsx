@@ -73,12 +73,12 @@ function TonesDemo() {
   );
 }
 
-function RenewalDemo() {
+function RenewalDemo({ tone = "warning" }: { tone?: "neutral" | "warning" }) {
   const [open, setOpen] = useState(true);
   if (!open) return <p className="text-small text-fg-subtle">Dismissed. The callout is gone from the page.</p>;
   return (
     <div className="w-fit max-w-full">
-      <Callout tone="warning" title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setOpen(false)}>
+      <Callout tone={tone} title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setOpen(false)}>
         Switch to monthly billing before then if the studio is slowing down.
       </Callout>
     </div>
@@ -170,6 +170,14 @@ export default function CalloutPage() {
             ),
             code: "FormatCardDemo",
           },
+          /* A renewal goes ahead by itself, and Matte keeps yellow for what needs you. */
+          matte: {
+            demo: (
+              <div key={renewalKey} className="grid w-full justify-items-center">
+                <RenewalDemo tone="neutral" />
+              </div>
+            ),
+          },
         }}
         onReplay={showRenewal}
         replayLabel="Show again"
@@ -200,7 +208,7 @@ export default function CalloutPage() {
         <ArriveDemo />
       </Stage>
 
-      <TryIt of="Callout" component={Callout} props={{ title: "The deploy to atelier-nord.com is queued.", children: "It starts when the build for Marlow Labs finishes." }} controls={["title", "tone"]} />
+      <TryIt of="Callout" component={Callout} props={{ tone: "warning", title: "Your card expires on 31 January.", children: "Add a new one before then to keep atelier-nord.com live." }} controls={["title", "tone"]} />
     </Page>
   );
 }

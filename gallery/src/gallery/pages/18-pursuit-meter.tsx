@@ -86,6 +86,7 @@ export default function PursuitMeterPage() {
         <StatesDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="PursuitMeter"
         component={PursuitMeter}
         props={{ label: "Rockport PD", defaultLevel: 3, bounty: 142500, className: "max-w-md" }}

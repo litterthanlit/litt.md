@@ -1,13 +1,13 @@
 /**
  * A part's page is one layout in every world: its name and one sentence, the live part, Install, when to use it and
- * when not, props, then the rest one link away (jump-row.tsx). Variants and Try it sit under the lead stage, closed.
+ * when not, props, then the rest one link away (jump-row.tsx). The lead stage holds the knobs where a page has a TryIt, or a Try it button that opens them (Button); Variants sit under it, closed.
  * A page's stage or tile can draw a different demo per world (`byWorld` on Stage, `tileByWorld` on Page): the same
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
 import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import { DeviceProvider, StillMotion, useFun, useMotionDial, type Tier } from "@/motion";
+import { DeviceProvider, StillMotion, useFun, useMaterial, useMotionDial, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
@@ -338,37 +338,45 @@ const PageIdContext = createContext<string | null>(null);
 
 /**
  * Variants: whether it is open, the id each slot's region takes, and how many slots and
- * stages the page has. The lead stage (slot 0) draws the buttons; later stages start hidden. Try it opens on its own.
+ * stages the page has. The lead stage (slot 0) draws the button; later stages start hidden. `tryIt` is set on a page
+ * whose own demo leads with the knobs one press away (TryIt's `lead` is "button"): the lead draws its button, and its panel opens right under the lead.
  */
 type VariantsState = {
-  playground?: { id: string; expanded: boolean; toggle: () => void };
   open: boolean;
   toggle: () => void;
   idOf: (slot: number) => string;
   slots: number;
   stages: number;
+  tryIt?: { id: string; open: boolean; toggle: () => void; props: import("./docs/try-it").TryItProps };
 };
 const VariantsContext = createContext<VariantsState | null>(null);
 
-/** Internal: where a Stage or Try it sits on its page, set by Page (withSlots). 0 is the lead. */
+/** Internal: where a Stage sits on its page, set by Page (withSlots). 0 is the lead. */
 type Slotted = { slot?: number };
-type SlotCount = { slot: number; stages: number; trySlot?: number };
+type SlotCount = { slot: number; stages: number; knobs?: Inspected["tryIt"] };
 
 /**
- * The page's children with each Stage and Try it numbered in reading order (the first Stage is 0, the lead), through
- * fragments and wrappers (a Toaster) as firstDemo looks. The tree keeps its shape, so a wrapper still mounts once.
+ * The page's children with each Stage numbered in reading order (the first is 0, the lead), through fragments and
+ * wrappers (a Toaster) as firstDemo looks. The tree keeps its shape, so a wrapper still mounts once. With a TryIt
+ * on the page, the lead is its KnobStage, the first Stage's own demo follows as the first variant, and the TryIt
+ * itself leaves where it stood.
  */
 function withSlots(children: ReactNode, next: SlotCount): ReactNode {
   return Children.map(children, (child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+    if (child.type === TryIt) return null;
     if (child.type === Stage) {
+      const lead =
+        next.stages === 0 && next.knobs ? (
+          <KnobStage title={(child.props as unknown as StageProps).title} knobs={next.knobs} />
+        ) : null;
+      if (lead) {
+        next.slot++;
+        next.stages++;
+      }
       next.stages++;
-      return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
-    }
-    /* A Try it before the first Stage stays in the open: the lead's disclosure could never reach it. */
-    if (child.type === TryIt && next.stages > 0) {
-      next.trySlot = next.slot;
-      return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
+      const stage = cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
+      return lead ? <>{lead}{stage}</> : stage;
     }
     if (child.props.children === undefined) return child;
     const inner = withSlots(child.props.children, next);
@@ -432,14 +440,13 @@ export function Page({
     if (tile !== undefined) return <>{tile}</>;
   }
   if (preview) return <>{firstDemo(children, world)}</>;
-  const count: SlotCount = { slot: 0, stages: 0 };
+  const knobs = findTryIt(children);
+  const count: SlotCount = { slot: 0, stages: 0, knobs: knobs?.lead === undefined || knobs.lead === true ? knobs : undefined };
   const slotted = withSlots(children, count);
   const idOf = (slot: number) => `${base}-slot-${slot}`;
   const variants: VariantsState = {
     open, toggle: () => setOpen(o => !o), idOf, slots: count.slot, stages: count.stages,
-    playground: count.trySlot !== undefined
-      ? { id: idOf(count.trySlot), expanded: trying, toggle: () => setTrying(t => !t) }
-      : undefined,
+    tryIt: knobs?.lead === "button" ? { id: `${base}-try`, open: trying, toggle: () => setTrying(o => !o), props: knobs } : undefined,
   };
   const later = (node: ReactNode, room = "h-control-sm") => <Suspense fallback={<div aria-hidden="true" className={room} />}>{node}</Suspense>;
   return (
@@ -522,15 +529,35 @@ const stayPut = (e: MouseEvent) => {
   if (e.target instanceof Element && e.target.closest("a[href]")) e.preventDefault();
 };
 
+/* Matte sets an app as a white window on a grey mat: the mat, then the window on it, whose corner is the mat's less the gap. */
+export const MAT = "rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-3";
+export const MAT_WINDOW =
+  "in-[[data-material=matte]]:rounded-well in-[[data-material=matte]]:shadow-[0_0_0_1px_var(--line)] " +
+  "sm:in-[[data-material=matte]]:rounded-[calc(var(--radius-surface)-0.75rem)]"; // matter-allow: the mat's corner less its 12px gap, so the two share one centre
+
 /**
  * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
  * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
  * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
- * page keeps its one main and h1.
+ * page keeps its one main and h1. `window` is for a screen that paints its own white: under Matte it sits on the
+ * mat instead.
  */
-export function AppFrame({ label, phone = false, bare = false, className = "", children }: { label: string; phone?: boolean; bare?: boolean; className?: string; children: ReactNode }) {
-  const frame = (
+export function AppFrame({ label, phone = false, bare = false, window = false, className = "", children }: { label: string; phone?: boolean; bare?: boolean; window?: boolean; className?: string; children: ReactNode }) {
+  const inset = useMaterial() === "matte" && window;
+  const frame = inset ? (
+    <div data-screen-frame={phone ? "phone" : ""} className={MAT + " flex h-176 w-full flex-col " + className}>
+      <div
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        onClickCapture={stayPut}
+        className={MAT_WINDOW + " min-h-0 w-full flex-1 overflow-y-auto overscroll-contain bg-surface-1 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"}
+      >
+        <Framed>{children}</Framed>
+      </div>
+    </div>
+  ) : (
     <div
       role="region"
       aria-label={label}
@@ -595,23 +622,32 @@ const LazyTryIt = lazy(() => import("./docs/try-it").then((m) => ({ default: m.T
 
 /**
  * The component beside controls for its props, and the JSX for what you set (docs/try-it.tsx). Put it after a
- * page's stages. The controls come from the prop types in the generated docs, so name the export (`of`), pass the
- * component, and pass the props it always needs (`props`), such as its children or a label.
+ * page's stages. Page moves it into the first stage's place and puts that stage's own demo under Variants. With
+ * `lead` "button" the page's own demo leads and Try it, under it, opens this; with `lead` false only the viewer shows it. The
+ * controls come from the prop types in the generated docs, so name the export (`of`), pass the component, and pass
+ * the props it always needs (`props`), such as its children or a label.
  */
-export function TryIt({ slot, ...props }: import("./docs/try-it").TryItProps & Slotted) {
-  const variants = useContext(VariantsContext);
-  const body = (
-    <Suspense fallback={<div aria-hidden="true" className="min-h-80" />}>
+export function TryIt(props: import("./docs/try-it").TryItProps) {
+  const world = useContext(WorldContext);
+  /* The stage's own ground at about its size, so the page under it does not jump as the knobs load. */
+  return (
+    <Suspense fallback={<div aria-hidden="true" data-demo-box="" className={stageGround(world) + " order-1 min-h-140 w-full sm:min-h-80"} />}>
       <LazyTryIt {...props} />
     </Suspense>
   );
-  /* Try it has its own button, so its controls open without every variant. */
-  if (!variants || slot === undefined) return body;
-  const expanded = variants.playground?.expanded ?? variants.open;
+}
+
+/** The lead stage of a part that has a TryIt: the part with its knobs, and Variants under it. */
+function KnobStage({ title, knobs }: { title: string; knobs: import("./docs/try-it").TryItProps }) {
+  const variants = useContext(VariantsContext)!;
   return (
-    <div id={variants.idOf(slot)} hidden={!expanded} className="grid">
-      {expanded && body}
-    </div>
+    <section data-arrive="stage" data-knobs="" aria-label={`${title}, example`} className={STAGE_ROWS}>
+      <TryIt {...knobs} />
+      <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
+        <VariantsButton variants={variants} />
+      </div>
+      <div id={variants.idOf(0)} hidden={!variants.open} />
+    </section>
   );
 }
 
@@ -679,13 +715,17 @@ function useReveal() {
   };
 }
 
+const DISCLOSE =
+  "group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md";
+const DISCLOSE_TURN = "transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180";
+
 /**
  * The quiet disclosure under the lead stage: one real button with aria-expanded, controlling the lead's caption and
- * every later Stage and Try it on the page. "Variants" when there are other stages, "Notes" when there is only the
+ * every later Stage on the page. "Variants" when there are other stages, "Notes" when there is only the
  * caption. The chevron turns half a turn on the responsive tier, as the Accordion's does; what it opens appears at once.
  */
 function VariantsButton({ variants }: { variants: VariantsState }) {
-  const ids = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k)).filter(id => id !== variants.playground?.id);
+  const ids = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k));
   const controls = ids.join(" ");
   const more = variants.stages - 1;
   const reveal = useReveal();
@@ -700,10 +740,31 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
         if (variants.open) variants.toggle();
         else reveal(e.currentTarget, ids[1] ?? ids[0]!, variants.toggle);
       }}
-      className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
+      className={DISCLOSE}
     >
       {more > 0 ? "Variants" : "Notes"}
-      <ChevronDownIcon className="transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180" />
+      <ChevronDownIcon className={DISCLOSE_TURN} />
+    </button>
+  );
+}
+
+/** Try it beside Variants, on a page whose own demo leads. The two open on their own. */
+function TryItButton({ tryIt }: { tryIt: NonNullable<VariantsState["tryIt"]> }) {
+  const reveal = useReveal();
+  return (
+    <button
+      type="button"
+      data-try-toggle=""
+      aria-expanded={tryIt.open}
+      aria-controls={tryIt.id}
+      onClick={(e) => {
+        if (tryIt.open) tryIt.toggle();
+        else reveal(e.currentTarget, tryIt.id, tryIt.toggle);
+      }}
+      className={DISCLOSE}
+    >
+      Try it
+      <ChevronDownIcon className={DISCLOSE_TURN} />
     </button>
   );
 }
@@ -719,9 +780,8 @@ export function Stage(props: StageProps) {
   const world = useContext(WorldContext);
   const variants = useContext(VariantsContext);
   const [view, setView] = useState<View>("preview");
-  const reveal = useReveal();
   const { title, caption, onReplay, replayLabel = "Replay", size = "md", align = "center", code, children, slot } = inWorldOf(props, world);
-  const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
+  const place = align === "center" ? "place-items-center" : align === "start" ? "items-start justify-items-center" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
   if (preview === "mosaic") return <MosaicPiece title={title} size={size} place={place} onReplay={onReplay} replayLabel={replayLabel}>{children}</MosaicPiece>;
 
@@ -818,25 +878,24 @@ export function Stage(props: StageProps) {
       <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center gap-6" data-demo-tools="">
             <VariantsButton variants={variants} />
-            {variants.playground && (
-              <button type="button" className="matter-target relative" data-try-toggle=""
-                aria-expanded={variants.playground.expanded} aria-controls={variants.playground.id}
-                onClick={(e) => {
-                  const { id: panel, expanded, toggle } = variants.playground!;
-                  if (expanded) toggle();
-                  else reveal(e.currentTarget, panel, toggle);
-                }}>
-                Try it <ChevronDownIcon />
-              </button>
-            )}
+            {variants.tryIt && <TryItButton tryIt={variants.tryIt} />}
           </div>
         )}
         {/* The full row is the wrapper's, so the caption never stands beside the tools; its own measure is inside. */}
         {variants && id && (
           <div id={id} hidden={!open} className="order-4 w-full">
             <p className="max-w-[65ch] text-small text-fg-subtle">{caption}</p>
+          </div>
+        )}
+        {variants?.tryIt && (
+          <div id={variants.tryIt.id} hidden={!variants.tryIt.open} className="order-5 w-full">
+            {variants.tryIt.open && (
+              <div className={STAGE_ROWS + " pt-3"}>
+                <TryIt {...variants.tryIt.props} />
+              </div>
+            )}
           </div>
         )}
       </section>

@@ -355,7 +355,7 @@ type SitePageName = (typeof SITE_PAGES)[number];
 
 const SITE_POSTS = [
   ["Open water", "Spring series · published 2 days ago · 612 readers this week."],
-  ["Notes on a slow shutter", "A draft, 6 min read. Last edited this morning."],
+  ["Notes on a slow brush", "A draft, 6 min read. Last edited this morning."],
   ["Dusk tide", "Spring series · published last week · 341 readers."],
   ["Issue 14", "The last of the spring series. Goes out Friday at 9:00."],
   ["What the garden did", "The garden · published in October · 188 readers."],

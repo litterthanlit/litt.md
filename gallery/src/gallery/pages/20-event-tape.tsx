@@ -107,6 +107,7 @@ export default function EventTapePage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="EventTape"
         component={EventTape}
         props={{ title: "Event tape", defaultSelectedId: "e3", defaultExpanded: true }}

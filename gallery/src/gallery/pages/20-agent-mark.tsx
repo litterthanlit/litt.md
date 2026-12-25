@@ -229,6 +229,7 @@ export default function AgentMarkPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="AgentMark"
         component={AgentMark}
         props={{ agent: "vesper", size: 48, state: "working" }}
