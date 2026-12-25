@@ -124,6 +124,8 @@ for (const [id, item] of items) {
     }
   }
 }
+// light-dark() reads color-scheme, which an app without the setup may not set: the colour is then blank, or day's at night.
+for (const [id, item] of items) if (id.startsWith("matte/") && JSON.stringify([item.css, item.cssVars, item.files]).includes("light-dark(")) broken.push(`${id}: uses light-dark(), so give it a day and a night token instead`);
 const foreign = JSON.stringify(items.get("matte/matter").css).match(/"--matter-(?:device|plain|rack|heat)-[\w-]+":/g);
 if (foreign) broken.push(`matte/matter: declares ${foreign.length} tokens of other worlds`);
 
