@@ -5,7 +5,8 @@
  * Matter, a studio's agent, fixes a failing build while you watch. At any moment the screen holds the work, one sentence
  * and one thing to do. Everything behind the sentence (why it broke, the thought, the plan, the calls) folds into one grey
  * line. The stage is the thing Matter made most recently: the changed files after the edit, with Keep and Undo, then a
- * preview of the site once the build passes. Until something is made the chat has the frame to itself.
+ * preview of the site once the build passes. Until something is made the chat has the frame to itself. In Matte that line stands open
+ * while Matter works.
  *
  * The frame decides the layout, not the window. From 56rem (or a short, wide frame) the chat and the stage stand side by
  * side; under that the stage is above the chat; on a phone, or under 40rem, the work is the ground and words come from
@@ -204,8 +205,11 @@ const SITE = {
   line: "Light, made to measure.",
 };
 
-/** The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper joins it. */
-export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string };
+/**
+ * The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper
+ * joins it. A picture with another ground gives it as `ground`, a pale colour of its own that the words still read on.
+ */
+export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string; ground?: string };
 
 const PictureContext = createContext<AgentPicture | undefined>(undefined);
 
@@ -398,8 +402,8 @@ function reduce(s: State, action: Action): State {
 }
 
 /** Plays the script. Each beat is one timer, and the cleanup clears it, so a replay or an unmount leaves nothing running. */
-function useRun() {
-  const [state, dispatch] = useReducer(reduce, { track: "run", cursor: 0, stopped: false });
+function useRun(asking: boolean) {
+  const [state, dispatch] = useReducer(reduce, { track: "run", cursor: asking ? TRACKS.run.beats.length : 0, stopped: false });
   useEffect(() => {
     const beat = TRACKS[state.track].beats[state.cursor];
     if (!beat || state.stopped) return;
@@ -500,6 +504,7 @@ type Ui = {
   attached: Attached[];
   model: string;
   thinking: string;
+  work?: boolean;
 };
 type Attached = Pick<ComposerFile, "id" | "name" | "size" | "preview">;
 /** A message the person sent after the first ask. */
@@ -524,6 +529,9 @@ type Chat = {
   review: Review;
   /** What the person said after the first ask. */
   asked: Sent[];
+  /** The work line, if opened or folded by hand. Kept here so it outlasts a change of layout. */
+  work?: boolean;
+  chooseWork: (open: boolean) => void;
   send?: (text: string, files: Attached[]) => void;
   stop?: () => void;
   allow?: () => void;
@@ -588,12 +596,14 @@ function found({ shows, target }: CallSpec, written: number | null): ReactNode {
 }
 
 /** Everything behind the answer in one grey line that opens: why it broke, the thought, the plan and the calls. */
-function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: boolean }) {
+function Work({ view, stopped, phone, chosen, choose }: { view: View; stopped: boolean; phone: boolean; chosen?: boolean; choose: (open: boolean) => void }) {
   const { coarse } = useDevice();
   const id = useId();
-  const [chosen, setOpen] = useState<boolean>();
-  /* On a phone the work is all there is until something is made, so the line stands open and then folds. */
-  const open = chosen ?? (phone && made(view) === "none");
+  const matte = useMaterial() === "matte";
+  /* In Matte the steps stand open while Matter works and fold to their line when it asks, ends or is stopped.
+     Elsewhere only a phone stands them open, until something is made: the work is all there is until then. A choice
+     made by hand wins over both. */
+  const open = chosen ?? (matte ? !stopped && !view.done && view.approval === "none" : phone && made(view) === "none");
   const thought = THOUGHT.map((words, i) => (
     <p key={i} className="m-0 empty:hidden">
       <Runs runs={reveal([words], view.thought - total(THOUGHT.slice(0, i)))} />
@@ -606,14 +616,15 @@ function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: b
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen(!open)}
+        onClick={() => choose(!open)}
         className={
           "matter-press flex max-w-full cursor-pointer items-center gap-2 rounded-control text-start text-small text-fg-muted hover:text-fg " +
           RING + (coarse ? "min-h-11" : "min-h-8")
         }
       >
         {line}
-        <ChevronDownIcon size={14} className={"shrink-0 transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-180" : "")} />
+        {/* Matte's turns at once: it also moves on its own and by keyboard. */}
+        <ChevronDownIcon size={14} className={"shrink-0 " + (matte ? "" : "transition-[rotate] duration-(--dur-instant) ease-matter ") + (open ? "rotate-180" : "")} />
       </button>
       <div id={id} className={open ? "grid gap-3 pt-1" : "hidden"}>
         {view.done && (
@@ -627,7 +638,7 @@ function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: b
           </Sources>
         )}
         {/* While the line above already says "Thinking", the words stand under it without saying it twice. */}
-        {phone && !view.plan ? <div className="grid gap-2 text-small text-fg-muted">{thought}</div> : <Thinking active={view.thinking}>{thought}</Thinking>}
+        {(phone || matte) && !view.plan ? <div className="grid gap-2 text-small text-fg-muted">{thought}</div> : <Thinking active={view.thinking}>{thought}</Thinking>}
         {view.plan && <Plan label="Plan" steps={PLAN.map((label, i) => ({ label, status: view.steps[i]! }))} />}
         {view.calls.length > 0 && (
           <ToolCallGroup>
@@ -689,14 +700,14 @@ function MatterTurn({ run, question, files, phone = false }: { run: Chat; questi
   const closing = view.approval === "denied" ? LEFT : LIVE;
   const undo = answered && !frozen && !stopped;
 
-  const work = <Work key="work" view={view} stopped={stopped} phone={phone} />;
+  const work = <Work key="work" view={view} stopped={stopped} phone={phone} chosen={run.work} choose={run.chooseWork} />;
   const says = view.approval !== "none" && (
     <MessageText key="says">
       <p className={view.words ? "text-fg" : view.deploy === "running" ? "text-fg-muted" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
     </MessageText>
   );
   return (
-    <Message streaming={!view.done && !stopped} error={stopped ? "You stopped Matter before it finished." : undefined} onRetry={run.restart}>
+    <Message streaming={!view.done && !stopped} error={stopped ? "You stopped Matter before it finished." : undefined} stopped={stopped} onRetry={run.restart}>
       {answered ? [says, work] : [work, says]}
       {(files || undo) && (
         <div className={"flex flex-wrap items-center justify-between gap-x-3 " + (answered ? "-mt-2" : "")}>
@@ -940,24 +951,33 @@ const PAPER = {
   fontFamily: '"Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
 };
 
-function Picture({ className }: { className: string }) {
+/* A picture with a ground of its own fades into it over the edge the words are on, so no hard line shows. */
+function Picture({ className, fade }: { className: string; fade: string }) {
   const picture = useContext(PictureContext);
   if (!picture) return null;
+  const { ground, ...image } = picture;
   return (
     <img
-      {...picture}
+      {...image}
       sizes="(min-width: 56rem) 36rem, 100vw"
       /* A picture that does not load leaves the paper and the words, not a broken frame. */
       onError={(e) => (e.currentTarget.hidden = true)}
-      className={"absolute inset-0 size-full object-cover " + className}
+      className={"absolute inset-0 size-full object-cover " + className + (ground ? " " + fade : "")}
     />
   );
 }
 
+/** The paper, or the picture's own ground where it names one. */
+function usePaper() {
+  const ground = useContext(PictureContext)?.ground;
+  return ground ? { ...PAPER, background: ground } : PAPER;
+}
+
 /** The preview. The words and the picture each have their own cell, so nothing crosses the words at any size. */
 function Site() {
+  const paper = usePaper();
   return (
-    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={PAPER}>
+    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={paper}>
       <figure
         aria-label={`Preview of the ${SITE.name} site`}
         className="m-0 grid min-h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-cols-[auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-rows-[auto_minmax(0,1fr)]"
@@ -970,14 +990,18 @@ function Site() {
             ))}
           </span>
         </div>
+        {/* At the foot it keeps clear of a phone's sheet, whose top covers the preview's last 20px. */}
         <figcaption
-          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(1rem,6cqmin)]"
+          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(2.25rem,6cqmin)]"
           style={{ fontSize: "clamp(1.5rem, min(10cqi, 14cqh), 3.5rem)", boxSizing: "content-box" }} // matter-allow: type, a picture's words are sized by the picture
         >
           {SITE.line}
         </figcaption>
         <div className="relative min-h-0">
-          <Picture className="object-[center_45%]" />
+          <Picture
+            className="object-[center_45%] [@container(min-aspect-ratio:1/1)]:object-[center_26%]"
+            fade="[mask-image:linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-image:linear-gradient(to_right,transparent,black_12%),linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-composite:intersect]"
+          />
         </div>
       </figure>
     </div>
@@ -988,14 +1012,15 @@ const filesWords = (n: number) => `${sentence(inWords(n))} ${n === 1 ? "file" : 
 
 /** The work when a phone's panel is up: the preview as a strip, or the files as one line. */
 function Strip({ stage, changed }: { stage: Stage; changed: number }) {
+  const paper = usePaper();
   if (stage !== "site") return <p className="m-0 rounded-surface bg-surface-2 px-5 py-4 text-body text-fg-muted">{filesWords(changed)}</p>;
   return (
-    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={PAPER}>
+    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={paper}>
       <figcaption className="min-w-0 flex-1 self-center px-5 py-3 text-h3 leading-tight!">
         <span className="block max-w-[6em]">{SITE.line}</span>
       </figcaption>
       <div className="relative w-1/3 shrink-0">
-        <Picture className="object-[center_40%]" />
+        <Picture className="object-[center_30%]" fade="[mask-image:linear-gradient(to_right,transparent,black_25%)]" />
       </div>
     </figure>
   );
@@ -1441,7 +1466,7 @@ function useKeyboard(frame: RefObject<HTMLElement | null>) {
 }
 
 /** One screen for the live run and the finished one: it keeps what the person has done, moves focus and picks the layout. */
-function Screen({ run, label, again = false }: { run: Chat; label: string; again?: boolean }) {
+function Screen({ run, label, again = false }: { run: Omit<Chat, "work" | "chooseWork">; label: string; again?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   /* Retry goes away with the run it was in, so focus lands on the chat that takes its place. */
   useLayoutEffect(() => {
@@ -1470,7 +1495,7 @@ function Screen({ run, label, again = false }: { run: Chat; label: string; again
   const { view, stopped } = run;
   const stage = made(view);
   const screen: ScreenProps = {
-    run: { ...run, allow: act("undo", true, run.allow), deny: act("undo", true, run.deny), undo: act("live", false, run.undo) },
+    run: { ...run, allow: act("undo", true, run.allow), deny: act("undo", true, run.deny), undo: act("live", false, run.undo), work: ui.work, chooseWork: (work) => setUi({ work }) },
     label, ui, setUi, stage, next,
     shown: stage === "site" && ui.files ? "changes" : stage,
   };
@@ -1496,13 +1521,15 @@ export type AgentChatProps = {
   onRestart?: () => void;
   /** The picture on the site's preview. Without one the preview is its paper and words. */
   picture?: AgentPicture;
+  /** Open on the question the first run stops at, with the answer waiting on you and nothing playing first, as a preview of the screen should. */
+  asking?: boolean;
 };
 
 /**
  * The whole screen: the chat, and beside it what Matter made. It fills its box, so give that box a
  * height (a full-height app pane, or a fixed-height frame); the conversation scrolls inside it.
  */
-export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart, picture }: AgentChatProps) {
+export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart, picture, asking = false }: AgentChatProps) {
   const [take, setTake] = useState(0);
   const restart = () => {
     setTake((n) => n + 1);
@@ -1510,20 +1537,20 @@ export function AgentChat({ finished = false, label = "Conversation with Matter"
   };
   return (
     <PictureContext.Provider value={picture}>
-      {finished ? <FinishedChat label={label} /> : <LiveChat key={take} label={label} again={take > 0} restart={restart} />}
+      {finished ? <FinishedChat label={label} /> : <LiveChat key={take} label={label} asking={asking && take === 0} again={take > 0} restart={restart} />}
     </PictureContext.Provider>
   );
 }
 
-function LiveChat({ label, again, restart }: { label: string; again: boolean; restart: () => void }) {
-  const { view, stopped, allow, deny, undo, stop } = useRun();
+function LiveChat({ label, asking, again, restart }: { label: string; asking: boolean; again: boolean; restart: () => void }) {
+  const { view, stopped, allow, deny, undo, stop } = useRun(asking);
   const review = useReview();
   const [asked, setAsked] = useState<Sent[]>([]);
   const send = (text: string, files: Attached[]) => setAsked((all) => [...all, { text, files }]);
   return <Screen label={label} again={again} run={{ view, stopped, frozen: false, review, asked, send, stop, allow, deny, undo, restart }} />;
 }
 
-const FINISHED_RUN: Chat = { view: FINISHED, stopped: false, frozen: true, review: KEPT, asked: [] };
+const FINISHED_RUN: Omit<Chat, "work" | "chooseWork"> = { view: FINISHED, stopped: false, frozen: true, review: KEPT, asked: [] };
 
 function FinishedChat({ label }: { label: string }) {
   return <Screen label={label} run={FINISHED_RUN} />;

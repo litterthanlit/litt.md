@@ -308,7 +308,7 @@ export default function CurveEditorPage() {
         <DisabledDemo />
       </Stage>
 
-      <TryIt of="CurveEditor" component={CurveEditor} props={{ label: "Card exit", defaultValue: [0.2, 0.7, 0.3, 1] }} />
+      <TryIt lead={false} of="CurveEditor" component={CurveEditor} props={{ label: "Card exit", defaultValue: [0.2, 0.7, 0.3, 1] }} />
     </Page>
   );
 }

@@ -68,7 +68,7 @@ const DAYS: ActivityDay[] = [
     events: [
       { id: "4", kind: "people", who: "Ines Ortega", did: "invited", what: "ada@marlowlabs.com", plain: "invited Ada as an editor", detail: "As an editor", time: "17:30" },
       { id: "5", kind: "deploy", who: "Maya Lind", did: "deployed a preview of", what: "Atlas portfolio", plain: "shared a preview of Atlas portfolio", detail: "redesign/grid · 4f02a1c", outcome: { status: "neutral", label: "Preview" }, time: "15:08" },
-      { id: "6", kind: "comment", who: "Maya Lind", did: "replied on", what: "Atlas portfolio", plain: "replied on Atlas portfolio", detail: "Moved the captions under the photos, as asked.", time: "09:22" },
+      { id: "6", kind: "comment", who: "Maya Lind", did: "replied on", what: "Atlas portfolio", plain: "replied on Atlas portfolio", detail: "Moved the captions under the pictures, as asked.", time: "09:22" },
     ],
   },
 ];

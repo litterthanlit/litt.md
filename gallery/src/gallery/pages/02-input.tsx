@@ -512,7 +512,7 @@ export default function InputPage() {
         <BriefDemo />
       </Stage>
 
-      <TryIt of="TextField" component={TextField} props={{ label: "Site name", hint: "Shown in the browser tab.", error: "", placeholder: "Atelier Nord" }} controls={["label", "hint", "error", { name: "placeholder", type: "text" }, { name: "disabled", type: "boolean" }]} />
+      <TryIt of="TextField" component={TextField} props={{ label: "Site name", hint: "Shown in the browser tab.", defaultValue: "Atelier Nord", placeholder: "Your site" }} controls={["label", "hint", { name: "placeholder", type: "text" }, { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

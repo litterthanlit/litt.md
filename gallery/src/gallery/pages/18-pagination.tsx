@@ -194,7 +194,7 @@ function TakesPagesTile() {
 
 /* ---------- Flat's own (plans/024, phase 3): every post on a small site ---------- */
 
-const POST_NAMES = ["Open water", "Dusk tide", "Notes on a slow shutter", "What the garden did", "Drawing the tide line", "A week of rain"];
+const POST_NAMES = ["Open water", "Dusk tide", "Notes on a slow brush", "What the garden did", "Drawing the tide line", "A week of rain"];
 const SERIES_OF = ["Spring series", "Spring series", "No series", "The garden", "Pencil studies", "The garden"];
 type Post = { id: number; name: string; series: string; status: "published" | "draft" | "hidden"; read: number };
 const POSTS: Post[] = Array.from({ length: 23 }, (_, i) => ({

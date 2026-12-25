@@ -237,7 +237,7 @@ async function checkPage(ctx, id, label) {
     report("after load", await pg.evaluate(() => window.__matter.durations()));
     actions++;
 
-    /* A component page holds its variants and Try it under one disclosure (kit.tsx, plans/024 phase 0): open it, watched
+    /* A component page holds its variants under one disclosure (kit.tsx, plans/024 phase 0): open it, watched
        like any trigger, so their triggers are pressed too. */
     const variants = pg.locator('main button[data-variants][aria-expanded="false"]');
     if (await variants.count()) {

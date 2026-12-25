@@ -386,7 +386,7 @@ export default function CheckboxPage() {
         <DeployTargetDemo />
       </Stage>
 
-      <TryIt of="Checkbox" component={Checkbox} props={{ label: "Send the invoice to Marlow Labs", description: "A PDF goes to billing@marlowlabs.com." }} controls={["label", "description", { name: "disabled", type: "boolean" }]} />
+      <TryIt of="Checkbox" component={Checkbox} props={{ label: "Send the invoice to Marlow Labs", description: "A PDF goes to billing@marlowlabs.com.", defaultChecked: true }} controls={["label", "description", { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

@@ -1117,7 +1117,7 @@ export default function SliderPage() {
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="Slider" component={Slider} props={{ label: "Animation speed", defaultValue: 40, range: { minLabel: "Slower", maxLabel: "Faster" } }} />
+      <TryIt fill of="Slider" component={Slider} props={{ label: "Animation speed", defaultValue: 40, range: { minLabel: "Slower", maxLabel: "Faster" } }} />
     </Page>
   );
 }

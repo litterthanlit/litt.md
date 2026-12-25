@@ -6,9 +6,25 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
+- **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
+- **added** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: `info`, for what is under way. In Matte it is a blue dot.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: In Matte a review is blue, because yellow means something needs you.
+- **added** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: `stopped`, for an answer the person cut short. Matte says it in grey, because it is no error.
+- **changed** `agent`: In Matte your own stop is said in grey, and the steps stand open while the agent works. `asking` opens the chat on its question. The preview's picture can name its ground, and its words stay clear of the picture.
+- **changed** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`, `tooltip`, `press-tooltip`, `flat-tooltip`, `device-tooltip`, `plain-tooltip`, `rack-tooltip`, `heat-tooltip`, `matte-tooltip`, `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`, `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: The surface is exported on its own, for a still preview.
+- **changed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`, `hover-card`, `press-hover-card`, `flat-hover-card`, `device-hover-card`, `plain-hover-card`, `rack-hover-card`, `heat-hover-card`, `matte-hover-card`, `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: What a still preview needs is exported.
+- **changed** `case-study`: Every world takes your pictures, and `nextPicture` sets the next card's.
+- **fixed** `projects`: The grid cards show your pictures.
+- **fixed** `product`: The print hangs in the frame you pick, in every world.
+- **changed** `product-card`: A framed print is marked as artwork (`data-artwork`), as a brand's logo is, so its paper mat is read as part of the picture. Nothing to change in your code.
+- **fixed** `product-card`: No dark line stands round framed art at night, and a phone loads smaller covers.
+- **fixed** `dither-card`, `flat-dither-card`: The creature draws in development, and again after it changes.
+- **changed** `card-toss`, `flat-card-toss`: A card can show your picture.
+- **changed** `action-bar`, `press-action-bar`, `flat-action-bar`, `device-action-bar`, `plain-action-bar`, `rack-action-bar`, `heat-action-bar`, `matte-action-bar`, `media`, `activity`, `collection`: The examples speak of pictures.
 - **fixed** `thinking`, `deployment`, `distribution`: At twice the text size on a phone, nothing pushes the page sideways.
 - **fixed** `model-logos`: The makers' marks are marked as artwork, so a world's colour check leaves them alone.
-- **fixed** `matte-tag`, `list`, `deployment`: In Matte, a tray's corners follow the chips inside it.
+- **fixed** `matte-tag`, `list`, `matte-list`, `deployment`: In Matte, a tray's corners share one centre with the chips inside it and the card round it.
 - **fixed** `stat`: Quick changes no longer leave a digit blank.
 - **fixed** `matte-stat`: The arrow stays on the first line.
 - **fixed** `chart`, `matte-chart`, `plain-chart`, `rack-chart`: Two bar series are ink and grey, so they can be told apart.

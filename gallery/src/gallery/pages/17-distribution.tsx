@@ -132,7 +132,7 @@ export default function DistributionPage() {
         <NarrowDemo />
       </Stage>
 
-      <TryIt of="Distribution" component={Distribution} props={{ label: "Readers by browser", parts: BROWSERS, className: "w-full max-w-md" }} controls={["label"]} />
+      <TryIt lead={false} of="Distribution" component={Distribution} props={{ label: "Readers by browser", parts: BROWSERS, className: "w-full max-w-md" }} controls={["label"]} />
     </Page>
   );
 }
