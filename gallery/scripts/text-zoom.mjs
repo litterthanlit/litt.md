@@ -5,6 +5,7 @@
  *
  *   npm run build && npm run test:text-zoom
  *   node scripts/text-zoom.mjs --dist dist --pages button,form
+ *   node scripts/text-zoom.mjs --shard 1/2    half the pages, at both widths (CI runs both halves at once)
  *   node scripts/text-zoom.mjs --self-test    the old 22px body leading must fail it
  *
  * It loads each page at 1280 by 900, and again at 390 by 844 with touch, sets
@@ -14,15 +15,14 @@
  * number grows with the text. Visually hidden text (sr-only, a 1px clip) and line-height: normal are skipped. It also
  * fails when the document is wider than the window (a column sized in rem outgrows the page as the text doubles, as
  * Depth's props table did), and when a table cell clips its own visible words (overflow hidden, and not the ellipsis a
- * fixed table draws on purpose; a decoration that spills past a cell, as Press's slat faces do, is not words). At
- * the phone's width it also reads inside frames: a screen or a block sits in a frame that scrolls inside itself, so the frame, and any scroller down it, must not
- * scroll sideways either: the document would not show it. A scroller that is sideways on purpose (overflow-x-auto, a
+ * fixed table draws on purpose; a decoration that spills past a cell, as Press's slat faces do, is not words). It also
+ * reads inside frames: a screen or a block sits in a frame that scrolls inside itself, so the frame, and any scroller
+ * down it, must not scroll sideways either: the document would not show it. A scroller that is sideways on purpose (overflow-x-auto, a
  * data table's own region, which WCAG 1.4.10 excepts, a pre) is left alone.
  *
  * The self-test puts back `--type-body-leading: 22px`, the leading before it was rem, on a few pages (over any world's
  * own leading), widens each page past the window and each screen frame past its width, and shrinks the table's header
- * cells under their words, and fails if any of them passes: leading, page and cells at both widths, frames at the
- * phone's.
+ * cells under their words, and fails if any of them passes, at either width.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -32,6 +32,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants, routes } from "./routes.mjs";
+import { parseShard, shardOf } from "./shard.mjs";
 import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,6 +42,7 @@ const dist = path.resolve(get("dist", "dist"));
 const selfTest = args.includes("--self-test");
 const only = (get("pages", selfTest ? "button,form,table,settings,matte/button,matte/table,matte/sign-in" : "") || "").split(",").filter(Boolean);
 const CONCURRENCY = Number(get("concurrency", "4"));
+const { shard, shards } = parseShard(get("shard", "1/1"));
 
 const roots = [process.env.A11Y_TOOLS, path.join(here, ".."), "/opt/node22/lib"].filter(Boolean);
 function resolveTool(id) {
@@ -56,7 +58,7 @@ if (!fs.existsSync(path.join(dist, "index.html"))) {
   process.exit(1);
 }
 
-const pages = routes({ only });
+const pages = shardOf(routes({ only }), { shard, shards, costs: {} });
 if (!pages.length) { console.error("No pages matched."); process.exit(1); }
 
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json", ".woff2": "font/woff2" };
@@ -135,14 +137,11 @@ function measure() {
 }
 
 /*
- * The two readers: a desktop's window and a phone's. Each reads every page.
- *
- * Frames are read on the phone's pass only. At 1280px, Rack's and Heat's dashboards scroll 2 to 3px sideways inside
- * the Growth frame (an unseen slider thumb overhangs its track's end); read frames there too once that is fixed.
+ * The two readers: a desktop's window and a phone's. Each reads every page, and the frames in it.
  */
 const WIDTHS = [
   { at: "1280px", viewport: { width: 1280, height: 900 }, pages },
-  { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, frames: true, pages },
+  { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, pages },
 ];
 
 const browser = watchTabs(await chromium.launch());
@@ -150,7 +149,7 @@ const browser = watchTabs(await chromium.launch());
 const found = [];
 const framedPages = [];
 let read = 0;
-async function checkPage(ctx, id, { at, frames }) {
+async function checkPage(ctx, id, { at }) {
   const pg = await ctx.newPage();
   const name = `${id} at ${at}`;
   try {
@@ -163,10 +162,10 @@ async function checkPage(ctx, id, { at, frames }) {
     await pg.waitForTimeout(200);
     const r = await pg.evaluate(measure);
     read += r.read;
-    if (frames && r.frames) framedPages.push(name);
+    if (r.frames) framedPages.push(name);
     if (r.tight.length) found.push({ id: name, what: `${r.tight.length} overlapping: ${r.tight.slice(0, 4).join("; ")}` });
     if (r.over > 1) found.push({ id: name, what: `scrolls ${r.over}px sideways` });
-    if (frames && r.framed.length) found.push({ id: name, what: `${r.framed.length} framed: ${r.framed.slice(0, 4).join("; ")}` });
+    if (r.framed.length) found.push({ id: name, what: `${r.framed.length} framed: ${r.framed.slice(0, 4).join("; ")}` });
     if (r.clipped.length) found.push({ id: name, what: `${r.clipped.length} clipped: ${r.clipped.slice(0, 4).join("; ")}` });
   } catch (e) {
     found.push({ id: name, what: `running the check: ${String(e.message || e).split("\n")[0]}` });
@@ -201,17 +200,17 @@ if (selfTest) {
     ...loaded.filter((n) => !sideways.includes(n)).map((n) => `${n} (sideways)`),
     ...framedPages.filter((n) => !framed.includes(n)).map((n) => `${n} (frame)`),
     ...loaded.filter((n) => / at /.test(n) && n.split(" at ")[0].split("/").pop() === "table" && !clipped.includes(n)).map((n) => `${n} (clipped cell)`),
-    /* A run that loads no phone page, or no frame on one, proves nothing about them. */
+    /* A run that loads no page, or no frame, at a width proves nothing about them there. */
     ...WIDTHS.filter((w) => !w.pages.length).map((w) => `any page at ${w.at}`),
-    ...(framedPages.length ? [] : ["any frame at 390px"]),
+    ...WIDTHS.filter((w) => !framedPages.some((n) => n.endsWith(` at ${w.at}`))).map((w) => `any frame at ${w.at}`),
   ];
-  console.log(`text zoom self-test: at 1280px and 390px, the old 22px body leading was caught on ${leading.length} of ${loaded.length} loads, a 3000px page on ${sideways.length}, a 3000px frame on ${framed.length} of ${framedPages.length} at 390px, shrunken header cells on ${clipped.length} (${took}).`);
+  console.log(`text zoom self-test: at 1280px and 390px, the old 22px body leading was caught on ${leading.length} of ${loaded.length} loads, a 3000px page on ${sideways.length}, a 3000px frame on ${framed.length} of ${framedPages.length}, shrunken header cells on ${clipped.length} (${took}).`);
   if (missed.length) { console.log(`✗ not caught: ${missed.join(", ")}: the check has gone blind.`); process.exit(1); }
   process.exit(0);
 }
 
 if (!found.length) {
-  console.log(`text zoom: ${pages.length} pages at 1280px and at 390px, at 200% text, ${read} text elements, no lines overlap, no page scrolls sideways, no frame on a phone does, no cell loses words (${took}).`);
+  console.log(`text zoom${shards > 1 ? ` (shard ${shard}/${shards})` : ""}: ${pages.length} pages at 1280px and at 390px, at 200% text, ${read} text elements, no lines overlap, no page or frame scrolls sideways, no cell loses words (${took}).`);
   process.exit(0);
 }
 for (const f of found) console.log(`✗ ${f.id}: ${f.what}`);

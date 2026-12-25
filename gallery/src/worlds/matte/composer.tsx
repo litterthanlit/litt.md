@@ -43,7 +43,7 @@ export function ComposerMatteBody({ className, disabled, big, chips, label, area
   return (
     <div data-body="matte" className={["@container/composer min-w-0 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
       <div role="group" aria-label={label} data-depth-part="composer" data-part="paper" data-disabled={disabled ? "" : undefined} onMouseDown={toField} {...drop} className={PAPER}>
-        <ul role="list" aria-label="Attached files" className={"m-0 hidden min-w-0 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-2")}>
+        <ul role="list" aria-label="Attached files" className={"@container/files m-0 hidden min-w-0 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-2")}>
           <AnimatePresence initial={false}>{chips}</AnimatePresence>
         </ul>
         <div className="relative">
@@ -60,7 +60,7 @@ export function ComposerMatteBody({ className, disabled, big, chips, label, area
             <Button ref={voice.done} variant={send.quiet ? "secondary" : "primary"} size={size} type="button" icon={<CheckIcon />} aria-label="Use these words" className="rounded-pill!" onClick={voice.onDone} />
           </div>
         ) : (
-          <div key="tools" className="flex min-w-0 flex-wrap items-center gap-1">
+          <div key="tools" className="@container/row flex min-w-0 flex-wrap items-center gap-1">
             {add && <Button variant="ghost" size={size} type="button" icon={<PlusIcon />} aria-label="Add files" disabled={disabled} onClick={add} />}
             {tools}
             <div className="ms-auto flex items-center gap-1">
@@ -144,11 +144,11 @@ export function FileChipMatteBody({ name, sizeText, done, uploading, percent, pr
       ) : done ? (
         <StatusIcon status="done" size={14} aria-hidden="true" className="shrink-0 text-done-mark" />
       ) : (
-        <FileIcon size={14} className="shrink-0 text-fg-muted" />
+        <FileIcon size={14} className="shrink-0 text-fg-muted @max-[12rem]/files:hidden" />
       )}
       <span className="min-w-0 truncate">{name}</span>
       {said}
-      {!uploading && sizeText !== null && <span className="shrink-0 tabular-nums text-fg-muted">{sizeText}</span>}
+      {!uploading && sizeText !== null && <span className="shrink-0 tabular-nums text-fg-muted @max-[12rem]/files:sr-only">{sizeText}</span>}
       {onRemove && (
         <button type="button" aria-label={`Remove ${name}`} onClick={onRemove} className={REMOVE + REACHED + "matter-target shrink-0 bg-surface-2 text-fg-muted hover:text-fg pointer-coarse:relative pointer-fine:absolute pointer-fine:end-1 pointer-fine:size-7 pointer-fine:rounded-control!"}>
           <XIcon size={12} />

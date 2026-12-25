@@ -13,6 +13,16 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `confirm`: In a right-to-left page a held button fills from the right, and in Rack its words stay readable on the yellow.
 - **changed** `date-picker`: BookingCalendar's month keys, Book and Change time are each world's Button.
 - **fixed** `agent-workspace`: A comment describes Device's screen as it is.
+- **fixed** `composer`, `device-composer`, `rack-composer`, `heat-composer`, `matte-composer`, `plain-composer`, `flat-composer`: At 200% text on a small phone the model shows as its logo, file chips give their name the room, and nothing overlaps.
+- **fixed** `run-list`: On a phone a running row's title takes a second line.
+- **fixed** `date-picker`: The calendar sits in the middle of the phone's sheet.
+- **fixed** `heatmap`: A month's name is left out where the faded edge would cut its letters, and the key lines up with the grid.
+- **fixed** `combobox`: A list that opens above its field no longer covers the label.
+- **fixed** `run-list`: Titles use the room a button or a percent is not showing.
+- **fixed** `approval`, `flat-approval`, `matte-approval`: "Always allow" lines up with the words above it in Depth and Matte.
+- **fixed** `chart`, `device-chart`: The title is the same size as Device's other titles.
+- **fixed** `chart`: A chart narrows with its column when text grows, so a screen around it does not scroll sideways.
+- **fixed** `agent-workspace`: Job names no longer break mid-word on a narrow screen with large text.
 - **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
 - **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
 - **changed** `run`, `device-run`: In Device, the run shows the step it is on.
@@ -140,6 +150,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **added** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`: `align` lines the panel up with the trigger's start or end.
 - **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `plain-tree`: Only their comments changed: they no longer mention Plain's brackets.
 - **fixed** `tabs`, `plain-tabs`, `number-field`, `plain-number-field`: In Plain, nothing runs past a narrow box when text is twice as large.
+- **fixed** `rule-builder`, `plain-rule-builder`: In Plain, a phone keeps each line clear of the handle and inside the page.
 - **changed** `press-add-row`, `press-card-picker`, `press-header`, `press-slider`, `press-tree`, `flat-add-row`, `flat-card-picker`, `flat-header`, `flat-slider`, `flat-tree`, `device-add-row`, `device-card-picker`, `device-header`, `device-slider`, `device-tree`, `rack-add-row`, `rack-card-picker`, `rack-header`, `rack-slider`, `rack-tree`, `heat-add-row`, `heat-card-picker`, `heat-header`, `heat-slider`, `heat-tree`, `matte-add-row`, `matte-card-picker`, `matte-header`, `matte-slider`, `matte-tree`: These install a file that changed for Plain. Nothing else about them changed.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
