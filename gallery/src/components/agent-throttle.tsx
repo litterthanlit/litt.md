@@ -1,22 +1,18 @@
 /**
- * AgentThrottle, a Heat part (proposals/heat.md; taste/matter-principles.md, Heat): a street-racing HUD steering and
- * overdrive slab for tuning an agent's reasoning depth, worker parallelism and guardrail stance mid-run.
+ * AgentThrottle, a Heat part (taste/matter-principles.md, Heat): three settings of an agent run, changed while it works,
+ * on one slab with Heat's stripe and the instruments' corners.
  *
- * - Framed as a square black slab (`rounded-none border border-line-strong bg-canvas`) banded top and bottom with
- *   diagonal hazard stripes and four 16px outer ink corner brackets (inset inside a 2px-padded wrapper).
- * - Three keyboard-navigable tuning rows (`Reasoning`, `Parallelism`, `Guardrail`) with amber corner brackets and a
- *   chevron on the active row, 12-dash stepped meters (`bg-accent-text`, turning `bg-danger` on Redline), and live
- *   tabular telemetry (`tok/s`, active workers, remaining budget).
- * - Real keyboard controls while focus is inside the slab: `↑`/`↓` select a row, `←`/`→` step its meter, `H` toggles
- *   emergency Halt / Resume, and `R` resets to Cruise. Foot row shows `<Kbd>` hints for every real key, and buttons
- *   carry `aria-keyshortcuts`. Zero `--accent` fills (R6), zero drop shadows, zero rounded corners, zero auto-motion.
+ * - One row per setting: its name, twelve dashes and its value in a word. The chosen row is a lit cell in brackets with a
+ *   chevron either side.
+ * - The foot says in one sentence how many agents run and about how much budget is left, beside Halt. Halted is said
+ *   there once, and the dashes go grey.
+ * - At the redline the top three dashes turn red and the sentence says so.
+ * - Keys, while focus is inside: Up and Down move between rows, Left and Right step the row, H halts or resumes. A press
+ *   on the slab puts focus there.
  */
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { Kbd } from "@/components/kbd";
-import { Tag, type TagStatus } from "@/components/tag";
-
-export type ThrottleStatus = "cruise" | "boost" | "redline" | "halted";
+import { HEAT_BRACKETS, HeatCorners, HeatEdge } from "@/worlds/heat/dialog";
 
 export type ThrottleState = {
   /** Reasoning effort depth from 1 to 12. */
@@ -25,18 +21,18 @@ export type ThrottleState = {
   workers: number;
   /** Guardrail aggressiveness from 1 (strict) to 12 (full send). */
   guardrail: number;
-  /** Whether the emergency kill-switch is engaged. */
+  /** Whether the agents are halted. */
   halted: boolean;
 };
 
 export type AgentThrottleProps = {
-  /** Header label naming the throttle slab. Defaults to "Agent overdrive". */
+  /** The slab's name. Defaults to "Agent overdrive". */
   label?: ReactNode;
   /** Initial throttle state when uncontrolled. */
   defaultState?: Partial<ThrottleState>;
-  /** Called whenever any lane, slider or halt state changes. */
+  /** Called whenever a row or the halt changes. */
   onStateChange?: (next: ThrottleState) => void;
-  /** Show interactive keys and answer keyboard shortcuts while focus is inside. Defaults to true. */
+  /** Rows can be stepped and the run halted. Defaults to true; false only reads. */
   interactive?: boolean;
   /** Extra classes on the outer container. */
   className?: string;
@@ -51,88 +47,47 @@ export const DEFAULT_THROTTLE_STATE: ThrottleState = {
 
 const DASHES = 12;
 
-const MARKS =
-  "pointer-events-none absolute bg-no-repeat " +
-  "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
-  "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom] ";
-
-const FRAME =
-  MARKS +
-  "[background-size:16px_2px,2px_16px,16px_2px,2px_16px,16px_2px,2px_16px,16px_2px,2px_16px] -inset-2 text-fg";
-
-const ROW_BRACKETS =
-  MARKS +
-  "[background-size:8px_1.5px,1.5px_8px,8px_1.5px,1.5px_8px,8px_1.5px,1.5px_8px,8px_1.5px,1.5px_8px] inset-0 text-accent-text";
-
-const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
-
-const STATUS_META: Record<ThrottleStatus, { word: string; tag: TagStatus }> = {
-  cruise: { word: "Cruise", tag: "success" },
-  boost: { word: "Boost", tag: "warning" },
-  redline: { word: "Redline", tag: "danger" },
-  halted: { word: "Halted", tag: "neutral" },
-};
-
 type RowKey = "reasoning" | "workers" | "guardrail";
 
-const ROWS: { key: RowKey; label: string; min: number; max: number; describe: (v: number) => string }[] = [
-  {
-    key: "reasoning",
-    label: "Reasoning",
-    min: 1,
-    max: 12,
-    describe: (v) => (v <= 4 ? `Fast (${v}/12)` : v <= 9 ? `Deep (${v}/12)` : `Max (${v}/12)`),
-  },
-  {
-    key: "workers",
-    label: "Parallelism",
-    min: 1,
-    max: 6,
-    describe: (v) => `×${v} ${v === 1 ? "worker" : "workers"}`,
-  },
-  {
-    key: "guardrail",
-    label: "Guardrail",
-    min: 1,
-    max: 12,
-    describe: (v) => (v <= 4 ? `Strict (${v}/12)` : v <= 9 ? `Balanced (${v}/12)` : `Full send (${v}/12)`),
-  },
+const ROWS: { key: RowKey; label: string; max: number; describe: (v: number) => string }[] = [
+  { key: "reasoning", label: "Reasoning", max: 12, describe: (v) => (v <= 4 ? "Fast" : v <= 9 ? "Deep" : "Max") },
+  { key: "workers", label: "Parallelism", max: 6, describe: (v) => `×${v} ${v === 1 ? "worker" : "workers"}` },
+  { key: "guardrail", label: "Guardrail", max: 12, describe: (v) => (v <= 4 ? "Strict" : v <= 9 ? "Balanced" : "Full send") },
 ];
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Math.round(v)));
+const clamp = (v: number, max: number) => Math.max(1, Math.min(max, Math.round(v)));
 
-const isTyping = (t: EventTarget) =>
-  t instanceof HTMLElement && (t.isContentEditable || t.matches("input, textarea, select"));
+const isTyping = (t: EventTarget) => t instanceof HTMLElement && (t.isContentEditable || t.matches("input, textarea, select"));
 
-function deriveStatus(s: ThrottleState): ThrottleStatus {
-  if (s.halted) return "halted";
-  if (s.guardrail >= 10 || (s.reasoning >= 10 && s.workers >= 5)) return "redline";
-  if (s.reasoning >= 7 || s.workers >= 4 || s.guardrail >= 7) return "boost";
-  return "cruise";
+const redline = (s: ThrottleState) => !s.halted && (s.guardrail >= 10 || (s.reasoning >= 10 && s.workers >= 5));
+
+const AGENTS = ["One agent", "Two agents", "Three agents", "Four agents", "Five agents", "Six agents"];
+
+/** The run in one sentence: what a person would otherwise read off three figures. */
+function sentence(s: ThrottleState): string {
+  if (s.halted) return "Halted. No tokens are being spent.";
+  const left = Math.max(8, 100 - s.reasoning * 3 - s.workers * 5 - s.guardrail * 2);
+  const budget =
+    left >= 88 ? "almost all the budget" : left >= 62 ? "about three quarters of the budget" : left >= 38 ? "about half the budget" : left >= 18 ? "about a quarter of the budget" : "little budget";
+  const agents = AGENTS[s.workers - 1]!;
+  return `${agents}${redline(s) ? " at the redline" : ""}, ${budget} left`;
 }
 
-/** Heat's agent overdrive and steering HUD: striped bracketed slab with stepped 12-dash tuning rows and Halt kill-switch. */
-export function AgentThrottle({
-  label = "Agent overdrive",
-  defaultState,
-  onStateChange,
-  interactive = true,
-  className = "",
-}: AgentThrottleProps) {
+const CHEVRON =
+  "grid h-11 w-full cursor-pointer place-items-center text-h2 font-title leading-none select-none aria-disabled:cursor-default aria-disabled:text-fg-disabled pointer-fine:not-data-active:invisible";
+
+/** Heat's agent overdrive: three 12-dash settings, the run in one sentence, and Halt. */
+export function AgentThrottle({ label = "Agent overdrive", defaultState, onStateChange, interactive = true, className = "" }: AgentThrottleProps) {
   const titleId = useId();
   const [state, setState] = useState<ThrottleState>(() => ({
-    reasoning: clamp(defaultState?.reasoning ?? DEFAULT_THROTTLE_STATE.reasoning, 1, 12),
-    workers: clamp(defaultState?.workers ?? DEFAULT_THROTTLE_STATE.workers, 1, 6),
-    guardrail: clamp(defaultState?.guardrail ?? DEFAULT_THROTTLE_STATE.guardrail, 1, 12),
+    reasoning: clamp(defaultState?.reasoning ?? DEFAULT_THROTTLE_STATE.reasoning, 12),
+    workers: clamp(defaultState?.workers ?? DEFAULT_THROTTLE_STATE.workers, 6),
+    guardrail: clamp(defaultState?.guardrail ?? DEFAULT_THROTTLE_STATE.guardrail, 12),
     halted: defaultState?.halted ?? DEFAULT_THROTTLE_STATE.halted,
   }));
-  const [selectedRow, setSelectedRow] = useState(0);
+  const [selected, setSelected] = useState(0);
   const [live, setLive] = useState("");
-
-  const status = deriveStatus(state);
-  const meta = STATUS_META[status];
-  const tokPerSec = state.halted ? 0 : Math.round(28 * state.workers + state.reasoning * 9 + state.guardrail * 4);
-  const budgetLeft = Math.max(8, 100 - state.reasoning * 3 - state.workers * 5 - state.guardrail * 2);
+  const sliders = useRef<(HTMLDivElement | null)[]>([]);
 
   function commit(next: ThrottleState, note: string) {
     setState(next);
@@ -140,242 +95,145 @@ export function AgentThrottle({
     setLive(note);
   }
 
-  function stepRow(rowIndex: number, delta: number) {
-    const spec = ROWS[rowIndex]!;
-    const current = state[spec.key];
-    const nextVal = clamp(current + delta, spec.min, spec.max);
-    if (nextVal === current) return;
-    const next: ThrottleState = { ...state, [spec.key]: nextVal, halted: false };
-    commit(next, `${spec.label}: ${spec.describe(nextVal)}. Status ${STATUS_META[deriveStatus(next)].word}.`);
+  function setRow(index: number, value: number) {
+    const row = ROWS[index]!;
+    const next = clamp(value, row.max);
+    if (next === state[row.key]) return;
+    const to: ThrottleState = { ...state, [row.key]: next, halted: false };
+    commit(to, `${row.label}: ${row.describe(next)}. ${sentence(to)}`);
   }
 
   function toggleHalt() {
-    const next: ThrottleState = { ...state, halted: !state.halted };
-    commit(next, next.halted ? "Agent halted. Token burn stopped." : `Agent resumed at ${STATUS_META[deriveStatus(next)].word}.`);
+    const next = { ...state, halted: !state.halted };
+    commit(next, sentence(next));
   }
 
-  function resetCruise() {
-    const next: ThrottleState = { reasoning: 4, workers: 2, guardrail: 4, halted: false };
-    commit(next, "Throttle reset to Cruise.");
+  function select(index: number) {
+    setSelected(index);
+    sliders.current[index]?.focus({ preventScroll: true });
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.nativeEvent.isComposing || isTyping(e.target)) return;
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setSelectedRow((r) => (r + 1) % ROWS.length);
-      return;
-    }
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedRow((r) => (r - 1 + ROWS.length) % ROWS.length);
-      return;
-    }
-    if (e.key === "ArrowRight" || e.key === "+" || e.key === "=") {
-      e.preventDefault();
-      stepRow(selectedRow, 1);
-      return;
-    }
-    if (e.key === "ArrowLeft" || e.key === "-") {
-      e.preventDefault();
-      stepRow(selectedRow, -1);
-      return;
-    }
-    if (e.key === "h" || e.key === "H") {
-      e.preventDefault();
-      toggleHalt();
-      return;
-    }
-    if (e.key === "r" || e.key === "R") {
-      e.preventDefault();
-      resetCruise();
-    }
+    const key = e.key.toLowerCase();
+    if (key === "arrowdown") select((selected + 1) % ROWS.length);
+    else if (key === "arrowup") select((selected - 1 + ROWS.length) % ROWS.length);
+    else if (key === "arrowright" || key === "+" || key === "=") setRow(selected, state[ROWS[selected]!.key] + 1);
+    else if (key === "arrowleft" || key === "-") setRow(selected, state[ROWS[selected]!.key] - 1);
+    else if (key === "home") setRow(selected, 1);
+    else if (key === "end") setRow(selected, ROWS[selected]!.max);
+    else if (key === "h" && !e.repeat) toggleHalt();
+    else return;
+    e.preventDefault();
   }
+
+  const hot = redline(state);
 
   return (
     <div
       data-body="heat"
+      tabIndex={interactive ? -1 : undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
-      className={"grid w-full min-w-0 gap-3 p-2 text-fg " + className}
+      className={"@container w-full min-w-0 p-2 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus " + className}
     >
-      <div className="relative min-w-0">
-        <span aria-hidden="true" className={FRAME} />
-        <div className="grid min-w-0 rounded-none border border-line-strong bg-canvas forced-colors:border">
-          {/* Striped header band */}
-          <div className={"flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-1 px-3 py-2 " + STRIPES}>
-            <span id={titleId} className="bg-canvas px-2 py-0.5 text-small font-title text-fg">
-              {label}
-            </span>
-            <Tag status={meta.tag}>{meta.word}</Tag>
-          </div>
-
-          {/* Primary HUD telemetry row */}
-          <div className="grid grid-cols-3 gap-2 border-b border-line bg-surface-1 px-4 py-2.5">
-            <div className="grid gap-0.5">
-              <span className="text-caption font-normal text-fg-subtle">Burn rate</span>
-              <span className="font-mono text-h3 font-title tabular-nums text-accent-text">
-                {tokPerSec} tok/s
-              </span>
-            </div>
-            <div className="grid gap-0.5">
-              <span className="text-caption font-normal text-fg-subtle">Lanes</span>
-              <span className="font-mono text-h3 font-title tabular-nums text-fg">
-                {state.halted ? "×0" : `×${state.workers}`}
-              </span>
-            </div>
-            <div className="grid gap-0.5 text-right">
-              <span className="text-caption font-normal text-fg-subtle">Budget</span>
-              <span className="font-mono text-h3 font-title tabular-nums text-fg">
-                {budgetLeft}%
-              </span>
-            </div>
-          </div>
-
-          {/* Three stepped tuning rows */}
-          <div className="grid gap-2 px-3 py-3" role="group" aria-labelledby={titleId}>
-            {ROWS.map((row, idx) => {
-              const val = state[row.key];
-              const active = idx === selectedRow;
-              const litCount = Math.round((val / row.max) * DASHES);
-              const redlineRow = !state.halted && ((row.key === "guardrail" && val >= 10) || status === "redline");
-              return (
+      <div role="group" aria-labelledby={titleId} className="relative border border-line-strong bg-canvas pt-2 forced-colors:border">
+        <HeatEdge />
+        <HeatCorners />
+        <p id={titleId} className="px-4 pt-4 text-small font-title">
+          {label}
+        </p>
+        <div className="p-2 py-3">
+          {ROWS.map((row, i) => {
+            const value = state[row.key];
+            const active = interactive && i === selected;
+            const lit = Math.round((value / row.max) * DASHES);
+            const step = (by: number) => {
+              select(i);
+              setRow(i, value + by);
+            };
+            const chevron = (by: number, glyph: string, name: string) =>
+              interactive ? (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  data-active={active ? "" : undefined}
+                  aria-label={`${name} ${row.label}`}
+                  aria-disabled={by < 0 ? value <= 1 : value >= row.max}
+                  onClick={() => step(by)}
+                  className={CHEVRON}
+                >
+                  {glyph}
+                </button>
+              ) : (
+                <span />
+              );
+            return (
+              <div
+                key={row.key}
+                onClick={interactive ? () => select(i) : undefined}
+                className="relative grid h-11 grid-cols-[6.5rem_1.75rem_minmax(0,1fr)_1.75rem_5.25rem] items-center pr-3 text-small @max-[23rem]:grid-cols-[5.5rem_1.5rem_minmax(0,1fr)_1.5rem_4.75rem] @max-[23rem]:pr-1"
+              >
+                {active && <span aria-hidden="true" className={"absolute inset-0 bg-block text-accent-text forced-colors:border " + HEAT_BRACKETS} />}
+                <span aria-hidden="true" className="relative text-right font-title">
+                  {row.label}
+                </span>
+                <span className="relative">{chevron(-1, "‹", "Lower")}</span>
                 <div
-                  key={row.key}
-                  onClick={() => setSelectedRow(idx)}
+                  ref={(el) => {
+                    sliders.current[i] = el;
+                  }}
+                  role={interactive ? "slider" : "meter"}
+                  tabIndex={interactive ? (active ? 0 : -1) : undefined}
+                  aria-label={row.label}
+                  aria-valuemin={1}
+                  aria-valuemax={row.max}
+                  aria-valuenow={value}
+                  aria-valuetext={row.describe(value)}
+                  onFocus={() => setSelected(i)}
+                  onClick={(e) => {
+                    if (!interactive) return;
+                    const box = e.currentTarget.getBoundingClientRect();
+                    setRow(i, Math.ceil(((e.clientX - box.left) / box.width) * row.max));
+                  }}
                   className={
-                    "relative grid gap-1.5 rounded-none border px-2.5 py-2 forced-colors:border " +
-                    (active ? "border-line-strong bg-surface-1" : "border-line bg-canvas")
+                    "relative flex h-full items-center gap-0.5 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus " +
+                    (interactive ? "cursor-pointer" : "")
                   }
                 >
-                  {active && <span aria-hidden="true" className={ROW_BRACKETS} />}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        aria-hidden="true"
-                        className={"font-mono text-caption " + (active ? "text-accent-text" : "text-fg-subtle")}
-                      >
-                        {active ? "▸" : "·"}
-                      </span>
-                      <span className={"text-caption font-title " + (active ? "text-accent-text" : "text-fg")}>
-                        {row.label}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-caption font-normal tabular-nums text-fg-muted">
-                        {row.describe(val)}
-                      </span>
-                      {interactive && (
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={val <= row.min}
-                            aria-label={`Decrease ${row.label}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedRow(idx);
-                              stepRow(idx, -1);
-                            }}
-                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
-                          >
-                            −
-                          </button>
-                          <button
-                            type="button"
-                            disabled={val >= row.max}
-                            aria-label={`Increase ${row.label}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedRow(idx);
-                              stepRow(idx, 1);
-                            }}
-                            className="matter-target relative inline-flex size-6 cursor-pointer items-center justify-center rounded-none border border-line-strong bg-block font-mono text-caption text-fg disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
-                          >
-                            +
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* 12-dash stepped meter */}
-                  <div
-                    role="meter"
-                    aria-label={row.label}
-                    aria-valuemin={row.min}
-                    aria-valuemax={row.max}
-                    aria-valuenow={val}
-                    aria-valuetext={row.describe(val)}
-                    className="flex h-3.5 items-center gap-1 rounded-none border border-line bg-tray px-1 forced-colors:border"
-                  >
-                    {Array.from({ length: DASHES }, (_, d) => {
-                      const lit = !state.halted && d < litCount;
-                      return (
-                        <span
-                          key={d}
-                          aria-hidden="true"
-                          className={
-                            "h-1.5 flex-1 rounded-none transition-colors duration-(--dur-instant) ease-matter " +
-                            (lit
-                              ? redlineRow && d >= DASHES - 3
-                                ? "bg-danger forced-colors:bg-[Highlight]"
-                                : "bg-accent-text forced-colors:bg-[Highlight]"
-                              : "bg-line-strong")
-                          }
-                        />
-                      );
-                    })}
-                  </div>
+                  {Array.from({ length: DASHES }, (_, d) => (
+                    <span
+                      key={d}
+                      aria-hidden="true"
+                      className={
+                        "h-2 flex-1 " +
+                        (d >= lit
+                          ? "bg-line-strong"
+                          : state.halted
+                            ? "bg-[color-mix(in_oklab,var(--fg)_32%,var(--canvas))] forced-colors:bg-[GrayText]"
+                            : hot && d >= DASHES - 3
+                              ? "bg-danger-mark forced-colors:bg-[Highlight]"
+                              : "bg-accent-text forced-colors:bg-[CanvasText]")
+                      }
+                    />
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Action strip */}
-          {interactive && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2.5">
-              <span className="font-mono text-caption font-normal text-fg-subtle">
-                {state.halted ? "Kill-switch engaged" : `Row ${selectedRow + 1} of ${ROWS.length}`}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <Button size="sm" variant="secondary" aria-keyshortcuts="r" onClick={resetCruise}>
-                  Cruise
-                </Button>
-                <Button size="sm" variant="secondary" aria-keyshortcuts="h" onClick={toggleHalt}>
-                  {state.halted ? "Resume" : "Halt"}
-                </Button>
+                <span className="relative">{chevron(1, "›", "Raise")}</span>
+                <span aria-hidden="true" className="relative pl-1 whitespace-nowrap tabular-nums text-fg-muted">
+                  {row.describe(value)}
+                </span>
               </div>
-            </div>
+            );
+          })}
+        </div>
+        <div className="flex min-h-14 items-center justify-between gap-3 border-t border-line py-2.5 pr-3 pl-4">
+          <p className="min-w-0 text-small">{sentence(state)}</p>
+          {interactive && (
+            <Button size="sm" variant="secondary" aria-keyshortcuts="H" className="shrink-0" onClick={toggleHalt}>
+              {state.halted ? "Resume" : "Halt"}
+            </Button>
           )}
-
-          {/* Bottom hazard stripe band */}
-          <div aria-hidden="true" className={"h-2.5 border-t border-line bg-surface-1 " + STRIPES} />
         </div>
       </div>
-
-      {/* Real keyboard hints */}
-      {interactive && (
-        <div aria-hidden="true" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-fg-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd>
-            <span>Row</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd>←</Kbd>
-            <Kbd>→</Kbd>
-            <span>Tune</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd>H</Kbd>
-            <span>{state.halted ? "Resume" : "Halt"}</span>
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd>R</Kbd>
-            <span>Cruise</span>
-          </span>
-        </div>
-      )}
-
       <span role="status" aria-live="polite" className="sr-only">
         {live}
       </span>

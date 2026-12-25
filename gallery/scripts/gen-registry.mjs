@@ -897,7 +897,7 @@ const COPY = {
   },
   "lap-timer": {
     title: "Lap timer",
-    description: "A street-racing lap clock and sector split slab framed by corner brackets and hazard stripes, with amber-bracketed sector rows and Start, Record split and Reset keys. A Heat part.",
+    description: "A lap clock with a bar for each sector, on a slab with corner brackets and a hazard stripe, with Start lap, Record split and Reset. A Heat part.",
     docs: "Needs data-material=\"heat\" on <html>. Starts paused with reference splits; press Start lap to run the clock or Record split to log the next sector.",
   },
   "tune-menu": {
@@ -985,8 +985,8 @@ const COPY = {
   },
   "agent-throttle": {
     title: "Agent throttle",
-    description: "A street-racing HUD steering and overdrive slab framed by corner brackets and hazard stripes with three 12-dash tuning rows and an instant Halt kill-switch. A Heat part.",
-    docs: "Needs data-material=\"heat\" on <html>. Focus the slab to drive rows with Up and Down, tune dashes with Left and Right, press H to halt or R to reset to Cruise.",
+    description: "Reasoning, workers and guardrail as three 12-dash rows on a slab with corner brackets and a hazard stripe, with one sentence on the run and Halt. A Heat part.",
+    docs: "Needs data-material=\"heat\" on <html>. Focus the slab to drive rows with Up and Down, tune dashes with Left and Right, press H to halt or resume.",
   },
   matter: {
     title: "Matter UI tokens",
