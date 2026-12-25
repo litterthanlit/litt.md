@@ -132,7 +132,6 @@ const CONTENT = 'pre, code, section[aria-labelledby="props"]';
 const TUNE = "the demo names Matter UI's radius scale, whose last step is the pill";
 const k = (page, words, why) => ({ page, words, why });
 const KNOWN = [
-  k("rack/components", ["glass"], "the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)"),
   ...["device", "rack", "heat"].map((w) => k(`${w}/tune`, ["pill"], TUNE)),
   /* Plain's words are Nick's (matter-principles.md, Plain: nothing changes without asking): each page below waits on its
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain
