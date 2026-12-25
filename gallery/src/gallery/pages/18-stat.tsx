@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   title: "Stat",
   lede: "One figure, in a tile.",
   ledeByWorld: {
-    heat: "One figure in a cell, under a striped label band.",
+    heat: "One figure under its label, on a slab with a stripe along the top.",
     flat: "One figure on a paper card, that rolls to a new value.",
   },
   order: 9.03, group: "Data",
@@ -20,7 +20,7 @@ export const meta: PageMeta = {
     "A number tile for one figure: a small label, the value large in the sans with tabular numbers, an optional change in words and an optional trend at the foot. In a group only the first figure is large. A group of tiles measures itself, and nothing about a tile moves.",
   summaryByWorld: {
     flat: "A paper card for one figure: a small label, the value standing up in the ink with tabular numbers (28px on the first card or a card alone, a row-sized value on the rest), an optional change in words after an arrow mark, and an optional trend at the foot. When the value changes, each digit rolls to its new figure on its own spring, the rightmost first; the first paint is still.",
-    heat: "A telemetry slab for one figure: the label on a striped band, the value in its own square cell with tabular numbers, an optional change in words and an optional trend at the foot. A group of tiles measures itself, and nothing about a tile moves.",
+    heat: "A telemetry slab for one figure: the label, the value in tabular numbers, an optional change in words and an optional trend at the foot. A group shares one slab, a line between the figures. A group of tiles measures itself, and nothing about a tile moves.",
   },
   fun: "The figure counts up with the same pen as the sparkline under it.",
   tiers: [],
