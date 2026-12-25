@@ -108,7 +108,7 @@ export function PrintCover({ plate, frame, alt = "" }: { plate: Plate; frame?: s
         style={{ backgroundColor: wood, padding: wood ? "4%" : 0 }}
       >
         <div className="shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)]" style={{ backgroundColor: "whitesmoke", padding: "7%" }}>
-          <img src={plate.src} srcSet={plate.srcSet} sizes="(min-width: 64rem) 25vw, 50vw" width={plate.width} height={plate.height} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full" />
+          <img src={plate.src} srcSet={plate.srcSet} sizes="(min-width: 64rem) 25vw, 45vw" width={plate.width} height={plate.height} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full" />
         </div>
       </div>
     </div>

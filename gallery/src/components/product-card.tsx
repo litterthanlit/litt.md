@@ -189,7 +189,7 @@ export function ProductCard({
   onOpen,
   cover,
   ratio = "4/5",
-  sizes = "(min-width: 64rem) 25vw, 50vw",
+  sizes = "(min-width: 64rem) 25vw, 45vw",
   headingLevel = "h3",
   as = "li",
   locale,
