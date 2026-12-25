@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
-import { TextField } from "@/components/input";
+import { TextField, FieldErrorWords } from "@/components/input";
 import { Select, type SelectOption } from "@/components/select";
 import { DeviceProvider,} from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -211,8 +211,7 @@ function StatesDemo() {
         />
         {error && (
           <p id="region-note" className="flex items-center gap-2 text-small text-fg">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />
-            {error}
+            <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />}>{error}</FieldErrorWords>
           </p>
         )}
       </div>
@@ -282,7 +281,7 @@ function InviteDemo() {
             error={error}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
           />
           <Select label="Role" options={ROLES} value={role} onValueChange={setRole} />
@@ -445,8 +444,7 @@ function RecorderStatesDemo() {
         />
         {error && (
           <p id="format-note" className="flex items-center gap-2 text-small text-fg">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />
-            {error}
+            <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />}>{error}</FieldErrorWords>
           </p>
         )}
       </div>
@@ -507,7 +505,7 @@ function ShareCardDemo() {
             error={error}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
           />
           <Select label="Access" options={ACCESS} value={access} onValueChange={setAccess} />

@@ -220,7 +220,7 @@ function InviteDemo() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
             error={error}
           />
@@ -559,7 +559,7 @@ function ShareTakeDemo() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
             error={error}
           />

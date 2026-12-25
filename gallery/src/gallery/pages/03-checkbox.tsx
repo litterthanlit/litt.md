@@ -86,7 +86,28 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** A group whose help line takes an error when every box is off. */
 function TopicsGroup({ legend, options, start, error }: { legend: string; options: CheckboxOption[]; start: string[]; error: string }) {
   const [picked, setPicked] = useState(start);
-  return <CheckboxGroup legend={legend} options={options} value={picked} onValueChange={setPicked} error={picked.length ? undefined : error} className="w-full max-w-xs" />;
+  /* Said once the group is left empty, not while its boxes are being changed; gone the moment one is on. */
+  const [told, setTold] = useState(start.length === 0);
+  return (
+    <div
+      className="contents"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTold(!picked.length);
+      }}
+    >
+      <CheckboxGroup
+        legend={legend}
+        options={options}
+        value={picked}
+        onValueChange={(next) => {
+          setPicked(next);
+          if (next.length) setTold(false);
+        }}
+        error={told ? error : undefined}
+        className="w-full max-w-xs"
+      />
+    </div>
+  );
 }
 
 const TOPICS: CheckboxOption[] = [

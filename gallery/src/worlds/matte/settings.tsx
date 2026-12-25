@@ -15,7 +15,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
 import { ChevronDownIcon } from "@/components/icons";
-import { Input, selectOnEnter } from "@/components/input";
+import { Input, selectOnEnter, FieldErrorWords } from "@/components/input";
 import { Menu, MenuRadioGroup, MenuRadioItem } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
@@ -213,7 +213,7 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
-            setError(null);
+            if (error && !wrong(e.target.value.trim())) setError(null);
           }}
           className="flex-[1_1_10rem]"
         />
@@ -232,7 +232,7 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
       {error && (
         /* status-ok: a field's validation note */
         <p id={note} role="alert" className="text-small text-danger">
-          {error}
+          <FieldErrorWords>{error}</FieldErrorWords>
         </p>
       )}
     </div>

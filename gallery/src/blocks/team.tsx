@@ -12,12 +12,13 @@
  * Under Matte it is a page of its own (worlds/matte/team.tsx): the count of people in words over one card of rows that
  * open in place, with the open invites under it. The data, the invite dialog and what removing does are the ones here.
  */
+import { FieldErrorWords } from "@/components/input";
 import { useId, useState, type FormEvent } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
 import { Dialog } from "@/components/dialog";
-import { MoreIcon, PlusIcon, XCircleIcon } from "@/components/icons";
+import { MoreIcon, PlusIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
@@ -111,7 +112,8 @@ export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft
               value={emails}
               onValueChange={(next) => {
                 setEmails(next);
-                if (error) setError(null);
+                /* Gone once the list is one that would send. */
+                if (error && next.length && next.length <= seatsLeft) setError(null);
               }}
               validate={check}
               aria-invalid={error ? true : undefined}
@@ -120,8 +122,7 @@ export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft
             {error && (
               /* status-ok: a field's validation note */
               <p id={errorId} role="alert" className="flex items-center gap-2 text-small text-danger">
-                <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
-                <span>{error}</span>
+                <FieldErrorWords mark>{error}</FieldErrorWords>
               </p>
             )}
           </div>
@@ -150,6 +151,7 @@ export function useTeam() {
     const at = members.indexOf(member);
     setMembers((all) => all.filter((m) => m.id !== member.id));
     toast({
+      mark: "done",
       message: member.invited ? `Invite to ${member.email} cancelled` : `${member.name} removed`,
       /* Someone invited again since is in the list already, so is not added twice. */
       action: { label: "Undo", keys: "⌘Z", onClick: () => setMembers((all) => (all.some((m) => m.email === member.email) ? all : [...all.slice(0, at), member, ...all.slice(at)])) },
@@ -160,7 +162,7 @@ export function useTeam() {
     const known = new Set(members.map((m) => m.email));
     const fresh = emails.filter((e) => !known.has(e));
     setMembers((all) => [...all, ...fresh.map((email) => ({ id: email, name: email, email, role, invited: true, active: "Invited just now" }))]);
-    toast({ message: fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${count(fresh.length, "invite")} sent` });
+    toast({ mark: "done", message: fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${count(fresh.length, "invite")} sent` });
   };
 
   return { members, setRole, remove, invite };
@@ -217,7 +219,7 @@ function TeamTable() {
                   >
                     {m.invited && (
                       <>
-                        <MenuItem onSelect={() => toast({ message: `Invite sent again to ${m.email}` })}>Resend invite</MenuItem>
+                        <MenuItem onSelect={() => toast({ mark: "done", message: `Invite sent again to ${m.email}` })}>Resend invite</MenuItem>
                         <MenuSeparator />
                       </>
                     )}

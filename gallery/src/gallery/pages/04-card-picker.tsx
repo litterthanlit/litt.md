@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
 import { CardPicker, CoverPicker, type GradientCover } from "@/components/card-picker";
 import { useMaterial } from "@/motion";
@@ -120,8 +121,7 @@ function OnboardingDemo() {
         />
         {missing && (
           <p id={noteId} role="alert" className="flex items-center gap-1.5 text-small text-danger">
-            <AlertIcon className="shrink-0" />
-            Pick one to continue.
+            <FieldErrorWords mark={<AlertIcon className="shrink-0" />}>Pick one to continue.</FieldErrorWords>
           </p>
         )}
       </div>

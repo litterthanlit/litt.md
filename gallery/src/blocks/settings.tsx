@@ -220,7 +220,7 @@ export function useDeleteStudio() {
         onOpenChange={setAsking}
         onDelete={() => {
           setDeleted(true);
-          toast({ message: `${STUDIO} deleted` });
+          toast({ mark: "done", message: `${STUDIO} deleted` });
         }}
       />
     ),
@@ -254,7 +254,12 @@ function SettingsForm() {
     id: ids[key],
     value: values[key],
     error: errors.find((e) => e.id === ids[key])?.message,
-    onChange: (e: ChangeEvent<HTMLInputElement>) => set(key)(e.target.value),
+    onChange: (e: ChangeEvent<HTMLInputElement>) => {
+      const value = e.target.value;
+      set(key)(value);
+      /* A field's error goes the moment its value is right. A new one waits for the next submit. */
+      if (!check({ ...values, [key]: value }, ids).some((error) => error.id === ids[key])) setErrors((list) => list.filter((error) => error.id !== ids[key]));
+    },
   });
 
   return (
@@ -487,8 +492,9 @@ function DepthSettings() {
           value={draft}
           error={error}
           onChange={(e) => {
+            const next = e.target.value.trim();
             setDraft(e.target.value);
-            setError(undefined);
+            if (editing === "email" ? EMAIL.test(next) : next) setError(undefined);
           }}
           onKeyDown={(e) => e.key === "Enter" && save()}
         />
