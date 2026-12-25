@@ -62,7 +62,7 @@ export function ComposerDeviceBody({ className, disabled, chips, label, areaId, 
 
       <div data-part="plate" data-disabled={disabled ? "" : undefined} {...drop} className={BOX + drop.className} style={steps}>
         <div className="relative flex flex-col">
-          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2.5 has-[li]:pt-2.5 " + (coarse ? "gap-3" : "gap-2")}>
+          <ul role="list" aria-label="Attached files" className={"@container/files hidden flex-wrap has-[li]:flex has-[li]:px-2.5 has-[li]:pt-2.5 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
 
@@ -74,7 +74,7 @@ export function ComposerDeviceBody({ className, disabled, chips, label, areaId, 
           </div>
         </div>
 
-        <div className="flex items-center gap-2 pt-2 pr-3 pb-3 pl-1.5">
+        <div className="@container/row flex flex-wrap items-center gap-2 pt-2 pr-3 pb-3 pl-1.5">
           {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
           <div className="min-w-0 flex-1" />
           <Button
@@ -82,7 +82,7 @@ export function ComposerDeviceBody({ className, disabled, chips, label, areaId, 
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}
             disabled={send.disabled}
-            className={disabled ? undefined : EMPTY}
+            className={"ml-auto" + (disabled ? "" : " " + EMPTY)}
             onFocus={send.onFocus}
             onBlur={send.onBlur}
             onClick={send.onClick}
@@ -126,7 +126,7 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 text-caption tabular-nums">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums @max-[12rem]/files:sr-only">{sizeText}</span>
           </>
         )
       )}

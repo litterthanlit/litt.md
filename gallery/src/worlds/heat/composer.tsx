@@ -59,7 +59,7 @@ export function ComposerHeatBody({ className, disabled, big, chips, label, areaI
         <div aria-hidden="true" className={"h-2 border-b border-line bg-surface-1 " + STRIPES} />
 
         <div className={WELL}>
-          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-1.5")}>
+          <ul role="list" aria-label="Attached files" className={"@container/files hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-1.5")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
 
@@ -74,7 +74,7 @@ export function ComposerHeatBody({ className, disabled, big, chips, label, areaI
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 bg-surface-1 p-2 group-data-[disabled]/box:bg-transparent">
+        <div className="@container/row flex flex-wrap items-center gap-2 bg-surface-1 p-2 group-data-[disabled]/box:bg-transparent">
           {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
           <div className="min-w-0 flex-1" />
           <Button
@@ -115,7 +115,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
         className,
       ].join(" ")}
     >
-      <FileIcon className="shrink-0 text-fg-muted" />
+      <FileIcon className="shrink-0 text-fg-muted @max-[12rem]/files:hidden" />
       <span className="min-w-0 truncate text-caption font-title text-fg">{name}</span>
       {uploading ? (
         <>
@@ -128,7 +128,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle @max-[12rem]/files:sr-only">{sizeText}</span>
           </>
         )
       )}
