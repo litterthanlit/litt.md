@@ -20,9 +20,17 @@ export function ContextMeterMatteBody({ title, sources, limit, free, share, near
   const parts = foldParts(sources.map((s) => ({ name: s.name, weight: s.tokens })));
   const of = (tokens: number) => `${Math.round((tokens / Math.max(1, limit)) * 100)}%`;
   const on = picked === null ? undefined : parts[picked];
+  /* "Sum it up?" leaves once there is room again; a keyboard that was on it lands on the card, not the page. */
+  const root = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (nearly || !asked.current) return;
+    asked.current = false;
+    if (document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  }, [nearly]);
 
   return (
-    <div role="group" aria-label={title} data-body="matte" data-depth-part="context-meter" className={"group @container w-full max-w-md min-w-0 " + className}>
+    <div role="group" aria-label={title} data-body="matte" data-depth-part="context-meter" ref={root} tabIndex={-1} className={"group @container w-full max-w-md min-w-0 rounded-surface focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + className}>
       <div className="matter-paper grid min-w-0 grid-cols-1 gap-6 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <p className="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <span className="text-figure-lg text-[length:min(3.5rem,14cqi)]! leading-none! tracking-[-0.04em]! tabular-nums">{on ? of(on.weight) : `${share}%`}</span>{" "}
@@ -56,7 +64,10 @@ export function ContextMeterMatteBody({ title, sources, limit, free, share, near
             {onCompact && (
               <button
                 type="button"
-                onClick={onCompact}
+                onClick={(e) => {
+                  asked.current = e.currentTarget === document.activeElement;
+                  onCompact();
+                }}
                 className="matter-target relative min-h-6 cursor-pointer rounded-control text-small underline underline-offset-4 matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
               >
                 Sum it up?

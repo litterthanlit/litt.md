@@ -14,6 +14,9 @@
  * - Actions: Stop on a running row and Archive on a finished one (done, failed, stopped) are ghost icon buttons in a
  *   Tooltip, named with the row ("Stop Fix the Halo build"), at the row's end. They show on hover or focus, and always on a
  *   coarse pointer at 44px. A run that needs you has none: you answer it in the run. Without `onAction` there are none.
+ * - A world may add to this (RunListLook, from the body): Matte tints the first run that needs you, draws the progress line
+ *   in the working mark's blue, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
+ *   at the row's end or under its words where the list is narrow. Right moves to it before Archive.
  * - Selected is lifted: the raised block (--block, --block-lift) behind the row, with aria-current. Hover is a faint fill.
  *   A row is a link (`href`) or a button.
  * - Keys: the rows take one Tab stop with a roving focus (the run last focused, else the selected, else the first). Up and Down
@@ -66,7 +69,7 @@ export type RunListProps = {
   selectedId?: string;
   /** Called with the run whose row was pressed, for a link too. Set `selectedId` from it, or from your route. */
   onSelect?: (run: AgentRun) => void;
-  /** Shows Stop on running rows and Archive on finished ones (done, failed, stopped), and is called with the run and which one was pressed. Without it there are no actions. */
+  /** Shows Stop on running rows and Archive on finished ones (done, failed, stopped), and Matte's Try again on a `retryable` failed one. It is called with the run and which one was pressed. Without it there are no actions. */
   onAction?: (run: AgentRun, action: RunAction) => void;
   /** The list's name, shown in grey in its header and read out for the list. */
   label?: string;
@@ -355,7 +358,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
                 </>
               )}
               {action && (
-                <span className={ACTION_SLOT}>
+                <span className={ACTION_SLOT + (retry ? " @max-[22rem]:top-7" : "")}>
                   <Tooltip content={ACTION[action].word}>
                     <Button
                       icon={ACTION[action].icon}

@@ -103,7 +103,7 @@ export default function ContextMeterPage() {
       <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
         <CompactDemo />
       </Stage>
-      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full beside an amber triangle.">
+      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full with an amber triangle.">
         <FullDemo />
       </Stage>
     </Page>
