@@ -111,7 +111,7 @@ export function ParallelAgentsFlatBody({ roster, className = "" }: ParallelAgent
           data-state="waiting"
           data-answer=""
           aria-labelledby={`${listId}-ask-${i}`}
-          className={"flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 rounded-control not-first:mt-3 not-first:border-t not-first:border-line not-first:pt-3 " + FOCUS}
+          className={"flex min-w-0 flex-wrap items-center justify-end gap-x-4 gap-y-2 rounded-control not-first:mt-3 not-first:rounded-t-none not-first:border-t not-first:border-line not-first:pt-3 " + FOCUS}
         >
           <div id={`${listId}-ask-${i}`} className="flex min-w-48 flex-1 items-center gap-3">
             <CrewFace agent={crewAgentId(a)} state="waiting" />
