@@ -6,7 +6,7 @@
  *   grey beside it, and the chart's name in grey above. The line ends in a dot at that value. There are no gridlines,
  *   no frame of the chart's own and no value axis, in every world: only the baseline, and the axis names its two ends
  *   (the first and the last label, at the baseline's two ends). Rack, Press and Device still seat the chart in a well
- *   or glass of their material; whether a well stays is a world call that waits on Nick, so none is removed here. Hover or focus moves the large value to the category under the pointer; it is
+ *   or glass of their material; a well stays where a world wants one. Hover or focus moves the large value to the category under the pointer; it is
  *   never the only place a value is written, because the hidden table lists every one.
  * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
  *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
@@ -16,7 +16,7 @@
  * - Baseline: `baseline` is the value the baseline sits at, zero by default. Give a line its own when it lives far from
  *   zero (an uptime of 99.2 to 100): values below it sit on it. Bars always stand on zero.
  * - Bodies (proposals/worlds.md): for BarChart this file resolves every bar once (barMarks) and renders the body the
- *   material picks (byWorld). Press, here, draws a sunken well (--tray, --tray-shade) behind the marks; Flat is the chart
+ *   material picks (byWorld). Press, here, draws the marks with no well or frame around them; Flat is the chart
  *   with no ground at all, and capsule bars; Device (worlds/device/chart.tsx) is a dot-matrix screen with the emphasised
  *   value in seven segments above it; Rack (worlds/rack/chart.tsx) is a dark well with the data as clips; Heat
  *   (worlds/heat/chart.tsx) is square telemetry marks with an amber crosshair on the reading. Meter has no bodies yet.
