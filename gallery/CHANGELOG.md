@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
 - **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
 - **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.

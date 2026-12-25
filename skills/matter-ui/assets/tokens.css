@@ -1294,13 +1294,14 @@
   --rack-status-danger-fill: #3A1618;
   --rack-status-info-mark: #009DED;
   --rack-status-info-fill: #0B2F44;
-  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
   --rack-data-blue: #009ded;
   --rack-data-blue-text: #43c4ff;
   --rack-data-blue-tint: #013c5a;
-  --rack-data-amber: #e06d00;
-  --rack-data-amber-text: #ff964b;
-  --rack-data-amber-tint: #562b0d;
+  --rack-data-amber: #ffa06c;
+  --rack-data-amber-text: #ffdcc2;
+  --rack-data-amber-tint: #a34700;
   --rack-data-teal: #00ab98;
   --rack-data-teal-text: #00d6bf;
   --rack-data-teal-tint: #00433b;
@@ -1889,13 +1890,14 @@
     --rack-status-danger-fill: #3A1618;
     --rack-status-info-mark: #009DED;
     --rack-status-info-fill: #0B2F44;
-    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
     --rack-data-blue: #009ded;
     --rack-data-blue-text: #43c4ff;
     --rack-data-blue-tint: #013c5a;
-    --rack-data-amber: #e06d00;
-    --rack-data-amber-text: #ff964b;
-    --rack-data-amber-tint: #562b0d;
+    --rack-data-amber: #ffa06c;
+    --rack-data-amber-text: #ffdcc2;
+    --rack-data-amber-tint: #a34700;
     --rack-data-teal: #00ab98;
     --rack-data-teal-text: #00d6bf;
     --rack-data-teal-tint: #00433b;
