@@ -16,7 +16,7 @@ export const meta: PageMeta = {
   summary:
     "How far along work is that is happening now, such as an upload or an import: the reading on the label's line in ink, in tabular figures, and one thin bar under it. With no number yet the bar moves and the label says what is happening. At the end it says Done in words and the row goes; it never rests at 100%.",
   summaryByWorld: {
-    device: "Progress said as hardware: two reels in a window, the supply emptying and the take-up filling by area, each turning at the pace the tape's constant speed gives its radius, and the value in words above. The value is eased by a critically damped spring, so uneven chunks read as one steady pace. It ends with Done in words, and the row goes.",
+    device: "One thin tape cut into the body: the done part in the ink and a red head at its leading edge, with the label and the value in words above. With no value yet the head waits, grey, at the start. For the one piece of work a screen is about, `large` draws two tape reels instead, the supply emptying and the take-up filling.",
   },
   tiers: ["instant", "responsive"],
 };
@@ -55,7 +55,8 @@ const MB = 8;
 const PAUSED = 3.2;
 
 /** A pretend upload: a few hundred kB at a time, unevenly, as a real one goes. */
-function UploadDemo() {
+/** `large` is for the one piece of work a screen is about: Device shows its reels. */
+function UploadDemo({ large }: { large?: boolean }) {
   const [run, setRun] = useState(0);
   const [sent, setSent] = useState<number | undefined>(PAUSED);
   useEffect(() => {
@@ -80,6 +81,7 @@ function UploadDemo() {
       <div className="min-h-12">
         <Progress
           key={run}
+          large={large}
           label={run === 0 ? "brief.pdf, paused" : sent === undefined ? "Waiting for the first bytes" : "Uploading brief.pdf"}
           value={sent}
           max={MB}
@@ -112,10 +114,10 @@ export default function ProgressPage() {
         code="UploadDemo"
         byWorld={{
           device: {
-            demo: <UploadDemo />,
+            demo: <UploadDemo large />,
             code: "UploadDemo",
             caption:
-              "The upload waits, paused part way. Press Resume and the reels turn as the bytes go: the left reel empties and speeds up while the right fills and slows, because the tape moves at one pace. At the end it says Done and the row goes. Upload again starts from nothing: the reels sit at the start and the label says what is going on.",
+              "One upload is what this screen is about, so it takes the large version. The upload waits, paused part way. Press Resume and the reels turn as the bytes go: the left reel empties and speeds up while the right fills and slows, because the tape moves at one pace. At the end it says Done and the row goes. Upload again starts from nothing: the reels sit at the start and the label says what is going on.",
           },
         }}
         caption="The upload waits, paused part way. Press Resume and the bar fills as the bytes go, a transform on the instant tier, and the reading counts in tabular figures. At the end the reading says Done in words, a screen reader hears it once, and the row goes a moment later. Upload again starts from nothing: the bar moves and the label says what is happening."
