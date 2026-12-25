@@ -29,8 +29,11 @@
  *   <block>       registry:block  one per src/blocks/*.tsx: a screen or a block (src/gallery/sections.ts) built from the components, named after its page
  *   <stem>-demo   registry:example  the first demo on the component's page, as a working component (see EXAMPLES)
  *   <world>/...   each world's own install beside all of the above, which stays as it is: r/<world>/<part>.json (named
- *                 <world>-<part>) for every part in the world and every engine, its byWorld cut to that world's body,
- *                 and r/<world>/matter.json with :root and that world's tokens alone (see "one world's install")
+ *                 <world>-<part>) for every part, screen and block in the world and every engine, its byWorld cut to
+ *                 that world's body, and r/<world>/matter.json with :root and that world's tokens alone (see "one
+ *                 world's install"). Matte's files are also cleaned for a buyer (matte-install.mjs): no comment about
+ *                 another world's body or a file only this repo has, and no Device sound
+ *   matte/setup     registry:lib    CSS only, once per app: Geist, the pale ground and dark mode for a shadcn page
  *
  * WHY THE FILES ARE TRANSFORMED (nothing in src/, tokens.css or tailwind.css is edited)
  *   tokens.css declares --accent, --font-sans, --radius-control and friends globally, and its
@@ -52,7 +55,7 @@
  *   :root, nothing on html, body, headings or buttons. Those live only in base-styles. One exception: under
  *   data-material="matte" the tokens paint the page (MATTE_GROUND).
  *   Dark mode keeps Matter UI's model ([data-theme="dark"], [data-theme="light"], else the system
- *   preference) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
+ *   preference, which Matte leaves to the page: matteDarkWithPage) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
  *   .light like [data-theme="light"].
  *
  * WHERE FILES LAND IN A HOST (shadcn puts a target without "~/" under src/ when the host has one)
@@ -2169,7 +2172,7 @@ function buildWorlds(worlds, { targets: shared, transformed, itemFiles }) {
         targets,
         urlOfDep: (dep) => worldUrlOf(w.id, dep),
         copy: { title: `${COPY[stem].title}, ${w.name}`, description: `${COPY[stem].description} ${w.name}'s install: ${w.name}'s body alone.` },
-        docs: `${COPY[stem].docs}${attr && !COPY[stem].docs.includes(attr) ? ` Draws ${w.name}: put ${attr} on <html>.` : ""}${block ? ` See it live at ${PRODUCTION_ORIGIN}/${w.route}/${stem}.` : ""}`,
+        docs: `${matte ? COPY[stem].docs.replace(/ Under Device, useSound\(\)[^.]*\./, "") : COPY[stem].docs}${attr && !COPY[stem].docs.includes(attr) ? ` Draws ${w.name}: put ${attr} on <html>.` : ""}${block ? ` See it live at ${PRODUCTION_ORIGIN}/${w.route}/${stem}.` : ""}`,
       });
       out.push(item);
       for (const url of item.registryDependencies ?? []) {
