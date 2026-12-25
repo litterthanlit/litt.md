@@ -301,7 +301,7 @@ export type DialogPanelBodyProps = Omit<ComponentProps<typeof motion.div>, "clas
 };
 
 /** Title, description, body, footer and close, each in its grid area of the panel. */
-function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
+export function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
   return (
     <>
       <div className="grid content-start gap-1 pt-6 pr-4 pl-6 sm:pt-8 sm:pl-8" style={{ gridArea: "head" }}>
@@ -344,7 +344,7 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBod
 }
 
 /** The centered panel or the right-hand sheet of every world but Matte: glass in Press, a solid card in the flat worlds. */
-function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, style, ...rest }: DialogPanelBodyProps) {
+export function DialogDefaultPanel({ sheet, grows: _grows, switches: _switches, className, play, children, style, ...rest }: DialogPanelBodyProps) {
   return (
     <motion.div
       {...rest}

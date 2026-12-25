@@ -227,7 +227,7 @@ export type TooltipBodyProps = {
 };
 
 /** The chip of every world but Matte. */
-function TooltipDefaultBody({ content, keys, play }: TooltipBodyProps) {
+export function TooltipDefaultBody({ content, keys, play }: TooltipBodyProps) {
   return (
     <motion.div
       data-depth-part="tooltip"

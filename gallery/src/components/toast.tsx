@@ -126,7 +126,7 @@ export type ToastBodyProps = {
 };
 
 /** The card of Press, Plain, Rack and Heat: glass in the world's tokens, one line and the action. */
-function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
+export function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
   const { style, ...root } = rootProps;
   return (
     <motion.div
