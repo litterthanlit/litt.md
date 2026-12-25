@@ -82,7 +82,7 @@ export default function DitherCardPage() {
         <ProjectsDemo />
       </Stage>
 
-      <TryIt of="DitherCards" component={DitherCards} props={{ projects: PROJECTS, newTab: true }} controls={["label"]} />
+      <TryIt lead={false} of="DitherCards" component={DitherCards} props={{ projects: PROJECTS, newTab: true }} controls={["label"]} />
     </Page>
   );
 }

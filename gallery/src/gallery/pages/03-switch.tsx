@@ -642,7 +642,7 @@ export default function SwitchPage() {
         <DisabledDemo />
       </Stage>
 
-      <TryIt of="Switch" component={Switch} props={{ label: "Email me when a build finishes", description: "One email per build, never a digest." }} />
+      <TryIt of="Switch" component={Switch} props={{ label: "Email me when a build finishes", description: "One email per build, never a digest.", defaultChecked: true }} />
     </Page>
   );
 }

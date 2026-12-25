@@ -124,7 +124,7 @@ export default function ToolPermissionsPage() {
         <SandboxToolsDemo />
       </Stage>
 
-      <TryIt of="ToolPermissions" component={ToolPermissions} props={{ label: "Tool permissions", tools: WORKSPACE_TOOLS }} controls={["label"]} />
+      <TryIt lead={false} of="ToolPermissions" component={ToolPermissions} props={{ label: "Tool permissions", tools: WORKSPACE_TOOLS }} controls={["label"]} />
     </Page>
   );
 }

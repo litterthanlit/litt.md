@@ -591,7 +591,7 @@ export default function SourcesPage() {
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="SourceList" component={TrySourceList} props={{ label: "Sources" }} controls={["label"]} />
+      <TryIt lead={false} of="SourceList" component={TrySourceList} props={{ label: "Sources" }} controls={["label"]} />
     </Page>
   );
 }

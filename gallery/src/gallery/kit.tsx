@@ -361,7 +361,7 @@ type SlotCount = { slot: number; stages: number; knobs?: Inspected["tryIt"] };
 function withSlots(children: ReactNode, next: SlotCount): ReactNode {
   return Children.map(children, (child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return child;
-    if (child.type === TryIt && next.knobs) return null;
+    if (child.type === TryIt) return null;
     if (child.type === Stage) {
       const lead =
         next.stages === 0 && next.knobs ? (
@@ -436,7 +436,8 @@ export function Page({
     if (tile !== undefined) return <>{tile}</>;
   }
   if (preview) return <>{firstDemo(children, world)}</>;
-  const count: SlotCount = { slot: 0, stages: 0, knobs: findTryIt(children) };
+  const knobs = findTryIt(children);
+  const count: SlotCount = { slot: 0, stages: 0, knobs: knobs?.lead === false ? undefined : knobs };
   const slotted = withSlots(children, count);
   const idOf = (slot: number) => `${base}-slot-${slot}`;
   const variants: VariantsState = {
@@ -596,7 +597,8 @@ const LazyTryIt = lazy(() => import("./docs/try-it").then((m) => ({ default: m.T
 
 /**
  * The component beside controls for its props, and the JSX for what you set (docs/try-it.tsx). Put it after a
- * page's stages. Page moves it into the first stage's place and puts that stage's own demo under Variants. The
+ * page's stages. Page moves it into the first stage's place and puts that stage's own demo under Variants, unless
+ * `lead` is false, when only the viewer shows it. The
  * controls come from the prop types in the generated docs, so name the export (`of`), pass the component, and pass
  * the props it always needs (`props`), such as its children or a label.
  */

@@ -125,7 +125,7 @@ function PostPicturesDemo() {
 
 /* Try it shows an address of your own in its code; the stage shows a study from the gallery's set. */
 function TryMedia(props: MediaProps) {
-  return <Media {...props} src={GRAPHITE.src} srcSet={GRAPHITE.srcSet} sizes="28rem" />;
+  return <Media {...props} src={OPEN_WATER.src} srcSet={OPEN_WATER.srcSet} sizes="28rem" />;
 }
 
 export default function MediaPage() {
@@ -172,7 +172,7 @@ export default function MediaPage() {
       <TryIt
         of="Media"
         component={TryMedia}
-        props={{ src: "/work/studies/graphite.webp", alt: GRAPHITE.alt, caption: "Graphite, 2026", className: "w-full max-w-md" }}
+        props={{ src: OPEN_WATER.src, alt: OPEN_WATER.alt, caption: "Open water, 2026", className: "w-full max-w-md" }}
         controls={[{ name: "ratio", options: ["16/9", "8/5", "4/3", "1/1", "4/5", "auto"] }, "fit", "radius", "caption", "priority"]}
       />
     </Page>

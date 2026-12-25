@@ -108,6 +108,7 @@ export default function AudioPlayerPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="AudioPlayer"
         component={AudioPlayer}
         props={{ title: "Kyoto rain, take 3", subtitle: "Field recording", length: 42, defaultTime: 14 }}
