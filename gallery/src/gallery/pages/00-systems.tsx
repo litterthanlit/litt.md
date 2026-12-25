@@ -56,7 +56,7 @@ function Seven() {
     return () => io.disconnect();
   }, [near]);
   return (
-    <section ref={ref} aria-labelledby="seven-worlds" className="grid min-h-187 sm:min-h-176 grid-cols-[minmax(0,1fr)] content-start gap-6 py-10">
+    <section ref={ref} aria-labelledby="seven-worlds" className="grid min-h-156 sm:min-h-141 grid-cols-[minmax(0,1fr)] content-start gap-6 py-10">
       {near && (
         <Suspense fallback={null}>
           <SevenWorlds />

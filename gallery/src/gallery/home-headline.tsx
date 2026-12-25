@@ -58,10 +58,11 @@ export function HomeHeadline({ world }: { world: Material }) {
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-3 pt-1 sm:gap-y-8 sm:pt-10 sm:pb-2 lg:pt-12">
-      {/* On a phone Pause takes the room beside the part, so the first screen keeps a part to press. */}
-      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-sm:[&>button]:absolute max-sm:[&>button]:top-4 max-sm:[&>button]:right-0">
-        <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] text-fg outline-none">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-5 pt-1 sm:gap-y-8 sm:pt-10 sm:pb-2 lg:pt-12">
+      {/* Pause stands on the headline's line where there is room. On a phone it takes the room beside the part, and between
+          the two it sits above the line's end, so it never takes a row of its own. */}
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-xl:[&>button]:absolute max-xl:[&>button]:right-0 max-sm:[&>button]:top-4 sm:max-xl:[&>button]:-top-8">
+        <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] gap-y-2 text-fg outline-none">
           <span className="flex items-center gap-x-[0.28em]">
             <span>Every</span>
             {/* One size, wider than any part, so nothing round it moves as the parts change. */}
@@ -102,20 +103,21 @@ function Get({ world }: { world: Material }) {
   const command = installCommand("button", world);
   const [state, copy] = useCopy(command);
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <p className="mr-auto basis-full text-body text-fg-muted sm:text-[1.25rem] sm:leading-7 sm:tracking-[-0.012em] lg:basis-auto">
         React and Tailwind components in {inWords(MATERIALS.length)} worlds
       </p>
-      <div className="flex h-control-md max-w-full min-w-0 items-center gap-2.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_5.5%,transparent)] pr-1 pl-4 max-sm:basis-full">
+      <div className="flex h-control-md max-w-full min-w-0 items-center gap-2.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_5.5%,transparent)] pr-1 pl-4 max-sm:basis-full has-[pre:focus-visible]:outline-(length:--focus-width) has-[pre:focus-visible]:outline-offset-(--focus-gap) has-[pre:focus-visible]:outline-focus">
+        {/* Where the command is wider than the row it fades out, and scrolls: its end clears the fade. */}
         <pre
           tabIndex={0}
           role="group"
           aria-label="Add a component"
-          className="min-w-0 flex-1 overflow-x-auto font-mono text-small text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+          className="min-w-0 flex-1 overflow-x-auto font-mono text-small text-fg focus-visible:outline-none max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] max-sm:[&>code]:pr-8"
         >
           <code>{command}</code>
         </pre>
-        <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label="Copy command" className="text-fg-muted" onClick={() => copy(command)} />
+        <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label="Copy the whole command" className="text-fg-muted" onClick={() => copy(command)} />
         <CopyStatus state={state} />
       </div>
       <Button variant="primary" onClick={() => navigate(`${world}/components`)}>
