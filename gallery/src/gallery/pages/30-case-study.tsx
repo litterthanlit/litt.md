@@ -1,7 +1,7 @@
 import { CaseStudy } from "@/blocks/case-study";
 import { useMaterial } from "@/motion";
 import { AppFrame, Page, Stage, type PageMeta } from "../kit";
-import { CASE_PICTURES } from "../screen-pictures";
+import { CASE_PICTURES, PROJECT_PICTURES } from "../screen-pictures";
 
 export const meta: PageMeta = {
   id: "case-study",
@@ -23,7 +23,7 @@ export const meta: PageMeta = {
 function DesktopDemo() {
   return (
     <AppFrame label="Case study, desktop" bare={useMaterial() === "matte"}>
-      <CaseStudy pictures={CASE_PICTURES} />
+      <CaseStudy pictures={CASE_PICTURES} nextPicture={PROJECT_PICTURES.halo} />
     </AppFrame>
   );
 }
@@ -31,7 +31,7 @@ function DesktopDemo() {
 function PhoneDemo() {
   return (
     <AppFrame label="Case study, phone" phone bare={useMaterial() === "matte"}>
-      <CaseStudy pictures={CASE_PICTURES} />
+      <CaseStudy pictures={CASE_PICTURES} nextPicture={PROJECT_PICTURES.halo} />
     </AppFrame>
   );
 }

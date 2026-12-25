@@ -160,6 +160,7 @@ export default function StepSequencerPage() {
         <BasslineDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="StepSequencer"
         component={StepSequencer}
         props={{ title: "Drum rack · Pattern A", bpm: 124, className: "max-w-2xl" }}

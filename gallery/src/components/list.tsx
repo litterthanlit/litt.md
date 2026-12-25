@@ -106,7 +106,9 @@ export function StatusTag({
   /** Extra classes for the tag. */
   className?: string;
 }) {
-  const s = STATUS[status];
+  /* In Matte yellow means something needs you, and a review under way does not. */
+  const matte = useMaterial() === "matte";
+  const s = matte && status === "review" ? { ...STATUS.review, status: "info" as const } : STATUS[status];
   return (
     <Tag status={s.status} className={className}>
       {s.label}
@@ -266,7 +268,7 @@ export type ProjectCardProps = {
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
   /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
-  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1.5 mb-1.5 gap-1.5 ${TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
+  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
   /* A box that nothing listens to could not be ticked, so there is none. */
   const select = onSelectedChange && (
     <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
@@ -324,7 +326,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
       </div>
       {/* The tray sits low in the card and needs its own air above. */}
       {tray && <div className="h-3 shrink-0" />}
-      <div className={"mt-auto flex flex-wrap " + (tray ? "mt-auto " + tray : "gap-2 px-3 in-[[data-material=plain]]:gap-x-4 in-[[data-material=plain]]:px-0 pt-4 pb-3")}>
+      <div className={"mt-auto flex flex-wrap " + (tray || "gap-2 px-3 in-[[data-material=plain]]:gap-x-4 in-[[data-material=plain]]:px-0 pt-4 pb-3")}>
         <StatusTag status={project.status} />
         {project.tags?.map((t) => (
           <ProjectTag key={t}>{t}</ProjectTag>

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { Button } from "@/components/button";
 import { Header, type HeaderLink, type HeaderLinkProps } from "@/components/header";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { DeviceProvider } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { SERIES } from "../plates";
+import { DUSK_TIDE, OPEN_WATER, SERIES, SILK, SPRIG, type Plate } from "../plates";
 
 export const meta: PageMeta = {
   id: "header",
@@ -202,11 +201,11 @@ function useStartUnderBar(frame: RefObject<HTMLElement | null>) {
   }, [frame]);
 }
 
-const WORK: { name: string; client: string; cover: CoverName }[] = [
-  { name: "matterui.dev v3", client: "Matter Studio", cover: "system" },
-  { name: "Gallery identity", client: "Halden Gallery", cover: "identity" },
-  { name: "Founder landing", client: "Marlow Labs", cover: "landing" },
-  { name: "Type foundry site", client: "Grotta Type", cover: "type" },
+const WORK: { name: string; client: string; cover: Plate }[] = [
+  { name: "matterui.dev v3", client: "Matter Studio", cover: SILK },
+  { name: "Gallery identity", client: "Halden Gallery", cover: SPRIG },
+  { name: "Founder landing", client: "Marlow Labs", cover: DUSK_TIDE },
+  { name: "Type foundry site", client: "Grotta Type", cover: OPEN_WATER },
 ];
 const SERVICES = [
   ["Framer sites", "Design and build, from the first sketch to the published domain."],
@@ -237,7 +236,7 @@ function StudioPage() {
           {WORK.map((w) => (
             <li key={w.name} className="grid gap-3">
               <div className="matter-raised relative aspect-[8/5] overflow-hidden bg-surface-2">
-                <ProjectCover name={w.cover} />
+                <img src={w.cover.src} srcSet={w.cover.srcSet} sizes="20rem" alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
               </div>
               <div className="grid gap-1">
                 <p className="text-body font-title text-fg">{w.name}</p>
@@ -708,13 +707,13 @@ function useSiteRouter(initial: string) {
 const LATEST = [
   { name: "Open water", note: "4 min read" },
   { name: "Dusk tide", note: "3 min read" },
-  { name: "Notes on a slow shutter", note: "6 min read" },
+  { name: "Notes on a slow brush", note: "6 min read" },
   { name: "A red sun in March", note: "2 min read" },
 ];
 const SERIES_LIST = [
   ["Spring series", "Six pictures from the coast, one a week since March."],
   ["The garden", "Buds, rust and rain, from the back door."],
-  ["Pencil studies", "The tide line drawn before it was photographed."],
+  ["Pencil studies", "The tide line drawn before it was painted."],
 ];
 const ISSUES = [
   ["Issue 14, the last of the spring series", "Fri 21 Nov"],
@@ -781,7 +780,7 @@ function SitePage() {
       <div data-section="/about" className="grid max-w-[46ch] gap-4">
         <h3 className="text-h3 text-fg">About</h3>
         <p className="text-reading text-fg-muted">
-          I walk the same mile of coast most mornings and photograph what the tide leaves. Write back any time.
+          I walk the same mile of coast most mornings and paint what the tide leaves. Write back any time.
         </p>
         <p className="text-small text-fg-subtle">hello@example.com</p>
       </div>

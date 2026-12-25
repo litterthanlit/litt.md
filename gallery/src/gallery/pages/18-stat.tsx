@@ -602,7 +602,7 @@ export default function StatPage() {
         <InlineRollDemo />
       </Stage>
 
-      <TryIt of="Stat" component={Stat} props={{ label: "Median build", value: 41, format: { style: "unit", unit: "second", unitDisplay: "narrow" }, change: "Down 6 s on last week" }} />
+      <TryIt fill of="Stat" component={Stat} props={{ label: "Median build", value: 41, format: { style: "unit", unit: "second", unitDisplay: "narrow" }, change: "Down 6 s on last week", good: "down" }} />
     </Page>
   );
 }

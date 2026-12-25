@@ -18,6 +18,7 @@
  *   turn of the Conversation, and always on a coarse pointer, where the buttons grow to 44px. It draws nothing while the turn
  *   streams or has stopped.
  * - Error: a turn that stopped says so in one line of --danger words with a Retry sm ghost button, in place of the actions.
+ *   In Matte a stop the person asked for (`stopped`) is grey: red is for what failed.
  *   The line is an alert when the turn is not inside a Conversation, whose own live region says it stopped.
  * - Conversation: a labelled region that scrolls on its own and holds the turns in a column up to 48rem wide,
  *   centered, so the composer under it can share the column. It keeps the latest line in view while content grows
@@ -240,6 +241,8 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   streaming?: boolean;
   /** Says the turn stopped, in one line of red words with a Retry button in place of the actions. Pass true for "The answer stopped.", or the reason as words. */
   error?: ReactNode;
+  /** The person stopped this turn, so `error`'s words report their own choice and nothing failed: Matte says them in grey, not red. */
+  stopped?: boolean;
   /** Called by the error line's Retry button. Without it the line has no button. */
   onRetry?: () => void;
   /** The parts of the turn, in order: thinking, a plan, tool calls, a MessageText, then a MessageActions. For the person's turn, the text they wrote (the bubble) and any attachments, which sit above it. */
@@ -261,11 +264,12 @@ function Turn({ person, agent: Agent, children }: { person: boolean; agent: (pro
  * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in an ink bubble on the right.
  * The person's own turn scrolls the Conversation to the foot when it arrives.
  */
-export function Message({ from = "agent", name, streaming = false, error, onRetry, className = "", children, ...rest }: MessageProps) {
+export function Message({ from = "agent", name, streaming = false, error, stopped = false, onRetry, className = "", children, ...rest }: MessageProps) {
   const conversation = useContext(ConversationContext);
   const headingId = useId();
   const { compact, coarse } = useDevice();
-  const AgentTurn = byWorld(useMaterial(), { press: MessagePressTurn, matte: MessageMatteTurn });
+  const material = useMaterial();
+  const AgentTurn = byWorld(material, { press: MessagePressTurn, matte: MessageMatteTurn });
 
   /* A turn that mounts with the Conversation is history. One that arrives later is new, and the person's own scrolls to the foot (nothing fades in). */
   const [fresh] = useState(() => conversation?.mounted.current ?? false);
@@ -340,7 +344,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
               {failed && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {/* status-ok: the approved anatomy says an error is one line of red words, in place of the actions. */}
-                  <p role={conversation ? undefined : "alert"} className="min-w-0 text-small text-danger">
+                  <p role={conversation ? undefined : "alert"} className={"min-w-0 text-small " + (stopped && material === "matte" ? "text-fg-muted" : "text-danger")}>
                     {words}
                   </p>
                   {onRetry && (

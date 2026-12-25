@@ -241,7 +241,10 @@ function makeField(canvas: HTMLCanvasElement, creature: DitherCreature, still: (
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      gl.deleteProgram(prog);
+      /* A canvas still in the page is set up again (another creature, or React's double mount in development), and a lost
+         context never draws again. */
+      if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
     },
   };
 }

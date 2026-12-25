@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { ScrollArea } from "@/components/scroll-area";
 import { Tag } from "@/components/tag";
+import { PROJECTS } from "../fixtures";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -105,8 +105,8 @@ function DeployLogDemo() {
 
   return (
     <section aria-labelledby="deploy-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
           <h3 id="deploy-log-title" className="truncate text-small text-fg">
             marlowlabs.com, production
           </h3>
@@ -130,34 +130,23 @@ function DeployLogDemo() {
 
 /* ---------- (b) A strip of project covers ---------- */
 
-const WORK: { name: string; client: string; cover: CoverName }[] = [
-  { name: "Launch page", client: "Marlow Labs", cover: "landing" },
-  { name: "Type specimens", client: "Grotta Type", cover: "type" },
-  { name: "Newsletter site", client: "Sidebar Weekly", cover: "template" },
-  { name: "Identity", client: "Halden Gallery", cover: "identity" },
-  { name: "Runway dashboard", client: "Kassa", cover: "dashboard" },
-  { name: "Motion study", client: "Matter Studio", cover: "motion" },
-  { name: "Site refresh", client: "Atelier Nord", cover: "refresh" },
-  { name: "Design system", client: "Northwind", cover: "system" },
-];
-
 function CoverStripDemo() {
   return (
     <div className="grid w-full min-w-0 gap-4">
       <h3 className="text-small text-fg">Recent work</h3>
       <ScrollArea label="Recent work" orientation="horizontal">
         <ul className="flex gap-4 pb-4">
-          {WORK.map((work) => (
-            <li key={work.name} className="w-48 shrink-0">
+          {PROJECTS.map((work) => (
+            <li key={work.id} className="w-48 shrink-0">
               <a
                 href="#scroll-area"
                 className="group/work grid gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               >
-                <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
-                  <ProjectCover name={work.cover} />
+                <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none">
+                  <img {...work.image!} sizes="12rem" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
                 </span>
                 <span className="grid gap-0.5 px-0.5 pb-1">
-                  <span className="text-small font-title text-fg">{work.name}</span>
+                  <span className="text-small font-title text-fg underline-offset-4 group-hover/work:underline pointer-coarse:group-active/work:underline">{work.name}</span>
                   <span className="text-caption text-fg-subtle">{work.client}</span>
                 </span>
               </a>
@@ -173,7 +162,7 @@ function CoverStripDemo() {
 
 const CLIENTS: { name: string; projects: number; last: string }[] = [
   { name: "Atelier Nord", projects: 3, last: "Site refresh, live" },
-  { name: "Atlas Studio", projects: 1, last: "Portfolio, in review" },
+  { name: "Auburn Theatre", projects: 1, last: "Season site, in review" },
   { name: "Brine and Co", projects: 2, last: "Shop, live" },
   { name: "Cormorant Press", projects: 4, last: "Catalogue, draft" },
   { name: "Dovetail", projects: 1, last: "Launch page, live" },
@@ -183,13 +172,13 @@ const CLIENTS: { name: string; projects: number; last: string }[] = [
   { name: "Halden Gallery", projects: 3, last: "Identity, in review" },
   { name: "Harbor Health", projects: 2, last: "Booking flow, live" },
   { name: "Juniper Audio", projects: 1, last: "Product page, live" },
-  { name: "Kassa", projects: 2, last: "Runway dashboard, draft" },
+  { name: "Kassa", projects: 2, last: "Pitch deck, draft" },
   { name: "Kiln", projects: 3, last: "Site and CMS, live" },
-  { name: "Lumen Labs", projects: 1, last: "Docs site, in review" },
-  { name: "Marlow Labs", projects: 4, last: "Launch page, live" },
+  { name: "Linden Books", projects: 1, last: "Shop, in review" },
+  { name: "Marlow Labs", projects: 4, last: "Lumen docs, in review" },
   { name: "Moss Architects", projects: 2, last: "Portfolio, live" },
-  { name: "Nadir Films", projects: 1, last: "Festival site, draft" },
-  { name: "Northwind", projects: 3, last: "Design system, live" },
+  { name: "Nadir Films", projects: 1, last: "Festival site, idea" },
+  { name: "Northwind", projects: 3, last: "Rebrand, live" },
   { name: "Orbit Cycling", projects: 1, last: "Shop, in review" },
   { name: "Pine Records", projects: 2, last: "Release pages, live" },
   { name: "Sidebar Weekly", projects: 3, last: "Newsletter site, draft" },
@@ -284,8 +273,8 @@ function BackupLogDemo() {
 
   return (
     <section aria-labelledby="backup-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
           <h3 id="backup-log-title" className="truncate text-small text-fg">
             Card A, to the library
           </h3>
@@ -346,7 +335,7 @@ function TakeStripDemo() {
                 href="#scroll-area"
                 className="group/work grid gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               >
-                <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none transition-colors duration-(--dur-instant) ease-matter group-hover/work:bg-surface-3 pointer-coarse:group-active/work:bg-surface-3">
+                <span className="relative block aspect-[8/5] overflow-hidden rounded-well bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none">
                   <Waveform seed={take.seed} />
                 </span>
                 <span className="grid gap-0.5 px-0.5 pb-1">
@@ -472,8 +461,8 @@ function SentLogDemo() {
 
   return (
     <section aria-labelledby="sent-log-title" className="matter-raised w-full max-w-xl overflow-hidden rounded-surface">
-      <header className="flex items-center justify-between gap-3 px-4 pt-4 pb-3">
-        <div className="grid min-w-0 gap-0.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 px-4 pt-4 pb-3">
+        <div className="grid min-w-0 flex-1 basis-40 gap-0.5">
           <h3 id="sent-log-title" className="truncate text-small text-fg">
             Issue 14, the last of the spring series
           </h3>

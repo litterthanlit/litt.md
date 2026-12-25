@@ -91,6 +91,7 @@ export default function AgentThrottlePage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="AgentThrottle"
         component={AgentThrottle}
         props={{ label: "Agent overdrive", interactive: true, className: "max-w-md" }}

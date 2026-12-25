@@ -1,10 +1,9 @@
 /**
- * Give, Return and Size: how a press feels, tried on the Try it stage alone (try-it.tsx). Give and Return set the
+ * Give and Return: how a press feels, tried on the knob stage alone (try-it.tsx). Give and Return set the
  * world's own press tokens around the stage, start from what the world says, and read in its own units. A world with
- * no way back says so. Reduced motion has no press to tune, so there is nothing to show but Size and Plain's line.
+ * no way back says so. Reduced motion has no press to tune, so there is nothing to show but Plain's line.
  */
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
-import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
 import { materialOf, type Material } from "../look";
 
@@ -166,18 +165,13 @@ function pressOnce(stage: HTMLElement) {
 export function PressKnobs({
   model,
   onChange,
-  size,
-  onSize,
   stage,
 }: {
   model: ReturnType<typeof useKnobs>;
   onChange: (next: Knobs) => void;
-  /** The part's size prop as it stands, for a part that has one. */
-  size?: string;
-  onSize: (size: string) => void;
   stage: RefObject<HTMLElement | null>;
 }) {
-  const { give, back, value, note, reduced, heights, none } = model;
+  const { give, back, value, note, reduced } = model;
   const knob = (name: "give" | "back", label: string, range: { min: number; max: number; step: number }, format: (v: number) => string) => (
     <Slider label={label} value={value[name]} onValueChange={(v) => onChange({ [name]: v })} range={range} format={format} />
   );
@@ -185,17 +179,10 @@ export function PressKnobs({
   const letGo = () => {
     if (!reduced) requestAnimationFrame(() => requestAnimationFrame(() => stage.current && pressOnce(stage.current)));
   };
-  if (none && size === undefined) return null;
   return (
     <div role="group" aria-label="The press" className="grid gap-4" onPointerUp={letGo} onKeyUp={(e) => /^(Arrow|Home|End|Page)/.test(e.key) && letGo()}>
       {give && knob("give", "Give", GIVE[give], GIVE[give].say)}
       {back && knob("back", "Return", { min: 0, max: 800, step: 20 }, (v) => `${v} milliseconds`)}
-      {size !== undefined && (
-        <div className="grid gap-2">
-          <span aria-hidden="true" className="text-small text-fg-muted">Size</span>
-          <Segmented className="w-full" label="Size" value={size} onValueChange={onSize} options={SIZES.map((s, i) => ({ value: s, label: heights[i] ?? s }))} />
-        </div>
-      )}
       {(note || reduced) && <p className="text-small text-fg-subtle">{reduced ? "Reduced motion is on, so a press does not move." : note}</p>}
     </div>
   );

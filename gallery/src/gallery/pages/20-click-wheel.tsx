@@ -96,6 +96,7 @@ export default function ClickWheelPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="ClickWheel"
         component={ClickWheel}
         props={{ defaultIndex: 0, hideReadout: false }}

@@ -982,7 +982,7 @@ function CardFolderDemo() {
 const SITE_POSTS: { id: string; name: string; note: string; status: TagStatus; word: string }[] = [
   { id: "open-water", name: "Open water", note: "Spring series · 4 min read", status: "success", word: "Published" },
   { id: "dusk-tide", name: "Dusk tide", note: "Spring series · 3 min read", status: "warning", word: "Friday" },
-  { id: "silk", name: "Notes on a slow shutter", note: "No series yet · 6 min read", status: "neutral", word: "Draft" },
+  { id: "silk", name: "Notes on a slow brush", note: "No series yet · 6 min read", status: "neutral", word: "Draft" },
   { id: "garden", name: "What the garden did", note: "The garden · 5 min read", status: "success", word: "Published" },
 ];
 

@@ -2,7 +2,7 @@
  * ActionBar (taste/anatomies.md, Action bar): what can be done to what someone has selected, in a bar that floats at
  * the foot of the list while the selection lasts.
  *
- * - Loud: the count, in words and ink ("Three photos selected"; digits past twenty). No hairline parts it from the
+ * - Loud: the count, in words and ink ("Three pictures selected"; digits past twenty). No hairline parts it from the
  *   actions.
  * - Actions are ghost Buttons, quiet words. A destructive one is a danger Button, which the bar lays flat: red words
  *   and no fill. Clear is a ghost icon button. Never an accent fill: the view's one primary action is elsewhere.
@@ -18,7 +18,7 @@
  *   from a text field, where Esc has its own job). After × or Esc with focus in the bar, focus goes back to where it
  *   came from.
  * - Accessibility: role="toolbar" named for what it acts on, and a polite status that says it has appeared ("Three
- *   photos selected. Actions below."), then each new count, then "Selection cleared.".
+ *   pictures selected. Actions below."), then each new count, then "Selection cleared.".
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
@@ -30,7 +30,7 @@ import { inWords, sentence } from "@/motion/words";
 export type ActionBarProps = {
   /** How many are selected. The bar shows while it is above zero, so render it always and let it decide. */
   count: number;
-  /** What is selected, in the plural: "photos" makes "One photo selected" too. For a word that does more than drop its s, pass both: ["entry", "entries"]. */
+  /** What is selected, in the plural: "pictures" makes "One picture selected" too. For a word that does more than drop its s, pass both: ["entry", "entries"]. */
   noun?: string | [one: string, many: string];
   /** Clears the selection. Clear and Esc call it. */
   onClear: () => void;

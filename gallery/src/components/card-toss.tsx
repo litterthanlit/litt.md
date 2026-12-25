@@ -1,5 +1,5 @@
 /**
- * CardToss, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a small stack of photo cards you throw off
+ * CardToss, a Flat part (skills/matter-ui/taste/matter-principles.md, Flat): a small stack of picture cards you throw off
  * the top one by one, on one white paper.
  *
  * - The top card is the hand's: it follows the finger one to one and tilts as it travels. The cards under it sit a
@@ -30,12 +30,14 @@ export type TossCardItem = {
   title: string;
   /** The data hue the art is drawn in: a sky, a sun and three hills mixed from it, so it follows light and dark. */
   tone: "blue" | "amber" | "teal" | "rose";
+  /** Your picture, in place of the drawn art: it fills the card's art, cropped to it. The title names it. */
+  image?: { src: string; srcSet?: string };
 };
 
 export type CardTossProps = {
-  /** The cards, first on top. Four to five read best. Defaults to five photo cards. */
+  /** The cards, first on top. Four to five read best. Defaults to five drawn cards. */
   cards?: TossCardItem[];
-  /** Accessible name of the stack. Defaults to "Photo stack". */
+  /** Accessible name of the stack. Defaults to "Picture stack". */
   label?: string;
   /** Called with the card and the side it left to each time one is thrown. */
   onToss?: (card: TossCardItem, side: "left" | "right") => void;
@@ -85,7 +87,7 @@ function rng(seed: number) {
   };
 }
 
-/** A photo-like scene from one tone: a sky, a low sun and three hills, all inline SVG. */
+/** A scene from one tone: a sky, a low sun and three hills, all inline SVG. */
 function Art({ tone, seed }: { tone: TossCardItem["tone"]; seed: number }) {
   const id = useId();
   const scene = useMemo(() => {
@@ -160,7 +162,11 @@ function CardFace({ card, index, total, rig, pull, z }: { card: TossCardItem; in
         className="flex size-full origin-bottom flex-col overflow-hidden rounded-surface bg-block will-change-transform"
       >
         <div data-depth-art="" className="min-h-0 flex-1">
-          <Art tone={card.tone} seed={index + 1} />
+          {card.image ? (
+            <img src={card.image.src} srcSet={card.image.srcSet} sizes="20rem" alt="" loading="lazy" decoding="async" draggable={false} className="size-full object-cover" />
+          ) : (
+            <Art tone={card.tone} seed={index + 1} />
+          )}
         </div>
         <div data-depth-strip="" className="flex h-14 shrink-0 items-center justify-between gap-3 px-4">
           <span data-slot="title" className="truncate text-body font-title text-fg">
@@ -175,8 +181,8 @@ function CardFace({ card, index, total, rig, pull, z }: { card: TossCardItem; in
   );
 }
 
-/** A stack of photo cards you throw off the top, with Undo, and Shuffle again once they are all gone. */
-export function CardToss({ cards = DEFAULT_CARDS, label = "Photo stack", onToss, onUndo, className = "" }: CardTossProps) {
+/** A stack of picture cards you throw off the top, with Undo, and Shuffle again once they are all gone. */
+export function CardToss({ cards = DEFAULT_CARDS, label = "Picture stack", onToss, onUndo, className = "" }: CardTossProps) {
   const rigOf = useRigs(cards);
   const fly = useTransition("responsive");
   const stagger = useStagger();
