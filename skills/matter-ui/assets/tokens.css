@@ -4663,6 +4663,8 @@ textarea { border-radius: var(--radius-control); }
 }
 [data-material="plain"] [data-part="rule-row"] [data-part="rule-value"] input:not([role="combobox"]) {
   --plain-rule: var(--fg);
+  /* An empty number still has a line to press. */
+  min-width: 1.5rem;
   height: 1.75rem;
   margin-top: -2px;
   background-position: 0 calc(100% - 0.25rem);

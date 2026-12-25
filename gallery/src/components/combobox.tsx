@@ -257,7 +257,7 @@ export function Combobox<Multiple extends boolean = false>({
   const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
   /* Each world's Input draws its label its own way, and this one matches it. */
-  const labelTone = byWorld(useMaterial(), { press: "font-title text-fg", flat: "font-normal text-fg-muted", plain: "text-fg", matte: "font-title text-fg" });
+  const labelTone = byWorld(useMaterial(), { press: ["font-title text-fg", "font-title text-fg-disabled"], flat: ["font-normal text-fg-muted", "text-fg-disabled"], plain: ["text-fg", "text-fg-disabled"], matte: ["font-title text-fg", "text-fg-disabled"] });
   const listId = `${uid}-list`;
   const optionId = (o: Entry) => `${uid}-option-${o.index}`;
   const invalid = ariaInvalid === true || ariaInvalid === "true";
@@ -520,7 +520,7 @@ export function Combobox<Multiple extends boolean = false>({
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small " + (disabled ? "text-fg-disabled" : labelTone)}
+        className={label === undefined ? "sr-only" : "text-small " + labelTone[disabled ? 1 : 0]}
       >
         {label ?? ariaLabel}
       </label>
