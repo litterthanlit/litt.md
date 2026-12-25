@@ -400,13 +400,14 @@
   --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   --flat-frost: color-mix(in oklab, #fff 74%, transparent);
   --flat-frost-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.3), 0 4px 10px -6px rgba(0, 0, 0, 0.3);
-  /* Depth's agent team: traditional Japanese colours, one per agent, never used on buttons or status. Beni is reserved for sorry. */
+  /* Depth's agent team: traditional Japanese colours, one per agent, never used on buttons or status. Beni is reserved for sorry.
+     Admiral, Crocus and Moss are deeper by day than at night, so they reach 3:1 on white. */
   --agent-vesper: oklch(0.56 0.19 258);
   --agent-oriel: oklch(0.56 0.19 300);
   --agent-rill: oklch(0.66 0.2 40);
-  --agent-admiral: oklch(0.66 0.15 160);
-  --agent-crocus: oklch(0.68 0.13 215);
-  --agent-moss: oklch(0.72 0.18 128);
+  --agent-admiral: oklch(0.645 0.155 160);
+  --agent-crocus: oklch(0.655 0.13 222);
+  --agent-moss: oklch(0.645 0.19 134);
   --agent-dawn: oklch(0.8 0.17 78);
   --agent-equinox: oklch(0.62 0.21 352);
   --agent-beni: oklch(0.58 0.2 22);

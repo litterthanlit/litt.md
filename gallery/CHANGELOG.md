@@ -9,6 +9,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `pad`: In Depth, the thumb is the slider's glass bead, and it squeezes while held.
 - **changed** `step-sequencer`, `flat-step-sequencer`: In Depth, set steps are blue glass; hover floats a step and a press shrinks it.
 - **fixed** `agent-mark`: In Depth, a working agent's mark no longer fades below two thirds strength.
+- **changed** `agent-mark`, `press-agent-mark`, `flat-agent-mark`, `device-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`, `matter`: In Depth, Admiral, Crocus and Moss are deeper by day, 3:1 on white.
+- **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: A fast arrow or Page key in the booking calendar is never lost.
 - **fixed** `step-sequencer`, `flat-step-sequencer`: In Depth, fast arrow keys are never lost, keyboard focus holds the page while it plays, an empty step's hover shows in light, and a phone shows all eight steps whole.
 - **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
 - **changed** `run`, `flat-run`: A Depth run says who is on what.

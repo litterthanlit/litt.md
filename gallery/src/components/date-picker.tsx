@@ -51,6 +51,7 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
 import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
@@ -1146,6 +1147,12 @@ export function BookingCalendar({
     [controlledSlot, onSlotChange, selectedDay],
   );
 
+  /* Focus moves before the next key is read: a frame later, a fast arrow would start from the old day. */
+  const focusOn = (day: string) => {
+    flushSync(() => setFocusDay(day));
+    cellRefs.current.get(day)?.focus({ preventScroll: true });
+  };
+
   const stepMonth = (by: number, moveFocus = false) => {
     const next = bkShiftMonth(view, by);
     setView(next);
@@ -1153,10 +1160,7 @@ export function BookingCalendar({
     if (moveFocus) {
       const nextWeeks = bkMonthWeeks(next).flat();
       const target = nextWeeks.find((d): d is string => d !== null && byDate.has(d)) ?? nextWeeks.find((d): d is string => d !== null);
-      if (target) {
-        setFocusDay(target);
-        requestAnimationFrame(() => cellRefs.current.get(target)?.focus({ preventScroll: true }));
-      }
+      if (target) focusOn(target);
     }
   };
 
@@ -1211,8 +1215,7 @@ export function BookingCalendar({
     if (!byDate.has(probe)) return;
     const p = bkParseIso(probe)!;
     if (p.year !== view.year || p.month !== view.month) setView({ year: p.year, month: p.month });
-    setFocusDay(probe);
-    requestAnimationFrame(() => cellRefs.current.get(probe)?.focus({ preventScroll: true }));
+    focusOn(probe);
   };
 
   /* Keyboard on the timeslot radiogroup: arrows wrap through open times. */
