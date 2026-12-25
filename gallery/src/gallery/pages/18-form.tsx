@@ -246,7 +246,7 @@ export default function FormPage() {
       <Stage
         title="Shipping address"
         code="ShippingDemo"
-        caption="Press Save address with the fields empty: the list at the top says three things to fix and takes focus, and each link goes to its field. Each field says its own error too. Nothing changes while you type. Fill them in and save, and the words take the list's place."
+        caption="Press Save address with the fields empty: the list at the top says five things to fix and takes focus, and each link goes to its field. Each field says its own error too. Nothing changes while you type. Fill them in and save, and the words take the list's place."
       >
         <ShippingDemo />
       </Stage>
