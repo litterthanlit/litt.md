@@ -251,6 +251,8 @@ for (const theme of ["light", "dark"]) {
       await pg.goto(`http://localhost:${port}/index.html#${id}`, { waitUntil: "domcontentloaded" });
       await pg.waitForSelector("main h1", { timeout: 15_000 });
       await pg.waitForLoadState("networkidle");
+      /* A slow machine shows the heading before the part under it. */
+      await pg.waitForSelector("main [data-body]", { timeout: 15_000 });
       if (selfTest) await pg.addStyleTag({ content: BROKEN });
       await pg.evaluate(() => document.fonts.ready);
       if (CASES[id].inspect) {
