@@ -14,5 +14,5 @@ export const RUN_LIST_HEAT = {
   needsItem: "mb-1.5 bg-(--needs-fill)",
   /** On the row itself and not the item, so the button beside it keeps the page's inks. */
   needsRow: "[--fg:var(--needs-ink)] [--fg-subtle:var(--needs-ink)] hover:bg-transparent!",
-  needsMark: "[--status-warning-mark:#f2b21f] [--status-warning-edge:var(--needs-ink)]",
+  needsMark: "[--status-warning-mark:var(--needs-mark)] [--status-warning-edge:var(--needs-ink)]",
 };

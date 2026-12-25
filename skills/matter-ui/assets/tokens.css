@@ -717,6 +717,7 @@
   --heat-status-info-fill: #CFE0EA;
   --heat-needs-fill: color-mix(in srgb, #f2b21f 36%, var(--heat-block)); /* the run that needs you turns yellow */
   --heat-needs-ink: var(--heat-fg);
+  --heat-needs-mark: #f2b21f;
   --heat-data-blue: #1170b8;
   --heat-data-blue-text: #005592;
   --heat-data-amber: #b23a1c;
@@ -1370,6 +1371,7 @@
   --heat-status-info-fill: #0E2A40;
   --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
   --heat-needs-ink: #0d0c0a;
+  --heat-needs-mark: #f2b21f;
   --heat-data-blue: #3b94dd;
   --heat-data-blue-text: #6aaef0;
   --heat-data-amber: #e0533a;
@@ -1964,6 +1966,7 @@
     --heat-status-info-fill: #0E2A40;
     --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
     --heat-needs-ink: #0d0c0a;
+    --heat-needs-mark: #f2b21f;
     --heat-data-blue: #3b94dd;
     --heat-data-blue-text: #6aaef0;
     --heat-data-amber: #e0533a;
@@ -3646,6 +3649,7 @@
   --status-info-fill: var(--heat-status-info-fill);
   --needs-fill: var(--heat-needs-fill);
   --needs-ink: var(--heat-needs-ink);
+  --needs-mark: var(--heat-needs-mark);
   --data-blue: var(--heat-data-blue);
   --data-blue-text: var(--heat-data-blue-text);
   --data-amber: var(--heat-data-amber);
