@@ -1353,7 +1353,7 @@ export function BookingCalendar({
                                 (press && chosen
                                   ? "cursor-pointer font-label " + picked
                                   : press && open
-                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) hover:bg-(--block-hover) " + (isToday ? "font-label" : "")
+                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label" : "")
                                     : chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
@@ -1415,7 +1415,7 @@ export function BookingCalendar({
                             (press
                               ? chosen
                                 ? picked
-                                : "bg-block text-fg shadow-(--block-lift) hover:bg-(--block-hover)"
+                                : "bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]"
                               : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                               : "bg-block text-fg hover:bg-(--block-hover)")
