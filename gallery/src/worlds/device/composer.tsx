@@ -10,11 +10,17 @@
  * - Focus rings the well (--focus-ring), a disabled one lies flat with a hairline. They switch in three steps on the
  *   instant tier and the box never moves; nothing glides.
  * - Forced colors drops shadows and fills, so the well gets a real border and focus an outline.
+ * - The model menu's thinking level is Device's fader, in the menu itself, one stop for each level the chosen model has.
+ *   The word beside "Thinking" says where it stands and changes as the cap moves. Drag or press the slot, or reach the row
+ *   with Up and Down and set it with Left, Right, Home and End.
  */
 import { AnimatePresence } from "motion/react";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import { Button } from "@/components/button";
-import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
+import type { ComposerBodyProps, FileChipBodyProps, ThinkingRowProps } from "@/components/composer";
+import { MenuAdjustItem } from "@/components/menu";
+import { useSound } from "@/motion/sound";
+import { capBox, capFace, capLine, fillLook, fillTravel, well } from "@/worlds/device/slider";
 import { ArrowUpIcon, StopIcon, XIcon } from "@/components/icons";
 
 /* The detent: rings and colors switch in three steps on the instant tier. */
@@ -127,5 +133,76 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         </button>
       )}
     </span>
+  );
+}
+
+/* The cap's travel stops this far in from the slot's ends: its half width and the 3px lip. */
+const PAD = 10;
+const GLIDE = " transition-transform duration-(--dur-responsive) ease-responsive";
+
+/** Device: the thinking level on the fader, inside the model menu. */
+export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowProps) {
+  const { play } = useSound();
+  const [held, setHeld] = useState(false);
+  const last = levels.length - 1;
+  const at = Math.max(0, levels.indexOf(value));
+  const p = last > 0 ? at / last : 1;
+  const stop = (i: number) => {
+    const to = Math.max(0, Math.min(last, i));
+    if (to === at) return;
+    play("notch", { pitch: 0.9 + (last > 0 ? to / last : 1) * 0.2 });
+    onValueChange(levels[to]!);
+  };
+  const point = (e: PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    stop(Math.round(((e.clientX - box.left - PAD) / (box.width - 2 * PAD)) * last));
+  };
+  const travel = { transform: `translateX(${((p - 1) * 100).toFixed(3)}%)` };
+  return (
+    <MenuAdjustItem label={`Thinking, ${value}`} onStep={(by) => stop(at + by)}>
+      <span data-body="device" className="grid cursor-default gap-1 px-3 pt-3 pb-2 text-body leading-5">
+        <span aria-hidden="true" className="flex justify-between gap-3">
+          <span className="text-fg-muted">Thinking</span>
+          <span className="font-title">{value}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          data-part="fader"
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setHeld(true);
+            point(e);
+          }}
+          onPointerMove={(e) => held && point(e)}
+          onPointerUp={() => setHeld(false)}
+          onPointerCancel={() => setHeld(false)}
+          className={"relative block h-control-md touch-none select-none forced-colors:border " + (held ? "cursor-grabbing" : "cursor-grab")}
+        >
+          <span data-part="slot" className={well + " inset-x-0"}>
+            <span className={fillTravel + GLIDE} style={travel}>
+              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + fillLook} />
+            </span>
+          </span>
+          {levels.map((l, i) => (
+            <span
+              key={l}
+              data-part="tick"
+              className="pointer-events-none absolute top-9 h-1 w-px -translate-x-1/2 bg-notch shadow-(--engrave) forced-colors:bg-[CanvasText]"
+              style={{ left: `calc(${PAD}px + (100% - ${2 * PAD}px) * ${last > 0 ? (i / last).toFixed(4) : 1})` }}
+            />
+          ))}
+          <span className={"pointer-events-none absolute inset-y-0" + GLIDE} style={{ left: PAD, right: PAD, ...travel }}>
+            <span className={capBox} style={{ transform: `translateY(${held ? "var(--press-depth)" : "0px"})` }}>
+              <span data-part="cap" className={capFace(held) + " group-focus-visible/adjust:outline-(length:--focus-width) group-focus-visible/adjust:outline-offset-(--focus-gap) group-focus-visible/adjust:outline-focus"} />
+              <span className={capLine} />
+            </span>
+          </span>
+        </span>
+        <span role="status" className="sr-only">
+          {value}
+        </span>
+      </span>
+    </MenuAdjustItem>
   );
 }

@@ -61,7 +61,7 @@ import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition
 import { useOverlayMotion } from "@/motion/deal";
 import { ComposerFlatBody, FileChipFlatBody } from "@/worlds/flat/composer";
 import { ComposerHeatBody, FileChipHeatBody } from "@/worlds/heat/composer";
-import { ComposerDeviceBody, FileChipDeviceBody } from "@/worlds/device/composer";
+import { ComposerDeviceBody, FileChipDeviceBody, ThinkingDeviceRow } from "@/worlds/device/composer";
 import { ComposerMatteBody, FileChipMatteBody } from "@/worlds/matte/composer";
 import { ComposerRackBody, FileChipRackBody } from "@/worlds/rack/composer";
 
@@ -800,6 +800,9 @@ export type ModelChoice = {
   thinking?: string[];
 };
 
+/** What a world's body gets to set the thinking level with: the chosen model's own levels. */
+export type ThinkingRowProps = { levels: string[]; value: string; onValueChange: (level: string) => void };
+
 export type ModelPickerProps = {
   /** The models you offer, the usual one first. */
   models: ModelChoice[];
@@ -811,12 +814,28 @@ export type ModelPickerProps = {
   thinking?: { value: string; onValueChange: (level: string) => void };
 };
 
+/** The thinking level as a submenu of choices. Device sets it in place instead (worlds/device/composer.tsx). */
+function ThinkingSubmenu({ levels, value, onValueChange }: ThinkingRowProps) {
+  return (
+    <MenuSub label="Thinking" value={value}>
+      <MenuRadioGroup value={value} onValueChange={onValueChange}>
+        {levels.map((l) => (
+          <MenuRadioItem key={l} value={l}>
+            {l}
+          </MenuRadioItem>
+        ))}
+      </MenuRadioGroup>
+    </MenuSub>
+  );
+}
+
 /** Which model answers, and how hard it thinks, behind one quiet button. Pass it in the composer's `tools`. */
 export function ModelPicker({ models, value, onValueChange, thinking }: ModelPickerProps) {
   const { compact, coarse } = useDevice();
   const chosen = models.find((m) => m.name === value);
   const levels = (thinking && chosen?.thinking) || [];
   const level = levels.length > 0 ? thinking!.value : undefined;
+  const ThinkingRow = byWorld(useMaterial(), { press: ThinkingSubmenu, device: ThinkingDeviceRow });
   const pick = (name: string) => {
     onValueChange(name);
     const next = models.find((m) => m.name === name)?.thinking ?? [];
@@ -851,15 +870,7 @@ export function ModelPicker({ models, value, onValueChange, thinking }: ModelPic
       {thinking && level && (
         <>
           <MenuSeparator />
-          <MenuSub label="Thinking" value={level}>
-            <MenuRadioGroup value={level} onValueChange={thinking.onValueChange}>
-              {levels.map((l) => (
-                <MenuRadioItem key={l} value={l}>
-                  {l}
-                </MenuRadioItem>
-              ))}
-            </MenuRadioGroup>
-          </MenuSub>
+          <ThinkingRow levels={levels} value={level} onValueChange={thinking.onValueChange} />
         </>
       )}
     </Menu>

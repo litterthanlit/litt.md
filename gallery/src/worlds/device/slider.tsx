@@ -22,23 +22,23 @@ const rootLook =
   "group relative block h-control-md w-full cursor-grab touch-pan-y select-none " +
   "[--sl-pad:17px] pl-(--sl-pad) data-held:cursor-grabbing data-disabled:cursor-not-allowed forced-colors:border";
 /* The well: 16px tall, 12px down, past the cap's travel by its half width and a 3px lip, at the control radius (a pill at most). */
-const well =
+export const well =
   "pointer-events-none absolute top-3 h-4 overflow-hidden rounded-control bg-slot shadow-(--slot-shade) " +
   "group-data-disabled:bg-surface-3 group-data-disabled:shadow-none forced-colors:border";
 const capTravel = "pointer-events-none absolute inset-y-0";
-const fillTravel = "absolute inset-y-0 left-2.5 right-2.5";
+export const fillTravel = "absolute inset-y-0 left-2.5 right-2.5";
 /* Lit like a meter: the ink. Disabled, it goes dark. */
-const fillLook =
+export const fillLook =
   "bg-lamp-on shadow-(--slot-fill-shade) " +
   "group-data-disabled:bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] group-data-disabled:shadow-none forced-colors:bg-[Highlight]";
 const glides = " transition-transform duration-(--dur-responsive) ease-responsive";
 /* The cap: a key 14px wide and 28px tall, 6px from the top, centered on its rail's right edge. It sinks while held. */
-const capBox = "absolute top-1.5 -right-1.75 h-7 w-3.5 transition-transform duration-(--dur-responsive) ease-responsive";
-const capFace = (held: boolean) =>
+export const capBox = "absolute top-1.5 -right-1.75 h-7 w-3.5 transition-transform duration-(--dur-responsive) ease-responsive";
+export const capFace = (held: boolean) =>
   "absolute inset-0 rounded-[calc(var(--radius-control)-2px)] forced-colors:border forced-colors:bg-[Highlight] " +
   (held ? "bg-cap-held shadow-(--block-press) " : "bg-cap shadow-(--key-lift) ") +
   "group-data-disabled:bg-surface-2 group-data-disabled:shadow-[inset_0_0_0_1px_var(--line)]";
-const capLine = "absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 bg-cap-grip group-data-disabled:bg-line forced-colors:bg-[CanvasText]";
+export const capLine = "absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 bg-cap-grip group-data-disabled:bg-line forced-colors:bg-[CanvasText]";
 const ringOne = " group-has-[:focus-visible]:outline-(length:--focus-width) group-has-[:focus-visible]:outline-offset-(--focus-gap) group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";
 const thumbTrack = "absolute inset-y-0";
