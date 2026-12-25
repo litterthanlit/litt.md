@@ -18,8 +18,8 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["sparkline", "stat-switch"],
-  exports: ["Sparkline", "StatSwitch"],
+  components: ["sparkline"],
+  exports: ["Sparkline"],
   usage: `import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 

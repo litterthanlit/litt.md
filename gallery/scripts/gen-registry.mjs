@@ -1251,7 +1251,7 @@ const COPY = {
   },
   "stat-switch": {
     title: "Stat switch",
-    description: "Four numbers in one tray with the pressed one raised as a white key; its change, its days and its line show under the tray, and the line is read by pointing, touching or arrowing along it.",
+    description: "Four numbers in one tray with the pressed one raised as a white key; its change, its days and its line show under the tray, and the line is read by pointing, touching or arrowing along it. A Press part.",
     docs: "Import StatSwitch from components/matter/stat-switch and give each stat its value, its period and its points, oldest first.",
   },
   sparkline: {
