@@ -95,13 +95,16 @@ const uses = (code: string, name: string) => new RegExp(`(?<![\\w$])(?:(?<!\\.)|
 
 /**
  * The gallery's own files import each other as "@/components/button" and "@/motion". The shadcn install puts the same
- * files in components/matter and lib/matter (with shopify, shopify-cart and glide under lib/matter), so a reader who installs
- * with shadcn imports from there.
+ * files in components/matter and lib/matter (with shopify, shopify-cart and glide under lib/matter), blocks in
+ * components/matter-blocks and a world's body at components/matter/bodies/<part>.<world> (gen-registry.mjs, targetOf), so
+ * a reader who installs with shadcn imports from there.
  */
 export const installedImports = (code: string) =>
   code
+    .replace(/(from\s+["'])@\/blocks\//g, "$1@/components/matter-blocks/")
+    .replace(/(from\s+["'])@\/worlds\/([\w-]+)\/([\w-]+)(["'])/g, "$1@/components/matter/bodies/$3.$2$4")
     .replace(/(from\s+["'])@\/components\/(shopify(?:-cart)?|glide)(["'])/g, "$1@/lib/matter/$2$3")
-    .replace(/(from\s+["'])@\/components\/(?!matter\/)/g, "$1@/components/matter/")
+    .replace(/(from\s+["'])@\/components\/(?!matter(?:-blocks)?\/)/g, "$1@/components/matter/")
     .replace(/(from\s+["'])@\/motion(["'\/])/g, "$1@/lib/matter/motion$2");
 
 /**

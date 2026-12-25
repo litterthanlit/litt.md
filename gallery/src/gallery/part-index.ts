@@ -146,8 +146,26 @@ export function neighbours(material: Material, id: string): { prev?: PartItem; n
 
 /* ---------------------------------------------------------------- search */
 
+/* Where a part this world lacks is opened: the gallery's own world first. */
+const ELSEWHERE: readonly Material[] = ["matte", "flat", "press", "device", "plain", "rack", "heat"];
+
+/** The world that has a part `material` lacks, to point at from "Not in Heat"; undefined when none does. */
+export const partElsewhere = (material: Material, id: string): PartItem | undefined => partsElsewhere(material).find((p) => p.id === id);
+
+/** The parts other worlds have and this one does not, each once, in the world it opens in. */
+function partsElsewhere(material: Material): PartItem[] {
+  const seen = new Set(partOrder(material).map((p) => p.id));
+  return ELSEWHERE.filter((m) => m !== material).flatMap((m) =>
+    partOrder(m).filter((p) => {
+      if (p.section === "docs" || seen.has(p.id)) return false;
+      seen.add(p.id);
+      return true;
+    }),
+  );
+}
+
 export type PartMatch = PartItem & {
-  /** The other name that found it, shown in grey on the row. Absent when the title explains the match. */
+  /** The other name that found it, or the world that has it, shown in grey on the row. Absent when the title explains the match. */
   word?: string;
 };
 
@@ -170,62 +188,80 @@ function oneLetterOff(a: string, b: string): boolean {
 }
 
 /**
- * A world's parts that answer to a query, best first. The names list, the phone's sheet and ⌘K all ask here.
- * In order: the title is it, or its plural; the title starts with it; a word of the title does (several words in any
- * order); another name (synonyms.ts); the title holds it. Only when none of those find anything, one letter wrong in a
- * word of five letters or more, a whole title first. A group's name lists its group, after everything else.
+ * The parts that answer to a query, best first. The names list, the phone's sheet and ⌘K all ask here.
+ * In order: the title is it, or its plural, with or without its spaces; the title starts with it; a word of the title
+ * does (several words in any order); another name (synonyms.ts); the title holds it. Only when none of those find
+ * anything, one letter wrong in a word of five letters or more, a whole title first. A group's name lists its group,
+ * after everything else. A part only another world has is found when this world has no answer of its own, or when it
+ * is named whole, and its row says the world, where it opens.
  */
 export function findParts(material: Material, query: string): PartMatch[] {
   const trimmed = fold(query).trim().replace(/\s+/g, " ");
   const q = MISSPELT[trimmed] ?? trimmed;
   const typed = wordsOf(q);
   if (!typed.length) return [];
-  const all = partOrder(material);
   const others = (id: string) =>
     SYNONYMS.flatMap(([names, ids]) => {
       const rank = (ids as readonly string[]).indexOf(id);
       return rank < 0 ? [] : names.map((name) => ({ name, rank }));
     });
 
-  const found: { item: PartItem; score: number; word?: string }[] = [];
-  for (const item of all) {
-    const title = item.title.toLowerCase();
-    const own = wordsOf(title);
-    if (single(title) === single(q)) found.push({ item, score: -1 });
-    else if (title.startsWith(q)) found.push({ item, score: 0 });
-    else if (typed.every((t) => own.some((w) => w.startsWith(t)))) found.push({ item, score: 100 });
-    else {
-      let best: { score: number; word: string } | undefined;
-      for (const { name, rank } of others(item.id)) {
-        const parts = wordsOf(name);
-        /* Two letters are too few to guess another name from, unless they are the whole of it. */
-        const kind =
-          name === q ? 0
-          : q.length >= 3 && name.startsWith(q) ? 1
-          : typed.length > 1 && typed.every((t) => [...parts, ...own].some((w) => w.startsWith(t))) ? 2
-          : -1;
-        if (kind < 0) continue;
-        const score = 200 + kind * 10 + rank;
-        if (!best || score < best.score) best = { score, word: name };
-      }
-      if (best) found.push({ item, ...best });
-      else if (title.includes(q)) found.push({ item, score: 300 });
-    }
-  }
+  type Found = { item: PartItem; score: number; word?: string };
+  const joined = (text: string) => single(text).replace(/ /g, "");
 
-  if (!found.length) {
-    const near = (typedWord: string, word: string) =>
+  const direct = (items: PartItem[]) => {
+    const found: Found[] = [];
+    for (const item of items) {
+      const title = item.title.toLowerCase();
+      const own = wordsOf(title);
+      if (joined(title) === joined(q)) found.push({ item, score: -1 });
+      else if (title.startsWith(q) || (typed.length === 1 && wordsOf(title).join("").startsWith(typed[0]!))) found.push({ item, score: 0 });
+      else if (typed.every((t) => own.some((w) => w.startsWith(t)))) found.push({ item, score: 100 });
+      else {
+        let best: { score: number; word: string } | undefined;
+        for (const { name, rank } of others(item.id)) {
+          const parts = wordsOf(name);
+          /* Two letters are too few to guess another name from, unless they are the whole of it. */
+          const kind =
+            name === q ? 0
+            : q.length >= 3 && name.startsWith(q) ? 1
+            : typed.length > 1 && typed.every((t) => [...parts, ...own].some((w) => w.startsWith(t))) ? 2
+            : -1;
+          if (kind < 0) continue;
+          const score = 200 + kind * 10 + rank;
+          if (!best || score < best.score) best = { score, word: name };
+        }
+        if (best) found.push({ item, ...best });
+        else if (title.includes(q)) found.push({ item, score: 300 });
+      }
+    }
+    return found;
+  };
+
+  const near = (items: PartItem[]) => {
+    const close = (typedWord: string, word: string) =>
       word.startsWith(typedWord) || (typedWord.length >= 5 && oneLetterOff(typedWord, word));
-    for (const item of all) {
+    const found: Found[] = [];
+    for (const item of items) {
       const own = wordsOf(item.title);
-      if (typed.every((t) => own.some((w) => near(t, w)))) {
+      if (typed.every((t) => own.some((w) => close(t, w)))) {
         found.push({ item, score: q.length >= 5 && oneLetterOff(q, fold(item.title)) ? 390 : 400 });
         continue;
       }
-      const other = others(item.id).find(({ name }) => typed.every((t) => wordsOf(name).some((w) => near(t, w))));
+      const other = others(item.id).find(({ name }) => typed.every((t) => wordsOf(name).some((w) => close(t, w))));
       if (other) found.push({ item, score: 410 + other.rank, word: other.name });
     }
-  }
+    return found;
+  };
+
+  const all = partOrder(material);
+  const away = partsElsewhere(material);
+  const worldOf = (item: PartItem) => materialOf(item.route.split("/")[0] as Material).name;
+  const abroad = (hits: Found[]) => hits.map((hit): Found => ({ ...hit, word: worldOf(hit.item) }));
+  const here = direct(all);
+  /* With an answer at home, a half-typed word must not fill the list from elsewhere: only a part named whole joins it. */
+  let found = [...here, ...abroad(direct(away).filter((hit) => !here.length || hit.score < 0))];
+  if (!found.length) found = [...near(all), ...abroad(near(away))];
 
   /* A group's own name, whole or three letters of it, lists what is under it. */
   const named = (group: string) => {

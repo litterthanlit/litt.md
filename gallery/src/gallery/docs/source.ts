@@ -5,10 +5,12 @@
  * opens a Code tab. It is a different query from the registry's `?page-meta`, so the
  * two never meet. Nothing here runs at startup.
  */
-import { installCommand } from "./copy-prompt";
+import { installCommand, installedImports } from "./copy-prompt";
 import { extractDemo } from "./extract";
 
 const sources = import.meta.glob<string>("../pages/*.tsx", { query: "?raw", import: "default" });
+/* The gallery's own modules a demo takes sample data from: a reader has none of them, so the extractor writes it out. */
+const own = import.meta.glob<string>("../{shop,plates,fixtures,crew-task,self-run,halo-picture,screen-pictures,print-shop}.{ts,tsx}", { query: "?raw", import: "default" });
 const blocks = import.meta.glob<string>("../../blocks/*.tsx", { query: "?raw", import: "default" });
 
 /**
@@ -21,7 +23,7 @@ async function withBlocks(code: string): Promise<string> {
   for (const name of names) {
     const load = blocks[`../../blocks/${name}.tsx`];
     if (!load) throw new Error(`The demo imports @/blocks/${name}, and src/blocks/${name}.tsx does not exist.`);
-    parts.push(`// src/blocks/${name}.tsx, the block. Install it: ${installCommand(name)}\n\n${(await load()).trim()}`);
+    parts.push(`// components/matter-blocks/${name}.tsx, the block. Install it: ${installCommand(name)}\n\n${(await load()).trim()}`);
   }
   return parts.join("\n\n");
 }
@@ -50,7 +52,9 @@ export function demoSource(pageId: string, name: string): Promise<DemoSource> {
         if (!file) {
           throw new Error(`No page file for "${pageId}". Page files are named <NN>-<meta.id>.tsx in src/gallery/pages/.`);
         }
-        return { code: await withBlocks(extractDemo(await sources[file]!(), name, `src/gallery/pages/${file.split("/").pop()}`)) };
+        const local = Object.fromEntries(await Promise.all(Object.entries(own).map(async ([path, load]) => [path.replace(/\.tsx?$/, ""), await load()])));
+        const demo = extractDemo(await sources[file]!(), name, `src/gallery/pages/${file.split("/").pop()}`, local);
+        return { code: installedImports(await withBlocks(demo)) };
       } catch (e) {
         console.error(`Stage code="${name}" on page "${pageId}":`, e);
         return { error: e instanceof Error ? e.message : String(e) };

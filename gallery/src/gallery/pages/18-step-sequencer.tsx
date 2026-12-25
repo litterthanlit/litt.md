@@ -115,6 +115,10 @@ function FlatBeatTile() {
   );
 }
 
+function FlatBasslineDemo() {
+  return <StepSequencer title="Four lanes, eight steps" bpm={96} lanes={FLAT_LANES} className="max-w-md" />;
+}
+
 export default function StepSequencerPage() {
   return (
     <Page
@@ -146,8 +150,8 @@ export default function StepSequencerPage() {
         code="BasslineDemo"
         byWorld={{
           flat: {
-            demo: <StepSequencer title="Four lanes, eight steps" bpm={96} lanes={FLAT_LANES} className="max-w-md" />,
-            code: "StepSequencer",
+            demo: <FlatBasslineDemo />,
+            code: "FlatBasslineDemo",
             caption: "Pass your own lanes and tempo: four lanes of eight steps here, so every step shows at once.",
           },
         }}

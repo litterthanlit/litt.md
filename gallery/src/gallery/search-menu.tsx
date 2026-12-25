@@ -5,7 +5,8 @@
  * - Before you type: Recent (the last four pages, without the one you are on), then Components, Instruments, Blocks,
  *   Screens and Docs in the list's order, and last the two themes not in use. Outside a world, the worlds and the
  *   gallery's own pages stand before the themes.
- * - Typing gives matches only, best first, from the same search as the list (findParts), so the two answer alike.
+ * - Typing gives matches only, best first, from the same search as the list (findParts), so the two answer alike,
+ *   parts of other worlds included.
  * - The themes say what they will do from where you are, so the menu only offers a change, never the current state.
  */
 import { useCallback, useMemo } from "react";
@@ -14,7 +15,7 @@ import { FileIcon, GlobeIcon, MonitorIcon, MoonIcon, SunIcon } from "@/component
 import { useMaterial } from "@/motion";
 import { HEADING_ICONS } from "./parts-list";
 import { pages } from "./registry";
-import { useCustomize, type ThemeChoice } from "./customize-state";
+import { lastWorld, useCustomize, type ThemeChoice } from "./customize-state";
 import { navigate, routeFromHref } from "./route";
 import { findParts, partOrder, partSections, type PartItem, type PartMatch } from "./part-index";
 import { recentVisits } from "./recent";
@@ -23,7 +24,7 @@ import type { Material } from "./look";
 export default function SearchMenu({ open, onOpenChange, world }: { open: boolean; onOpenChange: (open: boolean) => void; world?: Material }) {
   const { shownTheme, setTheme, look } = useCustomize();
   /* Inside a world the menu finds that world's parts and opens them there; outside, the world the home wall is drawn in. */
-  const material = world ?? look.material;
+  const material = world ?? lastWorld() ?? look.material;
 
   const themes: [ThemeChoice, string, CommandItem["icon"]][] = [
     ["light", "Light theme", <SunIcon />],
@@ -80,7 +81,7 @@ export default function SearchMenu({ open, onOpenChange, world }: { open: boolea
     if (theme) return setTheme(theme as ThemeChoice);
     const part = partOrder(material).find((p) => p.route === id);
     /* From a gallery page that is not the home page, a part with a page opens in the world the gallery picks for it. */
-    if (part?.page && !world && routeFromHref(location.pathname) !== pages[0]?.id) navigate(part.id);
+    if (part?.page && !world && !lastWorld() && routeFromHref(location.pathname) !== pages[0]?.id) navigate(part.id);
     else navigate(part?.route ?? id);
   };
 

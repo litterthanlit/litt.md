@@ -21,18 +21,16 @@ export const meta: PageMeta = {
 
 /* Matte's page keeps its own margin, so its picture can reach the frame. */
 function DesktopDemo() {
-  const bare = useMaterial() === "matte";
   return (
-    <AppFrame label="Case study, desktop" bare={bare}>
+    <AppFrame label="Case study, desktop" bare={useMaterial() === "matte"}>
       <CaseStudy pictures={CASE_PICTURES} />
     </AppFrame>
   );
 }
 
 function PhoneDemo() {
-  const bare = useMaterial() === "matte";
   return (
-    <AppFrame label="Case study, phone" phone bare={bare}>
+    <AppFrame label="Case study, phone" phone bare={useMaterial() === "matte"}>
       <CaseStudy pictures={CASE_PICTURES} />
     </AppFrame>
   );

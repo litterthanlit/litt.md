@@ -56,7 +56,6 @@ export default function SettingsPage() {
             flat: {
               demo: <DesktopDemo />,
               title: "Rows",
-              code: "Settings",
               caption:
                 "The name of each setting is the loud thing; sections are grey labels and nothing is boxed. A switch takes effect at once. Rest the pointer on Name or Email, or tab to it, and Change appears; it opens a dialog with one field, and Esc cancels. Delete says what goes and waits for the studio's name, because it cannot be undone.",
             },

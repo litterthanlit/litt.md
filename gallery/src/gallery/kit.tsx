@@ -6,7 +6,7 @@
  * Text spacing follows foundations.md (Type, Text spacing).
  */
 import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
-import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
+import { DeviceProvider, StillMotion, useFun, useMotionDial, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
@@ -450,7 +450,7 @@ export function Page({
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
                 {meta.title}
               </h1>
-              {world && meta.group && meta.group !== "Worlds" && !meta.world && !meta.block && (
+              {world && meta.group && meta.group !== "Worlds" && !meta.world && (
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
@@ -656,23 +656,48 @@ function MosaicPiece({ title, size, place, onReplay, replayLabel, children }: { 
   );
 }
 
+/** How much of what a button opened has to be on screen for the click to have visibly done something. */
+const ENOUGH = 240;
+
+/**
+ * Scrolls what a button just opened into view, and moves nothing when enough of it already is. The button stays on
+ * screen under the header, so a second press closes it again. Instant under reduced motion.
+ */
+function useReveal() {
+  const { reduced } = useMotionDial();
+  return (from: HTMLElement, id: string) =>
+    /* Two frames: one for React to show it, one for it to take its height. */
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const box = document.getElementById(id)?.getBoundingClientRect();
+        if (!box || box.top + Math.min(box.height, ENOUGH) <= innerHeight) return;
+        const by = Math.min(box.bottom - innerHeight + 16, from.getBoundingClientRect().top - 72);
+        if (by > 0) window.scrollBy({ top: by, behavior: reduced ? "instant" : "smooth" });
+      }),
+    );
+}
+
 /**
  * The quiet disclosure under the lead stage: one real button with aria-expanded, controlling the lead's caption and
  * every later Stage and Try it on the page. "Variants" when there are other stages, "Notes" when there is only the
  * caption. The chevron turns half a turn on the responsive tier, as the Accordion's does; what it opens appears at once.
  */
 function VariantsButton({ variants }: { variants: VariantsState }) {
-  const controls = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k))
-    .filter(id => id !== variants.playground?.id)
-    .join(" ");
+  const ids = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k)).filter(id => id !== variants.playground?.id);
+  const controls = ids.join(" ");
   const more = variants.stages - 1;
+  const reveal = useReveal();
   return (
     <button
       type="button"
       data-variants=""
       aria-expanded={variants.open}
       aria-controls={controls}
-      onClick={variants.toggle}
+      onClick={(e) => {
+        /* The first variant, or with none the caption. */
+        if (!variants.open) reveal(e.currentTarget, ids[1] ?? ids[0]!);
+        variants.toggle();
+      }}
       className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
     >
       {more > 0 ? "Variants" : "Notes"}
@@ -692,6 +717,7 @@ export function Stage(props: StageProps) {
   const world = useContext(WorldContext);
   const variants = useContext(VariantsContext);
   const [view, setView] = useState<View>("preview");
+  const reveal = useReveal();
   const { title, caption, onReplay, replayLabel = "Replay", size = "md", align = "center", code, children, slot } = inWorldOf(props, world);
   const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
@@ -795,7 +821,10 @@ export function Stage(props: StageProps) {
             {variants.playground && (
               <button type="button" className="matter-target relative" data-try-toggle=""
                 aria-expanded={variants.playground.expanded} aria-controls={variants.playground.id}
-                onClick={variants.playground.toggle}>
+                onClick={(e) => {
+                  if (!variants.playground!.expanded) reveal(e.currentTarget, variants.playground!.id);
+                  variants.playground!.toggle();
+                }}>
                 Try it <ChevronDownIcon />
               </button>
             )}

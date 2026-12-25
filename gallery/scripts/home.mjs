@@ -26,6 +26,7 @@
  * - a page opens a second menu for one ⌘K: the Command menu's demo on the wall, or on its own page, where the demo
  *   keeps the shortcut,
  * - the phone's search button does not open the menu,
+ * - the browser's Back from a part's Fullscreen does not return to the part's page, or either way throws,
  * - the page throws.
  *
  * Needs Playwright, found as wall.mjs finds it.
@@ -133,6 +134,19 @@ for (const phone of [false, true]) {
   await main.locator("[data-tile]").nth(1).waitFor();
   check(count > 0 && await main.locator("[data-tile]").count() === count, `${where}, Back returns to the whole wall`);
   for (const e of errors) problems.push(`components wall ${where}: ${e}`);
+  await ctx.close();
+}
+
+/* Fullscreen is the same address tree as the part's page, so the browser's Back must give the page back, not an error. */
+for (const phone of [false, true]) {
+  const { ctx, pg, errors } = await openPath("/matte/button", { phone });
+  const where = phone ? "on a phone" : "on a desktop";
+  await pg.locator("main").getByRole("link", { name: "Fullscreen" }).first().click();
+  await pg.waitForURL("**/matte/take/button");
+  await pg.getByRole("heading", { level: 1 }).first().waitFor();
+  await pg.goBack();
+  const back = await pg.locator("h1#page-button").waitFor({ timeout: 5000 }).then(() => true, () => false);
+  check(back && errors.length === 0, `${where}, Back from Fullscreen returns to the part's page${errors.length ? ` (${errors[0].slice(0, 80)})` : ""}`);
   await ctx.close();
 }
 

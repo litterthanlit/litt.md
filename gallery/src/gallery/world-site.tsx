@@ -20,10 +20,10 @@ import { useFinishSync } from "./finish";
 import { WorldContext } from "./kit";
 import { materialOf, type Material } from "./look";
 import { useMuted, useMuteKey } from "./mute";
-import { fullScreenApp, partOrder, type PartSectionId } from "./part-index";
+import { fullScreenApp, partElsewhere, partOrder, type PartSectionId } from "./part-index";
 import { noteVisit } from "./recent";
 import { Breadcrumb, PageToc, PrevNextNav, type Crumb } from "./page-frame";
-import { inWorld, pages } from "./registry";
+import { inWorld, pages, type PageEntry } from "./registry";
 import {
   GALLERY_NAME,
   hasNavigated,
@@ -77,13 +77,40 @@ function sectionCrumbRoute(section: PartSectionId, material: Material): string {
   return `${material}/${section}`;
 }
 
+/** The fullscreen view. A component of its own, so a visit moving between it and a page never changes either one's hooks. */
+function WorldFullscreen({ material, page }: { material: Material; page: PageEntry }) {
+  const [muted, setMuted] = useMuted();
+  useMuteKey(muted, setMuted, material === "device");
+  useFinishSync();
+  const world = materialOf(material);
+  const title = worldTitle(`${page.title} · Showcase`, world.name);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
+  return (
+    <div data-world={material} className="min-h-dvh w-full bg-canvas text-fg">
+      <WorldContext.Provider value={material}>
+        <SoundProvider muted={muted}>
+          <ShowcaseView material={material} page={page} muted={muted} setMuted={setMuted} />
+        </SoundProvider>
+      </WorldContext.Provider>
+    </div>
+  );
+}
+
 export function WorldSite({ material }: { material: Material }) {
   const route = useRoute();
-  const sub = route.split("/").slice(1).join("/");
   const takeId = takeOfRoute(route);
   const takePage = takeId
     ? pages.find((p) => p.id === takeId && p.group && p.group !== "Worlds" && !p.world && inWorld(p, material))
     : undefined;
+  if (takePage) return <WorldFullscreen material={material} page={takePage} />;
+  return <WorldPages material={material} route={route} />;
+}
+
+function WorldPages({ material, route }: { material: Material; route: string }) {
+  const sub = route.split("/").slice(1).join("/");
+  const takeId = takeOfRoute(route);
   const studyId = material === "flat" ? studyOfRoute(route) : null;
   const studyEntry = studyId ? depthStudyOf(studyId) : undefined;
   const own = !!sub && !!OWN_PAGES[material]?.includes(sub);
@@ -119,7 +146,7 @@ export function WorldSite({ material }: { material: Material }) {
   /* Every address keeps a unique tab title: /<world> uses "<World> · Matter UI Gallery",
      /<world>/button uses "Button · <World> · Matter UI Gallery". */
   const tabTitle = takeId
-    ? worldTitle(takePage ? `${takePage.title} · Showcase` : `Not in ${world.name}`, world.name)
+    ? worldTitle(`Not in ${world.name}`, world.name)
     : studyId
       ? worldTitle(studyEntry ? studyEntry.title : `Not in ${world.name}`, world.name)
       : here === "home"
@@ -136,18 +163,7 @@ export function WorldSite({ material }: { material: Material }) {
     document.title = tabTitle;
   }, [tabTitle]);
 
-  if (takeId && takePage) {
-    return (
-      <div data-world={material} className="min-h-dvh w-full bg-canvas text-fg">
-        <WorldContext.Provider value={material}>
-          <SoundProvider muted={muted}>
-            <ShowcaseView material={material} page={takePage} muted={muted} setMuted={setMuted} />
-          </SoundProvider>
-        </WorldContext.Provider>
-      </div>
-    );
-  }
-
+  const elsewhere = partElsewhere(material, takeId ?? studyId ?? sub);
   let body: ReactNode;
   if (here === "about") body = <World material={material} />;
   else if (here === "components") body = <WorldGallery material={material} />;
@@ -177,6 +193,14 @@ export function WorldSite({ material }: { material: Material }) {
         </h1>
         <p className="text-body text-fg-muted">
           There is no {takeId ?? studyId ?? sub} in {world.name}.{" "}
+          {elsewhere && (
+            <>
+              <a href={routeHref(elsewhere.route)} className="underline underline-offset-4">
+                {materialOf(elsewhere.route.split("/")[0] as Material).name} has {elsewhere.title}
+              </a>
+              .{" "}
+            </>
+          )}
           <a href={routeHref(material)} className="underline underline-offset-4">
             Back to {world.name}
           </a>

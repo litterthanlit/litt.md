@@ -8,6 +8,7 @@ import { Kbd } from "@/components/kbd";
 import { keyboardIn, listIn, WorldContext, type PageDocs } from "../kit";
 import { componentDoc } from "../docs-data";
 import { worldPageOf } from "../look";
+import { WorldSetting } from "./block-actions";
 import { CodeBlock } from "./code-block";
 import { documentedExports, installCommands, REGISTRIES_ENTRY, shortInstallCommand, usageSnippet } from "./copy-prompt";
 import { PropsTable } from "./props-table";
@@ -122,13 +123,7 @@ export function DocsSections({ docs }: { docs: PageDocs }) {
         <div className="doc-setup">
           <p>
             Run in a shadcn project with Tailwind CSS v4.{" "}
-            {world?.attribute ? (
-              <>
-                Set <code>data-material="{world.attribute}"</code> on <code>&lt;html&gt;</code> to enable {world.name}.
-              </>
-            ) : (
-              world && `${world.name} is the default, so nothing goes on <html>.`
-            )}
+            {world && <WorldSetting world={world} />}
           </p>
           <details>
             <summary>Other install options <ChevronDownIcon /></summary>
