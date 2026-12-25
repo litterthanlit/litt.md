@@ -75,7 +75,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   if (total <= 0) return null;
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
-  const matte = byWorld(material, { press: null, matte: { Reader: PointReader } });
+  const matte = byWorld(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
   const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, p.name === OTHER ? SHADES.length - 1 : i));
   const bar = (
     <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
@@ -104,7 +104,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
       {matte ? (
         <div className="relative">
           {bar}
-          <matte.Reader label={label} points={partPoints(shown.map((p) => ({ name: p.name, value: fmt(p.value), weight: p.value })))} />
+          <matte.Reader label={label} points={matte.points(shown.map((p) => ({ name: p.name, value: fmt(p.value), weight: p.value })))} />
         </div>
       ) : (
         bar

@@ -10,29 +10,29 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `icons`: One set of marks: a check for done, a half disc for working, a triangle for needs you, a cross for failed. The triangle can take a darker edge.
 - **added** `run`, `matte-run`, `run-list`, `matte-run-list`: In Matte a failed run says why in one line and offers Try again, progress is blue, and the first run that needs you is on pale yellow.
 - **added** `parallel-agents`, `matte-parallel-agents`: In Matte the crew uses the one set of marks, tints the one that needs you and says what its question touches.
-- **added** `approval`, `matte-approval`: In Matte the question is plain words, the exact command is under it, and chips say what it may touch.
+- **added** `approval`, `matte-approval`, `press-approval`, `flat-approval`, `device-approval`, `plain-approval`, `rack-approval`, `heat-approval`: In Matte the question is plain words, the exact command is under it, and chips say what it may touch.
 - **changed** `context-meter`, `matte-context-meter`: A window of a million tokens reads as 1M. Past 90% Matte asks "Nearly full. Sum it up?".
 - **changed** `code-block`, `matte-code-block`, `file-changes`, `matte-file-changes`: In Matte removed lines are on pale red and added lines on pale green, and a kept file has the done mark.
-- **changed** `tag`, `matte-tag`, `thinking`, `matte-thinking`, `message`, `matte-message`, `agent`, `matte-agent`: In Matte a status tag has its mark, the agent's answer is ink, its working lines are grey, and the run menu shows each run's mark.
+- **changed** `tag`, `matte-tag`, `thinking`, `matte-thinking`, `message`, `matte-message`, `agent`, `press-thinking`, `flat-thinking`, `device-thinking`, `plain-thinking`, `rack-thinking`, `heat-thinking`: In Matte a status tag has its mark, the agent's answer is ink, its working lines are grey, and the run menu shows each run's mark.
 - **changed** `toast`, `matte-toast`: A toast can say what happened with a `mark`: done, working, failed or needs you. Matte draws it before the words.
 - **changed** `steps`, `press-steps`, `flat-steps`, `device-steps`, `plain-steps`, `rack-steps`, `heat-steps`, `matte-steps`: Matte draws steps as a row of low pieces with their names under them; the other worlds look as before.
 - **changed** `file-drop`, `press-file-drop`, `flat-file-drop`, `device-file-drop`, `plain-file-drop`, `rack-file-drop`, `heat-file-drop`, `matte-file-drop`, `composer`, `matte-composer`: Matte marks each file as in, going up or failed, and edges the well red when a file is refused.
 - **fixed** `time-scrubber`, `matte-time-scrubber`: In Matte a failure stands above the needle, so the needle no longer hides it.
 - **added** `confirm`, `press-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: A `danger` slide for deleting, which Matte fills with red.
 - **fixed** `input`, `matte-input`, `checkbox`, `press-checkbox`, `flat-checkbox`, `device-checkbox`, `plain-checkbox`, `rack-checkbox`, `heat-checkbox`, `matte-checkbox`, `code-input`, `token-input`, `number-field`, `form`, `press-form`, `flat-form`, `device-form`, `plain-form`, `rack-form`, `heat-form`, `matte-form`: Matte shows every field error the same way: a red edge, a small cross and the words.
-- **fixed** `team`, `settings`, `matte-settings`: An error leaves once the value is right, not at the first key.
+- **fixed** `team`, `settings`: An error leaves once the value is right, not at the first key.
 - **changed** `cart`, `inspector`, `agent-workspace`, `collection`, `product`: Their toasts say what happened.
-- **changed** `projects`, `matte-projects`, `dashboard`, `matte-dashboard`: Matte puts a status dot beside each status word, and a change has a green or red arrow. The demo figures, dates and statuses agree with each other.
+- **changed** `projects`, `dashboard`: Matte puts a status dot beside each status word, and a change has a green or red arrow. The demo figures, dates and statuses agree with each other.
 - **added** `stat`, `matte-stat`: `good` says which way is good news, and Matte colours the arrow.
-- **changed** `log-view`, `matte-log-view`, `deployment`, `matte-deployment`: In Matte the failing line is on pale red, and Deployment shows its branch and commit as chips.
+- **changed** `log-view`, `matte-log-view`, `deployment`: In Matte the failing line is on pale red, and Deployment shows its branch and commit as chips.
 - **added** `gauge`, `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `heat-gauge`, `matte-gauge`: `limit` marks a value that counts toward a limit, and Matte warns near it.
-- **changed** `chart`, `matte-chart`, `usage`, `matte-usage`: Matte turns yellow in the last tenth of a limit and red at it, with words.
-- **changed** `avatar`, `matte-avatar`, `activity`, `matte-activity`: Matte spreads people's colours better, and Activity shows faces.
+- **changed** `chart`, `matte-chart`, `usage`: Matte turns yellow in the last tenth of a limit and red at it, with words.
+- **changed** `avatar`, `matte-avatar`, `activity`: Matte spreads people's colours better, and Activity shows faces.
 - **added** `sparkline`, `matte-sparkline`: `labels` names each value, and Matte says it on hover, touch and arrow keys.
 - **changed** `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `heatmap`, `matte-heatmap`, `range-chart`, `press-range-chart`, `flat-range-chart`, `device-range-chart`, `plain-range-chart`, `rack-range-chart`, `heat-range-chart`, `matte-range-chart`, `tooltip`, `matte-tooltip`, `distribution`, `matte-distribution`: Matte's charts share one small ink label, and each part of a distribution has its own colour.
 - **added** `states`, `matte-states`: Matte draws quiet blocks on empty and error screens, and `search` marks a search that found nothing.
 - **changed** `list`, `matte-list`, `hover-card`: Matte holds a project card's status and tags as white chips in a grey tray.
-- **fixed** `agent`, `agent-workspace`, `deployment`, `flat-agent-workspace`, `usage`, `click-wheel`: The examples tell one story on Next.js 16.5.3 with real build output, a 1M context window and limits that fit the month.
+- **fixed** `agent`, `agent-workspace`, `deployment`, `usage`, `click-wheel`, `depth-context`, `device-click-wheel`: The examples tell one story on Next.js 16.5.3 with real build output, a 1M context window and limits that fit the month.
 - **fixed** `tool-call`: Figma and Slack have their real marks, and `ToolLogo` takes `colored` for their own colours.
 - **changed** `sources`, `code-block`, `file-changes`, `log-view`, `time-scrubber`: The examples use links that open and facts that can be checked.
 - **fixed** `segmented`, `heat-segmented`: Heat's chosen segment keeps both chevrons where the cells are narrow.

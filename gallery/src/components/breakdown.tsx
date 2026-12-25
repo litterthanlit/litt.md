@@ -146,7 +146,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
   const material = useMaterial();
   const { parts, problems } = plan(items, label, byWorld(material, { press: 5, flat: 8, matte: 5 }));
-  const matte = byWorld(material, { press: null, matte: { Reader: PointReader } });
+  const matte = byWorld(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);
@@ -198,7 +198,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
         {matte ? (
           <div className="relative">
             {rail}
-            <matte.Reader label={label} points={partPoints([...parts.filter((p) => p.value > 0).map((p) => ({ name: p.label, value: withUnit(p.value), weight: p.value })), ...(free > 0 ? [{ name: "Free", value: withUnit(free), weight: free }] : [])])} />
+            <matte.Reader label={label} points={matte.points([...parts.filter((p) => p.value > 0).map((p) => ({ name: p.label, value: withUnit(p.value), weight: p.value })), ...(free > 0 ? [{ name: "Free", value: withUnit(free), weight: free }] : [])])} />
           </div>
         ) : (
           rail
