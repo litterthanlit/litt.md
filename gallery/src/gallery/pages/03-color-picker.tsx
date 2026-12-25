@@ -1,3 +1,5 @@
+import { useMaterial } from "@/motion";
+import { XCircleIcon } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
@@ -203,12 +205,14 @@ function ExportCoverDemo() {
 
 function StatesDemo() {
   const [label, setLabel] = useState<string | null>(null);
+  const press = useMaterial() === "press";
   return (
     <div className="grid w-full max-w-xs gap-6">
       <div className="grid gap-2">
         <ColorPicker label="Label color" value={label} onValueChange={setLabel} swatches={BRAND.slice(0, 5)} aria-invalid={!label} aria-describedby="label-color-note" />
         {/* status-ok: field error */}
-        <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : "text-danger")}>
+        <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : press ? "flex items-center gap-2 text-danger" : "text-danger")}>
+          {press && !label && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
           {label ? "Shown on every card for this client." : <FieldErrorWords>Choose a color for the client's label.</FieldErrorWords>}
         </p>
       </div>

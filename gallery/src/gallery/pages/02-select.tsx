@@ -1,9 +1,10 @@
+import { XCircleIcon } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Dialog } from "@/components/dialog";
 import { TextField, FieldErrorWords } from "@/components/input";
 import { Select, type SelectOption } from "@/components/select";
-import { DeviceProvider,} from "@/motion";
+import { DeviceProvider, useMaterial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -210,9 +211,7 @@ function StatesDemo() {
           }}
         />
         {error && (
-          <p id="region-note" className="flex items-center gap-2 text-small text-fg">
-            <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />}>{error}</FieldErrorWords>
-          </p>
+          <DotError id="region-note">{error}</DotError>
         )}
       </div>
       <Select
@@ -423,6 +422,24 @@ function TakeListToolbarDemo() {
   );
 }
 
+/** The note under a field that needs attention. Press draws the error line its text fields do. */
+function DotError({ id, children }: { id: string; children: string }) {
+  const press = useMaterial() === "press";
+  /* status-ok: a field's validation note */
+  return (
+    <p id={id} className={"flex items-center gap-2 text-small " + (press ? "text-danger" : "text-fg")}>
+      {press ? (
+        <>
+          <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
+          {children}
+        </>
+      ) : (
+        <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />}>{children}</FieldErrorWords>
+      )}
+    </p>
+  );
+}
+
 function RecorderStatesDemo() {
   const [format, setFormat] = useState("");
   const [error, setError] = useState<string | null>("Choose a format for the export.");
@@ -443,9 +460,7 @@ function RecorderStatesDemo() {
           }}
         />
         {error && (
-          <p id="format-note" className="flex items-center gap-2 text-small text-fg">
-            <FieldErrorWords mark={<span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />}>{error}</FieldErrorWords>
-          </p>
+          <DotError id="format-note">{error}</DotError>
         )}
       </div>
       <Select label="Clock" options={CLOCKS} defaultValue="timecode" disabled />

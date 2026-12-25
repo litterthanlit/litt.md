@@ -27,7 +27,7 @@ export type Take = {
  * starts. Every id must be a part in its world: playground.mjs fails when one is not, so a set never shrinks unseen.
  */
 const SET: Record<Material, string[]> = {
-  press: ["add-row", "approval", "plan", "env-switch", "run-list", "stat", "button", "switch", "segmented", "slider", "input", "select"],
+  press: ["stat-switch", "add-row", "approval", "plan", "env-switch", "run-list", "stat", "button", "switch", "segmented", "slider", "input"],
   /* Depth opens with a mix of gestures and visual styles across the three masonry columns; the crew and the three
      things to touch lead, so Nick can inspect them first. The set holds at most 36, so Depth's own tail (fader, switch, code-input, vu-meter, run, spotlight-card, stat) stays
      in the gallery's shelves, not in the set. */

@@ -85,12 +85,12 @@ export function TagRemove({ className = "", children, ...props }: TagRemoveProps
 
 const BASE = "group/tag inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption ";
 
-/** Press, the default: a small block at the control radius, its word on the face. */
+/** Press, the default: a small block at the control radius, its word on the face. A × it has always shows, so no chip holds an empty tail for one. */
 function PressBody({ status, label, remove, rest, className }: TagBodyProps) {
   return (
     <span
       data-body="press"
-      className={BASE + "rounded-control bg-block shadow-(--block-lift) " + (status ? "gap-1.5 text-fg" : "text-fg-muted") + " " + className}
+      className={BASE + "rounded-control bg-block shadow-(--block-lift) [&_button]:opacity-100 " + (status ? "gap-1.5 text-fg" : "text-fg-muted") + " " + className}
       {...rest}
     >
       {status && <StatusDot tone={status} />}

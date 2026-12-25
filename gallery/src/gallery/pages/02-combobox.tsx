@@ -1,3 +1,5 @@
+import { useMaterial } from "@/motion";
+import { XCircleIcon } from "@/components/icons";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
 import { Combobox, type ComboboxGroup, type ComboboxOption } from "@/components/combobox";
@@ -198,9 +200,15 @@ function Status({ children }: { children: string }) {
 
 /** An error you draw under the field yourself, linked with aria-describedby. */
 function FieldError({ id, children }: { id: string; children: string | null }) {
+  const press = useMaterial() === "press";
   /* status-ok: a field's validation note */
   return (
-    <p id={id} className="min-h-5 text-small text-danger">
+    <p id={id} className={"min-h-5 text-small text-danger " + (press ? "flex gap-2" : "")}>
+      {press && children && (
+        <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center text-danger-mark">
+          <XCircleIcon size={16} />
+        </span>
+      )}
       {children && <FieldErrorWords>{children}</FieldErrorWords>}
     </p>
   );
@@ -749,7 +757,7 @@ export default function ComboboxPage() {
               "Thirty locations in three groups, as a recorder keeps them for its slate. Type and the list opens from the field on the responsive tier, then filters at once: each location grey with the letters you typed in ink, and the first match lit. Accents are optional, so zurich finds Zürich. Enter picks and the glass shows the location.",
           },
         }}
-        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once: each client grey with the letters you typed in ink, and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks and the field shows the client."
+        caption="Thirty clients in three groups. Type and the list opens from the field on the responsive tier, then filters at once, with the letters you typed in ink and the first match lit. No change of height is animated. Accents are optional, so zurich finds Zürich, and a name that is not there, such as teel, says so in one grey line: Nothing called teel. Enter picks and the field shows the client."
       >
         <ClientDemo />
       </Stage>
@@ -782,7 +790,7 @@ export default function ComboboxPage() {
               "With multiple, each pick becomes a Tag before the text, and the list stays open for the next one. Past three they fold into words, such as Four chosen. A new Tag comes in while its neighbours slide, and a removed one goes, on the responsive tier. Pick a checked tag again, press its x, or press Backspace in an empty field to remove one.",
           },
         }}
-        caption="With multiple, each pick becomes a Tag before the text, and the list stays open for the next one. A Tag shows its x when you point at it or reach it with ArrowLeft. Past three picks they fold into words, such as Four chosen, so the field stays one line. A new Tag fades in while its neighbors slide, and a removed one fades out, on the responsive tier. Pick a checked framework again, press its x, or press Backspace in an empty field to remove one."
+        caption="With multiple, each pick becomes a Tag before the text, and the list stays open for the next one. Each Tag has an x of its own, and ArrowLeft reaches it. Past three picks they fold into words, such as Four chosen, so the field stays one line. A new Tag fades in while its neighbors slide, and a removed one fades out, on the responsive tier. Pick a checked framework again, press its x, or press Backspace in an empty field to remove one."
       >
         <SiteStackDemo />
       </Stage>
