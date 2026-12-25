@@ -2,8 +2,9 @@
  * Heatmap, the Rack body: the sequencer's square step cells, 1px apart, stepping in tint from pale to the full colour.
  *
  * - The cells share the width there is, up to 14.5px each, so a month shows every day from its first one, with nothing
- *   faded or out of view. Only a grid too long for its box (a year of weeks on a phone) scrolls, and it opens on the
- *   latest column, with no fade over the edges.
+ *   faded or out of view. In a narrow box a grid of a few rows puts each row's label and total on a line above its
+ *   cells, which then take the whole width. Only a grid too long for its box (a year of weeks on a phone) scrolls, and
+ *   it opens on the latest column, with no fade over the edges.
  * - Rows are 24px high when there are few, and closer when there are many, such as a week of days.
  * - A cell under the pointer or focus takes an ink outline and a flat tooltip names it. A tap pins it. Arrows move,
  *   Home and End run along a row, and with Ctrl jump to the corners.
@@ -38,14 +39,17 @@ type Cell = { r: number; c: number };
 
 export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "teal", level, cellName, valueText, summary, className }: HeatmapBodyProps) {
   const fills = steps(PAINT[hue]);
-  const high = rows.length <= 4 ? 24 : Math.max(14, cell);
+  const few = rows.length <= 4;
+  const high = few ? 24 : Math.max(14, cell);
+  /* A few long rows, such as a month each, have room to stack in a narrow box. */
+  const stacks = few && cols <= 31;
   const hasTotals = rows.some((r) => r.total !== undefined);
   const hasTicks = !!columnTicks?.length;
   const sumId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<(Cell & { x: number; y: number }) | null>(null);
-  const [tab, setTab] = useState<Cell>(() => ({ r: 0, c: Math.max(0, rows[0]!.values.findLastIndex((v) => v !== null)) }));
+  const [tab, setTab] = useState<Cell>(() => ({ r: 0, c: Math.max(0, rows[0]!.values.reduce<number>((last, v, c) => (v === null ? last : c), 0)) }));
 
   useLayoutEffect(() => {
     const el = scroller.current;
@@ -86,9 +90,9 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
     root.current?.querySelector<HTMLElement>(`[data-r="${to.r}"][data-c="${Math.min(to.c, end(to.r))}"]`)?.focus();
   };
 
-  const tracks = { gridTemplateColumns: `repeat(${cols}, minmax(${NARROWEST}px, 1fr))` };
+  const tracks = { gridTemplateColumns: `repeat(${cols}, minmax(${stacks ? 3 : NARROWEST}px, 1fr))` };
   const gutter = (side: "start" | "end") => (
-    <div aria-hidden="true" className={"flex flex-col gap-px text-small whitespace-nowrap tabular-nums " + (side === "start" ? "pr-4 text-fg-subtle" : "pl-4 text-right text-fg")}>
+    <div aria-hidden="true" className={"flex flex-col gap-px text-small whitespace-nowrap tabular-nums " + (stacks ? "@max-[30rem]:hidden " : "") + (side === "start" ? "pr-4 text-fg-subtle" : "pl-4 text-right text-fg")}>
       {hasTicks && <span className="h-6" />}
       {rows.map((row, r) => (
         <span key={r} className="flex items-center leading-none" style={{ height: high, justifyContent: side === "end" ? "flex-end" : undefined }}>
@@ -99,10 +103,10 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
   );
 
   return (
-    <div ref={root} data-body="rack" data-depth-part="heatmap" className={"relative grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] justify-center " + className} style={{ maxWidth: `calc(${cols * (WIDEST + 1)}px + 14rem)` }}>
+    <div ref={root} data-body="rack" data-depth-part="heatmap" className={"@container relative grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] justify-center " + className} style={{ maxWidth: `calc(${cols * (WIDEST + 1)}px + 14rem)` }}>
       {gutter("start")}
-      <div ref={scroller} className="min-w-0 overflow-x-auto [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]">
-        <div style={{ maxWidth: cols * (WIDEST + 1) - 1, minWidth: cols * (NARROWEST + 1) - 1 }}>
+      <div ref={scroller} className={"min-w-0 overflow-x-auto [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " + (stacks ? "@max-[30rem]:col-span-3" : "")}>
+        <div style={{ maxWidth: cols * (WIDEST + 1) - 1, minWidth: cols * ((stacks ? 3 : NARROWEST) + 1) - 1 }}>
           {hasTicks && (
             <div aria-hidden="true" className="grid h-6 gap-px text-small text-fg-subtle" style={tracks}>
               {columnTicks!.map((t) => (
@@ -129,10 +133,16 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
             onClick={(e) => show(e.target)}
           >
             {rows.map((row, r) => (
-              <div key={r} role="row" className="grid gap-px" style={{ ...tracks, height: high }}>
+              <div key={r} role="row" className="grid gap-px" style={tracks}>
                 <span role="rowheader" className="sr-only">
                   {row.label}
                 </span>
+                {stacks && (
+                  <span aria-hidden="true" className="col-span-full hidden justify-between gap-4 py-1 text-small text-fg-subtle tabular-nums @max-[30rem]:flex">
+                    <span>{row.label}</span>
+                    <span className="text-fg">{row.total}</span>
+                  </span>
+                )}
                 {row.values.map((v, c) => (
                   <span
                     key={c}
@@ -142,7 +152,7 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
                     tabIndex={tab.r === r && tab.c === c ? 0 : -1}
                     aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
                     className={"min-w-0 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " + (v === null ? "invisible" : tip?.r === r && tip.c === c ? "outline-2 -outline-offset-2 outline-fg" : "")}
-                    style={v === null ? { gridColumnStart: c + 1 } : { gridColumnStart: c + 1, background: fills[level(v)] }}
+                    style={{ gridColumnStart: c + 1, height: high, background: v === null ? undefined : fills[level(v)] }}
                   />
                 ))}
                 {row.total !== undefined && (
@@ -156,7 +166,7 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
         </div>
       </div>
       {hasTotals ? gutter("end") : <span />}
-      <div aria-hidden="true" className="col-start-2 mt-3 flex items-center gap-2 justify-self-end text-small whitespace-nowrap text-fg-subtle">
+      <div aria-hidden="true" className="col-span-2 col-start-2 mt-3 flex items-center gap-2 justify-self-end text-small whitespace-nowrap text-fg-subtle">
         <span>Less</span>
         <span className="flex gap-px">
           {fills.map((fill, i) => (
