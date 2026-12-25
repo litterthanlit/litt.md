@@ -264,7 +264,7 @@ function ReportPeriodDemo() {
   return (
     <div className="grid w-full max-w-sm gap-3">
       <DatePicker mode="range" label="Report period" name="period" range={{ max: today, presets }} value={period} onValueChange={setPeriod} />
-      <Status>{`${press ? sentence(inWords(days)) : inWords(days)} of deploys for Grotta Type`}</Status>
+      <Status>{`${press ? inWords(days)[0]!.toUpperCase() + inWords(days).slice(1) : inWords(days)} of deploys for Grotta Type`}</Status>
     </div>
   );
 }
