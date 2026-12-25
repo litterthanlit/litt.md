@@ -12,7 +12,8 @@ export const meta: PageMeta = {
   summary:
     "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The ticks up to the value take the foreground or one data hue, and the last one is longer to mark the value. It is static, like the meter.",
   summaryByWorld: {
-    flat: "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The ticks up to the value take the ink or one data hue, or with ramp they warm along the sunset, gold to plum by day and plum to gold by night, and the last one is longer to mark the value. It is static, like the meter.",
+    flat: "One value against a range: one big number under a smooth glass arc, with the words for it below. The arc fills to the value and repeats what the words say. It is static, like the meter.",
+    matte: "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The ticks up to the value take the ink or one data hue, or with ramp they warm along the sunset, gold to plum by day and plum to gold by night, and the last one is longer to mark the value. It is static, like the meter.",
     heat: "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The figure's width is its value: narrow at the start of the range, wide at the end.",
   },
   fun: "The ticks sweep to the value with a needle's weight, and the figure counts with them.",
@@ -61,6 +62,20 @@ export const docs: PageDocs = {
     "Under about 200px there is room for a short label and the figure, not a caption. Pass none there.",
   ],
   a11yByWorld: {
+    matte: [
+    "The gauge is role=\"meter\" with the label as its name, a min, a max, a now and the value text, so a screen reader hears \"Credits left, 20,830 credits\". The caption is its description.",
+    "The ticks and the text over them are hidden from assistive tech, so nothing is read twice. Always pass a value text that says the unit, because the figure alone may be a bare number.",
+    "The filled part is a color and a length. The longer, stronger tick marks the value, so the reading does not depend on telling the hue from the grey. The figure says the number in words.",
+    "The ticks are marks, so they reach 3:1 against the card in light and dark. The empty ticks are fg at 12% on purpose and carry no meaning of their own.",
+    "The gauge has no hover, no focus stop and no motion, so nothing changes under reduced motion.",
+    "Under about 200px there is room for a short label and the figure, not a caption. Pass none there.",
+    ],
+    flat: [
+      "The gauge is role=\"meter\" with the label as its name, a min, a max, a now and the value text, so always pass a value text that says the whole sentence. The caption is its description.",
+      "The arc and the words over it are hidden from assistive tech, so nothing is read twice. The arc is never the only sign: the figure and the words say the value.",
+      "In forced colors the arc is drawn in the text colour over a thin edge.",
+      "The gauge has no hover, no focus stop and no motion.",
+    ],
     heat: [
       "The gauge is role=\"meter\" with the label as its name, a min, a max, a now and the value text. The caption is its description.",
       "The ticks and the text over them are hidden from assistive tech, so nothing is read twice. Always pass a value text that says the unit.",
@@ -184,18 +199,17 @@ function BatterySizesDemo() {
   );
 }
 
-/* ---------- Flat's own (plans/024, phase 3): the emails a free plan has left this month ---------- */
-
-function EmailsLeftDemo() {
+/* Depth leads with the one number that matters: how many more letters the emails left will send. */
+function LettersLeftDemo() {
   return (
     <Gauge
-      label="Emails left this month"
+      label="more letters"
       value={1648}
       max={2500}
-      valueText="1,648 emails left this month, of 2,500"
-      figure="1,648"
-      caption="412 a letter, so 4 more letters"
-      ramp
+      valueText="4 more letters: 1,648 of 2,500 emails left this month"
+      figure="4"
+      caption="1,648 emails left this month"
+      size={400}
     />
   );
 }
@@ -235,7 +249,7 @@ export default function GaugePage() {
       tile={<Gauge label="Credits left" value={20830} max={30000} valueText="20,830 credits" figure="20,830" caption="2k a day on average" hue="teal" size={200} />}
       tileByWorld={{
         device: <Gauge label="Card left" value={192} max={480} valueText="3 hours 12 minutes of recording left, of 8 hours" figure="3H 12M" caption="of 8H at 48 kHz · 24 bit" size={200} />,
-        flat: <Gauge label="Emails left" value={1648} max={2500} valueText="1,648 emails left this month, of 2,500" figure="1,648" caption="of 2,500 this month" ramp size={200} />,
+        flat: <Gauge label="more letters" value={1648} max={2500} valueText="4 more letters: 1,648 of 2,500 emails left this month" figure="4" caption="1,648 emails left" size={240} />,
         heat: <Gauge label="Engine RPM" value={7400} max={8500} valueText="7,400 of 8,500 RPM, 6th gear" figure="7,400" caption="6th gear · 318 km/h" hue="amber" size={200} />,
       }}
     >
@@ -245,11 +259,11 @@ export default function GaugePage() {
         caption="Forty-eight fine ticks over a half circle. The ticks up to the value are the teal mark tone, the rest are the foreground at 12%, and the last filled tick reaches 4px further out in the stronger teal text tone, where a needle would have been. The label sits above the figure and a caption below, in the opening. Teal says this is the quantity, and the figure and the words say how much. Nothing glows and nothing moves."
         byWorld={{
           flat: {
-            demo: <EmailsLeftDemo />,
+            demo: <LettersLeftDemo />,
             title: "Emails left",
-            code: "EmailsLeftDemo",
+            code: "LettersLeftDemo",
             caption:
-              "A free plan's emails for the month, with the letter's cost in words under the figure. Forty-eight fine ticks over a half circle, and with `ramp` the lit ones walk Depth's sequential ramp along the arc, a sunset, each tick its own place on it: gold, then tangerine and crimson, to plum at the end (in dark plum through magenta and coral to gold), so how far round says how much twice. The rest are the foreground at 12%, and the last filled tick reaches 4px further out to mark the value. The figure says the value in words, so the arc's faint start never has to. Nothing glows and nothing moves.",
+              "One number leads, alone and large: how many more letters the month's emails will send. The words under it say what it counts, the emails left sit quietest at the foot, and a glass arc well clear of them shows how much of the month's room is left. A screen reader hears all of it in one sentence. Nothing moves.",
           },
           device: {
             demo: <CardLeftDemo />,

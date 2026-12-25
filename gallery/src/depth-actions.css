@@ -115,15 +115,6 @@
       box-shadow: var(--flat-panel-lift);
     }
 
-    [data-depth-part="confirm"] button {
-      background-color: var(--flat-study-paper);
-      background-image: var(--flat-glass);
-      color: var(--flat-study-ink);
-      box-shadow: var(--flat-glass-lift);
-      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
-      &:active { box-shadow: var(--flat-glass-press); }
-    }
-
     [data-depth-part="copy"] {
       code { font-size: var(--type-small-size); }
       > span [aria-hidden]:has(+ code) { color: var(--flat-study-progress); font-weight: 600; }
@@ -259,4 +250,18 @@
   [data-material="flat"] :is([data-depth-part="toast"], [data-depth-float="action-bar"], [data-depth-float="lightbox"]) {
     border: 1px solid CanvasText;
   }
+}
+
+/* One bead for the Slider, the Fader and slide to confirm: a clear glass lens that takes up the blue behind it, filled
+   with that blue on slide to confirm, and flat grey when nothing can move it. */
+[data-material="flat"] [data-lens] {
+  background: var(--flat-lens);
+  box-shadow: var(--flat-lens-lift);
+  backdrop-filter: blur(7px);
+  &[data-lens="lit"] { background: var(--flat-lens-lit); box-shadow: var(--flat-lens-lit-lift); }
+  &[data-lens="off"] { background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent); color: var(--fg-disabled); }
+}
+[data-material="flat"] [data-disabled] [data-lens] { background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent); }
+@media (forced-colors: active) {
+  [data-material="flat"] [data-lens] { background: Canvas; box-shadow: none; border: 1px solid CanvasText; color: CanvasText; }
 }

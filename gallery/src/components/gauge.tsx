@@ -1,5 +1,7 @@
 /**
- * Gauge: one value against a range, on a semicircle of fine ticks, with the figure in the opening. A sibling of
+ * Gauge: one value against a range, on a semicircle of fine ticks, with the figure in the opening. Depth draws one big
+ * number under a smooth glass arc instead (worlds/flat/gauge.tsx), with the label under the figure; what follows about
+ * ticks, hue and ramp is the other worlds'. A sibling of
  * the Meter in chart.tsx for a place where the number is the point: credits left, storage used.
  *
  * - Marks: `ticks` radial ticks (48 by default) spread over 180 degrees, each 2px wide with square ends. The ticks
@@ -32,6 +34,7 @@ import { useId, useState } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
 import { GaugeFigureHeat } from "@/worlds/heat/gauge";
+import { GaugeFlatBody } from "@/worlds/flat/gauge";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type GaugeHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -151,7 +154,9 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
 
   const tone = hue ? HUE[hue] : QUIET;
   const material = useMaterial();
-  const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
+  /* Matte draws the ticks, with the ramp; Depth draws its own arc. */
+  const worldRamp = byWorld<Ramp | null>(material, { press: null, matte: RAMP });
+  const arc = byWorld(material, { press: false, flat: true, matte: false });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
   /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
@@ -159,6 +164,19 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const grows = byWorld(material, { press: false, heat: figure !== undefined });
   /* The opening: the text keeps clear of the inner ends of the ticks. A share of the width, so it scales with the SVG. */
   const pad = `${round(((EDGE + length + OPENING_GAP) / size) * 100)}%`;
+
+  if (arc)
+    return (
+      <GaugeFlatBody
+        label={label}
+        caption={caption}
+        shown={shownFigure}
+        share={fun && sweep.moving ? lit / count : share}
+        size={size}
+        className={className}
+        meter={{ "aria-label": label, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": now, "aria-valuetext": valueText, "aria-describedby": caption ? captionId : undefined }}
+      />
+    );
 
   return (
     <div
