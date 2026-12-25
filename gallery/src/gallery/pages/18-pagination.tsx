@@ -83,7 +83,9 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
-  const plain = useMaterial() === "plain";
+  const material = useMaterial();
+  const plain = material === "plain";
+  const press = material === "press";
   const [page, setPage] = useState(1);
   const size = 5;
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
@@ -99,7 +101,7 @@ function DeploysDemo() {
             {d.status}
           </span>
         ) : (
-          <Tag status={TONE[d.status]}>{d.status}</Tag>
+          <Tag status={TONE[d.status]}>{press ? d.status[0]!.toUpperCase() + d.status.slice(1) : d.status}</Tag>
         ) },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },

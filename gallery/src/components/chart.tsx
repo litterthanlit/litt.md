@@ -6,7 +6,7 @@
  *   grey beside it, and the chart's name in grey above. The line ends in a dot at that value. There are no gridlines,
  *   no frame of the chart's own and no value axis, in every world: only the baseline, and the axis names its two ends
  *   (the first and the last label, at the baseline's two ends). Rack, Press and Device still seat the chart in a well
- *   or glass of their material; whether a well stays is a world call that waits on Nick, so none is removed here. Hover or focus moves the large value to the category under the pointer; it is
+ *   or glass of their material; a well stays where a world wants one. Hover or focus moves the large value to the category under the pointer; it is
  *   never the only place a value is written, because the hidden table lists every one.
  * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
  *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
@@ -16,7 +16,7 @@
  * - Baseline: `baseline` is the value the baseline sits at, zero by default. Give a line its own when it lives far from
  *   zero (an uptime of 99.2 to 100): values below it sit on it. Bars always stand on zero.
  * - Bodies (proposals/worlds.md): for BarChart this file resolves every bar once (barMarks) and renders the body the
- *   material picks (byWorld). Press, here, draws a sunken well (--tray, --tray-shade) behind the marks; Flat is the chart
+ *   material picks (byWorld). Press, here, draws the marks with no well or frame around them; Flat is the chart
  *   with no ground at all, and capsule bars; Device (worlds/device/chart.tsx) is a dot-matrix screen with the emphasised
  *   value in seven segments above it; Rack (worlds/rack/chart.tsx) is a dark well with the data as clips; Heat
  *   (worlds/heat/chart.tsx) is square telemetry marks with an amber crosshair on the reading. Meter has no bodies yet.
@@ -474,7 +474,8 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {active !== null && (tip.one || many) && (
+              {/* Press's one line or row of bars answers in the large value above, so it says nothing twice. */}
+              {active !== null && ((tip.one && body !== "press") || many) && (
                 <Tip look={tip.look} key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}
@@ -590,6 +591,8 @@ export type ChartTrace = {
   key: string;
   series: number;
   points: { x: number; y: number }[];
+  /** The values behind the points, for a body that names one. */
+  values: number[];
   /** The series' rest fill class, used when it carries a data hue. */
   fill: string;
   hue: boolean;
@@ -682,6 +685,7 @@ function lineTraces(g: Geometry, series: ChartSeries[], paint: Paint[], n: numbe
     key: s.name,
     series: j,
     points: Array.from({ length: n }, (_, i) => ({ x: g.cx(i), y: g.y(s.values[i] ?? 0) })),
+    values: s.values,
     fill: paint[j]!.rest,
     hue: paint[j]!.rest.startsWith("fill-data-"),
     dashed: Boolean(paint[j]!.dash),
@@ -737,17 +741,38 @@ function BarRects({ bars, ring, enter }: Pick<ChartBodyProps, "bars" | "ring" | 
   );
 }
 
-/** Press: the plot is a sunken well and the marks stand on its floor. */
-function PressBody({ width, height, text, g, labels, marks, band }: ChartBodyProps) {
+/** Where a line stands at `x`, or far below it past the line's ends. */
+function lineAt(points: { x: number; y: number }[], x: number): number {
+  const i = points.findIndex((p) => p.x >= x);
+  if (i < 1) return Infinity;
+  const [a, b] = [points[i - 1]!, points[i]!];
+  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1);
+}
+
+/** Press: the marks stand on the page over one baseline, with no frame. A single line names its highest point, and the
+    category under the hand gets a thin guide down to the baseline; the large value above is what answers it. */
+function PressBody({ width, height, text, g, labels, marks, band, traces, fmt, active }: ChartBodyProps) {
+  const points = traces.length === 1 ? traces[0]!.points : [];
+  const peak = points.length > 1 ? points.reduce((best, p, i) => (p.y < points[best]!.y ? i : best), 0) : null;
+  const top = peak === null ? null : points[peak]!;
+  const under = active === null ? null : points[active];
+  /* The word sits after its point, or before it where it would run off the end. Where the line stays level there and would
+     run through the word, it sits over the point. */
+  const before = top !== null && top.x > width - 56;
+  const level = top !== null && [10, 20, 30, 40].some((d) => lineAt(points, top.x + (before ? -d : d)) < top.y + 8);
+  const at = top && (level ? { x: Math.min(Math.max(top.x, 20), width - 20), y: top.y - 10, textAnchor: "middle" as const } : { x: top.x + (before ? -10 : 10), y: top.y + 5, textAnchor: before ? ("end" as const) : ("start" as const) });
   return (
-    <>
-      <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
-      <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-        <ChartAxis g={g} labels={labels} />
-        {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
-        {marks}
-      </svg>
-    </>
+    <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
+      <ChartAxis g={g} labels={labels} />
+      {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
+      {under && <line x1={under.x} x2={under.x} y1={Math.min(under.y + 8, g.base)} y2={g.base} strokeWidth={1} className="stroke-line-strong" />}
+      {marks}
+      {at && (
+        <text aria-hidden="true" {...at} className="fill-fg-subtle text-caption tabular-nums">
+          {fmt(traces[0]!.values[peak!] ?? 0)}
+        </text>
+      )}
+    </svg>
   );
 }
 

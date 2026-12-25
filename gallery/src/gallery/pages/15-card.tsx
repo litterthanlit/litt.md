@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
@@ -123,7 +124,7 @@ const SITES: Site[] = [
     name: "Halden Gallery",
     note: "Wordmark, grid and color for the new wing.",
     cover: "identity",
-    status: "In review",
+    status: "Review",
     tone: "warning",
     url: "https://halden.example",
   },
@@ -671,6 +672,7 @@ function TakeLightDemo() {
 
 
 export default function CardPage() {
+  const press = useMaterial() === "press";
   return (
     <Toaster>
       <Page meta={meta} docs={docs} tile={<OneCardDemo />} tileByWorld={{ device: <TakeOneCardDemo />, flat: <FlatOneCardDemo /> }}>
@@ -736,31 +738,34 @@ export default function CardPage() {
           <CoverStylesDemo />
         </Stage>
 
-        <Stage
-          title="Light, and no link"
-          tier="instant"
-          size="lg"
-          code="LightDemo"
-          byWorld={{
-            device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
-            matte: {
-              demo: <LightDemo />,
-              title: "No link",
-              code: "LightDemo",
-              caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
-            },
-            flat: {
-              demo: <FlatInkDemo />,
-              title: "The ink card, and no link",
-              code: "FlatInkDemo",
-              caption:
-                "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
-            },
-          }}
-          caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
-        >
-          <LightDemo />
-        </Stage>
+        {/* Press draws no card light, so it has no example of one. */}
+        {!press && (
+          <Stage
+            title="Light, and no link"
+            tier="instant"
+            size="lg"
+            code="LightDemo"
+            byWorld={{
+              device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
+              matte: {
+                demo: <LightDemo />,
+                title: "No link",
+                code: "LightDemo",
+                caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
+              },
+              flat: {
+                demo: <FlatInkDemo />,
+                title: "The ink card, and no link",
+                code: "FlatInkDemo",
+                caption:
+                  "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
+              },
+            }}
+            caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
+          >
+            <LightDemo />
+          </Stage>
+        )}
 
         <Stage
           title="Images being added"

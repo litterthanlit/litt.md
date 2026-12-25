@@ -24,7 +24,7 @@
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
-import { useExit, useTransition, useTravel } from "@/motion";
+import { useExit, useMaterial, useTransition, useTravel } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- lookups */
@@ -166,6 +166,7 @@ export type ToolCallProps = {
 export function ToolCall({ status = "done", action, target, result, children, className = "" }: ToolCallProps) {
   const id = useId();
   const inGroup = useContext(InGroup);
+  const material = useMaterial();
   const [open, setOpen] = useState(false);
 
   const opens = given(children);
@@ -222,6 +223,7 @@ export function ToolCall({ status = "done", action, target, result, children, cl
                 "whitespace-pre-wrap [overflow-wrap:anywhere] in-[[data-material=flat]]:bg-surface-3 " +
                 /* Matte's grey well is as grey as its ground; the track's shade shows on the ground and on paper. */
                 "in-[[data-material=matte]]:bg-(--slot) " +
+                (material === "press" ? "bg-cut! shadow-(--cut-shade) " : "") +
                 "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               }
             >

@@ -29,6 +29,10 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Press (product UI, settings, dashboards)
 - **Material & depth:** A mist blue body with white keys, so a key reads as something you push; never the old warm brown-grey. Subtle 1px hairlines, `.matter-raised` blocks with top edge `--highlight` and ≤ 3px vertical cast; sunken `--tray`/`--cut`/`--slot` recesses for choices and inputs; frosted `--matter-glass` reserved strictly for floating overlays.
+- **Skirts:** A row or a tray stands on its own low edge (`--row-skirt`, `--tray-skirt`). Cards do not catch light under the hand. The chosen row is a white key; every other menu row is plain ink.
+- **Charts and figures:** No well or frame round a chart: the marks stand on the ground. Several figures that share one chart are a `StatSwitch`: one tray, the pressed one a white key, its line under it.
+- **Slide to confirm:** A slot that gets deeper toward its end, with a low key that comes down as it goes.
+- **State:** Done is a green mark, working a blue one, waiting an orange amber one. A field error and a failed toast carry the red mark beside their words.
 - **Type & accent:** Helvetica Neue via `--font-sans`, Blue 4 accent (`--accent`), sizes capped at 18px h1.
 - **Motion:** Weighted responsive settle (`bounce: 0`), a key sinks 3px at once and rises over 260ms. A key that is working stays down, with no spinner, until the work ends. Travel over 8px needs a reason a user would state.
 

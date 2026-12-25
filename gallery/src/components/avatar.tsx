@@ -44,6 +44,15 @@ const FILL: Record<Hue, string> = {
   rose: "bg-data-rose-tint text-data-rose-text",
 };
 
+/* Press: fuller faces with ink letters, so none reads as brown or washed out on the blue. */
+const PRESS_FILL: Record<Hue, string> = {
+  blue: "bg-[light-dark(color-mix(in_oklab,var(--data-blue)_38%,white),color-mix(in_oklab,var(--data-blue)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+  amber: "bg-[light-dark(color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_38%,white),color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+  teal: "bg-[light-dark(color-mix(in_oklab,var(--data-teal)_38%,white),color-mix(in_oklab,var(--data-teal)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+  violet: "bg-[light-dark(color-mix(in_oklab,var(--data-violet)_38%,white),color-mix(in_oklab,var(--data-violet)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+  rose: "bg-[light-dark(color-mix(in_oklab,var(--data-rose)_38%,white),color-mix(in_oklab,var(--data-rose)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+};
+
 /* The edge sits on its own layer above the fill and any photo. */
 const EDGE: Record<Hue, string> = {
   blue: "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--data-blue)_24%,transparent),var(--highlight)]",
@@ -167,6 +176,7 @@ export function Avatar({
 }: AvatarProps) {
   const size = useContext(GroupContext)?.size ?? own;
   /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
+  const press = useMaterial() === "press";
   const tone = hueOf(name, byWorld(useMaterial(), { press: 0, matte: 28 }));
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
@@ -198,7 +208,7 @@ export function Avatar({
       {/* The face clips its photo to the circle; the dot sits outside it, on the edge. */}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-pill ${FILL[tone]} ${status ? CUT_DOT[size] : ""}`}
+        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-pill ${(press ? PRESS_FILL : FILL)[tone]} ${status ? CUT_DOT[size] : ""}`}
       >
         {photo ? (
           <img
@@ -210,13 +220,13 @@ export function Avatar({
             onError={() => setFailed(src)}
           />
         ) : (
-          <span className={`matter-trim font-normal ${UNCOVER} ${TEXT[size]}`}>
+          <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}
           </span>
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`}
+          className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : press ? "shadow-(--highlight)" : EDGE[tone]}`}
         />
       </span>
       {status && (

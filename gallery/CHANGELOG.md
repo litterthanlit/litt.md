@@ -6,6 +6,22 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
+- **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: The running step is a white key, and marks are green and blue.
+- **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: No well or frame around the marks.
+- **changed** `combobox`, `press-combobox`, `code-block`, `press-code-block`, `avatar`, `press-avatar`: The chosen row is a white key, diff lines are green and red, faces are fuller, and labels match other fields.
+- **changed** `matter`, `press-matter`: Press marks and amber reach 3:1 on the ground, and two skirt tokens are new.
+- **fixed** `states`, `press-states`, `media`, `press-media`, `tool-call`, `press-tool-call`: Loading blocks and wells show on the ground.
+- **fixed** `menu`, `press-menu`, `command-menu`, `press-command-menu`: Group names no longer read as rows.
+- **fixed** `toast`, `press-toast`, `input`, `press-input`, `number-field`, `press-number-field`: Failures carry a red mark.
+- **changed** `run`, `press-run`: `title` heads the card, with Stop on its line.
+- **fixed** `composer`, `press-composer`, `segmented`, `press-segmented`, `legend`, `press-legend`, `env-switch`, `press-env-switch`: Narrow rows no longer wrap or cut words.
+- **fixed** `card`, `press-card`, `pagination`, `press-pagination`, `run-list`, `press-run-list`, `tag`, `press-tag`, `date-picker`, `press-date-picker`, `approval`, `press-approval`: No card light, plain range text, full run titles, no empty chip tail, square booking keys and a capital "Asked by".
+- **added** `stat-switch`, `press-stat-switch`: Numbers in one tray, with a line under the pressed one.
+- **changed** `confirm`, `press-confirm`: Press's slot gets deeper, and `label` can say what happened.
+- **fixed** `legend`, `press-legend`: Names wrap on a phone.
+- **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
+- **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: Clearer orange, quieter group names, a clear peak label, a cross on every chip.
 - **changed** `button`, `plain-button`, `switch`, `plain-switch`, `tabs`, `plain-tabs`, `segmented`, `plain-segmented`, `select`, `plain-select`, `checkbox`, `plain-checkbox`, `tag`, `plain-tag`, `card`, `plain-card`: Plain is only words, with no boxes, brackets or blue.
 - **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: Ink words and shared status marks, without rules.
 - **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: Lines between rows and plain words for the pages.

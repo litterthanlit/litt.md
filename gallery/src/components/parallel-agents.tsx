@@ -154,8 +154,11 @@ export type CalmCrewSkin = {
 };
 
 /* A queued ring, a half disc at work, a green check, a square, a red cross. Still: nothing here moves at rest. */
-function CalmMark({ state }: { state: CrewState }) {
+function CalmMark({ state, world }: { state: CrewState; world?: string }) {
   const cls = "shrink-0 forced-colors:text-[CanvasText] ";
+  /* Press marks a crew as it marks a plan's steps: the same green disc and blue half. */
+  if (world === "press" && (state === "done" || state === "working"))
+    return <StatusIcon status={state === "done" ? "done" : "running"} size={14} aria-hidden="true" className={cls + (state === "done" ? "text-done-mark" : "text-now-mark")} />;
   if (state === "done") return <CheckCircleIcon size={14} aria-hidden="true" className={cls + "text-success-mark"} />;
   if (state === "failed") return <XCircleIcon size={14} aria-hidden="true" className={cls + "text-danger-mark"} />;
   if (state === "stopped") return <StopIcon size={14} aria-hidden="true" className={cls + "text-fg-subtle"} />;
@@ -163,11 +166,11 @@ function CalmMark({ state }: { state: CrewState }) {
 }
 
 /* The mark, the name in ink and what it is doing in grey at the far end, on its own line when the two do not fit. */
-function CalmRow({ agent, className }: { agent: CrewRow; className: string }) {
+function CalmRow({ agent, className, world }: { agent: CrewRow; className: string; world?: string }) {
   return (
     <li data-state={agent.state} className={"grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-2.5 " + className}>
       <span aria-hidden="true" className="grid h-6 place-items-center">
-        <CalmMark state={agent.state} />
+        <CalmMark state={agent.state} world={world} />
       </span>
       <span className="flex min-h-6 min-w-0 flex-wrap items-center justify-between gap-x-3">
         <span className="min-w-0 text-body wrap-anywhere">
@@ -226,7 +229,7 @@ export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgents
 
       {alone && (
         <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className={"m-0 grid list-none p-0 pt-3 " + FOCUS}>
-          <CalmRow agent={others[0]!} className={skin.row} />
+          <CalmRow agent={others[0]!} className={skin.row} world={world} />
         </ul>
       )}
 
@@ -247,7 +250,7 @@ export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgents
           </button>
           <ul id={listId} aria-label="Agents" hidden={!open} className="m-0 list-none p-0">
             {others.map((a) => (
-              <CalmRow key={a.name} agent={a} className={skin.row} />
+              <CalmRow key={a.name} agent={a} className={skin.row} world={world} />
             ))}
           </ul>
         </div>
@@ -260,7 +263,8 @@ export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgents
   );
 }
 
-const PRESS: CalmCrewSkin = { box: "matter-raised", ask: "p-4", rule: "border-t border-line", fold: "px-4 py-3", row: "px-4 pb-3" };
+/* The card's lift is a shadow, which forced colours drop, so the edge is drawn there. */
+const PRESS: CalmCrewSkin = { box: "matter-raised forced-colors:border", ask: "p-4", rule: "border-t border-line", fold: "px-4 py-3", row: "px-4 pb-3" };
 
 /** Press: the calm crew on a raised card. */
 function ParallelAgentsPressBody(props: ParallelAgentsBodyProps) {

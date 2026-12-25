@@ -118,22 +118,33 @@ function PressBody({ label, name, value, options, disabled, className, select }:
   const fun = useFun();
   const n = options.length;
   const at = options.findIndex((o) => o.value === value);
-  /* Where equal bays cannot hold the words (a long row on a phone), the options wrap, and the chosen one is its own block. */
+  /* Where equal bays cannot hold the words (a long row on a phone), the row scrolls sideways, as tabs do, and the chosen
+     one is its own block. Each option is then a bay wide, so a parent that shrinks to fit still asks for the whole row. */
   const tray = useRef<HTMLDivElement>(null);
-  const [wraps, setWraps] = useState(false);
+  const [bay, setBay] = useState(0);
+  const wraps = bay > 0;
   useLayoutEffect(() => {
     const el = tray.current;
     const room = el?.closest("fieldset")?.parentElement;
     if (!el || !room) return;
     const measure = () => {
       const words = [...el.querySelectorAll<HTMLElement>("[data-words]")].map((w) => w.offsetWidth);
-      if (room.clientWidth && words.length) setWraps(words.length * (Math.max(...words) + 8) + 4 > room.clientWidth);
+      if (room.clientWidth && words.length) {
+        const wide = Math.max(...words) + 8;
+        setBay(words.length * wide + 4 > room.clientWidth ? wide : 0);
+      }
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(room);
     return () => watch.disconnect();
   }, [options]);
+  /* The chosen one is never left off the edge. Set, not scrolled: nothing moves on screen, and the page stays put. */
+  useLayoutEffect(() => {
+    const el = tray.current;
+    const seg = el?.querySelector<HTMLElement>("label[data-chosen]");
+    if (bay && el && seg) el.scrollLeft = seg.offsetLeft - (el.clientWidth - seg.offsetWidth) / 2;
+  }, [bay, value]);
   /* A hand on the chosen block: where it took hold, and where the block is now (px from the first bay). A press becomes a drag past SLOP px. */
   const hand = useRef<{ id: number; x0: number; from: number; at: number; step: number; moved: boolean } | null>(null);
   const dropped = useRef(-1);
@@ -207,8 +218,8 @@ function PressBody({ label, name, value, options, disabled, className, select }:
         onPointerCancel={onPointerEnd}
         onClickCapture={onClickCapture}
         className={
-          "relative touch-pan-y rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border w-full " +
-          (wraps ? "flex flex-wrap gap-0.5" : "grid grid-flow-col auto-cols-fr " + look.track)
+          "relative rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border w-full " +
+          (wraps ? "flex gap-0.5 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none]" : "touch-pan-y grid grid-flow-col auto-cols-fr " + look.track)
         }
       >
         {/* The block: one bay wide, less the tray's 2px walls. It crosses by translate (a percent of its own width), or follows the hand in px. */}
@@ -234,9 +245,10 @@ function PressBody({ label, name, value, options, disabled, className, select }:
             <label
               key={o.value}
               data-chosen={selected ? "" : undefined}
+              style={wraps ? { minWidth: bay } : undefined}
               className={
                 "matter-target relative z-1 grid select-none place-items-center rounded-[calc(var(--radius-control)-2px)] font-title " +
-                (wraps ? "min-h-[calc(var(--control-md)-4px)] min-w-min grow " + (selected ? "bg-block shadow-(--block-lift) forced-colors:border-2 " : "") : "h-full ") +
+                (wraps ? "min-h-[calc(var(--control-md)-4px)] shrink-0 grow " + (selected ? "bg-block shadow-(--block-lift) forced-colors:border-2 " : "") : "h-full ") +
                 "transition-colors duration-(--dur-instant) ease-matter [-webkit-tap-highlight-color:transparent] " +
                 look.segment +
                 (off

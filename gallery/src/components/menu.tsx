@@ -339,7 +339,15 @@ const DEFAULT_LOOK: MenuLook = {
   ring: "",
 };
 
-const useLook = (): MenuLook => byWorld(useMaterial(), { press: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
+/* Press reads its rows in ink, so a group's name, small and grey with space over it, cannot pass for one. */
+const PRESS_LOOK: MenuLook = {
+  ...DEFAULT_LOOK,
+  tone: "text-fg " + ON_SELECT,
+  labelRow: "flex items-end px-3 pt-3 pb-1 text-caption font-normal text-fg-subtle",
+};
+
+const useLook = (): MenuLook =>
+  byWorld(useMaterial(), { press: PRESS_LOOK, flat: DEFAULT_LOOK, device: DEFAULT_LOOK, plain: DEFAULT_LOOK, rack: DEFAULT_LOOK, heat: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
 /** A row's classes: its look, then its tone. */
 const rowOf = (look: MenuLook, ...more: string[]) => [look.row, ...more].join(" ");
 

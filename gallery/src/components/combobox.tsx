@@ -516,7 +516,7 @@ export function Combobox<Multiple extends boolean = false>({
   const names = picked.map(labelOf);
 
   return (
-    <div className={"grid gap-2 in-[[data-material=plain]]:gap-1 " + className}>
+    <div className={"grid content-start gap-2 in-[[data-material=plain]]:gap-1 " + className}>
       <label
         id={labelId}
         htmlFor={inputId}
@@ -699,6 +699,9 @@ const ROW =
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "in-[[data-material=device]]:in-[.matter-glass]:data-[active]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[active]:**:text-select-ink " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
+/* Press: every row is ink and the names line up; the chosen row stands up as a white key with its check at the end. */
+const PRESS_ROW =
+  " !text-fg aria-disabled:!text-fg-disabled aria-selected:bg-block aria-selected:shadow-[var(--row-skirt),var(--block-lift)] aria-selected:mb-0.5 forced-colors:aria-selected:border forced-colors:data-[active]:!text-[HighlightText]";
 const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";
 /** The group label row: the Menu's. */
 const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
@@ -727,6 +730,7 @@ function Panel(props: PanelProps) {
   const latest = useRef(enter);
   latest.current = enter;
   const { compact } = useDevice();
+  const press = useMaterial() === "press";
   const screen = useVisibleScreen(compact);
   /* Inside an OverlayRoot the visible screen is the frame, measured from its own top edge. */
   const overlayRoot = useOverlayRoot();
@@ -850,9 +854,9 @@ function Panel(props: PanelProps) {
         data-active={at === current || undefined}
         {...GLIDE_ROW}
         onClick={() => onPick(o)}
-        className={"group/option " + ROW + (grouped ? " scroll-mt-9" : "")}
+        className={"group/option " + ROW + (press ? PRESS_ROW : "") + (grouped ? " scroll-mt-9" : "")}
       >
-        <span className="grid size-4 shrink-0 place-items-center text-fg">{isPicked && <CheckIcon />}</span>
+        <span className={"grid size-4 shrink-0 place-items-center text-fg" + (press ? " order-last ms-auto" : "")}>{isPicked && <CheckIcon />}</span>
         <span className="min-w-0 truncate">
           {parts ? (
             <>
