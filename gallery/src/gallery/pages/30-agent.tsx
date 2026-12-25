@@ -3,6 +3,7 @@ import { AgentChat } from "@/blocks/agent";
 import { DeviceProvider } from "@/motion";
 import { HALO_PICTURE } from "../halo-picture";
 import { MAT, MAT_WINDOW, Page, Stage, useReplay, type PageMeta } from "../kit";
+import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "agent",
@@ -15,6 +16,13 @@ export const meta: PageMeta = {
   tiers: ["instant", "responsive"],
   block: "agent",
 };
+
+export const usage = `import { AgentChat } from "@/components/matter-blocks/agent";
+
+// AgentChat fills its box, so give that box a height; the conversation scrolls inside it.
+<div className="h-dvh">
+  <AgentChat />
+</div>`;
 
 /** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. In Matte the app is a white window on a grey mat. */
 function Frame({ label, phone = false, className = "", children }: { label: string; phone?: boolean; className?: string; children: ReactNode }) {
@@ -85,6 +93,12 @@ export default function AgentPage() {
       >
         <PhoneDemo key={phone} />
       </Stage>
+      <div className="part-doc-sections">
+        <section aria-labelledby="usage" className="grid content-start gap-4">
+          <h2 id="usage" className="scroll-mt-24">Usage</h2>
+          <CodeBlock code={usage} label="Usage code" className="doc-example" />
+        </section>
+      </div>
     </Page>
   );
 }

@@ -2,6 +2,7 @@ import { Projects } from "@/blocks/projects";
 import { Toaster } from "@/components/toast";
 import { AppFrame, Page, Stage, useReplay, type PageMeta } from "../kit";
 import { PROJECT_PICTURES } from "../screen-pictures";
+import { CodeBlock } from "../docs/code-block";
 
 export const meta: PageMeta = {
   id: "projects",
@@ -19,6 +20,10 @@ export const meta: PageMeta = {
   tiers: ["instant", "responsive", "expressive"],
   block: "projects",
 };
+
+export const usage = `import { Projects } from "@/components/matter-blocks/projects";
+
+<Projects />`;
 
 function DesktopDemo() {
   return (
@@ -77,6 +82,12 @@ export default function ProjectsPage() {
         <PhoneDemo />
       </Stage>
       </Toaster>
+      <div className="part-doc-sections">
+        <section aria-labelledby="usage" className="grid content-start gap-4">
+          <h2 id="usage" className="scroll-mt-24">Usage</h2>
+          <CodeBlock code={usage} label="Usage code" className="doc-example" />
+        </section>
+      </div>
     </Page>
   );
 }
