@@ -18,9 +18,15 @@
  * - Accessibility: the group is named by the label. The bar is hidden from screen readers because the legend, a list,
  *   already says every name and value.
  */
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { partPoints, PointReader } from "@/worlds/matte/tooltip";
+
+/** What reads a value off the bar under a pointer, a finger or the arrow keys. Only Matte has one. */
+type Reading = {
+  Reader: (props: { label: string; points: { name: string; value: string; x: number; end: number }[] }) => ReactNode;
+  points: (parts: { name: string; value: string; weight: number }[]) => { name: string; value: string; x: number; end: number }[];
+};
 
 /** One part of the whole. */
 export type DistributionPart = {
@@ -75,7 +81,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   if (total <= 0) return null;
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
-  const matte = byWorld(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
+  const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
   const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, p.name === OTHER ? SHADES.length - 1 : i));
   const bar = (
     <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">

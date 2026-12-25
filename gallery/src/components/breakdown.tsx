@@ -25,9 +25,15 @@
  *   assistive tech so nothing is read twice. In the legend the entries are a list, read as "Video, 58 GB".
  * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
  */
-import { useEffect, useId } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { partPoints, PointReader } from "@/worlds/matte/tooltip";
+
+/** What reads a value off the bar under a pointer, a finger or the arrow keys. Only Matte has one. */
+type Reading = {
+  Reader: (props: { label: string; points: { name: string; value: string; x: number; end: number }[] }) => ReactNode;
+  points: (parts: { name: string; value: string; weight: number }[]) => { name: string; value: string; x: number; end: number }[];
+};
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type BreakdownHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -146,7 +152,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
   const material = useMaterial();
   const { parts, problems } = plan(items, label, byWorld(material, { press: 5, flat: 8, matte: 5 }));
-  const matte = byWorld(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
+  const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);

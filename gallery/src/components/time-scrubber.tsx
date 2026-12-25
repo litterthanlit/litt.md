@@ -164,7 +164,8 @@ export function TimeScrubber({
   disabled = false,
   className = "",
 }: TimeScrubberProps) {
-  const look = byWorld(useMaterial(), { press: PRESS_RULER, matte: MATTE_RULER });
+  const material = useMaterial();
+  const look = byWorld(material, { press: PRESS_RULER, matte: MATTE_RULER });
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
@@ -357,7 +358,7 @@ export function TimeScrubber({
   const valueText = mark ? `${reading}, ${mark.label}` : reading;
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div data-body={material} className={"grid gap-2 " + className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span id={labelId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
           {label}

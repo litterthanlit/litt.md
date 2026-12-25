@@ -26,7 +26,7 @@ const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--li
 
 /** The drawing over a whole empty or error screen: only Matte has one, and a bare state (inside another box) has none. */
 function useArt(bare: boolean) {
-  const Art = byWorld(useMaterial(), { press: null, matte: StateArt });
+  const Art = byWorld<((props: { kind: "new" | "search" | "error" }) => ReactNode) | null>(useMaterial(), { press: null, matte: StateArt });
   return bare ? null : Art;
 }
 

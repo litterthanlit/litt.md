@@ -95,7 +95,7 @@ export function LogView({
 }: LogViewProps) {
   const { reduced } = useMotionDial();
   /* Matte sits the failing line on pale red; a warning keeps only its mark. */
-  const failed = byWorld(useMaterial(), { press: null, matte: { row: " bg-danger-fill", text: "text-fg", mark: <StatusIcon status="failed" size={12} aria-hidden="true" className="text-danger-mark" /> } });
+  const failed = byWorld<{ row: string; text: string; mark: ReactNode } | null>(useMaterial(), { press: null, matte: { row: " bg-danger-fill", text: "text-fg", mark: <StatusIcon status="failed" size={12} aria-hidden="true" className="text-danger-mark" /> } });
   const lines = useMemo(() => (allLines.length > maxLines ? allLines.slice(-maxLines) : allLines), [allLines, maxLines]);
   const firstNumber = allLines.length - lines.length + 1;
   const scroller = useRef<HTMLDivElement>(null);
