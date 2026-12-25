@@ -13,7 +13,7 @@ export const meta: PageMeta = {
     "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The ticks up to the value take the foreground or one data hue, and the last one is longer to mark the value. It is static, like the meter.",
   summaryByWorld: {
     flat: "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The ticks up to the value take the ink or one data hue, or with ramp they warm along the sunset, gold to plum by day and plum to gold by night, and the last one is longer to mark the value. It is static, like the meter.",
-    heat: "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The figure's width is its value: narrow at the start of the range, wide at the end.",
+    heat: "One value against a range, drawn as a semicircle of fine ticks with the figure in the opening. The arc fills in ink, and only the stretch past `redline` is red. The figure's width is its value: narrow at the start of the range, wide at the end.",
   },
   fun: "The ticks sweep to the value with a needle's weight, and the figure counts with them.",
   tiers: [],
@@ -64,7 +64,7 @@ export const docs: PageDocs = {
     heat: [
       "The gauge is role=\"meter\" with the label as its name, a min, a max, a now and the value text. The caption is its description.",
       "The ticks and the text over them are hidden from assistive tech, so nothing is read twice. Always pass a value text that says the unit.",
-      "The value is told by the figure in words and by the longer tick. The figure's width repeats it and is never the only sign.",
+      "The value is told by the figure in words and by how far the ink fills. In the redline the meter's value text ends \"in the redline\". The figure's width repeats it and is never the only sign.",
       "A face with no width axis keeps one width, and nothing is lost.",
       "The gauge has no hover and no focus stop. A value that changes by itself eases to its new width. A hand, and reduced motion, get the width at once.",
     ],
@@ -207,7 +207,7 @@ function TachometerDemo() {
   const shown = rpm.toLocaleString("en-US");
   return (
     <div className="grid w-full justify-items-center gap-6">
-      <Gauge label="Engine RPM" value={rpm} max={8500} valueText={`${shown} of 8,500 RPM`} figure={shown} hue="amber" />
+      <Gauge label="Engine RPM" value={rpm} max={8500} valueText={`${shown} of 8,500 RPM`} figure={shown} redline={7500} />
       {/* The gauge says the number, so the slider only tells it to a screen reader. */}
       <Slider label="Revs" value={rpm} onValueChange={setRpm} format={(v) => `${v.toLocaleString("en-US")} RPM`} range={{ min: 0, max: 8500, step: 100 }} className="w-full max-w-60 [&_[data-body=heat]>span:last-child]:sr-only" />
     </div>
@@ -236,7 +236,7 @@ export default function GaugePage() {
       tileByWorld={{
         device: <Gauge label="Card left" value={192} max={480} valueText="3 hours 12 minutes of recording left, of 8 hours" figure="3H 12M" caption="of 8H at 48 kHz · 24 bit" size={200} />,
         flat: <Gauge label="Emails left" value={1648} max={2500} valueText="1,648 emails left this month, of 2,500" figure="1,648" caption="of 2,500 this month" ramp size={200} />,
-        heat: <Gauge label="Engine RPM" value={7400} max={8500} valueText="7,400 of 8,500 RPM, 6th gear" figure="7,400" caption="6th gear · 318 km/h" hue="amber" size={200} />,
+        heat: <Gauge label="Engine RPM" value={7400} max={8500} valueText="7,400 of 8,500 RPM, 6th gear" figure="7,400" caption="6th gear · 318 km/h" redline={7500} size={200} />,
       }}
     >
       <Stage
@@ -263,7 +263,7 @@ export default function GaugePage() {
             title: "Engine RPM",
             code: "TachometerDemo",
             caption:
-              "A rev counter against an 8,500 RPM redline. Move the revs and the figure widens as it climbs, narrow at idle and wide at the redline, with its room kept so nothing around it moves. Under Heat the amber data slot is brake red, apart from the menu's selection amber.",
+              "A rev counter against an 8,500 RPM redline. Move the revs and the figure widens as it climbs, narrow at idle and wide at the redline, with its room kept so nothing around it moves. The arc fills in ink, and only the stretch from 7,500 is red, named Redline where it starts.",
           },
         }}
       >

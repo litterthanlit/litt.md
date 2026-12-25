@@ -51,6 +51,7 @@
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, spring, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
+import { HEATMAP_HEAT } from "@/worlds/heat/heatmap";
 import { byWorld, countText, FUN_SPRINGS, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
 
 /* ----------------------------------------------------------------- types */
@@ -225,11 +226,14 @@ export function Heatmap({
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else blue's as before. */
   const material = useMaterial();
   const ramp = byWorld(material, { press: HUE.blue, flat: RAMP });
-  const fills = hue ? HUE[hue] : ramp;
+  /* Heat is ink whatever the hue. */
+  const heat = byWorld<typeof HEATMAP_HEAT | null>(material, { press: null, heat: HEATMAP_HEAT });
+  const fills = heat ? heat.fills : hue ? HUE[hue] : ramp;
+  const empty = heat ? heat.empty : EMPTY;
   const cell = Math.max(4, Math.round(cellProp));
   /* Under Flat a cell is a rounded square, never a dot (taste v1.22): 4px round from 12px up, square below. */
   const flat = material === "flat";
-  const shape = flat ? (cell >= 12 ? FLAT_CELL : FLAT_CELL_SMALL) : "rounded-pill";
+  const shape = heat ? "rounded-none" : flat ? (cell >= 12 ? FLAT_CELL : FLAT_CELL_SMALL) : "rounded-pill";
   const pitch = cell + GAP;
   /* Labels are 16px tall, so rows closer than that name every nth row, counted from the first. */
   const labelEvery = Math.max(1, Math.ceil(LABEL_H / pitch));
@@ -336,7 +340,7 @@ export function Heatmap({
     const probe = probeRef.current;
     if (!fun || !el || !ctx || !probe) return setArriving(false);
     /* The tokens, resolved by the browser: the empty dot and the four steps, in the current theme. */
-    const colors = [EMPTY, ...fills].map((cls) => {
+    const colors = [empty, ...fills].map((cls) => {
       probe.className = cls + " hidden";
       return getComputedStyle(probe).backgroundColor;
     });
@@ -352,7 +356,7 @@ export function Heatmap({
     const half = cell / 2;
     const levels = rows.map((row) => row.values.map((v) => (v === null ? -1 : levelOf(v, scale))));
     /* A dot, or under Flat a rounded square as the cells are drawn. */
-    const corner = flat ? (cell >= 12 ? 4 : 0.01) : 0;
+    const corner = flat ? (cell >= 12 ? 4 : 0.01) : heat ? 0.01 : 0;
     const mark = (x: number, y: number, r: number) => {
       ctx.beginPath();
       if (corner) ctx.roundRect(x - r, y - r, 2 * r, 2 * r, (corner * r) / half);
@@ -594,6 +598,7 @@ export function Heatmap({
     <div
       ref={rootRef}
       data-depth-part="heatmap"
+      data-body={heat ? "heat" : undefined}
       className={"relative grid w-fit max-w-full grid-cols-[auto_minmax(0,max-content)_auto] " + className}
     >
       {/* Row labels: their own column, so they stay put while the dots scroll. The same words sit in each row as a hidden header. */}
@@ -664,7 +669,7 @@ export function Heatmap({
                         "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
                         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                         (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=flat],[data-material=matte]]:motion-safe:scale-110 " : "") +
-                        (level < 0 ? "" : level === 0 ? EMPTY : fills[level - 1])
+                        (level < 0 ? "" : level === 0 ? empty : fills[level - 1])
                       }
                     />
                   );
@@ -717,7 +722,7 @@ export function Heatmap({
         </div>
       )}
 
-      <Legend fills={fills} cell={cell} shape={shape} />
+      <Legend fills={fills} empty={empty} cell={cell} shape={shape} />
 
       <AnimatePresence>
         {active && tip && (
@@ -752,12 +757,12 @@ function CountingTotal({ text }: { text: string }) {
 
 /* ----------------------------------------------------------------- legend */
 
-function Legend({ fills, cell, shape }: { fills: readonly string[]; cell: number; shape: string }) {
+function Legend({ fills, empty, cell, shape }: { fills: readonly string[]; empty: string; cell: number; shape: string }) {
   return (
     <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 flex items-center gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
       <span>Less</span>
       <span className="flex items-center" style={{ gap: GAP }}>
-        {[EMPTY, ...fills].map((fill, i) => (
+        {[empty, ...fills].map((fill, i) => (
           <span key={i} className={shape + " " + fill} style={{ width: cell, height: cell }} />
         ))}
       </span>
