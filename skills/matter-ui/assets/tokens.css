@@ -4843,7 +4843,7 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-depth-part="booking-calendar"] button {
   border-radius: 0;
 }
-[data-material="plain"] [data-piece="booking-change"] {
+[data-material="plain"] [data-hook="booking-change"] {
   padding-inline: 0;
   text-decoration: underline;
   text-decoration-color: var(--underline);
