@@ -134,7 +134,7 @@ export const study: PageStudy = {
   partsByWorld: {
     press: [
       { name: "The block", selector: "[data-no-drag]" },
-      { name: "The slot", selector: "[data-no-drag] > span:first-child > span:nth-child(2)" },
+      { name: "The slot", selector: "[data-no-drag] > span:first-child > span:nth-child(3)" },
       { name: "The words", selector: "[data-no-drag] > span:nth-child(2) > span" },
       { name: "The key and its grip", selector: "[data-no-drag] > button > span > span:nth-child(2)" },
     ],

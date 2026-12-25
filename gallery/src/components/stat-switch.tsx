@@ -48,8 +48,8 @@ const TRAY =
   "w-full [&>div]:grid [&>div]:h-auto [&>div]:grid-flow-row [&>div]:grid-cols-2 [&>div]:gap-0 [&>div]:rounded-surface [&>div]:p-1 " +
   "@min-[30rem]:[&>div]:flex [&>div>span]:hidden [&>div>label]:min-w-0! [&>div]:overflow-visible " +
   "[&_label]:block [&_label]:h-auto [&_label]:grow [&_label]:rounded-control [&_label]:px-3.5 [&_label]:py-3 [&_label]:text-left [&_label]:font-normal " +
-  "[&_label[data-chosen]]:bg-block [&_label[data-chosen]]:shadow-[var(--tray-skirt),var(--block-lift)] " +
-  "[&_label[data-chosen]]:mb-[3px] forced-colors:[&_label[data-chosen]]:border-2";
+  "[&_label[data-chosen]]:bg-block [&_label[data-chosen]]:pb-[15px] " +
+  "[&_label[data-chosen]]:shadow-[var(--tray-skirt-in),var(--block-lift)] forced-colors:[&_label[data-chosen]]:border-2";
 
 export function StatSwitch({ label, stats, className = "" }: StatSwitchProps) {
   const id = useId();
