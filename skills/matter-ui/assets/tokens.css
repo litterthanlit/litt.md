@@ -4470,3 +4470,40 @@ textarea { border-radius: var(--radius-control); }
 }
 
 [data-material="flat"] :is(:disabled, [aria-disabled="true"], [data-loading]) > [data-depth-light] { display: none; }
+
+/* Plain's page rules for parts with no body of its own. Outside the layers, so they win over the part's utilities. */
+/* A conversation is a page: the question is a heading, the answer stands under it, pairs part by space. */
+[data-material="plain"] [data-part="person"] {
+  align-items: flex-start;
+}
+[data-material="plain"] [data-part="said"] {
+  max-width: none;
+  padding: 0;
+  color: var(--fg);
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-leading);
+  font-weight: var(--weight-title);
+}
+[data-material="plain"] [data-from="user"] + [data-from] {
+  margin-top: -1.25rem;
+}
+[data-material="plain"] [data-from] + [data-from="user"] {
+  margin-top: 0;
+}
+/* A run's bar is the work going on, so it takes the working blue. */
+[data-material="plain"] [data-part="run-fill"] {
+  background: var(--status-now-mark);
+}
+/* The picture is the card: its name and its price share the line under it. */
+[data-material="plain"] :has(> [data-part="product-price"]) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 0.75rem;
+  padding-inline: 0;
+}
+[data-material="plain"] :has(> [data-part="product-price"]) > p {
+  flex-basis: 100%;
+}

@@ -291,7 +291,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
       className={`group/turn ${className}`}
     >
       <TurnContext value={turn}>
-        <div className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
+        <div data-part={person ? "person" : undefined} className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
           {named ? (
             <div className={`flex items-center gap-2 ${person ? "justify-end" : ""}`}>
               <Avatar name={name} size="sm" aria-hidden />
@@ -310,6 +310,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
               {attached.length > 0 && <div className="flex max-w-full flex-wrap justify-end gap-2">{attached}</div>}
               {text.length > 0 && (
                 <div
+                  data-part="said"
                   className={
                     "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
                     "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
