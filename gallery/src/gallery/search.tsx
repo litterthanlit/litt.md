@@ -61,9 +61,8 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
     const get = () =>
       void load().then(
         (m) => setMenu(() => m),
-        () => {
-          held.current = null;
-        },
+        /* The menu could not be fetched: nothing is open and no key is held, and the next press tries again. */
+        () => change(false),
       );
     if (openRef.current) return get();
     if (!window.requestIdleCallback) {
@@ -108,7 +107,7 @@ export function SearchProvider({ pageId, world, children }: { pageId: string | u
     const demo = pageId === "command-menu";
     const onKey = (e: KeyboardEvent) => {
       if (!nested && innerMounted > 0) return;
-      if (held.current !== null && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing && e.key !== "Tab" && e.key !== "Shift") {
+      if (held.current !== null && !e.metaKey && !e.ctrlKey && !e.altKey && !e.isComposing && (e.key.length === 1 || ["Escape", "Backspace", "Enter"].includes(e.key))) {
         e.preventDefault();
         e.stopPropagation();
         if (e.key === "Escape") change(false);
