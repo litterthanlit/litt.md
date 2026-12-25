@@ -15,6 +15,7 @@ export const meta: PageMeta = {
   summary:
     "How full the context window is, and what filled it. The percent is the one figure, and what fills the window is listed in grey words under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact.",
   summaryByWorld: {
+    rack: "How full the context window is, and what filled it. The percent is the one figure, over a row of clips with a colour for each part, and each name stands beside its colour's square. Past 90% it says Nearly full beside an amber triangle.",
     matte:
       "How full the context window is, and what filled it. The percent is the one figure, over one low bar with a colour for each part. Point at a part and the figure becomes its share. Past 90% it says Nearly full beside an amber triangle.",
   },

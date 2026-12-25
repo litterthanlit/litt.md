@@ -8,7 +8,7 @@
  *   every world, so a row of tiles lines up whatever the material. Press, here, is the line on the surface itself over one
  *   hairline base, with no box, and the latest value a raised bead (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
  *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
- *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it. Matte
+ *   (worlds/rack/sparkline.tsx) is a column for each value, the latest one solid, or blocks for a week that can be counted. Matte
  *   (worlds/matte/sparkline.tsx) is an ink line with a small dot on the paper. Plain (worlds/plain/sparkline.tsx) is a
  *   1.5px ink line with a square on the latest value.
  * - Marks (Flat): a 2px line with round joins and caps, and a dot on the latest point so today is the strongest mark, as

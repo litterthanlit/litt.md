@@ -208,7 +208,8 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const near = warns ? limitOf(value - min, span) : null;
   const left = warns ? limitWords(value - min, span) : null;
   const under = [left, caption].filter(Boolean).join(", ");
-  const tone = near ? AT_LIMIT[near] : hue ? HUE[hue] : QUIET;
+  /* One series is the ink in Plain. */
+  const tone = near ? AT_LIMIT[near] : hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : QUIET;
   const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;

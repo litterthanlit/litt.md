@@ -48,6 +48,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
+- Rack draws the parts as the Breakdown's row of coloured clips, with a colour square and a share beside each name.
 - Matte draws the parts as one low bar with a line of names, and writes no amounts: the bar says what filled it, and pointing at a part turns the figure into its share.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.
@@ -233,6 +234,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Avatar
 **Loud:** the face: a picture when there is one, else initials on a colour from the name.
 - Round in Depth and Matte.
+- Plain: grey initials with no disc and no colour, a square photo, a stack side by side with nothing overlapped.
 - A status dot only when presence matters, and the word is in its name.
 - A stack shows three and a count. The names are in the stack's label.
 - Rest: the face alone.

@@ -11,6 +11,8 @@
  *   press thickens the line to 3px (tokens.css), at once.
  * - Disabled drops the weight and the line, and is --fg-disabled. Focus is the --focus outline.
  * - Danger is --danger words: the red names what it does.
+ * - Forced colors leave no weight or grey to tell a button by, so there each one but the ghost takes an edge, the main
+ *   one's 2px.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
 import { CheckIcon } from "@/components/icons";
@@ -34,12 +36,15 @@ const sizes: Record<ButtonSize, string> = {
 /* A word with no sign keeps its line. A sign that is not showing yet, as Add to cart's check, does not count. */
 const bare = "[&:not(:has(svg:not([aria-hidden=true]_*)))]:underline";
 
+/* Forced colors only: the edge stands in for the line. */
+const edge = "forced-colors:border forced-colors:no-underline! ";
+
 const variants: Record<ButtonVariant, string> = {
-  primary: "text-fg decoration-2 " + bare,
-  secondary: "text-fg-muted decoration-(--underline) decoration-1 enabled:hover:text-fg enabled:hover:underline " + bare,
+  primary: "text-fg decoration-2 forced-colors:border-2 forced-colors:no-underline! " + bare,
+  secondary: edge + "text-fg-muted decoration-(--underline) decoration-1 enabled:hover:text-fg enabled:hover:underline " + bare,
   ghost: "text-fg-muted decoration-(--underline) decoration-1 enabled:hover:text-fg enabled:hover:underline " + bare,
   /* status-ok: destructive action. Its red word names what it does, not a state. */
-  danger: "text-danger decoration-1 enabled:hover:underline " + bare,
+  danger: edge + "text-danger decoration-1 enabled:hover:underline " + bare,
 };
 
 /* A caller pulls a padded button sideways to line its word up with the text. These have no padding, so the pull would
@@ -54,7 +59,7 @@ export function ButtonPlainBody({ variant, size, iconOnly, shapeClass, className
     <button
       {...root}
       data-body="plain"
-      className={[base, iconOnly ? "justify-center" : "", sizes[size], variants[variant], check ? "no-underline! [&:has(span>svg)>svg:first-child]:hidden" : "", shapeClass, flush(className)].join(" ")}
+      className={[base, iconOnly ? "justify-center" : variant === "ghost" ? "" : "forced-colors:px-3", sizes[size], variants[variant], check ? "no-underline! [&:has(span>svg)>svg:first-child]:hidden" : "", shapeClass, flush(className)].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
       {check && <CheckIcon className="size-4 shrink-0" />}
