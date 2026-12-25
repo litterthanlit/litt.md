@@ -73,7 +73,8 @@ function FocusPageTitle({ main }: { main: RefObject<HTMLElement | null> }) {
 
 function sectionCrumbRoute(section: PartSectionId, material: Material): string {
   if (section === "docs") return `${material}/about`;
-  if (section === "instruments") return section;
+  /* The Instruments page is Matte's. Heat keeps its instruments on its own components page. */
+  if (section === "instruments") return material === "heat" ? "heat/components" : section;
   return `${material}/${section}`;
 }
 

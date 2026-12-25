@@ -131,7 +131,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-small text-fg-subtle">
         {shown.map((p, i) => (
           <li key={p.name} className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: paint(p, i) }} />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill in-[[data-material=heat]]:rounded-none forced-colors:border" style={{ backgroundColor: paint(p, i) }} />
             <span className="min-w-0 truncate">{p.name}</span>
             <span className="tabular-nums text-fg">{fmt(p.value)}</span>
           </li>

@@ -173,7 +173,7 @@ function DeploymentPressBody({ project, state, at, lines, cancel, redeploy, visi
 
   return (
     <section aria-label="Deploy" className="@container w-full max-w-lg min-w-0">
-      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border">
+      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-5 text-fg forced-colors:border in-[[data-material=heat]]:shadow-[inset_0_0_0_1px_var(--line)]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 className="min-w-0 truncate text-h3 text-fg">{project}</h2>
           <span className="inline-flex shrink-0 items-center gap-1.5 text-small text-fg-subtle">

@@ -78,6 +78,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, useTransition, useTravel } from "@/motion";
 import { useMatteMotion } from "@/motion/deal";
+import { ToastHeatBody } from "@/worlds/heat/toast";
 import { ToastMatteBody } from "@/worlds/matte/toast";
 import { ToastDeviceBody } from "@/worlds/device/toast";
 import { ToastFlatBody } from "@/worlds/flat/toast";
@@ -532,7 +533,7 @@ function ToastView({
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const calm = useMatteMotion();
-  const Body = byWorld(material, { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody });
+  const Body = byWorld(material, { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody, heat: ToastHeatBody });
   const matte = material === "matte";
   const enter = useTransition("expressive");
   const move = useTransition("responsive");

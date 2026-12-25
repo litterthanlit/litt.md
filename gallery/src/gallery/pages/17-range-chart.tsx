@@ -376,17 +376,17 @@ export default function RangeChartPage() {
             title: "Readers of your site",
             code: "ReadersDemo",
             caption:
-              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches highlights in the strip. Press a segment to brush it, or Whole range to let go of all of it.",
+              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches highlights in the strip. Press a segment to brush it, or Whole range to let go of all of it.",
           },
           device: {
             demo: <TakesDemo />,
             title: "Takes recorded",
             code: "TakesDemo",
             caption:
-              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press Prep, The shoot or Pickups to brush it, or Whole range to let go of all of it.",
+              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press Prep, The shoot or Pickups to brush it, or Whole range to let go of all of it.",
           },
         }}
-        caption="Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press a segment to brush it, or Whole range to let go of all of it."
+        caption="Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press a segment to brush it, or Whole range to let go of all of it."
       >
         <VisitorsDemo />
       </Stage>

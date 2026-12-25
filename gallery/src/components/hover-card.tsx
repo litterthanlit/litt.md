@@ -38,8 +38,9 @@ import {
 } from "react";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
+import { HOVER_CARD_HEAT } from "@/worlds/heat/hover-card";
 
 type Side = "top" | "right" | "bottom" | "left";
 
@@ -256,6 +257,7 @@ function Surface({
   const travel = om.slides ? fullTravel : 0;
   const latest = useRef(enter);
   latest.current = enter;
+  const look = byWorld<{ body?: string; surface: string; edge?: ReactNode }>(useMaterial(), { press: { surface: "" }, heat: HOVER_CARD_HEAT });
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const el = useRef<HTMLDivElement | null>(null);
@@ -312,6 +314,7 @@ function Surface({
         ref={el}
         data-popover-surface=""
         data-depth-float="hover-card"
+        data-body={look.body}
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") ctx.hold();
         }}
@@ -322,13 +325,15 @@ function Surface({
           "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface outline-none " +
           "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
           WIDTH[size] +
-          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL)
+          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL) +
+          (look.surface && " " + look.surface)
         }
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
         exit={{ opacity: 0, scale: om.grow, x: out.x, y: out.y, transition: exit }}
         style={{ x, y }}
       >
+        {look.edge}
         {/* Scrolls inside the card when the screen is shorter than it. The padding sits inside the scroller, so a focus
             ring is never clipped, and the card's own glass keeps its shadow. */}
         <div className="max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-surface p-4">{children}</div>

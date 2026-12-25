@@ -141,7 +141,7 @@ function TunedToast({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-success-mark" />
@@ -162,7 +162,7 @@ function ToastInspectorDemo() {
     { label: "Matter UI's toast", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -216,13 +216,14 @@ const CARD_EDGE = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]";
 
 function CardVersionsDemo() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
     <div className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float" : CARD_EDGE)}
+          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : CARD_EDGE)}
           style={{ borderRadius: card.radius, padding: card.padding }}
         >
           <p className="text-body font-title text-fg">Atelier Nord</p>
@@ -267,7 +268,8 @@ function CardVersionsDemo() {
 
 function InspectorTile() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
       <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
@@ -306,7 +308,7 @@ function TunedNotice({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-fg" />
@@ -327,7 +329,7 @@ function NoticeInspectorDemo() {
     { label: "Matter UI's notice", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -375,13 +377,14 @@ function NoticeInspectorDemo() {
 
 function TakeCardVersionsDemo() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
     <div className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float" : CARD_EDGE)}
+          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : CARD_EDGE)}
           style={{ borderRadius: card.radius, padding: card.padding }}
         >
           <p className="text-body font-title text-fg">take_04.wav</p>
@@ -424,7 +427,8 @@ function TakeCardVersionsDemo() {
 
 function TakeCardInspectorTile() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
       <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
@@ -463,7 +467,7 @@ function TunedSentNote({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-success-mark" />
@@ -484,7 +488,7 @@ function SentNoteInspectorDemo() {
     { label: "Matter UI's note", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -532,7 +536,8 @@ function SentNoteInspectorDemo() {
 
 function PostCardInspectorTile() {
   const surface = useMotionDial().locked.surface;
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
       <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
@@ -660,14 +665,14 @@ function ShapeInspector({ title, mark, message }: { title: string; mark: string;
   const matter = useMatterToast();
   const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [{ label: "Matter UI's", value: matter }];
-  const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16 });
+  const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16, ...(material === "heat" && { radius: 0 }) });
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
 
   return (
     <div className="@container w-full">
       <div className="grid w-full items-center justify-items-center gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+          className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
           style={{ borderRadius: look.radius, padding: look.padding }}
         >
           <CheckCircleIcon className={"shrink-0 " + mark} />

@@ -54,6 +54,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { MATTE_GROW, GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
+import { COMMAND_HEAT } from "@/worlds/heat/command-menu";
 import { Button } from "./button";
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from "./icons";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
@@ -394,6 +395,7 @@ function CommandPanelDefaultBody({
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
           className={
+            byWorld(material, { press: "", heat: COMMAND_HEAT.list + " " }) +
             "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
@@ -573,6 +575,7 @@ function Body({
   const matte = material === "matte";
   const scrimClass = byWorld(material, { press: "fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]", matte: MATTE_SCRIM });
   const shellClass = byWorld(material, { press: "", matte: MATTE_SHELL });
+  const heat = byWorld<{ body: string; panel: string; list: string; edge: ReactNode } | null>(material, { press: null, heat: COMMAND_HEAT });
   const calm = useMatteMotion();
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
@@ -637,6 +640,7 @@ function Body({
             ref={grow.ref}
             data-depth-part="command-menu"
             data-depth-float="command-menu"
+            data-body={heat?.body}
             className={
               matte
                 ? shellClass + (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
@@ -645,6 +649,7 @@ function Body({
                   (compact ? "max-h-full [--cmd-list-max:none]" : "")
                 : "matter-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
+                  (heat ? " " + heat.panel : "") +
                   (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
             }
             initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: matte ? MATTE_GROW : GROW } : { opacity: 0, y: matte ? 0 : -travel / 2, scale: matte ? MATTE_GROW : 0.98 }}
@@ -652,6 +657,7 @@ function Body({
             exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: matte ? MATTE_GROW : grow.grows ? GROW : 0.98, transition: exit }}
           >
             <Dialog.Title className="sr-only">Command menu</Dialog.Title>
+            {heat?.edge}
             <CommandPanel
               groups={groups}
               query={query}

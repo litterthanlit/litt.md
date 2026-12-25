@@ -22,8 +22,9 @@
  *   the overall conversion ("Signups, 4.1% overall: 748 of 18,240"), so nothing is read twice.
  * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
  */
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { FunnelHeatBody } from "@/worlds/heat/funnel";
 import { funnelRackRail } from "@/worlds/rack/funnel";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
@@ -87,6 +88,19 @@ export type FunnelProps = {
   className?: string;
 };
 
+/** What a world's body draws: the steps already measured, and their words. */
+export type FunnelBodyProps = {
+  label: string;
+  /** The header's reading. */
+  reading: string;
+  /** The hidden line that says the overall conversion. */
+  spoken: string;
+  /** The first step's value, the meters' top. */
+  max: number;
+  rows: { label: string; shown: string; text: string; now: number; share: number; lost: number; between: string }[];
+  className: string;
+};
+
 /** How many went on at each step: a thin rail per step against the first, with the step-to-step share in words. Static: it never animates. */
 export function Funnel({ label, steps, hue = "blue", overallText, formatValue, unit, formatStep, className = "" }: FunnelProps) {
   const id = useId();
@@ -111,6 +125,30 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
         ? `${label}, ${overall}: ${fmt(last)} of ${withUnit(first)}`
         : "";
 
+  const textOf = (value: number, i: number) => (!measured || i === 0 ? withUnit(value) : `${withUnit(value)}, ${percent(value / first)} of ${fmt(first)}`);
+  const Body = byWorld<((props: FunnelBodyProps) => ReactNode) | null>(useMaterial(), { press: null, heat: FunnelHeatBody });
+  if (Body) {
+    const share = (v: number) => (measured ? Math.min(1, v / first) : 0);
+    return (
+      <Body
+        label={label}
+        reading={reading}
+        spoken={spoken}
+        max={measured ? first : 1}
+        className={className}
+        rows={rows.map((step, i) => ({
+          label: step.label,
+          shown: fmt(step.value),
+          text: textOf(step.value, i),
+          now: measured ? Math.min(step.value, first) : 0,
+          share: share(step.value),
+          lost: i > 0 ? share(rows[i - 1].value) - share(step.value) : 0,
+          between: i > 0 ? between(step.value, rows[i - 1].value) : "",
+        }))}
+      />
+    );
+  }
+
   return (
     <div className={"grid grid-cols-1 content-start gap-6 " + className}>
       <div aria-hidden="true" className="flex items-baseline justify-between gap-4">
@@ -123,7 +161,7 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
         {rows.map((step, i) => {
           const share = measured ? step.value / first : 0;
           const nameId = `${id}-${i}`;
-          const text = !measured || i === 0 ? withUnit(step.value) : `${withUnit(step.value)}, ${percent(share)} of ${fmt(first)}`;
+          const text = textOf(step.value, i);
           return (
             <li key={`${i}-${step.label}`} className="grid grid-cols-1 gap-2">
               {i > 0 && <p className="m-0 pb-1 text-caption font-normal tabular-nums text-fg-subtle">{between(step.value, rows[i - 1].value)}</p>}

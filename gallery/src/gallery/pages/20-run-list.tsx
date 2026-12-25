@@ -92,7 +92,9 @@ function useStudio(start: AgentRun[]) {
           ? all.map((r) => (r.id === run.id ? { ...r, status: "running", detail: "Trying again", progress: 0.1 } : r))
         : all.map((r) => (r.id === run.id ? { ...r, status: "stopped", detail: r.detail && `At ${r.detail[0].toLowerCase()}${r.detail.slice(1)}`, progress: undefined } : r)),
     );
-  return { runs, act };
+  const allow = (run: AgentRun) =>
+    setRuns((all) => all.map((r) => (r.id === run.id ? { ...r, status: "running", detail: run.detail?.replace("Approve", "Running") } : r)));
+  return { runs, act, allow };
 }
 
 /* What the agent does on its own, one frame at a time: the Halo build comes to need you, the Northwind move fails,
@@ -135,11 +137,11 @@ const INBOX: AgentRun[] = [
 /* ---------------------------------------------------------------- demos */
 
 function SidebarDemo() {
-  const { runs, act } = useStudio(STUDIO);
+  const { runs, act, allow } = useStudio(STUDIO);
   const [runId, setRunId] = useState("world");
   return (
     <div className="w-full max-w-72">
-      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
@@ -154,11 +156,11 @@ function LiveDemo() {
 }
 
 function InboxDemo() {
-  const { runs, act } = useStudio(INBOX);
+  const { runs, act, allow } = useStudio(INBOX);
   const [runId, setRunId] = useState("case");
   return (
     <div className="w-full max-w-64">
-      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
@@ -180,13 +182,13 @@ function ReleasesDemo() {
 }
 
 function PhoneDemo() {
-  const { runs, act } = useStudio(STUDIO);
+  const { runs, act, allow } = useStudio(STUDIO);
   const [runId, setRunId] = useState("halo");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
-          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
         </DeviceProvider>
       </div>
     </div>
@@ -198,7 +200,7 @@ function TryRunList(props: { label?: string }) {
   const [runId, setRunId] = useState("world");
   return (
     <div className="w-full max-w-72">
-      <RunList {...props} runs={STUDIO} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={() => {}} />
+      <RunList {...props} runs={STUDIO} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={() => {}} onAllow={() => {}} />
     </div>
   );
 }
@@ -251,11 +253,11 @@ const SHOOT_INBOX: AgentRun[] = [
 ];
 
 function ShootSidebarDemo() {
-  const { runs, act } = useStudio(SHOOT);
+  const { runs, act, allow } = useStudio(SHOOT);
   const [runId, setRunId] = useState("mix");
   return (
     <div className="w-full max-w-72">
-      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
@@ -270,23 +272,23 @@ function ShootLiveDemo() {
 }
 
 function ShootInboxDemo() {
-  const { runs, act } = useStudio(SHOOT_INBOX);
+  const { runs, act, allow } = useStudio(SHOOT_INBOX);
   const [runId, setRunId] = useState("slate");
   return (
     <div className="w-full max-w-64">
-      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
 
 function ShootPhoneDemo() {
-  const { runs, act } = useStudio(SHOOT);
+  const { runs, act, allow } = useStudio(SHOOT);
   const [runId, setRunId] = useState("lavs");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
-          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
         </DeviceProvider>
       </div>
     </div>
@@ -314,11 +316,11 @@ const SITE_RUNS: AgentRun[] = [
 ];
 
 function SiteSidebarDemo() {
-  const { runs, act } = useStudio(SITE_RUNS);
+  const { runs, act, allow } = useStudio(SITE_RUNS);
   const [runId, setRunId] = useState("series");
   return (
     <div className="w-full max-w-72">
-      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }

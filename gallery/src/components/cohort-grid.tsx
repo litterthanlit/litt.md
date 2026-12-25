@@ -35,6 +35,7 @@
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { CohortGridRackBody } from "@/worlds/rack/cohort-grid";
+import { COHORT_HEAT } from "@/worlds/heat/cohort-grid";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type CohortHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -205,11 +206,22 @@ const sticky =
   "sticky left-0 z-10 bg-surface-1 pl-4 in-[[data-material=plain]]:pl-0 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100 in-[[data-material=device]]:group-data-[scrolled=false]:bg-transparent";
 const figures = "text-caption font-normal tabular-nums";
 
-function ValueCell({ value, fill, text, line, chars }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number }) {
+function ValueCell({ value, fill, text, line, chars, shade }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number; shade?: { mix: number | null; cell: string } }) {
   if (!isValue(value)) {
     return (
       <td className={bodyCell + " " + line}>
         <span className="sr-only">no data</span>
+      </td>
+    );
+  }
+  if (shade) {
+    return (
+      <td
+        data-mix={shade.mix ?? undefined}
+        className={bodyCell + " " + line + " text-right " + figures + (shade.mix === null ? " text-fg-muted" : " text-fg " + shade.cell)}
+        style={shade.mix === null ? undefined : { background: `color-mix(in oklab, var(--fg) ${shade.mix}%, var(--canvas))` }}
+      >
+        {text}
       </td>
     );
   }
@@ -257,6 +269,7 @@ export function CohortGrid({
   const edge = byWorld(material, { press: "", matte: " in-[[data-material=matte]]:shadow-(--matte-shadow)" });
   const ramp = byWorld(material, { press: HUE.teal, flat: RAMP });
   const Body = byWorld<((props: CohortGridBodyProps) => ReactNode) | null>(material, { press: null, rack: CohortGridRackBody });
+  const heat = byWorld<{ body: string; box: string; table: string; sticky: (scrolls: boolean) => string; line?: string; cell: string; mix: (t: number) => number; legend: string[] } | null>(material, { press: null, heat: COHORT_HEAT });
   const fills = hue ? HUE[hue] : ramp;
   const fillOf = (v: number) => {
     const level = levelOf(v, scale);
@@ -268,6 +281,15 @@ export function CohortGrid({
     1,
     ...[...cohorts, ...(summary ? [summary] : [])].flatMap((c) => c.values.filter(isValue).map((v) => fmt(v).length)),
   );
+
+  /* Heat fills the cell by how much it holds, between the grid's own smallest and largest. A first column that is
+     everyone says nothing by shade, so it stays plain. */
+  const whole = valueType === "percent" && cohorts.every((c) => !isValue(c.values[0]) || c.values[0] === 100);
+  const spread = cohorts.flatMap((c) => c.values.slice(whole ? 1 : 0)).filter((v): v is number => isValue(v) && v > 0);
+  const low = Math.min(...spread);
+  const high = Math.max(...spread);
+  const shadeOf = (v: number | null | undefined, p: number) =>
+    heat ? { cell: heat.cell, mix: !isValue(v) || v <= 0 || (whole && p === 0) ? null : heat.mix(high > low ? (Math.min(high, Math.max(low, v)) - low) / (high - low) : 1) } : undefined;
 
   // The box is focusable only while there is something to scroll, and the sticky column's edge shows once it has scrolled.
   useEffect(() => {
@@ -296,14 +318,14 @@ export function CohortGrid({
 
   const row = (cohort: Cohort, line: string, key: string) => (
     <tr key={key}>
-      <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg"}>
+      <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg " + (heat?.sticky(scrolls) ?? "")}>
         {cohort.label}
       </th>
       <td className={bodyCell + " " + line + " text-right " + figures + " text-fg-subtle"}>{groupDigits(cohort.size)}</td>
       {headers.map((_, p) => {
         const v = cohort.values[p];
         const end = p === headers.length - 1 ? " pr-4" : "";
-        return <ValueCell key={p} value={v} fill={isValue(v) ? fillOf(v) : ""} text={isValue(v) ? fmt(v) : ""} line={line + end} chars={chars} />;
+        return <ValueCell key={p} value={v} fill={isValue(v) ? fillOf(v) : ""} text={isValue(v) ? fmt(v) : ""} line={line + end} chars={chars} shade={shadeOf(v, p)} />;
       })}
     </tr>
   );
@@ -321,16 +343,18 @@ export function CohortGrid({
           className={
             "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
             "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
-            "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+            "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+            (heat?.box ?? "")
           }
+          data-body={heat?.body}
         >
-          <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small">
+          <table className={"w-full min-w-max border-separate border-spacing-0 text-left text-small " + (heat?.table ?? "")}>
             <caption id={captionId} className="sr-only">
               {label}
             </caption>
             <thead>
               <tr>
-                <th scope="col" className={headCell + " " + sticky}>
+                <th scope="col" className={headCell + " " + sticky + " " + (heat?.sticky(scrolls) ?? "")}>
                   {cohortLabel}
                 </th>
                 <th scope="col" className={headCell + " text-right"}>
@@ -350,7 +374,7 @@ export function CohortGrid({
           </table>
         </div>
       </div>
-      <Legend fills={fills} />
+      <Legend fills={heat ? heat.legend : fills} square={!!heat} />
     </div>
   );
 }
@@ -358,13 +382,13 @@ export function CohortGrid({
 /* ----------------------------------------------------------------- legend */
 
 /** "Less", the five levels, "More", under the table at its end. Hidden from screen readers: the numbers carry it. */
-function Legend({ fills }: { fills: readonly string[] }) {
+function Legend({ fills, square }: { fills: readonly string[]; square: boolean }) {
   return (
     <div aria-hidden="true" className={"flex items-center gap-2 justify-self-end whitespace-nowrap text-fg-subtle " + figures}>
       <span>Less</span>
       <span className="flex items-center gap-1">
-        {[EMPTY, ...fills].map((fill, i) => (
-          <span key={i} className={"size-2 rounded-pill " + fill} />
+        {(square ? fills : [EMPTY, ...fills]).map((fill, i) => (
+          <span key={i} className={(square ? "size-3 " : "size-2 rounded-pill ") + fill} />
         ))}
       </span>
       <span>More</span>

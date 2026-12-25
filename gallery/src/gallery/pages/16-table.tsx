@@ -160,7 +160,7 @@ function DeployHistoryDemo() {
         onSortChange={setSort}
         onRowAction={(d) => setSaid(`Opened ${d.site}, ${d.env.toLowerCase()}`)}
       />
-      <p role="status" className="text-small text-fg-subtle">
+      <p role="status" className={"text-small text-fg-subtle " + (said === "Nothing opened yet" ? "in-[[data-material=heat]]:sr-only" : "")}>
         {said}
       </p>
     </div>

@@ -18,7 +18,8 @@
  */
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronRightIcon, FileIcon, FolderIcon } from "@/components/icons";
-import { lastInput } from "@/motion";
+import { byWorld, lastInput, useMaterial } from "@/motion";
+import { TREE_HEAT } from "@/worlds/heat/tree";
 
 export type TreeNode = {
   /** Unique in the tree. */
@@ -97,6 +98,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
   const [openList, setOpenList] = useState<string[]>(defaultExpanded);
   const open = useMemo(() => new Set(openList), [openList]);
   /* The hand behind the last open or close: a key's turn is drawn at once, a press's moves. */
+  const heat = byWorld<{ body: string; selected: string; marks: ReactNode } | null>(useMaterial(), { press: null, heat: TREE_HEAT });
   const [hand, setHand] = useState<"keyboard" | "pointer">("pointer");
   const [innerSelected, setInnerSelected] = useState<string | null>(defaultSelected);
   const selected = selectedProp !== undefined ? selectedProp : innerSelected;
@@ -188,7 +190,8 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
           className={"outline-none " + ITEM_FOCUS}
         >
           <div
-            className={ROW + " " + (isSelected ? SELECTED : IDLE)}
+            data-body={isSelected ? heat?.body : undefined}
+            className={ROW + " " + (isSelected ? heat?.selected ?? SELECTED : IDLE)}
             style={{ paddingInlineStart: START + (level - 1) * INDENT }}
             onClick={() => {
               focus(node.id);
@@ -196,6 +199,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
               if (branch) toggle(node.id);
             }}
           >
+            {isSelected && heat?.marks}
             <span aria-hidden="true" className="grid size-3.5 shrink-0 place-items-center text-fg-subtle [&>svg]:size-3.5">
               {branch && (
                 <ChevronRightIcon

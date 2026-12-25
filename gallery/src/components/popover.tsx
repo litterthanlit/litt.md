@@ -56,9 +56,10 @@ import {
 import * as RadixDialog from "@radix-ui/react-dialog";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { useDevice, useExit, byWorld, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { DialogSheet } from "@/components/dialog";
+import { POPOVER_HEAT } from "@/worlds/heat/popover";
 
 type Side = "top" | "right" | "bottom" | "left";
 
@@ -236,6 +237,7 @@ function Surface({ title, align, children }: { title?: string; align: "start" | 
   const travel = om.slides ? fullTravel : 0;
   const latest = useRef(enter);
   latest.current = enter;
+  const look = byWorld<{ body?: string; surface: string; edge?: ReactNode }>(useMaterial(), { press: { surface: "" }, heat: POPOVER_HEAT });
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -312,13 +314,15 @@ function Surface({ title, align, children }: { title?: string; align: "start" | 
       <motion.div
         ref={el}
         data-popover-surface=""
+        data-body={look.body}
         data-depth-part="popover"
-        className={surface}
+        className={surface + " " + look.surface}
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
         exit={{ opacity: 0, scale: om.grow, x: out.x, y: out.y, transition: exit }}
         style={{ x, y }}
       >
+        {look.edge}
         <div
           className={
             "max-h-[calc(var(--radix-popover-content-available-height)-0.5rem)] overflow-y-auto overscroll-contain rounded-control p-3 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)]"

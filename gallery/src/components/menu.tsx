@@ -207,7 +207,7 @@ const FLAT_PANEL =
 
 /** Heat: a solid square black slab in a crisp 1px line, zero glass blur. */
 const HEAT_PANEL =
-  "in-[[data-material=heat]]:[--glass-bg:var(--canvas)] in-[[data-material=heat]]:[--glass-border:var(--line-strong)] " +
+  "in-[[data-material=heat]]:[--glass-bg:var(--canvas)] in-[[data-material=heat]]:[--glass-border:var(--fg)] " +
   "in-[[data-material=heat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=heat]]:[--glass-blur:0px]";
 
 /* Heat: four 8px amber corner brackets and a flat dark block on the highlighted menu row. */
@@ -791,7 +791,7 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
       className={
         surface +
         (sub
-          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
+          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
           : "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL)
       }
     >
