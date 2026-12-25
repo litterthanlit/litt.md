@@ -216,7 +216,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
           </div>
         </nav>
 
-        <main className="grid min-w-0 content-start gap-8 pt-10 sm:pt-14">
+        <div className="grid min-w-0 content-start gap-8 pt-10 sm:pt-14">
           {view === "home" && (
             <>
               {title(
@@ -309,7 +309,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
               <Composer aria-label="What should they do?" placeholder="What should they do?" onSend={hand} />
             </>
           )}
-        </main>
+        </div>
 
         {topActions && <div className="mt-auto flex flex-wrap items-center justify-center gap-2 pt-10 xl:fixed xl:top-5 xl:right-6 xl:mt-0 xl:pt-0">{topActions}</div>}
         <p role="status" className="sr-only">

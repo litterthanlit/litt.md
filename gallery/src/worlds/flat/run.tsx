@@ -37,7 +37,7 @@ export function RunFlatBody({ agent, steps, answer, state, word, fold, open, tog
           {who && <CrewFace agent={who.id} state={state} />}
           <div className="min-w-0 flex-1">
             {who && <p className="m-0 text-body font-title">{who.name}</p>}
-            <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-1.5 text-body text-fg-muted">
+            <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-1.5 text-small text-fg-muted">
               {now && <span className="min-w-0 wrap-anywhere">{now}</span>}
               {now && steps.length > 0 && <span aria-hidden="true">·</span>}
               {steps.length > 0 && (
@@ -46,7 +46,7 @@ export function RunFlatBody({ agent, steps, answer, state, word, fold, open, tog
                   aria-expanded={open}
                   aria-controls={listId}
                   onClick={toggle}
-                  className="matter-target relative inline-flex cursor-pointer items-center gap-1 rounded-control whitespace-nowrap tabular-nums matter-press hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                  className="matter-target relative inline-flex cursor-pointer items-center gap-1 rounded-control whitespace-nowrap text-small tabular-nums matter-press hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                 >
                   {fold}
                   <ChevronRightIcon size={12} aria-hidden="true" className={"shrink-0 transition-[rotate] duration-(--dur-responsive) ease-responsive " + (open ? "rotate-90" : "")} />

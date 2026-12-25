@@ -261,6 +261,9 @@
   &[data-lens="lit"] { background: var(--flat-lens-lit); box-shadow: var(--flat-lens-lit-lift); }
   &[data-lens="off"] { background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent); color: var(--fg-disabled); }
 }
+/* The slide's bead is a button under its own lens, so the frost is the button's. */
+[data-material="flat"] [data-depth-part="confirm"] > button { backdrop-filter: blur(7px); }
+[data-material="flat"] [data-depth-part="confirm"] [data-lens] { backdrop-filter: none; }
 [data-material="flat"] [data-disabled] [data-lens] { background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent); }
 @media (forced-colors: active) {
   [data-material="flat"] [data-lens] { background: Canvas; box-shadow: none; border: 1px solid CanvasText; color: CanvasText; }
