@@ -125,6 +125,8 @@ export function Conversation({ label, busy = false, agentName = "Matter", classN
     lastTop.current = el.scrollTop;
     const follow = () => {
       if (stuck.current) el.scrollTop = el.scrollHeight;
+      /* A thread with nothing to scroll lets the page have the wheel. */
+      el.style.overscrollBehaviorY = el.scrollHeight > el.clientHeight ? "" : "auto";
     };
     const watch = new ResizeObserver(follow);
     watch.observe(col);
