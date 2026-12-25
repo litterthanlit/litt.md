@@ -48,7 +48,7 @@ export function ApprovalFlatBody({
             {risk} ·{" "}
           </span>
         )}
-        asked by{" "}
+        {risk ? "asked" : "Asked"} by{" "}
         <span className="inline-block max-w-full">
           <CrewAvatar agent={agent} size={14} className="inline-block align-text-bottom" /> {agentLabel}
         </span>

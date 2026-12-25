@@ -23,7 +23,7 @@ export function ApprovalMatteBody(props: ApprovalBodyProps) {
         title: plain,
         moreId: described ? id : undefined,
         more: described && (
-          <div id={id} className="mt-2 mb-1 grid min-w-0 gap-3">
+          <div id={id} className={"mt-2 grid min-w-0 gap-3 " + (touches.length > 0 ? "mb-3" : "mb-1")}>
             {plain && <code className="min-w-0 font-mono text-small text-fg">{command}</code>}
             {touches.length > 0 && (
               <ul aria-label="May touch" className="m-0 flex min-w-0 list-none flex-wrap gap-2 p-0">
