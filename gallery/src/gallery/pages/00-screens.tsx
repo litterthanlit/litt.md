@@ -75,7 +75,7 @@ function ScreenPreview({ page, world, size }: { page: PageEntry; world: Material
       aria-hidden="true"
       inert
       data-screen-preview={size}
-      className="rounded-surface border border-line-strong bg-surface-2 p-2 sm:p-5"
+      className="rounded-surface border border-line-strong bg-surface-2 p-2 sm:p-6"
     >
       <div ref={frameRef} className="relative aspect-[1200/626] w-full max-sm:aspect-auto max-sm:h-120">
         {near && (

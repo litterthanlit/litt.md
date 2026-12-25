@@ -296,7 +296,8 @@ function Panel(props: TryItProps) {
               </div>
             )}
           </div>
-          <div ref={panel} tabIndex={-1} className="m-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 self-center outline-none rounded-surface bg-surface-1 p-4 shadow-[0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)]">
+          {/* Under the part it sits 8px inside the stage, so its corners are the stage's less 8. Beside it, clear of the curve. */}
+          <div ref={panel} tabIndex={-1} className="m-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 self-center bg-surface-1 p-4 shadow-[0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)] outline-none @[34rem]:my-6 @[34rem]:ms-0 @[34rem]:me-4 rounded-well in-[[data-material=device]]:rounded-[calc(var(--radius-plate)-8px)]">
             <div className="grid grid-cols-[minmax(0,1fr)] gap-4" role="group" aria-label={`${of} props`}>
               {controls.slice(0, BESIDE).map((c) => (
                 <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => set(c.name, v)} labels={c === sized ? press.heights : undefined} />
