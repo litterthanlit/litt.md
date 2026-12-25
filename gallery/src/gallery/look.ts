@@ -119,7 +119,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
     accentName: "Depth blue",
     face: "Geist",
     tagline: "Glass you can touch. Colour that's glad to see you.",
-    audience: "Apps and tools where people work alongside agents. What the gallery opens in.",
+    audience: "Apps and tools where people work alongside agents.",
     object: "page",
     line: "Glassy, colourful and friendly, for apps with agents in them",
     hero: "case-study",

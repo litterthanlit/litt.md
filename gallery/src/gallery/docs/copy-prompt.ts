@@ -23,6 +23,14 @@ export const registryUrl = (item: string) => REGISTRY_URL.replace("{name}", item
 export const worldRegistryUrl = (world: string, item: string) => `${SITE}/r/${world}/${item}.json`;
 /** One component, one command. The stems are the registry's item names; with a world, that world's install. */
 export const installCommand = (stem: string, world?: string) => `npx shadcn@latest add ${world ? worldRegistryUrl(world, stem) : registryUrl(stem)}`;
+/** What a new app runs once before a world's first part, or null for a world with no setup of its own (gen-registry.mjs, matte-install.mjs). */
+export const setupCommand = (world?: string) => (world === "matte" ? installCommand("setup", world) : null);
+/** What the setup does, for a page, a prompt and llms.txt alike. */
+export const SETUP_WORDS =
+  "It gives the page Geist, the pale grey ground and dark mode, in Matte's tokens alone. It reads the white and greys that shadcn init wrote as Matte's, a pure white --background of your own included, and keeps any other color, radius or font you set.";
+/** A second world's part over the first replaces the file they share, or is refused and never draws. Neither says so. */
+export const oneWorldWords = (world: string) =>
+  `An app has one world. The same part from a second world uses the same files: if you overwrite them, ${world} stops drawing that part, and if you keep them, the second world never draws. For more than one world, install every part with the all-worlds command.`;
 /** Registry stems imported by a formatted usage snippet (components/matter/* and lib/matter/shopify*, glide). */
 export function usageComponentStems(usage: string): string[] {
   const stems: string[] = [];
@@ -72,7 +80,7 @@ export const shortInstallCommand = (
 export type InstallWorld = { id: string; name: string; attribute: string | null };
 /** What a world's install brings, and what the host does for it, in a sentence. */
 export const worldInstallWords = (w: InstallWorld) =>
-  `This is ${w.name}'s install: ${w.name}'s body alone, with ${w.name}'s tokens from ${worldRegistryUrl(w.id, "matter")}. ` +
+  `This is ${w.name}'s install: ${w.name}'s body alone, with ${w.name}'s tokens from ${worldRegistryUrl(w.id, "matter")}. ${oneWorldWords(w.name)} ` +
   (w.attribute ? `Put data-material="${w.attribute}" on <html>.` : `${w.name} is the default, so nothing goes on <html>.`) +
   (w.id === "heat" ? " Load Saira with its width axis (wdth 75 to 125) at 400, 500 and 600." : "");
 /** The components.json entry that turns the URLs into @matter/<item>. */
@@ -159,7 +167,10 @@ export function buildPrompt({ meta, docs, components, sources, lookStep, world }
   const names = documentedExports(docs, components).map((e) => e.name);
 
   const shortCmd = shortInstallCommand(components, docs);
+  const setup = setupCommand(world?.id);
   const steps = [
+    ...(setup ? [`Set the app up, once\nSkip this if the global CSS already has it. Run this in the project root:\n${setup}\n${SETUP_WORDS}`] : []),
+
     `Install with shadcn\n` +
       `The project needs shadcn set up (a components.json) and Tailwind CSS v4. Run this in the project root:\n` +
       `${installCommands(components, world?.id, docs)}\n` +
@@ -167,7 +178,7 @@ export function buildPrompt({ meta, docs, components, sources, lookStep, world }
       (world ? `${worldInstallWords(world)} ` : "") +
       `Every token is prefixed with matter (--matter-accent, bg-matter-surface-1, rounded-matter-control), so none of it collides with the project's own. ` +
       `Nothing else in the project changes. If a command asks to overwrite a file, say no and tell me.\n` +
-      `For Matter UI's fonts, heading weights and focus ring across the whole app, also run: npx shadcn@latest add ${registryUrl("base-styles")}\n` +
+      (setup ? "" : `For Matter UI's fonts, heading weights and focus ring across the whole app, also run: npx shadcn@latest add ${registryUrl("base-styles")}\n`) +
       (world
         ? `For every world's body in one install instead: ${installCommands(components, undefined, docs)}.`
         : `With ${REGISTRIES_ENTRY} in components.json, the same install is ${shortCmd}.`),

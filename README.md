@@ -19,8 +19,13 @@ This repository ships two separate things:
 In any React + Tailwind CSS v4 project with `components.json` configured:
 
 ```bash
-npx shadcn@latest add https://matterui.dev/r/button.json
+npx shadcn@latest add https://matterui.dev/r/matte/setup.json    # once per app
+npx shadcn@latest add https://matterui.dev/r/matte/button.json   # each part, screen or block
 ```
+
+Then put `data-material="matte"` on `<html>` (`app/layout.tsx` in Next.js). The setup gives the page Geist, the pale grey ground and dark mode.
+
+An app has one world, and Matte is the one the gallery opens in. Another world's parts are at `r/<world>/`, such as `r/device/button.json`. The items at `r/` itself, such as `r/button.json`, bring every world's body: use those, and only those, in an app that draws more than one world.
 
 Or add the `@matter` registry to `components.json` once:
 
@@ -32,10 +37,10 @@ Or add the `@matter` registry to `components.json` once:
 }
 ```
 
-Then install by short name (or install a single world's body, e.g. `r/flat/button.json` or `r/device/button.json`):
+Then install by short name (`@matter/button` is the item with every world's body):
 
 ```bash
-npx shadcn@latest add @matter/button
+npx shadcn@latest add @matter/matte/setup @matter/matte/button
 ```
 
 ```tsx

@@ -8,9 +8,9 @@ import { Kbd } from "@/components/kbd";
 import { keyboardIn, listIn, WorldContext, type PageDocs } from "../kit";
 import { componentDoc } from "../docs-data";
 import { worldPageOf } from "../look";
-import { WorldSetting } from "./block-actions";
+import { InstallSteps, ShortNames } from "./block-actions";
 import { CodeBlock } from "./code-block";
-import { documentedExports, installCommands, REGISTRIES_ENTRY, shortInstallCommand, usageSnippet } from "./copy-prompt";
+import { documentedExports, installCommands, shortInstallCommand, usageSnippet } from "./copy-prompt";
 import { PropsTable } from "./props-table";
 
 /* A title takes focus after a jump from the row under the h1 (jump-row.tsx), so it has tabindex -1, as the h1 does. */
@@ -119,24 +119,9 @@ export function DocsSections({ docs }: { docs: PageDocs }) {
   return (
     <div className="part-doc-sections">
       <Section id="install" title="Install">
-        <CodeBlock code={installCommands(components, world?.id, docs)} lang="shell" label="Install command" className="doc-example" />
-        <div className="doc-setup">
-          <p>
-            Run in a shadcn project with Tailwind CSS v4.{" "}
-            {world && <WorldSetting world={world} />}
-          </p>
-          <details>
-            <summary>Other install options <ChevronDownIcon /></summary>
-            <div>
-              <p>To include every world, use this command instead.</p>
-              <CodeBlock code={installCommands(components, undefined, docs)} lang="shell" label="All worlds install command" className="doc-example" />
-              <p>For short names, add this entry to <code>components.json</code>.</p>
-              <CodeBlock code={REGISTRIES_ENTRY} lang="shell" label="Registry entry" className="doc-example" />
-              <p>Then install with the <code>@matter</code> prefix. Installed tokens carry it too, like <code>--matter-accent</code>.</p>
-              <CodeBlock code={shortInstallCommand(components, docs)} lang="shell" label="Short install command" className="doc-example" />
-            </div>
-          </details>
-        </div>
+        <InstallSteps command={installCommands(components, world?.id, docs)} all={installCommands(components, undefined, docs)} world={world}>
+          <ShortNames command={shortInstallCommand(components, docs)} world={world} />
+        </InstallSteps>
       </Section>
 
       <Section id="usage" title="Usage">
