@@ -227,7 +227,7 @@ const SITE_SETTINGS: [string, string][] = [
 
 
 const GARAGE_STATS: [string, string][] = [
-  ["Best lap", "1:11.402"],
+  ["Best lap", "1:14.382"],
   ["Top speed", "318 km/h"],
   ["Bounty", "142,500"],
   ["Heat level", "×3"],
@@ -533,7 +533,7 @@ function GarageTabs() {
 }
 
 const HEAT_TILE_TABS = ["Garage", "Splits", "Heat"];
-const HEAT_TILE_TEXT = ["Skyline GT-R · 318 km/h top speed.", "Best lap 1:11.402 · −0.248 s delta.", "Condition ×3 · 142,500 bounty."];
+const HEAT_TILE_TEXT = ["Skyline GT-R · 318 km/h top speed.", "Best lap 1:14.382 · −0.248 s delta.", "Condition ×3 · 142,500 bounty."];
 const GarageTabsTile = () => <LoopTile label="Garage" names={HEAT_TILE_TABS} text={HEAT_TILE_TEXT} />;
 
 export default function TabsPage() {

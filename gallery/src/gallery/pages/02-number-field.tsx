@@ -64,7 +64,7 @@ const [seats, setSeats] = useState<number | null>(8);
 /** A line under a field that the field points at, for what the demo works out from the number. */
 function Line({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} className="min-h-5 px-1 text-small text-fg-subtle">
+    <p id={id} className="min-h-5 px-1 text-small in-[[data-material=heat]]:px-0 text-fg-subtle">
       {children}
     </p>
   );

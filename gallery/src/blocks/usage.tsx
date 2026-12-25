@@ -85,7 +85,7 @@ function UsagePressBody({ spend, compared, daily }: UsageBodyProps) {
   const material = useMaterial();
   return (
     <section aria-labelledby={id} className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-[min(1.25rem,9cqi)] text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
+      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-[min(1.25rem,9cqi)] text-fg forced-colors:border in-[[data-material=heat]]:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
         <p id={id} className="text-small text-fg-subtle">
           Spend this month
         </p>
@@ -197,7 +197,7 @@ function AllowancePressBody({
         data-depth-part="allowance"
         data-part={depth ? "paper" : undefined}
         className={
-          "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
+          "matter-paper grid grid-cols-1 rounded-surface bg-surface-1 text-fg forced-colors:border in-[[data-material=heat]]:shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none gap-4 p-5 in-[.flat-stage]:gap-2.5 in-[.flat-stage]:p-4"
         }
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">

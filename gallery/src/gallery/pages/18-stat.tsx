@@ -377,7 +377,7 @@ function RaceStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Best lap" value="1:11.4" change="Down 0.25 s on session" />
+        <Stat label="Best lap" value="1:14.4" change="Down 0.25 s on session" />
         <Stat label="Top speed" value={318} format={{ style: "unit", unit: "kilometer-per-hour", unitDisplay: "short" }} change="Up 9 km/h on last run" />
         <Stat label="Bounty" value="142,500" change="Up 24,000 tonight" />
         <Stat label="Heat level" value="×3" />
@@ -390,7 +390,7 @@ function RaceNewsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Best lap" value="1:11.4" change="Down 0.25 s on session" />
+        <Stat label="Best lap" value="1:14.4" change="Down 0.25 s on session" />
         <Stat label="Infractions" value={6} change="Up 2 in pursuit" />
         <Stat label="Clean laps" value={14} change="Same as last night" />
         <Stat label="Blacklist rank" value="#4" />

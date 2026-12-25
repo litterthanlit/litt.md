@@ -96,7 +96,7 @@ function DeploymentDemo() {
       <DetailsItem label="Shipped by">
         <span className="inline-flex items-center gap-2">
           <Avatar name="Nick" size="sm" aria-hidden />
-          Nick, today at 14:32
+          <span className="self-baseline">Nick, today at 14:32</span>
         </span>
       </DetailsItem>
     </Details>

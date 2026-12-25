@@ -906,14 +906,14 @@ function LineField({ run, ui, setUi, quiet = false, onFocus }: FieldProps) {
           e.preventDefault();
         }}
       />
-      <div className="absolute end-0 bottom-0">
+      <div className="absolute end-0 bottom-0 in-[[data-material=heat]]:end-1.5 in-[[data-material=heat]]:bottom-1.5">
         <Button
           type="button"
           variant={streaming ? "secondary" : ready && !quiet ? "primary" : "ghost"}
           icon={streaming ? <StopIcon /> : <ArrowUpIcon />}
           aria-label={streaming ? "Stop" : "Send"}
           disabled={!streaming && !ready}
-          className="disabled:border-transparent! disabled:bg-transparent! disabled:shadow-none!"
+          className="disabled:border-transparent! disabled:bg-transparent! disabled:shadow-none! in-[[data-material=heat]]:size-control-sm!"
           onClick={(e) => {
             if (streaming) run.stop?.();
             else send();
