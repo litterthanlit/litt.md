@@ -17,6 +17,7 @@
  *   worlds/flat/code-input.tsx is Depth's (and Matte's), and Device, Rack and Heat draw their own.
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { CodeInputPlainBody } from "@/worlds/plain/code-input";
 import { byWorld, useMaterial } from "@/motion";
 import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
 import { FieldFrame } from "@/components/input";
@@ -141,7 +142,7 @@ export function CodeInput({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: CodeInputProps) {
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: CodeInputFlatBody, device: CodeInputDeviceBody, rack: CodeInputRackBody, heat: CodeInputHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: CodeInputFlatBody, device: CodeInputDeviceBody, rack: CodeInputRackBody, heat: CodeInputHeatBody, plain: CodeInputPlainBody });
   const uid = useId();
   const id = idProp ?? `${uid}-input`;
   const noteId = `${uid}-note`;

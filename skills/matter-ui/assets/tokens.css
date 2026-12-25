@@ -542,32 +542,32 @@
 
   /* Plain's values (data-material="plain", below; proposals/plain.md): a page the way HTML draws one. White paper, black
      words, link blue, 1px lines and no fills, nothing raised, nothing lit, nothing moving. */
-  --plain-canvas: #ffffff;
-  --plain-well: #ffffff;
-  --plain-surface-1: #ffffff;
-  --plain-surface-2: #f6f6f6;
+  --plain-canvas: #fcfcfc;
+  --plain-well: #fcfcfc;
+  --plain-surface-1: #fcfcfc;
+  --plain-surface-2: #f4f4f4;
   --plain-surface-3: #efefef;
-  --plain-line: #d6d6d6;
-  --plain-line-strong: #a8a8a8;
-  --plain-line-control: #767676;
-  --plain-fg: #000000;
-  --plain-fg-muted: #545454;
-  --plain-fg-subtle: #545454;
-  --plain-fg-disabled: #a3a3a3;
-  --plain-info: #0000ee;
-  --plain-warning: #000000;
+  --plain-line: #e7e7e7;
+  --plain-line-strong: #c4c4c4;
+  --plain-line-control: #8a8a8a;
+  --plain-fg: #171717;
+  --plain-fg-muted: #6b6b6b;
+  --plain-fg-subtle: #6b6b6b;
+  --plain-fg-disabled: #9a9a9a;
+  --plain-info: #1d55c4;
+  --plain-warning: #171717;
   --plain-success: #007c3b;
   --plain-danger: #be2e31;
   --plain-status-warning-mark: #FFB224;
-  --plain-status-warning-fill: #f6f6f6;
+  --plain-status-warning-fill: #f4f4f4;
   --plain-status-success-mark: #1a7f37;
-  --plain-status-success-fill: #f6f6f6;
+  --plain-status-success-fill: #f4f4f4;
   --plain-status-danger-mark: #cf222e;
-  --plain-status-danger-fill: #f6f6f6;
-  --plain-status-info-mark: #0000ee;
-  --plain-status-info-fill: #f6f6f6;
-  --plain-data-blue: #2d90e9;
-  --plain-data-blue-text: #006ebe;
+  --plain-status-danger-fill: #f4f4f4;
+  --plain-status-info-mark: #2563eb;
+  --plain-status-info-fill: #f4f4f4;
+  --plain-data-blue: #8a8a8a;
+  --plain-data-blue-text: #5f5f5f;
   --plain-data-amber: #c47d04;
   --plain-data-amber-text: #986002;
   --plain-data-teal: #099d95;
@@ -576,13 +576,13 @@
   --plain-data-violet-text: #7658ca;
   --plain-data-rose: #e25f93;
   --plain-data-rose-text: #bb3c72;
-  /* Link blue, Plain's own accent: the blue a browser draws an unvisited link in. */
-  --plain-accent: #0000ee;
-  --plain-accent-hover: #0000b0;
-  --plain-accent-fg: #ffffff;
-  --plain-accent-tint: #ebebff;
-  --plain-accent-text: #0000ee;
-  --plain-focus: #0000ee;
+  /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
+  --plain-accent: #171717;
+  --plain-accent-hover: #000000;
+  --plain-accent-fg: #fcfcfc;
+  --plain-accent-tint: #efefef;
+  --plain-accent-text: #171717;
+  --plain-focus: #171717;
   /* Rack's values (data-material="rack", below; proposals/rack.md): a software instrument's rack, after Ableton Live.
      Flat grey panels sit on a darker grey body, what you set is a light box inside a 1px outline, and a key is a flat
      fill in an outline that lights the one yellow when it is on. Nothing casts, glows or sinks. Neutral greys, chroma 0,
@@ -1206,20 +1206,20 @@
   --device-body-line-strong: #565a62;
 
   /* Plain's values (data-material="plain", below; proposals/plain.md). */
-  --plain-canvas: #0b0b0b;
-  --plain-well: #111111;
-  --plain-surface-1: #111111;
+  --plain-canvas: #0e0e0e;
+  --plain-well: #0e0e0e;
+  --plain-surface-1: #0e0e0e;
   --plain-surface-2: #191919;
-  --plain-surface-3: #1e1e1e;
-  --plain-line: #2e2e2e;
+  --plain-surface-3: #1f1f1f;
+  --plain-line: #262626;
   --plain-line-strong: #474747;
-  --plain-line-control: #858585;
-  --plain-fg: #ffffff;
-  --plain-fg-muted: #c4c4c4;
-  --plain-fg-subtle: #c4c4c4;
+  --plain-line-control: #707070;
+  --plain-fg: #ededed;
+  --plain-fg-muted: #b6b6b6;
+  --plain-fg-subtle: #b6b6b6;
   --plain-fg-disabled: #666666;
-  --plain-info: #b3c7ff;
-  --plain-warning: #ffffff;
+  --plain-info: #8ab4f8;
+  --plain-warning: #ededed;
   --plain-success: #4bc680;
   --plain-danger: #ff756f;
   --plain-status-warning-mark: #FFB224;
@@ -1228,10 +1228,10 @@
   --plain-status-success-fill: #191919;
   --plain-status-danger-mark: #ff7b72;
   --plain-status-danger-fill: #191919;
-  --plain-status-info-mark: #b3c7ff;
+  --plain-status-info-mark: #5b95f5;
   --plain-status-info-fill: #191919;
-  --plain-data-blue: #2c90e8;
-  --plain-data-blue-text: #5aa8f4;
+  --plain-data-blue: #8c8c8c;
+  --plain-data-blue-text: #a4a4a4;
   --plain-data-amber: #c07b03;
   --plain-data-amber-text: #d79540;
   --plain-data-teal: #09a198;
@@ -1240,12 +1240,12 @@
   --plain-data-violet-text: #a896ef;
   --plain-data-rose: #d55c8c;
   --plain-data-rose-text: #eb81a7;
-  --plain-accent: #b3c7ff;
-  --plain-accent-hover: #ccd8ff;
-  --plain-accent-fg: #000000;
-  --plain-accent-tint: #1a1f33;
-  --plain-accent-text: #b3c7ff;
-  --plain-focus: #b3c7ff;
+  --plain-accent: #ededed;
+  --plain-accent-hover: #ffffff;
+  --plain-accent-fg: #0e0e0e;
+  --plain-accent-tint: #1f1f1f;
+  --plain-accent-text: #ededed;
+  --plain-focus: #ededed;
   /* Rack's values (data-material="rack", below; proposals/rack.md). */
   --rack-canvas: #161616;
   --rack-well: #262626;
@@ -1798,20 +1798,20 @@
     --device-body-line-strong: #565a62;
 
     /* Plain's values (data-material="plain", below; proposals/plain.md). */
-    --plain-canvas: #0b0b0b;
-    --plain-well: #111111;
-    --plain-surface-1: #111111;
+    --plain-canvas: #0e0e0e;
+    --plain-well: #0e0e0e;
+    --plain-surface-1: #0e0e0e;
     --plain-surface-2: #191919;
-    --plain-surface-3: #1e1e1e;
-    --plain-line: #2e2e2e;
+    --plain-surface-3: #1f1f1f;
+    --plain-line: #262626;
     --plain-line-strong: #474747;
-    --plain-line-control: #858585;
-    --plain-fg: #ffffff;
-    --plain-fg-muted: #c4c4c4;
-    --plain-fg-subtle: #c4c4c4;
+    --plain-line-control: #707070;
+    --plain-fg: #ededed;
+    --plain-fg-muted: #b6b6b6;
+    --plain-fg-subtle: #b6b6b6;
     --plain-fg-disabled: #666666;
-    --plain-info: #b3c7ff;
-    --plain-warning: #ffffff;
+    --plain-info: #8ab4f8;
+    --plain-warning: #ededed;
     --plain-success: #4bc680;
     --plain-danger: #ff756f;
     --plain-status-warning-mark: #FFB224;
@@ -1820,10 +1820,10 @@
     --plain-status-success-fill: #191919;
     --plain-status-danger-mark: #ff7b72;
     --plain-status-danger-fill: #191919;
-    --plain-status-info-mark: #b3c7ff;
+    --plain-status-info-mark: #5b95f5;
     --plain-status-info-fill: #191919;
-    --plain-data-blue: #2c90e8;
-    --plain-data-blue-text: #5aa8f4;
+    --plain-data-blue: #8c8c8c;
+    --plain-data-blue-text: #a4a4a4;
     --plain-data-amber: #c07b03;
     --plain-data-amber-text: #d79540;
     --plain-data-teal: #09a198;
@@ -1832,12 +1832,12 @@
     --plain-data-violet-text: #a896ef;
     --plain-data-rose: #d55c8c;
     --plain-data-rose-text: #eb81a7;
-    --plain-accent: #b3c7ff;
-    --plain-accent-hover: #ccd8ff;
-    --plain-accent-fg: #000000;
-    --plain-accent-tint: #1a1f33;
-    --plain-accent-text: #b3c7ff;
-    --plain-focus: #b3c7ff;
+    --plain-accent: #ededed;
+    --plain-accent-hover: #ffffff;
+    --plain-accent-fg: #0e0e0e;
+    --plain-accent-tint: #1f1f1f;
+    --plain-accent-text: #ededed;
+    --plain-focus: #ededed;
     /* Rack's values (data-material="rack", below; proposals/rack.md). */
     --rack-canvas: #161616;
     --rack-well: #262626;
@@ -3223,12 +3223,12 @@
 }
 
 /* --------------------------------------------------------------------------
-   Plain (R3, proposals/plain.md): data-material="plain" on <html> draws the
-   page the way HTML does. White paper and black words in the system's own
-   face, link blue as its own accent, links underlined, a 1px line around
-   everything a hand can use and no fill inside it, no frame around a group, square
-   corners, no glass, no light, no cast and no motion: a state changes in place,
-   at once. Last in the file, after Device; the two never share an element.
+   Plain (R3, proposals/plain.md): data-material="plain" on <html> is only words. Near-white paper and near-black
+   ink in the system's own face. No boxes and no fills: size, weight, space and small signs carry it. What can be
+   pressed is a word at the title weight (with its sign, or over a thin line where it has neither), the chosen or main
+   one in the ink, the others grey. A field is one line under what you type. No blue of its own: a link is ink over a
+   thin grey line, focus an ink outline. No glass, light, cast or motion. Last in the file, after Device; the two
+   never share an element.
    -------------------------------------------------------------------------- */
 :root[data-material="plain"],
 [data-material="plain"] {
@@ -3250,8 +3250,8 @@
   --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--plain-status-success-fill);
   --status-danger-mark: var(--plain-status-danger-mark);
   --status-danger-fill: var(--plain-status-danger-fill);
@@ -3270,7 +3270,7 @@
   --data-rose: var(--plain-data-rose);
   --data-rose-text: var(--plain-data-rose-text);
 
-  /* Plain's own accent is link blue. data-accent on the same element wins, restated after this block. */
+  /* Plain's own accent is the ink. data-accent on the same element wins, restated after this block. */
   --accent: var(--plain-accent);
   --accent-hover: var(--plain-accent-hover);
   --accent-fg: var(--plain-accent-fg);
@@ -3288,10 +3288,10 @@
   --radius-panel: 0px;
   --radius-well: 0px;
 
-  /* Nothing floats: an overlay is the page again, inside one line. */
+  /* Nothing floats: an overlay is the page again, parted by space and one hairline. */
   --glass-bg: var(--canvas);
   --glass-bg-solid: var(--canvas);
-  --glass-border: var(--line-control);
+  --glass-border: var(--line-strong);
   --glass-blur: 0px;
   --glass-saturate: 100%;
   --shadow-tooltip: 0 0 0 0 transparent;
@@ -3299,29 +3299,29 @@
   --shadow-modal: 0 0 0 0 transparent;
   --grain-opacity: 0;
 
-  /* The depth ladder as one line: nothing has a fill of its own and nothing frames a group. A block (a button, the
-     chosen segment) is the page inside one 1px control line, and a plate (the current tab, open on its foot) the same line outside it, drawn inside its box so it never doubles; pressed,
-     the line is the ink. A cut is a white field (its control line is the component's), a slot a bordered bar. Nothing
-     casts, catches light, sinks or has a wall. */
+  /* No depth ladder: a block, a tray and a cut are the page, with no line round them. What a hand moves (a slider's
+     end, a meter's fill) is ink, and the track it runs on a pale line. */
   --highlight: inset 0 0 0 0 transparent;
   --tray: transparent;
   --tray-shade: inset 0 0 0 0 transparent;
   --cut: var(--canvas);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--canvas);
-  --block-lift: inset 0 0 0 1px var(--line-control);
-  --block-press: inset 0 0 0 1px var(--fg);
-  --key-lift: inset 0 0 0 1px var(--line-control);
-  --slot: var(--canvas);
-  --slot-shade: inset 0 0 0 1px var(--line-control);
-  --slot-fill: var(--fg-muted);
+  --block-lift: inset 0 0 0 0 transparent;
+  --block-press: inset 0 0 0 0 transparent;
+  --key-lift: inset 0 0 0 0 transparent;
+  --slot: var(--line);
+  --slot-shade: inset 0 0 0 0 transparent;
+  --slot-fill: var(--fg);
   --slot-fill-shade: inset 0 0 0 0 transparent;
-  --plate-lift: 0 0 0 1px var(--line-control);
-  --cap: var(--canvas);
-  --cap-held: var(--surface-2);
-  --cap-lift: inset 0 0 0 1px var(--line-control);
-  --cap-press: inset 0 0 0 1px var(--fg);
-  --cap-grip: var(--line-control);
+  --plate-lift: 0 0 0 0 transparent;
+  --cap: var(--fg);
+  --cap-held: var(--fg);
+  --cap-lift: inset 0 0 0 0 transparent;
+  --cap-press: inset 0 0 0 0 transparent;
+  --cap-grip: var(--canvas);
+  /* The thin grey line under a link or a word with no sign of its own. */
+  --underline: color-mix(in oklab, var(--fg) 30%, var(--canvas));
   --press-depth: 0px;
   --dur-down: 0ms;
   --ease-down: var(--ease-out);
@@ -3335,7 +3335,7 @@
   --selection-ink: var(--fg);
   --caret: var(--focus);
   --block-wall: 0px;
-  --block-hover: color-mix(in oklab, var(--block), var(--fg) 5%);
+  --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
 
   /* Still: a page changes in place, at once, as reduced motion has it everywhere. The motion check reads the locked
      tiers without this block and holds it to zeroing every one (check 14). */
@@ -3957,8 +3957,14 @@ textarea { border-radius: var(--radius-control); }
      alone (WCAG 1.4.1). A link that stands alone, a nav row or a list of results, is left as its words. One
      attribute's weight, enough to beat a reset's bare `a`; in the base layer, so a utility still wins. */
   :where([data-material="plain"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link {
+    color: var(--fg);
     text-decoration-line: underline;
-    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--underline);
+    text-underline-offset: 0.25em;
+  }
+  :where([data-material="plain"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link:hover {
+    text-decoration-color: currentColor;
   }
   /* Device's link is the ink (--accent-text is its --fg, plans/024), so in running text it is underlined, as Plain's
      is: orange is a hand on it, never words. */
@@ -3998,6 +4004,12 @@ textarea { border-radius: var(--radius-control); }
     background: var(--surface-1);
     border-radius: var(--radius-surface);
     box-shadow: inset 0 0 0 1px var(--raised-line, var(--line)), var(--highlight);
+  }
+  /* Plain has no cards: what a surface holds sits on the page, parted by space. A floating one keeps its ground and its
+     one line (.matter-glass). */
+  [data-material="plain"] .matter-raised {
+    background: transparent;
+    box-shadow: inset 0 0 0 0 transparent;
   }
 
   /* Device: a panel is the body itself and what floats is a plate of it: the same light down its face and the same

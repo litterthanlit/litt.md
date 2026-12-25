@@ -38,6 +38,7 @@ import { byWorld, useMaterial } from "@/motion";
 import { tableDeviceDress } from "@/worlds/device/table";
 import { tableHeatDress } from "@/worlds/heat/table";
 import { tableRackDress } from "@/worlds/rack/table";
+import { tablePlainDress } from "@/worlds/plain/table";
 import { tableFlatDress } from "@/worlds/flat/table";
 
 /** What a world dresses: the class strings each part of the table takes. Tailwind only builds classes it can read, so
@@ -187,7 +188,7 @@ export function Table<R extends TableRowData = TableRowData>({
   /* Cells are under the first column only while the region is scrolled sideways. */
   const [aside, setAside] = useState(false);
   const material = useMaterial();
-  const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress });
+  const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress, plain: tablePlainDress });
 
   /* The region scrolls, and takes focus, only while there is something to scroll: a column that lands on part of a pixel
      would otherwise let a finger nudge a table that fits. Until it has been measured it can scroll, so nothing is cut off
@@ -259,7 +260,7 @@ export function Table<R extends TableRowData = TableRowData>({
                   className={[
                     "group/sort flex h-control-md w-full cursor-pointer matter-press items-center gap-1 px-4",
                     /* Device writes every column name alike, sorted or not. */
-                    material === "device" ? "font-title" : "text-caption matter-legend",
+                    material === "device" ? "font-title" : material === "plain" ? "text-caption font-title" : "text-caption matter-legend",
                     /* Numbers sit flush right, so the icon goes to the left of the label to keep the label above the figures. */
                     column.numeric ? "flex-row-reverse" : "",
                     "[-webkit-tap-highlight-color:transparent]",
@@ -270,7 +271,7 @@ export function Table<R extends TableRowData = TableRowData>({
                 >
                   <span>{column.label}</span>
                   {/* Depth shows an arrow only on the sorted column; an unsorted one appears under the hand. */}
-                  <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100" />
+                  <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100 in-[[data-material=plain]]:pointer-fine:opacity-0 in-[[data-material=plain]]:group-hover/sort:opacity-100 in-[[data-material=plain]]:group-focus-visible/sort:opacity-100" />
                 </button>
               );
               return (

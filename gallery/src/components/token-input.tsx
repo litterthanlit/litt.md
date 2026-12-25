@@ -21,6 +21,7 @@
  */
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, type Transition, type Variants } from "motion/react";
+import { TokenFieldPlainBody } from "@/worlds/plain/token-input";
 import { AT_ONCE, byWorld, lastInput, useDevice, useExit, useMaterial, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
@@ -307,7 +308,7 @@ export function TokenInput({
     window.addEventListener("pointercancel", later, { signal: done.signal });
   }
 
-  const Field = byWorld(material, { press: PressBody, heat: TokenFieldHeatBody });
+  const Field = byWorld(material, { press: PressBody, heat: TokenFieldHeatBody, plain: TokenFieldPlainBody });
 
   const body = (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
