@@ -12,7 +12,7 @@ import { useCallback, useMemo } from "react";
 import { CommandMenu, type CommandGroup, type CommandItem } from "@/components/command-menu";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 import { pages } from "./registry";
-import { useCustomize, type ThemeChoice } from "./customize-state";
+import { lastWorld, useCustomize, type ThemeChoice } from "./customize-state";
 import { navigate, routeFromHref } from "./route";
 import { findParts, partOrder, partSections, type PartItem, type PartMatch } from "./part-index";
 import { recentVisits } from "./recent";
@@ -21,7 +21,7 @@ import type { Material } from "./look";
 export default function SearchMenu({ open, onOpenChange, world }: { open: boolean; onOpenChange: (open: boolean) => void; world?: Material }) {
   const { shownTheme, setTheme, look } = useCustomize();
   /* Inside a world the menu finds that world's parts and opens them there; outside, the world the home wall is drawn in. */
-  const material = world ?? look.material;
+  const material = world ?? lastWorld() ?? look.material;
 
   const themes: [ThemeChoice, string, CommandItem["icon"]][] = [
     ["light", "Light theme", <SunIcon />],

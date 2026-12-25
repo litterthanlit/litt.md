@@ -1,7 +1,8 @@
 /**
  * The gallery shell: sticky top header, page content in one column with a right-hand TOC (>= 1240px) on long pages,
  * and the app-level polite live announcer. Its page is white by day (.site-page in app.css), as a world's is. Each world
- * shows its own look, the home page the last world visited, and every other page the gallery's.
+ * shows its own look, the home page the last world visited, and every other page the gallery's, with a header
+ * that still points at that last world.
  */
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { MotionDialProvider } from "@/motion";
@@ -12,7 +13,7 @@ import { TooltipProvider } from "@/components/tooltip";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
-import { CustomizeProvider, useCustomize, type ThemeChoice } from "./customize-state";
+import { CustomizeProvider, lastWorld, useCustomize, type ThemeChoice } from "./customize-state";
 import { LiveAnnouncer } from "./live-announce";
 import { PageToc } from "./page-frame";
 import { noteVisit } from "./recent";
@@ -151,7 +152,7 @@ function Shell({ page }: { page: PageEntry | undefined }) {
         activeRoute={page?.id}
         pageTitle={home ? undefined : page?.title}
         currentId={page?.id}
-        material={home ? look.material : undefined}
+        material={home ? look.material : (lastWorld() ?? undefined)}
         noWorlds={home}
       />
 
