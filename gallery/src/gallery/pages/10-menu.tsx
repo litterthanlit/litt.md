@@ -307,6 +307,7 @@ function useDelete(say: (note: string) => void) {
     land();
     say("");
     toast({
+      mark: "done",
       message: `Deleted ${name}`,
       action: {
         label: "Undo",

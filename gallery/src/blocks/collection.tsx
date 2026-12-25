@@ -132,7 +132,7 @@ export function useCollection(products: CollectionProduct[]) {
   if (order !== "featured") shown.sort((a, b) => (order === "low" ? lowest(a) - lowest(b) : lowest(b) - lowest(a)));
 
   /* The cart in memory has no checkout page to go to, so a press says where it would. A store's cart brings checkoutUrl. */
-  const checkout = cart.checkoutUrl ? undefined : () => void toast({ message: "Off to checkout" });
+  const checkout = cart.checkoutUrl ? undefined : () => void toast({ mark: "working", message: "Off to checkout" });
   return { cart, checkout, cartOpen, setCartOpen, show, setShow, order, setOrder, shows, orders: ORDER, shown };
 }
 

@@ -165,11 +165,11 @@ export function useProduct(product: Product) {
       compareAt: variant.compareAt,
       image: variant.image ?? product.images[0],
     });
-    toast({ message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setCartOpen(true) } });
+    toast({ mark: "done", message: `Added ${product.title}`, action: { label: "View cart", onClick: () => setCartOpen(true) } });
   };
 
   /* The cart in memory has no checkout page to go to, so a press says where it would. A store's cart brings checkoutUrl. */
-  const checkout = cart.checkoutUrl ? undefined : () => void toast({ message: "Off to checkout" });
+  const checkout = cart.checkoutUrl ? undefined : () => void toast({ mark: "working", message: "Off to checkout" });
   return { cart, checkout, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add };
 }
 
