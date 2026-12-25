@@ -1,19 +1,22 @@
 /**
- * Screens index (/<world>/screens): the whole pages you start from (sections.ts), one or two to a row, each a scaled,
- * inert preview in the world you are in. A screen that world does not have is left out.
+ * Screens index (/<world>/screens): the whole pages you start from (sections.ts), one large one to a row, each a
+ * finished screen in the world you are in, scaled and inert: a white window in a grey frame, with its desktop and phone
+ * sizes and its install under it. A screen that world does not have is left out, and only one near the view is drawn.
  */
 import { Suspense, useContext, useEffect, useRef, useState } from "react";
 import { Framed } from "@/components/framed";
+import { Segmented } from "@/components/segmented";
 import { Toaster } from "@/components/toast";
-import { MaterialProvider, StillMotion } from "@/motion";
+import { DeviceProvider, MaterialProvider, StillMotion } from "@/motion";
 import { catalogSectionGroups } from "../catalog";
 import { useDark } from "../customize-state";
+import { CopyButton } from "../docs/copy";
+import { installCommand } from "../docs/copy-prompt";
 import { lineIn, PreviewContext, WorldContext, type PageMeta } from "../kit";
 import { lookAttributes, type Material } from "../look";
 import { inWorld, prefetchPage, type PageEntry } from "../registry";
 import { routeHref } from "../route";
 import { SCREEN_RULE } from "../sections";
-import { useNear } from "../wall-tile";
 
 export const meta: PageMeta = {
   id: "screens",
@@ -26,80 +29,124 @@ export const meta: PageMeta = {
   tiers: ["instant"],
 };
 
-const STAGE_WIDTH = 1200;
-const STAGE_HEIGHT = 750;
+type Size = "desktop" | "phone";
 
-/** Scales a desktop-width (1200x750) screen smoothly to fit the preview frame with zero overflow or focus leakage. */
-function ScreenPreviewFrame({ page, world, dark }: { page: PageEntry; world: Material; dark: boolean }) {
+/* The screen's own size before it is scaled into the frame. */
+const SIZES: Record<Size, { width: number; height: number }> = { desktop: { width: 1200, height: 626 }, phone: { width: 390, height: 720 } };
+
+/** Whether the element is within half a screen of the viewport now. */
+function useInView(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => setOn(entries.at(-1)!.isIntersecting), { rootMargin: "50% 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref]);
+  return on;
+}
+
+/** The screen scaled whole into a window of one shape, with no overflow and nothing a hand or Tab can reach. */
+function ScreenPreview({ page, world, size }: { page: PageEntry; world: Material; size: Size }) {
+  const dark = useDark();
   const frameRef = useRef<HTMLDivElement>(null);
-  const near = useNear(frameRef);
-  const [scale, setScale] = useState(0.45);
-
+  const near = useInView(frameRef);
+  const [box, setBox] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
-    const update = () => {
-      const width = el.clientWidth;
-      if (width > 0) setScale(Math.min(1, width / STAGE_WIDTH));
-    };
-    update();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(update);
+    const ro = new ResizeObserver(() => setBox({ width: el.clientWidth, height: el.clientHeight }));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
+  const { width, height } = SIZES[size];
+  const scale = Math.min(1, box.width / width, box.height / height) || 0.45;
   const resetRadii = world === "press" || world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
-
+  const screen = (
+    <Framed>
+      <Suspense fallback={<div className="h-full w-full bg-well" />}>
+        <page.Component />
+      </Suspense>
+    </Framed>
+  );
   return (
     <div
-      ref={frameRef}
       aria-hidden="true"
       inert
-      /* The edge is drawn over the screen, as a white rail at the side would hide one under it. */
-      className="relative aspect-[16/10] w-full overflow-hidden rounded-surface bg-well after:absolute after:inset-0 after:rounded-surface after:border after:border-line in-[[data-material=matte]]:shadow-(--block-lift) in-[[data-material=matte]]:after:border-line-strong"
+      data-screen-preview={size}
+      className="rounded-surface border border-line-strong bg-surface-2 p-2 sm:p-5"
     >
-      {near ? (
-        <div
-          {...lookAttributes({ accent: "world", material: world }, dark)}
-          /* The preview is the screen's one frame: a window inside it fills the stage and draws no edge of its own. */
-          className={"pointer-events-none absolute top-0 left-0 origin-top-left overflow-hidden bg-canvas font-sans text-fg [&_[data-screen-frame]]:h-[750px] [&_[data-screen-frame]]:rounded-none [&_[data-screen-frame]]:shadow-none [&_[data-screen-frame]]:outline-0" + resetRadii}
-          style={{
-            width: STAGE_WIDTH,
-            height: STAGE_HEIGHT,
-            transform: `scale(${scale})`,
-          }}
-        >
-          <MaterialProvider material={world}>
-            <WorldContext.Provider value={world}>
-              <PreviewContext.Provider value="tile">
-                <StillMotion active>
-                  <Framed>
-                    <Suspense fallback={<div className="h-full w-full bg-well" />}>
-                      <page.Component />
-                    </Suspense>
-                  </Framed>
-                </StillMotion>
-              </PreviewContext.Provider>
-            </WorldContext.Provider>
-          </MaterialProvider>
-        </div>
-      ) : (
-        <div className="h-full w-full bg-well" />
-      )}
+      <div ref={frameRef} className="relative aspect-[1200/626] w-full max-sm:aspect-auto max-sm:h-120">
+        {near && (
+          <div
+            {...lookAttributes({ accent: "world", material: world }, dark)}
+            /* The window is the screen's one frame: a frame inside it fills it and draws no edge of its own. */
+            className={
+              "pointer-events-none absolute top-0 left-1/2 origin-top overflow-hidden rounded-surface bg-canvas font-sans text-fg [&_[data-screen-frame]]:h-full! [&_[data-screen-frame]]:rounded-none [&_[data-screen-frame]]:shadow-none [&_[data-screen-frame]]:outline-0 data-[material=matte]:[--canvas:var(--surface-1)]!" +
+              resetRadii
+            }
+            style={{ width: size === "desktop" ? box.width / scale || width : width, height, transform: `translateX(-50%) scale(${scale})` }}
+          >
+            <MaterialProvider material={world}>
+              <WorldContext.Provider value={world}>
+                <PreviewContext.Provider value="tile">
+                  <StillMotion active>{size === "phone" ? <DeviceProvider mode="phone">{screen}</DeviceProvider> : screen}</StillMotion>
+                </PreviewContext.Provider>
+              </WorldContext.Provider>
+            </MaterialProvider>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
+function ScreenRow({ page, world }: { page: PageEntry; world: Material }) {
+  /* A phone's own window opens on the phone size, which it can read. */
+  const [size, setSize] = useState<Size>(() => (matchMedia("(max-width: 639px)").matches ? "phone" : "desktop"));
+  return (
+    <li onPointerEnter={() => prefetchPage(page)} onFocus={() => prefetchPage(page)} className="grid min-w-0 content-start gap-3">
+      <ScreenPreview page={page} world={world} size={size} />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="grid min-w-0 gap-0.5">
+          <h2 className="text-body font-title text-fg">
+            <a
+              href={routeHref(`${world}/${page.id}`)}
+              className="matter-target relative inline-flex min-h-6 items-center rounded-control text-fg underline-offset-4 hover:underline focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+            >
+              {page.title}
+            </a>
+          </h2>
+          <p className="text-small text-fg-muted">{lineIn(page, "lede", world)}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label={`${page.title} preview size`}
+            value={size}
+            onValueChange={setSize}
+            options={[
+              { value: "desktop", label: "Desktop" },
+              { value: "phone", label: "Phone" },
+            ]}
+          />
+          <CopyButton text={installCommand(page.block ?? page.id)} label={`Copy install for ${page.title}`}>
+            Copy install
+          </CopyButton>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export default function ScreensPage() {
-  const dark = useDark();
   const here = useContext(WorldContext) ?? "matte";
-  const groups = catalogSectionGroups("screens")
-    .map((g) => ({ ...g, items: g.items.filter((page) => inWorld(page, here)) }))
-    .filter((g) => g.items.length);
+  const screens = catalogSectionGroups("screens")
+    .flatMap((g) => g.items)
+    .filter((page) => inWorld(page, here));
 
   return (
-    <article aria-labelledby="page-screens" className="grid gap-10 pb-24">
+    <article aria-labelledby="page-screens" className="grid grid-cols-[minmax(0,1fr)] gap-6 pb-24">
       <header className="grid gap-3">
         <h1 id="page-screens" tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
           Screens
@@ -108,48 +155,11 @@ export default function ScreensPage() {
       </header>
 
       <Toaster>
-        <div className="grid gap-12">
-          {groups.map((group) => {
-            const headingId = `screens-group-${group.category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-            return (
-              <section key={group.category} aria-labelledby={headingId} className="grid gap-5">
-                <h2 id={headingId} className="text-h3 text-fg">
-                  {group.category}
-                </h2>
-
-                <ul className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                  {group.items.map((page) => {
-                    const href = routeHref(`${here}/${page.id}`);
-                    const desc = lineIn(page, "lede", here);
-
-                    return (
-                      <li
-                        key={page.id}
-                        onPointerEnter={() => prefetchPage(page)}
-                        onFocus={() => prefetchPage(page)}
-                        className="relative grid min-w-0 content-start gap-4"
-                      >
-                        <ScreenPreviewFrame page={page} world={here} dark={dark} />
-                        <div className="grid gap-1">
-                          <h3 className="text-h4 text-fg">
-                            {/* The link covers the preview too, so the whole tile opens the page. */}
-                            <a
-                              href={href}
-                              className="inline-flex min-h-6 items-center rounded-control text-fg transition-colors duration-(--dur-instant) ease-matter after:absolute after:inset-0 hover:text-accent-text focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-                            >
-                              {page.title}
-                            </a>
-                          </h3>
-                          <p className="text-small text-fg-muted">{desc}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+        <ul className="grid list-none grid-cols-[minmax(0,1fr)] gap-12">
+          {screens.map((page) => (
+            <ScreenRow key={page.id} page={page} world={here} />
+          ))}
+        </ul>
       </Toaster>
     </article>
   );
