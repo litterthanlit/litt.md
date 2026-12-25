@@ -131,7 +131,7 @@ function PopoverStill() {
     <div data-popover-surface="" data-depth-part="popover" className={PAPER + "p-4 " + POPOVER_FLAT}>
       <p className="mb-3 text-small font-title text-fg">Share this project</p>
       <p className="mb-3 text-small text-fg-muted">Anyone with the link can view it.</p>
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-4">
         <Button size="sm">Done</Button>
         <Button size="sm" variant="primary">Copy link</Button>
       </div>
