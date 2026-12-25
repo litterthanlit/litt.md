@@ -264,7 +264,7 @@ export function ModelPickerHeat({ trigger, models, value, onPick, levels, level,
               })}
             </div>
             {levels.length > 0 && (
-              <div className="flex min-w-0 flex-col p-5 pb-4">
+              <div className="flex min-w-0 flex-col p-5 pb-4 @max-[30rem]:py-3">
                 <p className="text-small text-fg-muted">Thinking</p>
                 <div
                   role="slider"
@@ -278,7 +278,7 @@ export function ModelPickerHeat({ trigger, models, value, onPick, levels, level,
                 >
                   {level}
                 </div>
-                <div className="-mx-2 mt-auto grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-0.5 pt-4">
+                <div className="-mx-2 mt-auto grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-0.5 pt-4 @max-[30rem]:pt-1">
                   <button type="button" tabIndex={-1} aria-label="Less thinking" aria-disabled={at <= 0} onClick={() => step(-1)} className={STEP}>
                     ‹
                   </button>

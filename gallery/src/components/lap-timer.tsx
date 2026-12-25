@@ -210,7 +210,7 @@ export function LapTimer({ track = "Camden Beach sprint", lap = 3, totalLaps = 5
                     <span className="font-title">{s.id}</span> {done && <span className="whitespace-nowrap">{times[i]!.toFixed(3)} s</span>}
                     {current && <span className="whitespace-nowrap">{running.toFixed(1)} s</span>}
                   </p>
-                  {done && <p className="text-caption font-normal tabular-nums text-fg-muted">{compare(deltas[i]!)}</p>}
+                  {done && <p className="text-caption font-normal tabular-nums text-fg-muted @max-[23rem]:w-min">{compare(deltas[i]!).replace(" s ", "\u00a0s ")}</p>}
                 </li>
               );
             })}

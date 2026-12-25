@@ -248,7 +248,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
             "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] rounded-t-surface rounded-b-none " +
             SOLID_PANEL + EDGE + FLAT_PANEL + PLAIN_PANEL + "[--glass-shadow:var(--shadow-modal)] [--sheet-foot:max(var(--space-6),env(safe-area-inset-bottom,0px))] " +
             "focus-visible:outline-none " +
-            byWorld(material, { press: "", heat: HEAT_FRAME + " pt-1 " }) +
+            byWorld(material, { press: "", heat: HEAT_FRAME + " px-px pt-1 " }) +
             className
           }
           style={{ ...drag.panel.style, gridTemplateAreas: '"head close" "body body" "foot foot"' }}
@@ -258,7 +258,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute top-2 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:h-px in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-line-control"
+            className="pointer-events-none absolute top-2 in-[[data-material=heat]]:top-3.5 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:h-px in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-line-control"
           />
           {byWorld(material, { press: null, heat: <HeatEdge /> })}
           {children}
