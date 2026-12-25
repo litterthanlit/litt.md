@@ -450,7 +450,7 @@ export function Page({
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
                 {meta.title}
               </h1>
-              {world && meta.group && meta.group !== "Worlds" && !meta.world && !meta.block && (
+              {world && meta.group && meta.group !== "Worlds" && !meta.world && (
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
