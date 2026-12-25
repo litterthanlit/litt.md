@@ -80,7 +80,8 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
   return (
     /* The screen's own white, as Projects and Team: on a grey page it is a window inset in the grey. */
     <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
-    <div className="p-4 @min-[40rem]:p-8">
+    {/* A phone keeps the rows' width: the frame round the page is already a margin. */}
+    <div className="px-1 py-4 @min-[40rem]:p-8">
     <div ref={root} onKeyDown={walk} className="@container mx-auto grid w-full max-w-[46rem] min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
       <p role="status" className="sr-only">
         {said}
@@ -91,7 +92,7 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
         </Heading>
         <Menu
           trigger={
-            <Button variant="ghost" data-filter="" aria-label={`Show: ${chosen}`} className="-me-2 ms-auto @min-[36rem]:-me-4">
+            <Button variant="ghost" data-filter="" aria-label={`Show: ${chosen}`} className="-me-2 ms-auto @max-[14rem]:px-2 @min-[36rem]:-me-4">
               {chosen}
               <ChevronDownIcon />
             </Button>
