@@ -12,6 +12,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **added** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: `onEdit` on the person's turn and `onRate` on MessageActions.
 - **added** `sources`, `press-sources`, `flat-sources`, `device-sources`, `plain-sources`, `rack-sources`, `heat-sources`, `matte-sources`: A source can carry its site's `icon`; the list's rows are then one line with the site at the end.
 - **added** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: `company`, a company's mark on white, or quiet grey initials when it has none.
+- **fixed** `tooltip`, `press-tooltip`, `flat-tooltip`, `device-tooltip`, `plain-tooltip`, `rack-tooltip`, `heat-tooltip`, `matte-tooltip`: A label no longer opens, and stays, when focus comes back to its button after a mouse press.
+- **fixed** `sources`, `press-sources`, `flat-sources`, `device-sources`, `plain-sources`, `rack-sources`, `heat-sources`, `matte-sources`: In forced colours the words of a row under the pointer stay readable.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
 - **added** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: `info`, for what is under way. In Matte it is a blue dot.
@@ -23,6 +25,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `case-study`: Every world takes your pictures, and `nextPicture` sets the next card's.
 - **fixed** `projects`: The grid cards show your pictures.
 - **fixed** `product`: The print hangs in the frame you pick, in every world.
+- **changed** `product-card`: A framed print is marked as artwork (`data-artwork`), as a brand's logo is, so its paper mat is read as part of the picture. Nothing to change in your code.
 - **fixed** `product-card`: No dark line stands round framed art at night, and a phone loads smaller covers.
 - **fixed** `dither-card`, `flat-dither-card`: The creature draws in development, and again after it changes.
 - **changed** `card-toss`, `flat-card-toss`: A card can show your picture.

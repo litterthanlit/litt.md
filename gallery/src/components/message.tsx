@@ -651,11 +651,11 @@ export function MessageActions({ copyText, onRetry, onRate, label = "Message act
             Thanks for the feedback
           </p>
         ) : (
-          <div role="group" aria-labelledby={askId} className="-me-3.5 ms-auto flex flex-wrap items-baseline justify-end">
+          <div role="group" aria-labelledby={askId} className="ms-auto flex flex-wrap items-baseline justify-end">
             <span id={askId} className="me-1 text-small text-fg-muted">
               Did this help?
             </span>
-            <span className="flex">
+            <span className="-me-3.5 flex">
               {[true, false].map((helped) => (
                 /* The row makes its icon buttons square under a finger; these two are words. */
                 <Button key={String(helped)} size="sm" variant="ghost" className="min-w-11 w-auto! text-fg!" onClick={() => rate(helped)}>
