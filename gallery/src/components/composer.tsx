@@ -42,7 +42,7 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode,
+  type ReactElement, type ReactNode,
   type Ref,
   type RefObject,
   type CSSProperties,
@@ -60,7 +60,7 @@ import { Menu, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSub } from "@/c
 import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { ComposerFlatBody, FileChipFlatBody } from "@/worlds/flat/composer";
-import { ComposerHeatBody, FileChipHeatBody } from "@/worlds/heat/composer";
+import { ComposerHeatBody, FileChipHeatBody, ModelPickerHeat } from "@/worlds/heat/composer";
 import { ComposerDeviceBody, FileChipDeviceBody } from "@/worlds/device/composer";
 import { ComposerMatteBody, FileChipMatteBody } from "@/worlds/matte/composer";
 import { ComposerRackBody, FileChipRackBody } from "@/worlds/rack/composer";
@@ -811,9 +811,22 @@ export type ModelPickerProps = {
   thinking?: { value: string; onValueChange: (level: string) => void };
 };
 
+/** What a world's picker gets from the contract: the button, the choices and what picking does. */
+export type ModelPickerBodyProps = {
+  trigger: ReactElement<Record<string, unknown>>;
+  models: ModelChoice[];
+  value: string;
+  onPick: (name: string) => void;
+  /** The chosen model's levels, empty when it has none or no thinking was passed. */
+  levels: string[];
+  level: string | undefined;
+  onLevel: (level: string) => void;
+};
+
 /** Which model answers, and how hard it thinks, behind one quiet button. Pass it in the composer's `tools`. */
 export function ModelPicker({ models, value, onValueChange, thinking }: ModelPickerProps) {
   const { compact, coarse } = useDevice();
+  const Body = byWorld<typeof ModelPickerHeat | null>(useMaterial(), { press: null, heat: ModelPickerHeat });
   const chosen = models.find((m) => m.name === value);
   const levels = (thinking && chosen?.thinking) || [];
   const level = levels.length > 0 ? thinking!.value : undefined;
@@ -823,18 +836,20 @@ export function ModelPicker({ models, value, onValueChange, thinking }: ModelPic
     /* A level the next model lacks was past its last one, unless it was the first the old model had. */
     if (thinking && next.length > 0 && !next.includes(thinking.value)) thinking.onValueChange(levels.indexOf(thinking.value) === 0 ? next[0]! : next[next.length - 1]!);
   };
+  const trigger = (
+    <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" className={compact ? "px-2!" : undefined} aria-label={`Model: ${value}${level ? `, thinking ${level}` : ""}`}>
+      {chosen?.logo}
+      {chosen?.short ?? value}
+      {/* A phone keeps the row for the name, the voice and Send. The level is in the menu and in the label. */}
+      {level && !compact && <span className="matter-trim text-fg-muted @max-[26rem]/composer:hidden">{level}</span>}
+      <ChevronDownIcon size={12} />
+    </Button>
+  );
+  if (Body) {
+    return <Body trigger={trigger} models={models} value={value} onPick={pick} levels={levels} level={level} onLevel={(l) => thinking?.onValueChange(l)} />;
+  }
   return (
-    <Menu
-      trigger={
-        <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" className={compact ? "px-2!" : undefined} aria-label={`Model: ${value}${level ? `, thinking ${level}` : ""}`}>
-          {chosen?.logo}
-          {chosen?.short ?? value}
-          {/* A phone keeps the row for the name, the voice and Send. The level is in the menu and in the label. */}
-          {level && !compact && <span className="matter-trim text-fg-muted @max-[26rem]/composer:hidden">{level}</span>}
-          <ChevronDownIcon size={12} />
-        </Button>
-      }
-    >
+    <Menu trigger={trigger}>
       <MenuRadioGroup value={value} onValueChange={pick}>
         {models.map((m) => (
           <MenuRadioItem key={m.name} value={m.name} icon={m.logo}>
