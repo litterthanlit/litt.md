@@ -58,9 +58,10 @@ import {
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type Transition, type Variants } from "motion/react";
-import { AT_ONCE, lastInput, useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useDevice, useMaterial, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
+import { COMBOBOX_HEAT } from "@/worlds/heat/combobox";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { Tag, TagRemove } from "@/components/tag";
 import { selectOnEnter } from "@/components/input";
@@ -716,6 +717,7 @@ function Panel(props: PanelProps) {
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
      in steps where it stands, with no slide. */
   const om = useOverlayMotion();
+  const heat = byWorld<typeof COMBOBOX_HEAT | null>(useMaterial(), { press: null, heat: COMBOBOX_HEAT });
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
   const enter = om.switches ? om.switchIn : springIn;
@@ -898,10 +900,11 @@ function Panel(props: PanelProps) {
       <motion.div
         ref={el}
         data-depth-float="combobox"
+        data-body={heat?.body}
         className={
           "relative z-50 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) rounded-surface outline-none " +
           "data-[state=closed]:pointer-events-none " +
-          (flat ? "bg-surface-2 shadow-float" : "matter-glass")
+          (heat ? heat.panel : flat ? "bg-surface-2 shadow-float" : "matter-glass")
         }
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
@@ -910,6 +913,7 @@ function Panel(props: PanelProps) {
         /* Rows never take focus: the caret stays in the field. */
         onMouseDown={(e) => e.preventDefault()}
       >
+        {heat?.edge}
         {/* The glass cannot clip, its shadow lives on ::before, so this box clips and scrolls the rows. */}
         <div
           ref={(node) => {
@@ -917,7 +921,7 @@ function Panel(props: PanelProps) {
             glide.ref(node);
           }}
           {...glide.props}
-          className="relative overflow-y-auto overscroll-contain rounded-surface p-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]"
+          className={"relative overflow-y-auto overscroll-contain rounded-surface p-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " + (heat?.list ?? "")}
           style={{ maxHeight }}
         >
           {glide.highlight}

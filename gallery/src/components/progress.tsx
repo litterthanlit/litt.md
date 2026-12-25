@@ -27,6 +27,7 @@ import { Children, isValidElement, useEffect, useId, useState, type ReactNode } 
 import { AnimatePresence, motion } from "motion/react";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { ProgressDeviceBody } from "@/worlds/device/progress";
+import { ProgressHeatBody } from "@/worlds/heat/progress";
 
 export type ProgressProps = {
   /** What is in progress, in words that say what is happening: "Uploading brief.pdf", "Preparing export". It is also the bar's name. */
@@ -80,7 +81,7 @@ const DONE_MS = 1400;
 
 /** How far along the work is: a thin bar that fills as the value grows or moves while it is not known, then Done in words and the row goes. */
 export function Progress({ label, value, max = 100, format, className = "" }: ProgressProps) {
-  const Body = byWorld(useMaterial(), { press: ProgressBarBody, device: ProgressDeviceBody });
+  const Body = byWorld(useMaterial(), { press: ProgressBarBody, device: ProgressDeviceBody, heat: ProgressHeatBody });
   const exit = useTransition("responsive");
   const known = value !== undefined;
   const share = known && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;

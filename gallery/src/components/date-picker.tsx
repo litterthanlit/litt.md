@@ -52,7 +52,8 @@ import {
   type Ref,
 } from "react";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
-import { useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
@@ -710,6 +711,7 @@ function DayCell({
   onHover?: (date: string) => void;
 }) {
   const number = FMT.day.format(asUtc(day.date));
+  const heat = byWorld<typeof CALENDAR_HEAT | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
   if (!day.inMonth) {
     /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
        control's is. Depth leaves the cell blank. */
@@ -722,7 +724,7 @@ function DayCell({
     );
   }
   const look = day.filled
-    ? "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
+    ? heat ? heat.chosen : "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
     : day.disabled
       ? "text-fg-disabled"
       : "text-fg " + HOVER;
