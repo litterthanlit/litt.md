@@ -5,6 +5,7 @@
  * merely slow is noted once, sooner than the checks' own 30s limits give up on it, so their failure comes with a reason.
  */
 import { execSync } from "node:child_process";
+import fs from "node:fs";
 
 const LIMIT = 120_000;
 const SLOW = 20_000;
@@ -83,6 +84,13 @@ export function watchTabs(browser, limit = LIMIT) {
     try {
       const busy = execSync("ps -eo pcpu,etimes,stat,wchan:20,args --sort=-pcpu").toString().split("\n").slice(0, 14);
       console.log(busy.map((l) => l.replace(/\/\S*\/|--(?!type=)\S+ ?/g, "").slice(0, 110)).join("\n"));
+      /* A tab that runs no script is locked inside the browser: which thread waits on what, in the tabs as old as this one. */
+      const pids = execSync("pgrep -f -- --type=renderer").toString().trim().split("\n").filter((pid) => fs.existsSync(`/proc/${pid}/task`) && Number(execSync(`ps -o etimes= -p ${pid} || echo 0`)) > (limit / 1000) * 0.8);
+      const read = (file) => { try { return fs.readFileSync(file, "utf8").trim(); } catch { return "?"; } };
+      for (const pid of pids.slice(0, 3)) {
+        const threads = fs.readdirSync(`/proc/${pid}/task`).map((id) => `${read(`/proc/${pid}/task/${id}/comm`)} ${read(`/proc/${pid}/task/${id}/wchan`)}`);
+        console.log(`threads of tab process ${pid}: ${threads.join(", ")}`);
+      }
     } catch {
       /* no ps here: the page and its script are enough to start from */
     }
