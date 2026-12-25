@@ -834,7 +834,7 @@ export function ModelPicker({ models, value, onValueChange, thinking }: ModelPic
       trigger={
         <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" className={compact ? "px-2!" : undefined} aria-label={`Model: ${value}${level ? `, thinking ${level}` : ""}`}>
           {chosen?.logo}
-          <span className="min-w-0 truncate">{chosen?.short ?? value}</span>
+          <span className="matter-trim min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap">{chosen?.short ?? value}</span>
           {/* A phone keeps the row for the name, the voice and Send. The level is in the menu and in the label. */}
           {level && !compact && <span className="matter-trim text-fg-muted @max-[26rem]/composer:hidden">{level}</span>}
           <ChevronDownIcon size={12} />
