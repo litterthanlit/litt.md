@@ -719,7 +719,7 @@ export function Stage(props: StageProps) {
   const [view, setView] = useState<View>("preview");
   const reveal = useReveal();
   const { title, caption, onReplay, replayLabel = "Replay", size = "md", align = "center", code, children, slot } = inWorldOf(props, world);
-  const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
+  const place = align === "center" ? "place-items-center" : align === "start" ? "items-start justify-items-center" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
   if (preview === "mosaic") return <MosaicPiece title={title} size={size} place={place} onReplay={onReplay} replayLabel={replayLabel}>{children}</MosaicPiece>;
 

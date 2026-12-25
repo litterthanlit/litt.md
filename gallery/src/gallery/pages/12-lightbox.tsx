@@ -87,7 +87,7 @@ function ShapesDemo() {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>
-      <ul aria-label="Field studies, mixed shapes" className="flex w-full max-w-3xl flex-wrap items-end gap-4">
+      <ul aria-label="Field studies, mixed shapes" className="flex w-full max-w-3xl flex-wrap items-end justify-center gap-4">
         {MIXED.map((photo, i) => (
           <li key={photo.alt} className={i === 1 ? "w-full sm:w-72" : "w-32 sm:w-40"}>
             <Media src={photo.src} srcSet={photo.srcSet} sizes={i === 1 ? "(min-width: 40rem) 18rem, 100vw" : "10rem"} alt={photo.alt} ratio="auto" onOpen={() => setOpen(i)} />
@@ -125,7 +125,6 @@ export default function LightboxPage() {
       <Stage
         title="A set of images"
         tier="expressive"
-        align="start"
         code="GridDemo"
         byWorld={{ flat: { demo: <SpringGridDemo />, title: "A series on the site", code: "SpringGridDemo" } }}
         caption="Press an image. It rises by the travel token and settles from 0.98 on the expressive tier, on the canvas at 97%, so the page behind is a trace and the image is the only surface. Use the arrow keys, Previous and Next, or on a phone swipe it; the next one fades in from the side it comes from on the responsive tier. Esc, Close or a click around the image closes it, and focus goes back to the one you pressed."
@@ -136,7 +135,6 @@ export default function LightboxPage() {
       <Stage
         title="Images of their own shape"
         tier="responsive"
-        align="start"
         code="ShapesDemo"
         caption="Upright, wide and square in one set. Each is as large as the screen allows at its own shape, and the frame keeps the hairline and the surface radius. These pass no width and height, so each frame takes its shape when the image loads; pass them when you know them and the frame has it from the start. This set opens on the responsive tier, as it would where the view has already had its moment."
       >
