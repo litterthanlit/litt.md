@@ -43,6 +43,8 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
   const undone = n - head;
   const at = (i: number) => checkpoints[i];
 
+  const list = useRef<HTMLDivElement>(null);
+
   const move = (to: number) => {
     const i = Math.min(n - 1, Math.max(0, to));
     setPick(i);
@@ -56,6 +58,8 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
     if (!undoing) return;
     play("key-down");
     setHead(pick + 1);
+    /* Rewind goes disabled under the hand, and Redo leaves: the turns take the focus. */
+    list.current?.focus({ preventScroll: true });
     setLive(`Rewound ${turnsIn(undoing)}.`);
     onRewind?.(undoing);
   };
@@ -64,6 +68,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
     if (!undone) return;
     play("key-down");
     setHead(n);
+    list.current?.focus({ preventScroll: true });
     setPick(n - 1);
     setLive(`Redid ${turnsIn(undone)}.`);
     onRedo?.(undone);
@@ -123,6 +128,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
       </div>
 
       <div
+        ref={list}
         role="listbox"
         tabIndex={0}
         aria-labelledby={`${uid}-title`}
