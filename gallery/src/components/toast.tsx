@@ -5,7 +5,8 @@
  * - <Toaster> is a provider plus a portal. Mount it once around the part of the app that fires toasts; children call
  *   useToast(). A bare toast() also works and routes to the Toaster mounted last.
  * - `mark` says what happened ("done", "working", "failed", "needs-you") as a shape and colour before the words, in a body
- *   that draws one (Matte). The words still say it. toast.error is "failed" unless told otherwise.
+ *   that draws one (Matte). The words still say it, and "needs-you" names the card "Needs you" and is spoken before
+ *   the message, unless the message says so itself. toast.error is "failed" unless told otherwise.
  * - `toast({ message, action })`: the message is one line (it wraps to two at most). The action is one small button, such as
  *   Undo; give it `keys: "⌘Z"` and the key shows beside the label and presses it while the toast is up (never from inside a
  *   text field, which keeps its own undo).
@@ -302,15 +303,20 @@ function useAnnouncer() {
   return { status, announce };
 }
 
+/** What a toast is, when its message may not say: an error, or something that waits on you. */
+const kindOf = (item: ToastItem) => (item.error ? "Error" : item.mark === "needs-you" ? "Needs you" : undefined);
+
 /* The message, read as a sentence, then the action and its key when there is one. */
-function spoken(words: HTMLElement, action?: { label: string; keys?: string }, error?: boolean): string {
+function spoken(words: HTMLElement, action?: { label: string; keys?: string }, kind?: string): string {
   const said = [...words.children]
     .map((el) => el.textContent?.trim() ?? "")
     .filter(Boolean)
     .map((line) => (/[.!?…]$/.test(line) ? line : line + "."))
     .join(" ");
   const heard = action ? said + " " + action.label + (action.keys ? ", " + action.keys : "") + "." : said;
-  return error ? "Error. " + heard : heard;
+  /* "Halo needs you" already says it. */
+  if (!kind || (kind === "Needs you" && /\bneeds you\b/i.test(said))) return heard;
+  return kind + ". " + heard;
 }
 
 function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
@@ -579,7 +585,7 @@ function ToastView({
   }, [item.id, onMeasure]);
 
   useEffect(() => {
-    if (words.current) onAnnounce(item.id, spoken(words.current, item.action, item.error));
+    if (words.current) onAnnounce(item.id, spoken(words.current, item.action, kindOf(item)));
   }, [item.id, item.action, item.error, onAnnounce]);
 
   /* A finger resting on a toast holds its clock, so it never leaves under the thumb. */
@@ -632,8 +638,8 @@ function ToastView({
         ...drag.panel,
         "data-toast-id": item.id,
         "data-toast-kind": item.error ? "error" : undefined,
-        role: item.error ? "group" : undefined,
-        "aria-label": item.error ? "Error" : undefined,
+        role: kindOf(item) ? "group" : undefined,
+        "aria-label": kindOf(item),
         tabIndex: -1,
         inert: away,
         style: drag.panel.style,
