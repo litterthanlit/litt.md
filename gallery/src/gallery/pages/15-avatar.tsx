@@ -326,7 +326,7 @@ export default function AvatarPage() {
             demo: <CompanyInboxDemo />,
             code: "CompanyInboxDemo",
             caption:
-              "Five senders, all companies. Stripe, Brex and Vercel show their own marks on white. Ramp and Sidebar Weekly have none here, so each is a quiet grey initial. The name is written beside each, so the avatar is hidden from screen readers.",
+              "Five senders, all companies. Stripe, Brex and Vercel show their own marks. Ramp and Sidebar Weekly have none here, so each is a quiet grey initial. The name is written beside each, so the avatar is hidden from screen readers.",
           },
           flat: {
             demo: <RepliesDemo />,
