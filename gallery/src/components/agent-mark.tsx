@@ -1,13 +1,13 @@
 /**
- * AgentMark, a Depth part with a Device body (worlds/device/agent-mark.tsx, a halftone screen) (skills/matter-ui/taste/
+ * AgentMark, a Depth part with a Device body (worlds/device/agent-mark.tsx, the glyph as a halftone) (skills/matter-ui/taste/
  * matter-principles.md, Flat): one playful agent glyph in its own traditional Japanese colour, with six states (idle,
  * thinking, working, waiting, done, sorry), seven phases of work (searching, organizing, reasoning, planning, building,
  * running, writing) that are states of the same mark, and sizes from 16 to 112px.
  *
  * - A phase is a state: reasoning and planning move as thinking does, the other five as working does. It says what the
  *   agent is doing; the words for it (a sentence, "3 of 8") belong beside the mark, in your own row, and the steps are a Plan.
- * - Device draws the same states as a halftone form on a small dot-matrix screen: the colours are Depth's, so Device has
- *   none, and the agent is named by the label.
+ * - Device prints the same glyph in ink dots: the colours are Depth's, so Device keeps only the state marks (a yellow
+ *   dot, a green check, a red cross).
  * - Eight agents, eight glyphs, eight colours from a traditional Japanese palette (Vesper / Ruri, Oriel / Sumire,
  *   Rill / Shu, Admiral / Wakatake, Crocus / Asagi, Moss / Moegi, Dawn / Yamabuki, Equinox / Tsutsuji). Each agent's
  *   colour only ever marks that agent; Beni is reserved for sorry.

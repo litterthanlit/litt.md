@@ -22,9 +22,17 @@ const look = {
   bay: "max-sm:min-h-[calc(var(--control-md)-4px)] max-sm:min-w-min max-sm:grow",
 };
 
+/* A long row (more names than one line can hold) stands in rows of four, two on a phone, so no name is ever cut into the next. */
+const long = {
+  track: "grid-flow-row! h-auto grid-cols-4 gap-y-0.5 max-sm:grid-cols-2",
+  key: "px-3 text-small whitespace-nowrap",
+  bay: "min-h-[calc(var(--control-md)-4px)] min-w-0",
+};
+
 /** Device, the keys: a row of keys in one well, the chosen one latched down with its lamp lit. */
 export function SegmentedDeviceBody({ label, name, value, options, disabled, className, select }: SegmentedBodyProps) {
   const { play } = useSound();
+  const fit = options.length > 6 ? long : look;
   return (
     <fieldset data-body="device" disabled={disabled} className={"m-0 w-fit min-w-0 max-w-full border-0 p-0 " + className}>
       <legend className="sr-only">{label}</legend>
@@ -32,7 +40,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
         className={
           "relative grid-flow-col auto-cols-fr items-stretch overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border forced-colors:p-px " +
           "grid w-full " +
-          look.track
+          fit.track
         }
       >
         {options.map((o) => {
@@ -43,7 +51,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
               key={o.value}
               className={
                 "group/key matter-target relative grid select-none [-webkit-tap-highlight-color:transparent] " +
-                look.bay + " " +
+                fit.bay + " " +
                 (off ? "cursor-not-allowed" : "cursor-pointer")
               }
             >
@@ -63,7 +71,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
                 data-press={off ? "off" : undefined}
                 className={
                   "matter-press relative mb-0.5 flex items-center justify-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
-                  look.key +
+                  fit.key +
                   (off
                     ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
                     : selected

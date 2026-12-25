@@ -479,13 +479,16 @@
   --device-warning: #15171a;
   --device-danger: #981a20;
   --device-info: #2e3238;
-  --device-status-warning-mark: #121418;
+  /* The four state marks are the only colour a state gets (Nick, "all yes"): yellow waits on you, blue works, green is
+     done, red failed. Yellow cannot hold 3:1 on the body by itself, so it carries a darker edge. */
+  --device-status-warning-mark: #f5b400;
+  --device-status-warning-edge: #936a00;
   --device-status-warning-fill: #e4e5e8;
-  --device-status-success-mark: #3f434a;
+  --device-status-success-mark: #16834a;
   --device-status-success-fill: #ececef;
-  --device-status-danger-mark: #981a20;
+  --device-status-danger-mark: #d93036;
   --device-status-danger-fill: #f4e1e2;
-  --device-status-info-mark: #555860;
+  --device-status-info-mark: #0b72e7;
   --device-status-info-fill: #e8e9ec;
   --device-data-blue: #121418;
   --device-data-blue-text: #34383e;
@@ -953,6 +956,9 @@
   --device-accent-blue-text: #0034cc;
   --device-danger: #93191f;
   --device-status-danger-mark: #93191f;
+  --device-status-success-mark: #11693b;
+  --device-status-info-mark: #0958b8;
+  --device-status-warning-edge: #7a5800;
   --device-focus-blue: #0850ee;
   /* The darkest the grain paints the foot of the body, read off the screen: outlines are measured on this. */
   --device-plate-painted: #bcbdbf;
@@ -1145,13 +1151,14 @@
   --device-warning: #f4f5f6;
   --device-danger: #ff8a84;
   --device-info: #a3a7ae;
-  --device-status-warning-mark: #f4f5f6;
+  --device-status-warning-mark: #f5b400;
+  --device-status-warning-edge: transparent;
   --device-status-warning-fill: #383b41;
-  --device-status-success-mark: #c9ccd2;
+  --device-status-success-mark: #3fc47e;
   --device-status-success-fill: #2e3136;
-  --device-status-danger-mark: #ff8a84;
+  --device-status-danger-mark: #ff7a7d;
   --device-status-danger-fill: #3d1d20;
-  --device-status-info-mark: #b6b9c0;
+  --device-status-info-mark: #5ea6ff;
   --device-status-info-fill: #31343a;
   --device-data-blue: #9a9ea5;
   --device-data-blue-text: #a3a7ae;
@@ -1737,13 +1744,14 @@
     --device-warning: #f4f5f6;
     --device-danger: #ff8a84;
     --device-info: #a3a7ae;
-    --device-status-warning-mark: #f4f5f6;
+    --device-status-warning-mark: #f5b400;
+    --device-status-warning-edge: transparent;
     --device-status-warning-fill: #383b41;
-    --device-status-success-mark: #c9ccd2;
+    --device-status-success-mark: #3fc47e;
     --device-status-success-fill: #2e3136;
-    --device-status-danger-mark: #ff8a84;
+    --device-status-danger-mark: #ff7a7d;
     --device-status-danger-fill: #3d1d20;
-    --device-status-info-mark: #b6b9c0;
+    --device-status-info-mark: #5ea6ff;
     --device-status-info-fill: #31343a;
     --device-data-blue: #9a9ea5;
     --device-data-blue-text: #a3a7ae;
@@ -3026,11 +3034,11 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
-  --status-warning-edge: transparent;
+  --status-warning-edge: var(--device-status-warning-edge);
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--device-status-success-fill);
   --status-danger-mark: var(--device-status-danger-mark);
   --status-danger-fill: var(--device-status-danger-fill);
