@@ -332,7 +332,7 @@ export default function ChartPage() {
         <NarrowDemo />
       </Stage>
 
-      <TryIt of="Chart" component={Chart} props={{ label: "Median build time, last 14 days", labels: DAYS, series: [{ name: "Build time", values: BUILD }], className: "w-full max-w-3xl" }} controls={["label"]} />
+      <TryIt lead={false} of="Chart" component={Chart} props={{ label: "Median build time, last 14 days", labels: DAYS, series: [{ name: "Build time", values: BUILD }], className: "w-full max-w-3xl" }} controls={["label"]} />
     </Page>
   );
 }

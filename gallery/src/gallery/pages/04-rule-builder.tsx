@@ -693,6 +693,7 @@ export default function RuleBuilderPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="RuleBuilder"
         component={RuleBuilder}
         props={{ label: "Expense approval", fields: EXPENSE_FIELDS, defaultValue: POLICY, className: "w-full max-w-2xl" }}

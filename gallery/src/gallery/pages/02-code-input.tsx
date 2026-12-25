@@ -168,7 +168,7 @@ export default function CodeInputPage() {
         <PairingDemo />
       </Stage>
 
-      <TryIt of="CodeInput" component={CodeInput} props={{ label: "Sign-in code" }} controls={["label", "length", "disabled"]} />
+      <TryIt of="CodeInput" component={CodeInput} props={{ label: "Enter the code we sent to ana@ink.studio" }} controls={["label", "length", "disabled"]} />
     </Page>
   );
 }

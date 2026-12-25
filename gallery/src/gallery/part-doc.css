@@ -62,11 +62,9 @@
       &:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
       @media (hover: hover) { &:hover { color: var(--doc-accent); } }
     }
-    [data-try-toggle] svg { transition: rotate var(--dur-responsive) var(--ease-responsive); }
-    [data-try-toggle][aria-expanded=true] svg { rotate: 180deg; }
   }
 
-  > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"], [aria-labelledby="try-it"] {
+  > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"] {
     h2 { margin: 0; color: var(--doc-ink); font-size: var(--doc-head); font-weight: var(--doc-weight); line-height: 1.25; }
     p:not(.matter-raised *) { color: var(--doc-muted); font-size: 16px; line-height: 1.5; }
   }
@@ -150,10 +148,9 @@
   }
   [data-jump] a, [data-demo-tools] > button { border-radius: 999px; }
   [data-demo-box] .matter-paper:not([data-depth-part]):not([data-depth-surface="paper"]) { box-shadow: var(--flat-panel-lift); }
-  [aria-labelledby="try-it"] .matter-raised { background: var(--doc-paper); box-shadow: var(--flat-panel-lift); }
 }
 
-/* Plain's press is a line under the words, 3px in tokens.css. Try it's Give (docs/knobs.tsx) changes it on its stage
+/* Plain's press is a line under the words, 3px in tokens.css. The Give knob (docs/knobs.tsx) changes it on its stage
    alone: an earlier layer is the one whose !important wins. */
 @layer base {
   [data-knob-line] :is(.matter-press, .matter-target):is(:active, [data-knob-active]) {

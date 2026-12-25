@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { Tag } from "@/components/tag";
+import { useMaterial } from "@/motion";
 import { CodeBlock } from "../docs/code-block";
 import { pages } from "../registry";
 import { PageTitle, type PageMeta } from "../kit";
@@ -63,6 +64,8 @@ function Items({ names }: { names: string[] }): ReactNode {
 }
 
 function ReleaseSection({ release }: { release: Release }) {
+  /* In Matte yellow means something needs you. */
+  const matte = useMaterial() === "matte";
   const id = `release-${release.version.replaceAll(".", "-")}`;
   const when = new Date(release.date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
@@ -84,7 +87,7 @@ function ReleaseSection({ release }: { release: Release }) {
         {release.entries.map((e, i) => (
           <li key={i} className="grid gap-3 py-4 sm:grid-cols-[6rem_1fr] sm:gap-6">
             <span>
-              <Tag status={KIND_STATUS[e.kind]}>{KIND_LABEL[e.kind] ?? e.kind}</Tag>
+              <Tag status={matte && e.kind === "removed" ? undefined : KIND_STATUS[e.kind]}>{KIND_LABEL[e.kind] ?? e.kind}</Tag>
             </span>
             <div className="grid gap-2">
               <p className="text-body text-fg-muted">

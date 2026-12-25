@@ -11,6 +11,7 @@ import type { TagBodyProps, TagStatus } from "@/components/tag";
 
 const MARK: Record<TagStatus, string> = {
   success: "bg-success-mark",
+  info: "bg-info-mark",
   warning: "bg-warning-mark",
   danger: "bg-danger-mark",
   neutral: "bg-fg-subtle",

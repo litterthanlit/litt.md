@@ -60,7 +60,8 @@ const projects: Project[] = [
     updated: "2026-10-10", // an ISO date shows as "10 Oct"; any other label ("2024") shows as written
     description: "The studio site on Matter UI.", // optional: one line on the card
     tags: ["Framer", "Site"], // optional
-    cover: "system", // optional: a CoverName (see list-cover.tsx); without one the card has no cover
+    image: { src: "/work/matterui.webp", alt: "" }, // optional: the card's picture, cropped to 8:5
+    // cover: "system", // or a drawn cover (see list-cover.tsx); with neither the card has no cover
   },
 ];
 
@@ -108,10 +109,10 @@ const [filter, setFilter] = useState<ProjectFilter>("all");
 
 /** What "New project" inserts, in turn. */
 const FRESH: Pick<Project, "name" | "client" | "description" | "tags">[] = [
-  { name: "Portfolio rebuild", client: "Ines Ortega", description: "A quieter case-study layout.", tags: ["Framer", "Site"] },
-  { name: "Pitch deck site", client: "Kassa", description: "The seed deck as one page.", tags: ["Landing"] },
-  { name: "Docs site", client: "Marlow Labs", description: "Guides and a changelog.", tags: ["Docs", "Site"] },
-  { name: "Case study template", client: "Matter Templates", description: "One long page, six blocks.", tags: ["Template"] },
+  { name: "Exhibition site", client: "Halden Gallery", description: "One show at a time.", tags: ["Site"] },
+  { name: "Launch page", client: "Marlow Labs", description: "One page for a dev tool.", tags: ["Landing"] },
+  { name: "Newsletter site", client: "Sidebar Weekly", description: "Every issue, easy to find.", tags: ["Site"] },
+  { name: "Type specimens", client: "Grotta Type", description: "A page for each typeface.", tags: ["Type"] },
 ];
 
 function RowsDemo() {
@@ -181,7 +182,7 @@ function CardsDemo() {
   );
 }
 
-/** Three live projects and no reviews or drafts: Review and Draft are empty. */
+/** The three live projects, so Review and Draft are empty. */
 const LIVE_ONLY = PROJECTS.filter((p) => p.status === "live");
 
 function EmptyDemo() {
@@ -303,8 +304,8 @@ function RecordingsEmptyDemo() {
 /* ---------- Flat's own (plans/024, phase 3): the posts of a small site ---------- */
 
 const POSTS: Project[] = [
-  { id: "open-water", name: "Open water", client: "Spring series", deploy: "Published 2 days ago", status: "live", updated: "2026-11-16", description: "The first of the spring series. 4 min read.", tags: ["Coast", "Long exposure"] },
-  { id: "silk", name: "Notes on a slow shutter", client: "No series yet", deploy: "Not published", status: "draft", updated: "2026-11-17", description: "How the water turns to silk. 6 min read.", tags: ["Notes"] },
+  { id: "open-water", name: "Open water", client: "Spring series", deploy: "Published 2 days ago", status: "live", updated: "2026-11-16", description: "The first of the spring series. 4 min read.", tags: ["Coast", "Water"] },
+  { id: "silk", name: "Notes on a slow brush", client: "No series yet", deploy: "Not published", status: "draft", updated: "2026-11-17", description: "How the water turns to silk. 6 min read.", tags: ["Notes"] },
   { id: "dusk-tide", name: "Dusk tide", client: "Spring series", deploy: "Published last week", status: "live", updated: "2026-11-09", description: "Twenty minutes after sunset. 3 min read.", tags: ["Coast"] },
   { id: "garden", name: "What the garden did", client: "The garden", deploy: "Published in October", status: "live", updated: "2026-10-18", description: "Buds, rust and rain. 5 min read.", tags: ["Garden"] },
   { id: "red-sun", name: "A red sun in March", client: "Spring series", deploy: "Not published", status: "draft", updated: "2026-11-12", description: "One picture and a short letter.", tags: ["Coast"] },
@@ -357,7 +358,7 @@ export default function ListPage() {
         }}
         onReplay={resetCards}
         replayLabel="Reset"
-        caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, on the same tier as the filter. Hover steps the hairline and the cover fill. The checkbox only turns the ring to the focus color."
+        caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, on the same tier as the filter. Hover firms the hairline. The checkbox only turns the ring to the focus color."
       >
         <CardsDemo key={cardsKey} />
       </Stage>

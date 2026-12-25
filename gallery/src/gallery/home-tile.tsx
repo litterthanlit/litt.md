@@ -23,6 +23,11 @@ import { scenesOf } from "./systems";
 
 /* The wall's small versions of tall and wide parts (home-small.tsx), loaded when one comes near. */
 const Small = lazy(() => import("./home-small"));
+const Still = lazy(() => import("./overlay-stills"));
+/* The one switch: on the components wall the parts below are drawn open, not as the button that opens them. Set it
+   to false to get every button back. Each id needs a drawing in overlay-stills.tsx. */
+const OVERLAYS_OPEN = true;
+const OPEN_OVERLAYS = ["dialog", "toast", "command-menu", "tooltip", "menu", "popover", "hover-card"];
 const SMALL = ["accordion", "app-shell", "checkpoints", "cohort-grid", "composer", "details", "file-changes", "form", "funnel", "header", "kbd", "legend", "list", "log-view", "message", "parallel-agents", "price", "product-card", "range-chart", "resizable", "rule-builder", "scroll-area", "shopify", "sparkline", "table", "thinking", "time-scrubber", "tree"];
 
 /* Where a page's own demo is more than a tile holds, or shows nothing at rest, the wall draws the part itself. */
@@ -122,9 +127,10 @@ export function HomeTile({ page, href, fit }: { page: PageEntry; href: string; /
   }, [on]);
   /* The side margin gives way to large text (16px, 8px at 200%), so a row that cannot wrap still fits a phone. */
   const room = "px-[clamp(8px,24px-0.5rem,16px)] pt-5 pb-1";
+  const open = OVERLAYS_OPEN && fit && OPEN_OVERLAYS.includes(page.id);
   const name = (
     <h2 className={"flex min-w-0 " + (fit ? "row-start-2" : "")}>
-      <TileName href={href}>{page.title}</TileName>
+      <TileName href={href} covers={open}>{page.title}</TileName>
     </h2>
   );
   return (
@@ -139,13 +145,18 @@ export function HomeTile({ page, href, fit }: { page: PageEntry; href: string; /
         onPointerDown={() => setAwake(true)}
         onFocus={() => setAwake(true)}
         style={!on && held ? { minHeight: held } : undefined}
-        className={"@container grid min-w-0 place-items-center " + (fit ? "row-start-1 h-60 overflow-clip " : "min-h-48 ") + room}
+        className={"@container grid min-w-0 place-items-center " + (fit ? "row-start-1 h-60 overflow-clip " : "min-h-48 ") + (open ? "[overflow-clip-margin:2.5rem] " : "") + room}
       >
         {mounted && (
           <Activity mode={on ? "visible" : "hidden"}>
             <StillMotion active={!awake}>
               <Fit><div data-tile-part="" className="grid w-full min-w-0 place-items-center [&>*]:min-w-0 [&>*]:max-w-[min(100%,20rem)]">
-                {OWN[page.id] ?? (
+                {open ? (
+                  /* A dialog's shadow is made to fall over a whole page. In a tile it greys the ground and the name, so it takes a popover's. */
+                  <div aria-hidden="true" inert data-overlay-still="" className="[--matte-modal-shadow:var(--matte-pop-shadow)] [--shadow-modal:var(--shadow-float)] pointer-events-none grid w-full min-w-0 justify-items-center">
+                    <Suspense fallback={null}><Still id={page.id} /></Suspense>
+                  </div>
+                ) : OWN[page.id] ?? (
                   <PreviewContext.Provider value="tile">
                     <Suspense fallback={null}>
                       <page.Component />
@@ -162,11 +173,11 @@ export function HomeTile({ page, href, fit }: { page: PageEntry; href: string; /
   );
 }
 
-function TileName({ href, children }: { href: string; children: ReactNode }) {
+function TileName({ href, covers, children }: { href: string; /** The whole tile presses it, where there is nothing else in it to press. */ covers?: boolean; children: ReactNode }) {
   return (
     <a
       href={href}
-      className="matter-target relative mx-4 mb-2 flex min-h-8 items-center justify-self-start rounded-control text-small font-normal text-fg-muted select-none [-webkit-tap-highlight-color:transparent] hover:text-fg hover:underline underline-offset-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:min-h-11"
+      className={(covers ? "after:absolute after:inset-0 after:rounded-surface " : "matter-target relative ") + "mx-4 mb-2 flex min-h-8 items-center justify-self-start rounded-control text-small font-normal text-fg-muted select-none [-webkit-tap-highlight-color:transparent] hover:text-fg hover:underline underline-offset-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:min-h-11"}
     >
       {children}
     </a>
@@ -199,7 +210,7 @@ export function HomeLead({ world, href, fit }: { world: Material; href: string; 
         onPointerEnter={(e) => e.pointerType !== "touch" && setAwake(true)}
         onPointerDown={() => setAwake(true)}
         onFocus={() => setAwake(true)}
-        className={"@container grid min-w-0 place-items-center px-4 " + (fit ? "min-h-134 pt-3 pb-1" : "min-h-140 pt-7 pb-2")}
+        className={"@container grid min-w-0 place-items-center px-4 " + (fit ? "min-h-134 pt-3 pb-1" : "min-h-133 pt-3 pb-2 sm:min-h-140 sm:pt-7")}
       >
         <StillMotion active={!awake}>
           <div data-tile-part="" className="grid w-full max-w-md min-w-0 [&>*]:w-full [&>*]:justify-self-center">

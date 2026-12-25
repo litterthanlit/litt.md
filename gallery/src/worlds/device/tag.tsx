@@ -4,7 +4,7 @@
  * - A plate (--block with --plate-lift; `data-part="plate"`) at the control radius, 24px tall, the word in --fg-muted
  *   as a legend (matter-legend: --label-case, --label-tracking, --engrave).
  * - A status tag adds the chip's glyph before the word (`data-part="light"`), never green or amber: success an ink dot
- *   (ready), warning an orange dot (a hand needed, the one place orange is a lamp), danger a red square (a fault, the
+ *   (ready), info a dot in the info colour (under way), warning an orange dot (a hand needed, the one place orange is a lamp), danger a red square (a fault, the
  *   stop's shape so it never reads as a run), neutral an unlit dot. The word still says the status (R5); the glyph is
  *   aria-hidden. The orange dot carries a rim of the orange darkened 40%, so its edge holds 3:1 on the light plate,
  *   where the orange alone does not.
@@ -16,6 +16,7 @@ import type { TagBodyProps, TagStatus } from "@/components/tag";
 /* The chip's glyphs: a dot is round, a fault is the stop's square. */
 const LAMP: Record<TagStatus, string> = {
   success: "rounded-pill bg-lamp-on",
+  info: "rounded-pill bg-info-mark",
   warning: "rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)]",
   danger: "rounded-none bg-signal shadow-[0_0_0.45em_var(--signal)]",
   neutral: "rounded-pill bg-lamp-off shadow-(--lamp-recess)",
