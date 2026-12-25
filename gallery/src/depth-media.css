@@ -184,7 +184,8 @@
         translate: 0 -2px;
         background-image: var(--flat-glass-hover);
         /* A firmer edge than a button's: its neighbours are grey, so on white the plain lift is lost. */
-        box-shadow: var(--flat-glass-lift), 0 0 0 1px rgba(0, 0, 0, 0.14), 0 3px 6px -1px rgba(0, 0, 0, 0.22);
+        --firm: light-dark(var(--fg), transparent);
+        box-shadow: var(--flat-glass-lift), 0 0 0 1px color-mix(in oklab, var(--firm) 14%, transparent), 0 3px 6px -1px color-mix(in oklab, var(--firm) 22%, transparent);
       }
       [role="gridcell"] button[aria-pressed=true]:hover::before {
         background-image: var(--flat-glass-primary-hover);

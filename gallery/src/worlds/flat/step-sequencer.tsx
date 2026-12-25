@@ -149,7 +149,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
       setStop({ r, c });
       if (paged) setPage(Math.floor(c / PAGE));
     });
-    cells.current.get(`${r}:${c}`)?.focus({ preventScroll: true });
+    cells.current.get(`${r}:${c}`)?.focus();
   };
 
   const setTempo = useCallback((n: number) => setBpm(Math.min(BPM.max, Math.max(BPM.min, Math.round(n)))), []);
