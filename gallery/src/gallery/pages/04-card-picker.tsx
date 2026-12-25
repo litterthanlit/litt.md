@@ -23,10 +23,10 @@ export const docs: PageDocs = {
   exports: ["CardPicker", "CoverPicker"],
   usage: `import { useState } from "react";
 import { CardPicker } from "@/components/card-picker";
-import { BoxIcon, PinIcon, ZapIcon } from "@/components/icons";
 
 const [delivery, setDelivery] = useState<string | null>(null);
 
+// An option can also have a picture: an icon, a logo or a small image.
 <CardPicker
   legend="Delivery"
   name="delivery"
@@ -34,9 +34,9 @@ const [delivery, setDelivery] = useState<string | null>(null);
   onValueChange={setDelivery}
   className="max-w-md"
   options={[
-    { value: "standard", label: "Standard", description: "Thursday", detail: "Free", picture: <BoxIcon /> },
-    { value: "express", label: "Express", description: "Tomorrow by noon", detail: "$12", picture: <ZapIcon /> },
-    { value: "pickup", label: "Pick up", description: "Today, at Bay Street", detail: "Free", picture: <PinIcon /> },
+    { value: "standard", label: "Standard", description: "Thursday", detail: "Free" },
+    { value: "express", label: "Express", description: "Tomorrow by noon", detail: "$12" },
+    { value: "pickup", label: "Pick up", description: "Today, at Bay Street", detail: "Free" },
   ]}
 />`,
   use: [
