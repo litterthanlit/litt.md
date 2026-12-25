@@ -21,7 +21,8 @@ export const docs: PageDocs = {
   exports: ["Distribution"],
   usage: `import { Distribution } from "@/components/distribution";
 
-// The default says each part as a share of the whole.
+// Each part is said as a share of the whole; pass format to say it in your own unit.
+// More than four parts fold the smallest into Other.
 <Distribution
   label="Readers by browser"
   parts={[
@@ -30,13 +31,6 @@ export const docs: PageDocs = {
     { name: "Firefox", value: 640 },
     { name: "Edge", value: 410 },
   ]}
-/>
-
-// Say the values in your own unit. More than four parts fold the smallest into Other.
-<Distribution
-  label="Storage by project"
-  parts={projects.map((p) => ({ name: p.name, value: p.gigabytes }))}
-  format={(value) => \`\${value.toFixed(1)} GB\`}
 />`,
   use: [
     "A whole that divides into a few parts, where the biggest share is the answer: readers by browser, storage by project, spend by plan.",

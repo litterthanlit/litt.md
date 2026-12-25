@@ -35,7 +35,7 @@ export const docs: PageDocs = {
   components: ["icons"],
   exports: ["SearchIcon", "StatusIcon"],
   usage: `import { Button } from "@/components/button";
-import { AlertIcon, SettingsIcon, ShareIcon } from "@/components/icons";
+import { AlertIcon, SearchIcon, SettingsIcon, ShareIcon } from "@/components/icons";
 
 // Beside a label. The button sizes it and sets the gap.
 <Button icon={<ShareIcon />}>Share</Button>

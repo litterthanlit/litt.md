@@ -24,27 +24,24 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { FileBrowser, WaveformGlyph, WaveformPreview, type FileItem } from "@/components/file-browser";
 
-const takes: (FileItem & { seed: number; spec: string })[] = [
-  { id: "1188", name: "take_1188.wav", icon: <WaveformGlyph seed={1188} />, meta: "0:04", lengthSec: 4, seed: 1188, spec: "0:04 · 48 kHz · 24 bit · Mono" },
-  { id: "1191", name: "take_1191.wav", icon: <WaveformGlyph seed={1191} />, meta: "0:03", lengthSec: 3, seed: 1191, spec: "0:03 · 48 kHz · 24 bit · Mono" },
+const takes: FileItem[] = [
+  { id: "1188", name: "take_1188.wav", icon: <WaveformGlyph seed={1188} />, meta: "0:04", lengthSec: 4 },
+  { id: "1191", name: "take_1191.wav", icon: <WaveformGlyph seed={1191} />, meta: "0:03", lengthSec: 3 },
 ];
 
-export function SessionFiles() {
-  const [selected, setSelected] = useState("1191");
-  const [previewing, setPreviewing] = useState(true);
-  return (
-    <FileBrowser
-      path={["Library", "Session 12"]}
-      items={takes}
-      value={selected}
-      onChange={setSelected}
-      previewing={previewing}
-      onPreviewChange={setPreviewing}
-      noun="take"
-      renderPreview={(item) => <WaveformPreview seed={item.seed} name={item.name} spec={item.spec} />}
-    />
-  );
-}`,
+const [selected, setSelected] = useState<string | null>("1191");
+const [previewing, setPreviewing] = useState(true);
+
+<FileBrowser
+  path={["Library", "Session 12"]}
+  items={takes}
+  value={selected}
+  onChange={setSelected}
+  previewing={previewing}
+  onPreviewChange={setPreviewing}
+  noun="take"
+  renderPreview={(item) => <WaveformPreview seed={Number(item.id)} name={item.name} spec="48 kHz · 24 bit · Mono" />}
+/>`,
   use: [
     "Browsing session recordings, diffs, or workspace files where an inline Quick Look preview beats opening a separate dialog.",
     "Hardware-styled Device workspaces that keep path, list, preview, and footer micro-keycaps straight on the body, parted by hairlines.",

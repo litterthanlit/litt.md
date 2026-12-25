@@ -30,7 +30,7 @@ const [ease, setEase] = useState<CubicBezier>([0.2, 0.7, 0.3, 1]);
   label="Hero exit"
   value={ease}
   onValueChange={setEase}
-  onValueCommit={(c) => saveEase(toCubicBezier(c))}
+  onValueCommit={(c) => console.log(toCubicBezier(c))}
   defaultMark={[0.2, 0.7, 0.3, 1]}
   duration={480}
 />`,

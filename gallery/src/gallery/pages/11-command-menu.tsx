@@ -44,7 +44,7 @@ export const docs: PageDocs = {
   exports: ["CommandMenu", "useCommandShortcut", "CommandPanel"],
   usage: `import { useState } from "react";
 import { Button } from "@/components/button";
-import { CommandMenu, CommandPanel, useCommandShortcut, type CommandGroup } from "@/components/command-menu";
+import { CommandMenu, useCommandShortcut, type CommandGroup } from "@/components/command-menu";
 import { SearchIcon } from "@/components/icons";
 
 /* A group is { id, heading, items, kind? }. An item is { id, label, icon?, shortcut?, disabled? }.
@@ -52,32 +52,23 @@ import { SearchIcon } from "@/components/icons";
 const groups: CommandGroup[] = [
   { id: "recent", heading: "Recent", kind: "recent", items: [{ id: "billing", label: "Open billing settings" }] },
   { id: "go", heading: "Go to", items: [{ id: "invoices", label: "Invoices", shortcut: "G I" }] },
-  { id: "actions", heading: "Actions", items: [{ id: "new", label: "New project", shortcut: "N" }] },
   { id: "docs", heading: "Docs", kind: "fallback", items: [{ id: "search-docs", label: "Search the docs for" }] },
 ];
 
-function Search() {
-  const [open, setOpen] = useState(false);
-  /* A shortcut or a key opens it at once; a click animates it. The menu tells which by itself. */
-  useCommandShortcut(() => setOpen((o) => !o));
-  return (
-    <>
-      <Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>
-        Search
-      </Button>
-      <CommandMenu
-        open={open}
-        onOpenChange={setOpen}
-        groups={groups}
-        placeholder="Search commands"
-        onSelect={(item, query) => (item.id === "search-docs" ? searchDocs(query) : run(item.id))}
-      />
-    </>
-  );
-}
+const [open, setOpen] = useState(false);
+/* A shortcut or a key opens it at once; a click animates it. The menu tells which by itself. */
+useCommandShortcut(() => setOpen((o) => !o));
 
-{/* Without the dialog: CommandPanel inside a surface you provide. */}
-<CommandPanel groups={groups} query={query} onQueryChange={setQuery} onSelect={(item) => run(item.id)} />`,
+<Button icon={<SearchIcon />} keys="⌘K" onClick={() => setOpen(true)}>Search</Button>
+<CommandMenu
+  open={open}
+  onOpenChange={setOpen}
+  groups={groups}
+  placeholder="Search commands"
+  onSelect={(item, query) => console.log(item.id, query)}
+/>
+
+// Without the dialog, CommandPanel goes inside a surface you provide.`,
   use: [
     "Jumping to any page, project or action from the keyboard, when a nav cannot hold them all.",
     "A phone layout that hides the nav. The command menu can hold those pages.",

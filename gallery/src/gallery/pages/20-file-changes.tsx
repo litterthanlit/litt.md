@@ -24,26 +24,17 @@ export const docs: PageDocs = {
   exports: ["FileChanges"],
   usage: `import { useState } from "react";
 import { FileChanges, type FileChange, type FileDecision } from "@/components/file-changes";
-import { ToolCall } from "@/components/tool-call";
 
 // The decisions are yours: hold the changes in state and set each one's state in onDecide.
-const [changes, setChanges] = useState<FileChange[]>(turn.changes); // every state "pending" at first
-const decide = (ids: string[], decision: FileDecision) => {
+const [changes, setChanges] = useState<FileChange[]>([
+  { id: "layout", path: "src/app/layout.tsx", kind: "modified", added: 1, removed: 1, state: "pending", diff: "-import \\"./inter.css\\";\\n+import \\"./geist.css\\";" },
+  { id: "fonts", path: "src/app/geist.css", kind: "added", added: 12, removed: 0, state: "pending" },
+]);
+const decide = (ids: string[], decision: FileDecision) =>
   setChanges((all) => all.map((c) => (ids.includes(c.id) ? { ...c, state: decision } : c)));
-  decision === "kept" ? repo.keep(ids) : repo.revert(ids);
-};
 
 // The end of a turn: every file, Keep all and Undo all.
-<FileChanges changes={changes} onDecide={decide} />
-
-// An edit call: its one file as the call's children, no header (the call's row says the rest).
-<ToolCall action="Edited" target="src/app/layout.tsx" result="+2 −2">
-  <FileChanges changes={[layout]} onDecide={decide} summary={false} />
-</ToolCall>
-
-// A review screen: diffs load when a row opens.
-<FileChanges changes={changes} onDecide={decide}
-  onOpenChange={(change, open) => open && !change.diff && loadDiff(change.id)} />`,
+<FileChanges changes={changes} onDecide={decide} />`,
   use: [
     "An agent changed files and the person should decide whether to keep them: a fix, a refactor, a migration. One row per file says what happened in words and figures, and Keep and Undo sit on the row.",
     "The end of a turn reviews every file. The header counts the files and the lines, says what is left to review, and offers Keep all and Undo all, which act on the files still pending only.",

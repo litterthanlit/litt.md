@@ -21,39 +21,24 @@ export const docs: PageDocs = {
   exports: ["Conversation", "Message", "MessageText", "MessageActions"],
   usage: `import { Conversation, Message, MessageText, MessageActions } from "@/components/message";
 
-// The conversation scrolls inside its own height. Mark it busy while the agent answers.
-<div className="flex h-dvh flex-col">
-  <Conversation label="Conversation with Matter" busy={answering} className="flex-1">
-    <Message from="user">Why did the Halo site build fail this morning?</Message>
+const answer = "The build stopped on a missing font file. I moved the site to Geist.";
 
-    <Message
-      streaming={answering}
-    >
+// The conversation scrolls inside its own height. Mark it busy, and the message streaming, while the agent answers.
+<div className="flex h-96 flex-col">
+  <Conversation label="Conversation with Matter" className="flex-1">
+    <Message from="user">Why did the Halo site build fail this morning?</Message>
+    <Message>
       {/* thinking, a plan and tool calls go here, above the answer */}
       <MessageText>{answer}</MessageText>
-      <MessageActions copyText={answer} onRetry={retry} />
+      <MessageActions copyText={answer} onRetry={() => console.log("retry")} />
+    </Message>
+    {/* A turn that stopped says so, and its Retry button calls your handler. */}
+    <Message error="The answer stopped: the connection dropped." onRetry={() => console.log("retry")}>
+      <MessageText>I checked the deploy history for the Atlas portfolio.</MessageText>
     </Message>
   </Conversation>
   {/* the Composer goes here, in a max-w-3xl column of its own */}
-</div>
-
-// MessageText styles the elements your markdown renderer produces. Hand it a string for one paragraph.
-<MessageText>
-  <p>Import Geist instead, then run <code>npm run build</code> again.</p>
-  <ul>
-    <li>Halo: 41 seconds</li>
-  </ul>
-</MessageText>
-
-// A turn that stopped says so, and its Retry button calls your handler.
-<Message error="The answer stopped: the connection dropped." onRetry={retry}>
-  <MessageText>I checked the deploy history for the Atlas portfolio.</MessageText>
-</Message>
-
-// A thread with more than two speakers shows each name, with a small Avatar beside it. Attachments are children too: elements sit above the person's bubble.
-<Message from="user" name="Ines Duarte">
-  Can you check Northwind too?
-</Message>`,
+</div>`,
   use: [
     "A chat between a person and an agent, where the answers are long and the newest turn sits at the foot.",
     "The agent works for a while and shows parts of its turn: thinking, a plan, tool calls and then the answer. They are children of one Message, so the turn is one article.",

@@ -30,9 +30,8 @@ const [voice, setVoice] = useState<PadValue>({ x: 10, y: 55 });
   y={{ label: "Tone", min: 0, max: 100, step: 5, minLabel: "Formal", maxLabel: "Casual" }}
   value={voice}
   onValueChange={setVoice}
-  onValueCommit={(v) => saveVoice(v)}
   defaultMark={{ x: 30, y: 40 }}
-  formatValue={({ x, y }) => \`\${tone(y)}, about \${20 + 2 * x} words\`}
+  formatValue={({ x, y }) => \`\${y < 50 ? "Formal" : "Casual"}, about \${20 + 2 * x} words\`}
 />`,
   use: [
     "Two settings that trade off against each other, where the position between the four edges matters more than either number: tone against length, density against contrast.",

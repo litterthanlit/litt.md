@@ -23,19 +23,19 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["input"],
   exports: ["TextField", "Input", "Textarea"],
-  usage: `import { Input, TextField, Textarea } from "@/components/input";
+  usage: `import { useState } from "react";
+import { Input, TextField } from "@/components/input";
 import { Button } from "@/components/button";
 
+const [name, setName] = useState("Atelier Nord");
+
 <TextField label="Project name" hint="Shown in the dashboard." value={name} onValueChange={setName} />
-<TextField label="Work email" type="email" error="Enter a full address, like nina@halo.studio." />
 
 // An inline form: no visible label, so the input gets an aria-label.
-<form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={send}>
+<form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(e) => { e.preventDefault(); /* send it here */ }}>
   <Input type="email" aria-label="Work email" placeholder="you@studio.com" />
   <Button variant="primary" type="submit">Get the template</Button>
-</form>
-
-<Textarea label="Project brief" rows={5} hint="What you are building, and when it ships." />`,
+</form>`,
   use: [
     "One line of text: a name, an email, a slug, a domain. Use TextField, which carries the label, the hint and the error.",
     "A field beside its submit button, such as an email signup. Use the bare Input, with an aria-label.",

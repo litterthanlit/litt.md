@@ -21,6 +21,14 @@ export const meta: PageMeta = {
   block: "settings",
 };
 
+export const usage = `import { Settings } from "@/components/matter-blocks/settings";
+import { Toaster } from "@/components/matter/toast";
+
+// Mount one Toaster near the root of your app: it says when the studio is deleted.
+<Toaster>
+  <Settings />
+</Toaster>`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Settings, desktop" window>
@@ -44,7 +52,7 @@ const PHONE_CAPTION =
 
 export default function SettingsPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Toaster>
         <Stage
           title="Desktop"

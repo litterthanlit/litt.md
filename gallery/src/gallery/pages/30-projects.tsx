@@ -20,6 +20,14 @@ export const meta: PageMeta = {
   block: "projects",
 };
 
+export const usage = `import { Projects } from "@/components/matter-blocks/projects";
+import { Toaster } from "@/components/matter/toast";
+
+// Mount one Toaster near the root of your app: in Matte, archiving is undone from it.
+<Toaster>
+  <Projects />
+</Toaster>`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Projects, desktop" window>
@@ -39,7 +47,7 @@ function PhoneDemo() {
 export default function ProjectsPage() {
   const [desktop, replay] = useReplay();
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Toaster>
       <Stage
         title="Desktop"

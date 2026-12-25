@@ -23,19 +23,13 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { Pagination } from "@/components/pagination";
 
+const deploys = Array.from({ length: 57 }, (_, i) => \`Deploy \${57 - i}\`);
 // You hold the page. Pagination shows the range and reports where to go next.
 const [page, setPage] = useState(1);
-const rows = deploys.slice((page - 1) * 20, page * 20);
+const rows = deploys.slice((page - 1) * 10, page * 10);
 
-<Table label="Deploys" animateChanges>{/* the rows */}</Table>
-<Pagination
-  className="mt-4"
-  label="deploys"
-  page={page}
-  pageSize={20}
-  total={deploys.length}
-  onPageChange={setPage}
-/>`,
+<ul>{rows.map((name) => <li key={name}>{name}</li>)}</ul>
+<Pagination className="mt-4" label="deploys" page={page} pageSize={10} total={deploys.length} onPageChange={setPage} />`,
   use: [
     "A table or list has more rows than fit: deploys, invoices, clients. Show one page and say how many there are in all.",
     "Rows come from a server and each page is a request. Pagination only reports the next page, so you fetch it.",
