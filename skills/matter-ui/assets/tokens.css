@@ -2897,10 +2897,14 @@
     outline-color: transparent;
   }
   /* A boxed field takes .matter-edge, one that is a line takes .matter-rule. An error keeps its red edge. */
-  :root[data-hand="pointer"] :is(.matter-edge, .matter-rule):is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
+  :root[data-hand="pointer"] :is(.matter-edge, .matter-rule):is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus, [role="combobox"][data-state="open"]), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
     --rule: var(--field-firm);
   }
-  :root[data-hand="pointer"] .matter-edge:is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
+  /* A line drawn as the field's own border (Plain's colour field). */
+  :root[data-hand="pointer"] .matter-rule:is(:focus, [data-state="open"]):not([aria-invalid="true"]) {
+    border-bottom-color: var(--field-firm);
+  }
+  :root[data-hand="pointer"] .matter-edge:is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus, [role="combobox"][data-state="open"]), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
     outline: 1px solid var(--field-firm);
     outline-offset: -1px;
   }
@@ -3368,7 +3372,7 @@
   --selection: color-mix(in oklab, var(--focus-tone) 20%, var(--canvas));
   --selection-ink: var(--fg);
   --field-firm: var(--fg);
-  --caret: var(--focus-tone);
+  --caret: var(--fg);
   --block-wall: 0px;
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 5%);
 

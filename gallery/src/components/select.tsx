@@ -158,7 +158,7 @@ const field =
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled " +
   "disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   /* Forced colors (Windows high contrast) drops box-shadow, so the block keeps its shape with a real border. */
-  "forced-colors:border";
+  "forced-colors:border forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 /* The window sits 4px in from the block's end, top and bottom, so its corners are the block's less 4px. */
 const sizeMd = "h-control-md pl-control-pad-md pr-1 text-body";

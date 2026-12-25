@@ -24,7 +24,7 @@ const field =
   "aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)] " +
   "aria-invalid:focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--danger)_22%,transparent),inset_0_0_0_2px_var(--danger)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:shadow-none " +
-  "forced-colors:border";
+  "forced-colors:border forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 const sizeMd = "h-control-md px-3.5 text-body";
 

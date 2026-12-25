@@ -23,7 +23,7 @@ const field =
   "focus-visible:outline-none focus-visible:[--rule:var(--focus)] focus-visible:[--rule-w:2px] " +
   "aria-invalid:[--rule:var(--danger)] aria-invalid:[--rule-w:2px] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:[--rule:var(--line)] " +
-  "forced-colors:border-b";
+  "forced-colors:border-b forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 const sizeMd = "h-control-md text-body";
 

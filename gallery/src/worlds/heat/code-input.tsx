@@ -38,7 +38,7 @@ export function CodeInputHeatBody({ length, code, at, focused, disabled, error, 
             className={
               "matter-edge relative grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-none border text-h1 font-label tabular-nums " +
               "transition-[border-color,color] duration-(--dur-instant) ease-matter forced-colors:border " +
-              (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
+              (current ? " outline-(length:--focus-width) outline-solid outline-offset-(--focus-gap) outline-focus forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
               " " +
               look
             }
