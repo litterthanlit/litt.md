@@ -22,7 +22,7 @@ import { DeploymentMatteBody } from "@/worlds/matte/deployment";
 /* ----------------------------------------------------------------- data */
 
 /** The deploy. Point the links at your routes. */
-const DEPLOY = { id: "8f2ka1c", project: "Halo site", domain: "halo.studio" };
+const DEPLOY = { id: "8f2ka1c", branch: "main", project: "Halo site", domain: "halo.studio" };
 
 /** Why a build failed, in one sentence, as Matte says it. Take yours from the error. */
 const REASON = "An image is missing on the home page.";
@@ -106,6 +106,9 @@ export type DeploymentProps = {
 
 export type DeploymentBodyProps = {
   project: string;
+  /** The branch being built, and the commit. */
+  branch: string;
+  commit: string;
   /** Where it goes live. */
   domain: string;
   /** Why it failed, in one sentence. */
@@ -146,6 +149,8 @@ export function Deployment({ failsAt }: DeploymentProps) {
   return (
     <Body
       project={DEPLOY.project}
+      branch={DEPLOY.branch}
+      commit={DEPLOY.id}
       domain={DEPLOY.domain}
       reason={REASON}
       state={state}

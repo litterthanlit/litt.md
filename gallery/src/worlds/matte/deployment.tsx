@@ -15,8 +15,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { DeploymentBodyProps } from "@/blocks/deployment";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
-import { StatusIcon } from "@/components/icons";
+import { StatusIcon, WarningIcon } from "@/components/icons";
 import { BAR, IDLE, PIECE } from "./context-meter";
+import { Tray } from "./tag";
 
 /** Each state's mark: its shape, its colour, and the colour of the step it is in. */
 const MARK = {
@@ -29,7 +30,7 @@ const MARK = {
 /** How near the end of the log still counts as reading along. */
 const NEAR = 24;
 
-export function DeploymentMatteBody({ project, domain, reason, state, at, step, steps, progress, lines, cancel, redeploy, visit }: DeploymentBodyProps) {
+export function DeploymentMatteBody({ branch, commit, project, domain, reason, state, at, step, steps, progress, lines, cancel, redeploy, visit }: DeploymentBodyProps) {
   const [open, setOpen] = useState(false);
   const building = state === "Building";
   const title = building ? project : state === "Ready" ? `${project} is live` : `${project} didn't go live`;
@@ -50,6 +51,7 @@ export function DeploymentMatteBody({ project, domain, reason, state, at, step, 
             <span className="min-w-0 [overflow-wrap:anywhere]">{under}</span>
           </p>
         </div>
+        <Tray label="This build" items={[<span key="b">{branch}</span>, <span key="c" className="font-mono text-caption">{commit}</span>]} />
         <p role="status" className="sr-only">
           {building ? "" : `${title}. ${under}`}
         </p>
@@ -129,9 +131,14 @@ function Log({ lines }: Pick<DeploymentBodyProps, "lines">) {
       ) : (
         <ol className="m-0 list-none p-0 font-mono text-caption leading-6! font-normal">
           {lines.map((line, i) => (
-            <li key={line.id ?? i} className={"[overflow-wrap:anywhere] " + (line.level === "error" ? "font-title text-fg" : "text-fg")}>
-              {(line.level === "warn" || line.level === "error") && <span className="sr-only">{line.level === "warn" ? "Warning: " : "Error: "}</span>}
-              {line.text}
+            <li key={line.id ?? i} className={"-mx-2 flex items-start gap-2 rounded-[calc(var(--radius-control)-4px)] px-2 [overflow-wrap:anywhere] " + (line.level === "error" ? "bg-danger-fill text-fg" : "text-fg")}>
+              <span aria-hidden="true" className="flex h-6 w-3 shrink-0 items-center">
+                {line.level === "error" ? <StatusIcon status="failed" size={12} aria-hidden="true" className="text-danger-mark" /> : line.level === "warn" ? <WarningIcon size={12} className="text-warning-mark" /> : null}
+              </span>
+              <span className="min-w-0">
+                {(line.level === "warn" || line.level === "error") && <span className="sr-only">{line.level === "warn" ? "Warning: " : "Error: "}</span>}
+                {line.text}
+              </span>
             </li>
           ))}
         </ol>

@@ -27,6 +27,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { byWorld, useMaterial } from "@/motion";
 
 /** Whether someone is there. Leave it out for no dot. */
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
@@ -111,8 +112,8 @@ const DOT_FILL: Record<AvatarStatus, string> = {
 const MAX_SHOWN = 3;
 
 /** A 32-bit hash of a name: FNV-1a with a final mix. Case and outer spaces do not matter. */
-function hashOf(name: string): number {
-  let h = 2166136261;
+function hashOf(name: string, seed: number): number {
+  let h = (2166136261 ^ seed) >>> 0;
   for (const ch of name.trim().toLowerCase()) {
     h ^= ch.codePointAt(0) ?? 0;
     h = Math.imul(h, 16777619);
@@ -124,7 +125,7 @@ function hashOf(name: string): number {
 }
 
 /** A stable hue for a name, so the five hues come out about evenly. */
-const hueOf = (name: string): Hue => ORDER[hashOf(name) % ORDER.length];
+const hueOf = (name: string, seed: number): Hue => ORDER[hashOf(name, seed) % ORDER.length];
 
 /** The first letter of the first two words that have one. "@stripe.com" is S and "Ines Duarte" is ID. */
 function initialsOf(name: string): string {
@@ -165,7 +166,8 @@ export function Avatar({
   ...rest
 }: AvatarProps) {
   const size = useContext(GroupContext)?.size ?? own;
-  const tone = hueOf(name);
+  /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
+  const tone = hueOf(name, byWorld(useMaterial(), { press: 0, matte: 28 }));
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const photo = src !== undefined && src !== "" && failed !== src;

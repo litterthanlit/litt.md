@@ -19,6 +19,8 @@
  * - Corners: rows are rounded-control, and cards are rounded-surface with the cover inset 4px (concentric), and so are
  *   the chips and tags.
  */
+import { byWorld, useMaterial } from "@/motion";
+import { TRAY } from "@/worlds/matte/tag";
 import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
@@ -104,8 +106,10 @@ export function StatusTag({
   className?: string;
 }) {
   const s = STATUS[status];
+  /* Tag has no "being looked at" tone; Matte's dot for it is blue, as on its Projects page. */
+  const blue = byWorld(useMaterial(), { press: "", matte: status === "review" ? " [&>[data-status-mark]]:bg-info-mark" : "" });
   return (
-    <Tag status={s.status} className={className}>
+    <Tag status={s.status} className={className + blue}>
       {s.label}
     </Tag>
   );
@@ -248,6 +252,8 @@ export type ProjectCardProps = {
  * checkbox sits above it.
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
+  /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
+  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1.5 mb-1.5 gap-1.5 ${TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
   /* A box that nothing listens to could not be ticked, so there is none. */
   const select = onSelectedChange && (
     <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
@@ -302,7 +308,9 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         <h3 className="truncate text-body font-title text-fg">{project.name}</h3>
         {project.description && <p className="truncate text-small text-fg-subtle">{project.description}</p>}
       </div>
-      <div className="mt-auto flex flex-wrap gap-2 px-3 pt-4 pb-3">
+      {/* The tray sits low in the card and needs its own air above. */}
+      {tray && <div className="h-3 shrink-0" />}
+      <div className={"mt-auto flex flex-wrap " + (tray ? "mt-auto " + tray : "gap-2 px-3 pt-4 pb-3")}>
         <StatusTag status={project.status} />
         {project.tags?.map((t) => (
           <ProjectTag key={t}>{t}</ProjectTag>

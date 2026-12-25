@@ -7,7 +7,8 @@
  * - `format` is Intl.NumberFormat options for a numeric `value` ({ style: "unit", unit: "second" } for 41s,
  *   { style: "percent" } for 0.62). A unit is part of the format, not a separate prop. A string value is shown as given.
  * - `change` reads from before to now with the direction in words ("Up 4 since 9:00"); the arrow mark before it is drawn
- *   from the words, never a bare +4. Its colour is not a verdict: whether a change is good news is for the words.
+ *   from the words, never a bare +4. Its colour is not a verdict
+ *   unless `good` says which way is good news; only Matte then colours the arrow.
  *
  * - Bodies (proposals/worlds.md): this file resolves the state once into StatBodyProps and renders the body the
  *   material picks (byWorld). Press, here, is a calm surface (.matter-raised: hairline and top highlight, zero cast)
@@ -53,7 +54,7 @@ import { StatHeatBody } from "@/worlds/heat/stat";
 import { StatPlainBody } from "@/worlds/plain/stat";
 import { StatMatteBody } from "@/worlds/matte/stat";
 
-/** Whether a change is good news, bad news or neither, for a delta drawn outside Stat (a list row, a dashboard card). Stat itself draws every change neutral. */
+/** Whether a change is good news, bad news or neither. Stat knows only when `good` says which way is good, and only Matte colours it. */
 export type StatTone = "good" | "bad" | "neutral";
 
 const MARK: Record<StatTone, StatusTone> = { good: "success", bad: "danger", neutral: "neutral" };
@@ -67,6 +68,11 @@ export function deltaMark(delta: string, tone: StatTone): ReactNode {
   if (down) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
   return <StatusDot tone={MARK[tone]} />;
 }
+/** The tone of a change, when the app has said which way is good. Without that, or for words with no direction, neutral. */
+export function toneOf(change: string, good?: "up" | "down"): StatTone {
+  const way = /^(up|\+|increase)/i.test(change) ? "up" : /^(down|[−-]|decrease)/i.test(change) ? "down" : null;
+  return !good || !way ? "neutral" : way === good ? "good" : "bad";
+}
 const InGroup = createContext(false);
 
 export type StatProps = {
@@ -76,6 +82,8 @@ export type StatProps = {
   value: number | string;
   /** The change from before to now, with the direction in words: "Up 4 since 9:00". The arrow mark is drawn from the words. Never write a bare +4. */
   change?: string;
+  /** Which way is good news for this figure: "up" for deploys, "down" for errors or a build time. Matte then colours the change's arrow green or red; leave it out and it stays grey. */
+  good?: "up" | "down";
   /** How a numeric value is written, as Intl.NumberFormat options: `{ style: "unit", unit: "second" }` for 41s, `{ style: "percent" }` for 62%. Without it a number shows with grouped thousands and every decimal. */
   format?: Intl.NumberFormatOptions;
   /** A Sparkline for the foot of the tile, under the change and the full width of the tile. It sits at the bottom, so trends in a row line up whether or not a tile has a change. */
@@ -98,6 +106,8 @@ export type StatBodyProps = {
   change?: string;
   /** The mark drawn before the change's words. */
   mark: ReactNode;
+  /** Good news, bad news or neither: neutral unless the app said which way is good. */
+  tone: StatTone;
   trend?: ReactNode;
   className: string;
 };
@@ -128,7 +138,7 @@ function PressBody({ label, value, figure, text, format, change, mark, trend, cl
 }
 
 /** One number tile. Put it in a StatGroup, or on its own. */
-export function Stat({ label, value, change, format = RAW, trend, className = "" }: StatProps) {
+export function Stat({ label, value, change, good, format = RAW, trend, className = "" }: StatProps) {
   const grouped = useContext(InGroup);
   /* Fun mode: a number counts with the pen. Its digits are hidden from screen readers while they move. */
   const fun = useFun();
@@ -147,7 +157,7 @@ export function Stat({ label, value, change, format = RAW, trend, className = ""
       text
     );
   const tile = (
-    <Body label={label} value={value} text={text} figure={figure} format={format} change={change} mark={change ? deltaMark(change, "neutral") : null} trend={trend} className={className} />
+    <Body label={label} value={value} text={text} figure={figure} format={format} change={change} mark={change ? deltaMark(change, "neutral") : null} tone={change ? toneOf(change, good) : "neutral"} trend={trend} className={className} />
   );
   return grouped ? tile : <dl className="@container">{tile}</dl>;
 }

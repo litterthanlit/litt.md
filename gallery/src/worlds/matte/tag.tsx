@@ -6,6 +6,7 @@
  * chip keeps a border and the dot takes the text color.
  */
 import type { TagBodyProps, TagStatus } from "@/components/tag";
+import type { ReactNode } from "react";
 
 const DOT: Record<TagStatus, string> = {
   success: "bg-success-mark",
@@ -28,5 +29,21 @@ export function TagMatteBody({ status, label, remove, rest, className }: TagBody
       {label}
       {remove}
     </span>
+  );
+}
+
+export const TRAY = "rounded-well bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-1.5 forced-colors:border";
+export const TRAY_CHIP = "bg-(--matte-chosen-a) shadow-(--matte-key-shadow)";
+
+export function Tray({ items, label }: { items: ReactNode[]; label: string }) {
+  if (items.length < 2) return null;
+  return (
+    <ul aria-label={label} data-body="matte" className={"flex min-w-0 flex-wrap gap-1.5 " + TRAY}>
+      {items.map((item, i) => (
+        <li key={i} className={"max-w-full rounded-[calc(var(--radius-control)-4px)] px-2.5 py-1 text-small text-fg [overflow-wrap:anywhere] forced-colors:border " + TRAY_CHIP}>
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }
