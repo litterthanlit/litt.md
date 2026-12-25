@@ -1647,6 +1647,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
       if (has("form")) {
         await attempt("a failed submit lists what to fix, takes focus and links to the field", async () => {
           await page.reload({ waitUntil: "networkidle" });
+          // A reload drops the class openPage set, and every check after this one would read the day look and call it dark.
+          if (theme === "dark") await page.evaluate(() => document.documentElement.classList.add("dark"));
           await page.waitForTimeout(600);
           await item("form").getByRole("button", { name: "Save" }).click();
           const list = item("form").getByRole("group", { name: "One thing to fix" });
