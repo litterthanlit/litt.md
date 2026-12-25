@@ -152,16 +152,24 @@ const ELSEWHERE: readonly Material[] = ["matte", "flat", "press", "device", "pla
 /** The world that has a part `material` lacks, to point at from "Not in Heat"; undefined when none does. */
 export const partElsewhere = (material: Material, id: string): PartItem | undefined => partsElsewhere(material).find((p) => p.id === id);
 
-/** The parts other worlds have and this one does not, each once, in the world it opens in. */
-function partsElsewhere(material: Material): PartItem[] {
+const elsewhereCache = new Map<Material, PartItem[]>();
+/**
+ * The parts other worlds have and this one does not, each once, in the world it opens in. The first call reads every
+ * world's list, so the names list makes it while the page is idle and the first letter typed does not wait for it.
+ */
+export function partsElsewhere(material: Material): PartItem[] {
+  const cached = elsewhereCache.get(material);
+  if (cached) return cached;
   const seen = new Set(partOrder(material).map((p) => p.id));
-  return ELSEWHERE.filter((m) => m !== material).flatMap((m) =>
+  const result = ELSEWHERE.filter((m) => m !== material).flatMap((m) =>
     partOrder(m).filter((p) => {
       if (p.section === "docs" || seen.has(p.id)) return false;
       seen.add(p.id);
       return true;
     }),
   );
+  elsewhereCache.set(material, result);
+  return result;
 }
 
 export type PartMatch = PartItem & {
