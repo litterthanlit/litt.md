@@ -177,8 +177,8 @@ function RackBody({
       className={"grid w-full min-w-0 overflow-hidden rounded-surface border border-line-strong bg-surface-1 forced-colors:border " + className}
     >
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2 in-[[data-material=rack]]:max-sm:px-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2 in-[[data-material=rack]]:max-sm:justify-start in-[[data-material=rack]]:max-sm:px-2">
+        <div className="flex items-center gap-2 in-[[data-material=rack]]:max-sm:grow">
           <span
             aria-hidden="true"
             className={"size-2 rounded-pill border border-line-strong " + (playing ? "bg-fg forced-colors:bg-[Highlight]" : "bg-transparent")}
@@ -187,7 +187,8 @@ function RackBody({
             {title}
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 in-[[data-material=rack]]:max-sm:gap-1">
+        {/* On a phone the reading sits on the title's line, so the three keys keep one line whatever the pattern is called. */}
+        <div className="flex flex-wrap items-center gap-1.5 in-[[data-material=rack]]:max-sm:contents">
           <span className="rounded-control border border-line bg-canvas px-2 py-0.5 font-mono text-caption tabular-nums text-fg-muted in-[[data-material=rack]]:max-sm:px-1">
             {bpm}
             <span className="in-[[data-material=rack]]:max-sm:sr-only"> BPM</span> · 1.{cursor + 1}
