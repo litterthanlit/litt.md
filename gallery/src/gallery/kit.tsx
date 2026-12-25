@@ -1,6 +1,6 @@
 /**
  * A part's page is one layout in every world: its name and one sentence, the live part, Install, when to use it and
- * when not, props, then the rest one link away (jump-row.tsx). The lead stage holds the knobs where a page has a TryIt; Variants sit under it, closed.
+ * when not, props, then the rest one link away (jump-row.tsx). The lead stage holds the knobs where a page has a TryIt, or a Try it button that opens them (Button); Variants sit under it, closed.
  * A page's stage or tile can draw a different demo per world (`byWorld` on Stage, `tileByWorld` on Page): the same
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
@@ -338,7 +338,8 @@ const PageIdContext = createContext<string | null>(null);
 
 /**
  * Variants: whether it is open, the id each slot's region takes, and how many slots and
- * stages the page has. The lead stage (slot 0) draws the button; later stages start hidden.
+ * stages the page has. The lead stage (slot 0) draws the button; later stages start hidden. `tryIt` is set on a page
+ * whose own demo leads with the knobs one press away (TryIt's `lead` is "button"): the lead draws its button, and its panel opens right under the lead.
  */
 type VariantsState = {
   open: boolean;
@@ -346,6 +347,7 @@ type VariantsState = {
   idOf: (slot: number) => string;
   slots: number;
   stages: number;
+  tryIt?: { id: string; open: boolean; toggle: () => void; props: import("./docs/try-it").TryItProps };
 };
 const VariantsContext = createContext<VariantsState | null>(null);
 
@@ -424,6 +426,7 @@ export function Page({
   const preview = useContext(PreviewContext);
   const world = useContext(WorldContext);
   const [open, setOpen] = useState(false);
+  const [trying, setTrying] = useState(false);
   const base = useId();
   const inspect = useContext(InspectContext);
   /* The viewer's tile asks what the page declares, once. The page's own children are the source, so nothing is declared twice. */
@@ -438,11 +441,12 @@ export function Page({
   }
   if (preview) return <>{firstDemo(children, world)}</>;
   const knobs = findTryIt(children);
-  const count: SlotCount = { slot: 0, stages: 0, knobs: knobs?.lead === false ? undefined : knobs };
+  const count: SlotCount = { slot: 0, stages: 0, knobs: knobs?.lead === undefined || knobs.lead === true ? knobs : undefined };
   const slotted = withSlots(children, count);
   const idOf = (slot: number) => `${base}-slot-${slot}`;
   const variants: VariantsState = {
     open, toggle: () => setOpen(o => !o), idOf, slots: count.slot, stages: count.stages,
+    tryIt: knobs?.lead === "button" ? { id: `${base}-try`, open: trying, toggle: () => setTrying(o => !o), props: knobs } : undefined,
   };
   const later = (node: ReactNode, room = "h-control-sm") => <Suspense fallback={<div aria-hidden="true" className={room} />}>{node}</Suspense>;
   return (
@@ -618,8 +622,8 @@ const LazyTryIt = lazy(() => import("./docs/try-it").then((m) => ({ default: m.T
 
 /**
  * The component beside controls for its props, and the JSX for what you set (docs/try-it.tsx). Put it after a
- * page's stages. Page moves it into the first stage's place and puts that stage's own demo under Variants, unless
- * `lead` is false, when only the viewer shows it. The
+ * page's stages. Page moves it into the first stage's place and puts that stage's own demo under Variants. With
+ * `lead` "button" the page's own demo leads and Try it, under it, opens this; with `lead` false only the viewer shows it. The
  * controls come from the prop types in the generated docs, so name the export (`of`), pass the component, and pass
  * the props it always needs (`props`), such as its children or a label.
  */
@@ -711,6 +715,10 @@ function useReveal() {
   };
 }
 
+const DISCLOSE =
+  "group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md";
+const DISCLOSE_TURN = "transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180";
+
 /**
  * The quiet disclosure under the lead stage: one real button with aria-expanded, controlling the lead's caption and
  * every later Stage on the page. "Variants" when there are other stages, "Notes" when there is only the
@@ -732,10 +740,31 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
         if (variants.open) variants.toggle();
         else reveal(e.currentTarget, ids[1] ?? ids[0]!, variants.toggle);
       }}
-      className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
+      className={DISCLOSE}
     >
       {more > 0 ? "Variants" : "Notes"}
-      <ChevronDownIcon className="transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180" />
+      <ChevronDownIcon className={DISCLOSE_TURN} />
+    </button>
+  );
+}
+
+/** Try it beside Variants, on a page whose own demo leads. The two open on their own. */
+function TryItButton({ tryIt }: { tryIt: NonNullable<VariantsState["tryIt"]> }) {
+  const reveal = useReveal();
+  return (
+    <button
+      type="button"
+      data-try-toggle=""
+      aria-expanded={tryIt.open}
+      aria-controls={tryIt.id}
+      onClick={(e) => {
+        if (tryIt.open) tryIt.toggle();
+        else reveal(e.currentTarget, tryIt.id, tryIt.toggle);
+      }}
+      className={DISCLOSE}
+    >
+      Try it
+      <ChevronDownIcon className={DISCLOSE_TURN} />
     </button>
   );
 }
@@ -849,14 +878,24 @@ export function Stage(props: StageProps) {
       <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center gap-6" data-demo-tools="">
             <VariantsButton variants={variants} />
+            {variants.tryIt && <TryItButton tryIt={variants.tryIt} />}
           </div>
         )}
         {/* The full row is the wrapper's, so the caption never stands beside the tools; its own measure is inside. */}
         {variants && id && (
           <div id={id} hidden={!open} className="order-4 w-full">
             <p className="max-w-[65ch] text-small text-fg-subtle">{caption}</p>
+          </div>
+        )}
+        {variants?.tryIt && (
+          <div id={variants.tryIt.id} hidden={!variants.tryIt.open} className="order-5 w-full">
+            {variants.tryIt.open && (
+              <div className={STAGE_ROWS + " pt-3"}>
+                <TryIt {...variants.tryIt.props} />
+              </div>
+            )}
           </div>
         )}
       </section>

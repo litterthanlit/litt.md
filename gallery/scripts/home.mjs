@@ -204,8 +204,10 @@ for (const phone of [false, true]) {
   const command = await main.getByLabel("Install command", { exact: true }).textContent();
   await pg.waitForFunction(async text => (await navigator.clipboard.readText()) === text, command);
   check(command.includes("/r/flat/button.json"), "the header copies the same Depth command as Install");
+  check((await main.locator("#try-it").count()) === 0, "Button opens on its own four, with the knobs behind Try it");
+  await main.getByRole("button", { name: "Try it", exact: true }).press("Enter");
   await main.locator("#try-it").waitFor();
-  check(await main.locator("#try-it").getByRole("group", { name: "Button props" }).isVisible(), "the knobs stand in the first stage");
+  check(await main.locator("#try-it").getByRole("group", { name: "Button props" }).isVisible(), "the keyboard opens the knobs under the first stage");
   check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "the knobs work independently of Variants");
   const feel = main.getByRole("button", { name: "Feel", exact: true });
   await feel.press("Enter");

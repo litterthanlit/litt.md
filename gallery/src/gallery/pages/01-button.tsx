@@ -143,7 +143,7 @@ export const study: PageStudy = {
 
 function VariantsDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Button variant="primary">Start a project</Button>
       <Button variant="secondary">View work</Button>
       <Button variant="ghost">Cancel</Button>
@@ -207,7 +207,7 @@ function IconsDemo() {
 
 function ExportTakeDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Button variant="primary">Export take</Button>
       <Button variant="secondary">Add marker</Button>
       <Button variant="ghost">Cancel</Button>
@@ -270,7 +270,7 @@ function SubscribeDemo() {
   const count = joined ? 1205 : 1204;
   return (
     <div className="grid justify-items-start gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <Button variant="primary" aria-pressed={joined} onClick={() => setJoined((j) => !j)}>
           {joined ? "Subscribed" : "Subscribe"}
         </Button>
@@ -342,7 +342,7 @@ function PostIconsDemo() {
 
 function RaceActionDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Button variant="primary">Start race</Button>
       <Button variant="secondary">Tune car</Button>
       <Button variant="ghost">Back</Button>
@@ -396,7 +396,7 @@ function GarageIconsDemo() {
 
 function StudioActionDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Button variant="primary">Export mix</Button>
       <Button variant="secondary">Freeze track</Button>
       <Button variant="ghost">Bypass</Button>
@@ -450,7 +450,7 @@ function TrackIconsDemo() {
 
 function DeployActionDemo() {
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-wrap items-center justify-center gap-3">
       <Button variant="primary">Deploy to production</Button>
       <Button variant="secondary">View logs</Button>
       <Button variant="ghost">Cancel</Button>
@@ -655,7 +655,7 @@ export default function ButtonPage() {
         <ShortLineDemo />
       </Stage>
 
-      <TryIt of="Button" component={Button} props={{ children: "Deploy site", variant: "primary" }} controls={["variant", "size", "pending", { name: "disabled", type: "boolean" }]} />
+      <TryIt lead="button" of="Button" component={Button} props={{ children: "Deploy site", variant: "primary" }} controls={["variant", "size", "pending", { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

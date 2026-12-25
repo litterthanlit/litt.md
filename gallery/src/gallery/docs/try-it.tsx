@@ -52,8 +52,8 @@ export type TryItProps = {
   derive?: (values: Record<string, unknown>) => Record<string, unknown>;
   /** Which props to offer, in order. Default: every boolean and string-literal prop, and every prop in `props` with a text or number value. */
   controls?: ControlSpec[];
-  /** false: the page's own first stage leads and the knobs are left to the viewer. For a part whose knobs only change its words, or one that is poorer or squeezed beside them. */
-  lead?: boolean;
+  /** "button": the page's own first stage leads and Try it, under it, opens the knobs, for a part best seen in several looks at once. false: the first stage leads and the knobs are left to the viewer. For a part whose knobs only change its words, or one that is poorer or squeezed beside them. */
+  lead?: boolean | "button";
   /** The part takes a set width on the stage, for one that sizes itself by the room it is given. */
   fill?: boolean;
 };
