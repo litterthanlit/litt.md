@@ -474,8 +474,12 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
       await rail.first().waitFor();
       const want = await pg.evaluate((apps) => [...document.querySelectorAll("aside [data-part-names] section")].slice(0, -1)
         .flatMap((s) => [...s.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"))).filter((h) => !apps.includes(h)), FULL_APPS);
+      /* The address changes before the page does: until its file lands, the foot is still the page it opened on. */
+      const opened = new URL(pg.url()).pathname;
+      const foot = await pg.locator("[data-next-page]").getAttribute("href");
       await pg.locator(`aside a[href="${want[0]}"]`).click();
       await pg.waitForFunction((h) => location.pathname === h, want[0]);
+      if (want[0] !== opened) await pg.waitForFunction((h) => document.querySelector("[data-next-page]")?.getAttribute("href") !== h, foot);
       if (mutateMap.walk) await pg.evaluate(mutateMap.walk);
       const seen = [want[0]];
       while (seen.length <= want.length) {
