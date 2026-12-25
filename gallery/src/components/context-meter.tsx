@@ -95,9 +95,11 @@ const STEP = [
 
 /* Press, the instrument: the percent stands on the ground over a slot cut into it, the sources steps of one fill. */
 function ContextMeterPressBody({ title, sources, limit, used, free, share, nearly, onCompact, className }: ContextMeterBodyProps) {
-  const steps = byWorld(useMaterial(), { press: STEP, heat: CONTEXT_STEP_HEAT });
+  const material = useMaterial();
+  const body = byWorld(material, { press: "press", heat: "heat" });
+  const steps = byWorld(material, { press: STEP, heat: CONTEXT_STEP_HEAT });
   return (
-    <div role="group" aria-label={title} data-body="press" className={"group grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
+    <div role="group" aria-label={title} data-body={body} className={"group grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span aria-hidden="true" className="flex min-w-0 items-baseline gap-2">
           <span className="text-figure-lg tabular-nums">{share}%</span>

@@ -390,6 +390,7 @@ export function Calendar<M extends CalendarMode = "single">({
   const exit = useExit("responsive");
   const travel = useTravel();
   const titleId = useId();
+  const body = byWorld<string | undefined>(useMaterial(), { press: undefined, heat: "heat" });
 
   const [inner, setInner] = useState<CalendarValue<M> | null>(defaultValue);
   const value = valueProp === undefined ? inner : valueProp;
@@ -539,6 +540,7 @@ export function Calendar<M extends CalendarMode = "single">({
       ref={root}
       role={label ? "group" : undefined}
       aria-label={label}
+      data-body={body}
       className={"grid w-full max-w-max content-start gap-3 " + className}
     >
       {presets && presets.length > 0 && (

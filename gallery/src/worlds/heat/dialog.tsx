@@ -25,9 +25,12 @@ export function HeatCorners() {
   );
 }
 
+/* A matter-glass surface made Heat's, but for its edge. */
+const HEAT_GROUND =
+  "[--glass-bg:var(--canvas)]! [--glass-shadow:0_0_0_0_transparent]! [--highlight:0_0_0_0_transparent]! [--glass-blur:0px]! forced-colors:border";
+
 /** A matter-glass surface made Heat's: opaque, one edge in ink, nothing cast. */
-export const HEAT_FRAME =
-  "[--glass-bg:var(--canvas)]! [--glass-border:var(--fg)]! [--glass-shadow:0_0_0_0_transparent]! [--highlight:0_0_0_0_transparent]! [--glass-blur:0px]! forced-colors:border";
+export const HEAT_FRAME = "[--glass-border:var(--fg)]! " + HEAT_GROUND;
 
 /** The glide's highlight as Heat's chosen row: a lit cell in brackets. For a panel whose list uses useGlide. */
 export const HEAT_LIT =
@@ -58,8 +61,9 @@ export function DialogHeatPanel({ sheet, grows: _grows, switches: _switches, cla
       data-decision-panel={sheet ? undefined : ""}
       className={
         "matter-glass grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] rounded-none pt-1 " +
-        HEAT_FRAME +
-        (sheet ? " h-full w-[400px] max-w-[calc(100%-2rem)] " : " max-h-full w-full max-w-[480px] [--glass-border:var(--line-strong)]! ") +
+        HEAT_GROUND +
+        /* The centred panel has the corners to mark it, so its edge is the quiet one. */
+        (sheet ? " h-full w-[400px] max-w-[calc(100%-2rem)] [--glass-border:var(--fg)]! " : " max-h-full w-full max-w-[480px] [--glass-border:var(--line-strong)]! ") +
         className
       }
       style={{ ...style, gridTemplateAreas: '"head close" "body body" "foot foot"' }}

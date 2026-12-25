@@ -181,7 +181,7 @@ export function LapTimer({ track = "Camden Beach sprint", lap = 3, totalLaps = 5
             </p>
           </div>
           {/* Sized by the slab, so the whole time fits on a narrow one. */}
-          <p role="timer" aria-label="Lap time" className="mt-4 -ml-0.5 font-title tabular-nums [font-stretch:112%]" style={{ fontSize: "min(3.75rem, 15cqi)", lineHeight: 1.07 }}>
+          <p role="timer" aria-label="Lap time" className="mt-4 -ml-0.5 font-title tabular-nums [font-stretch:112%]" style={{ fontSize: "min(calc(var(--type-figure-lg-size) * 1.25), 15cqi)", lineHeight: 1.07 }}>
             {formatClock(clock)}
           </p>
           <p className="mt-1.5 flex items-center gap-2 text-small tabular-nums">
