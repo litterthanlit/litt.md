@@ -214,7 +214,7 @@
 
     /* A tag holds no empty slot for its hidden cross: the word sits evenly, and the cross covers its end when the tag
        is reached for. A finger keeps the cross beside the word, always shown. */
-    @media (pointer: fine) {
+    @media (hover: hover) and (pointer: fine) {
       [data-tag] { position: relative; }
       [data-tag] > span > button:last-child {
         position: absolute;
