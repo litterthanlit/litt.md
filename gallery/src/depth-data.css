@@ -216,12 +216,14 @@
        is reached for. A finger keeps the cross beside the word, always shown. */
     @media (pointer: fine) {
       [data-tag] { position: relative; }
-      [data-tag] > button:last-child {
+      [data-tag] > span > button:last-child {
         position: absolute;
         inset-inline-end: 0;
         margin: 0;
-        border-radius: inherit;
-        background: color-mix(in oklab, var(--fg) 6%, var(--surface-1));
+      }
+      /* The word fades out under the cross, so it reads on any ground the tag sits on. */
+      [data-tag]:is(:hover, :has(:focus-visible)):has(button) > span > span {
+        mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent calc(100% - 0.625rem));
       }
     }
 

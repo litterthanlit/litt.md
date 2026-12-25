@@ -241,3 +241,19 @@
     outline-offset: 1px;
   }
 }
+
+/* A range chart's stretch too narrow for name and share keeps the name: a share with no name says nothing. */
+@container (min-width: 3rem) and (max-width: 7rem) {
+  [data-material="flat"] button[aria-pressed][aria-label$="%"] > span > span:first-child {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  [data-material="flat"] button[aria-pressed][aria-label$="%"] > span > span + span {
+    display: none;
+  }
+}

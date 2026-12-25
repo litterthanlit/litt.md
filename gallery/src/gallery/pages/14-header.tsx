@@ -379,7 +379,7 @@ function CurrentDemo() {
         <StudioPage />
       </Frame>
       <p role="status" className="text-caption font-normal text-fg-subtle">
-        {path ? `Current page: ${NAV.find((l) => l.href === path)?.label}` : "No link is current at the top of the page"}
+        {path ? `aria-current="page" on ${NAV.find((l) => l.href === path)?.label}` : "No link is current at the top of the page"}
       </p>
     </div>
   );
@@ -638,7 +638,7 @@ function LibraryCurrentDemo() {
         <LibraryPage />
       </Frame>
       <p role="status" className="text-caption font-normal text-fg-subtle">
-        {path ? `Current page: ${LIBRARY_NAV.find((l) => l.href === path)?.label}` : "No link is current at the top of the page"}
+        {path ? `aria-current="page" on ${LIBRARY_NAV.find((l) => l.href === path)?.label}` : "No link is current at the top of the page"}
       </p>
     </div>
   );

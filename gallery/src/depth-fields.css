@@ -174,7 +174,7 @@
 
   /* In a command menu the search is the whole panel's top: the caret and the lit row say where you are, and a ring
      would hang over the panel's corners. */
-  [data-material="flat"][data-material] [data-depth-part="command-menu"] > [data-command-search]:has(input:focus) {
+  [data-material="flat"][data-material] [data-depth-part="command-menu"] > [data-command-search][data-command-search]:has(input:focus) {
     outline: none;
   }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Empty } from "@/components/states";
-import { DeviceProvider } from "@/motion";
+import { DeviceProvider, useMaterial } from "@/motion";
 import { Page, Stage, useReplay, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -270,6 +270,7 @@ function TakeThreadDemo() {
 }
 
 function StreamDemo({ replayed = false }: { replayed?: boolean }) {
+  const depth = useMaterial() === "flat";
   const count = total(ANSWER);
   const [started, setStarted] = useState(!replayed);
   const [shown, setShown] = useState(replayed ? 0 : 1);
@@ -304,7 +305,7 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
         </Conversation>
       </Frame>
       <p aria-hidden="true" className="font-mono text-caption font-normal text-fg-subtle">
-        {started ? `${streaming ? "Writing" : "Finished"}, ${shown} of ${count} words` : "Waiting for the turn"}
+        {depth ? (started ? `${streaming ? "Writing" : "Finished"}, ${shown} of ${count} words` : "Waiting for the turn") : started ? `aria-busy=${streaming ? "true" : "false"}, ${shown} of ${count} words` : "waiting for the turn"}
       </p>
     </div>
   );
@@ -594,7 +595,7 @@ function TakeStreamDemo({ replayed = false }: { replayed?: boolean }) {
         </Conversation>
       </Frame>
       <p aria-hidden="true" className="font-mono text-caption font-normal text-fg-subtle">
-        {started ? `${streaming ? "Writing" : "Finished"}, ${shown} of ${count} words` : "Waiting for the turn"}
+        {started ? `aria-busy=${streaming ? "true" : "false"}, ${shown} of ${count} words` : "waiting for the turn"}
       </p>
     </div>
   );
