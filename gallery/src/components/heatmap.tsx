@@ -240,10 +240,11 @@ export function Heatmap({
   className = "",
 }: HeatmapProps) {
   const fmt = formatValue ?? groupDigits;
-  /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else blue's as before. */
+  /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's and Plain's), else blue's as before. */
   const material = useMaterial();
-  const ramp = byWorld(material, { press: HUE.blue, flat: RAMP });
-  const fills = hue ? HUE[hue] : ramp;
+  const ramp = byWorld(material, { press: HUE.blue, flat: RAMP, plain: RAMP });
+  /* Plain's steps are its four strengths of ink whatever hue is asked for: one grey mixed four ways falls under 3:1. */
+  const fills = hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : ramp;
   const cell = Math.max(4, Math.round(cellProp));
   /* Under Flat a cell is a rounded square, never a dot (taste v1.22): 4px round from 12px up, square below. */
   const flat = material === "flat";

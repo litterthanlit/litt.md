@@ -1,5 +1,6 @@
 /**
- * Sparkline, the Plain body: a 1.5px ink line with a small square on the latest value. A hued line takes its hue. The
+ * Sparkline, the Plain body: a 1.5px ink line with a small square on the latest value, whatever hue is asked for: one
+ * series is the ink. The
  * optional baseline is a dashed hairline. No ground, no corner, no motion.
  */
 import type { SparklineBodyProps } from "@/components/sparkline";
@@ -11,7 +12,7 @@ const AIR = 2;
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** Plain: a thin line and a square. */
-export function SparklinePlainBody({ boxRef, width, height, text, data, at, goal, tone, hued, className }: SparklineBodyProps) {
+export function SparklinePlainBody({ boxRef, width, height, text, data, at, goal, className }: SparklineBodyProps) {
   const n = data.length;
   const top = AIR + MARK / 2;
   const plotH = Math.max(0, height - 2 * top);
@@ -28,8 +29,8 @@ export function SparklinePlainBody({ boxRef, width, height, text, data, at, goal
           {goal !== null && (
             <line x1={0} x2={width} y1={goalY} y2={goalY} strokeWidth={1} strokeDasharray="4 3" shapeRendering="crispEdges" className="stroke-line-strong" />
           )}
-          {n > 1 && <path d={data.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)} ${y(v)}`).join(" ")} fill="none" strokeWidth={STROKE} className={hued ? tone.line : "stroke-fg"} />}
-          {n > 0 && <rect x={x(n - 1) - MARK / 2} y={y(data[n - 1]!) - MARK / 2} width={MARK} height={MARK} className={tone.dot} />}
+          {n > 1 && <path d={data.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)} ${y(v)}`).join(" ")} fill="none" strokeWidth={STROKE} className="stroke-fg" />}
+          {n > 0 && <rect x={x(n - 1) - MARK / 2} y={y(data[n - 1]!) - MARK / 2} width={MARK} height={MARK} className="fill-fg" />}
         </svg>
       )}
     </div>

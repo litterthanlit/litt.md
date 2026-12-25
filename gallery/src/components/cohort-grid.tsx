@@ -255,9 +255,10 @@ export function CohortGrid({
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else teal's as before. */
   const material = useMaterial();
   const edge = byWorld(material, { press: "", matte: " in-[[data-material=matte]]:shadow-(--matte-shadow)" });
-  const ramp = byWorld(material, { press: HUE.teal, flat: RAMP });
+  const ramp = byWorld(material, { press: HUE.teal, flat: RAMP, plain: RAMP });
+  /* Plain's steps are its four strengths of ink whatever hue is asked for: one grey mixed four ways falls under 3:1. */
+  const fills = hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : ramp;
   const Body = byWorld<((props: CohortGridBodyProps) => ReactNode) | null>(material, { press: null, rack: CohortGridRackBody });
-  const fills = hue ? HUE[hue] : ramp;
   const fillOf = (v: number) => {
     const level = levelOf(v, scale);
     return level === 0 ? EMPTY : fills[level - 1]!;

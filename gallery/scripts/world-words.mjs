@@ -146,7 +146,7 @@ const KNOWN = [
      page, or another world named on one the draft does not cover, fails. When a row lands, its entry goes. */
   ...Object.entries({
     "plain": ["cast", "sinks", "fades", "another world"],
-    "plain/about": ["slides", "cast"],
+    "plain/about": ["slides"],
     "plain/app-shell": ["rises", "expressive"],
     "plain/button": ["cast", "sinks", "fades", "another world"],
     "plain/carousel": ["slides"],

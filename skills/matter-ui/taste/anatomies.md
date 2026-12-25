@@ -234,6 +234,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Avatar
 **Loud:** the face: a picture when there is one, else initials on a colour from the name.
 - Round in Depth and Matte.
+- Plain: grey initials with no disc and no colour, a square photo, a stack side by side with nothing overlapped.
 - A status dot only when presence matters, and the word is in its name.
 - A stack shows three and a count. The names are in the stack's label.
 - Rest: the face alone.
