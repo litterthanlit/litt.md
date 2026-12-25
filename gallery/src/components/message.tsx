@@ -285,7 +285,9 @@ function Editor({ text, onCancel, onSend }: { text: string; onCancel: () => void
       <Textarea
         ref={field}
         label={<span className="sr-only">Edit message</span>}
+        /* As tall as its words, so one line stands where the bubble stood. */
         rows={2}
+        className="max-h-60 field-sizing-content supports-[field-sizing:content]:resize-none!"
         value={draft}
         onValueChange={setDraft}
         onKeyDown={(e) => {
@@ -649,7 +651,7 @@ export function MessageActions({ copyText, onRetry, onRate, label = "Message act
             Thanks for the feedback
           </p>
         ) : (
-          <div role="group" aria-labelledby={askId} className="-me-3.5 ms-auto flex items-center">
+          <div role="group" aria-labelledby={askId} className="-me-3.5 ms-auto flex items-baseline">
             <span id={askId} className="me-1 text-small text-fg-muted">
               Did this help?
             </span>
