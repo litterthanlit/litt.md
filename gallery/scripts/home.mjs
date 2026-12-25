@@ -360,6 +360,8 @@ for (const look of ["press", "flat"]) {
 /* ---------- A checked box's highlight: Press and Depth catch light; Heat has none ---------- */
 for (const [look, want] of [["press", 1], ["flat", 1], ["heat", 0]]) {
   const { ctx, pg, errors } = await open(`${look}/checkbox`);
+  await pg.locator("main button[data-variants]").first().waitFor();
+  await openVariants(pg); // the checked box is in a demo under Variants: the first stage holds the knobs' own
   const box = pg.locator("main input[type=checkbox]:checked:not(:disabled)").first();
   /* The light falls on what the box draws: under Press the ink block seated in the cut beside the input (wave one's
      body), under Depth the ink fill with its lit top edge, so every shown piece of the mark is read, not only the input. */
