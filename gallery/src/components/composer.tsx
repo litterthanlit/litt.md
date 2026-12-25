@@ -314,6 +314,8 @@ const END: CSSProperties = { borderRadius: "calc(var(--radius-surface) - 8px)" }
 /** Press's body: a plate with a deep well cut into it, and a rail of blocks under the well. Send is the one lit block. */
 function PressBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
+  /* Plain shares this body and keeps its wrapping rail. In Press the model's name gives way, so Send holds its place. */
+  const press = useMaterial() === "press";
   return (
     <div data-body="press" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
@@ -332,8 +334,8 @@ function PressBody({ className, disabled, big, chips, label, areaId, area, tools
         </div>
 
         {/* Too narrow for the whole rail, Send wraps to its own row at the right rather than running into the tools. */}
-        <div className="flex flex-wrap items-center gap-2">
-          {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
+        <div className={"flex items-center gap-2 " + (press ? "" : "flex-wrap")}>
+          {tools && <div className={"flex min-w-0 items-center gap-2 " + (press ? "[&>button[aria-haspopup]]:min-w-0 [&>button[aria-haspopup]]:shrink" : "")}>{tools}</div>}
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
@@ -828,7 +830,7 @@ export function ModelPicker({ models, value, onValueChange, thinking }: ModelPic
       trigger={
         <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" className={compact ? "px-2!" : undefined} aria-label={`Model: ${value}${level ? `, thinking ${level}` : ""}`}>
           {chosen?.logo}
-          {chosen?.short ?? value}
+          <span className="min-w-0 truncate">{chosen?.short ?? value}</span>
           {/* A phone keeps the row for the name, the voice and Send. The level is in the menu and in the label. */}
           {level && !compact && <span className="matter-trim text-fg-muted @max-[26rem]/composer:hidden">{level}</span>}
           <ChevronDownIcon size={12} />
