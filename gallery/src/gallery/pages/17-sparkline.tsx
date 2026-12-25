@@ -125,7 +125,7 @@ function BesideAFigureDemo() {
           value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }}
           trend={<Sparkline label="Uptime, last 14 days" values={UPTIME} hue="teal" formatValue={percent} />}
         />
-        <Stat label="Active projects" value={12} change="Up 2 on last month" />
+        <Stat label="Active projects" value={12} good="up" change="Up 2 on last month" />
       </StatGroup>
     </div>
   );
@@ -320,7 +320,7 @@ function OneFigureDemo() {
   const hue = world === "matte" || world === "plain" ? undefined : "blue";
   return (
     <div className="w-full max-w-xs">
-      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
+      <Stat label="Deploys this week" value={38} good="up" change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
     </div>
   );
 }

@@ -12,6 +12,9 @@ export const meta: PageMeta = {
   verbs: ["select", "press", "open"],
   summary:
     "One product's page: the pictures in the wider column beside the details (a carousel of one and a peek on a phone), the title as the page's one 18px line, the price under it, the options, the quantity and Add to cart as the one accent fill, and the rest in an accordion. Picking a frame shows that frame's picture; a sold-out pick says so and Add to cart turns to Sold out. Adding says Added, rolls the cart's count and offers View cart in a toast.",
+  summaryByWorld: {
+    matte: "One print's page: the framed print beside its name, its price in one line, the sizes, the frame colours and one Add to cart, with paper, printing and shipping behind one quiet line. Picking a frame changes the frame round the print; a pick that is sold out turns Add to cart to Sold out. Cart says how many are in it.",
+  },
   tiers: ["instant", "responsive", "expressive"],
   block: "product",
 };
