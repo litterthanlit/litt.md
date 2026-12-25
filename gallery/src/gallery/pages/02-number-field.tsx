@@ -55,7 +55,7 @@ const [seats, setSeats] = useState<number | null>(8);
   a11y: [
     "The input is a spinbutton named by the label, with aria-valuenow, aria-valuemin and aria-valuemax, and the value with its unit as aria-valuetext (\"8 seats\").",
     "The steppers are named for what they do (\"Increase seats\") and point at the field. They are not Tab stops, because the arrow keys do the same, and pressing one leaves focus where it was. Where they show only when reached for, a touch screen and forced colors always show them.",
-    "Out of range says the limit in words under the field (\"Up to 100 GB\"), linked with aria-describedby, sets aria-invalid, and is said once in a polite status.",
+    "Out of range says the limit in words under the field (\"Up to 100 GB\"), linked with aria-describedby, sets aria-invalid, and is said once in a polite status. While you type, it waits for a pause.",
     "Text that is not a number goes back to the last value instead of being lost into an empty field.",
     "On a touch screen the text is 16px, so the page never zooms, and each stepper is 44px.",
   ],
