@@ -3,14 +3,15 @@
  * as a grid of soft squares on one white paper.
  *
  * - The paper: white on the grey ground (`matter-paper bg-surface-1 rounded-surface`, no edge and nothing cast). At its
- *   top the tempo is the one large figure (`text-figure`, "112 BPM"), with − and + as grey circles and Play as the ink
- *   circle. Under it a row per lane: its name in the muted ink, then its steps.
+ *   top the tempo is the one large figure (`text-figure`, "112 BPM"), with − and + as clear glass circles and Play as the
+ *   blue one. Under it a row per lane: its name in the muted ink, then its steps.
  * - A step: Depth's glass, drawn from the buttons' tokens (depth-media.css). Empty, it lies flat and grey. Set, it is
  *   the primary button's blue glass and stands up. A pointer floats it 2px; a finger shrinks it and drops its lift.
  *   The playhead's column is ringed in ink, inside each step; keyboard focus is ringed outside one step. While it
  *   fires, a set step under the playhead is a little larger, and its lane's name takes the ink.
  * - Steps: as many as the lanes carry (sixteen by default). Below 33rem it shows eight at a time and follows the
- *   playhead, with 1–8 and 9–16 to turn the page; a hand on the grid holds the page for three seconds.
+ *   playhead, with 1–8 and 9–16 to turn the page; a hand on the grid holds the page for three seconds, and
+ *   keyboard focus on a step holds it until it leaves.
  * - Tempo: drag the figure (right or up is faster, a beat per 4px), use the arrow keys on it (it is a slider), or press
  *   − and + (4 BPM a press). 60 to 180.
  * - Time: steps are queued a moment ahead on a steady clock (a 25ms scheduler with 100ms of lookahead), and the lights
@@ -22,6 +23,7 @@
  *   Enter or Space toggles. Play says "Playing, 112 BPM" and "Stopped" in a polite status.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { flushSync } from "react-dom";
 import { useMotionDial } from "@/motion";
 import type { StepLane, StepSequencerProps } from "@/components/step-sequencer";
 
@@ -106,7 +108,8 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
       while (queue.length && queue[0].at <= now) shown = queue.shift()!.step;
       if (shown >= 0) {
         setHead((h) => ({ step: shown, bar: shown === 0 ? h.bar + 1 : h.bar }));
-        if (now > pinned.current) setPage(Math.floor(shown / PAGE));
+        /* A page turn would remove the step the keyboard is on. */
+        if (now > pinned.current && !root.current?.querySelector("[data-r]:focus-visible")) setPage(Math.floor(shown / PAGE));
       }
       frame = requestAnimationFrame(tick);
     });
@@ -141,9 +144,12 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
     e.preventDefault();
     if (r < 0 || r >= lanes.length || c < 0 || c >= steps) return;
     pinned.current = performance.now() + PIN;
-    setStop({ r, c });
-    if (paged) setPage(Math.floor(c / PAGE));
-    requestAnimationFrame(() => cells.current.get(`${r}:${c}`)?.focus({ preventScroll: true }));
+    /* Focus moves before the next key is read, or a second arrow inside one frame starts from the old step. */
+    flushSync(() => {
+      setStop({ r, c });
+      if (paged) setPage(Math.floor(c / PAGE));
+    });
+    cells.current.get(`${r}:${c}`)?.focus({ preventScroll: true });
   };
 
   const setTempo = useCallback((n: number) => setBpm(Math.min(BPM.max, Math.max(BPM.min, Math.round(n)))), []);
@@ -230,7 +236,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
 
         <div role="grid" aria-label="Pattern" onKeyDown={onGridKey} className="-m-1 grid gap-1 overflow-x-auto p-1">
           {lanes.map((lane, r) => (
-            <div key={lane.id} data-lane-hue={lane.hue} role="row" className="grid w-max min-w-full items-center gap-1" style={template}>
+            <div key={lane.id} data-lane-hue={lane.hue} role="row" className="grid w-full min-w-min items-center gap-1" style={template}>
               <span role="rowheader" className={"truncate text-small " + (lit >= 0 && lane.steps[lit] ? "text-fg" : "text-fg-muted")}>
                 {lane.name}
               </span>

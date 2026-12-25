@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   summary:
     "An Ableton-style 8-step pattern grid, a lane per instrument in its own clip color: Kick in orange, Snare in green, Hi-hat in cyan and Bass in blue, across two beats of four steps. Click any step to toggle a hit on the frame, cycle House / Breakbeat / Minimal presets, or press Play to step the playhead across the bar. Starts stopped and never auto-runs on mount. It belongs to Rack.",
   summaryByWorld: {
-    flat: "A beat maker on one white paper: a row per lane of sixteen soft grey squares, filled blue where a step is set, and the tempo as the one large figure with − and + and an ink Play. While it plays, the step under the playhead pops a little in its lane's colour and its lane's name lights. On a narrow screen it shows eight steps at a time and follows the playhead. Starts stopped, and the beat is seen, not heard.",
+    flat: "A beat maker on one white paper: a row per lane of sixteen soft grey squares, blue glass where a step is set, and the tempo as the one large figure with −, + and Play in glass. While it plays, the playhead's column is ringed, a set step under it pops a little and its lane's name lights. On a narrow screen it shows eight steps at a time and follows the playhead. Starts stopped, and the beat is seen, not heard.",
   },
   tiers: ["instant"],
 };
@@ -33,7 +33,7 @@ export const docs: PageDocs = {
   useByWorld: {
     flat: [
       "A beat maker or a pattern of on and off steps in a creative tool, where seeing the groove is the point.",
-      "A small loop of a few lanes, where each lane's name and its set steps read at a glance in the ink.",
+      "A small loop of a few lanes, where each lane's name and its set steps read at a glance.",
     ],
   },
   skipByWorld: {
