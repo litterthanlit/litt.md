@@ -1030,6 +1030,11 @@ export function BookingCalendar({
 }: BookingCalendarProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
+  /* Press's keys are square-cornered and 44 high, its chosen ones carry a cobalt edge, and Book is its one blue key. The
+     other worlds that draw this body keep their rounds. */
+  const press = useMaterial() === "press";
+  const nav = press ? BK_CIRCLE_NAV.replace("size-9", "size-control-md").replace("rounded-pill", "rounded-control") + " shadow-(--block-lift)" : BK_CIRCLE_NAV;
+  const picked = "border-2 border-accent bg-block text-fg shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const swap = useTransition("responsive");
@@ -1260,7 +1265,7 @@ export function BookingCalendar({
                   type="button"
                   data-part={depth ? "pill" : undefined}
                   onClick={edit}
-                  className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
+                  className={(press ? "h-control-md rounded-control shadow-(--block-lift) " : "h-10 rounded-pill ") + "matter-target relative inline-flex cursor-pointer items-center bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"}
                 >
                   Change time
                 </button>
@@ -1290,10 +1295,10 @@ export function BookingCalendar({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Previous month" disabled={!canPrev} onClick={() => stepMonth(-1)} className={BK_CIRCLE_NAV}>
+                    <button type="button" aria-label="Previous month" disabled={!canPrev} onClick={() => stepMonth(-1)} className={nav}>
                       <ChevronLeftIcon />
                     </button>
-                    <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => stepMonth(1)} className={BK_CIRCLE_NAV}>
+                    <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => stepMonth(1)} className={nav}>
                       <ChevronRightIcon />
                     </button>
                   </div>
@@ -1313,7 +1318,7 @@ export function BookingCalendar({
                     <div key={wi} role="row" className="grid grid-cols-7">
                       {week.map((iso, di) => {
                         if (!iso) {
-                          return <span key={`e-${wi}-${di}`} role="gridcell" aria-hidden="true" className="h-7 @md:h-9" />;
+                          return <span key={`e-${wi}-${di}`} role="gridcell" aria-hidden="true" className={press ? "h-control-md" : "h-7 @md:h-9"} />;
                         }
                         const dayNum = Number(iso.slice(8, 10));
                         const open = byDate.has(iso);
@@ -1335,9 +1340,14 @@ export function BookingCalendar({
                               aria-current={isToday ? "date" : undefined}
                               onClick={() => open && pickDay(iso)}
                               className={
-                                "relative grid aspect-square w-full max-w-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
-                                "@md:max-w-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
-                                (chosen
+                                "relative grid w-full place-items-center text-small tabular-nums matter-press " +
+                                (press ? "h-control-md max-w-11 rounded-control " : "aspect-square max-w-7 rounded-pill @md:max-w-9 ") +
+                                "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                                (press && chosen
+                                  ? "cursor-pointer font-label " + picked
+                                  : press && open
+                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) " + (isToday ? "font-label" : "")
+                                    : chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
                                     ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
@@ -1391,10 +1401,15 @@ export function BookingCalendar({
                           tabIndex={chosen || (!selectedSlot && idx === 0) ? 0 : -1}
                           onClick={() => pickSlot(s)}
                           className={
-                            "matter-target relative flex h-9 cursor-pointer items-center justify-center rounded-pill px-2 text-small font-label tabular-nums " +
+                            "matter-target relative flex cursor-pointer items-center justify-center px-2 text-small font-label tabular-nums " +
+                            (press ? "h-control-md rounded-control " : "h-9 rounded-pill ") +
                             "matter-press " +
                             "@md:px-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
-                            (chosen
+                            (press
+                              ? chosen
+                                ? picked
+                                : "bg-block text-fg shadow-(--block-lift)"
+                              : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                               : "bg-block text-fg hover:bg-(--block-hover)")
                           }
@@ -1416,11 +1431,14 @@ export function BookingCalendar({
                     disabled={!selectedSlot}
                     onClick={confirm}
                     className={
-                      "matter-target relative flex h-10 w-full items-center justify-center rounded-pill px-4 text-small font-label tabular-nums " +
+                      "matter-target relative flex w-full items-center justify-center px-4 text-small font-label tabular-nums " +
+                      (press ? "h-control-md rounded-control " : "h-10 rounded-pill ") +
                       "matter-press " +
                       "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                       (selectedSlot
-                        ? "cursor-pointer bg-fg text-canvas hover:opacity-90"
+                        ? press
+                          ? "cursor-pointer bg-accent text-accent-fg shadow-(--block-lift) hover:bg-accent-hover"
+                          : "cursor-pointer bg-fg text-canvas hover:opacity-90"
                         : "cursor-not-allowed bg-block text-fg-disabled")
                     }
                   >
