@@ -205,7 +205,7 @@ function useReview(start: FileChange[]) {
 function ChangesDemo() {
   const [changes, decide] = useReview(HALO);
   return (
-    <div className="grid w-full min-w-0 max-w-xl justify-items-center">
+    <div className="w-full min-w-0 max-w-xl in-[[data-material=matte]]:grid in-[[data-material=matte]]:justify-items-center">
       <FileChanges changes={changes} onDecide={decide} />
     </div>
   );
