@@ -33,6 +33,10 @@ export function ConfirmFlatBody({ label, confirmedLabel, done, disabled, track, 
     >
       <motion.span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ "--b": band } as MotionStyle}>
         <span className="absolute inset-0 overflow-hidden rounded-pill bg-(image:--flat-channel) shadow-(--flat-channel-well) forced-colors:border">
+          {/* The ink words lie under the light, which covers them where the white ones begin. */}
+          <span className={said + " " + (off ? "text-fg-subtle" : "text-fg")}>
+            <span className="max-w-full min-w-0 truncate">{text}</span>
+          </span>
           {!off && <span className={"absolute inset-0 bg-(image:--flat-light) shadow-(--flat-light-edge) forced-colors:bg-none forced-colors:bg-[Highlight] " + passed} />}
         </span>
         {!off && (
@@ -45,9 +49,6 @@ export function ConfirmFlatBody({ label, confirmedLabel, done, disabled, track, 
           </span>
         )}
       </motion.span>
-      <span aria-hidden="true" className={said + " " + (off ? "text-fg-subtle" : "text-fg")}>
-        <span className="max-w-full min-w-0 truncate">{text}</span>
-      </span>
       <motion.button
         {...thumb}
         className={

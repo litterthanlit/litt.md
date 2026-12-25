@@ -77,15 +77,18 @@ export function ContextMeterFlatBody({ title, sources, limit, share, nearly, onC
   return (
     <div role="group" aria-label={title} data-body="flat" data-depth-part="context-meter" className={"group flex w-full max-w-lg min-w-0 flex-wrap items-center justify-center gap-x-10 gap-y-4 text-fg " + className}>
       <div className="relative grid size-60 shrink-0 place-items-center">
-        <svg data-part="ring" aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full -rotate-90">
-          <GlassGroove {...RING} />
-          {sources.map((s, i) => {
-            const length = (Math.min(100, exact[i]!) / 100) * AROUND;
-            const start = from;
-            from += length;
-            return length > GAP ? <GlassArc key={s.name} {...RING} stroke={hue(i)} from={(start + GAP / 2) / AROUND} length={(length - GAP) / AROUND} /> : null;
-          })}
-          <GlassShine {...RING} />
+        <svg data-part="ring" aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
+          {/* Turned in here, not on the svg, so its shadow still falls down. */}
+          <g transform="rotate(-90 120 120)">
+            <GlassGroove {...RING} />
+            {sources.map((s, i) => {
+              const length = (Math.min(100, exact[i]!) / 100) * AROUND;
+              const start = from;
+              from += length;
+              return length > GAP ? <GlassArc key={s.name} {...RING} stroke={hue(i)} from={(start + GAP / 2) / AROUND} length={(length - GAP) / AROUND} /> : null;
+            })}
+            <GlassShine {...RING} />
+          </g>
         </svg>
         <div className="relative grid justify-items-center">
           <span data-part="figure" className="tabular-nums">{share}%</span>
