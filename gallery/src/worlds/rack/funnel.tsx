@@ -7,5 +7,5 @@
 export const funnelRackRail = {
   track: "h-2 overflow-hidden bg-slot shadow-[inset_0_0_0_1px_rgba(0,0,0,0.3)] forced-colors:border",
   fill: "block h-full bg-slot-fill forced-colors:bg-[CanvasText]",
-  end: " border-r-2 border-fg",
+  end: " bg-[linear-gradient(to_left,var(--fg)_2px,transparent_2px)]",
 };

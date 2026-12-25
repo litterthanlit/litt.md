@@ -37,7 +37,7 @@ export function PlanRackBody({ label, steps, count, open, toggle, listId, labelI
         </span>
         <span aria-hidden="true" className="grid grid-flow-col gap-1 [grid-auto-columns:minmax(0,1fr)]">
           {steps.map((step, i) => (
-            <span key={i} data-cell={step.status} className={"grid h-8 place-items-center overflow-hidden rounded-[4px] forced-colors:border " + CELL[step.status]}>
+            <span key={i} data-cell={step.status} className={"grid h-8 place-items-center overflow-hidden rounded-control forced-colors:border " + CELL[step.status]}>
               {step.status === "done" ? <CheckIcon size={16} /> : step.status !== "pending" && <StatusIcon status={step.status} />}
             </span>
           ))}

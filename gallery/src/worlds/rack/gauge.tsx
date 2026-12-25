@@ -19,7 +19,7 @@ export function GaugeRackBody({ label, shown, caption, captionId, share, size, m
       <svg viewBox="0 0 264 131" aria-hidden="true" focusable="false" className="block h-auto w-full overflow-visible">
         <path d={band(Math.PI, 0, INNER, OUTER)} className="fill-slot" />
         {share > 0 && <path d={band(Math.PI, a, INNER, OUTER)} className="fill-slot-fill forced-colors:fill-[CanvasText]" />}
-        <path d={band(Math.PI, 0, INNER + 0.5, OUTER - 0.5)} fill="none" stroke="rgba(0,0,0,0.32)" className="forced-colors:stroke-[CanvasText]" />
+        <path d={band(Math.PI, 0, INNER + 0.5, OUTER - 0.5)} fill="none" className="stroke-line-strong forced-colors:stroke-[CanvasText]" />
         <path d={`M${at(INNER - 8, a)}L${at(OUTER, a)}`} strokeWidth={3} className="stroke-fg" />
       </svg>
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex flex-col items-center px-[12%] text-center">
