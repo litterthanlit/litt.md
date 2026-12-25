@@ -6,7 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
-- **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`: In Plain, a fifth series is the full ink, so no two series look alike, and a pointed column keeps its own strengths.
+- **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Plain, the first series is the full ink, as a single series is, a fifth is told from the other four, and a pointed column keeps its own strengths.
 - **fixed** `matter`, `plain-matter`: In Plain, a presence mark stands at the foot of its letters and covers none of them, and a stack of people stands one short space apart.
 - **fixed** `option-picker`, `press-option-picker`, `flat-option-picker`, `device-option-picker`, `plain-option-picker`, `rack-option-picker`, `heat-option-picker`, `matte-option-picker`: Plain's swatches are square.
 - **changed** `matter`, `plain-matter`, `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: In Plain a person is grey initials with no disc and no colour, a photo is square, and a stack stands side by side. Presence marks stay.

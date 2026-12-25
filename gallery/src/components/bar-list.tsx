@@ -199,9 +199,9 @@ export function BarList({ label, items, max, formatValue, unit, hue, onSelect, c
      appear (the first the strongest), past four the palest. Each row is named, so the strength is never the only cue. */
   const material = useMaterial();
   const kinds = [...new Set(items.flatMap((item) => (item.hue ? [item.hue] : [])))];
-  const strengths = ["blue", "amber", "teal", "violet"] as const;
+  const strengths = ["bg-fg", HUE.amber, HUE.teal, HUE.violet];
   const fill = hue ? byWorld(material, { press: HUE[hue], plain: "bg-fg" }) : "bg-fg";
-  const own = (h: BarListHue) => HUE[byWorld(material, { press: h, plain: strengths[Math.min(kinds.indexOf(h), 3)] })];
+  const own = (h: BarListHue) => byWorld(material, { press: HUE[h], plain: strengths[Math.min(kinds.indexOf(h), 3)]! });
   const unitFor = (v: number) => (Array.isArray(unit) ? (v === 1 ? unit[0] : unit[1]) : unit);
 
   /* Fun mode: rows keep their identity by label (when labels are unique), and a row that changed place slides from

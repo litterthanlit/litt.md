@@ -567,8 +567,8 @@
   --plain-status-info-mark: #2563eb;
   --plain-status-info-fill: #f4f4f4;
   /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
-     is named by its words, never by colour. The strongest stops short of the accent's full ink (R6). There is no
-     room for a fifth between them, so rose takes amber's here, and a chart and its legend draw rose in the ink itself. */
+     is named by its words, never by colour. These stop short of the accent's full ink (R6). The parts draw
+     the first series in the ink itself, as they draw a single one, and give a fifth the strength blue leaves free. */
   --plain-data-blue: #373737;
   --plain-data-blue-text: #373737;
   --plain-data-amber: #565656;

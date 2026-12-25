@@ -99,9 +99,9 @@ type Part = { label: string; value: number; fill: string };
 /**
  * Cuts the items into drawn parts: the first five (eight under Flat) keep their own hue, the rest fold into Other. Hues
  * the caller set are reserved first, then every part without one takes the next free hue in the fixed order, so
- * pinning one part never repaints the others by position.
+ * pinning one part never repaints the others by position. `other` paints the folded part, and `first` the blue one.
  */
-function plan(items: BreakdownItem[], name: string, slots: number, other = OTHER) {
+function plan(items: BreakdownItem[], name: string, slots: number, other = OTHER, first = MARK.blue) {
   const shown = items.slice(0, slots);
   const folded = items.slice(slots);
   const taken = new Set<BreakdownHue>();
@@ -123,7 +123,7 @@ function plan(items: BreakdownItem[], name: string, slots: number, other = OTHER
       hue = ORDER.slice(0, slots).find((h) => !taken.has(h)) ?? ORDER[0];
       taken.add(hue);
     }
-    return { label: item.label, value: clean(item.value), fill: MARK[hue] };
+    return { label: item.label, value: clean(item.value), fill: hue === "blue" ? first : MARK[hue] };
   });
   if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: other });
   return { parts, problems };
@@ -151,13 +151,13 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
 
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
   const material = useMaterial();
-  /* Plain has four strengths of ink, given by position (the first part the strongest) whatever hue is pinned, and past
+  /* Plain has four strengths of ink, given by position (the first part the ink itself) whatever hue is pinned, and past
      four parts the fourth is Other's. */
   const { parts, problems } = byWorld(material, {
     press: () => plan(items, label, 5),
     flat: () => plan(items, label, 8),
     matte: () => plan(items, label, 5),
-    plain: () => plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 4 ? 3 : 4, MARK.violet),
+    plain: () => plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 4 ? 3 : 4, MARK.violet, "bg-fg"),
   })();
   const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
   useEffect(() => {
