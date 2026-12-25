@@ -105,7 +105,9 @@ export function StatusTag({
   /** Extra classes for the tag. */
   className?: string;
 }) {
-  const s = STATUS[status];
+  /* In Matte yellow means something needs you, and a review under way does not. */
+  const matte = useMaterial() === "matte";
+  const s = matte && status === "review" ? { ...STATUS.review, status: "info" as const } : STATUS[status];
   return (
     <Tag status={s.status} className={className}>
       {s.label}

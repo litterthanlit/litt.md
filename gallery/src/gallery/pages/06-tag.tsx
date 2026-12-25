@@ -21,9 +21,10 @@ export const docs: PageDocs = {
 // A plain label: the kind of thing, the client, the platform.
 <Tag>Framer</Tag>
 
-// A status: a mark in the status colour beside the word.
+// A status: a mark in the status colour beside the word. Info is under way; warning needs you.
 <Tag status="success">Ready</Tag>
-<Tag status="warning">In review</Tag>
+<Tag status="info">In review</Tag>
+<Tag status="warning">Needs you</Tag>
 <Tag status="danger">Failed</Tag>
 <Tag status="neutral">Draft</Tag>
 
@@ -72,6 +73,56 @@ function Labelled({ name, status, children }: { name: string; status: ReactNode;
         ))}
       </ul>
     </div>
+  );
+}
+
+/* Matte keeps yellow for what needs you, so a review and a build under way are blue there. */
+function MatteLabelsDemo() {
+  return (
+    <Labelled name="Founder landing" status={<Tag status="info">In review</Tag>}>
+      {["Framer", "Landing"]}
+    </Labelled>
+  );
+}
+
+const MATTE_STATES = [
+  { tag: <Tag status="success">Live</Tag>, means: "Published and reachable. Also Passed and Synced." },
+  { tag: <Tag status="info">In review</Tag>, means: "Under way. Also Building and Queued." },
+  { tag: <Tag status="warning">Needs you</Tag>, means: "Waiting on you. Also Expiring." },
+  { tag: <Tag status="danger">Failed</Tag>, means: "It did not work. Also Blocked and Overdue." },
+  { tag: <Tag status="neutral">Draft</Tag>, means: "Nothing to report. Also Archived." },
+  { tag: <Tag status="neutral">Idea</Tag>, means: "Not started. The word tells it from Draft." },
+];
+
+function MatteStatusDemo() {
+  return (
+    <dl className="grid w-full max-w-xl gap-3">
+      {MATTE_STATES.map(({ tag, means }) => (
+        <div key={means} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-b-0 last:pb-0">
+          <dt className="flex shrink-0 basis-[7.5rem]">{tag}</dt>
+          <dd className="min-w-0 flex-1 basis-32 text-small text-fg-subtle">{means}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function MatteDeploysDemo() {
+  return (
+    <ul aria-label="Recent deploys" className="w-full max-w-2xl min-w-0 rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)]">
+      {DEPLOYS.map((d) => (
+        <li key={d.site} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-4 last:border-b-0">
+          <span className="min-w-0 basis-full truncate text-body font-title text-fg sm:flex-1 sm:basis-0">{d.site}</span>
+          <span className="flex sm:w-24">
+            <Tag>{d.env}</Tag>
+          </span>
+          <span className="flex sm:w-24">
+            <Tag status={d.status === "warning" ? "info" : d.status}>{d.label}</Tag>
+          </span>
+          <span className="ml-auto text-right text-caption text-fg-subtle sm:ml-0 sm:w-20">{d.when}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -310,7 +361,8 @@ export default function TagPage() {
               "A take, its state, the kind of sound and the mic. A plain tag is the word engraved in capitals on a small plate, at the control radius. It names a kind and never asks to be pressed. Nothing moves.",
           },
           matte: {
-            demo: <LabelsDemo />,
+            demo: <MatteLabelsDemo />,
+            code: "MatteLabelsDemo",
             caption:
               "The word leads: a soft grey chip, 28px tall, with no border. A kind is in grey; a state is in ink with its mark beside it. A tag never asks to be pressed. Nothing moves.",
           },
@@ -325,6 +377,7 @@ export default function TagPage() {
         code="StatusDemo"
         byWorld={{
           flat: { demo: <PostStatusDemo />, code: "PostStatusDemo" },
+          matte: { demo: <MatteStatusDemo />, code: "MatteStatusDemo" },
           device: {
             demo: <TakeStatusDemo />,
             code: "TakeStatusDemo",
@@ -356,6 +409,7 @@ export default function TagPage() {
             code: "LettersDemo",
             caption: "A plain tag says who a letter went to and a status tag says how it did. Read in greyscale, the words still tell the story.",
           },
+          matte: { demo: <MatteDeploysDemo />, code: "MatteDeploysDemo" },
           device: {
             demo: <ExportsDemo />,
             title: "In a list of exports",

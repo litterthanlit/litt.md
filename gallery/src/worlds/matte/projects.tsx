@@ -1,13 +1,14 @@
 /**
- * Projects, the Matte body: every project on one card, on the page's ground.
+ * Projects, the Matte body: every project on one white screen, which the app sets as a window in its grey frame.
  *
  * - The loud thing is the count of projects in words, which follows what is shown, with how many are live under it.
  *   New project is the one accent button.
  * - Search is an icon until it is pressed. Then the field opens, on a line under the count where the page is narrow and
  *   under the whole heading where it is wide, so typing never moves it. Escape closes it and focus goes back. A new
  *   search clears what was ticked, so nothing out of sight is archived.
- * - One card, a row a project: its picture, name, client and status. Live is in ink and the rest is grey.
- * - New project opens a field as the card's last row. Select, under the card, puts a box on each row and brings up the
+ * - No box round the list: a row a project, parted by thin lines, its words on the title's left edge: its picture,
+ *   name, client and status. Live is in ink and the rest is grey.
+ * - New project opens a field as the last row. Select, under the list, puts a box on each row and brings up the
  *   action bar; Archive is undone from the toast.
  *
  * Nothing animates on opening. The data, the search and what adding and archiving do are the block's (blocks/projects.tsx).
@@ -31,7 +32,7 @@ const DOT: Record<ProjectStatus, StatusTone> = { live: "success", review: "info"
 const focusInset = "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 const pressable =
   "matter-press min-w-0 cursor-pointer text-start [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--fg)_3%,transparent)] " + focusInset;
-const inset = "px-4 @min-[36rem]:px-8";
+const inset = "px-2 @min-[36rem]:px-8";
 const row = "flex w-full flex-wrap items-center gap-x-4 gap-y-2 py-3.5 " + inset;
 
 const liveLine = (n: number) => (n === 0 ? "None are live." : `${sentence(inWords(n))} ${n === 1 ? "is" : "are"} live.`);
@@ -143,7 +144,10 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
   };
 
   return (
-    <div onKeyDown={escape} data-body="matte" className="@container grid w-full max-w-[48rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+    /* The screen's own white, as the agent's: on a grey page it is a window inset in the grey. */
+    <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
+    <div className="p-4 @min-[40rem]:p-8">
+    <div onKeyDown={escape} className="@container mx-auto grid w-full max-w-[48rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
       <header className="flex flex-wrap items-end justify-between gap-x-2 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
         <div className={"grid min-w-0 gap-2 " + (searching ? "w-full @min-[44rem]:w-auto" : "")}>
           <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
@@ -199,7 +203,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
       )}
 
       {(found.length > 0 || adding) && (
-        <div className="matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border">
+        <div className="min-w-0 divide-y divide-line">
           {found.length > 0 && (
             <ul aria-label="Projects" className="divide-y divide-line">
               {found.map((p) => {
@@ -216,7 +220,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                     </span>
                   </>
                 );
-                const shape = pressable + " rounded-none in-[li:first-child]:rounded-t-surface [li:last-child>&]:rounded-b-surface " + row;
+                const shape = pressable + " rounded-none " + row;
                 return (
                   <li key={p.id}>
                     {selecting ? (
@@ -301,6 +305,8 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
           Archive
         </Button>
       </ActionBar>
+    </div>
+    </div>
     </div>
   );
 }

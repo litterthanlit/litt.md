@@ -1,10 +1,10 @@
 /**
- * Team, the Matte body: who is here, on the page's ground.
+ * Team, the Matte body: who is here, on a white screen.
  *
  * - The loud thing is the count of people in words, with the seats left under it. Invite is the one accent button.
- * - One card, a row a person. The whole row is a button and opens in place: the role as a Segmented, what it lets them
+ * - No box round the list: a row a person, parted by thin lines. The whole row is a button and opens in place: the role as a Segmented, what it lets them
  *   do, their address and Remove. One row is open at a time and Escape closes it. The owner's row does not open.
- * - Open invites are rows on the page under the card. Send again says Sent once. Press the address to cancel it.
+ * - Open invites are rows under the list. Send again says Sent once. Press the address to cancel it.
  *
  * Nothing animates on opening. The data, the dialog and what removing does are the block's (blocks/team.tsx).
  */
@@ -26,7 +26,7 @@ const pressable =
 const word =
   "matter-press matter-target relative min-h-11 shrink-0 rounded-control text-body [-webkit-tap-highlight-color:transparent] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
-const inset = "px-5 @min-[36rem]:px-8";
+const inset = "px-2 @min-[36rem]:px-8";
 /* A held Enter does its job once. */
 const once = (e: KeyboardEvent) => {
   if (!e.repeat || e.key !== "Enter" || !(e.target instanceof HTMLButtonElement)) return;
@@ -66,7 +66,10 @@ export function TeamMatteBody() {
   };
 
   return (
-    <div ref={root} onKeyDownCapture={once} data-body="matte" className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+    /* The screen's own white, as the agent's: on a grey page it is a window inset in the grey. */
+    <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
+    <div className="p-4 @min-[40rem]:p-8">
+    <div ref={root} onKeyDownCapture={once} className="@container mx-auto grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
       <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
         <div className="grid min-w-0 gap-2">
           <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
@@ -80,7 +83,7 @@ export function TeamMatteBody() {
         {said}
       </p>
 
-      <ul aria-label="Team members" className="matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border">
+      <ul aria-label="Team members" className={"min-w-0 divide-y divide-line " + (invites.length ? "border-b border-line" : "")}>
         {people.map((m) => {
           const isOpen = open === m.id;
           const panel = `${uid}-${m.id}`;
@@ -104,7 +107,7 @@ export function TeamMatteBody() {
           return (
             <li key={m.id} onKeyDown={(e) => escape(e, m.id)}>
               {role ? (
-                <button type="button" data-row={m.id} aria-expanded={isOpen} aria-controls={isOpen ? panel : undefined} onClick={() => toggle(m.id)} className={pressable + " rounded-none in-[li:first-child]:rounded-t-surface [li:last-child>&:last-child]:rounded-b-surface " + line}>
+                <button type="button" data-row={m.id} aria-expanded={isOpen} aria-controls={isOpen ? panel : undefined} onClick={() => toggle(m.id)} className={pressable + " rounded-none " + line}>
                   {person}
                 </button>
               ) : (
@@ -156,7 +159,7 @@ export function TeamMatteBody() {
                     setSent((all) => [...all, m.id]);
                     setSaid(`Invite sent again to ${m.email}.`);
                   }}
-                  className={word + " ms-auto me-5 text-fg-muted @min-[36rem]:me-8 " + (gone ? "cursor-default" : "cursor-pointer hover:text-fg")}
+                  className={word + " ms-auto me-2 text-fg-muted @min-[36rem]:me-8 " + (gone ? "cursor-default" : "cursor-pointer hover:text-fg")}
                 >
                   {gone ? "Sent" : "Send again"}
                 </button>
@@ -172,6 +175,8 @@ export function TeamMatteBody() {
           })}
         </ul>
       )}
+    </div>
+    </div>
     </div>
   );
 }

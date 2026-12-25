@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { AgentChat } from "@/blocks/agent";
 import { DeviceProvider } from "@/motion";
 import { HALO_PICTURE } from "../halo-picture";
-import { Page, Stage, useReplay, type PageMeta } from "../kit";
+import { MAT, MAT_WINDOW, Page, Stage, useReplay, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "agent",
@@ -23,9 +23,9 @@ function Frame({ label, phone = false, className = "", children }: { label: stri
       role="group"
       aria-label={label}
       data-screen-frame={phone ? "phone" : ""}
-      className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-5 " + className}
+      className={MAT + " flex w-full min-w-0 flex-col overflow-hidden in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}
     >
-      <div className="min-h-0 w-full min-w-0 flex-1 in-[[data-material=matte]]:overflow-hidden in-[[data-material=matte]]:rounded-surface in-[[data-material=matte]]:shadow-(--block-lift)">{children}</div>
+      <div className={MAT_WINDOW + " min-h-0 w-full min-w-0 flex-1 in-[[data-material=matte]]:overflow-hidden"}>{children}</div>
     </div>
   );
 }

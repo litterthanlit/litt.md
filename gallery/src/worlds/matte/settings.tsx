@@ -1,5 +1,5 @@
 /**
- * Settings, the Matte body: rows on white cards, and nothing to submit.
+ * Settings, the Matte body: rows on a white screen, grouped by space and thin lines, and nothing to submit.
  *
  * - "Changes save as you make them." A switch, the theme and the role save at once. Name and Email are buttons: pressing
  *   one turns that row into its field with Done. Enter or Done saves, Escape puts the old value back, and leaving the
@@ -26,8 +26,8 @@ const THEMES = [
   { value: "system", label: "System" },
 ];
 
-const card = "matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border";
-const inset = "px-5 @min-[36rem]:px-8";
+const group = "min-w-0 divide-y divide-line border-b border-line";
+const inset = "px-2 @min-[36rem]:px-8";
 const row = "flex min-h-16 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 " + inset;
 const pressable =
   "matter-press text-start [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--fg)_3%,transparent)] " +
@@ -53,7 +53,10 @@ export function SettingsMatteBody() {
   };
 
   return (
-    <div onKeyDownCapture={once} data-body="matte" className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
+    /* The screen's own white, as the agent's: on a grey page it is a window inset in the grey. */
+    <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
+    <div className="p-4 @min-[40rem]:p-8">
+    <div onKeyDownCapture={once} className="@container mx-auto grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
       <header className="grid gap-2 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
         <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
           Settings
@@ -64,7 +67,7 @@ export function SettingsMatteBody() {
         <span key={said.n}>{said.words}</span>
       </p>
 
-      <div className={card}>
+      <div className={group}>
         <EditRow label="Name" autoComplete="name" value={saved.name} wrong={(v) => (v ? null : "Enter your name.")} onSave={(v) => save("name", v, "Name")} />
         <EditRow label="Email" type="email" autoComplete="email" value={saved.email} wrong={(v) => (EMAIL.test(v) ? null : EMAIL_NOTE)} onSave={(v) => save("email", v, "Email")} />
         <div className={row + " py-2.5"}>
@@ -93,12 +96,12 @@ export function SettingsMatteBody() {
         </div>
       </div>
 
-      <div className={card}>
+      <div className={group}>
         <Switch className={"min-h-16 content-center py-4! " + inset} label={<span className="text-body font-normal">Email me when a build finishes</span>} checked={saved.builds} onCheckedChange={(v) => save("builds", v, "Build email")} />
         <Switch className={"min-h-16 content-center py-4! " + inset} label={<span className="text-body font-normal">Email me a digest on Mondays</span>} checked={saved.digest} onCheckedChange={(v) => save("digest", v, "Monday digest")} />
       </div>
 
-      <div className={card}>
+      <div className={group}>
         <div className={row + " py-[1.125rem]"}>
           <span className="text-body text-fg">Theme</span>
           <Segmented className="ms-auto" label="Theme" value={saved.theme} onValueChange={(v) => save("theme", v, "Theme")} options={THEMES} />
@@ -115,6 +118,8 @@ export function SettingsMatteBody() {
         {studio.deleted ? `${STUDIO} deleted` : `Delete ${STUDIO}`}
       </button>
       {studio.dialog}
+    </div>
+    </div>
     </div>
   );
 }
@@ -188,7 +193,7 @@ function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete
           up.current = true;
           setDraft(now);
         }}
-        className={pressable + " cursor-pointer rounded-none py-3 first:rounded-t-surface last:rounded-b-surface " + row}
+        className={pressable + " cursor-pointer rounded-none py-3 " + row}
       >
         <span className="text-body text-fg">{label}</span>
         <span className={value}>{now}</span>

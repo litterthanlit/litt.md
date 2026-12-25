@@ -5,7 +5,8 @@
  * Matter, a studio's agent, fixes a failing build while you watch. At any moment the screen holds the work, one sentence
  * and one thing to do. Everything behind the sentence (why it broke, the thought, the plan, the calls) folds into one grey
  * line. The stage is the thing Matter made most recently: the changed files after the edit, with Keep and Undo, then a
- * preview of the site once the build passes. Until something is made the chat has the frame to itself.
+ * preview of the site once the build passes. Until something is made the chat has the frame to itself. In Matte that line stands open
+ * while Matter works.
  *
  * The frame decides the layout, not the window. From 56rem (or a short, wide frame) the chat and the stage stand side by
  * side; under that the stage is above the chat; on a phone, or under 40rem, the work is the ground and words come from
@@ -500,6 +501,7 @@ type Ui = {
   attached: Attached[];
   model: string;
   thinking: string;
+  work?: boolean;
 };
 type Attached = Pick<ComposerFile, "id" | "name" | "size" | "preview">;
 /** A message the person sent after the first ask. */
@@ -524,6 +526,9 @@ type Chat = {
   review: Review;
   /** What the person said after the first ask. */
   asked: Sent[];
+  /** The work line, if opened or folded by hand. Kept here so it outlasts a change of layout. */
+  work?: boolean;
+  chooseWork: (open: boolean) => void;
   send?: (text: string, files: Attached[]) => void;
   stop?: () => void;
   allow?: () => void;
@@ -588,12 +593,14 @@ function found({ shows, target }: CallSpec, written: number | null): ReactNode {
 }
 
 /** Everything behind the answer in one grey line that opens: why it broke, the thought, the plan and the calls. */
-function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: boolean }) {
+function Work({ view, stopped, phone, chosen, choose }: { view: View; stopped: boolean; phone: boolean; chosen?: boolean; choose: (open: boolean) => void }) {
   const { coarse } = useDevice();
   const id = useId();
-  const [chosen, setOpen] = useState<boolean>();
-  /* On a phone the work is all there is until something is made, so the line stands open and then folds. */
-  const open = chosen ?? (phone && made(view) === "none");
+  const matte = useMaterial() === "matte";
+  /* In Matte the steps stand open while Matter works and fold to their line when it asks, ends or is stopped.
+     Elsewhere only a phone stands them open, until something is made: the work is all there is until then. A choice
+     made by hand wins over both. */
+  const open = chosen ?? (matte ? !stopped && !view.done && view.approval === "none" : phone && made(view) === "none");
   const thought = THOUGHT.map((words, i) => (
     <p key={i} className="m-0 empty:hidden">
       <Runs runs={reveal([words], view.thought - total(THOUGHT.slice(0, i)))} />
@@ -606,14 +613,15 @@ function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: b
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen(!open)}
+        onClick={() => choose(!open)}
         className={
           "matter-press flex max-w-full cursor-pointer items-center gap-2 rounded-control text-start text-small text-fg-muted hover:text-fg " +
           RING + (coarse ? "min-h-11" : "min-h-8")
         }
       >
         {line}
-        <ChevronDownIcon size={14} className={"shrink-0 transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-180" : "")} />
+        {/* Matte's turns at once: it also moves on its own and by keyboard. */}
+        <ChevronDownIcon size={14} className={"shrink-0 " + (matte ? "" : "transition-[rotate] duration-(--dur-instant) ease-matter ") + (open ? "rotate-180" : "")} />
       </button>
       <div id={id} className={open ? "grid gap-3 pt-1" : "hidden"}>
         {view.done && (
@@ -627,7 +635,7 @@ function Work({ view, stopped, phone }: { view: View; stopped: boolean; phone: b
           </Sources>
         )}
         {/* While the line above already says "Thinking", the words stand under it without saying it twice. */}
-        {phone && !view.plan ? <div className="grid gap-2 text-small text-fg-muted">{thought}</div> : <Thinking active={view.thinking}>{thought}</Thinking>}
+        {(phone || matte) && !view.plan ? <div className="grid gap-2 text-small text-fg-muted">{thought}</div> : <Thinking active={view.thinking}>{thought}</Thinking>}
         {view.plan && <Plan label="Plan" steps={PLAN.map((label, i) => ({ label, status: view.steps[i]! }))} />}
         {view.calls.length > 0 && (
           <ToolCallGroup>
@@ -689,14 +697,14 @@ function MatterTurn({ run, question, files, phone = false }: { run: Chat; questi
   const closing = view.approval === "denied" ? LEFT : LIVE;
   const undo = answered && !frozen && !stopped;
 
-  const work = <Work key="work" view={view} stopped={stopped} phone={phone} />;
+  const work = <Work key="work" view={view} stopped={stopped} phone={phone} chosen={run.work} choose={run.chooseWork} />;
   const says = view.approval !== "none" && (
     <MessageText key="says">
       <p className={view.words ? "text-fg" : view.deploy === "running" ? "text-fg-muted" : undefined}>{view.words ? <Runs runs={reveal(closing, view.words)} /> : view.deploy === "running" ? "Putting Halo live." : FIXED}</p>
     </MessageText>
   );
   return (
-    <Message streaming={!view.done && !stopped} error={stopped ? "You stopped Matter before it finished." : undefined} onRetry={run.restart}>
+    <Message streaming={!view.done && !stopped} error={stopped ? "You stopped Matter before it finished." : undefined} stopped={stopped} onRetry={run.restart}>
       {answered ? [says, work] : [work, says]}
       {(files || undo) && (
         <div className={"flex flex-wrap items-center justify-between gap-x-3 " + (answered ? "-mt-2" : "")}>
@@ -1441,7 +1449,7 @@ function useKeyboard(frame: RefObject<HTMLElement | null>) {
 }
 
 /** One screen for the live run and the finished one: it keeps what the person has done, moves focus and picks the layout. */
-function Screen({ run, label, again = false }: { run: Chat; label: string; again?: boolean }) {
+function Screen({ run, label, again = false }: { run: Omit<Chat, "work" | "chooseWork">; label: string; again?: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
   /* Retry goes away with the run it was in, so focus lands on the chat that takes its place. */
   useLayoutEffect(() => {
@@ -1470,7 +1478,7 @@ function Screen({ run, label, again = false }: { run: Chat; label: string; again
   const { view, stopped } = run;
   const stage = made(view);
   const screen: ScreenProps = {
-    run: { ...run, allow: act("undo", true, run.allow), deny: act("undo", true, run.deny), undo: act("live", false, run.undo) },
+    run: { ...run, allow: act("undo", true, run.allow), deny: act("undo", true, run.deny), undo: act("live", false, run.undo), work: ui.work, chooseWork: (work) => setUi({ work }) },
     label, ui, setUi, stage, next,
     shown: stage === "site" && ui.files ? "changes" : stage,
   };
@@ -1523,7 +1531,7 @@ function LiveChat({ label, again, restart }: { label: string; again: boolean; re
   return <Screen label={label} again={again} run={{ view, stopped, frozen: false, review, asked, send, stop, allow, deny, undo, restart }} />;
 }
 
-const FINISHED_RUN: Chat = { view: FINISHED, stopped: false, frozen: true, review: KEPT, asked: [] };
+const FINISHED_RUN: Omit<Chat, "work" | "chooseWork"> = { view: FINISHED, stopped: false, frozen: true, review: KEPT, asked: [] };
 
 function FinishedChat({ label }: { label: string }) {
   return <Screen label={label} run={FINISHED_RUN} />;

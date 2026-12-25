@@ -1,16 +1,16 @@
 /**
  * Tag, Matte's body: a status is a grey chip with its 14px mark, one of the set every Matte part uses (green check, red
- * cross, yellow triangle, empty ring), and the word in the ink (R5: the word says it, the mark only sits beside it); a
+ * cross, yellow triangle, blue dot for what is under way, empty ring), and the word in the ink (R5: the word says it, the mark only sits beside it); a
  * plain label is the same chip without a mark, 28px tall at a 10px corner
  * (a chip, never a pill). The grey is the ink at 6%, so a chip
  * stays a chip on white paper and on Matte's grey ground alike. A removable tag's × sits last and shows when reached for. Forced colors drops fills, so a
  * chip keeps a border and the mark takes the text color.
  */
-import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
+import { StatusDot, StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import type { TagBodyProps, TagStatus } from "@/components/tag";
 import type { ReactNode } from "react";
 
-const MARK: Record<Exclude<TagStatus, "warning">, { status: StepStatus; tone: string }> = {
+const MARK: Record<Exclude<TagStatus, "warning" | "info">, { status: StepStatus; tone: string }> = {
   success: { status: "done", tone: "text-done-mark" },
   danger: { status: "failed", tone: "text-danger-mark" },
   neutral: { status: "pending", tone: "text-fg-subtle" },
@@ -26,6 +26,8 @@ export function TagMatteBody({ status, label, remove, rest, className }: TagBody
     >
       {status === "warning" ? (
         <WarningIcon size={14} data-status-mark="" className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+      ) : status === "info" ? (
+        <StatusDot tone="info" />
       ) : (
         status && <StatusIcon status={MARK[status].status} size={14} data-status-mark="" className={"shrink-0 forced-colors:text-[CanvasText] " + MARK[status].tone} />
       )}
