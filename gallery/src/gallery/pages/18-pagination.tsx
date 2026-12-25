@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { useState } from "react";
 import { Pagination } from "@/components/pagination";
 import { Table } from "@/components/table";
@@ -81,6 +82,7 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
+  const press = useMaterial() === "press";
   const [page, setPage] = useState(1);
   const size = 5;
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
@@ -89,7 +91,7 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{press ? d.status[0]!.toUpperCase() + d.status.slice(1) : d.status}</Tag> },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}
