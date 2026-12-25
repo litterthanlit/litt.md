@@ -265,8 +265,8 @@ export function Inspector<T>({
   };
 
   return (
-    <section aria-labelledby={titleId} data-part="inspector" className={"matter-glass [--inspector-pad:0.75rem] [[data-material=plain]_&:not([data-floating]_*)]:[--inspector-pad:0px] flex w-full max-w-80 min-w-0 min-h-0 flex-col rounded-surface " + className}>
-      <div data-part="inspector-head" className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-(--inspector-pad)">
+    <section aria-labelledby={titleId} data-hook="inspector" className={"matter-glass [--inspector-pad:0.75rem] [[data-material=plain]_&:not([data-floating]_*)]:[--inspector-pad:0px] flex w-full max-w-80 min-w-0 min-h-0 flex-col rounded-surface " + className}>
+      <div data-hook="inspector-head" className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-(--inspector-pad)">
         <SlidersIcon aria-hidden="true" className="shrink-0 text-fg-subtle" />
         <span id={titleId} className="min-w-0 flex-1 truncate text-small font-title text-fg">
           {title}

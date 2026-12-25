@@ -290,7 +290,7 @@ export function CohortGrid({
           onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
           {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
           data-scrolled={scrolled}
-          data-part="cohort-region"
+          data-hook="cohort-region"
           className={
             "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
             "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +

@@ -160,7 +160,7 @@ const rowFill =
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 " +
   PRESS_FILL +
   /* Plain has no fills: the row's name takes a line, as its links do. */
-  " in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent in-[[data-material=plain]]:hover:[&_[data-part=list-name]]:underline in-[[data-material=plain]]:decoration-[color-mix(in_oklab,var(--fg)_30%,var(--canvas))] in-[[data-material=plain]]:decoration-1 in-[[data-material=plain]]:underline-offset-[0.3em]";
+  " in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent in-[[data-material=plain]]:hover:[&_[data-hook=list-name]]:underline in-[[data-material=plain]]:decoration-[color-mix(in_oklab,var(--fg)_30%,var(--canvas))] in-[[data-material=plain]]:decoration-1 in-[[data-material=plain]]:underline-offset-[0.3em]";
 
 const rowOpen =
   "flex min-h-14 min-w-0 flex-[1_1_6.5rem] cursor-pointer matter-press matter-press-wide flex-wrap items-center gap-x-4 gap-y-0.5 rounded-control px-4 in-[[data-material=plain]]:px-0 py-2 text-left " +
@@ -170,7 +170,7 @@ function RowText({ item }: { item: ListItem }) {
   return (
     <>
       <span className="grid min-w-0 flex-[1_1_5rem] gap-0.5">
-        <span data-part="list-name" className="truncate text-body font-title text-fg">{item.title}</span>
+        <span data-hook="list-name" className="truncate text-body font-title text-fg">{item.title}</span>
         {item.line && <span className="truncate text-caption font-normal text-fg-subtle">{item.line}</span>}
       </span>
       {item.value && <span className="shrink-0 text-right text-caption font-normal tabular-nums whitespace-nowrap text-fg-subtle">{item.value}</span>}
