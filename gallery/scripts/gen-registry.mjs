@@ -1249,6 +1249,11 @@ const COPY = {
     description: "Toggles which series a chart shows: a wrapping row of buttons, each a 12 by 4px hued rail swatch, the name and an optional mono reading, pressed while its series shows. Hidden turns the swatch to the grey track and the name to the subtle ink. The last shown series cannot be hidden.",
     docs: "Import Legend and legendHues from components/matter/legend. Pass a label and the items as { name, hue?, value? } in the chart's order, five at most. Control it with hidden and onHiddenChange, or start it with defaultHidden. Pass the chart only the shown series, each with hue: legendHues(items)[name], so a series keeps its color when another is hidden, and turn the chart's own legend off with legend={false}. Alt with a click or Enter shows only that series.",
   },
+  "stat-switch": {
+    title: "Stat switch",
+    description: "Four numbers in one tray with the pressed one raised as a white key; its change, its days and its line show under the tray, and the line is read by pointing, touching or arrowing along it.",
+    docs: "Import StatSwitch from components/matter/stat-switch and give each stat its value, its period and its points, oldest first.",
+  },
   sparkline: {
     title: "Sparkline",
     description: "A trend in one thin line, with no axes, gridlines or labels: a 2px line in the foreground or a data hue, a dot on the latest value and an optional dashed baseline. For a stat tile, a table cell or a list row. It shows shape, not values.",

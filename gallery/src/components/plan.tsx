@@ -175,7 +175,7 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
               className={
                 "grid min-h-8 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-3 py-1.5 " +
                 (press && step.status === "running"
-                  ? "-mx-3.5 mt-1.5 mb-2.5 rounded-control bg-block px-3.5 pt-2.5 pb-[11px] shadow-[0_3px_0_color-mix(in_oklab,var(--slot-fill)_60%,var(--block)),var(--block-lift)] first:mt-1 forced-colors:border"
+                  ? "-mx-3.5 mt-1.5 mb-2.5 rounded-control bg-block px-3.5 pt-2.5 pb-[11px] shadow-[var(--tray-skirt),var(--block-lift)] first:mt-1 forced-colors:border"
                   : "")
               }
             >

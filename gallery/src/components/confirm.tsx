@@ -148,18 +148,18 @@ function PressBody({ label, confirmedLabel, done, disabled, className, box, prog
             ? "translate-y-[3px] bg-accent forced-colors:bg-[Highlight]"
             : disabled
               ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border"
-              : SKIRT + " shadow-[0_0_0_0.5px_rgba(13,16,20,0.2),0_2px_4px_-1px_rgba(13,16,20,0.2)]")
+              : SKIRT + " shadow-(--block-lift)")
         }
       >
         {done ? (
-          <span className="absolute inset-[3px] rounded-[calc(var(--radius-surface)-3px)] bg-block shadow-[inset_0_2px_3px_rgba(13,16,20,0.12)] forced-colors:border" />
+          <span className="absolute inset-[3px] rounded-control bg-block shadow-(--cut-shade) forced-colors:border" />
         ) : (
           !disabled && <span className="absolute inset-x-0 top-0 bottom-[3px] rounded-surface bg-block shadow-[var(--highlight)] forced-colors:border" />
         )}
         {!done && (
           <span
             className={
-              "absolute inset-x-2 top-[7px] h-7 rounded-[calc(var(--radius-control)+1px)] forced-colors:border " +
+              "absolute inset-x-2 top-[7px] h-7 rounded-control forced-colors:border " +
               (disabled
                 ? "bg-surface-3"
                 : "bg-linear-to-r from-[light-dark(var(--tray),color-mix(in_oklab,var(--block)_45%,var(--slot)))] to-[light-dark(color-mix(in_oklab,var(--slot-fill),var(--slot)_8%),var(--slot))] rtl:bg-linear-to-l shadow-(--slot-shade)")
@@ -192,7 +192,7 @@ function PressBody({ label, confirmedLabel, done, disabled, className, box, prog
         {!done && (
           <span aria-hidden="true" className="absolute inset-0 transition-[translate] duration-(--dur-instant) ease-matter group-active/key:translate-y-0.5 group-disabled/key:translate-y-0">
             <motion.span
-              className={"absolute inset-x-0 rounded-[calc(var(--radius-control)+1px)] " + (disabled ? "" : SKIRT + " shadow-[0_0_0_0.5px_rgba(13,16,20,0.2),0_1px_3px_-1px_rgba(13,16,20,0.3)]")}
+              className={"absolute inset-x-0 rounded-control " + (disabled ? "" : SKIRT + " shadow-(--block-lift)")}
               style={{ top, height }}
             />
             <motion.span

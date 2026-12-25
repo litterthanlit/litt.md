@@ -700,7 +700,7 @@ const ROW =
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
 /* Press: every row is ink and the names line up; the chosen row stands up as a white key with its check at the end. */
 const PRESS_ROW =
-  " !text-fg aria-disabled:!text-fg-disabled aria-selected:bg-block aria-selected:shadow-[0_2px_0_color-mix(in_oklab,var(--slot-fill)_60%,var(--block)),var(--block-lift)] aria-selected:mb-0.5 forced-colors:aria-selected:border forced-colors:data-[active]:!text-[HighlightText]";
+  " !text-fg aria-disabled:!text-fg-disabled aria-selected:bg-block aria-selected:shadow-[var(--row-skirt),var(--block-lift)] aria-selected:mb-0.5 forced-colors:aria-selected:border forced-colors:data-[active]:!text-[HighlightText]";
 const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";
 /** The group label row: the Menu's. */
 const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
