@@ -30,9 +30,9 @@ const box =
 
 /* On is the ink in the block's outline. A checkbox a page sets both checked and mixed stays an outline. */
 const onCheckbox =
-  " checked:not-indeterminate:bg-fg checked:not-indeterminate:shadow-(--block-lift) aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
+  " checked:not-indeterminate:bg-fg checked:not-indeterminate:shadow-[inset_var(--block-lift)] aria-invalid:checked:not-indeterminate:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:not-indeterminate:bg-surface-3";
 /* A radio matches :indeterminate whenever nothing in its group is picked, so it only reads :checked. */
-const onRadio = " checked:bg-fg checked:shadow-(--block-lift) aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
+const onRadio = " checked:bg-fg checked:shadow-[inset_var(--block-lift)] aria-invalid:checked:shadow-[inset_0_0_0_1px_var(--danger)] disabled:checked:bg-surface-3";
 
 /* Hover and press, as a grey wash over the box. It is not tied to the input's own :hover, because the row is the target. */
 const wash =

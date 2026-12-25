@@ -28,8 +28,8 @@ const boxInvalid =
 const key =
   "matter-target relative grid h-full w-7 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-control [-webkit-tap-highlight-color:transparent] " +
   "matter-press " +
-  "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:forced-colors:border " +
-  "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) " +
+  "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-[inset_var(--block-lift)] enabled:forced-colors:border " +
+  "enabled:hover:bg-(--block-hover) enabled:active:shadow-[inset_var(--block-press)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border";
 
 /** Rack, the value box with − and + as small keys beside it. */

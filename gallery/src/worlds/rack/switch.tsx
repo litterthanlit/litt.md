@@ -28,9 +28,9 @@ const key =
 
 /* Off, on and disabled, each one string, so no two fills meet on the element. */
 const off =
-  "bg-block text-fg-muted shadow-(--block-lift) enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press)";
+  "bg-block text-fg-muted shadow-[inset_var(--block-lift)] enabled:hover:bg-(--block-hover) enabled:active:shadow-[inset_var(--block-press)]";
 const lit =
-  "bg-accent text-accent-fg shadow-(--block-lift) enabled:hover:bg-accent-hover enabled:active:shadow-(--block-press) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+  "bg-accent text-accent-fg shadow-[inset_var(--block-lift)] enabled:hover:bg-accent-hover enabled:active:shadow-[inset_var(--block-press)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 const flat = "bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]";
 
 /** Rack, the toggle key: its word on its face, lit when on. */

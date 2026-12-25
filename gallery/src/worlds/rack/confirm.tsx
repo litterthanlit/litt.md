@@ -55,8 +55,8 @@ export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, 
           (disabled
             ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
             : done
-              ? "cursor-default bg-canvas text-fg shadow-(--block-lift)"
-              : "cursor-grab bg-block text-fg shadow-(--block-lift) active:cursor-grabbing active:bg-(--block-hover) active:shadow-(--block-press)")
+              ? "cursor-default bg-canvas text-fg shadow-[inset_var(--block-lift)]"
+              : "cursor-grab bg-block text-fg shadow-[inset_var(--block-lift)] active:cursor-grabbing active:bg-(--block-hover) active:shadow-[inset_var(--block-press)]")
         }
       >
         {done ? (
