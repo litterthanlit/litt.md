@@ -212,33 +212,66 @@ export function canonical(route: string): string {
    another page carries the query along, so a new entry drops it, all but a look from a link (look.ts), which belongs to
    the visit; an entry seen before is marked, and keeps its own, so Back brings the filters back with the page. */
 const SEEN = "matterSeen";
-function claimEntry(dropQuery: boolean) {
+const stateOf = (): Record<string, unknown> => {
   const state: unknown = history.state;
-  if (state && typeof state === "object" && SEEN in state) return;
-  const url = (dropQuery ? location.pathname + lookSearch(location.search) : location.pathname + location.search) + location.hash;
-  history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
+  return state && typeof state === "object" ? (state as Record<string, unknown>) : {};
+};
+/** A new entry's mark. It is also the entry's name, so what is known of it can be looked up on Back and Forward. */
+const mark = () => ({ [SEEN]: `${Date.now()}-${Math.random()}` });
+function claimEntry(dropQuery: boolean) {
+  if (!(SEEN in stateOf())) {
+    const url = (dropQuery ? location.pathname + lookSearch(location.search) : location.pathname + location.search) + location.hash;
+    history.replaceState({ ...stateOf(), ...mark() }, "", url);
+  }
+  entry ??= stateOf()[SEEN];
 }
 
-/* Where a page was left, on its own history entry, so Back returns there: the scroll, and the link that led away. */
+/* Where each page was left, so Back and Forward return there: the scroll, and the link that led away. A link writes it
+   on the entry it leaves, which a reload keeps; Back and Forward can only note it here, since the address has moved on
+   by the time they are heard. */
 type Place = { matterScroll?: number; matterFrom?: string | null };
+const places = new Map<unknown, Place>();
+/** The entry on screen, and, when Back or Forward brought it, where it was left. */
+let entry: unknown;
 let returnTo: Place | null = null;
+/** Ends the return under way: another page, or a hand on this one, comes first. */
+let returning: AbortController | null = null;
 
 function leave(from: string | null) {
-  const state: unknown = history.state;
   const place: Place = { matterScroll: window.scrollY, matterFrom: from };
-  history.replaceState({ ...(state && typeof state === "object" ? state : {}), ...place }, "");
+  places.set(entry, place);
+  history.replaceState({ ...stateOf(), ...place }, "");
+}
+
+/** Back or Forward has moved to another entry. Every hook hears it; only the first one finds the entry changed. */
+function crossEntry() {
+  const now = stateOf()[SEEN];
+  if (now === entry) return;
+  returning?.abort();
+  places.set(entry, { ...places.get(entry), matterScroll: window.scrollY });
+  entry = now;
+  returnTo = places.get(now) ?? stateOf();
 }
 
 /** Puts the reader back once the page is drawn and tall enough; anything that scrolls a new page to its top has run by then. */
-function goBackTo({ matterScroll = 0, matterFrom }: Place, tries = 60) {
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      if (tries > 0 && document.documentElement.scrollHeight - innerHeight < matterScroll) return goBackTo({ matterScroll, matterFrom }, tries - 1);
-      window.scrollTo({ top: matterScroll });
-      const link = matterFrom ? document.querySelector<HTMLElement>(`main a[href="${CSS.escape(matterFrom)}"]`) : null;
-      link?.focus({ preventScroll: true });
-    }),
-  );
+function goBackTo({ matterScroll = 0, matterFrom }: Place) {
+  returning?.abort();
+  const stop = (returning = new AbortController());
+  for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    window.addEventListener(type, () => stop.abort(), { capture: true, passive: true, signal: stop.signal });
+  }
+  const attempt = (tries: number) =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (stop.signal.aborted) return;
+        if (tries > 0 && document.documentElement.scrollHeight - innerHeight < matterScroll) return attempt(tries - 1);
+        stop.abort();
+        if (matterScroll) window.scrollTo({ top: matterScroll });
+        const link = matterFrom ? document.querySelector<HTMLElement>(`main a[href="${CSS.escape(matterFrom)}"]`) : null;
+        link?.focus({ preventScroll: true });
+      }),
+    );
+  attempt(60);
 }
 
 let navigated = false;
@@ -254,13 +287,14 @@ export function navigate(route: string, opts?: { replace?: boolean; preserveQuer
   const currentUrl = location.pathname + location.search + location.hash;
   navigated = true;
   returnTo = null;
+  returning?.abort();
   if (url !== currentUrl) {
     if (opts?.replace) {
-      const state: unknown = history.state;
-      history.replaceState({ ...(state && typeof state === "object" ? state : {}), [SEEN]: true }, "", url);
+      history.replaceState(stateOf(), "", url);
     } else {
       leave(opts?.from ?? null);
-      history.pushState({ [SEEN]: true }, "", url);
+      history.pushState(mark(), "", url);
+      entry = stateOf()[SEEN];
     }
   }
   window.dispatchEvent(new CustomEvent(NAV_EVENT));
@@ -280,8 +314,7 @@ export function useRoute(): string {
     };
     const onNav = () => sync(false);
     const onPopOrHash = (e: Event) => {
-      const place = e.type === "popstate" ? (history.state as Place | null) : null;
-      if (place?.matterScroll) returnTo = place;
+      if (e.type === "popstate") crossEntry();
       sync(true);
     };
     const onClick = (e: MouseEvent) => {
@@ -318,9 +351,8 @@ export function useRoute(): string {
     if (shown.current === route) return;
     shown.current = route;
     window.scrollTo({ top: 0 });
-    /* Several of these hooks are mounted at once; the first to see the new page takes the return. */
+    /* Several of these hooks are mounted at once and each scrolls up as it shows the page, so each starts the return again. */
     if (returnTo) goBackTo(returnTo);
-    returnTo = null;
   }, [route]);
   return route;
 }
