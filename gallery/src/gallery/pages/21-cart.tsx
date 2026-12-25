@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Button } from "@/components/button";
+import { Button, type ButtonProps } from "@/components/button";
 import { AddToCart, Cart, CartButton, CartLine, CartSummary, useCartState } from "@/components/cart";
 import { BagIcon } from "@/components/icons";
 import { OptionPicker } from "@/components/option-picker";
 import { Price } from "@/components/price";
 import { findVariant } from "@/components/product-card";
 import { toast, Toaster } from "@/components/toast";
+import { byWorld, useMaterial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { CART_SEED, eur, lineFor, OPEN_WATER_PRINT, PRODUCTS } from "../shop";
 
@@ -26,6 +27,7 @@ export const docs: PageDocs = {
   exports: ["Cart", "CartButton", "AddToCart", "CartLine", "CartSummary", "useCartState"],
   usage: `import { AddToCart, Cart, CartButton, useCartState } from "@/components/cart";
 import { toast, Toaster } from "@/components/toast";
+import { byWorld, useMaterial } from "@/motion";
 
 // A cart in memory. With Shopify, useShopifyCart() from the shopify item returns the same shape.
 const cart = useCartState();
@@ -77,9 +79,11 @@ const checkout = () => void toast({ mark: "working", message: "Off to checkout" 
 function CartDemo() {
   const cart = useCartState(CART_SEED);
   const [open, setOpen] = useState(false);
+  const main = byWorld<Pick<ButtonProps, "variant" | "icon">>(useMaterial(), { press: { icon: <BagIcon /> }, plain: { variant: "primary" } });
   return (
     <>
-      <Button icon={<BagIcon />} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      {/* In Plain it is the page's main action: ink over the heavier line, which a button with a sign has not. */}
+      <Button variant={main.variant} icon={main.icon} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         View cart · {cart.count} {cart.count === 1 ? "item" : "items"}
       </Button>
       <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={eur(250)} onCheckout={checkout} />
