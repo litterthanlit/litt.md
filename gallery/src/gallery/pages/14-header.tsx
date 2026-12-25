@@ -7,14 +7,14 @@ import { DUSK_TIDE, OPEN_WATER, SERIES, SILK, SPRIG, type Plate } from "../plate
 
 export const meta: PageMeta = {
   id: "header",
-  title: "Glass header",
-  lede: "A sticky glass bar that folds when narrow.",
-  ledeByWorld: { flat: "A sticky navigation bar that folds when narrow." },
+  title: "Header",
+  lede: "A sticky bar that folds when narrow.",
+  ledeByWorld: { flat: "A sticky glass bar that folds when narrow." },
   order: 6.01, group: "Navigation",
   summary:
-    "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
+    "A sticky bar with a wordmark, a nav and your actions. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
   summaryByWorld: {
-    flat: "A sticky bar with a wordmark, a nav and your actions. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
+    flat: "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls. When the bar is narrow, the links fold behind a menu button instead of squeezing.",
   },
   tiers: ["instant", "responsive"],
 };
@@ -50,15 +50,15 @@ import { Header } from "@/components/header";
 // <html className="scroll-pt-[calc(var(--header-h)+var(--space-6))]">`,
   use: [
     "The top of a site or an app, on every page: a wordmark, a few links and the main action.",
-    "Pages that scroll. Glass only earns its blur when content passes under it.",
+    "Pages that scroll, where a sticky bar keeps navigation within reach.",
     "Four to six short links. They show in the bar from 1024px wide, or from 640px with navFrom=\"sm\", and fold behind a menu button below that.",
     "A studio site, a docs site or the shell of a small app, where one bar can stay put while the page moves.",
     "A phone. The nav stays behind the menu button, which opens a dropdown beside it, and the bar stays at the top of the screen while the page scrolls under it.",
   ],
   skip: [
-    "A page that does not scroll, or has nothing behind the bar. Glass over a flat page is a gray box. Use a plain bar with a hairline.",
+    "A page that does not scroll, or has nothing behind the bar. Use a plain bar.",
     "More than six links, or links with children. Keep the main pages in the bar and add a Command menu to actions.",
-    "A bar inside a card, a panel or a dialog. Glass is only for surfaces that float over the page. Use Tabs or a row of Buttons.",
+    "A bar inside a card, a panel or a dialog. Use Tabs or a row of Buttons.",
     "Switching between views of one page. Use Tabs.",
   ],
   keyboard: [
@@ -78,12 +78,12 @@ import { Header } from "@/components/header";
     "The bar never hides on scroll and never moves out of reach: it sticks at the top, below the safe-area inset on a notched phone, so the menu button is always where the thumb expects it. Add viewport-fit=cover to your viewport meta tag for the inset to apply.",
     "A sticky bar can cover the control you tab to. Set scroll-padding-top on the scrolling element to the header height plus some air, as the usage note shows. The header cannot do it for you.",
     "Add a \"Skip to content\" link before the header. The header does not include one, because only you know where the content starts.",
-    "Under reduced transparency the glass becomes solid surface-1, and where backdrop-filter is missing it goes almost opaque, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
+    "Under reduced transparency the bar becomes solid surface-1, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
   ],
   useByWorld: {
     flat: [
       "The top of a site or an app, on every page: a wordmark, a few links and the main action.",
-      "Pages that scroll, where a sticky bar keeps navigation within reach.",
+      "Pages that scroll. Glass only earns its blur when content passes under it.",
       "Four to six short links. They show in the bar from 1024px wide, or from 640px with navFrom=\"sm\", and fold behind a menu button below that.",
       "A studio site, a docs site or the shell of a small app, where one bar can stay put while the page moves.",
       "A phone. The nav stays behind the menu button, which opens a dropdown beside it, and the bar stays at the top of the screen while the page scrolls under it.",
@@ -91,9 +91,9 @@ import { Header } from "@/components/header";
   },
   skipByWorld: {
     flat: [
-      "A page that does not scroll, or has nothing behind the bar. Use a plain bar.",
+      "A page that does not scroll, or has nothing behind the bar. Glass over a flat page is a gray box. Use a plain bar with a hairline.",
       "More than six links, or links with children. Keep the main pages in the bar and add a Command menu to actions.",
-      "A bar inside a card, a panel or a dialog. Use Tabs or a row of Buttons.",
+      "A bar inside a card, a panel or a dialog. Glass is only for surfaces that float over the page. Use Tabs or a row of Buttons.",
       "Switching between views of one page. Use Tabs.",
     ],
   },
@@ -107,7 +107,7 @@ import { Header } from "@/components/header";
       "The bar never hides on scroll and never moves out of reach: it sticks at the top, below the safe-area inset on a notched phone, so the menu button is always where the thumb expects it. Add viewport-fit=cover to your viewport meta tag for the inset to apply.",
       "A sticky bar can cover the control you tab to. Set scroll-padding-top on the scrolling element to the header height plus some air, as the usage note shows. The header cannot do it for you.",
       "Add a \"Skip to content\" link before the header. The header does not include one, because only you know where the content starts.",
-      "Under reduced transparency the bar becomes solid surface-1, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
+      "Under reduced transparency the glass becomes solid surface-1, and where backdrop-filter is missing it goes almost opaque, so the links keep their contrast. Under reduced motion the menu appears and leaves at once.",
     ],
   },
 };
@@ -920,17 +920,17 @@ export default function HeaderPage() {
             title: "A small site",
             code: "SiteDesktopDemo",
             caption:
-              "A small site of pictures and a weekly letter, under a sticky top bar that stays anchored as you scroll. Hover a link and it takes a fill and brighter text on the instant tier. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Subscribe is the ink, the page's one fill.",
+              "A small site of pictures and a weekly letter, under a sticky glass bar: the pictures blur under it as you scroll. Hover a link and it takes a fill and brighter text on the instant tier. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Subscribe is the ink, the page's one fill.",
           },
           device: {
             demo: <LibraryDesktopDemo />,
             title: "Take library",
             code: "LibraryDesktopDemo",
             caption:
-              "The take library a recorder syncs to, under a glass bar: the takes blur under it as you scroll. That is the one place glass belongs in a page: it floats over content. Hover a link and it takes an fg fill and brighter text on the instant tier. The glass itself never animates. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Import card is the ink key.",
+              "The take library a recorder syncs to, under a sticky bar: the takes pass under it as you scroll. Hover a link and it takes an fg fill and brighter text on the instant tier. The bar itself never animates. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Import card is the ink key.",
           },
         }}
-        caption="The bar is glass, so the page blurs under it as you scroll. That is the one place glass belongs in a page: it floats over content. Hover a link and it takes an fg fill and brighter text on the instant tier. The glass itself never animates. This site has four short links, so the nav shows from 640px wide (navFrom sm) and folds below that."
+        caption="The bar stays at the top while the page scrolls under it. Hover a link and it takes an fg fill and brighter text on the instant tier. The bar itself never animates. This site has four short links, so the nav shows from 640px wide (navFrom sm) and folds below that."
       >
         <DesktopDemo />
       </Stage>
