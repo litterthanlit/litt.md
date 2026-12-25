@@ -26,22 +26,7 @@ export function FileDropDeviceBody({ area, dragging, disabled, children }: FileD
 /** Device: a row on a hairline, its upload line in ink. */
 export function FileRowDeviceBody({ className, children }: FileRowBodyProps) {
   return (
-    <li
-      tabIndex={-1}
-      /* Retry and the × leave with the press, and a retried file may come back as a new row: the row now in this place takes the focus. */
-      onClickCapture={(e) => {
-        const pressed = (e.target as Element).closest("button");
-        const list = e.currentTarget.parentElement;
-        if (!pressed || !list) return;
-        const at = [...list.children].indexOf(e.currentTarget);
-        requestAnimationFrame(() => {
-          if (pressed.isConnected || document.activeElement !== document.body) return;
-          (list.children[Math.min(at, list.children.length - 1)] as HTMLElement | undefined)?.focus({ preventScroll: true });
-        });
-      }}
-      data-body="device"
-      className={className + " border-b border-line focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus [&_[data-line]]:bg-fg"}
-    >
+    <li data-body="device" className={className + " border-b border-line [&_[data-line]]:bg-fg"}>
       {children}
     </li>
   );
