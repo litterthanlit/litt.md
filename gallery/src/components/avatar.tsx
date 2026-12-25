@@ -228,7 +228,7 @@ export function Avatar({
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 rounded-pill ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "" : EDGE[tone]}`}`}
+          className={`pointer-events-none absolute inset-0 rounded-pill ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : EDGE[tone]}`}`}
         />
       </span>
       {status && (

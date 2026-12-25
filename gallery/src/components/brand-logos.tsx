@@ -13,7 +13,7 @@ export type BrandLogoProps = {
 
 function Mark({ size = 16, d, color }: BrandLogoProps & { d: string; color?: string }) {
   return (
-    <svg aria-hidden="true" data-artwork="" width={size} height={size} viewBox="0 0 24 24" fill={color ?? "currentColor"} className="shrink-0 text-fg forced-colors:fill-[CanvasText]">
+    <svg aria-hidden="true" data-artwork="" width={size} height={size} viewBox="0 0 24 24" fill={color ?? "currentColor"} className="shrink-0 text-fg forced-colors:fill-current">
       <path d={d} />
     </svg>
   );

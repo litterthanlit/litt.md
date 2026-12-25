@@ -243,7 +243,7 @@ export function Sources({ sources, children }: SourcesProps) {
 const MARK =
   "inline-block min-w-4 rounded-control px-0.5 text-center align-baseline text-caption font-normal leading-none tabular-nums " +
   "transition-colors duration-(--dur-instant) ease-matter";
-const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 const MARK_REST = "text-fg-subtle";
 const mark = (lit: boolean) => MARK + " " + (lit ? MARK_LIT : MARK_REST);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
@@ -452,7 +452,7 @@ const MARKED = " grid-cols-[1rem_1.125rem_minmax(0,1fr)] items-center gap-x-3";
 const ROW_LINK =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]";
-const ROW_LIT = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+const ROW_LIT = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 
 /** One row: the lead (the row's number in grey, empty for a result the turn does not cite), the title over the site. */
 function SourceRow({ row, n, marked, store }: { row: ParsedSource; n: number | null; marked: boolean; store: LightStore }) {
