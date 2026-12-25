@@ -6,6 +6,13 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `date-picker`: The calendar sits in the middle of the phone's sheet.
+- **fixed** `heatmap`: A month's name is left out where the faded edge would cut its letters, and the key lines up with the grid.
+- **fixed** `combobox`: A list that opens above its field no longer covers the label.
+- **fixed** `run-list`: Titles use the room a button or a percent is not showing.
+- **fixed** `approval`, `flat-approval`, `matte-approval`: "Always allow" lines up with the words above it in Depth and Matte.
+- **fixed** `chart`, `device-chart`: The title is the same size as Device's other titles.
+- **fixed** `agent-workspace`: Job names no longer break mid-word on a narrow screen with large text.
 - **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
 - **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
 - **changed** `run`, `device-run`: In Device, the run shows the step it is on.
