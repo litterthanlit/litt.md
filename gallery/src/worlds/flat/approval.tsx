@@ -56,7 +56,7 @@ export function ApprovalFlatBody({
       {/* Both rows share one cell, so answering swaps them and nothing below moves. Visibility keeps the hidden row out of the tab order. */}
       <div className="mt-4 grid min-w-0">
         <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 " + (answer ? "invisible" : "")}>
-          <Button size="sm" type="button" className={"mr-auto " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
+          <Button size="sm" type="button" className={"mr-auto -ml-3 in-[[data-material=matte]]:-ml-3.5 " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow
           </Button>
           <div className="flex min-w-0 flex-wrap justify-end gap-2">
