@@ -2157,7 +2157,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("chart")) {
-        await attempt("charts draw in the data colour or grey, never the accent, and the keys move the tooltip", async () => {
+        await attempt("charts draw in the data colour or grey, never the accent, and the keys move the large value", async () => {
           const box = item("chart").locator("[data-testid=matter-charts]");
           const svg = box.locator("svg[role=img]").first();
           await svg.waitFor({ state: "visible", timeout: 8000 });
@@ -2185,11 +2185,23 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           await page.keyboard.press("ArrowRight");
           const name = await page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
           if (name !== "2 Oct: 7") throw new Error(`ArrowRight landed on "${name}", not "2 Oct: 7"`);
-          await box.locator("div[aria-hidden=true]").filter({ hasText: "2 Oct" }).first().waitFor({ state: "visible", timeout: 3000 });
+          /* Press, which the registry ships: one series answers in the large value above the plot, so no tooltip repeats it. */
+          const large = box.locator("p[aria-hidden=true]").first();
+          const reads = async (want, when) => {
+            const deadline = Date.now() + 3000;
+            let now = "";
+            while (Date.now() < deadline) {
+              now = (await large.innerText()).replace(/\s+/g, " ").trim();
+              if (now === want) return;
+              await page.waitForTimeout(100);
+            }
+            throw new Error(`the large value reads "${now}" ${when}, not "${want}"`);
+          };
+          await reads("7 2 Oct", "on the second day");
+          const repeats = await box.locator("div[aria-hidden=true]").filter({ hasText: "2 Oct" }).count();
+          if (repeats) throw new Error("a tooltip repeats what the large value says");
           await page.keyboard.press("Escape");
-          await page.waitForTimeout(400);
-          const left = await box.locator("div[aria-hidden=true]").filter({ hasText: "2 Oct" }).count();
-          if (left) throw new Error("Esc did not hide the tooltip");
+          await reads("9 4 Oct", "after Esc");
           await page.evaluate(() => document.activeElement?.blur());
           const meter = box.getByRole("meter", { name: "Storage" });
           const now = await meter.getAttribute("aria-valuenow");
@@ -2209,7 +2221,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("sparkline")) {
-        await attempt("sparkline reads its summary, draws each world's body (Press's bead in a groove, Flat's 2px line and dot, Device's lit dots) in the data hue, and a Stat's trend slot", async () => {
+        await attempt("sparkline reads its summary, draws each world's body (Press's bead on a line over one hairline base, Flat's 2px line and dot, Device's lit dots) in the data hue, and a Stat's trend slot", async () => {
           const box = item("sparkline").locator("[data-testid=matter-sparklines]");
           const quiet = box.locator("[data-testid=spark-quiet] svg[role=img]");
           await quiet.waitFor({ state: "visible", timeout: 8000 });
@@ -2295,28 +2307,29 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             if (m.width !== "2px" || m.cap !== "round" || m.join !== "round" || m.fill !== "none") throw new Error(`the ${which} line is ${m.width} with ${m.cap} caps and ${m.join} joins, fill ${m.fill}`);
           };
 
-          /* Press: a line in a groove. A sunken well the size of the box, the line along its floor and a raised bead on the
-             latest value, its core in the hue's -text tone (the foreground when quiet). No dot in the drawing. */
+          /* Press: the line on the surface itself, with no box, over one hairline base, and a raised bead on the latest value,
+             its core in the hue's -text tone (the foreground when quiet). No dot in the drawing. */
           const pressMarks = (loc) =>
             loc.evaluate((svg) => {
               const root = svg.closest("[data-body=press]");
-              const well = root.querySelector("[data-well]");
-              const bead = root.querySelector("div[aria-hidden=true]:not([data-well])");
-              const core = bead?.querySelector("span");
+              const base = root.querySelector(":scope > span[aria-hidden=true]");
+              const core = [...root.querySelectorAll("div[aria-hidden=true] > span")].at(-1);
+              const bead = core?.parentElement;
               const rect = (el) => {
                 const r = el.getBoundingClientRect();
                 return { w: r.width, h: r.height, l: r.left, t: r.top, r: r.right, b: r.bottom };
               };
-              const rw = rect(well);
+              const box = rect(root);
               const rb = bead && rect(bead);
+              const cs = getComputedStyle(root);
               return {
-                well: rw,
-                box: rect(root),
+                box,
                 svg: rect(svg),
-                shade: getComputedStyle(well).boxShadow,
+                well: !!root.querySelector("[data-well]") || cs.boxShadow !== "none" || cs.backgroundColor !== "rgba(0, 0, 0, 0)",
+                base: base && { ...rect(base), color: getComputedStyle(base).backgroundColor },
                 bead: rb,
                 core: core && { w: core.getBoundingClientRect().width, color: getComputedStyle(core).backgroundColor },
-                inWell: !!rb && rb.l >= rw.l - 0.5 && rb.r <= rw.r + 0.5 && rb.t >= rw.t - 0.5 && rb.b <= rw.b + 0.5,
+                inBox: !!rb && rb.l >= box.l - 0.5 && rb.r <= box.r + 0.5 && rb.t >= box.t - 0.5 && rb.b <= box.b + 0.5,
               };
             });
           const press = await inMaterial(null, "press", async ({ colors, hued, quiet }) => {
@@ -2329,16 +2342,16 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
             if (!hp.bead || !hp.core) throw new Error("Press has no raised bead on the latest value");
             if (hp.core.color !== blueText) throw new Error(`the bead's core is ${hp.core.color}, not --matter-data-blue-text (${blueText})`);
             if (Math.abs(hp.bead.w - 10) > 0.5 || Math.abs(hp.bead.h - 10) > 0.5 || Math.abs(hp.core.w - 6) > 0.5) throw new Error(`the bead is ${hp.bead.w}px with a ${hp.core.w}px core, not 10px and 6px`);
-            if (!hp.inWell) throw new Error("the bead is outside the groove");
-            if (Math.abs(hp.well.w - hp.box.w) > 1 || Math.abs(hp.well.h - hp.box.h) > 1) throw new Error(`the groove is ${hp.well.w}x${hp.well.h}px in a ${hp.box.w}x${hp.box.h}px box`);
-            if (!hp.shade || hp.shade === "none") throw new Error("the groove is not sunken (no shade)");
-            if (Math.abs(hp.svg.w - (hp.box.w - 8)) > 1 || Math.abs(hp.svg.h - (hp.box.h - 8)) > 1) throw new Error(`the drawing is ${hp.svg.w}x${hp.svg.h}px in a ${hp.box.w}x${hp.box.h}px groove, not 4px in all round`);
+            if (!hp.inBox) throw new Error("the bead is outside the box");
+            if (hp.well) throw new Error("Press draws a box round the line");
+            if (!hp.base || hp.base.color !== lineStrong || Math.abs(hp.base.h - 1) > 0.1 || Math.abs(hp.base.w - hp.box.w) > 1 || Math.abs(hp.base.b - hp.box.b) > 1) throw new Error(`the base is ${JSON.stringify(hp.base)}, not a 1px --matter-line-strong line along the bottom`);
+            if (Math.abs(hp.svg.w - hp.box.w) > 1 || Math.abs(hp.svg.h - hp.box.h) > 1) throw new Error(`the drawing is ${hp.svg.w}x${hp.svg.h}px in a ${hp.box.w}x${hp.box.h}px box`);
             const q = await lineMarks(quiet);
             checkLine(q, fg55, "quiet");
             const qp = await pressMarks(quiet);
             if (!qp.core || qp.core.color !== fg) throw new Error(`the quiet bead's core is ${qp.core?.color}, not the foreground (${fg})`);
             checkBaseline(await baselineOf(quiet), lineStrong);
-            return `Press: line ${h.line}, bead core ${hp.core.color}, ${hp.well.w}x${hp.well.h} groove`;
+            return `Press: line ${h.line}, bead core ${hp.core.color}, ${hp.box.w}x${hp.box.h}, no box`;
           });
 
           /* Flat: the trend as it has always been, drawn on the page: a 2px line, a 4px dot over a 2px ring, a dashed baseline. */
@@ -3014,14 +3027,18 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               return getComputedStyle(probe)[prop];
             };
             const out = {
-              color: read("color", "var(--matter-data-rose-text)"),
-              fill: read("backgroundColor", "var(--matter-data-rose-tint)"),
+              color: read("color", "var(--matter-fg)"),
+              night: read("color", "var(--matter-canvas)"),
+              fill: read("backgroundColor", "color-mix(in oklab, var(--matter-data-rose) 38%, white)"),
+              nightFill: read("backgroundColor", "color-mix(in oklab, var(--matter-data-rose) 60%, white)"),
               online: read("backgroundColor", "var(--matter-status-success-mark)"),
             };
             probe.remove();
             return out;
           });
-          if (rose.color !== want.color || rose.fill !== want.fill) throw new Error(`Oddway Press is ${rose.color} on ${rose.fill}, not the rose text tone on its tint`);
+          /* Press: ink letters by day and the page's dark by night, on a face of the hue in white. The host sets no color-scheme. */
+          const face = theme === "dark" ? { color: want.night, fill: want.nightFill } : want;
+          if (rose.color !== face.color || rose.fill !== face.fill) throw new Error(`Oddway Press is ${rose.color} on ${rose.fill}, not ${face.color} on ${face.fill}`);
           if (first.fill === rose.fill) throw new Error("two names that hash apart share a hue");
           if (await box.getByRole("img", { name: "Ramp" }).count()) throw new Error("an aria-hidden avatar is still in the accessibility tree");
           const dot = (id) => box.getByTestId(id).evaluate((el) => {
@@ -3129,6 +3146,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
               return out;
             }, value);
           const [fg, muted, subtle, danger] = [await tone("var(--matter-fg)"), await tone("var(--matter-fg-muted)"), await tone("var(--matter-fg-subtle)"), await tone("var(--matter-status-danger-mark)")];
+          /* The colour is in the mark: green for done and blue for now in Press. The words stay grey and ink. */
+          const [doneMark, nowMark] = [await tone("var(--matter-status-success-mark)"), await tone("var(--matter-status-info-mark)")];
           const readStep = (scope, n) =>
             scope.getByRole("listitem").nth(n).evaluate((li) => {
               const label = li.querySelector("p");
@@ -3139,9 +3158,9 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!current.text.startsWith("Run the build, running")) throw new Error(`the running step reads "${current.text}"`);
           if (done.current) throw new Error("a done step is aria-current");
           if (!done.text.startsWith("Read the layout, done")) throw new Error(`a done step reads "${done.text}"`);
-          if (done.icon !== muted || done.label !== muted) throw new Error(`a done step is ${done.label} / ${done.icon}, not --matter-fg-muted (${muted})`);
+          if (done.icon !== doneMark || done.label !== muted) throw new Error(`a done step is ${done.label} / ${done.icon}, not --matter-fg-muted (${muted}) with a success mark (${doneMark})`);
           if (done.deco !== "none") throw new Error(`a done label has text-decoration ${done.deco}`);
-          if (current.icon !== fg || current.label !== fg) throw new Error(`the running step is ${current.label} / ${current.icon}, not --matter-fg (${fg})`);
+          if (current.icon !== nowMark || current.label !== fg) throw new Error(`the running step is ${current.label} / ${current.icon}, not --matter-fg (${fg}) with an info mark (${nowMark})`);
           if (Number(current.weight) <= Number(done.weight)) throw new Error(`the running step is weight ${current.weight}, not heavier than a done step's ${done.weight}`);
           if (pending.icon !== subtle || pending.label !== subtle) throw new Error(`a pending step is ${pending.label}, not --matter-fg-subtle (${subtle})`);
           if (done.height < 32) throw new Error(`a row is ${done.height}px tall`);
@@ -3463,7 +3482,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
         });
       }
       if (has("code-block")) {
-        await attempt("code block: a focusable labelled scroller, keywords in fg and comments the one grey, a diff's + is success on a band, Copy says Copied", async () => {
+        await attempt("code block: a focusable labelled scroller, keywords in fg and comments the one grey, a diff's lines are ink on a green and a red band, Copy says Copied", async () => {
           const box = item("code-block").locator("[data-testid=matter-code-block]");
           const ts = box.getByRole("group", { name: "Smoke badge", exact: true });
           await ts.waitFor({ state: "visible", timeout: 8000 });
@@ -3513,8 +3532,8 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
           if (!added || !removed) throw new Error(`the diff rows read ${JSON.stringify(rows.map((r) => r.text))}`);
           if (added.sign !== "+" || added.signColor !== success) throw new Error(`the + sign is "${added.sign}" in ${added.signColor}, not --matter-success (${success})`);
           if (removed.sign !== "-" || removed.signColor !== danger) throw new Error(`the - sign is "${removed.sign}" in ${removed.signColor}, not --matter-danger (${danger})`);
-          if (removed.color !== subtle) throw new Error(`the removed line is ${removed.color}, not --matter-fg-subtle`);
-          if (added.bg === "rgba(0, 0, 0, 0)" || added.bg !== removed.bg) throw new Error(`the bands are ${added.bg} and ${removed.bg}`);
+          if (removed.color !== fg || added.color !== fg) throw new Error(`the changed lines are ${added.color} and ${removed.color}, not --matter-fg (${fg})`);
+          if ([added.bg, removed.bg].includes("rgba(0, 0, 0, 0)") || added.bg === removed.bg) throw new Error(`the bands are ${added.bg} and ${removed.bg}, not a green one and a red one`);
           if (rows[1].bg !== "rgba(0, 0, 0, 0)") throw new Error("a context line has a band");
 
           await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });

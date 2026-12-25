@@ -919,6 +919,12 @@
   --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+  /* Slide to confirm's slot, shallow end to deep end. */
+  --slot-near: var(--tray);
+  --slot-far: color-mix(in oklab, var(--slot-fill), var(--slot) 8%);
+  /* A person's face: how much of the hue goes into white, and the letters on it. */
+  --face-mix: 38%;
+  --face-ink: var(--fg);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(13, 16, 20, 0.07), 0 1px 1px rgba(13, 16, 20, 0.08), 0 3px 6px -2px rgba(13, 16, 20, 0.15);
   --cap: #ffffff;
   --cap-held: #e8f0f5;
@@ -1548,6 +1554,10 @@
   --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+  --slot-near: color-mix(in oklab, var(--block) 45%, var(--slot));
+  --slot-far: var(--slot);
+  --face-mix: 60%;
+  --face-ink: var(--canvas);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
   --cap: #515964;
   --cap-held: #434b56;
@@ -2143,6 +2153,10 @@
     --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
     --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
     --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+    --slot-near: color-mix(in oklab, var(--block) 45%, var(--slot));
+    --slot-far: var(--slot);
+    --face-mix: 60%;
+    --face-ink: var(--canvas);
     --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
     --cap: #515964;
     --cap-held: #434b56;
