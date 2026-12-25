@@ -851,15 +851,15 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: transparent;
+  --status-warning-edge: #9c6200; /* the yellow alone is 1.4:1 on the blue */
   --status-warning-fill: #FFF1C2;
-  --status-success-mark: #1FA55B;
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-success-mark: #127d48;
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: #E3F6EB;
-  --status-danger-mark: #E5484D;
+  --status-danger-mark: #cc3338;
   --status-danger-fill: #FDE8E8;
-  --status-info-mark: #2D90E9;
+  --status-info-mark: #1a72c4;
   --status-info-fill: #E4F1FD;
 
   /* Data hues (R7, v0.11): color that carries data, never chrome. Five hues in a fixed
@@ -869,8 +869,8 @@
      color-blind separation between neighbors. */
   --data-blue: #2187e0;
   --data-blue-text: #0069b9;
-  --data-amber: #bb7400;
-  --data-amber-text: #935b00;
+  --data-amber: #c95a00;          /* orange: the old amber read as brown on this blue */
+  --data-amber-text: #9c4400;
   --data-teal: #00948d;
   --data-teal-text: #00746d;
   --data-violet: #8d70e5;
@@ -1494,8 +1494,8 @@
   --status-warning-edge: transparent;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: #0E2E1F;
   --status-danger-mark: #FF6A63;
   --status-danger-fill: #3A1416;
@@ -1504,8 +1504,8 @@
 
   --data-blue: #2c90e8;
   --data-blue-text: #5aa8f4;
-  --data-amber: #c07b03;
-  --data-amber-text: #d79540;
+  --data-amber: #e8861c;
+  --data-amber-text: #f29a3c;
   --data-teal: #09a198;
   --data-teal-text: #42b4ab;
   --data-violet: #8f78df;
@@ -2086,8 +2086,8 @@
     --status-warning-edge: transparent;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
-    --status-done-mark: var(--fg-muted);
-    --status-now-mark: var(--fg);
+    --status-done-mark: var(--status-success-mark);
+    --status-now-mark: var(--status-info-mark);
     --status-success-fill: #0E2E1F;
     --status-danger-mark: #FF6A63;
     --status-danger-fill: #3A1416;
@@ -2096,8 +2096,8 @@
 
     --data-blue: #2c90e8;
     --data-blue-text: #5aa8f4;
-    --data-amber: #c07b03;
-    --data-amber-text: #d79540;
+    --data-amber: #e8861c;
+    --data-amber-text: #f29a3c;
     --data-teal: #09a198;
     --data-teal-text: #42b4ab;
     --data-violet: #8f78df;
