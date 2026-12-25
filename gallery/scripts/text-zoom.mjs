@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Text zoom check (WCAG 1.4.4, 1.4.10): at 200% text size no line of text runs into the next, no page scrolls sideways
- * and no cell loses its words, from a build: on every page at a desktop's width, and on Matte's at a phone's.
+ * and no cell loses its words, from a build: on every page at a desktop's width and at a phone's.
  *
  *   npm run build && npm run test:text-zoom
  *   node scripts/text-zoom.mjs --dist dist --pages button,form
  *   node scripts/text-zoom.mjs --self-test    the old 22px body leading must fail it
  *
- * It loads each page at 1280 by 900, and again at 390 by 844 with touch (Matte only, see NARROW below), sets
+ * It loads each page at 1280 by 900, and again at 390 by 844 with touch, sets
  * html{font-size:200%}, as a reader's larger text does, and reads every
  * visible element in main that holds text of its own. It fails when one's line height is under 0.95 times its font
  * size: a leading set in px stays put while the text doubles, so the lines overlap. Leading in rem or a unitless
@@ -135,17 +135,14 @@ function measure() {
 }
 
 /*
- * The two readers: a desktop's window and a phone's. The phone's pass reads Matte's pages only: the other worlds still
- * have pages that scroll sideways there at 200%, mostly from their own bodies, and are not checked until those are
- * fixed. Every page is still checked at the desktop's width.
+ * The two readers: a desktop's window and a phone's. Each reads every page.
  *
  * Frames are read on the phone's pass only. At 1280px, Rack's and Heat's dashboards scroll 2 to 3px sideways inside
  * the Growth frame (an unseen slider thumb overhangs its track's end); read frames there too once that is fixed.
  */
-const narrow = (id) => id === "matte" || id.startsWith("matte/");
 const WIDTHS = [
   { at: "1280px", viewport: { width: 1280, height: 900 }, pages },
-  { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, frames: true, pages: pages.filter(narrow) },
+  { at: "390px", viewport: { width: 390, height: 844 }, hasTouch: true, frames: true, pages },
 ];
 
 const browser = watchTabs(await chromium.launch());
@@ -213,9 +210,8 @@ if (selfTest) {
   process.exit(0);
 }
 
-const [wide, phone] = WIDTHS.map((w) => w.pages.length);
 if (!found.length) {
-  console.log(`text zoom: ${wide} pages at 1280px and ${phone} of Matte's at 390px, at 200% text, ${read} text elements, no lines overlap, no page scrolls sideways, no frame on a phone does, no cell loses words (${took}).`);
+  console.log(`text zoom: ${pages.length} pages at 1280px and at 390px, at 200% text, ${read} text elements, no lines overlap, no page scrolls sideways, no frame on a phone does, no cell loses words (${took}).`);
   process.exit(0);
 }
 for (const f of found) console.log(`✗ ${f.id}: ${f.what}`);
