@@ -38,10 +38,10 @@ export type Member = { id: string; name: string; email: string; role: Role; invi
 /** The studio's people. Load yours. The owner's role is fixed, so it shows as words, not a picker. */
 const MEMBERS: Member[] = [
   { id: "ines", name: "Ines Ortega", email: "ines@halo.studio", role: "owner", active: "Now" },
-  { id: "rui", name: "Rui Santos", email: "rui@halo.studio", role: "admin", active: "2 h ago" },
+  { id: "rui", name: "Rui Santos", email: "rui@halo.studio", role: "admin", active: "3 h ago" },
   { id: "maya", name: "Maya Lind", email: "maya@halo.studio", role: "editor", active: "Yesterday" },
-  { id: "tomas", name: "Tomás Vega", email: "tomas@northwind.co", role: "viewer", active: "6 days ago" },
-  { id: "ada", name: "ada@marlowlabs.com", email: "ada@marlowlabs.com", role: "editor", invited: true, active: "Invited 2 days ago" },
+  { id: "tomas", name: "Tomás Vega", email: "tomas@northwind.co", role: "viewer", active: "2 h ago" },
+  { id: "ada", name: "ada@marlowlabs.com", email: "ada@marlowlabs.com", role: "editor", invited: true, active: "Invited yesterday" },
 ];
 
 export const SEATS = 8;
