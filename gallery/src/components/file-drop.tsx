@@ -100,7 +100,7 @@ function namesOf(accept: string[] | undefined): Kind {
 /* A row's ×: a 24px box under a mouse and 44px on a coarse pointer, drawn when its row is reached for. */
 const REACH =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted opacity-0 hover:text-fg " +
-  "matter-press group-hover/row:opacity-100 group-focus-within/row:opacity-100 " +
+  "matter-press group-hover/row:opacity-100 group-focus-within/row:opacity-100 in-[[data-material=rack]]:opacity-100 " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus " +
   "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
 

@@ -210,8 +210,8 @@ function StatesDemo() {
           }}
         />
         {error && (
-          <p id="region-note" className="flex items-center gap-2 text-small text-fg">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />
+          <p id="region-note" className={/* status-ok: a field's validation note, in red as Input's is */ "flex items-center gap-2 text-small text-fg in-[[data-material=rack]]:text-danger"}>
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark in-[[data-material=rack]]:hidden" />
             {error}
           </p>
         )}
@@ -444,8 +444,8 @@ function RecorderStatesDemo() {
           }}
         />
         {error && (
-          <p id="format-note" className="flex items-center gap-2 text-small text-fg">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark" />
+          <p id="format-note" className={/* status-ok: a field's validation note, in red as Input's is */ "flex items-center gap-2 text-small text-fg in-[[data-material=rack]]:text-danger"}>
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-danger-mark in-[[data-material=rack]]:hidden" />
             {error}
           </p>
         )}
