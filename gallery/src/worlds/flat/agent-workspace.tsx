@@ -162,7 +162,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
   );
   const title = (text: ReactNode, under: string) => (
     <header className="grid gap-2">
-      <Heading data-part="headline" className="m-0 text-display font-label text-fg-muted">{text}</Heading>
+      <Heading data-part="lettering" className="m-0 text-display font-label text-fg-muted">{text}</Heading>
       <p className="m-0 text-body text-fg-muted">{under}</p>
     </header>
   );
@@ -223,7 +223,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
               {title(
                 ready ? (
                   <>
-                    <span data-part="ready" className="text-fg">{ready}</span> ready for you
+                    <span data-part="figure" className="text-fg">{ready}</span> ready for you
                   </>
                 ) : (
                   "All done for now"

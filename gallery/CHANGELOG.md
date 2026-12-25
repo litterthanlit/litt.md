@@ -15,6 +15,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
 - **changed** `run`, `flat-run`: A Depth run says who is on what.
 - **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
+- **fixed** `agent-workspace`: Its title and count carry Depth's own part names.
 - **changed** `approval`, `flat-approval`: In Depth, the asking agent shows its own mark.
 - **changed** `message`, `flat-message`, `plan`: In Depth, what you write is a soft bubble.
 - **changed** `dialog`, `button`, `cart`, `tool-call`: Depth's final yes is the blue glass, danger words are red, and step marks are green and blue.

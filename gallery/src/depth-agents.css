@@ -71,12 +71,12 @@
 }
 
 /* The workspace's one headline: how much is ready, large and close set. */
-[data-material="flat"] [data-depth-part="workspace"] [data-part="headline"] {
+[data-material="flat"] [data-depth-part="workspace"] [data-part="lettering"] {
   font-size: 2.375rem;
   line-height: 1.1;
   letter-spacing: -.04em;
   font-weight: 500;
-  [data-part="ready"] { font-weight: 600; }
+  [data-part="figure"] { font-weight: 600; }
   @media (min-width: 640px) { font-size: 2.75rem; }
 }
 
