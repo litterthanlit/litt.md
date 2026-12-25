@@ -11,7 +11,7 @@
  * Nothing animates on opening. The product, the picks and the cart are the block's (blocks/product.tsx).
  */
 import { useId, useState } from "react";
-import { ART_ALONE, FREE_SHIPPING, moreAbout, PRINTS, useProduct } from "@/blocks/product";
+import { FREE_SHIPPING, moreAbout, PRINTS, PRODUCT, useProduct } from "@/blocks/product";
 import { AddToCart, Cart, CartButton } from "@/components/cart";
 import { Heading } from "@/components/framed";
 import { ChevronDownIcon } from "@/components/icons";
@@ -25,7 +25,7 @@ const quiet =
   "matter-press matter-target relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-control text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-export function ProductMatteBody({ product = ART_ALONE }: { product?: Product }) {
+export function ProductMatteBody({ product = PRODUCT }: { product?: Product }) {
   const { cart, checkout, cartOpen, setCartOpen, picks, setPicks, open, setOpen, variant, images, add } = useProduct(product);
   const [more, setMore] = useState(false);
   const panel = useId();

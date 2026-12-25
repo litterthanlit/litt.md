@@ -106,6 +106,7 @@ export default function SpotlightCardPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="SpotlightCard"
         component={SpotlightCard}
         props={{ title: "Readers", figure: "12,480", label: "62 joined this week" }}

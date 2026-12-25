@@ -240,8 +240,8 @@ const SITE_FILES: TreeNode[] = [
 const SITE_TEXT: Record<string, string[]> = {
   "posts/open-water": ["Open water", "", "The first of the spring series. I stood on the north pier for forty minutes before the light came.", "", "4 min read · 6 pictures"],
   "posts/dusk-tide": ["Dusk tide", "", "Twenty minutes after sunset, from the same pier, facing the other way.", "", "3 min read · 2 pictures"],
-  "letter/issue-14": ["Issue 14", "", "Hello again. This is the last of the spring series, and the one I nearly did not take.", "", "Goes out Friday at 9:00"],
-  about: ["About", "", "I walk the same mile of coast most mornings and photograph what the tide leaves."],
+  "letter/issue-14": ["Issue 14", "", "Hello again. This is the last of the spring series, and the one I nearly did not finish.", "", "Goes out Friday at 9:00"],
+  about: ["About", "", "I walk the same mile of coast most mornings and paint what the tide leaves."],
 };
 
 function PostSplitDemo() {

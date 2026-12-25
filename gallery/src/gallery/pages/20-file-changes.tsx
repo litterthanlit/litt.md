@@ -540,7 +540,7 @@ const OPEN_WATER_DIFF = `@@ -3,7 +3,7 @@
  for forty minutes before the light came.
 
 -![Open water](/photos/open-water.jpg)
-+![Deep blue water in long ripples](/pictures/open-water.jpg)
++![A teal sea with one cream wave across it](/pictures/open-water.jpg)
 
  Six pictures follow, one for each week of the series.`;
 
@@ -719,7 +719,7 @@ export default function FileChangesPage() {
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
+      <TryIt lead={false} of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
     </Page>
   );
 }

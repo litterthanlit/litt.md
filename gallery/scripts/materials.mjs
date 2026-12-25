@@ -57,6 +57,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants, routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -394,7 +395,7 @@ function read([KINDS, world, route, theme]) {
   return out;
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 async function check(route, theme, mutate) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
   const pg = await ctx.newPage();

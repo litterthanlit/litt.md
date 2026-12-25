@@ -1,5 +1,6 @@
 /**
- * Try it: a component on a stage beside controls for its props, and the JSX for what you set.
+ * Try it: a part on its page's first stage with the knobs for its props beside it (under it on a phone), Preview and
+ * Code under the stage, and the JSX for what you set in Code.
  *
  * - The controls are not written by hand. Each prop's type comes from src/generated/docs.json (gen-docs.mjs reads it
  *   from the component's own source), so a new variant shows up here the day it ships:
@@ -8,24 +9,28 @@
  *     with no default gets a "None" choice first, because leaving it out is a real choice;
  *   - a string, or a ReactNode the page starts with text, is an Input;
  *   - a number is an Input of type number, kept to min and max when the page gives them.
- *   Functions, objects and ReactNodes with no text are left out: they are wired by the page in `props`.
+ *   Functions, objects and ReactNodes with no text are left out: they are wired by the page in `props`. So is a text or
+ *   a number the page starts with nothing in, which would stand there as an empty box.
+ * - A knob is named in plain words ("majorEvery" reads Major every). Code has the prop's own name.
  * - The page names the export (`of`), passes the component itself (`component`), the props it always needs (`props`,
  *   such as the children or a label) and, optionally, which props to offer and in what order (`controls`). A DOM
  *   attribute that docs.json does not list, such as a Button's disabled, is offered with its own type.
- * - The code under the stage is what you would write: the props that differ from their defaults, then the children.
- *   It copies with the CodeBlock's button.
- * - Under the props, how a press feels (knobs.tsx): Give, Return and, for a part with the three control sizes, Size.
- * - Reset puts every control back to where the page started it, and the press back to the world's.
+ * - Code is what you would write: the props that differ from their defaults, then the children. It copies with the
+ *   CodeBlock's button.
+ * - Behind Feel, how a press feels (knobs.tsx): Give and Return.
+ * - Reset is there once something has changed. It puts every control back to where the page started it, and the press
+ *   back to the world's.
  * - The component moves as it would anywhere else; letting go of a knob presses it once.
  */
-import { useContext, useMemo, useRef, useState, type ComponentType } from "react";
+import { useContext, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import { Button } from "@/components/button";
+import { ChevronDownIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
 import { Switch } from "@/components/switch";
 import { allExports, type PropDoc } from "../docs-data";
-import { WorldContext } from "../kit";
+import { stageGround, WorldContext } from "../kit";
 import { CodeBlock } from "./code-block";
 import { PressKnobs, useKnobs, type Knobs } from "./knobs";
 import { DocsBoundary } from "./page-docs";
@@ -47,6 +52,10 @@ export type TryItProps = {
   derive?: (values: Record<string, unknown>) => Record<string, unknown>;
   /** Which props to offer, in order. Default: every boolean and string-literal prop, and every prop in `props` with a text or number value. */
   controls?: ControlSpec[];
+  /** "button": the page's own first stage leads and Try it, under it, opens the knobs, for a part best seen in several looks at once. false: the first stage leads and the knobs are left to the viewer. For a part whose knobs only change its words, or one that is poorer or squeezed beside them. */
+  lead?: boolean | "button";
+  /** The part takes a set width on the stage, for one that sizes itself by the room it is given. */
+  fill?: boolean;
 };
 
 type Control =
@@ -115,6 +124,15 @@ function buildControls(props: PropDoc[], start: Record<string, unknown>, asked?:
   });
 }
 
+const SIZES: Record<string, string> = { sm: "Small", md: "Medium", lg: "Large" };
+/** A prop or one of its values as a person says it: "majorEvery" is Major every, "sm" is Small. */
+function inPlain(code: string) {
+  if (code === "children") return "Text";
+  if (SIZES[code]) return SIZES[code];
+  const words = code.replace(/^default(?=[A-Z])/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/-/g, " ").toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /* ----------------------------------------------------------------- the code */
 
 const attr = (name: string, v: unknown) => {
@@ -126,7 +144,7 @@ const attr = (name: string, v: unknown) => {
 export function toJsx(of: string, values: Record<string, unknown>, defaults: Record<string, unknown>) {
   const { children, ...rest } = values;
   const attrs = Object.entries(rest)
-    .filter(([k, v]) => v !== undefined && v !== "" && v !== defaults[k] && typeof v !== "function")
+    .filter(([k, v]) => v !== undefined && v !== "" && v !== defaults[k] && !(v === false && defaults[k] === undefined) && typeof v !== "function")
     .map(([k, v]) => attr(k, v));
   const open = attrs.length && `<${of} ${attrs.join(" ")}`.length > 72 ? `<${of}\n  ${attrs.join("\n  ")}\n` : `<${of}${attrs.length ? " " + attrs.join(" ") : ""}`;
   if (typeof children === "string" && children) return `${open}>${children}</${of}>`;
@@ -135,10 +153,10 @@ export function toJsx(of: string, values: Record<string, unknown>, defaults: Rec
 
 /* ----------------------------------------------------------------- one row */
 
-const rowLabel = "font-mono text-small text-fg-muted";
+const rowLabel = "text-small text-fg-muted";
 
-export function ControlRow({ control, value, onChange }: { control: Control; value: unknown; onChange: (v: unknown) => void }) {
-  const { name } = control;
+export function ControlRow({ control, value, onChange, labels }: { control: Control; value: unknown; onChange: (v: unknown) => void; /** What each option reads as, in the options' order, where the value alone says little. */ labels?: string[] }) {
+  const name = inPlain(control.name);
   switch (control.kind) {
     case "boolean":
       return (
@@ -153,14 +171,15 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
       const options = [...(control.optional ? [NONE] : []), ...control.options];
       const current = value === undefined ? NONE : String(value);
       const set = (v: string) => onChange(v === NONE ? undefined : v);
-      const label = (v: string) => (v === NONE ? "None" : v);
+      const label = (v: string) => (v === NONE ? "None" : (labels?.[control.options.indexOf(v)] ?? inPlain(v)));
       return (
-        <div className="grid gap-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <span aria-hidden="true" className={rowLabel}>
             {name}
           </span>
-          {/* A segmented track fits the 18rem panel up to about 22 characters of labels; past that a Select reads better. */}
-          {options.length <= 5 && options.reduce((n, v) => n + label(v).length, 0) <= 22 ? (
+          {/* A segmented track fits the panel in every world while its labels, four characters of room each, come to 26 or
+              less. Past that Depth's wraps, and a Select reads better. */}
+          {options.reduce((n, v) => n + label(v).length + 4, 0) <= 26 ? (
             <Segmented className="w-full" label={name} value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
           ) : (
             <Select aria-label={name} value={current} onValueChange={set} options={options.map((v) => ({ value: v, label: label(v) }))} />
@@ -170,14 +189,14 @@ export function ControlRow({ control, value, onChange }: { control: Control; val
     }
     case "text":
       return (
-        <label className="grid gap-2">
+        <label className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <span className={rowLabel}>{name}</span>
           <Input value={typeof value === "string" ? value : ""} onValueChange={onChange} />
         </label>
       );
     case "number":
       return (
-        <label className="grid gap-2">
+        <label className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <span className={rowLabel}>{name}</span>
           <Input
             type="number"
@@ -212,7 +231,10 @@ export function useTryItModel({ of, props: start = EMPTY, controls: asked, deriv
     return found;
   }, [of]);
   const defaults = useMemo(() => Object.fromEntries(doc.props.map((p) => [p.name, parseDefault(p.default)])), [doc]);
-  const controls = useMemo(() => buildControls(doc.props, start, asked), [doc, start, asked]);
+  const controls = useMemo(
+    () => buildControls(doc.props, start, asked).filter((c) => (c.kind !== "text" && c.kind !== "number") || (start[c.name] ?? defaults[c.name] ?? "") !== ""),
+    [doc, start, asked, defaults],
+  );
 
   /* Every control starts at the page's value, else the prop's default. */
   const initial = useMemo(() => {
@@ -227,54 +249,76 @@ export function useTryItModel({ of, props: start = EMPTY, controls: asked, deriv
   return { controls, values, shown, code, changed };
 }
 
+/** At most this many knobs stand beside the part, in the page's order. */
+const BESIDE = 5;
+
 function Panel(props: TryItProps) {
   const { of, component: Component } = props;
   const [edits, setEdits] = useState<Record<string, unknown>>(EMPTY);
   const { controls, values, shown, code, changed } = useTryItModel(props, edits);
   const [knobs, setKnobs] = useState<Knobs>({});
+  const [view, setView] = useState<"preview" | "code">("preview");
+  const [feel, setFeel] = useState(false);
+  const feelId = useId();
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const press = useKnobs(useContext(WorldContext) ?? "press", of, host, knobs);
-  /* Button's sizes are the control heights, so they read in pixels with the press, not as one more prop. An Avatar's
-     sm, md and lg are not those heights. */
+  const panel = useRef<HTMLDivElement>(null);
+  const world = useContext(WorldContext);
+  const press = useKnobs(world ?? "press", of, host, knobs);
+  /* Button's sizes are the control heights, so they read in pixels. An Avatar's sm, md and lg are not those heights. */
   const sized = of === "Button" ? controls.find((c) => c.name === "size") : undefined;
   const set = (name: string, v: unknown) => setEdits((old) => ({ ...old, [name]: v }));
 
   return (
-    <section aria-labelledby="try-it" className="grid gap-6">
-      <div className="matter-raised grid overflow-hidden rounded-surface text-fg md:grid-cols-[minmax(0,1fr)_18rem]">
-        <div ref={host} className="grid min-h-80 min-w-0">
-          <div ref={stage} data-knob-line={press.line || undefined} style={press.style} className="grid min-w-0 place-items-center p-8 sm:p-12">
-            <Component {...shown} />
-          </div>
-        </div>
-        <div className="grid content-start gap-6 border-t border-line p-6 md:border-t-0 md:border-l">
-          <div className="grid gap-4" role="group" aria-label={`${of} props`}>
-            {controls.filter((c) => c !== sized).map((c) => (
-              <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => set(c.name, v)} />
-            ))}
-          </div>
-          <PressKnobs model={press} stage={stage} onChange={(next) => setKnobs((old) => ({ ...old, ...next }))} size={sized && String(values.size)} onSize={(v) => set("size", v)} />
+    <>
+      <div className="order-3 ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
+        {/* It stands before the switch, so nothing moves as it comes. It leaves when pressed, so focus goes to the knobs. */}
+        {(changed || press.changed) && (
+          <Button size="sm" variant="ghost" onClick={() => { setEdits(EMPTY); setKnobs({}); panel.current?.focus({ preventScroll: true }); }}>
+            Reset
+          </Button>
+        )}
+        <div data-stage-switch="">
+          <Segmented label={`${of} view`} value={view} onValueChange={setView} options={[{ value: "preview", label: "Preview" }, { value: "code", label: "Code" }]} />
         </div>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
-        <div className="grid max-w-[60ch] gap-1">
-          <h2 id="try-it" className="text-body font-title text-fg">
-            Try it
-          </h2>
-          <p className="text-small text-fg-subtle">Change a prop or the press and {of} changes with it. The code is what you would write.</p>
+      <div id="try-it" data-demo-box="" data-part={world === "device" ? "plate" : undefined} className={stageGround(world) + " @container relative order-1 grid w-full min-w-0 text-fg"}>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] @[34rem]:grid-cols-[minmax(0,1fr)_17.5rem]">
+          <div ref={host} className="grid min-h-64 min-w-0">
+            {view === "preview" ? (
+              <div ref={stage} role="group" aria-label={`${of}, preview`} data-knob-line={press.line || undefined} style={press.style} className="grid min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-4 min-[24rem]:p-8 sm:p-12">
+                {props.fill ? <div className="w-full max-w-xs"><Component {...shown} /></div> : <Component {...shown} />}
+              </div>
+            ) : (
+              <div role="group" aria-label={`${of}, code`} className="grid min-w-0 content-center gap-4 p-4">
+                <CodeBlock code={code} label={`${of} code`} />
+                {press.css && <CodeBlock code={press.css} lang="shell" label="Press CSS" />}
+              </div>
+            )}
+          </div>
+          {/* Under the part it sits 8px inside the stage, so its corners are the stage's less 8. Beside it, clear of the curve. */}
+          <div ref={panel} tabIndex={-1} className="m-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 self-center bg-surface-1 p-4 shadow-[0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)] outline-none @[34rem]:my-6 @[34rem]:ms-0 @[34rem]:me-4 rounded-well in-[[data-material=device]]:rounded-[calc(var(--radius-plate)-8px)]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4" role="group" aria-label={`${of} props`}>
+              {controls.slice(0, BESIDE).map((c) => (
+                <ControlRow key={c.name} control={c} value={values[c.name]} onChange={(v) => set(c.name, v)} labels={c === sized ? press.heights : undefined} />
+              ))}
+            </div>
+            {!press.none && (
+              <Button size="sm" variant="ghost" className="justify-self-start" data-feel="" aria-expanded={feel} aria-controls={feelId} onClick={() => setFeel((f) => !f)}>
+                Feel <ChevronDownIcon className={"transition-[rotate] duration-(--dur-responsive) ease-responsive " + (feel ? "rotate-180" : "")} />
+              </Button>
+            )}
+            <div id={feelId} hidden={!feel}>
+              {feel && <PressKnobs model={press} stage={stage} onChange={(next) => setKnobs((old) => ({ ...old, ...next }))} />}
+            </div>
+          </div>
         </div>
-        <Button size="sm" variant="secondary" disabled={!changed && !press.changed} onClick={() => { setEdits(EMPTY); setKnobs({}); }}>
-          Reset
-        </Button>
       </div>
-      <CodeBlock code={code} label={`${of} code`} />
-      {press.css && <CodeBlock code={press.css} lang="shell" label="Press CSS" />}
-    </section>
+    </>
   );
 }
 
-/** The panel, or what went wrong with it, on the page: a wrong prop name should not blank the gallery. */
+/** The part and its knobs, or what went wrong with them, on the page: a wrong prop name should not blank the gallery. */
 export function TryIt(props: TryItProps) {
   return (
     <DocsBoundary>

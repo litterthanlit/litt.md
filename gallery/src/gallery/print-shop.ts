@@ -8,10 +8,6 @@ import { BLUE_HOUR, BUDS, DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SILK, SPRIG,
 const eur = (amount: number): Money => ({ amount, currencyCode: "EUR" });
 const picture = ({ src, srcSet, alt, width, height }: Plate): ProductImage => ({ src, srcSet, alt, width, height });
 
-/* Blue hour is finely dithered, and its full size draws a lattice when it is scaled down to a frame. Its widths are
-   said as larger than they are, so a frame takes the half size and only a full-screen view takes the full one. */
-const blueHour: ProductImage = { ...picture(BLUE_HOUR), src: BLUE_HOUR.src.replace("-1080", "-540"), srcSet: BLUE_HOUR.srcSet.replace("540w", "900w").replace("1080w", "1800w") };
-
 const SIZES = [
   { value: "A3", more: 0 },
   { value: "A2", more: 45 },
@@ -24,7 +20,7 @@ function print(plate: Plate, title: string, from: number, mood: "warm" | "cool",
     handle: plate.id,
     title,
     mood,
-    images: [plate === BLUE_HOUR ? blueHour : picture(plate)],
+    images: [picture(plate)],
     options: [{ name: "Size", values: SIZES.map(({ value }) => ({ value })) }],
     variants: SIZES.map(({ value, more }) => ({ id: `${plate.id}-${value}`.toLowerCase(), title: value, available: !out, price: eur(from + more), options: { Size: value } })),
   };
@@ -34,12 +30,12 @@ function print(plate: Plate, title: string, from: number, mood: "warm" | "cool",
 export const PRINT_SHOP: CollectionProduct[] = [
   print(BLUE_HOUR, "Blue hour", 100, "cool"),
   print(OPEN_WATER, "Open water", 145, "cool"),
-  print(BUDS, "Branch", 80, "cool"),
+  print(BUDS, "Two buds", 80, "cool"),
   print(DUSK_TIDE, "Dusk tide", 145, "warm"),
   print(RED_SUN, "Red sun", 100, "warm"),
   print(GRAPHITE, "Graphite", 120, "cool", true),
   print(SILK, "Silk", 120, "cool"),
-  print(SPRIG, "Stem", 80, "warm"),
+  print(SPRIG, "Sprig", 80, "warm"),
 ];
 
 const FRAMES = [
@@ -53,8 +49,8 @@ export const PRINT_ONE: Product = {
   id: "blue-hour",
   handle: "blue-hour",
   title: "Blue hour",
-  description: "A sphere going from orange to blue, against a navy sky over a pale ground. Printed to order on 310 gsm cotton rag.",
-  images: [blueHour],
+  description: "A crescent moon over an orange horizon and a deep blue sea. Printed to order on 310 gsm cotton rag.",
+  images: [picture(BLUE_HOUR)],
   options: [
     { name: "Size", values: SIZES.map(({ value }) => ({ value })) },
     { name: "Frame", values: FRAMES.map((f) => ({ value: f.value, swatch: { color: f.color } })) },

@@ -31,7 +31,7 @@ jobs:
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       FULL_SUITE: ${{ github.event.action == 'ready_for_review' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
-    # Pinned with Playwright in .github/actions/gallery-browser (1.56.1 needs Ubuntu 24.04).
+    # Pinned with Playwright in .github/actions/gallery-browser (1.63.0, on Ubuntu 24.04).
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:

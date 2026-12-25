@@ -86,6 +86,7 @@ export default function DeviceRackPage() {
         <SynthRackDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="DeviceRack"
         component={DeviceRack}
         props={{ title: "Dub echo rack", className: "max-w-3xl" }}

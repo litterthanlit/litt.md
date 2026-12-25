@@ -26,14 +26,14 @@ export const docs: PageDocs = {
 const [selected, setSelected] = useState<string[]>([]);
 
 // After the list, inside the same scrolling area. Render it always: it shows while something is selected.
-<PhotoGrid selected={selected} onSelectedChange={setSelected} />
+<PictureGrid selected={selected} onSelectedChange={setSelected} />
 // remove deletes at once, then offers it back: toast({ message, action: { label: "Undo", onClick: restore } }).
-<ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
+<ActionBar count={selected.length} noun="pictures" onClear={() => setSelected([])}>
   <Button variant="ghost" onClick={share}>Share</Button>
   <Button variant="danger" onClick={remove}>Delete</Button>
 </ActionBar>`,
   use: [
-    "Photos, rows or cards people select to act on together: share photos, export invoices, move files.",
+    "Pictures, rows or cards people select to act on together: share pictures, export invoices, move files.",
     "Actions that only make sense with a selection, so they need not take room the rest of the time.",
   ],
   skip: [
@@ -49,43 +49,43 @@ const [selected, setSelected] = useState<string[]>([]);
     [["Escape"], "Clears the selection, from the bar or from the list beside it."],
   ],
   a11y: [
-    "Appearing moves no focus. A polite status says \"Three photos selected. Actions below.\", then each new count, then \"Selection cleared.\".",
-    "role=\"toolbar\", named for what it acts on (\"Actions for the selected photos\"), with one Tab stop and the arrow keys inside.",
+    "Appearing moves no focus. A polite status says \"Three pictures selected. Actions below.\", then each new count, then \"Selection cleared.\".",
+    "role=\"toolbar\", named for what it acts on (\"Actions for the selected pictures\"), with one Tab stop and the arrow keys inside.",
     "Clear is a ghost icon button named \"Clear selection\". Every target is at least 44px on a touch screen.",
     "After Clear or Escape with focus in the bar, focus goes back to where it came from.",
     "Opened or closed by a key, or under reduced motion, it appears and goes without moving.",
   ],
 };
 
-function PhotosDemo() {
-  const [photos, setPhotos] = useState(SERIES);
+function PicturesDemo() {
+  const [pictures, setPictures] = useState(SERIES);
   const [selected, setSelected] = useState<string[]>(["dusk-tide", "red-sun", "stem"]);
   const grid = useRef<HTMLDivElement>(null);
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const remove = () => {
-    const gone = photos.filter((p) => selected.includes(p.id));
-    setPhotos((all) => all.filter((p) => !gone.includes(p)));
+    const gone = pictures.filter((p) => selected.includes(p.id));
+    setPictures((all) => all.filter((p) => !gone.includes(p)));
     setSelected([]);
     toast({
       mark: "done",
-      message: gone.length === 1 ? "1 photo deleted" : `${gone.length} photos deleted`,
+      message: gone.length === 1 ? "1 picture deleted" : `${gone.length} pictures deleted`,
       action: {
         label: "Undo",
         keys: "⌘Z",
         onClick: () => {
           /* Read from the whole series, so each one returns to its own place. */
-          setPhotos((all) => SERIES.filter((p) => all.includes(p) || gone.includes(p)));
+          setPictures((all) => SERIES.filter((p) => all.includes(p) || gone.includes(p)));
           setSelected(gone.map((p) => p.id));
         },
       },
     });
-    /* The photo the bar was reached from may be gone, so focus moves to one that is left. */
+    /* The picture the bar was reached from may be gone, so focus moves to one that is left. */
     requestAnimationFrame(() => grid.current?.querySelector("button")?.focus({ preventScroll: true }));
   };
   return (
     <div className="grid w-full max-w-100 gap-4">
-      <div ref={grid} role="group" aria-label="Photos" className="grid grid-cols-3 gap-2">
-        {photos.map((p) => {
+      <div ref={grid} role="group" aria-label="Pictures" className="grid grid-cols-3 gap-2">
+        {pictures.map((p) => {
           const on = selected.includes(p.id);
           return (
             <button
@@ -112,16 +112,16 @@ function PhotosDemo() {
           );
         })}
       </div>
-      <ActionBar count={selected.length} noun="photos" onClear={() => setSelected([])}>
-        <Button variant="ghost" onClick={() => toast({ mark: "done", message: selected.length === 1 ? "1 photo shared" : `${selected.length} photos shared` })}>
+      <ActionBar count={selected.length} noun="pictures" onClear={() => setSelected([])}>
+        <Button variant="ghost" onClick={() => toast({ mark: "done", message: selected.length === 1 ? "1 picture shared" : `${selected.length} pictures shared` })}>
           Share
         </Button>
         <Button variant="danger" onClick={remove}>
           Delete
         </Button>
       </ActionBar>
-      {photos.length < SERIES.length && (
-        <Button variant="ghost" className="justify-self-center" onClick={() => setPhotos(SERIES)}>
+      {pictures.length < SERIES.length && (
+        <Button variant="ghost" className="justify-self-center" onClick={() => setPictures(SERIES)}>
           Bring them back
         </Button>
       )}
@@ -134,13 +134,13 @@ export default function ActionBarPage() {
     <Page meta={meta} docs={docs}>
       <Toaster>
         <Stage
-          title="A selection of photos"
+          title="A selection of pictures"
           tier="responsive"
           size="lg"
-          code="PhotosDemo"
-          caption="Press a photo to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
+          code="PicturesDemo"
+          caption="Press a picture to select it or let it go. The bar says how many in words and stays at the foot while the list scrolls; under the last row it rests, so it covers nothing. Share and Delete act on all of them; Delete happens at once, and a toast offers Undo. The × or Escape clears."
         >
-          <PhotosDemo />
+          <PicturesDemo />
         </Stage>
       </Toaster>
     </Page>

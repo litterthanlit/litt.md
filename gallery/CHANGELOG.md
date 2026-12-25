@@ -7,39 +7,55 @@ To update an item, read the entries since your version, then reinstall it with `
 ## 2027-03-18 · Every part finished, in every world
 
 - **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
-- **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: The running step is a white key, and marks are green and blue.
-- **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: No well or frame around the marks.
-- **changed** `combobox`, `press-combobox`, `code-block`, `press-code-block`, `avatar`, `press-avatar`: The chosen row is a white key, diff lines are green and red, faces are fuller, and labels match other fields.
+- **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: In Press, the running step is a white key, and marks are green and blue.
+- **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: In Press, no well or frame around the marks.
+- **changed** `combobox`, `press-combobox`, `code-block`, `press-code-block`, `avatar`, `press-avatar`: In Press, the chosen row is a white key, diff lines are green and red, faces are fuller, and labels match other fields.
 - **changed** `matter`, `press-matter`: Press marks and amber reach 3:1 on the ground, and two skirt tokens are new.
-- **fixed** `states`, `press-states`, `media`, `press-media`, `tool-call`, `press-tool-call`: Loading blocks and wells show on the ground.
-- **fixed** `menu`, `press-menu`, `command-menu`, `press-command-menu`: Group names no longer read as rows.
-- **fixed** `toast`, `press-toast`, `input`, `press-input`, `number-field`, `press-number-field`: Failures carry a red mark.
+- **fixed** `states`, `press-states`, `media`, `press-media`, `tool-call`, `press-tool-call`: In Press, loading blocks and wells show on the ground.
+- **fixed** `menu`, `press-menu`, `command-menu`, `press-command-menu`: In Press, group names no longer read as rows.
+- **fixed** `toast`, `press-toast`, `input`, `press-input`, `number-field`, `press-number-field`: In Press, failures carry a red mark.
 - **changed** `run`, `press-run`: `title` heads the card, with Stop on its line.
-- **fixed** `composer`, `press-composer`, `segmented`, `press-segmented`, `legend`, `press-legend`, `env-switch`, `press-env-switch`: Narrow rows no longer wrap or cut words.
-- **fixed** `card`, `press-card`, `pagination`, `press-pagination`, `run-list`, `press-run-list`, `tag`, `press-tag`, `date-picker`, `press-date-picker`, `approval`, `press-approval`: No card light, plain range text, full run titles, no empty chip tail, square booking keys and a capital "Asked by".
+- **fixed** `composer`, `press-composer`, `segmented`, `press-segmented`, `legend`, `press-legend`, `env-switch`, `press-env-switch`: In Press, narrow rows no longer wrap or cut words.
+- **fixed** `card`, `press-card`, `pagination`, `press-pagination`, `run-list`, `press-run-list`, `tag`, `press-tag`, `date-picker`, `press-date-picker`, `approval`, `press-approval`: In Press, no card light, plain range text, full run titles, no empty chip tail, square booking keys and a capital "Asked by".
 - **added** `stat-switch`, `press-stat-switch`: Numbers in one tray, with a line under the pressed one.
 - **changed** `confirm`, `press-confirm`: Press's slot gets deeper, and `label` can say what happened.
 - **fixed** `legend`, `press-legend`: Names wrap on a phone.
 - **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
-- **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: Clearer orange, quieter group names, a clear peak label, a cross on every chip.
+- **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: In Press, clearer orange, quieter group names, a clear peak label, a cross on every chip.
 - **changed** `button`, `plain-button`, `switch`, `plain-switch`, `tabs`, `plain-tabs`, `segmented`, `plain-segmented`, `select`, `plain-select`, `checkbox`, `plain-checkbox`, `tag`, `plain-tag`, `card`, `plain-card`: Plain is only words, with no boxes, brackets or blue.
-- **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: Ink words and shared status marks, without rules.
-- **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: Lines between rows and plain words for the pages.
-- **changed** `slider`, `plain-slider`, `confirm`, `plain-confirm`, `press-slider`, `flat-slider`, `device-slider`, `rack-slider`, `heat-slider`, `matte-slider`: Each is one line with a small square.
-- **changed** `number-field`, `plain-number-field`, `code-input`, `plain-code-input`, `token-input`, `plain-token-input`, `combobox`: Every field is one line.
-- **changed** `composer`, `plain-composer`, `message`, `product-card`, `run-list`: A line to write on, a conversation as a page, the picture as the card, blue progress.
-- **changed** `rule-builder`, `plain-rule-builder`: The rule reads as a sentence.
+- **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: In Plain, ink words and shared status marks, without rules.
+- **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: In Plain, lines between rows and plain words for the pages.
+- **changed** `slider`, `plain-slider`, `confirm`, `plain-confirm`: In Plain, each is one line with a small square.
+- **changed** `number-field`, `plain-number-field`, `code-input`, `plain-code-input`, `token-input`, `plain-token-input`, `combobox`: In Plain, every field is one line.
+- **changed** `composer`, `plain-composer`, `message`, `product-card`, `run-list`: In Plain, a line to write on, a conversation as a page, the picture as the card, blue progress.
+- **changed** `rule-builder`, `plain-rule-builder`: In Plain, the rule reads as a sentence.
 - **fixed** `menu`, `command-menu`, `tree`: Plain's chosen row is ink and weight, and keyboard rows have an outline.
 - **fixed** `date-picker`, `usage`, `deployment`: Square ends and words flush with the column in Plain.
-- **fixed** `message`, `table`, `plain-table`, `code-input`, `plain-code-input`, `date-picker`, `add-row`, `number-field`, `plain-number-field`, `press-add-row`, `flat-add-row`, `device-add-row`, `plain-add-row`, `rack-add-row`, `heat-add-row`, `matte-add-row`: Plain's words are in ink and line up with their labels.
-- **changed** `action-bar`, `card-picker`, `plain-card-picker`, `file-drop`, `inspector`, `tune`, `header`, `app-shell`, `form`, `stat`, `plain-stat`, `approval`, `agent`, `press-action-bar`, `flat-action-bar`, `device-action-bar`, `plain-action-bar`, `rack-action-bar`, `heat-action-bar`, `matte-action-bar`, `press-card-picker`, `flat-card-picker`, `device-card-picker`, `rack-card-picker`, `heat-card-picker`, `matte-card-picker`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: Plain drops leftover boxes and lines.
+- **fixed** `message`, `table`, `plain-table`, `code-input`, `plain-code-input`, `date-picker`, `add-row`, `number-field`, `plain-number-field`, `plain-add-row`: Plain's words are in ink and line up with their labels.
+- **changed** `action-bar`, `card-picker`, `plain-card-picker`, `file-drop`, `inspector`, `tune`, `header`, `app-shell`, `form`, `stat`, `plain-stat`, `approval`, `agent`, `plain-action-bar`, `plain-header`: Plain drops leftover boxes and lines.
 - **fixed** `button`, `plain-button`, `segmented`, `plain-segmented`, `tabs`, `plain-tabs`, `tag`, `plain-tag`, `option-picker`, `card`, `list`, `combobox`, `bar-list`, `cohort-grid`, `code-block`, `log-view`, `time-scrubber`, `states`, `cart`, `usage`, `deployment`: Plain's parts sit flush with the column.
 - **fixed** `rule-builder`, `plain-rule-builder`: Even spaces, and a changed join is announced.
 - **added** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`: `align` lines the panel up with the trigger's start or end.
-- **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `press-tree`, `flat-tree`, `device-tree`, `plain-tree`, `rack-tree`, `heat-tree`, `matte-tree`: Comments no longer mention Plain's brackets.
+- **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `plain-tree`: Only their comments changed: they no longer mention Plain's brackets.
+- **changed** `press-add-row`, `press-card-picker`, `press-header`, `press-slider`, `press-tree`, `flat-add-row`, `flat-card-picker`, `flat-header`, `flat-slider`, `flat-tree`, `device-add-row`, `device-card-picker`, `device-header`, `device-slider`, `device-tree`, `rack-add-row`, `rack-card-picker`, `rack-header`, `rack-slider`, `rack-tree`, `heat-add-row`, `heat-card-picker`, `heat-header`, `heat-slider`, `heat-tree`, `matte-add-row`, `matte-card-picker`, `matte-header`, `matte-slider`, `matte-tree`: These install a file that changed for Plain. Nothing else about them changed.
+- **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
+- **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
+- **added** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: `info`, for what is under way. In Matte it is a blue dot.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: In Matte a review is blue, because yellow means something needs you.
+- **added** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: `stopped`, for an answer the person cut short. Matte says it in grey, because it is no error.
+- **changed** `agent`: In Matte your own stop is said in grey, and the steps stand open while the agent works. `asking` opens the chat on its question. The preview's picture can name its ground, and its words stay clear of the picture.
+- **changed** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`, `tooltip`, `press-tooltip`, `flat-tooltip`, `device-tooltip`, `plain-tooltip`, `rack-tooltip`, `heat-tooltip`, `matte-tooltip`, `dialog`, `press-dialog`, `flat-dialog`, `device-dialog`, `plain-dialog`, `rack-dialog`, `heat-dialog`, `matte-dialog`, `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: The surface is exported on its own, for a still preview.
+- **changed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`, `hover-card`, `press-hover-card`, `flat-hover-card`, `device-hover-card`, `plain-hover-card`, `rack-hover-card`, `heat-hover-card`, `matte-hover-card`, `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: What a still preview needs is exported.
+- **changed** `case-study`: Every world takes your pictures, and `nextPicture` sets the next card's.
+- **fixed** `projects`: The grid cards show your pictures.
+- **fixed** `product`: The print hangs in the frame you pick, in every world.
+- **fixed** `product-card`: No dark line stands round framed art at night, and a phone loads smaller covers.
+- **fixed** `dither-card`, `flat-dither-card`: The creature draws in development, and again after it changes.
+- **changed** `card-toss`, `flat-card-toss`: A card can show your picture.
+- **changed** `action-bar`, `press-action-bar`, `flat-action-bar`, `device-action-bar`, `plain-action-bar`, `rack-action-bar`, `heat-action-bar`, `matte-action-bar`, `media`, `activity`, `collection`: The examples speak of pictures.
 - **fixed** `thinking`, `deployment`, `distribution`: At twice the text size on a phone, nothing pushes the page sideways.
 - **fixed** `model-logos`: The makers' marks are marked as artwork, so a world's colour check leaves them alone.
-- **fixed** `matte-tag`, `list`, `deployment`: In Matte, a tray's corners follow the chips inside it.
+- **fixed** `matte-tag`, `list`, `matte-list`, `deployment`: In Matte, a tray's corners share one centre with the chips inside it and the card round it.
 - **fixed** `stat`: Quick changes no longer leave a digit blank.
 - **fixed** `matte-stat`: The arrow stays on the first line.
 - **fixed** `chart`, `matte-chart`, `plain-chart`, `rack-chart`: Two bar series are ink and grey, so they can be told apart.

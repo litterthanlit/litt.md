@@ -8,7 +8,7 @@ runs:
     - name: Playwright cache key
       id: pw
       shell: bash
-      run: echo "key=playwright-1.56.1-axe-4.10.3-shell-debs3-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      run: echo "key=playwright-1.63.0-axe-4.10.3-shell-debs3-$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
 
     - uses: actions/cache@v5
       with:
@@ -27,12 +27,20 @@ runs:
       run: |
         PW="$RUNNER_TEMP/a11y/node_modules/.bin/playwright"
         if [[ ! -x "$PW" || ! -f "$RUNNER_TEMP/a11y/node_modules/axe-core/axe.min.js" ]]; then
-          npm install --prefer-offline --no-audit --no-fund --prefix "$RUNNER_TEMP/a11y" --no-save --no-package-lock playwright@1.56.1 axe-core@4.10.3
+          npm install --prefer-offline --no-audit --no-fund --prefix "$RUNNER_TEMP/a11y" --no-save --no-package-lock playwright@1.63.0 axe-core@4.10.3
         fi
-        PKGS=$("$PW" install-deps --dry-run chromium | sed -n 's/.*--no-install-recommends \([^"]*\)".*/\1/p')
-        test -n "$PKGS" || { echo "::error::could not read Playwright's package list"; exit 1; }
-        missing() { for p in $PKGS; do [ "$(dpkg-query -W -f='${Status}' "$p" 2> /dev/null)" = "install ok installed" ] || echo "$p"; done; }
-        if ! ls ~/playwright-debs/*.deb > /dev/null 2>&1 && [ -n "$(missing)" ]; then
+        # Playwright asks apt what it still lacks: it prints one name a line under this heading and exits 1, or says all is there.
+        missing() {
+          local out
+          out=$("$PW" install-deps --dry-run chromium) || true
+          case "$out" in
+            "Missing system dependencies"*) sed -n 's/^  //p' <<< "$out" ;;
+            *"All system dependencies are installed."*) ;;
+            *) echo "::error::could not read Playwright's package list: $out" >&2; return 1 ;;
+          esac
+        }
+        PKGS=$(missing)
+        if ! ls ~/playwright-debs/*.deb > /dev/null 2>&1 && [ -n "$PKGS" ]; then
           mkdir -p ~/playwright-debs/partial
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends --download-only -o Dir::Cache::Archives="$HOME/playwright-debs/" $PKGS

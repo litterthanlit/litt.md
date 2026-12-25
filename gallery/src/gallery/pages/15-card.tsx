@@ -3,12 +3,11 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
 import { ArrowUpRightIcon, WarningIcon } from "@/components/icons";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Tag } from "@/components/tag";
 import { toast, Toaster } from "@/components/toast";
-import { GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, type Plate } from "@/gallery/plates";
+import { BLUE_HOUR_PAGE, DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, SPRIG, type Plate } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -94,7 +93,7 @@ export const docs: PageDocs = {
     "Hover moves the fill and the cover by one step and reveals nothing, so touch loses nothing. Text still passes 4.5:1 on surface-2.",
     "Give any second control inside a linked card `relative`. Without it the stretched link sits on top and the control cannot be pressed.",
     "The stretched link covers the card, so text inside it cannot be selected by dragging. Keep text people copy, such as an invoice number, in a control with `relative`, or outside the card.",
-    "A cover image needs alt text that says what it shows. Decorative art should be aria-hidden, as the drawn covers here are.",
+    "A cover image needs alt text that says what it shows. Art that only decorates, such as a drawn cover, is aria-hidden.",
     "CardTitle renders an h3 by default. Pass as=\"h2\" or \"h4\" to match the page's outline; the size does not change.",
     "Under reduced motion the fill still changes, with no fade, because the duration token is zero.",
     "CardProgress's words are the progress bar: role=\"progressbar\", named by label, with aria-valuenow and the same words as aria-valuetext. The end is said once in a polite status.",
@@ -105,14 +104,16 @@ export const docs: PageDocs = {
 
 /** A status as a Tag: the word in the status color. Color never carries the status alone. */
 function Status({ tone, children }: { tone: "success" | "warning" | "neutral"; children: string }) {
-  return <Tag status={tone}>{children}</Tag>;
+  /* In Matte yellow means something needs you: a review and a sent invoice are under way, so blue. */
+  const matte = useMaterial() === "matte";
+  return <Tag status={matte && (children === "In review" || children === "Sent") ? "info" : tone}>{children}</Tag>;
 }
 
 type Site = {
   id: string;
   name: string;
   note: string;
-  cover: CoverName;
+  cover: Plate;
   status: string;
   tone: "success" | "warning" | "neutral";
   url: string;
@@ -123,8 +124,8 @@ const SITES: Site[] = [
     id: "halden",
     name: "Halden Gallery",
     note: "Wordmark, grid and color for the new wing.",
-    cover: "identity",
-    status: "Review",
+    cover: SPRIG,
+    status: "In review",
     tone: "warning",
     url: "https://halden.example",
   },
@@ -132,7 +133,7 @@ const SITES: Site[] = [
     id: "marlow",
     name: "Marlow Labs",
     note: "A launch page for a dev tool, built in Framer.",
-    cover: "landing",
+    cover: DUSK_TIDE,
     status: "Live",
     tone: "success",
     url: "https://marlow.example",
@@ -141,12 +142,17 @@ const SITES: Site[] = [
     id: "kassa",
     name: "Kassa",
     note: "Cash, invoices and runway on one screen.",
-    cover: "dashboard",
+    cover: OPEN_WATER,
     status: "Draft",
     tone: "neutral",
     url: "https://kassa.example",
   },
 ];
+
+/** A plate as a card's cover. */
+function PlateCover({ plate }: { plate: Plate }) {
+  return <img src={plate.src} srcSet={plate.srcSet} sizes="20rem" alt={plate.alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />;
+}
 
 /* ---------- (a) Linked cards ---------- */
 
@@ -154,7 +160,7 @@ function SiteCard({ site }: { site: Site }) {
   return (
     <Card as="li" cover="inset">
       <CardCover>
-        <ProjectCover name={site.cover} />
+        <PlateCover plate={site.cover} />
       </CardCover>
       <CardBody>
         <CardTitle>
@@ -206,7 +212,7 @@ function CoverStylesDemo() {
       <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
         <Card as="li" cover="inset">
           <CardCover>
-            <ProjectCover name="landing" />
+            <PlateCover plate={SILK} />
           </CardCover>
           <CardBody>
             <CardTitle>
@@ -218,7 +224,7 @@ function CoverStylesDemo() {
 
         <Card as="li" cover="bleed">
           <CardCover>
-            <ProjectCover name="system" />
+            <PlateCover plate={GRAPHITE} />
           </CardCover>
           <CardBody>
             <CardTitle>
@@ -247,20 +253,26 @@ function CoverStylesDemo() {
 
 /* ---------- (c) Light, and a card that is not a link ---------- */
 
+function InvoiceCard() {
+  return (
+    <Card as="li" lit>
+      <CardBody>
+        <CardTitle>Next invoice</CardTitle>
+        <CardDescription>Marlow Labs, sends on 1 Nov.</CardDescription>
+        <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
+        {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
+        <div className="pt-6">
+          <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the invoice" })}>Edit invoice</Button>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
+
 function LightDemo() {
   return (
     <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
-      <Card as="li" lit>
-        <CardBody>
-          <CardTitle>Next invoice</CardTitle>
-          <CardDescription>Marlow Labs, sends on 1 Nov.</CardDescription>
-          <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
-          {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
-          <div className="pt-6">
-            <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the invoice" })}>Edit invoice</Button>
-          </div>
-        </CardBody>
-      </Card>
+      <InvoiceCard />
 
       <Card as="li" cover="inset">
         <CardCover lit />
@@ -269,6 +281,27 @@ function LightDemo() {
             <CardLink href="#card">Motion study: light</CardLink>
           </CardTitle>
           <CardDescription>The cover carries the light. It falls from the top and never moves.</CardDescription>
+        </CardBody>
+      </Card>
+    </ul>
+  );
+}
+
+/** Matte's cards carry no light, so the card beside the plain one has a picture. */
+function NoLinkDemo() {
+  return (
+    <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+      <InvoiceCard />
+
+      <Card as="li" cover="inset">
+        <CardCover>
+          <PlateCover plate={BLUE_HOUR_PAGE} />
+        </CardCover>
+        <CardBody>
+          <CardTitle>
+            <CardLink href="#card">Festival site</CardLink>
+          </CardTitle>
+          <CardDescription>Nadir Films, three nights on one page.</CardDescription>
         </CardBody>
       </Card>
     </ul>
@@ -387,18 +420,12 @@ export function DashboardJobsDemo() {
   );
 }
 
-/* ---------- Flat's covers: a real picture, never a wireframe (Flat's call 3, v1.17) ---------- */
-
-/** A plate as a card's cover. */
-function PlateCover({ plate }: { plate: Plate }) {
-  return <img src={plate.src} srcSet={plate.srcSet} sizes="20rem" alt={plate.alt} className="absolute inset-0 size-full object-cover" />;
-}
 
 /* Flat's voice (plans/024, phase 3): the posts of a small site, each with its picture. */
 const POSTS: { id: string; name: string; note: string; status: string; tone: Site["tone"]; url: string }[] = [
   { id: "open-water", name: "Open water", note: "The first of the spring series. 4 min read.", status: "Published", tone: "success", url: "https://example.com/open-water" },
   { id: "dusk-tide", name: "Dusk tide", note: "Twenty minutes after sunset, from the pier. 3 min read.", status: "Goes out Friday", tone: "warning", url: "https://example.com/dusk-tide" },
-  { id: "silk", name: "Notes on a slow shutter", note: "How the water turns to silk. 6 min read.", status: "Draft", tone: "neutral", url: "https://example.com/silk" },
+  { id: "silk", name: "Notes on a slow brush", note: "How the water turns to silk. 6 min read.", status: "Draft", tone: "neutral", url: "https://example.com/silk" },
 ];
 
 function PostCard({ post, plate }: { post: (typeof POSTS)[number]; plate: Plate }) {
@@ -748,9 +775,9 @@ export default function CardPage() {
             byWorld={{
               device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
               matte: {
-                demo: <LightDemo />,
+                demo: <NoLinkDemo />,
                 title: "No link",
-                code: "LightDemo",
+                code: "NoLinkDemo",
                 caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
               },
               flat: {
