@@ -6,13 +6,14 @@
  *   its name, touch it, or arrow to it, and the figure becomes that part's, its name in place of the grey words. Leave, or
  *   press Escape, and it is the whole again.
  * - Allowance has no period switch: of the limits you pass it shows the one that runs out first. The grey end of its bar is
- *   what is left.
+ *   what is left. In the last tenth the bar turns yellow, and red with "Full" when nothing is left.
  *
  * Nothing animates. The numbers are the block's (blocks/usage.tsx): replace them there.
  */
 import { useState, type ReactNode } from "react";
 import type { AllowanceBodyProps, UsageBodyProps, UsageBreakdownItem } from "@/blocks/usage";
 import { foldParts, SplitBar } from "./context-meter";
+import { LIMIT_FILL, limitOf, limitWords } from "@/components/icons";
 
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
@@ -60,12 +61,13 @@ export function AllowanceMatteBody({ title, windows, windowId }: AllowanceBodyPr
   /* Without items the bar is one part, what was used. */
   const parts = foldParts(shown.items.length > 0 ? shown.items.map((item, i) => ({ name: item.label, weight: (share[i]! / whole) * used })) : used > 0 ? [{ name: "Used", weight: used }] : []);
   const on = picked === null ? undefined : parts[picked];
+  const limit = limitOf(used, 100);
   const percent = (weight: number) => `${Math.round(weight)}%`;
   /* An item's own amount goes beside its name: "Coding, 368k". The rest, folded together, have no one amount to say. */
   const amount = on && !on.folded ? shown.items.find((i) => i.label === on.name)?.amount : undefined;
   return (
-    <Card label={title} part="allowance" figure={on ? percent(on.weight) : `${100 - used}% left`} words={on ? [on.name, amount].filter(Boolean).join(", ") : (shown.back ?? shown.reset ?? shown.summary)}>
-      <SplitBar label={`${title}, ${shown.label}`} parts={parts.map((p) => ({ ...p, said: percent(p.weight) }))} rest={100 - used} on={on ? picked : null} onPick={setPicked} />
+    <Card label={title} part="allowance" figure={on ? percent(on.weight) : (limitWords(used, 100) ?? `${100 - used}% left`)} words={on ? [on.name, amount].filter(Boolean).join(", ") : ((limit === "full" ? (shown.reset ?? shown.back) : (shown.back ?? shown.reset)) ?? shown.summary)}>
+      <SplitBar label={`${title}, ${shown.label}`} parts={parts.map((p) => ({ ...p, said: percent(p.weight) }))} rest={100 - used} fill={limit ? LIMIT_FILL[limit] : undefined} on={on ? picked : null} onPick={setPicked} />
     </Card>
   );
 }

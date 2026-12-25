@@ -30,6 +30,7 @@
  */
 import { useId, useState } from "react";
 import { useMotionValueEvent } from "motion/react";
+import { limitOf, limitWords } from "@/components/icons";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
 import { GaugeFigureHeat } from "@/worlds/heat/gauge";
 
@@ -48,6 +49,7 @@ const HUE: Record<GaugeHue, { mark: string; value: string }> = {
   sun: { mark: "stroke-data-sun", value: "stroke-data-sun-text" },
 };
 const QUIET = { mark: "stroke-fg", value: "stroke-fg" };
+const AT_LIMIT = { near: { mark: "stroke-warning-mark", value: "stroke-warning-mark" }, full: { mark: "stroke-danger-mark", value: "stroke-danger-mark" } };
 /** With `ramp`, under Flat: tick `i` of `count` takes its place on the arc read off the ramp's four steps (v1.20), the
     two steps it falls between mixed in OKLab. Every other world has no ramp, so `ramp` there keeps the hue. */
 type Ramp = (i: number, count: number) => string;
@@ -85,6 +87,8 @@ export type GaugeProps = {
   caption?: string;
   /** Colors the ticks up to the value with one of the data hues. Leave it out for the quiet foreground default. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; elsewhere its teal, rose and amber. */
   hue?: GaugeHue;
+  /** The value counts toward a limit it must not reach, such as storage used (not credits left). Matte then turns the arc yellow in the last tenth and red when full, and says so under the figure. */
+  limit?: boolean;
   /** Lets the lit ticks walk the world's sequential ramp along the arc, deeper toward the end, so the arc reads as a heat scale. Only Flat has a ramp (its sunset); in a world without one the ticks keep `hue` (or the foreground), as if it were off. Off by default. */
   ramp?: boolean;
   /** The width in px. The gauge scales down to fit a narrower container and never exceeds it. */
@@ -115,7 +119,7 @@ function GaugeFigurePress({ shown }: GaugeFigureProps) {
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** One semicircle of fine ticks with the figure in its opening. No entrance or sweep; only a world's widening figure eases to a new value. */
-export function Gauge({ label, value, min = 0, max = 100, valueText, figure, caption, hue, ramp = false, size = 240, ticks = 48, className = "" }: GaugeProps) {
+export function Gauge({ label, value, min = 0, max = 100, valueText, figure, caption, hue, limit = false, ramp = false, size = 240, ticks = 48, className = "" }: GaugeProps) {
   const captionId = useId();
   const count = Math.max(2, Math.round(ticks));
   const span = max - min;
@@ -149,8 +153,12 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
     return d;
   };
 
-  const tone = hue ? HUE[hue] : QUIET;
   const material = useMaterial();
+  const warns = byWorld(material, { press: false, matte: true }) && limit;
+  const near = warns ? limitOf(value - min, span) : null;
+  const left = warns ? limitWords(value - min, span) : null;
+  const under = [left, caption].filter(Boolean).join(", ");
+  const tone = near ? AT_LIMIT[near] : hue ? HUE[hue] : QUIET;
   const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
@@ -167,8 +175,8 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={now}
-      aria-valuetext={valueText}
-      aria-describedby={caption ? captionId : undefined}
+      aria-valuetext={left ? `${valueText}, ${left}` : valueText}
+      aria-describedby={under ? captionId : undefined}
       className={(grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
       style={{ maxWidth: size }}
     >
@@ -188,9 +196,9 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center"} style={{ paddingInline: pad }}>
         <span className="text-caption text-fg-subtle matter-legend">{label}</span>
         <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />
-        {caption && (
+        {under && (
           <span id={captionId} className="text-caption font-normal text-fg-subtle">
-            {caption}
+            {under}
           </span>
         )}
       </div>

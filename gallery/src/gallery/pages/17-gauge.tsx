@@ -36,7 +36,7 @@ export const docs: PageDocs = {
 />
 
 // No hue is the quiet default: the ticks are the foreground.
-<Gauge label="Storage" value={42} max={100} valueText="42 of 100 GB" figure="42 GB" caption="of 100 GB" />
+<Gauge label="Storage" value={42} max={100} valueText="42 of 100 GB" figure="42 GB" caption="of 100 GB" limit />
 
 // The width is \`size\`. The gauge scales down to fit a narrower box and never exceeds it.
 <Gauge label="Build minutes" value={1380} max={3000} valueText="1,380 of 3,000" size={160} />`,
@@ -103,7 +103,7 @@ function CardLeftDemo() {
 }
 
 function StorageDemo() {
-  return <Gauge label="Storage" value={42} max={100} valueText="42 of 100 GB" figure="42 GB" caption="of 100 GB" />;
+  return <Gauge label="Storage" value={42} max={100} valueText="42 of 100 GB" figure="42 GB" caption="of 100 GB" limit />;
 }
 
 function SizesDemo() {
@@ -310,7 +310,7 @@ export default function GaugePage() {
         <SizesDemo />
       </Stage>
 
-      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62 }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used` })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, "hue", "label"]} />
+      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62 }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used` })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, "hue", "limit", "label"]} />
     </Page>
   );
 }

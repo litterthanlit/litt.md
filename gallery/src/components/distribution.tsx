@@ -12,12 +12,15 @@
  *   can say the share: `(value, total) => \`${value} GB\``. The default is the share as a whole percent.
  * - There is no donut, no hover state and no entrance: the bar is there on the first frame.
  * - Rest: the bar and its legend.
+ * - Matte paints the parts in the data colours in order instead, and pointing at the bar, dragging on it or arrowing
+ *   along it says a part and its share (worlds/matte/tooltip.tsx).
  * - Forced colors gives each part a border, so the parts stay apart.
  * - Accessibility: the group is named by the label. The bar is hidden from screen readers because the legend, a list,
  *   already says every name and value.
  */
 import { useId } from "react";
-import { useMaterial } from "@/motion";
+import { byWorld, useMaterial } from "@/motion";
+import { partPoints, PointReader } from "@/worlds/matte/tooltip";
 
 /** One part of the whole. */
 export type DistributionPart = {
@@ -45,6 +48,10 @@ const MAX_PARTS = 4;
 const SHADES = [100, 72, 52, 36, 22];
 const shade = (base: string, step: number) => `color-mix(in oklab, ${base} ${SHADES[Math.min(step, SHADES.length - 1)]}%, transparent)`;
 
+/** Matte's parts take the data colours in order, not shades of one; Other stays grey. */
+const HUES = ["var(--data-sky)", "var(--data-violet)", "var(--data-bubblegum)", "var(--data-amber)"];
+const OTHER_GREY = "color-mix(in oklab, var(--fg) 45%, transparent)";
+
 const percent = (value: number, total: number) => `${Math.round((value / total) * 100)}%`;
 
 /** The parts as drawn: the four biggest, then one Other that holds the rest and anything called Other. Zero parts are dropped. */
@@ -68,6 +75,19 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   if (total <= 0) return null;
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
+  const matte = byWorld(material, { press: null, matte: { Reader: PointReader } });
+  const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, p.name === OTHER ? SHADES.length - 1 : i));
+  const bar = (
+    <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
+      {shown.map((p, i) => (
+        <span
+          key={p.name}
+          className={"h-full forced-colors:border forced-colors:border-[CanvasText] " + (matte ? "min-w-1.5" : "min-w-0.5")}
+          style={{ flexGrow: p.value, flexBasis: 0, backgroundColor: paint(p, i) }}
+        />
+      ))}
+    </div>
+  );
 
   return (
     <div role="group" aria-labelledby={labelId} data-body={material} className={"grid min-w-0 gap-3 " + className}>
@@ -81,19 +101,18 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
           <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{top.name}</span>
         </p>
       </div>
-      <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
-        {shown.map((p, i) => (
-          <span
-            key={p.name}
-            className="h-full min-w-0.5 forced-colors:border forced-colors:border-[CanvasText]"
-            style={{ flexGrow: p.value, flexBasis: 0, backgroundColor: shade(base, p.name === OTHER ? SHADES.length - 1 : i) }}
-          />
-        ))}
-      </div>
+      {matte ? (
+        <div className="relative">
+          {bar}
+          <matte.Reader label={label} points={partPoints(shown.map((p) => ({ name: p.name, value: fmt(p.value), weight: p.value })))} />
+        </div>
+      ) : (
+        bar
+      )}
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-small text-fg-subtle">
         {shown.map((p, i) => (
           <li key={p.name} className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: shade(base, p.name === OTHER ? SHADES.length - 1 : i) }} />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: paint(p, i) }} />
             <span className="min-w-0 truncate">{p.name}</span>
             <span className="tabular-nums text-fg">{fmt(p.value)}</span>
           </li>

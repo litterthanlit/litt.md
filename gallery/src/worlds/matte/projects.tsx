@@ -17,14 +17,16 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { ActionBar } from "@/components/action-bar";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
-import { ArchiveIcon, SearchIcon } from "@/components/icons";
+import { ArchiveIcon, SearchIcon, StatusDot, type StatusTone } from "@/components/icons";
 import { Input, TextField } from "@/components/input";
 import type { Project, ProjectStatus } from "@/components/list";
 import { ProjectCover } from "@/components/list-cover";
 import { toast } from "@/components/toast";
 import { inWords, sentence } from "@/motion/words";
+import { StateArt } from "./states";
 
 const STATUS: Record<ProjectStatus, string> = { live: "Live", review: "In review", draft: "Draft", idea: "Idea" };
+const DOT: Record<ProjectStatus, StatusTone> = { live: "success", review: "info", draft: "neutral", idea: "neutral" };
 
 const focusInset = "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 const pressable =
@@ -190,6 +192,12 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
 
       {searched && !found.length && projects.length > 0 && <NoMatch query={query} onClear={() => (look(""), search.current?.focus())} />}
 
+      {!projects.length && !adding && (
+        <div className="px-2 @min-[36rem]:px-8">
+          <StateArt kind="new" />
+        </div>
+      )}
+
       {(found.length > 0 || adding) && (
         <div className="matter-paper min-w-0 divide-y divide-line overflow-hidden rounded-surface forced-colors:border">
           {found.length > 0 && (
@@ -202,7 +210,10 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                       <span className="text-body font-title text-fg">{p.name}</span>
                       <span className="text-small text-fg-muted">{p.client}</span>
                     </span>
-                    <span className={"ms-auto text-body " + (p.status === "live" ? "text-fg" : "text-fg-muted")}>{STATUS[p.status]}</span>
+                    <span className={"ms-auto flex items-center gap-2 text-body " + (p.status === "live" ? "text-fg" : "text-fg-muted")}>
+                      <StatusDot tone={DOT[p.status]} />
+                      {STATUS[p.status]}
+                    </span>
                   </>
                 );
                 const shape = pressable + " rounded-none in-[li:first-child]:rounded-t-surface [li:last-child>&]:rounded-b-surface " + row;

@@ -35,7 +35,7 @@ export const docs: PageDocs = {
 <StatGroup>
   <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
   <Stat label="Active projects" value={12} />
-  <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+  <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
   <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last week" />
 </StatGroup>
 
@@ -52,7 +52,8 @@ export const docs: PageDocs = {
 <Stat
   label="Deploys this week"
   value={38}
-  change="Up 12% on last week"
+  good="up"
+          change="Up 12% on last week"
   trend="Last week: 34"
 />`,
   use: [
@@ -82,9 +83,9 @@ function StudioStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Active projects" value={12} change="Up 2 this month" />
-        <Stat label="Deploys this week" value={38} change="Up 12% this week" />
-        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s this week" />
+        <Stat label="Active projects" value={12} good="up" change="Up 2 this month" />
+        <Stat label="Deploys this week" value={38} good="up" change="Up 12% this week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s this week" />
         <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
       </StatGroup>
     </div>
@@ -95,8 +96,8 @@ function NewsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
-        <Stat label="Failed deploys" value={3} change="Up 2 on last week" />
+        <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
+        <Stat label="Failed deploys" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Deploys this week" value={38} change="Same as last week" />
         <Stat label="Clients" value={9} />
       </StatGroup>
@@ -118,6 +119,7 @@ function TrendDemo() {
         <Stat
           label="Deploys this week"
           value={38}
+          good="up"
           change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
@@ -129,7 +131,7 @@ function TrendDemo() {
         <Stat
           label="Failed deploys"
           value={3}
-          change="Up 2 on last week"
+          good="down" change="Up 2 on last week"
           trend={<Sparkline label="Failed deploys per day, last 14 days" values={FAILED} />}
         />
         <Stat label="Clients" value={9} />
@@ -145,7 +147,7 @@ function NarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 22rem wide</p>
         <StatGroup>
           <Stat label="Active projects" value={12} />
-          <Stat label="Deploys this week" value={38} change="Up 12% this week" />
+          <Stat label="Deploys this week" value={38} good="up" change="Up 12% this week" />
           <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} />
           <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
         </StatGroup>
@@ -154,7 +156,7 @@ function NarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 16rem wide</p>
         <StatGroup>
           <Stat label="Active projects" value={12} />
-          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s this week" />
+          <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s this week" />
         </StatGroup>
       </div>
     </div>
@@ -174,7 +176,8 @@ function StatTile() {
       <Stat
         label="Deploys this week"
         value={38}
-        change="Up 12% on last week"
+        good="up"
+          change="Up 12% on last week"
         trend={<Sparkline label="Deploys per day, last 14 days" values={TILE_DEPLOYS} hue={hue} />}
       />
     </div>
@@ -230,9 +233,9 @@ function ShootStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Scenes" value={12} change="Up 2 on last week" />
+        <Stat label="Scenes" value={12} good="down" change="Up 2 on last week" />
         <Stat label="Takes this week" value={38} change="Up 12% on last week" />
-        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
         <Stat label="Card A left" value={62} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} />
       </StatGroup>
     </div>
@@ -243,8 +246,8 @@ function ClipsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
-        <Stat label="Clipped takes" value={3} change="Up 2 on last week" />
+        <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
+        <Stat label="Clipped takes" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Takes this week" value={38} change="Same as last week" />
         <Stat label="Cards" value={9} />
       </StatGroup>
@@ -272,7 +275,7 @@ function TakesTrendDemo() {
         <Stat
           label="Clipped takes"
           value={3}
-          change="Up 2 on last week"
+          good="down" change="Up 2 on last week"
           trend={<Sparkline label="Clipped takes per day, last 14 days" values={CLIPPED} />}
         />
         <Stat label="Cards" value={9} />
@@ -297,7 +300,7 @@ function ShootNarrowDemo() {
         <p className="text-caption font-normal text-fg-subtle">A group 16rem wide</p>
         <StatGroup>
           <Stat label="Scenes" value={12} />
-          <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} change="Down 6 s on last week" />
+          <Stat label="Median take" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
         </StatGroup>
       </div>
     </div>
@@ -346,7 +349,7 @@ function LetterNewsDemo() {
     <div className="w-full max-w-3xl">
       <StatGroup>
         <Stat label="Time on a post" value={4} format={{ style: "unit", unit: "minute", unitDisplay: "short" }} change="Up 30 s on last week" />
-        <Stat label="Unsubscribed" value={3} change="Up 2 on last week" />
+        <Stat label="Unsubscribed" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Replies this week" value={14} change="Same as last week" />
         <Stat label="Series" value={3} />
       </StatGroup>

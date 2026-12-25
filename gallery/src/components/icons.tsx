@@ -214,3 +214,21 @@ export const MARK_TEXT: Record<StatusTone, string> = {
 export function StatusDot({ tone, className = "" }: { tone: StatusTone; className?: string }) {
   return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill forced-colors:bg-[CanvasText] ${MARK_BG[tone]} ${className}`} />;
 }
+
+/** How close a quantity is to the most it may reach: "near" in the last 10%, "full" at it. */
+export type Limit = "near" | "full" | null;
+
+export function limitOf(value: number, max: number): Limit {
+  if (!(max > 0) || value < max * 0.9) return null;
+  return value >= max ? "full" : "near";
+}
+
+/** The limit in words, so the colour is never alone: "9% left", or "Full". */
+export function limitWords(value: number, max: number): string | null {
+  const limit = limitOf(value, max);
+  if (limit === null) return null;
+  return limit === "full" ? "Full" : `${Math.max(1, Math.round((1 - value / max) * 100))}% left`;
+}
+
+/** The mark's colour at a limit: yellow near it, red at it. */
+export const LIMIT_FILL: Record<NonNullable<Limit>, string> = { near: "bg-warning-mark", full: "bg-danger-mark" };

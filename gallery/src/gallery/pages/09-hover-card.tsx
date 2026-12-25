@@ -1,4 +1,6 @@
 import { Avatar } from "@/components/avatar";
+import { StatusDot } from "@/components/icons";
+import { Tray } from "@/worlds/matte/tag";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/hover-card";
 import { Tag } from "@/components/tag";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -114,6 +116,52 @@ function ProjectsDemo() {
             </HoverCardContent>
           </HoverCard>
           <Tag status={p.tone}>{p.status}</Tag>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ---------- Matte's own: a dot beside the status, and the details as chips in a tray ---------- */
+
+const SITES = [
+  { id: "halo", name: "Halo site", status: "Live", tone: "success", note: "Deployed 2 hours ago.", details: ["main", "halo.studio"] },
+  { id: "atlas", name: "Atlas portfolio", status: "In review", tone: "info", note: "Preview ready, waiting on Ines.", details: ["redesign/grid", "4f02a1c"] },
+  { id: "kassa", name: "Kassa pitch deck", status: "Draft", tone: "neutral", note: "No deploy yet.", details: [] },
+] as const;
+
+function Status({ tone, children }: { tone: "success" | "info" | "neutral"; children: string }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2 text-small text-fg-muted">
+      <StatusDot tone={tone} />
+      {children}
+    </span>
+  );
+}
+
+function SitesDemo() {
+  return (
+    <ul aria-label="Projects" className="grid w-full max-w-md">
+      {SITES.map((p) => (
+        <li key={p.id} className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
+          <HoverCard>
+            <HoverCardTrigger>
+              <a href="#hover-card" className={link + " text-small"}>
+                {p.name}
+              </a>
+            </HoverCardTrigger>
+            <HoverCardContent side="right" align="center">
+              <div className="grid gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-small font-title text-fg">{p.name}</p>
+                  <Status tone={p.tone}>{p.status}</Status>
+                </div>
+                <p className="text-small text-fg-muted">{p.note}</p>
+                <Tray label="Details" items={[...p.details]} />
+              </div>
+            </HoverCardContent>
+          </HoverCard>
+          <Status tone={p.tone}>{p.status}</Status>
         </li>
       ))}
     </ul>
@@ -245,6 +293,7 @@ export default function HoverCardPage() {
         code="ProjectsDemo"
         caption="Each project's card opens to the right, centered on its row, and flips when there is no room. Moving from one name to the next waits out the delay again, so sweeping down the list does not flash every card."
         byWorld={{
+          matte: { demo: <SitesDemo />, code: "SitesDemo" },
           device: {
             demo: <TakesDemo />,
             title: "A take behind its name",
