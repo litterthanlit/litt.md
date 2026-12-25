@@ -108,6 +108,10 @@ const SIGN: Partial<Record<Kind, string>> = { add: "+", remove: "-" };
 const SIGN_COLOR: Partial<Record<Kind, string>> = { add: "text-success", remove: "text-danger" };
 /* What a screen reader hears before a changed line. */
 const SAID: Partial<Record<Kind, string>> = { add: "Added: ", remove: "Removed: " };
+const PRESS_DIFF: Partial<Record<Kind, string>> = {
+  add: "text-fg bg-success-fill",
+  remove: "text-fg bg-danger-fill",
+};
 const ROW_COLOR: Record<Kind, string> = {
   code: "text-fg",
   context: "text-fg",
@@ -178,6 +182,9 @@ export function CodeBlock({
   const { coarse } = useDevice();
   const material = useMaterial();
   const paper = material === "flat" || material === "matte";
+  /* Press: the code is on a pale sheet cut into the page, and a changed line is washed green or red under its sign. */
+  const press = material === "press";
+  const face = press ? "bg-cut" : "bg-surface-2";
   const diff = lang === "diff";
 
   const rows = useMemo<Row[]>(() => {
@@ -200,7 +207,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : "bg-surface-2") + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
+      <div className={"relative rounded-surface forced-colors:border " + (paper ? PAPER : press ? "bg-cut shadow-(--cut-shade)" : face) + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}
@@ -215,7 +222,7 @@ export function CodeBlock({
         >
           <code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
             {rows.map((row, i) => (
-              <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`}>
+              <span key={i} className={`flex items-baseline gap-3 px-4 ${press ? (PRESS_DIFF[row.kind] ?? ROW_COLOR[row.kind]) : ROW_COLOR[row.kind]}`}>
                 {lineNumbers && (
                   <span aria-hidden="true" className="w-(--code-gutter) shrink-0 select-none text-right font-mono text-caption font-normal text-fg-subtle">
                     {i + 1}
@@ -248,7 +255,7 @@ export function CodeBlock({
               variant="ghost"
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className={`${paper ? PAPER_COPY : "bg-surface-2"} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
+              className={`${paper ? PAPER_COPY : face} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
               onClick={() => copy(code)}
             />
           </Tooltip>
