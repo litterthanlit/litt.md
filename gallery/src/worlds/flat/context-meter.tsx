@@ -77,7 +77,7 @@ export function ContextMeterFlatBody({ title, sources, limit, share, nearly, onC
   return (
     <div role="group" aria-label={title} data-body="flat" data-depth-part="context-meter" className={"group flex w-full max-w-lg min-w-0 flex-wrap items-center justify-center gap-x-10 gap-y-4 text-fg " + className}>
       <div className="relative grid size-60 shrink-0 place-items-center">
-        <svg data-part="ring" aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
+        <svg data-hook="ring" aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
           {/* Turned in here, not on the svg, so its shadow still falls down. */}
           <g transform="rotate(-90 120 120)">
             <GlassGroove {...RING} />
@@ -108,7 +108,7 @@ export function ContextMeterFlatBody({ title, sources, limit, share, nearly, onC
             <li key={s.name} className="flex items-center gap-3">
               <span aria-hidden="true" data-swatch="" style={{ "--part": hue(i) } as React.CSSProperties} className="size-6 shrink-0 forced-colors:border" />
               <span className="min-w-0 flex-1 truncate">{s.name}</span>
-              <span data-part="share" className="tabular-nums">{whole[i]}%</span>
+              <span data-hook="share" className="tabular-nums">{whole[i]}%</span>
             </li>
           ))}
         </ul>
