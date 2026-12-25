@@ -12,6 +12,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `run-list`: Titles use the room a button or a percent is not showing.
 - **fixed** `approval`, `flat-approval`, `matte-approval`: "Always allow" lines up with the words above it in Depth and Matte.
 - **fixed** `chart`, `device-chart`: The title is the same size as Device's other titles.
+- **fixed** `chart`: A chart narrows with its column when text grows, so a screen around it does not scroll sideways.
 - **fixed** `agent-workspace`: Job names no longer break mid-word on a narrow screen with large text.
 - **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
 - **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
