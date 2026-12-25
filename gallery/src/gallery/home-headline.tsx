@@ -7,18 +7,24 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 import { Button } from "@/components/button";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
 import { GROW, useDealMotion, type Timing } from "@/motion/deal";
-import type { Material } from "./look";
+import { inWords } from "@/motion/words";
+import { CopyStatus, useCopy } from "./docs/copy";
+import { installCommand } from "./docs/copy-prompt";
+import { MATERIALS, type Material } from "./look";
+import { navigate } from "./route";
 
 /* The slot's lineup: parts small enough to read as one word in a line of display type. */
-const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
-  { part: "Button", Render: () => <Merge /> },
-  { part: "Switch", Render: () => <Switch className="-ml-4" label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
-  { part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" className="w-40!" /> },
-  { part: "Segmented", Render: () => <Segmented label="Sample view" defaultValue="day" options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }]} /> },
+/* `zoom` draws a part at the headline's size on a wide screen; the wider parts take less, so all four fit one slot. */
+const LINEUP: readonly { part: string; zoom: string; Render: () => ReactNode }[] = [
+  { part: "Button", zoom: "lg:[zoom:1.25] xl:[zoom:1.62]", Render: () => <Merge /> },
+  { part: "Switch", zoom: "lg:[zoom:1.25] xl:[zoom:1.62]", Render: () => <Switch className="w-max! [&>div]:gap-x-0" label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
+  { part: "Input", zoom: "lg:[zoom:1.25] xl:[zoom:1.5]", Render: () => <Input aria-label="Sample field" defaultValue="page" className="w-28!" /> },
+  { part: "Segmented", zoom: "lg:[zoom:1.2] xl:[zoom:1.3]", Render: () => <Segmented label="Sample view" defaultValue="day" options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }]} /> },
 ];
 const STEP_MS = 3200;
 
@@ -36,7 +42,7 @@ const QUIET =
   "select-none [-webkit-tap-highlight-color:transparent] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-export function HomeHeadline() {
+export function HomeHeadline({ world }: { world: Material }) {
   const { ref, index, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(LINEUP.length, STEP_MS);
 
   /* The part that leaves stays drawn over the slot until its world has taken it away. The first one is simply there. */
@@ -47,39 +53,74 @@ export function HomeHeadline() {
     setLeaving(reduced ? null : { at: shown.at, key: shown.swaps + 1 });
   }
   const Part = LINEUP[index]!.Render;
+  const zoom = LINEUP[index]!.zoom;
   const Gone = leaving && LINEUP[leaving.at]!.Render;
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 pt-6 pb-2 sm:pt-12">
-      <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline grid text-fg outline-none">
-        <span className="flex flex-wrap items-center gap-x-4">
-          <span>Every</span>
-          {/* One size, wider than any part, so nothing round it moves as the parts change. */}
-          <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex min-h-16 min-w-44 items-center font-sans text-body tracking-normal">
-            {Gone && (
-              <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute top-1/2 left-0 -translate-y-1/2">
-                <Arrive phase="out" onDone={() => setLeaving(null)}>
-                  <Gone />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-3 pt-1 sm:gap-y-8 sm:pt-10 sm:pb-2 lg:pt-12">
+      {/* On a phone Pause takes the room beside the part, so the first screen keeps a part to press. */}
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-sm:[&>button]:absolute max-sm:[&>button]:top-4 max-sm:[&>button]:right-0">
+        <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] text-fg outline-none">
+          <span className="flex items-center gap-x-[0.28em]">
+            <span>Every</span>
+            {/* One size, wider than any part, so nothing round it moves as the parts change. */}
+            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 w-36 items-center justify-start sm:justify-center font-sans text-body tracking-normal sm:w-44 xl:h-24 xl:w-42">
+              {Gone && (
+                <span key={`out-${leaving.key}`} aria-hidden="true" inert className={"absolute inset-0 flex items-center justify-start sm:justify-center " + LINEUP[leaving.at]!.zoom}>
+                  <Arrive phase="out" onDone={() => setLeaving(null)}>
+                    <Gone />
+                  </Arrive>
+                </span>
+              )}
+              <span className={"flex " + zoom}>
+                <Arrive key={`in-${shown.swaps}`} phase={reduced || shown.swaps === 0 ? "rest" : "in"}>
+                  <Part />
                 </Arrive>
               </span>
-            )}
-            <Arrive key={`in-${shown.swaps}`} phase={reduced || shown.swaps === 0 ? "rest" : "in"}>
-              <Part />
-            </Arrive>
+            </span>
           </span>
-        </span>
-        <span>has a world view.</span>
-      </h1>
-      {reduced ? (
-        <button type="button" onClick={next} className={QUIET}>
-          Next part
-        </button>
-      ) : (
-        <button type="button" onClick={() => setPaused((v) => !v)} className={QUIET}>
-          {paused ? "Play" : "Pause"}
-        </button>
-      )}
+          <span>has a world view.</span>
+        </h1>
+        {reduced ? (
+          <button type="button" onClick={next} className={QUIET}>
+            Next part
+          </button>
+        ) : (
+          <button type="button" onClick={() => setPaused((v) => !v)} className={QUIET}>
+            {paused ? "Play" : "Pause"}
+          </button>
+        )}
+      </div>
+      <Get world={world} />
+    </div>
+  );
+}
+
+/* What this is, the one command that adds a part in the world shown, and the way to the rest. */
+function Get({ world }: { world: Material }) {
+  const command = installCommand("button", world);
+  const [state, copy] = useCopy(command);
+  return (
+    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      <p className="mr-auto basis-full text-body text-fg-muted sm:text-[1.25rem] sm:leading-7 sm:tracking-[-0.012em] lg:basis-auto">
+        React and Tailwind components in {inWords(MATERIALS.length)} worlds
+      </p>
+      <div className="flex h-control-md max-w-full min-w-0 items-center gap-2.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_5.5%,transparent)] pr-1 pl-4 max-sm:basis-full">
+        <pre
+          tabIndex={0}
+          role="group"
+          aria-label="Add a component"
+          className="min-w-0 flex-1 overflow-x-auto font-mono text-small text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+        >
+          <code>{command}</code>
+        </pre>
+        <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label="Copy command" className="text-fg-muted" onClick={() => copy(command)} />
+        <CopyStatus state={state} />
+      </div>
+      <Button variant="primary" onClick={() => navigate(`${world}/components`)}>
+        Browse components
+      </Button>
     </div>
   );
 }

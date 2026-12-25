@@ -182,7 +182,7 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. */
-.home-headline { font-size: clamp(1.875rem, 4.4vw, 3rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: var(--font-weight-title, 500); }
+.home-headline { font-size: clamp(2.25rem, 7.2vw, 5.75rem); line-height: 1; letter-spacing: -0.045em; font-weight: var(--font-weight-title, 500); }
 
 /* Depth scenes keep paper white and recess fields and tracks. Dark scenes retain
    their lifted sheet and the existing reversed surfaces inside cards. */

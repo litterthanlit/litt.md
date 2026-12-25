@@ -56,7 +56,7 @@ function Seven() {
     return () => io.disconnect();
   }, [near]);
   return (
-    <section ref={ref} aria-labelledby="seven-worlds" className="grid min-h-156 grid-cols-[minmax(0,1fr)] content-start gap-6 py-10">
+    <section ref={ref} aria-labelledby="seven-worlds" className="grid min-h-187 sm:min-h-176 grid-cols-[minmax(0,1fr)] content-start gap-6 py-10">
       {near && (
         <Suspense fallback={null}>
           <SevenWorlds />
@@ -93,8 +93,8 @@ export default function HomePage() {
     <MaterialProvider material={material}>
     {/* No sound outside a world's own pages: Device's keys stay silent here. */}
     <SoundProvider muted>
-    <article aria-labelledby="page-systems" className="grid w-full gap-6 pb-16">
-      <HomeHeadline />
+    <article aria-labelledby="page-systems" className="grid w-full grid-cols-[minmax(0,1fr)] gap-4 pb-16 sm:gap-6">
+      <HomeHeadline world={material} />
 
       {/* Stays in reach as the wall scrolls: under the header where it sticks, at the top on a phone. */}
       <div
