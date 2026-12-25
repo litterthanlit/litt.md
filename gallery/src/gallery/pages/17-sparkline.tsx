@@ -26,9 +26,9 @@ import { Stat } from "@/components/stat";
 <Stat
   label="Median build"
   value={41}
-  unit="s"
-  delta="Down 6 s on last week"
-  tone="good"
+  format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+  change="Down 6 s on last week"
+  good="down"
   trend={
     <Sparkline
       label="Median build time, last 14 days"
@@ -111,12 +111,14 @@ function BesideAFigureDemo() {
         <Stat
           label="Deploys this week"
           value={38}
+          good="up"
           change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
         <Stat
           label="Median build"
           value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+          good="down"
           change="Down 6 s on last week"
           trend={<Sparkline label="Median build time, last 14 days" values={BUILD} formatValue={seconds} baseline={45} />}
         />
