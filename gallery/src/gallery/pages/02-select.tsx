@@ -691,7 +691,7 @@ export default function SelectPage() {
             title: "How often the letter goes out",
             code: "LetterDemo",
             caption:
-              "A white pill on the grey ground, its label above. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Every week.",
+              "A field with its label above. Click it, or press Space, and the list grows out of the trigger and slides a quarter of the travel token from the side it opens on, on the responsive tier. The check marks Every week.",
           },
           device: {
             demo: <SampleRateDemo />,

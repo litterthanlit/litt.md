@@ -171,7 +171,7 @@ const HUE: Record<HeatmapHue, readonly [string, string, string, string]> = {
   ],
 };
 
-/** With no hue, under Flat: its sequential ramp (v1.20), the sunset. Every other world has none and draws blue's four steps. */
+/** With no hue, under Flat: its sequential ramp, pale blue to indigo. Every other world has none and draws blue's four steps. */
 const RAMP = ["bg-[color:var(--data-seq-1)]", "bg-[color:var(--data-seq-2)]", "bg-[color:var(--data-seq-3)]", "bg-[color:var(--data-seq-4)]"] as const;
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });

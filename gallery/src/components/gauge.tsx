@@ -18,7 +18,7 @@
  * - Ramp (`ramp`, v1.20): the lit ticks walk the world's sequential ramp along the arc, so how far round says how much
  *   twice: each tick takes its place on the arc read off the ramp's four steps, blended in OKLab between the two it
  *   falls between, the start of the arc in the first step and the end in the fourth, and the marking tick its own
- *   place's color. Only Flat sets a ramp (its sunset, plum to gold in dark and gold to plum in light); in a world
+ *   place's color. Matte takes Depth's ramp; in a world
  *   without one the ticks keep the hue, or the foreground, exactly as without `ramp`. The first step stands about
  *   2:1 off the ground, so the figure in the opening (and the meter's value text) says the value, not the color.
  * - Semantics: role="meter" with the label as its name, a min, a max, a now and the value text; the caption is its
@@ -88,7 +88,7 @@ export type GaugeProps = {
   caption?: string;
   /** Colors the ticks up to the value with one of the data hues. Leave it out for the quiet foreground default. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; elsewhere its teal, rose and amber. */
   hue?: GaugeHue;
-  /** Lets the lit ticks walk the world's sequential ramp along the arc, deeper toward the end, so the arc reads as a heat scale. Only Flat has a ramp (its sunset); in a world without one the ticks keep `hue` (or the foreground), as if it were off. Off by default. */
+  /** Lets the lit ticks walk the world's sequential ramp along the arc, deeper toward the end, so the arc reads as a heat scale. Only Matte draws it (Depth has its own arc and ignores `hue`, `ramp` and `ticks`); elsewhere the ticks keep `hue` (or the foreground). Off by default. */
   ramp?: boolean;
   /** The width in px. The gauge scales down to fit a narrower container and never exceeds it. */
   size?: number;

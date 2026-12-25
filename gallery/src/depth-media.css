@@ -209,7 +209,7 @@
         background: linear-gradient(90deg, var(--data-teal), var(--data-teal) 72.7%, var(--data-amber) 72.7% 90.9%, var(--danger) 90.9%);
         mask-image: repeating-linear-gradient(to right, currentColor 0 6px, transparent 6px 8px);
       }
-      > span:last-child span {
+      > span:last-child > span > span {
         background: var(--flat-study-ink);
         box-shadow: 0 0 0 1px var(--flat-study-paper);
       }
