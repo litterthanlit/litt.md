@@ -89,7 +89,7 @@ function PressBody({ status, label, remove, rest, className }: TagBodyProps) {
   return (
     <span
       data-body="press"
-      className={BASE + "rounded-control bg-block shadow-(--block-lift) [&>button]:opacity-100 " + (status ? "gap-1.5 text-fg" : "text-fg-muted") + " " + className}
+      className={BASE + "rounded-control bg-block shadow-(--block-lift) [&_button]:opacity-100 " + (status ? "gap-1.5 text-fg" : "text-fg-muted") + " " + className}
       {...rest}
     >
       {status && <StatusDot tone={status} />}

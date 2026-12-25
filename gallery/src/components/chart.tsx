@@ -735,6 +735,14 @@ function BarRects({ bars, ring, enter }: Pick<ChartBodyProps, "bars" | "ring" | 
   );
 }
 
+/** Where a line stands at `x`, or far below it past the line's ends. */
+function lineAt(points: { x: number; y: number }[], x: number): number {
+  const i = points.findIndex((p) => p.x >= x);
+  if (i < 1) return Infinity;
+  const [a, b] = [points[i - 1]!, points[i]!];
+  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1);
+}
+
 /** Press: the marks stand on the page over one baseline, with no frame. A single line names its highest point, and the
     category under the hand gets a thin guide down to the baseline; the large value above is what answers it. */
 function PressBody({ width, height, text, g, labels, marks, band, traces, fmt, active }: ChartBodyProps) {
@@ -742,16 +750,19 @@ function PressBody({ width, height, text, g, labels, marks, band, traces, fmt, a
   const peak = points.length > 1 ? points.reduce((best, p, i) => (p.y < points[best]!.y ? i : best), 0) : null;
   const top = peak === null ? null : points[peak]!;
   const under = active === null ? null : points[active];
-  /* The word sits after its point, or before it where it would run off the end. */
+  /* The word sits after its point, or before it where it would run off the end. Where the line stays level there and would
+     run through the word, it sits over the point. */
   const before = top !== null && top.x > width - 56;
+  const level = top !== null && [10, 20, 30, 40].some((d) => lineAt(points, top.x + (before ? -d : d)) < top.y + 8);
+  const at = top && (level ? { x: Math.min(Math.max(top.x, 20), width - 20), y: top.y - 10, textAnchor: "middle" as const } : { x: top.x + (before ? -10 : 10), y: top.y + 5, textAnchor: before ? ("end" as const) : ("start" as const) });
   return (
     <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
       <ChartAxis g={g} labels={labels} />
       {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
       {under && <line x1={under.x} x2={under.x} y1={Math.min(under.y + 8, g.base)} y2={g.base} strokeWidth={1} className="stroke-line-strong" />}
       {marks}
-      {top && (
-        <text aria-hidden="true" x={top.x + (before ? -10 : 10)} y={top.y + 5} textAnchor={before ? "end" : "start"} className="fill-fg-subtle text-caption tabular-nums">
+      {at && (
+        <text aria-hidden="true" {...at} className="fill-fg-subtle text-caption tabular-nums">
           {fmt(traces[0]!.values[peak!] ?? 0)}
         </text>
       )}

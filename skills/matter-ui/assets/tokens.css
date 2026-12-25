@@ -869,7 +869,7 @@
      color-blind separation between neighbors. */
   --data-blue: #2187e0;
   --data-blue-text: #0069b9;
-  --data-amber: #c95a00;          /* orange: the old amber read as brown on this blue */
+  --data-amber: #de5a00;          /* orange: the old amber read as brown on this blue, and a darker orange does too */
   --data-amber-text: #9c4400;
   --data-teal: #00948d;
   --data-teal-text: #00746d;
