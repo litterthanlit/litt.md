@@ -147,12 +147,21 @@ async function checkPage(id) {
   await pg.close();
 }
 
+/* Reading a page has no time limit of its own, so one frozen tab would hold the run until it is killed, unnamed. */
+const LIMIT = 60_000;
+async function inTime(id) {
+  let timer;
+  const late = new Promise((done) => { timer = setTimeout(() => { found.push({ id, what: `running the check: not done after ${LIMIT / 1000}s` }); done(); }, LIMIT); });
+  await Promise.race([checkPage(id), late]);
+  clearTimeout(timer);
+}
+
 const started = Date.now();
 const queue = [...pages];
 await Promise.all(Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
-  while (queue.length) await checkPage(queue.shift());
+  while (queue.length) await inTime(queue.shift());
 }));
-await browser.close();
+await Promise.race([browser.close(), new Promise((done) => setTimeout(done, 10_000))]);
 server.close();
 const took = `${Math.round((Date.now() - started) / 1000)}s`;
 
