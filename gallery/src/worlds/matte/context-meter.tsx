@@ -3,7 +3,8 @@
  *
  * - The percent is the one figure. Under it is the low bar in colour with its line of names (SplitBar, below): point at a
  *   part and the figure becomes that part's share, its name in place of the grey words.
- * - Past 90% the grey words become the amber triangle and "Nearly full".
+ * - Past 90% a line at the foot has the yellow triangle and "Nearly full", and, with `onCompact`, "Sum it up?", which
+ *   calls it. It takes Compact's place, so the card asks once.
  *
  * Nothing animates: the parts and the figure change in place.
  */
@@ -27,18 +28,13 @@ export function ContextMeterMatteBody({ title, sources, limit, free, share, near
           <span className="text-figure-lg text-[length:min(3.5rem,14cqi)]! leading-none! tracking-[-0.04em]! tabular-nums">{on ? of(on.weight) : `${share}%`}</span>{" "}
           {on ? (
             <span className="min-w-0 pb-1 text-body text-fg-muted [overflow-wrap:anywhere]">{on.name}</span>
-          ) : nearly ? (
-            <span className="inline-flex items-center gap-1.5 pb-1 text-body">
-              <WarningIcon size={16} aria-hidden="true" className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
-              Nearly full
-            </span>
           ) : (
             <span className="pb-1 text-body text-fg-muted">of {short(limit)} tokens</span>
           )}
         </p>
 
         <SplitBar label="What fills it" parts={parts.map((p) => ({ ...p, said: of(p.weight) }))} rest={free} on={on ? picked : null} onPick={setPicked}>
-          {onCompact && (
+          {onCompact && !nearly && (
             <span className="ms-auto flex min-h-8 shrink-0 items-center pointer-coarse:min-h-11">
               <Button
                 size="sm"
@@ -52,6 +48,22 @@ export function ContextMeterMatteBody({ title, sources, limit, free, share, near
             </span>
           )}
         </SplitBar>
+
+        {nearly && (
+          <p className="-mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 text-small">
+            <WarningIcon size={14} aria-hidden="true" className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+            <span>{onCompact ? "Nearly full." : "Nearly full"}</span>
+            {onCompact && (
+              <button
+                type="button"
+                onClick={onCompact}
+                className="matter-target relative min-h-6 cursor-pointer rounded-control text-small underline underline-offset-4 matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+              >
+                Sum it up?
+              </button>
+            )}
+          </p>
+        )}
       </div>
     </div>
   );

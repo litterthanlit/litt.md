@@ -7,7 +7,8 @@
  * - Depth: the percent is the one figure ("62% of context"), with the parts in grey words
  *   under it, in the order you pass them ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would
  *   say the figure a second time. The percent changes in place. The other worlds keep a bar of their own.
- * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink.
+ * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink (Matte says it on a line at
+ *   the foot, with "Sum it up?").
  * - Props: `sources`, `limit`, `onCompact`.
  * - Compact appears on demand: pass `onCompact` and a ghost Compact shows on hover or focus (always on touch). The caller
  *   owns the sources, so Compact only says it was pressed.
@@ -39,7 +40,7 @@ export type ContextMeterProps = {
   sources: ContextSource[];
   /** The window's size in tokens: 128000. */
   limit: number;
-  /** Called by Compact. Leave it out and there is no Compact. */
+  /** Called by Compact, and past 90% in Matte by "Sum it up?". Leave it out and there is neither. */
   onCompact?: () => void;
   /** Extra classes on the meter. */
   className?: string;

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { StatusDot } from "@/components/icons";
+import { StatusDot, StatusIcon } from "@/components/icons";
+import { byWorld, useMaterial } from "@/motion";
 import { Table, type TableColumn, type TableSort } from "@/components/table";
 import { TableFilter } from "@/components/table-filter";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -111,11 +112,18 @@ const DEPLOYS: Deploy[] = [
   { id: "d10", site: "Studio site refresh", env: "Production", ok: true, seconds: 44, at: "2026-09-15" },
 ];
 
+const Dot = ({ ok }: { ok: boolean }) => <StatusDot tone={ok ? "success" : "danger"} />;
+/* Matte uses one set of marks for every status. */
+const SetMark = ({ ok }: { ok: boolean }) => <StatusIcon status={ok ? "done" : "failed"} size={14} className={"forced-colors:text-[CanvasText] " + (ok ? "text-done-mark" : "text-danger-mark")} />;
+
 /** A status is a mark and a word: the mark is decoration, so the word says it. */
 function Status({ ok }: { ok: boolean }) {
+  const material = useMaterial();
+  const Mark = byWorld(material, { press: Dot, matte: SetMark });
   return (
-    <span className="inline-flex items-center gap-2">
-      <StatusDot tone={ok ? "success" : "danger"} />
+    /* An icon has no baseline, so Matte's sits by the middle of the line. */
+    <span className={"inline-flex items-center gap-2" + (material === "matte" ? " align-middle" : "")}>
+      <Mark ok={ok} />
       {ok ? "Ready" : "Failed"}
     </span>
   );
