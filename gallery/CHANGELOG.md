@@ -10,6 +10,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away.
 - **added** `chart`: Meter takes `goal`, for a bar where full is good news, so Matte gives no warning.
 - **fixed** `cart`: In Matte, reaching free shipping no longer turns the bar red or says Full.
+- **fixed** `settings`: In Matte, Delete Halo Studio is in the danger colour.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
 - **added** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: `info`, for what is under way. In Matte it is a blue dot.
