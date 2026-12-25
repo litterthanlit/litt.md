@@ -88,6 +88,7 @@ export function foldParts<T extends { name: string; weight: number }>(parts: T[]
  *
  * - 24px high, a 6px corner (4px less than a button's), 3px between the parts. A thing you read is low and a thing you touch is 44px, so it never
  *   looks like the slider. PIECE and BAR are the shape alone, for Deployment's steps.
+ * - `fill` paints every part one colour instead, for a bar at its limit.
  * - No part's amount is written. Point at a part or its name, touch it, or arrow to it, and `onPick` says which, so the card
  *   can turn its number into that part's while the others fade. Leave, or press Escape, and it is the whole again.
  * - Four hues, always in this order: sky, violet, bubblegum, amber. `foldParts` joins the fourth and the rest into Other.
@@ -96,7 +97,7 @@ export function foldParts<T extends { name: string; weight: number }>(parts: T[]
  *
  * Nothing animates.
  */
-export function SplitBar({ label, parts, rest = 0, on, onPick, children }: { label: string; parts: SplitPart[]; rest?: number; on: number | null; onPick: (at: number | null) => void; children?: ReactNode }) {
+export function SplitBar({ label, parts, rest = 0, fill, on, onPick, children }: { label: string; parts: SplitPart[]; rest?: number; fill?: string; on: number | null; onPick: (at: number | null) => void; children?: ReactNode }) {
   const uid = useId();
   const reach = useRef<HTMLDivElement>(null);
 
@@ -148,7 +149,7 @@ export function SplitBar({ label, parts, rest = 0, on, onPick, children }: { lab
                 key={i}
                 data-off={on === null || on === i ? undefined : ""}
                 style={{ flexGrow: part.weight }}
-                className={PIECE + " [-webkit-tap-highlight-color:transparent] forced-colors:bg-[CanvasText] " + HUES[i] + " data-off:opacity-25"}
+                className={PIECE + " [-webkit-tap-highlight-color:transparent] forced-colors:bg-[CanvasText] " + (fill ?? HUES[i]) + " data-off:opacity-25"}
                 {...touch(i)}
               />
             ),
@@ -182,7 +183,7 @@ export function SplitBar({ label, parts, rest = 0, on, onPick, children }: { lab
                 className="flex min-h-8 min-w-0 cursor-default items-center gap-2 [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-11"
                 {...touch(i)}
               >
-                <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill forced-colors:hidden " + HUES[i]} />
+                <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill forced-colors:hidden " + (fill ?? HUES[i])} />
                 <span className="min-w-0 break-words">
                   {part.name}
                   <span className="sr-only">, {part.said}</span>
