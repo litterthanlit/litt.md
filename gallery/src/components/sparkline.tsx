@@ -123,6 +123,8 @@ export type SparklineProps = {
   min?: number;
   /** The value at the top of the box. Fix it, with `min`, so sparklines in a column compare. Default: the highest value. */
   max?: number;
+  /** The names of the last days in `values`, such as seven weekdays. With twice as many whole numbers as names, Rack draws the last ones as one block for each unit and marks the blocks above the same day before. Other worlds draw the line as ever. */
+  days?: string[];
   /** Replaces the generated summary that names the image, such as "Median build time, last 14 days: from 44 s to 41 s, low 37 s, high 46 s". */
   summary?: string;
   /** The surface the sparkline sits on, which the ring behind the dot matches. Cards, tiles and table rows are surface-1. */
@@ -152,6 +154,8 @@ export type SparklineBodyProps = {
   tone: SparklineTone;
   /** The fill that matches the surface, for the ring behind the dot. */
   ring: string;
+  /** The names of the last days, when the caller gave them. */
+  days?: string[];
   className: string;
 };
 
@@ -250,6 +254,7 @@ export function Sparkline({
   max,
   summary,
   surface = "surface-1",
+  days,
   className = "",
 }: SparklineProps) {
   const [boxRef, width] = useWidth();
@@ -287,6 +292,7 @@ export function Sparkline({
       hued={hue !== undefined}
       tone={hue ? HUE[hue] : QUIET}
       ring={RING[surface]}
+      days={days}
       className={className}
     />
   );

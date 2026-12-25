@@ -24,9 +24,50 @@ const PAD_Y = 3; // between the clip's top or bottom and the tallest bar
 const QUIET = 1; // half of the shortest bar: a 2px dot at the bottom of the scale
 const DASH = "3 3";
 
+const MOST_BLOCKS = 12; // past this a day is too tall to count
+
+/**
+ * A week a person can count: one clip for each unit, stacked by day. The clips up to the same day a week earlier are
+ * blue and the ones above it green, and the key says so in words.
+ */
+function Blocks({ boxRef, text, data, days, className }: SparklineBodyProps & { days: string[] }) {
+  const n = days.length;
+  const now = data.slice(-n);
+  const then = data.slice(-2 * n, -n);
+  const most = Math.max(1, ...now);
+  const said = days.map((d, i) => `${d} ${now[i]}, the week before ${then[i]}`).join("; ");
+  return (
+    <div ref={boxRef} data-body="rack" data-blocks="" role="img" aria-label={`${text}. ${said}`} className={"w-full min-w-0 " + className}>
+      <div aria-hidden="true" className="grid gap-x-1" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {now.map((v, i) => (
+          <div key={i} className="flex flex-col-reverse gap-0.5" style={{ height: most * 11 - 2 }}>
+            {Array.from({ length: v }, (_, k) => (
+              <span key={k} className={"h-[9px] shrink-0 forced-colors:border " + (k < then[i]! ? CLIP_BEFORE : CLIP_MORE)} />
+            ))}
+          </div>
+        ))}
+        {days.map((d, i) => (
+          <span key={i} className="truncate pt-1.5 text-center text-small text-fg-subtle">
+            {d}
+          </span>
+        ))}
+      </div>
+      <p aria-hidden="true" className="mt-3 flex items-center gap-2 text-small text-fg-subtle">
+        <span className={"size-2.5 shrink-0 forced-colors:border " + CLIP_MORE} />
+        More than last week
+      </p>
+    </div>
+  );
+}
+
+const CLIP_BEFORE = "bg-data-blue-tint shadow-[inset_0_0_0_1px_var(--data-blue)]";
+const CLIP_MORE = "bg-data-rose-tint shadow-[inset_0_0_0_1px_var(--data-rose)]";
+
 /** Rack: a clip, its waveform in it. */
-export function SparklineRackBody({ boxRef, width, height, text, data, at, goal, tone, className }: SparklineBodyProps) {
+export function SparklineRackBody(props: SparklineBodyProps) {
+  const { boxRef, width, height, text, data, at, goal, tone, days, className } = props;
   const n = data.length;
+  if (days?.length && n >= 2 * days.length && data.every((v) => Number.isInteger(v) && v >= 0 && v <= MOST_BLOCKS)) return <Blocks {...props} days={days} />;
   const cols = Math.max(0, Math.floor((width - 2 * PAD_X + (PITCH - BAR)) / PITCH));
   const x0 = (width - (cols * PITCH - (PITCH - BAR))) / 2;
   const mid = height / 2;

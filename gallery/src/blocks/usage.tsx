@@ -22,6 +22,7 @@ import { Segmented } from "@/components/segmented";
 import { RollingNumber } from "@/components/stat";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { AllowanceMatteBody, UsageMatteBody } from "@/worlds/matte/usage";
+import { UsageRackBody } from "@/worlds/rack/usage";
 
 /* ----------------------------------------------------------------- data */
 
@@ -55,6 +56,12 @@ const KINDS = [
   { name: "Builds", spend: 384 },
   { name: "Storage", spend: 152 },
 ];
+/** The same spend by model, this month and last, largest first. This month adds up to SPEND, and last month to $212 less. */
+const MODELS = [
+  { name: "Claude Opus 5.6", spend: 702, before: 502 },
+  { name: "Claude Sonnet 5.6", spend: 388, before: 370 },
+  { name: "Claude Haiku 5.5", spend: 194, before: 200 },
+];
 const DAILY = spendByDay(SPEND);
 const FACTS = [
   { label: "Runs", value: "3,410" },
@@ -73,11 +80,13 @@ export type UsageBodyProps = {
   daily: number[];
   /** What it went on, in dollars, largest first. Matte draws it as the bar. */
   kinds: { name: string; spend: number }[];
+  /** The spend by model, this month and last, and the quiet facts under the chart. Rack draws them. */
+  rack?: { models: { name: string; spend: number; before: number }[]; facts: { label: string; value: string }[] };
 };
 
 export function Usage() {
-  const Body = byWorld(useMaterial(), { press: UsagePressBody, matte: UsageMatteBody });
-  return <Body spend={SPEND} compared={SINCE_LAST_MONTH} daily={DAILY} kinds={KINDS} />;
+  const Body = byWorld(useMaterial(), { press: UsagePressBody, matte: UsageMatteBody, rack: UsageRackBody });
+  return <Body spend={SPEND} compared={SINCE_LAST_MONTH} daily={DAILY} kinds={KINDS} rack={{ models: MODELS, facts: FACTS }} />;
 }
 
 function UsagePressBody({ spend, compared, daily }: UsageBodyProps) {

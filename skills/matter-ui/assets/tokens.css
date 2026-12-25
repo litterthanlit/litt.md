@@ -626,7 +626,7 @@
   --rack-info: #005686;
   --rack-status-warning-mark: #E69500;
   --rack-status-warning-fill: #F3DDA6;
-  --rack-status-success-mark: #0A8F3C;
+  --rack-status-success-mark: #097F36;
   --rack-status-success-fill: #C3E5CE;
   --rack-status-danger-mark: #D4202F;
   --rack-status-danger-fill: #F2C4C6;
@@ -3446,8 +3446,8 @@
   --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--rack-status-success-fill);
   --status-danger-mark: var(--rack-status-danger-mark);
   --status-danger-fill: var(--rack-status-danger-fill);

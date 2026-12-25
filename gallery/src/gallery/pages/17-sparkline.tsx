@@ -74,6 +74,8 @@ import { Stat } from "@/components/stat";
 
 /** Deploys per day for 14 days. The last seven add up to the 38 on the tile. */
 const DEPLOYS = [5, 6, 4, 7, 6, 2, 4, 3, 1, 8, 5, 7, 9, 5];
+/** The names of the last seven of them. */
+const WEEKDAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 /** Median build time per day in seconds. It fell from 47 to 41, against a goal of 45. */
 const BUILD = [47, 46, 48, 45, 46, 44, 45, 43, 44, 42, 43, 40, 42, 41];
 /** Uptime per day in percent, with one bad day. */
@@ -320,7 +322,7 @@ function OneFigureDemo() {
   const hue = world === "matte" || world === "plain" ? undefined : "blue";
   return (
     <div className="w-full max-w-xs">
-      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} />} />
+      <Stat label="Deploys this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} days={WEEKDAYS} />} />
     </div>
   );
 }
