@@ -260,7 +260,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
             aria-hidden
             className="pointer-events-none absolute top-2 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:h-px in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-line-control"
           />
-          {material === "heat" && <HeatEdge />}
+          {byWorld(material, { press: null, heat: <HeatEdge /> })}
           {children}
         </motion.div>
       </RadixDialog.Content>

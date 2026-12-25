@@ -711,7 +711,7 @@ function DayCell({
   onHover?: (date: string) => void;
 }) {
   const number = FMT.day.format(asUtc(day.date));
-  const heat = byWorld<typeof CALENDAR_HEAT | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
+  const heat = byWorld<{ chosen: string } | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
   if (!day.inMonth) {
     /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
        control's is. Depth leaves the cell blank. */

@@ -717,7 +717,7 @@ function Panel(props: PanelProps) {
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
      in steps where it stands, with no slide. */
   const om = useOverlayMotion();
-  const heat = byWorld<typeof COMBOBOX_HEAT | null>(useMaterial(), { press: null, heat: COMBOBOX_HEAT });
+  const heat = byWorld<{ body: string; panel: string; list: string; edge: ReactNode } | null>(useMaterial(), { press: null, heat: COMBOBOX_HEAT });
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
   const enter = om.switches ? om.switchIn : springIn;

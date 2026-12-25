@@ -826,7 +826,7 @@ export type ModelPickerBodyProps = {
 /** Which model answers, and how hard it thinks, behind one quiet button. Pass it in the composer's `tools`. */
 export function ModelPicker({ models, value, onValueChange, thinking }: ModelPickerProps) {
   const { compact, coarse } = useDevice();
-  const Body = byWorld<typeof ModelPickerHeat | null>(useMaterial(), { press: null, heat: ModelPickerHeat });
+  const Body = byWorld<((props: ModelPickerBodyProps) => ReactNode) | null>(useMaterial(), { press: null, heat: ModelPickerHeat });
   const chosen = models.find((m) => m.name === value);
   const levels = (thinking && chosen?.thinking) || [];
   const level = levels.length > 0 ? thinking!.value : undefined;

@@ -164,7 +164,7 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   /* Where the first tile is the large one it takes a row of its own, and the rest share the rows under it, so three tiles
      or five leave no hole. Where every tile is the same rank they stand in the grid. */
   const lead = byWorld(useMaterial(), { press: false, flat: true, plain: true, matte: true });
-  const Joined = byWorld<typeof StatGroupHeat | null>(useMaterial(), { press: null, heat: StatGroupHeat });
+  const Joined = byWorld<((props: { className: string; children: ReactNode }) => ReactNode) | null>(useMaterial(), { press: null, heat: StatGroupHeat });
   /* A caller who names columns gets a grid of them, with the large tile across the top. The default of two is :where(),
      so theirs wins whatever its number. */
   const columns = className.includes("grid-cols-");

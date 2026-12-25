@@ -395,7 +395,7 @@ function CommandPanelDefaultBody({
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
           className={
-            (material === "heat" ? COMMAND_HEAT.list + " " : "") +
+            byWorld(material, { press: "", heat: COMMAND_HEAT.list + " " }) +
             "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
@@ -584,7 +584,7 @@ function Body({
   const matte = material === "matte";
   const scrimClass = byWorld(material, { press: "fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]", matte: MATTE_SCRIM });
   const shellClass = byWorld(material, { press: "", matte: MATTE_SHELL });
-  const heat = byWorld<typeof COMMAND_HEAT | null>(material, { press: null, heat: COMMAND_HEAT });
+  const heat = byWorld<{ body: string; panel: string; list: string; edge: ReactNode } | null>(material, { press: null, heat: COMMAND_HEAT });
   const calm = useMatteMotion();
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");

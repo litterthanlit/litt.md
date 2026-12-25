@@ -156,7 +156,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
   const id = useId();
   const labelId = `${id}-label`;
   const { coarse } = useDevice();
-  const heat = byWorld<typeof RUN_LIST_HEAT | null>(useMaterial(), { press: null, heat: RUN_LIST_HEAT });
+  const heat = byWorld<{ body: string; selected: string; selectedNeeds: string; needsItem: string; needsRow: string; needsMark: string } | null>(useMaterial(), { press: null, heat: RUN_LIST_HEAT });
   const [filter, setFilter] = useState<Filter>("all");
 
   const seen = new Set<string>();

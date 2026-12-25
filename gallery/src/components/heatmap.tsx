@@ -227,7 +227,7 @@ export function Heatmap({
   const material = useMaterial();
   const ramp = byWorld(material, { press: HUE.blue, flat: RAMP });
   /* Heat is ink whatever the hue. */
-  const heat = byWorld<typeof HEATMAP_HEAT | null>(material, { press: null, heat: HEATMAP_HEAT });
+  const heat = byWorld<{ empty: string; fills: readonly string[] } | null>(material, { press: null, heat: HEATMAP_HEAT });
   const fills = heat ? heat.fills : hue ? HUE[hue] : ramp;
   const empty = heat ? heat.empty : EMPTY;
   const cell = Math.max(4, Math.round(cellProp));

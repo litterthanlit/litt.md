@@ -22,7 +22,7 @@
  *   the overall conversion ("Signups, 4.1% overall: 748 of 18,240"), so nothing is read twice.
  * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
  */
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { FunnelHeatBody } from "@/worlds/heat/funnel";
 
@@ -124,7 +124,7 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
         : "";
 
   const textOf = (value: number, i: number) => (!measured || i === 0 ? withUnit(value) : `${withUnit(value)}, ${percent(value / first)} of ${fmt(first)}`);
-  const Body = byWorld<typeof FunnelHeatBody | null>(useMaterial(), { press: null, heat: FunnelHeatBody });
+  const Body = byWorld<((props: FunnelBodyProps) => ReactNode) | null>(useMaterial(), { press: null, heat: FunnelHeatBody });
   if (Body) {
     const share = (v: number) => (measured ? Math.min(1, v / first) : 0);
     return (

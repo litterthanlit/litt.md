@@ -189,7 +189,7 @@ const sticky =
   "sticky left-0 z-10 bg-surface-1 pl-4 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100 in-[[data-material=device]]:group-data-[scrolled=false]:bg-transparent";
 const figures = "text-caption font-normal tabular-nums";
 
-function ValueCell({ value, fill, text, line, chars, shade }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number; shade?: { mix: number | null } }) {
+function ValueCell({ value, fill, text, line, chars, shade }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number; shade?: { mix: number | null; cell: string } }) {
   if (!isValue(value)) {
     return (
       <td className={bodyCell + " " + line}>
@@ -201,7 +201,7 @@ function ValueCell({ value, fill, text, line, chars, shade }: { value: number | 
     return (
       <td
         data-mix={shade.mix ?? undefined}
-        className={bodyCell + " " + line + " text-right " + figures + (shade.mix === null ? " text-fg-muted" : " text-fg " + COHORT_HEAT.cell)}
+        className={bodyCell + " " + line + " text-right " + figures + (shade.mix === null ? " text-fg-muted" : " text-fg " + shade.cell)}
         style={shade.mix === null ? undefined : { background: `color-mix(in oklab, var(--fg) ${shade.mix}%, var(--canvas))` }}
       >
         {text}
@@ -250,7 +250,7 @@ export function CohortGrid({
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else teal's as before. */
   const material = useMaterial();
   const ramp = byWorld(material, { press: HUE.teal, flat: RAMP });
-  const heat = byWorld<typeof COHORT_HEAT | null>(material, { press: null, heat: COHORT_HEAT });
+  const heat = byWorld<{ body: string; box: string; table: string; sticky: (scrolls: boolean) => string; line?: string; cell: string; mix: (t: number) => number; legend: string[] } | null>(material, { press: null, heat: COHORT_HEAT });
   const fills = hue ? HUE[hue] : ramp;
   const fillOf = (v: number) => {
     const level = levelOf(v, scale);
@@ -270,7 +270,7 @@ export function CohortGrid({
   const low = Math.min(...spread);
   const high = Math.max(...spread);
   const shadeOf = (v: number | null | undefined, p: number) =>
-    heat ? { mix: !isValue(v) || v <= 0 || (whole && p === 0) ? null : heat.mix(high > low ? (Math.min(high, Math.max(low, v)) - low) / (high - low) : 1) } : undefined;
+    heat ? { cell: heat.cell, mix: !isValue(v) || v <= 0 || (whole && p === 0) ? null : heat.mix(high > low ? (Math.min(high, Math.max(low, v)) - low) / (high - low) : 1) } : undefined;
 
   // The box is focusable only while there is something to scroll, and the sticky column's edge shows once it has scrolled.
   useEffect(() => {

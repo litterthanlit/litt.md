@@ -136,7 +136,7 @@ function Row({
   leader: boolean;
 }) {
   const tone = item.tone ?? "neutral";
-  const heat = byWorld<typeof BAR_LIST_HEAT | null>(useMaterial(), { press: null, heat: BAR_LIST_HEAT });
+  const heat = byWorld<{ body: string; row: string; track: string; lead: string; rest: string; leadWords: string } | null>(useMaterial(), { press: null, heat: BAR_LIST_HEAT });
   const bar = heat && !item.hue ? (leader ? heat.lead : heat.rest) : fill;
   const weight = heat && leader ? " " + heat.leadWords : "";
   /* Fun mode: the bar grows in rank order and springs to new lengths, the value counting with it. */
