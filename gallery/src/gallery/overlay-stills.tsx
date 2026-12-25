@@ -145,7 +145,7 @@ function HoverCardStill() {
       <span className="text-body text-fg underline underline-offset-4">Ines Ortega</span>
       <div data-popover-surface="" data-depth-float="hover-card" className={PAPER + "p-4 " + HOVER_FLAT}>
         <p className="text-small font-title text-fg">Ines Ortega</p>
-        <p className="text-small text-fg-muted">Photographer. Atlas portfolio and two other projects.</p>
+        <p className="text-small text-fg-muted">Painter. Atlas portfolio and two other projects.</p>
         <p className="mt-3 text-caption font-normal text-fg-subtle">Active 2 hours ago</p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { Lightbox } from "@/components/lightbox";
 import { Media } from "@/components/media";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { SERIES, SERIES_PAGE } from "../plates";
+import { PROJECT_PICTURES } from "../screen-pictures";
 
 export const meta: PageMeta = {
   id: "carousel",
@@ -108,11 +109,11 @@ function CardsDemo() {
   return (
     <Carousel label="Recent work" perView="three" className="w-full">
       <CarouselContent className={TO_EDGE}>
-        {WORK.map((work, i) => (
+        {WORK.map((work) => (
           <CarouselItem key={work.id} label={work.name} className="basis-full! @min-[28rem]:basis-[calc((100%-1rem)/2)]! @min-[48rem]:basis-[calc((100%-2rem)/3)]!">
             <Card cover="inset" className="h-full">
               <CardCover>
-                <img src={SERIES[i]!.src} srcSet={SERIES[i]!.srcSet} sizes="20rem" alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+                <img {...PROJECT_PICTURES[work.id]!} sizes="20rem" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
               </CardCover>
               <CardBody>
                 <CardTitle>

@@ -421,7 +421,7 @@ export default function TagPage() {
         <DeploysDemo />
       </Stage>
 
-      <TryIt of="Tag" component={Tag} props={{ children: "In review", status: "warning" }} />
+      <TryIt of="Tag" component={Tag} props={{ children: "Live", status: "success" }} />
     </Page>
   );
 }

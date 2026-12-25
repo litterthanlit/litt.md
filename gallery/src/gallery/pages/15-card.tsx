@@ -7,7 +7,7 @@ import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Tag } from "@/components/tag";
 import { toast, Toaster } from "@/components/toast";
-import { DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, SPRIG, type Plate } from "@/gallery/plates";
+import { BLUE_HOUR_PAGE, DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, SPRIG, type Plate } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -253,20 +253,26 @@ function CoverStylesDemo() {
 
 /* ---------- (c) Light, and a card that is not a link ---------- */
 
+function InvoiceCard() {
+  return (
+    <Card as="li" lit>
+      <CardBody>
+        <CardTitle>Next invoice</CardTitle>
+        <CardDescription>Marlow Labs, sends on 1 Nov.</CardDescription>
+        <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
+        {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
+        <div className="pt-6">
+          <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the invoice" })}>Edit invoice</Button>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
+
 function LightDemo() {
   return (
     <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
-      <Card as="li" lit>
-        <CardBody>
-          <CardTitle>Next invoice</CardTitle>
-          <CardDescription>Marlow Labs, sends on 1 Nov.</CardDescription>
-          <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
-          {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
-          <div className="pt-6">
-            <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the invoice" })}>Edit invoice</Button>
-          </div>
-        </CardBody>
-      </Card>
+      <InvoiceCard />
 
       <Card as="li" cover="inset">
         <CardCover lit />
@@ -275,6 +281,27 @@ function LightDemo() {
             <CardLink href="#card">Motion study: light</CardLink>
           </CardTitle>
           <CardDescription>The cover carries the light. It falls from the top and never moves.</CardDescription>
+        </CardBody>
+      </Card>
+    </ul>
+  );
+}
+
+/** Matte's cards carry no light, so the card beside the plain one has a picture. */
+function NoLinkDemo() {
+  return (
+    <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+      <InvoiceCard />
+
+      <Card as="li" cover="inset">
+        <CardCover>
+          <PlateCover plate={BLUE_HOUR_PAGE} />
+        </CardCover>
+        <CardBody>
+          <CardTitle>
+            <CardLink href="#card">Festival site</CardLink>
+          </CardTitle>
+          <CardDescription>Nadir Films, three nights on one page.</CardDescription>
         </CardBody>
       </Card>
     </ul>
@@ -745,9 +772,9 @@ export default function CardPage() {
           byWorld={{
             device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
             matte: {
-              demo: <LightDemo />,
+              demo: <NoLinkDemo />,
               title: "No link",
-              code: "LightDemo",
+              code: "NoLinkDemo",
               caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
             },
             flat: {
