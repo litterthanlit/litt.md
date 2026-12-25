@@ -4466,3 +4466,27 @@ textarea { border-radius: var(--radius-control); }
 }
 
 [data-material="flat"] :is(:disabled, [aria-disabled="true"], [data-loading]) > [data-depth-light] { display: none; }
+/* Rack's booking calendar: its keys are Rack's Button, and Book is the one lit key. A press still turns a key to ink. */
+[data-material="rack"] [data-depth-part="booking-calendar"] button:not([data-iso]) {
+  height: var(--control-sm);
+  font-weight: var(--weight-title);
+  box-shadow: inset var(--block-lift);
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] button:is([data-book], .px-5) {
+  height: var(--control-md);
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] button[aria-label]:not([data-iso]) {
+  width: var(--control-sm);
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] [data-book]:enabled {
+  background: var(--accent);
+  color: var(--accent-fg);
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-material="rack"] [data-depth-part="booking-calendar"] [data-book]:enabled:hover { background: var(--accent-hover); }
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] button:not([data-iso]):disabled {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
