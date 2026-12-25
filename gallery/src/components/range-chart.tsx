@@ -8,10 +8,8 @@
  *   Reading: the label (small, title weight, --fg) with a ghost "Whole range" button at the row's end, which lies flat
  *   (disabled) while nothing is narrowed, so the row never moves; the brushed total at the display size (18px, the one
  *   headline size, R8) in tabular figures with the unit after it in --fg-subtle; and a line of words under it: "13 Mar
- *   to 30 Jun, 18% of the whole", or "All of 1 Jan to 31 Aug" (R5). The total is two inks on purpose: every group of
- *   digits but the last is --fg and the last group is --fg-subtle, because the last group is the one that churns while
- *   you brush, and the quiet ink keeps the eye on the magnitude. Under 1,000 there is one group and it is --fg. The
- *   group separator comes from the locale, never a literal comma.
+ *   to 30 Jun, 18% of the whole", or "All of 1 Jan to 31 Aug" (R5). The total is one ink: a
+ *   number split between two reads as two numbers.
  *   Segment tray: a tray (R3: --tray, --tray-shade) the plot's width at sm height (44px on a finger), one button per
  *   segment as wide as its span, its label (caption, title weight) and its share of the whole (caption, tabular,
  *   --fg-subtle: "52%", "<1%"). The segment whose span equals the range is the raised block (--block, --block-lift,
@@ -147,13 +145,13 @@ export type RangeChartProps = {
   onValueCommit?: (value: [first: number, last: number]) => void;
   /** What the values count, said after the total: "visitors". Pass ["deploy", "deploys"] to say the first for exactly 1. */
   unit?: string | [one: string, other: string];
-  /** The locale for the figure and its group separator. */
+  /** The locale for the figure. */
   locale?: string;
   /** Height of the bars in px. The width is the container's. */
   height?: number;
   /** Makes the chart unavailable: flat, skipped by Tab, and deaf to the pointer. */
   disabled?: boolean;
-  /** How every value is written, as Intl.NumberFormat options: `{ style: "currency", currency: "USD", maximumFractionDigits: 0 }` for $816. Without it the total is a plain number in two inks, with `unit` after it. */
+  /** How every value is written, as Intl.NumberFormat options: `{ style: "currency", currency: "USD", maximumFractionDigits: 0 }` for $816. Without it the total is a plain number, with `unit` after it. */
   format?: Intl.NumberFormatOptions;
   /** Extra classes for the chart, such as a width. */
   className?: string;
@@ -315,34 +313,6 @@ function landEdges(moved: "a" | "b" | "both", points: readonly [number, number],
 /** "52%", and "<1%" for a share that is there but under one percent (the Breakdown's). */
 const percent = (share: number): string => (share <= 0 ? "0%" : share < 0.01 ? "<1%" : `${Math.round(share * 100)}%`);
 
-/** The locale's group separator, probed from a million (es and pl do not group four digits). Null when it has none. */
-function groupSeparator(locale: string): string | null {
-  try {
-    return new Intl.NumberFormat(locale).formatToParts(1_000_000).find((p) => p.type === "group")?.value ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * The brushed total in two inks: the head in --fg, the last group of three digits in --fg-subtle, each its own
- * RollingNumber so each rolls on its own. One group (under 1,000, or a locale with no separator) is one RollingNumber,
- * and so is a total with a format, because money reads as one figure.
- */
-function Figure({ total, locale, format, separator, disabled }: { total: number; locale: string; format?: Intl.NumberFormatOptions; separator: string | null; disabled: boolean }) {
-  const whole = Math.max(0, Math.round(total));
-  const head = Math.floor(whole / 1000);
-  const ink = disabled ? "text-fg-subtle" : "text-fg";
-  if (format || !separator || head === 0) return <RollingNumber value={whole} locale={locale} format={format} className={ink} />;
-  return (
-    <>
-      <RollingNumber value={head} locale={locale} className={ink} />
-      <span className={ink}>{separator}</span>
-      <RollingNumber value={whole % 1000} locale={locale} format={{ minimumIntegerDigits: 3, useGrouping: false }} className="text-fg-subtle" />
-    </>
-  );
-}
-
 /** One cap on the rail: its box rides on `x`, its sink while held is on the box, and the face (lifted by fun mode) is inside. */
 function Cap({ x, edge, held, disabled, faceRef, dress }: { x: MotionValue<number>; edge: "from" | "to"; held: boolean; disabled: boolean; faceRef: RefObject<HTMLSpanElement | null>; dress: RangeChartDress }) {
   return (
@@ -403,7 +373,6 @@ export function RangeChart({
   const grabA = useFunGrab();
   const grabB = useFunGrab();
   const fmt = useMemo(() => new Intl.NumberFormat(locale, format), [locale, format]);
-  const separator = useMemo(() => groupSeparator(locale), [locale]);
   const unitFor = (count: number) => (typeof unit === "string" ? unit : unit ? (count === 1 ? unit[0] : unit[1]) : "");
 
   /* One source per fact: `range` is the value (the sliders, onValueChange), the two MotionValues are where the edges
@@ -712,7 +681,7 @@ export function RangeChart({
           </span>
           <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2 text-display tabular-nums">
             <span className="inline-flex">
-              <Figure total={total} locale={locale} format={format} separator={separator} disabled={disabled} />
+              <RollingNumber value={Math.max(0, Math.round(total))} locale={locale} format={format} className={disabled ? "text-fg-subtle" : "text-fg"} />
             </span>
             {unitWord && <span className="text-small font-normal text-fg-subtle">{unitWord}</span>}
           </p>
