@@ -94,8 +94,8 @@ export function SettingsMatteBody() {
       </div>
 
       <div className={card}>
-        <Switch className={"min-h-16 content-center py-4! " + inset} label="Email me when a build finishes" checked={saved.builds} onCheckedChange={(v) => save("builds", v, "Build email")} />
-        <Switch className={"min-h-16 content-center py-4! " + inset} label="Email me a digest on Mondays" checked={saved.digest} onCheckedChange={(v) => save("digest", v, "Monday digest")} />
+        <Switch className={"min-h-16 content-center py-4! " + inset} label={<span className="text-body font-normal">Email me when a build finishes</span>} checked={saved.builds} onCheckedChange={(v) => save("builds", v, "Build email")} />
+        <Switch className={"min-h-16 content-center py-4! " + inset} label={<span className="text-body font-normal">Email me a digest on Mondays</span>} checked={saved.digest} onCheckedChange={(v) => save("digest", v, "Monday digest")} />
       </div>
 
       <div className={card}>

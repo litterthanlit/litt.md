@@ -281,41 +281,44 @@ export function CohortGrid({
 
   return (
     <div className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
-      <div
-        ref={region}
-        onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
-        {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
-        data-scrolled={scrolled}
-        className={
-          "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
-          "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
-          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-        }
-      >
-        <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small">
-          <caption id={captionId} className="sr-only">
-            {label}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className={headCell + " " + sticky}>
-                {cohortLabel}
-              </th>
-              <th scope="col" className={headCell + " text-right"}>
-                {sizeLabel}
-              </th>
-              {headers.map((h, p) => (
-                <th key={p} scope="col" className={headCell + " text-right" + (p === headers.length - 1 ? " pr-4" : "")}>
-                  {h}
+      {/* Matte's edge is on a box of its own: the pinned column's fill would cover part of it on the box that scrolls. */}
+      <div className="min-w-0 rounded-surface in-[[data-material=matte]]:shadow-(--matte-shadow)">
+        <div
+          ref={region}
+          onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
+          {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
+          data-scrolled={scrolled}
+          className={
+            "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
+            "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
+            "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+          }
+        >
+          <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small">
+            <caption id={captionId} className="sr-only">
+              {label}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className={headCell + " " + sticky}>
+                  {cohortLabel}
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {cohorts.map((c, i) => row(c, i === cohorts.length - 1 ? "" : "border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent", `${i}-${c.label}`))}
-          </tbody>
-          {summary && <tfoot>{row(summary, "border-t border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent", "summary")}</tfoot>}
-        </table>
+                <th scope="col" className={headCell + " text-right"}>
+                  {sizeLabel}
+                </th>
+                {headers.map((h, p) => (
+                  <th key={p} scope="col" className={headCell + " text-right" + (p === headers.length - 1 ? " pr-4" : "")}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cohorts.map((c, i) => row(c, i === cohorts.length - 1 ? "" : "border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent", `${i}-${c.label}`))}
+            </tbody>
+            {summary && <tfoot>{row(summary, "border-t border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent", "summary")}</tfoot>}
+          </table>
+        </div>
       </div>
       <Legend fills={fills} />
     </div>

@@ -214,7 +214,7 @@ export default function CohortGridPage() {
               "The same grid by month, in the ink. The last row is every batch together: for each month, the share of every recorder that has reached it, so a big batch counts for more than a small one. It sits under a stronger hairline and takes its dots from the same scale.",
           },
         }}
-        caption="The same grid by month, in violet. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It sits under a stronger hairline and takes its dots from the same scale."
+        caption="The same grid by month, in violet. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It takes its dots from the same scale."
       >
         <MonthlyDemo />
       </Stage>

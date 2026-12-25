@@ -111,7 +111,7 @@ export function foldParts<T extends { name: string; weight: number }>(parts: T[]
  *
  * - 24px high, a 6px corner (4px less than a button's), 3px between the parts. A thing you read is low and a thing you touch is 44px, so it never
  *   looks like the slider. PIECE and BAR are the shape alone, for Deployment's steps.
- * - `fill` paints every part one colour instead, for a bar at its limit.
+ * - `fill` paints the bar one colour instead, for a bar of one part at its limit.
  * - No part's amount is written. Point at a part or its name, touch it, or arrow to it, and `onPick` says which, so the card
  *   can turn its number into that part's while the others fade. Leave, or press Escape, and it is the whole again.
  * - Four hues, always in this order: sky, violet, bubblegum, amber. `foldParts` joins the fourth and the rest into Other.

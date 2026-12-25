@@ -22,7 +22,7 @@ import { byWorld, useMaterial } from "@/motion";
 import { StateArt } from "@/worlds/matte/states";
 
 /** The panel Empty and ErrorState sit in: a surface-2 fill and a line hairline, no shadow. Flat: paper on the ground (v1.17), no hairline. */
-const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none";
+const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat]]:shadow-none in-[[data-material=matte]]:shadow-(--matte-shadow)";
 
 /** The drawing over a whole empty or error screen: only Matte has one, and a bare state (inside another box) has none. */
 function useArt(bare: boolean) {

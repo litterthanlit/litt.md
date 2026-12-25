@@ -35,11 +35,10 @@ const FAILED = { project: "Lumen docs", reason: "The image host didn't answer.",
 const LATEST = [
   { project: "Halo site", state: "Live", when: "2 minutes ago" },
   { project: "Northwind rebrand", state: "Building", when: "9 minutes ago" },
-  { project: "Atlas portfolio", state: "Live", when: "1 hour ago" },
-  { project: "Halden gallery", state: "Live", when: "yesterday" },
+  { project: "Atlas portfolio", state: "In review", when: "yesterday" },
 ];
 
-const DOT: Record<string, StatusTone> = { Live: "success", Building: "info", Failed: "danger" };
+const DOT: Record<string, StatusTone> = { Live: "success", Building: "info", "In review": "info", Failed: "danger" };
 
 /** The links in the nav. Point them at your own routes. */
 const NAV = [

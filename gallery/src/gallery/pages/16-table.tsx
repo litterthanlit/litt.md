@@ -217,7 +217,7 @@ export default function TablePage() {
         size="lg"
         align="start"
         code="DeployHistoryDemo"
-        caption="Each row's name is the first column, in ink at weight 500; the other cells are regular. Press a sortable header to sort: the sorted one is in ink with its arrow, and the others show theirs under the hand. Status is a mark and a word, and the numbers are right-aligned and tabular. Press a row's name to act on the row."
+        caption="Each row's name is the first column, in ink at weight 500; the other cells are regular. Press a sortable header to sort: the sorted one is in ink, and its arrow says which way. Status is a mark and a word, and the numbers are right-aligned and tabular. Press a row's name to act on the row."
       >
         <DeployHistoryDemo />
       </Stage>

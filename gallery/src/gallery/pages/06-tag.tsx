@@ -309,6 +309,11 @@ export default function TagPage() {
             caption:
               "A take, its state, the kind of sound and the mic. A plain tag is the word engraved in capitals on a small plate, at the control radius. It names a kind and never asks to be pressed. Nothing moves.",
           },
+          matte: {
+            demo: <LabelsDemo />,
+            caption:
+              "The word leads: a soft grey chip, 28px tall, with no border. A kind is in grey; a state is in ink with its mark beside it. A tag never asks to be pressed. Nothing moves.",
+          },
         }}
       >
         <LabelsDemo />
