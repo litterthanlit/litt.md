@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-19 · One-world installs build
+
+- **fixed** `flat-file-changes`, `device-file-changes`, `matte-file-changes`: Installed for one world, File changes no longer leaves an unused helper behind, so `npm run build` passes in a fresh Vite app.
+
 ## 2027-03-18 · Every part finished, in every world
 
 - **fixed** `thinking`, `deployment`, `distribution`: At twice the text size on a phone, nothing pushes the page sideways.

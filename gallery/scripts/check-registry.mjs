@@ -2,8 +2,8 @@
 /**
  * Consumer-side registry check: verifies that every documented Install command (both full URLs and
  * the @matter/* short form) provides every module imported by its Usage snippet, and compiles every
- * generated registry item across all worlds with strict TypeScript + erasableSyntaxOnly (matching
- * fresh Vite and Next.js consumer apps).
+ * generated registry item across all worlds with strict TypeScript and the flags a fresh Vite app sets
+ * (unused names, switch fallthrough, erasable and verbatim module syntax), so `npm run build` passes there.
  *
  * Run after gen:registry and gen:llms:
  *   node scripts/check-registry.mjs
@@ -156,6 +156,11 @@ try {
     skipLibCheck: true,
     types: [],
     erasableSyntaxOnly: true,
+    // The rest of what Vite's React template turns on. A one-world install that leaves a helper behind fails here.
+    noUnusedLocals: true,
+    noUnusedParameters: true,
+    noFallthroughCasesInSwitch: true,
+    verbatimModuleSyntax: true,
   });
   const errors = ts.getPreEmitDiagnostics(program);
   const distinct = new Map();

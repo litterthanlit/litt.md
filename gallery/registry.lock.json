@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.18",
+  "latest": "2027.03.19",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -367,8 +367,8 @@
       "hash": "800598956f448ab7"
     },
     "device-file-changes": {
-      "version": "2027.03.18",
-      "hash": "b05f10442f3d5083"
+      "version": "2027.03.19",
+      "hash": "0b16bd1f93167416"
     },
     "device-file-drop": {
       "version": "2027.03.18",
@@ -831,8 +831,8 @@
       "hash": "ea6a8ed1c3f5d27e"
     },
     "flat-file-changes": {
-      "version": "2027.03.18",
-      "hash": "57a320d911ed7b07"
+      "version": "2027.03.19",
+      "hash": "9fc0b8789ba980fd"
     },
     "flat-file-drop": {
       "version": "2027.03.18",
@@ -1731,8 +1731,8 @@
       "hash": "1e1b5609f7815a60"
     },
     "matte-file-changes": {
-      "version": "2027.03.18",
-      "hash": "2802b83b0c458a4e"
+      "version": "2027.03.19",
+      "hash": "47e44e51fa0a1155"
     },
     "matte-file-drop": {
       "version": "2027.03.18",

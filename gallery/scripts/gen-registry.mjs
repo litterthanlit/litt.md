@@ -1963,35 +1963,55 @@ function oneWorld(file, text, world) {
   return dropUnused(file, text, applyEdits(text, edits));
 }
 
+/** One file parsed and bound with nothing else in the program: enough to tell which declaration a name means. */
+function bindAlone(file, text) {
+  const sf = parseTsx(file, text);
+  const host = {
+    getSourceFile: (name) => (name === sf.fileName ? sf : undefined),
+    getDefaultLibFileName: () => "lib.d.ts",
+    getCurrentDirectory: () => root,
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => "\n",
+    fileExists: (name) => name === sf.fileName,
+    readFile: () => undefined,
+    writeFile: () => {},
+  };
+  const program = ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [], target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, jsx: ts.JsxEmit.Preserve }, host);
+  return { sf, checker: program.getTypeChecker() };
+}
+
+const usedInSource = new Map();
+
 /**
  * Drop what a rewrite left unused, as noUnusedLocals would flag it in a host: a top-level declaration (not exported)
  * or an imported name that `before` used and `after` no longer does. Repeats until nothing more goes, since a body
  * that goes can leave its own helpers unused.
  */
 function dropUnused(file, before, after) {
-  const uses = (sf) => {
-    const decls = new Set();
-    for (const st of sf.statements) for (const d of declared(st)) decls.add(d.name);
-    const count = new Map();
-    (function walk(node) {
-      if (ts.isIdentifier(node) && !decls.has(node) && !isMemberName(node)) count.set(node.text, (count.get(node.text) ?? 0) + 1);
-      ts.forEachChild(node, walk);
-    })(sf);
-    return count;
+  /* Which top-level names a file refers to. The type checker binds each identifier to its own declaration, so a local
+     that shares an outer name (file-changes' `lines`) does not count as a use of the outer one, nor does a mention
+     inside the declaration itself (a helper that only calls itself). */
+  const uses = (text) => {
+    const { sf, checker } = bindAlone(file, text);
+    const owner = new Map(); // the declaration's symbol -> the statement it is in
+    for (const st of sf.statements) for (const d of declared(st)) owner.set(checker.getSymbolAtLocation(d.name), st);
+    const names = new Set([...owner.keys()].map((symbol) => symbol.name)); // only these are worth asking about
+    const used = new Set();
+    (function walk(node, st) {
+      if (ts.isIdentifier(node) && names.has(node.text)) {
+        const p = node.parent;
+        const symbol = ts.isShorthandPropertyAssignment(p) ? checker.getShorthandAssignmentValueSymbol(p) : ts.isExportSpecifier(p) ? checker.getExportSpecifierLocalTargetSymbol(p) : checker.getSymbolAtLocation(node);
+        if (owner.has(symbol) && owner.get(symbol) !== st) used.add(node.text);
+      }
+      ts.forEachChild(node, (child) => walk(child, st ?? child));
+    })(sf, null);
+    return { sf, used };
   };
-  /* A name that is a member, not a reference: Math.round's round, an object's key, a JSX attribute. Shadowing is not
-     resolved, so a local with an outer name's text keeps that name: the drop can keep too much, never too little. */
-  const isMemberName = (node) => {
-    const p = node.parent;
-    if (ts.isPropertyAccessExpression(p) || ts.isQualifiedName(p)) return (p.name ?? p.right) === node;
-    if (ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignature(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isEnumMember(p) || ts.isJsxAttribute(p)) return p.name === node;
-    if (ts.isBindingElement(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
-    return false;
-  };
-  const wasUsed = uses(parseTsx(file, before));
+  if (!usedInSource.has(before)) usedInSource.set(before, uses(before).used); // the same source is cut once per world
+  const wasUsed = usedInSource.get(before);
   for (;;) {
-    const sf = parseTsx(file, after);
-    const now = uses(sf);
+    const { sf, used: now } = uses(after);
     const gone = (name) => wasUsed.has(name.text) && !now.has(name.text);
     const edits = [];
     const lineEnd = (end) => (after[end] === "\n" ? end + 1 : end);
