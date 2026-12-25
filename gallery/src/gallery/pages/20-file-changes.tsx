@@ -296,7 +296,7 @@ function PhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The Halo build is failing on a font. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=flat]]:shadow-none">The Halo build is failing on a font. Can you fix it?</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
@@ -509,7 +509,7 @@ function LavsPhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The lavs on card A keep clipping. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=flat]]:shadow-none">The lavs on card A keep clipping. Can you fix it?</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
