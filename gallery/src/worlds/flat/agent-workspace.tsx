@@ -239,7 +239,7 @@ export function AgentWorkspaceFlatBody({ headingAs: Heading = "h2", topActions, 
                   onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === "Escape" && setQuery(null)}
                 />
               )}
-              <ul aria-label="Jobs" className="m-0 -mx-3 grid list-none gap-1 p-0 sm:-mx-6">
+              <ul aria-label="Jobs" className="m-0 -mx-3 grid list-none p-0 sm:-mx-6">
                 {shown.map((job) => (
                   <JobRow key={job.id} job={job} open={open === job.id} onOpen={() => setOpen(open === job.id ? null : job.id)} onRun={() => run(job)} onMove={(p) => move(job, p)} />
                 ))}
@@ -340,8 +340,8 @@ function JobRow({ job, open, onOpen, onRun, onMove }: { job: Job; open: boolean;
   };
   const panelId = `job-${job.id}`;
   return (
-    <li data-state={job.phase} data-part={open ? "paper" : undefined} className={"min-w-0 px-3 sm:px-6 " + (open ? "matter-paper my-1 rounded-panel bg-surface-1 py-3 forced-colors:border sm:py-4" : "")}>
-      <button ref={head} type="button" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onOpen} className={"flex min-h-16 w-full min-w-0 cursor-pointer items-center gap-3 rounded-control text-start matter-press matter-press-wide sm:gap-4 " + FOCUS}>
+    <li data-state={job.phase} data-part={open ? "paper" : undefined} className={"min-w-0 px-3 sm:px-6 " + (open ? "matter-paper my-2 rounded-panel bg-surface-1 py-3 forced-colors:border sm:py-4" : "")}>
+      <button ref={head} type="button" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={onOpen} className={"flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-control text-start matter-press matter-press-wide sm:gap-4 " + (open ? "min-h-16 " : "min-h-17 ") + FOCUS}>
         <CrewFace agent={job.agent} state={job.phase === "working" || job.phase === "done" ? job.phase : "queued"} size={32} />
         <span className="min-w-0">
           <span className={"block text-body wrap-anywhere " + (open ? "font-title" : "font-label")}>{job.title}</span>
