@@ -1460,7 +1460,7 @@ const COPY = {
   },
   "agent-workspace": {
     title: "Agent workspace",
-    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink step list, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    description: "An agent workspace on one screen, drawn by each world: what your agents finished, what needs you, and the one action that moves it on.",
     docs: "Import AgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; Press, Depth and Device each draw their own body; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   "file-browser": {

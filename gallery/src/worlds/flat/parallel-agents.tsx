@@ -26,10 +26,10 @@ import type { ParallelAgentsBodyProps } from "@/components/parallel-agents";
 const FOLD_OVER = 5;
 
 /** An agent's own mark in a 38px place, playing where it is, with a check, a cross or a square at its corner once it has ended. */
-export function CrewFace({ agent, state }: { agent: AgentId; state: CrewState }) {
+export function CrewFace({ agent, state, size = 28 }: { agent: AgentId; state: CrewState; size?: number }) {
   return (
     <span aria-hidden="true" className="relative grid size-9.5 shrink-0 place-items-center">
-      <AgentMark agent={agent} size={28} state={state === "working" || state === "waiting" ? state : "idle"} decorative />
+      <AgentMark agent={agent} size={size} state={state === "working" || state === "waiting" ? state : "idle"} decorative />
       {(state === "done" || state === "failed" || state === "stopped") && (
         <span data-crew-badge="" className="absolute right-0 bottom-0.5 grid place-items-center rounded-pill bg-surface-1 p-px">
           {state === "stopped" ? (

@@ -316,6 +316,7 @@
   --flat-warning: #0f0f0f;
   --flat-status-warning-mark: #FFB224;
   --flat-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white (3:1) */
+  --flat-on-warning: #202024; /* words on the yellow count, ink day and night */
   --flat-bubble: #eff0f3; /* what a person wrote to an agent: a soft neutral bubble, ink words */
   --flat-status-warning-fill: #FFF1C2;
   --flat-status-success-mark: #0E9F6E;

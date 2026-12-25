@@ -648,7 +648,7 @@ export type AgentWorkspaceProps = {
 
 /**
  * The agent workspace: one full-bleed screen, carried into each world. Press draws mist blue trays and raised plates,
- * Depth a pure-white canvas with hairline cards, Device a machined workstation with a screen, a tape and a click wheel.
+ * Depth one white page of jobs led by their agents, Device a machined workstation with a screen, a tape and a click wheel.
  * The props, the heading level and the corner actions are the same in all three.
  */
 export function AgentWorkspace(props: AgentWorkspaceProps) {

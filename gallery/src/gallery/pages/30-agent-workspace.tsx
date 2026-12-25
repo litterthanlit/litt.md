@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   lede: "A full-bleed agent workspace: a review of the day, inline diffs, a continuous chat and connectors.",
   ledeByWorld: {
     press: "A full-bleed agent workspace with mist blue trays, raised top-lit plates, PressLoader instruments, and AutonomyGate.",
-    flat: "A full-bleed Depth agent interface: daily review drafts, inline diffs, continuous chat, and connectors.",
+    flat: "One white page where a small studio reads what its agents finished.",
     device: "A full-bleed hardware workstation: a file browser, a command menu, status lamps, a tape timeline and a click wheel.",
   },
   order: 30.6,
@@ -21,7 +21,7 @@ export const meta: PageMeta = {
   summary:
     "A full-bleed agent workspace on mist blue ground with a recessed sidebar, a pinned studio briefing and quick-links tray where only the active item rises as a top-lit block, wide scrollable review plates with interactive PR #194 shipping and inline diff patching, concurrent parallel workers driven by live PressLoader mechanisms, AutonomyGate, real company brand marks, a command menu, a shortcuts sheet, and Context and Studio Memory. It belongs to Press.",
   summaryByWorld: {
-    flat: "A full-bleed Depth agent interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a sticky daily review briefing paired with crisp bordered action cards (editable email reply, Linear triage update, editable Slack reply, inline monochrome code diff, and suggested automation), a continuous borderless Chat thread, and a unified Connectors & Usage settings sheet. It belongs to Depth.",
+    flat: "One white Depth page: a single header line, how many jobs are ready, and each job led by its agent's own mark. The open job says what changed and how it was checked over one glass button; Activity, Rules, Apps and a new job sit behind the header. It belongs to Depth.",
     device: "A full-bleed hardware agent workstation: one body with everything set into it: a frameless FileBrowser and Quick Look previews, the CommandMenu (⌘K) with cobalt selection, 3x2 AgentIndicator wells, the gate in words, a hairline tape timeline with a red playhead, and a circular click-wheel D-pad. It belongs to Device.",
   },
   tiers: ["instant", "responsive", "expressive"],
