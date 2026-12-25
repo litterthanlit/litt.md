@@ -6,11 +6,13 @@
  *   cells, which then take the whole width. Only a grid too long for its box (a year of weeks on a phone) scrolls, and
  *   it opens on the latest column, with no fade over the edges.
  * - Rows are 24px high when there are few, and closer when there are many, such as a week of days.
- * - A cell under the pointer or focus takes an ink outline and a flat tooltip names it. A tap pins it. Arrows move,
- *   Home and End run along a row, and with Ctrl jump to the corners.
+ * - One layer over the cells takes every press and finds the day under it, so a finger anywhere on a day reads it and a
+ *   finger that slides reads each day it crosses. The day stays named until a tap elsewhere or a second tap on it. Where
+ *   the grid scrolls, a drag scrolls it and a tap reads. The cell takes an ink outline and a flat tooltip names it.
+ * - Arrows move, Home and End run along a row, and with Ctrl jump to the corners.
  * - Nothing draws itself or fades in (Rack: things are there on the frame).
  */
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { HeatmapBodyProps, HeatmapHue } from "@/components/heatmap";
 
 const PAINT: Record<HeatmapHue, readonly [tint: string, mark: string]> = {
@@ -36,6 +38,7 @@ const WIDEST = 14.5;
 const NARROWEST = 6;
 
 type Cell = { r: number; c: number };
+const same = (a: Cell | null, b: Cell | null) => a?.r === b?.r && a?.c === b?.c;
 
 export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "teal", level, cellName, valueText, summary, className }: HeatmapBodyProps) {
   const fills = steps(PAINT[hue]);
@@ -48,31 +51,81 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
   const sumId = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const [tip, setTip] = useState<(Cell & { x: number; y: number }) | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  /* Named by a pointer, or by the keyboard: the pointer's wins. */
+  const [point, setPoint] = useState<Cell | null>(null);
+  const [focused, setFocused] = useState<Cell | null>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const [moved, setMoved] = useState(0);
+  const named = point ?? focused;
   const [tab, setTab] = useState<Cell>(() => ({ r: 0, c: Math.max(0, rows[0]!.values.reduce<number>((last, v, c) => (v === null ? last : c), 0)) }));
 
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth - el.clientWidth;
+    if (!el) return;
+    el.scrollLeft = el.scrollWidth - el.clientWidth;
+    const measure = () => {
+      setScrolls(el.scrollWidth > el.clientWidth + 1);
+      setMoved((n) => n + 1);
+    };
+    measure();
+    const size = new ResizeObserver(measure);
+    size.observe(el);
+    return () => size.disconnect();
   }, [cols]);
 
-  const cellOf = (target: EventTarget): [Cell, HTMLElement] | null => {
+  /* A finger names a day until the next press somewhere else. */
+  useEffect(() => {
+    if (!point) return;
+    const away = (e: globalThis.PointerEvent) => !root.current?.contains(e.target as Node) && setPoint(null);
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, [point]);
+
+  /* The tooltip stands over its cell, held inside the heatmap's sides, and hides while its cell is scrolled out. */
+  useLayoutEffect(() => {
+    const el = tip.current;
+    const cell = named && grid.current?.querySelector(`[data-r="${named.r}"][data-c="${named.c}"]`);
+    if (!el || !cell || !root.current || !scroller.current) return;
+    const box = root.current.getBoundingClientRect();
+    const view = scroller.current.getBoundingClientRect();
+    const at = cell.getBoundingClientRect();
+    const middle = at.left + at.width / 2;
+    el.style.visibility = middle < view.left || middle > view.right ? "hidden" : "";
+    el.style.left = `${Math.max(0, Math.min(box.width - el.offsetWidth, middle - box.left - el.offsetWidth / 2))}px`;
+    el.style.top = `${at.top - box.top - el.offsetHeight - 4}px`;
+  }, [named?.r, named?.c, moved]);
+
+  const cellOf = (target: EventTarget): Cell | null => {
     const el = (target as HTMLElement).closest<HTMLElement>("[data-r]");
-    return el ? [{ r: Number(el.dataset.r), c: Number(el.dataset.c) }, el] : null;
+    return el ? { r: Number(el.dataset.r), c: Number(el.dataset.c) } : null;
   };
-  const show = (target: EventTarget) => {
-    const hit = cellOf(target);
-    const box = root.current?.getBoundingClientRect();
-    if (!hit || !box || rows[hit[0].r]!.values[hit[0].c] === null) return setTip(null);
-    const at = hit[1].getBoundingClientRect();
-    const x = Math.max(70, Math.min(box.width - 70, at.left + at.width / 2 - box.left));
-    setTip({ ...hit[0], x, y: at.top - box.top });
+  /* The day under a pointer: its column by the row's own edges, its row by the cells' band. The lines between cells belong to the nearer one. */
+  const cellAt = (e: PointerEvent): Cell | null => {
+    for (let r = 0; r < rows.length; r++) {
+      const first = grid.current?.querySelector(`[data-r="${r}"]`)?.getBoundingClientRect();
+      if (!first || e.clientY < first.top - 1 || e.clientY > first.bottom) continue;
+      const c = Math.floor((e.clientX - first.left) / (first.width + 1));
+      return c >= 0 && c < rows[r]!.values.length && rows[r]!.values[c] !== null ? { r, c } : null;
+    }
+    return null;
   };
-  const onPointerMove = (e: PointerEvent) => e.pointerType !== "touch" && show(e.target);
+  const read = (e: PointerEvent) => {
+    const next = cellAt(e);
+    setPoint((was) => (same(was, next) ? was : next));
+  };
+  const press = (e: PointerEvent) => {
+    const next = cellAt(e);
+    setPoint((was) => (same(was, next) ? null : next));
+  };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") return setTip(null);
-    const from = cellOf(e.target)?.[0];
+    if (e.key === "Escape") {
+      setPoint(null);
+      return setFocused(null);
+    }
+    const from = cellOf(e.target);
     if (!from) return;
     const lastRow = rows.length - 1;
     const end = (r: number) => rows[r]!.values.length - 1;
@@ -87,6 +140,7 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
       : null;
     if (!to) return;
     e.preventDefault();
+    setPoint(null);
     root.current?.querySelector<HTMLElement>(`[data-r="${to.r}"][data-c="${Math.min(to.c, end(to.r))}"]`)?.focus();
   };
 
@@ -105,7 +159,7 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
   return (
     <div ref={root} data-body="rack" data-depth-part="heatmap" className={"@container relative grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] justify-center " + className} style={{ maxWidth: `calc(${cols * (WIDEST + 1)}px + 14rem)` }}>
       {gutter("start")}
-      <div ref={scroller} className={"min-w-0 overflow-x-auto [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " + (stacks ? "@max-[30rem]:col-span-3" : "")}>
+      <div ref={scroller} onScroll={() => setMoved((n) => n + 1)} className={"min-w-0 overflow-x-auto [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " + (stacks ? "@max-[30rem]:col-span-3" : "")}>
         <div style={{ maxWidth: cols * (WIDEST + 1) - 1, minWidth: cols * ((stacks ? 3 : NARROWEST) + 1) - 1 }}>
           {hasTicks && (
             <div aria-hidden="true" className="grid h-6 gap-px text-small text-fg-subtle" style={tracks}>
@@ -116,54 +170,62 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
               ))}
             </div>
           )}
-          <div
-            role="grid"
-            /* One surface takes every press and finds the day under it, so a day is not its own touch target. */
-            data-pointer-layer=""
-            aria-label={label}
-            aria-describedby={sumId}
-            className="flex flex-col gap-px"
-            onKeyDown={onKeyDown}
-            onFocus={(e) => {
-              const hit = cellOf(e.target);
-              if (hit) setTab(hit[0]);
-              show(e.target);
-            }}
-            onBlur={() => setTip(null)}
-            onPointerMove={onPointerMove}
-            onPointerLeave={(e) => e.pointerType !== "touch" && setTip(null)}
-            onClick={(e) => show(e.target)}
-          >
-            {rows.map((row, r) => (
-              <div key={r} role="row" className="grid gap-px" style={tracks}>
-                <span role="rowheader" className="sr-only">
-                  {row.label}
-                </span>
-                {stacks && (
-                  <span aria-hidden="true" className="col-span-full hidden justify-between gap-4 py-1 text-small text-fg-subtle tabular-nums @max-[30rem]:flex">
-                    <span>{row.label}</span>
-                    <span className="text-fg">{row.total}</span>
+          <div className="relative">
+            <div
+              ref={grid}
+              role="grid"
+              /* The layer after it takes every press, so a day is not its own touch target. */
+              data-pointer-layer=""
+              aria-label={label}
+              aria-describedby={sumId}
+              className="flex flex-col gap-px"
+              onKeyDown={onKeyDown}
+              onFocus={(e) => {
+                const cell = cellOf(e.target);
+                if (cell) setTab(cell);
+                setFocused(cell);
+              }}
+              onBlur={() => setFocused(null)}
+            >
+              {rows.map((row, r) => (
+                <div key={r} role="row" className="grid gap-px" style={tracks}>
+                  <span role="rowheader" className="sr-only">
+                    {row.label}
                   </span>
-                )}
-                {row.values.map((v, c) => (
-                  <span
-                    key={c}
-                    role="gridcell"
-                    data-r={r}
-                    data-c={c}
-                    tabIndex={tab.r === r && tab.c === c ? 0 : -1}
-                    aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
-                    className={"min-w-0 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " + (v === null ? "invisible" : tip?.r === r && tip.c === c ? "outline-2 -outline-offset-2 outline-fg" : "")}
-                    style={{ gridColumnStart: c + 1, height: high, background: v === null ? undefined : fills[level(v)] }}
-                  />
-                ))}
-                {row.total !== undefined && (
-                  <span role="gridcell" className="sr-only">
-                    Total {row.total}
-                  </span>
-                )}
-              </div>
-            ))}
+                  {stacks && (
+                    <span aria-hidden="true" className="col-span-full hidden justify-between gap-4 py-1 text-small text-fg-subtle tabular-nums @max-[30rem]:flex">
+                      <span>{row.label}</span>
+                      <span className="text-fg">{row.total}</span>
+                    </span>
+                  )}
+                  {row.values.map((v, c) => (
+                    <span
+                      key={c}
+                      role="gridcell"
+                      data-r={r}
+                      data-c={c}
+                      tabIndex={tab.r === r && tab.c === c ? 0 : -1}
+                      aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
+                      className={"min-w-0 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " + (v === null ? "invisible" : named?.r === r && named.c === c ? "outline-2 -outline-offset-2 outline-fg" : "")}
+                      style={{ gridColumnStart: c + 1, height: high, background: v === null ? undefined : fills[level(v)] }}
+                    />
+                  ))}
+                  {row.total !== undefined && (
+                    <span role="gridcell" className="sr-only">
+                      Total {row.total}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div
+              aria-hidden="true"
+              className={"absolute inset-0 select-none " + (scrolls ? "touch-pan-x touch-pan-y" : "touch-pan-y")}
+              onPointerMove={(e) => (e.pointerType !== "touch" || (e.buttons > 0 && !scrolls)) && read(e)}
+              onPointerLeave={(e) => e.pointerType !== "touch" && setPoint(null)}
+              onPointerDown={(e) => e.pointerType === "touch" && !scrolls && press(e)}
+              onPointerUp={(e) => e.pointerType === "touch" && scrolls && press(e)}
+            />
           </div>
         </div>
       </div>
@@ -177,9 +239,10 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
         </span>
         <span>More</span>
       </div>
-      {tip && (
-        <div aria-hidden="true" className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-control bg-fg px-2 py-1 text-small whitespace-nowrap text-canvas" style={{ left: tip.x, top: tip.y - 4 }}>
-          {cellName(tip.r, tip.c)} <span className="tabular-nums">{valueText(tip.r, tip.c)}</span>
+      {named && rows[named.r]?.values[named.c] != null && (
+        <div ref={tip} aria-hidden="true" className="pointer-events-none absolute z-10 flex gap-3 rounded-control bg-fg px-2 py-1 text-small whitespace-nowrap text-canvas">
+          <span>{cellName(named.r, named.c)}</span>
+          <span className="font-title tabular-nums">{valueText(named.r, named.c)}</span>
         </div>
       )}
       <span id={sumId} className="sr-only">
