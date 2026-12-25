@@ -6,6 +6,7 @@
  * Text spacing follows foundations.md (Type, Text spacing).
  */
 import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { DeviceProvider, StillMotion, useFun, useMotionDial, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
@@ -660,21 +661,22 @@ function MosaicPiece({ title, size, place, onReplay, replayLabel, children }: { 
 const ENOUGH = 240;
 
 /**
- * Scrolls what a button just opened into view, and moves nothing when enough of it already is. The button stays on
- * screen under the header, so a second press closes it again. Instant under reduced motion.
+ * Opens what a button shows and brings it into view, and moves nothing when enough of it already is. The button stays
+ * on screen under the header, so a second press closes it again. Instant under reduced motion.
+ *
+ * Opening and moving are one frame. An instant scroll a frame or two later lands while Chromium is still painting what
+ * opened, and now and then it then waits for that paint for good and the tab draws nothing more (4 tabs in 258 on a
+ * busy machine, none in 268 without the scroll).
  */
 function useReveal() {
   const { reduced } = useMotionDial();
-  return (from: HTMLElement, id: string) =>
-    /* Two frames: one for React to show it, one for it to take its height. */
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const box = document.getElementById(id)?.getBoundingClientRect();
-        if (!box || box.top + Math.min(box.height, ENOUGH) <= innerHeight) return;
-        const by = Math.min(box.bottom - innerHeight + 16, from.getBoundingClientRect().top - 72);
-        if (by > 0) window.scrollBy({ top: by, behavior: reduced ? "instant" : "smooth" });
-      }),
-    );
+  return (from: HTMLElement, id: string, open: () => void) => {
+    flushSync(open);
+    const box = document.getElementById(id)?.getBoundingClientRect();
+    if (!box || box.top + Math.min(box.height, ENOUGH) <= innerHeight) return;
+    const by = Math.min(box.bottom - innerHeight + 16, from.getBoundingClientRect().top - 72);
+    if (by > 0) window.scrollBy({ top: by, behavior: reduced ? "instant" : "smooth" });
+  };
 }
 
 /**
@@ -695,8 +697,8 @@ function VariantsButton({ variants }: { variants: VariantsState }) {
       aria-controls={controls}
       onClick={(e) => {
         /* The first variant, or with none the caption. */
-        if (!variants.open) reveal(e.currentTarget, ids[1] ?? ids[0]!);
-        variants.toggle();
+        if (variants.open) variants.toggle();
+        else reveal(e.currentTarget, ids[1] ?? ids[0]!, variants.toggle);
       }}
       className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
     >
@@ -822,8 +824,9 @@ export function Stage(props: StageProps) {
               <button type="button" className="matter-target relative" data-try-toggle=""
                 aria-expanded={variants.playground.expanded} aria-controls={variants.playground.id}
                 onClick={(e) => {
-                  if (!variants.playground!.expanded) reveal(e.currentTarget, variants.playground!.id);
-                  variants.playground!.toggle();
+                  const { id: panel, expanded, toggle } = variants.playground!;
+                  if (expanded) toggle();
+                  else reveal(e.currentTarget, panel, toggle);
                 }}>
                 Try it <ChevronDownIcon />
               </button>

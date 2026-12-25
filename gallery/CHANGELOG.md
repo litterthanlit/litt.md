@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `time-scrubber`: Heat draws the marks square.
 - **changed** `agent-mark`, `device-agent-mark`, `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`: Each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
 - **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
 - **changed** `run`, `device-run`: The run shows the step it is on.
