@@ -501,6 +501,11 @@ export default function HeatmapPage() {
         tier="responsive"
         code="UsageDemo"
         byWorld={{
+          rack: {
+            demo: <UsageDemo />,
+            caption:
+              "One row of squares per month, with the month's total at the end in tabular figures. The whole square takes the color, in four steps of teal over an empty square, and the days still to come draw nothing. Hover a square, press it, or arrow to it, and an outline and a tooltip name the day and the count. Nothing fades.",
+          },
           flat: {
             demo: <ReadsWeekDemo />,
             title: "The week in the ink",
@@ -526,6 +531,11 @@ export default function HeatmapPage() {
         tier="instant"
         code="DeploysDemo"
         byWorld={{
+          rack: {
+            demo: <DeploysDemo />,
+            caption:
+              "Seven weekday rows by fifty-three weeks, with the month names over the columns they start in. The squares keep their size, so on a narrow screen the grid scrolls sideways inside its own box and starts at the latest week, while the weekday labels stay put. Arrow keys move in two dimensions, and Ctrl with Home or End jumps to the corners.",
+          },
           flat: {
             demo: <NotesYearDemo />,
             title: "A year of notes",
@@ -545,6 +555,11 @@ export default function HeatmapPage() {
         tier="instant"
         code="MailDemo"
         byWorld={{
+          rack: {
+            demo: <MailDemo />,
+            caption:
+              "Mail received by hour, in violet. The scale is the quartiles of the non-zero hours, so the busiest quarter of the week is full color wherever it falls. On a touch screen the square under your finger shows its tooltip, which stays until you touch elsewhere. When the grid fits, a finger scrubs across it. When it scrolls, a drag scrolls it and a tap picks a square.",
+          },
           flat: {
             demo: <RepliesHueDemo />,
             title: "One Depth hue",

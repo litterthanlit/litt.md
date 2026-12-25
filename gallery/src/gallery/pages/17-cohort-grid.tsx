@@ -183,6 +183,11 @@ export default function CohortGridPage() {
         title="Weekly retention"
         code="WeeklyDemo"
         byWorld={{
+          rack: {
+            demo: <WeeklyDemo />,
+            caption:
+              "A row per signup week, oldest first, and a column per week since signup. The whole cell takes the color, stronger where more people stayed, and the share is written on it in ink. Younger cohorts have fewer weeks, so the grid is a triangle and the empty cells draw nothing. Nothing moves.",
+          },
           flat: {
             demo: <ReadersWeeklyDemo />,
             title: "Readers who stay",
@@ -207,6 +212,11 @@ export default function CohortGridPage() {
         title="Monthly, with all cohorts"
         code="MonthlyDemo"
         byWorld={{
+          rack: {
+            demo: <MonthlyDemo />,
+            caption:
+              "The same grid by month. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It sits under a stronger line and takes its color from the same scale.",
+          },
           device: {
             demo: <RecorderMonthlyDemo />,
             code: "RecorderMonthlyDemo",
@@ -222,7 +232,12 @@ export default function CohortGridPage() {
       <Stage
         title="Counts instead of shares"
         code="CountsDemo"
-        byWorld={{ device: { demo: <RecorderCountsDemo />, code: "RecorderCountsDemo" } }}
+        byWorld={{
+          rack: {
+            demo: <CountsDemo />,
+            caption:
+              "With the value type set to count, a cell says how many people were active, grouped by thousands, and the first week is the cohort itself. The color follows the counts, so a larger cohort reads stronger. Use shares when cohorts differ in size.",
+          }, device: { demo: <RecorderCountsDemo />, code: "RecorderCountsDemo" } }}
         caption="With the value type set to count, a cell says how many people were active, grouped by thousands, and the first week is the cohort itself. The dots step on the quartiles of the counts, so a larger cohort reads a step darker. Use shares when cohorts differ in size."
       >
         <CountsDemo />

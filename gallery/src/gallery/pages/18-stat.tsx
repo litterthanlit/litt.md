@@ -488,7 +488,7 @@ export default function StatPage() {
             title: "The shoot this week",
             code: "ShootStatsDemo",
             caption:
-              "Four tiles in a group. The label is engraved and quiet, the value is the largest thing on the tile, in seven segments on the body, and a change says what changed in words. The tiles in a row share its height, so the one without a changa stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere.",
+              "Four tiles in a group. The label is engraved and quiet, the value is the largest thing on the tile, in seven segments on the body, and a change says what changed in words. The tiles in a row share its height, so the one without a change stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere.",
           },
           heat: {
             demo: <RaceStatsDemo />,
@@ -498,7 +498,7 @@ export default function StatPage() {
               "Four Heat telemetry slabs framed by corner marks and a diagonal hazard-stripe header band. Best lap, Top speed, Bounty and Heat level share one height across the row.",
           },
         }}
-        caption="Four tiles in a group. The label is small and quiet, the value is the largest thing on the tile, and a change says what changed in words. The tiles in a row share its height, so the one without a changa stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere."
+        caption="Four tiles in a group. The label is small and quiet, the value is the largest thing on the tile, and a change says what changed in words. The tiles in a row share its height, so the one without a change stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere."
       >
         <StudioStatsDemo />
       </Stage>
@@ -535,6 +535,11 @@ export default function StatPage() {
         title="A trend at the foot"
         code="TrendDemo"
         byWorld={{
+          rack: {
+            demo: <TrendDemo />,
+            caption:
+              "A tile can hold a trend: pass a Sparkline as the trend prop. It sits at the very bottom of the tile, under the change, and fills the tile's width. The median build tile has no change and the clients tile has no trend, and the trends that exist still stand on one line, because every tile in a row shares its height. The figure stays above it, since a trend shows shape and not values.",
+          },
           device: {
             demo: <TakesTrendDemo />,
             code: "TakesTrendDemo",

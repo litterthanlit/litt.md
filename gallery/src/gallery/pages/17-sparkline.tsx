@@ -350,6 +350,11 @@ export default function SparklinePage() {
         title="Under a figure"
         code="OneFigureDemo"
         byWorld={{
+          rack: {
+            demo: <OneFigureDemo />,
+            caption:
+              "One block is one deploy. The blue blocks are as many as the same day last week, and the green ones on top are the days that did better, as the key under the week says. Nothing moves.",
+          },
           flat: {
             demo: <OneReadersDemo />,
             code: "OneReadersDemo",
@@ -370,6 +375,11 @@ export default function SparklinePage() {
         title="Beside a figure"
         code="BesideAFigureDemo"
         byWorld={{
+          rack: {
+            demo: <BesideAFigureDemo />,
+            caption:
+              "Three of the four tiles carry a trend in the Stat's trend slot, one column a day on a shared line. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no change. Deploys are blue and uptime is teal, because each color names one quantity. The build time is gray, with a dashed line at its 45 s goal. The solid column is the latest day. Nothing moves.",
+          },
           flat: {
             demo: <SiteWeekDemo />,
             title: "A site's week",
@@ -393,6 +403,11 @@ export default function SparklinePage() {
         title="In a table"
         code="InATableDemo"
         byWorld={{
+          rack: {
+            demo: <InATableDemo />,
+            caption:
+              "Visits per day for each Framer site, a column a day and one sparkline per row. Every row shares one scale, from 0 to 2,400, so a quiet site reads as quiet. The columns measure one thing, so they are one hue. The total sits in its own column in tabular figures, for the exact figure.",
+          },
           device: {
             demo: <ChannelsDemo />,
             code: "ChannelsDemo",
@@ -409,6 +424,11 @@ export default function SparklinePage() {
         title="A goal line"
         code="GoalLineDemo"
         byWorld={{
+          rack: {
+            demo: <GoalLineDemo />,
+            caption:
+              "Reply time, one column a day, with a dashed line at the 4 h goal. The columns are gray, because the point is which side of the goal each day falls on. The reading and the goal are written beside it, because a sparkline shows shape, not values.",
+          },
           device: {
             demo: <NoiseFloorDemo />,
             title: "A ceiling",
@@ -426,6 +446,11 @@ export default function SparklinePage() {
         title="Quiet and in a hue"
         code="QuietAndHueDemo"
         byWorld={{
+          rack: {
+            demo: <QuietAndHueDemo />,
+            caption:
+              "The same page views twice. The quiet default is gray with the latest day in ink, right when these are the only columns in view. A hue is for when the color says which quantity this is elsewhere on the page. The shape is the same either way.",
+          },
           device: {
             demo: <TakesQuietDemo />,
             code: "TakesQuietDemo",
