@@ -47,11 +47,11 @@ const FILL: Record<Hue, string> = {
 
 /* Press: fuller faces with ink letters, so none reads as brown or washed out on the blue. */
 const PRESS_FILL: Record<Hue, string> = {
-  blue: "bg-[light-dark(color-mix(in_oklab,var(--data-blue)_38%,white),color-mix(in_oklab,var(--data-blue)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  amber: "bg-[light-dark(color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_38%,white),color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  teal: "bg-[light-dark(color-mix(in_oklab,var(--data-teal)_38%,white),color-mix(in_oklab,var(--data-teal)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  violet: "bg-[light-dark(color-mix(in_oklab,var(--data-violet)_38%,white),color-mix(in_oklab,var(--data-violet)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  rose: "bg-[light-dark(color-mix(in_oklab,var(--data-rose)_38%,white),color-mix(in_oklab,var(--data-rose)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+  blue: "bg-[color-mix(in_oklab,var(--data-blue)_var(--face-mix),white)] text-(--face-ink)",
+  amber: "bg-[color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_var(--face-mix),white)] text-(--face-ink)",
+  teal: "bg-[color-mix(in_oklab,var(--data-teal)_var(--face-mix),white)] text-(--face-ink)",
+  violet: "bg-[color-mix(in_oklab,var(--data-violet)_var(--face-mix),white)] text-(--face-ink)",
+  rose: "bg-[color-mix(in_oklab,var(--data-rose)_var(--face-mix),white)] text-(--face-ink)",
 };
 
 /* The edge sits on its own layer above the fill and any photo. */
