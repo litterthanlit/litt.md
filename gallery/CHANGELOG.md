@@ -6,6 +6,28 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `stat`: Quick changes no longer leave a digit blank.
+- **fixed** `matte-stat`: The arrow stays on the first line.
+- **fixed** `chart`, `matte-chart`, `plain-chart`, `rack-chart`: Two bar series are ink and grey, so they can be told apart.
+- **fixed** `usage`, `matte-usage`: Near a limit the parts keep their colours and a triangle warns.
+- **fixed** `deployment`: The reason matches the log.
+- **fixed** `team`, `dashboard`, `matte-dashboard`: Times and states agree with Activity and Projects.
+- **fixed** `activity`, `matte-activity`: Faces sit level with the first line.
+- **fixed** `settings`, `matte-settings`: Labels are one size.
+- **fixed** `list`: Focus moves to the next row when one goes; Matte's filter, hover and Review mark show.
+- **fixed** `bar-list`: "No change" lines up; Matte's hover shows.
+- **fixed** `cohort-grid`, `states`: Matte's cards have their edge.
+- **fixed** `avatar`: The "+23" count shows on Matte's grey.
+- **fixed** `matte-steps`: Every step's name starts under its own piece.
+- **fixed** `matte-confirm`: The slab passes under the words, so they stay readable.
+- **fixed** `parallel-agents`, `flat-parallel-agents`, `matte-parallel-agents`: Deny and Allow sit evenly in the tint, and the dividing line is straight.
+- **fixed** `approval`, `flat-approval`, `matte-approval`: The line on who asked has room and starts with a capital.
+- **fixed** `file-changes`, `flat-file-changes`, `matte-file-changes`: A deleted file shows only the lines removed.
+- **fixed** `agent`: After Not yet nothing says the site is going live, Undo's focus ring is whole, and Matte's phone run list is white.
+- **fixed** `code-block`: In Matte on a phone, a diff's bands reach both edges.
+- **fixed** `combobox`: Its label matches each world's Input.
+- **fixed** `form`: Matte's submit answer uses the same filled marks as its fields.
+- **fixed** `time-scrubber`, `log-view`, `states`, `breakdown`, `distribution`: Matte's looks install and type check in every world.
 - **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Every world sets an edge for its yellow mark, and only Matte's shows, by day. Matte's dark cards, wells and keys are a step lighter, so they stand off the ground.
 - **changed** `icons`: One set of marks: a check for done, a half disc for working, a triangle for needs you, a cross for failed. The triangle can take a darker edge.
 - **added** `run`, `matte-run`, `run-list`, `matte-run-list`: In Matte a failed run says why in one line and offers Try again, progress is blue, and the first run that needs you is on pale yellow.
