@@ -37,6 +37,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `stat`: Trend arrows are grey in Device.
 - **fixed** `icons`, `log-view`: State icons are marked as status marks, and Device's warning has its "!" in ink.
 - **fixed** `chart`, `device-chart`, `progress`, `device-progress`: Parts carry Device's own part names.
+- **changed** `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`: These install a file that changed for Device. Nothing else about them changed.
 - **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
 - **changed** `run`, `flat-run`: A Depth run says who is on what.
 - **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
@@ -142,6 +143,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `case-study`: Every world takes your pictures, and `nextPicture` sets the next card's.
 - **fixed** `projects`: The grid cards show your pictures.
 - **fixed** `product`: The print hangs in the frame you pick, in every world.
+- **changed** `product-card`: A framed print is marked as artwork (`data-artwork`), as a brand's logo is, so its paper mat is read as part of the picture. Nothing to change in your code.
 - **fixed** `product-card`: No dark line stands round framed art at night, and a phone loads smaller covers.
 - **fixed** `dither-card`, `flat-dither-card`: The creature draws in development, and again after it changes.
 - **changed** `card-toss`, `flat-card-toss`: A card can show your picture.

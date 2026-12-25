@@ -73,7 +73,8 @@ const ZOOM = "html{font-size:200% !important}";
 /* Important, so it also beats a world's own body leading (Flat's block sets one since v1.22). */
 const OLD_LEADING = ":root,[data-material]{--type-body-leading:22px !important}";
 const WIDE = "main{position:relative}main::after{content:'';position:absolute;top:0;left:0;width:3000px;height:1px}";
-const WIDE_FRAME = "[data-screen-frame]::after{content:'';display:block;width:3000px;height:1px}";
+/* On whichever box scrolls: the frame, or the window a Matte screen sets on its mat (AppFrame, `window`). */
+const WIDE_FRAME = ":is([data-screen-frame], [data-screen-frame] > [role=region])::after{content:'';display:block;width:3000px;height:1px}";
 const CLIPPED = "th{max-width:24px !important;overflow:hidden !important;text-overflow:clip !important}";
 
 /* Read in the page: visible text whose line height is less than its font size, so its lines would overlap. */
