@@ -330,7 +330,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `switch`, `press-switch`, `flat-switch`, `device-switch`: With larger text the knob still reaches the far side, so Press shows "On".
 - **fixed** `code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`: With large text, the cells wrap instead of running off the side.
 - **fixed** `activity`, `bar-list`, `collection`, `product`, `settings`, `distribution`, `env-switch`, `heatmap`, `inspector`, `log-view`, `price`, `pursuit-meter`, `run-list`, `schedule-deck`, `tune-menu`, `usage`, `funnel`, `heat-funnel`, `flat-context-meter`, `flat-step-sequencer`, `plain-number-field`, `parallel-agents`, `plain-parallel-agents`: With text at 200% on a phone, rows wrap and columns shrink instead of running off the side.
-- **fixed** `chart`, `range-chart`, `flat-range-chart`, `plan`, `rack-plan`, `date-picker`, `avatar`, `combobox`, `switch`, `matter`, `rule-builder`: With text at 200%, a chart, a calendar and long rows stay inside their column.
+- **fixed** `chart`, `range-chart`, `flat-range-chart`, `plan`, `rack-plan`, `date-picker`, `avatar`, `combobox`, `switch`: With text at 200%, a chart, a calendar and long rows stay inside their column.
 
 ## 2027-03-17 · Matte's activity, and large text on a phone
 

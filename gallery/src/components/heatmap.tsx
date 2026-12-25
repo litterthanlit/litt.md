@@ -788,7 +788,8 @@ function CountingTotal({ text }: { text: string }) {
 
 function Legend({ fills, empty, cell, shape }: { fills: readonly string[]; empty: string; cell: number; shape: string }) {
   return (
-    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 mr-1 flex flex-wrap items-center justify-end gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
+    /* It ends 4px in, with the last column of dots, and may start in the 1rem gap beside the row labels. Only when that is too narrow does it wrap. */
+    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 mr-1 flex w-max max-w-[calc(100%+1rem)] flex-wrap items-center justify-end gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
       <span>Less</span>
       <span className="flex items-center" style={{ gap: GAP }}>
         {[empty, ...fills].map((fill, i) => (

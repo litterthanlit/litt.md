@@ -455,9 +455,9 @@ export function Page({
         <article aria-labelledby={`page-${meta.id}`} className="part-doc" data-screen={isScreen(meta.id) || undefined} data-block={(meta.block && !isScreen(meta.id)) || undefined}>
           <header data-arrive="head">
             <div>
-              <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-                {/* A title that is one long compound can break at its joint: at 200% text "Checkpoints" is wider than a phone. */}
-                {meta.title.replace("Checkpoints", "Check\u00ADpoints")}
+              {/* A title that is one long compound can break at its joint: at 200% text "Checkpoints" is wider than a phone. Its name stays the plain word. */}
+              <h1 id={`page-${meta.id}`} tabIndex={-1} aria-label={meta.title === "Checkpoints" ? meta.title : undefined} className="text-h1 text-balance text-fg outline-none">
+                {meta.title === "Checkpoints" ? "Check\u00ADpoints" : meta.title}
               </h1>
               {world && meta.group && meta.group !== "Worlds" && !meta.world && (
                 <a

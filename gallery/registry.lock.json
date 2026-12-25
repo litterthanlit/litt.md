@@ -400,7 +400,7 @@
     },
     "device-heatmap": {
       "version": "2027.03.18",
-      "hash": "0e2aa517551d5125"
+      "hash": "06cf1c1d773afae0"
     },
     "device-hover-card": {
       "version": "2027.03.18",
@@ -868,7 +868,7 @@
     },
     "flat-heatmap": {
       "version": "2027.03.18",
-      "hash": "0b999b98b8263859"
+      "hash": "301dcc3449111b26"
     },
     "flat-hover-card": {
       "version": "2027.03.18",
@@ -1312,7 +1312,7 @@
     },
     "heat-heatmap": {
       "version": "2027.03.18",
-      "hash": "c3a2dd45a2737a06"
+      "hash": "20a020107de7cb96"
     },
     "heat-hover-card": {
       "version": "2027.03.18",
@@ -1552,7 +1552,7 @@
     },
     "heatmap": {
       "version": "2027.03.18",
-      "hash": "7b2b0a8efe1c7acb"
+      "hash": "ec4b8a4ceb16ef99"
     },
     "hover-card": {
       "version": "2027.03.18",
@@ -1764,7 +1764,7 @@
     },
     "matte-heatmap": {
       "version": "2027.03.18",
-      "hash": "4cd36a4401dd66d4"
+      "hash": "1a265b9fc876a8a1"
     },
     "matte-hover-card": {
       "version": "2027.03.18",
@@ -1992,7 +1992,7 @@
     },
     "matter": {
       "version": "2027.03.18",
-      "hash": "470aa2700269defd"
+      "hash": "081b2d59ebad0db8"
     },
     "media": {
       "version": "2027.03.18",
@@ -2200,7 +2200,7 @@
     },
     "plain-heatmap": {
       "version": "2027.03.18",
-      "hash": "0e2aa517551d5125"
+      "hash": "06cf1c1d773afae0"
     },
     "plain-hover-card": {
       "version": "2027.03.18",
@@ -2244,7 +2244,7 @@
     },
     "plain-matter": {
       "version": "2027.03.18",
-      "hash": "5a1479cc9b986050"
+      "hash": "ab28a4a71284d8fd"
     },
     "plain-media": {
       "version": "2027.03.18",
@@ -2600,7 +2600,7 @@
     },
     "press-heatmap": {
       "version": "2027.03.18",
-      "hash": "0e2aa517551d5125"
+      "hash": "06cf1c1d773afae0"
     },
     "press-hover-card": {
       "version": "2027.03.18",
@@ -3024,7 +3024,7 @@
     },
     "rack-heatmap": {
       "version": "2027.03.18",
-      "hash": "2e49136f538f2e27"
+      "hash": "0b1ad628e8651590"
     },
     "rack-hover-card": {
       "version": "2027.03.18",
