@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: In Press a picked day is black everywhere: the booking calendar's chosen day and time take the ink, as the calendar's and the date picker's do, in place of the cobalt edge. Cobalt stays on Book. Open days and times answer the pointer.
 - **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
 - **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: In Press, the running step is a white key, and marks are green and blue.
 - **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: In Press, no well or frame around the marks.

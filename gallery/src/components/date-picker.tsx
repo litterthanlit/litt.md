@@ -1036,11 +1036,11 @@ export function BookingCalendar({
 }: BookingCalendarProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
-  /* Press's keys are square-cornered and 44 high, its chosen ones carry a cobalt edge, and Book is its one blue key. The
-     other worlds that draw this body keep their rounds. */
+  /* Press's keys are square-cornered and 44 high, a chosen one is the ink, as the Calendar's picked day, and Book is its
+     one blue key. The other worlds that draw this body keep their rounds. */
   const press = useMaterial() === "press";
   const nav = press ? BK_CIRCLE_NAV.replace("size-9", "size-control-md").replace("rounded-pill", "rounded-control") + " shadow-(--block-lift)" : BK_CIRCLE_NAV;
-  const picked = "border-2 border-accent bg-block text-fg shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+  const picked = "bg-fg text-canvas shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const swap = useTransition("responsive");
@@ -1353,7 +1353,7 @@ export function BookingCalendar({
                                 (press && chosen
                                   ? "cursor-pointer font-label " + picked
                                   : press && open
-                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) " + (isToday ? "font-label" : "")
+                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) hover:bg-(--block-hover) " + (isToday ? "font-label" : "")
                                     : chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
@@ -1415,7 +1415,7 @@ export function BookingCalendar({
                             (press
                               ? chosen
                                 ? picked
-                                : "bg-block text-fg shadow-(--block-lift)"
+                                : "bg-block text-fg shadow-(--block-lift) hover:bg-(--block-hover)"
                               : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                               : "bg-block text-fg hover:bg-(--block-hover)")
