@@ -13,6 +13,7 @@ export const meta: PageMeta = {
   summary:
     "A studio's people as one screen: the head count, the seats as one meter, and a table with each person's avatar, a role you change in place, when they were last active or invited, and a menu of actions. Invite opens a dialog that takes several addresses at once, and a removal is undone from its toast. Invite is the one accent fill.",
   summaryByWorld: {
+    plain: "A studio's people as one screen: the head count, the seats as one meter, and a table with each person's avatar, a role you change in place, when they were last active or invited, and a menu of actions. Invite opens a dialog that takes several addresses at once, and a removal is undone from its toast. Invite is the one word underlined in full ink.",
     matte: "A studio's people as one quiet page: the count of people in words over the seats left, a row for each person that opens in place to their role, what it lets them do, their address and Remove, and the open invites as rows under it. Invite is the one accent button.",
   },
   tiers: ["instant", "responsive", "expressive"],

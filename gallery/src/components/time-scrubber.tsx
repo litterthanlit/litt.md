@@ -416,6 +416,7 @@ export function TimeScrubber({
         </motion.div>
         {/* The well's edge and its top wall's shade, over the ruler, so it slides under them. */}
         <span
+          data-hook="panel-edge"
           aria-hidden="true"
           className={
             "pointer-events-none absolute inset-0 rounded-surface " +

@@ -11,8 +11,8 @@
     orange only in a lamp on Device (plans/024), yellow on Rack, amber on Heat, tokens.css with no data-accent. The others ask for one accent in any world. */
 export type Accent = "world" | "blue4" | "mono" | "pink";
 /** The depth ladder said in press (raised blocks in sunken trays, lit from the top), flat (Depth: glass you touch, paper you read, frosted floats, and a colourful agent team), device
-    (keys and wells in one body, proposals/device.md), plain (1px lines on white paper, the way HTML
-    draws a page, proposals/plain.md) or rack (grey panels in 1px outlines and bright clip colours, what is on lit
+    (keys and wells in one body, proposals/device.md), plain (only words on near-white paper, with a
+    line where you type and between rows, proposals/plain.md) or rack (grey panels in 1px outlines and bright clip colours, what is on lit
     yellow, after Ableton Live, proposals/rack.md) or heat (black slabs and cream words, what is selected lit amber inside corner
     brackets, after a street-racing front end, proposals/heat.md) or matte (Matte: ink, white paper and hairline shadows, the gallery's default). */
 export type Material = "press" | "flat" | "device" | "plain" | "rack" | "heat" | "matte";
@@ -31,7 +31,7 @@ export type AccentInfo = {
 
 /** The accents a look can ask for, each said in words (R5). The world's own comes first and is named by its world. */
 export const ACCENTS: readonly AccentInfo[] = [
-  { id: "world", name: "The world's own", note: "Blue 4 on Press, Depth blue on Depth, the ink and an orange lamp on Device, link blue on Plain, yellow on Rack, amber on Heat, Monochrome on Matte", attribute: null },
+  { id: "world", name: "The world's own", note: "Blue 4 on Press, Depth blue on Depth, the ink and an orange lamp on Device, the ink on Plain, yellow on Rack, amber on Heat, Monochrome on Matte", attribute: null },
   { id: "blue4", name: "Blue 4", note: "Matter's cobalt, Press's own", attribute: "blue" },
   { id: "mono", name: "Monochrome", short: "Mono", note: "Ink for controls and selections", attribute: "mono" },
   { id: "pink", name: "Pink", note: "A hot raspberry at Blue 4's weight", attribute: "pink" },
@@ -167,26 +167,26 @@ export const MATERIALS: readonly MaterialInfo[] = [
   {
     id: "plain",
     name: "Plain",
-    note: "1px lines on white paper, the way HTML draws a page, links in link blue",
+    note: "Only words on near-white paper, with a thin line where you type and between rows",
     attribute: "plain",
     ownAccent: null,
-    accentName: "Link blue",
+    accentName: "Ink",
     face: "System",
     tagline: "No UI. A page that works.",
     audience: "Docs, forms, admin and internal tools: anything that should just work.",
     object: "document",
-    line: "Lines on paper, for docs, forms and tools that should just work",
+    line: "Only words, for docs, forms and tools that should just work",
     hero: "settings",
     foundations: {
-      color: "White paper and black words, no fills, and link blue as its own accent, the blue a browser draws a link in. A project may ask for Blue 4, monochrome or pink.",
-      type: "The system's own face, the one a page with no stylesheet gets, in the three role weights. Links are underlined.",
-      light: "None. A control is its words: the main action and the current choice are held in four corner marks, the rest are grey, and a field is one line under what you type. No group has a frame, and an overlay is the page again inside one line.",
+      color: "Near-white paper, ink and one grey, and no fills. Its own accent is the ink; green and blue are only marks, for what is done and what is working. A project may ask for Blue 4, monochrome or pink.",
+      type: "The system's own face, the one a page with no stylesheet gets, in the three role weights. A link is ink over a thin grey line.",
+      light: "None. A control is its words: the main action is ink over a heavier line, the current choice is ink, and the rest are grey. Lines are only for what you type on, the rows of a table, and round an overlay.",
       shape: "Square: every corner 0, as a page is.",
       motion: "None. A page changes in place, at once: nothing fades, slides, grows or springs.",
     },
     abilities: [
-      "Underlined links: a link looks like a link, in link blue, everywhere.",
-      "Quiet: words in grey, the one that matters in the ink inside four corner marks, a field one line under the text. Nothing fills, casts, lifts or glows.",
+      "Links: ink over a thin grey line, so a link looks like a link with no colour.",
+      "Quiet: words in grey, the one that matters in the ink, a field one line under the text. Nothing is boxed, filled, lifted or lit.",
       "Still: nothing moves, so a state changes the moment you ask, the way reduced motion has it everywhere.",
       "The system's face: no font to load, so the page is the reader's own from the first paint.",
     ],
@@ -423,7 +423,7 @@ function edits(look: Look, blackByDay = false): string[] {
         material === "flat"
           ? `   Depth uses glass for everything you touch (press, type or slide), white paper for content, frosted glass for floating overlays, Depth blue for the one primary action, and a traditional Japanese palette for agents. Its face is Geist (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "plain"
-          ? `   Plain draws the page the way HTML does: white paper, black words in the system's own face (nothing to load), link blue for links in running text, which are underlined, controls as words (grey, the main action and the current choice in the ink inside four corner marks), a field as one line under the text, square corners, and no shadow, glass or motion. Never set it from an effect.`
+          ? `   Plain is only words: near-white paper (#fcfcfc), ink and one grey in the system's own face (nothing to load), links in ink over a thin grey line, controls as words (the main action over a heavier line, the current choice in the ink, the rest grey), a field as one line under the text, lines only on fields, table rows and overlays, square corners, green and blue only in marks, and no box, fill, shadow, glass or motion. Never set it from an effect.`
           : material === "rack"
           ? `   Rack says the depth ladder as a software instrument: grey panels on a darker grey body, keys and wells in 1px outlines, square corners, five clip colors for what you make (each a fill you see: a pastel clip with a dark mark in light, a deep clip with a bright mark in dark), yellow as its own accent (only ever a fill, the light of a switch that is on), and Inter (load it at 400, 500 and 600). Never set it from an effect.`
           : material === "matte"

@@ -42,6 +42,7 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from "react";
 import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
+import { ConfirmPlainBody } from "@/worlds/plain/confirm";
 import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { CheckIcon, ChevronRightIcon } from "@/components/icons";
 import { ConfirmDeviceBody } from "@/worlds/device/confirm";
@@ -193,7 +194,7 @@ function SlideConfirm({ label, onConfirm, danger = false, disabled = false, clas
   const confirmedLabel = DONE;
   const size: ConfirmSize = "md";
   const material = useMaterial();
-  const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody });
+  const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody, plain: ConfirmPlainBody });
   const springHome = useTransition("responsive");
   /* Device's key goes home in three steps on the instant tier, as the Switch's detent does: no spring. */
   const instant = useTransition("instant");
@@ -498,6 +499,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "" }: Omi
         className={
           "matter-target relative isolate grid h-control-md w-full touch-none place-items-center overflow-hidden rounded-control px-4 text-body font-title select-none pointer-coarse:h-control-lg " +
           "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
+          "in-[[data-material=plain]]:[&>span:first-child]:underline in-[[data-material=plain]]:[&>span:first-child]:underline-offset-[0.4em] " +
           (disabled ? "cursor-not-allowed bg-surface-2 text-fg-subtle" : "bg-block text-fg " + (done ? "cursor-default" : "cursor-pointer"))
         }
       >
