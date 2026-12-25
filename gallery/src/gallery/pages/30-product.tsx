@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   group: "Blocks",
   verbs: ["select", "press", "open"],
   summary:
-    "One product's page: the pictures in the wider column beside the details (a carousel of one and a peek on a phone), the title as the page's one 18px line, the price under it, the options, the quantity and Add to cart as the one accent fill, and the rest in an accordion. Picking a frame shows that frame's picture; a sold-out pick says so and Add to cart turns to Sold out. Adding says Added, rolls the cart's count and offers View cart in a toast.",
+    "One product's page: the pictures in the wider column beside the details (a carousel of one and a peek on a phone), the title as the page's one 18px line, the price under it, the options, the quantity and Add to cart as the one accent fill, and the rest in an accordion. Picking a frame changes the frame round the print; a sold-out pick says so and Add to cart turns to Sold out. Adding says Added, rolls the cart's count and offers View cart in a toast.",
   summaryByWorld: {
     matte: "One print's page: the framed print beside its name, its price in one line, the sizes, the frame colours and one Add to cart, with paper, printing and shipping behind one quiet line. Picking a frame changes the frame round the print; a pick that is sold out turns Add to cart to Sold out. Cart says how many are in it.",
   },
@@ -19,28 +19,8 @@ export const meta: PageMeta = {
   block: "product",
 };
 
+/* The gallery's own pictures: the block ships drawn art, for an install. */
 function DesktopDemo() {
-  return (
-    <Toaster>
-      <AppFrame label="Product, desktop">
-        <ProductPage />
-      </AppFrame>
-    </Toaster>
-  );
-}
-
-function PhoneDemo() {
-  return (
-    <Toaster>
-      <AppFrame label="Product, phone" phone>
-        <ProductPage />
-      </AppFrame>
-    </Toaster>
-  );
-}
-
-/* Matte draws the frame itself, so it is given the art: the gallery's own pictures. */
-function DesktopPlates() {
   return (
     <Toaster>
       <AppFrame label="Product, desktop">
@@ -50,7 +30,7 @@ function DesktopPlates() {
   );
 }
 
-function PhonePlates() {
+function PhoneDemo() {
   return (
     <Toaster>
       <AppFrame label="Product, phone" phone>
@@ -71,11 +51,11 @@ export default function ProductBlockPage() {
         code="DesktopDemo"
         byWorld={{
           matte: {
-            demo: <DesktopPlates />,
+            demo: <DesktopDemo />,
             caption: "The framed print beside its name, price, sizes and frame colours. Pick a frame and the print's frame takes its colour. Pick A1 and Natural oak and Add to cart turns to Sold out. Press the print for the lightbox. Add to cart says Added, and Cart says how many are in it; change the amount there.",
           },
         }}
-        caption="Pick a frame: the first picture swaps to that frame, fading in on the instant tier. Pick A1 and Walnut fades in the frame row, because it is sold out at that size; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press a picture for the lightbox."
+        caption="The framed print stands beside the name, the price, the sizes and the frames. Pick a frame and the print's frame takes its colour. A1 in Natural oak is sold out: pick A1 and Natural oak fades in the frame row; pick it anyway and the legend says so and Add to cart turns to Sold out. Press Add to cart: it says Added for two seconds, the bag's count rolls and a toast offers View cart. Press the print for the lightbox."
       >
         <DesktopDemo />
       </Stage>
@@ -88,11 +68,11 @@ export default function ProductBlockPage() {
         code="PhoneDemo"
         byWorld={{
           matte: {
-            demo: <PhonePlates />,
+            demo: <PhoneDemo />,
             caption: "One column: the print, then its name, the choices and Add to cart. Paper, printing and shipping opens under it.",
           },
         }}
-        caption="One column. The pictures are a carousel of one and a peek, moved by a swipe or its buttons. The details follow, with Add to cart the full width of the column. The cart rises as a bottom sheet."
+        caption="One column. The picture comes first, and several would be a carousel of one and a peek. The details follow, with Add to cart the full width of the column. The cart rises as a bottom sheet."
       >
         <PhoneDemo />
       </Stage>

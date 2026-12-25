@@ -153,8 +153,8 @@ export function PrintFrame({ color = FRAME, children, className = "" }: PrintFra
       }
       style={{ backgroundColor: color }}
     >
-      {/* The mat is paper in the picture, so it stays white in the dark too. */}
-      <span className="block bg-[color-mix(in_srgb,white_70%,linen)] px-[11%] pt-[11%] pb-[13%]">{children}</span>
+      {/* The mat is paper in the picture, so it stays white in the dark too, and the art on it needs no hairline. */}
+      <span className="block [--line:transparent] bg-[color-mix(in_srgb,white_70%,linen)] px-[11%] pt-[11%] pb-[13%]">{children}</span>
     </span>
   );
 }
@@ -189,7 +189,7 @@ export function ProductCard({
   onOpen,
   cover,
   ratio = "4/5",
-  sizes = "(min-width: 64rem) 25vw, 50vw",
+  sizes = "(min-width: 64rem) 25vw, 45vw",
   headingLevel = "h3",
   as = "li",
   locale,

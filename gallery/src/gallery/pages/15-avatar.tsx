@@ -249,7 +249,7 @@ const REPLIES = [
   { name: "Mara Lindqvist", said: "The dusk picture is going on my wall.", when: "9:41" },
   { name: "Tomas Berg", said: "Which pier was this? I want to walk there.", when: "9:12" },
   { name: "Ava Okafor", said: "Shared it with my dad, who fishes there.", when: "Yesterday" },
-  { name: "Rui Matos", said: "More of the slow shutter ones, please.", when: "Yesterday" },
+  { name: "Rui Matos", said: "More of the slow brush ones, please.", when: "Yesterday" },
   { name: "Lena Voss", said: "First letter I have read to the end in months.", when: "Mon" },
 ];
 

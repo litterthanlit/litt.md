@@ -205,8 +205,11 @@ const SITE = {
   line: "Light, made to measure.",
 };
 
-/** The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper joins it. */
-export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string };
+/**
+ * The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper
+ * joins it. A picture with another ground gives it as `ground`, a pale colour of its own that the words still read on.
+ */
+export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string; ground?: string };
 
 const PictureContext = createContext<AgentPicture | undefined>(undefined);
 
@@ -948,24 +951,33 @@ const PAPER = {
   fontFamily: '"Geist", "Geist Sans", "Helvetica Neue", Helvetica, Arial, sans-serif',
 };
 
-function Picture({ className }: { className: string }) {
+/* A picture with a ground of its own fades into it over the edge the words are on, so no hard line shows. */
+function Picture({ className, fade }: { className: string; fade: string }) {
   const picture = useContext(PictureContext);
   if (!picture) return null;
+  const { ground, ...image } = picture;
   return (
     <img
-      {...picture}
+      {...image}
       sizes="(min-width: 56rem) 36rem, 100vw"
       /* A picture that does not load leaves the paper and the words, not a broken frame. */
       onError={(e) => (e.currentTarget.hidden = true)}
-      className={"absolute inset-0 size-full object-cover " + className}
+      className={"absolute inset-0 size-full object-cover " + className + (ground ? " " + fade : "")}
     />
   );
 }
 
+/** The paper, or the picture's own ground where it names one. */
+function usePaper() {
+  const ground = useContext(PictureContext)?.ground;
+  return ground ? { ...PAPER, background: ground } : PAPER;
+}
+
 /** The preview. The words and the picture each have their own cell, so nothing crosses the words at any size. */
 function Site() {
+  const paper = usePaper();
   return (
-    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={PAPER}>
+    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={paper}>
       <figure
         aria-label={`Preview of the ${SITE.name} site`}
         className="m-0 grid min-h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-cols-[auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-rows-[auto_minmax(0,1fr)]"
@@ -978,14 +990,18 @@ function Site() {
             ))}
           </span>
         </div>
+        {/* At the foot it keeps clear of a phone's sheet, whose top covers the preview's last 20px. */}
         <figcaption
-          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(1rem,6cqmin)]"
+          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(2.25rem,6cqmin)]"
           style={{ fontSize: "clamp(1.5rem, min(10cqi, 14cqh), 3.5rem)", boxSizing: "content-box" }} // matter-allow: type, a picture's words are sized by the picture
         >
           {SITE.line}
         </figcaption>
         <div className="relative min-h-0">
-          <Picture className="object-[center_45%]" />
+          <Picture
+            className="object-[center_45%] [@container(min-aspect-ratio:1/1)]:object-[center_26%]"
+            fade="[mask-image:linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-image:linear-gradient(to_right,transparent,black_12%),linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-composite:intersect]"
+          />
         </div>
       </figure>
     </div>
@@ -996,14 +1012,15 @@ const filesWords = (n: number) => `${sentence(inWords(n))} ${n === 1 ? "file" : 
 
 /** The work when a phone's panel is up: the preview as a strip, or the files as one line. */
 function Strip({ stage, changed }: { stage: Stage; changed: number }) {
+  const paper = usePaper();
   if (stage !== "site") return <p className="m-0 rounded-surface bg-surface-2 px-5 py-4 text-body text-fg-muted">{filesWords(changed)}</p>;
   return (
-    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={PAPER}>
+    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={paper}>
       <figcaption className="min-w-0 flex-1 self-center px-5 py-3 text-h3 leading-tight!">
         <span className="block max-w-[6em]">{SITE.line}</span>
       </figcaption>
       <div className="relative w-1/3 shrink-0">
-        <Picture className="object-[center_40%]" />
+        <Picture className="object-[center_30%]" fade="[mask-image:linear-gradient(to_right,transparent,black_25%)]" />
       </div>
     </figure>
   );

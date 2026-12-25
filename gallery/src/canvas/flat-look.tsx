@@ -190,7 +190,7 @@ function Picture({ look, paletteId }: { look: Look; paletteId: string }) {
         <Breadcrumb label={`Where this page is, ${look.name}`} items={[{ label: "Work", href: "#canvas" }, { label: "Atlas portfolio", href: "#canvas" }]} />
         <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-balance">
           <h3 className="text-fg">Atlas portfolio</h3>
-          <p className="font-normal text-fg-muted">A photographer's work, on a grid that stays out of the way.</p>
+          <p className="font-normal text-fg-muted">A painter's work, on a grid that stays out of the way.</p>
         </div>
       </header>
       <div role="img" aria-label={`A long exposure in ${exposure.name}`} className="relative isolate w-full overflow-hidden rounded-surface" style={{ aspectRatio: "2.4" }}>

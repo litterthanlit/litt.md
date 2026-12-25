@@ -37,6 +37,7 @@ import { useMaterial } from "@/motion";
 import { useDemoHref } from "./kit";
 import { navigate, routeFromHref } from "./route";
 import { TESTER } from "./crew-task";
+import { BLUE_HOUR } from "./plates";
 import { eur, PLATES, PRODUCTS, PrintCover } from "./shop";
 
 const PRINT = PRODUCTS[0]!;
@@ -209,11 +210,15 @@ const SMALL: Record<string, (here: string) => ReactNode> = {
     <div className="matter-paper h-40 w-full overflow-hidden rounded-surface border border-line bg-surface-1">
       <ResizablePanelGroup className="h-full">
         <ResizablePanel defaultSize={40} minSize={25}>
-          <p className="p-3 text-small text-fg-muted">Files</p>
+          <ul className="grid gap-2 p-3 text-small text-fg-muted">
+            <li className="text-fg">Blue hour</li>
+            <li>Red sun</li>
+            <li>Sprig</li>
+          </ul>
         </ResizablePanel>
-        <ResizableHandle label="Resize files" />
+        <ResizableHandle label="Resize the picture list" />
         <ResizablePanel>
-          <p className="p-3 text-small text-fg">Preview</p>
+          <img src={BLUE_HOUR.src} srcSet={BLUE_HOUR.srcSet} sizes="12rem" alt={BLUE_HOUR.alt} loading="lazy" decoding="async" className="size-full object-cover" />
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>

@@ -467,7 +467,7 @@ const ISSUE_13: Source = {
   title: "letter/issue-13.md",
   url: "https://example.com/letter/13",
   site: "example.com",
-  passage: "![A red sun, low over a white ground](/pictures/red-sun.jpg)\n![The same sun, ten minutes later](/pictures/red-sun-2.jpg)",
+  passage: "![A red sun sinking behind a band of pink](/pictures/red-sun.jpg)\n![The same sun, ten minutes later](/pictures/red-sun-2.jpg)",
 };
 
 const LETTER_PICTURES: Source = {

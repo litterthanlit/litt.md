@@ -1,5 +1,5 @@
 /**
- * Media: one picture in a frame, such as a screenshot, a photograph or a poster, that keeps its shape while it loads
+ * Media: one picture in a frame, such as a screenshot, a painting or a poster, that keeps its shape while it loads
  * and says so when it fails (components.md, "Media"). The frame every image in matter sits in: a card cover, a carousel
  * slide, a lightbox.
  *

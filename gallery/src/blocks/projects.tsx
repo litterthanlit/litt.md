@@ -34,7 +34,7 @@ import { ProjectsMatteBody } from "@/worlds/matte/projects";
 const PROJECTS: Project[] = [
   { id: "halo", name: "Halo site", client: "Halo Studio", deploy: "Deployed 2 hours ago", status: "live", updated: "2026-10-20", description: "The studio site, on Framer with a custom CMS.", tags: ["Site", "CMS"], cover: "landing" },
   { id: "northwind", name: "Northwind rebrand", client: "Northwind", deploy: "Deployed last November", status: "live", updated: "2025-11-04", description: "A new identity and the site that carries it.", tags: ["Identity"], cover: "identity" },
-  { id: "atlas", name: "Atlas portfolio", client: "Ines Ortega", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "A photographer's portfolio on a tight grid.", tags: ["Site"], cover: "type" },
+  { id: "atlas", name: "Atlas portfolio", client: "Ines Ortega", deploy: "Preview ready", status: "review", updated: "2026-10-18", description: "A painter's portfolio on a tight grid.", tags: ["Site"], cover: "type" },
   { id: "lumen", name: "Lumen docs", client: "Marlow Labs", deploy: "Preview ready", status: "review", updated: "2026-10-15", description: "Docs with search and versioned pages.", tags: ["Docs"], cover: "system" },
   { id: "kassa", name: "Kassa pitch deck", client: "Kassa", deploy: "No deploy yet", status: "draft", updated: "2025-09-12", description: "A seed deck, and the motion for its demo.", tags: ["Deck", "Motion"], cover: "motion" },
   { id: "template", name: "Case study template", client: "Matter Templates", deploy: "No deploy yet", status: "draft", updated: "2026-10-02", description: "A template for long case studies.", tags: ["Template"], cover: "template" },
@@ -86,7 +86,7 @@ export function NoMatch({ query, onClear, bare }: { query: string; onClear: () =
 
 /* ----------------------------------------------------------------- the screen */
 
-function ProjectsViews() {
+function ProjectsViews({ pictures }: ProjectsProps) {
   const { projects, found, query, setQuery, selected, setSelected, archive, add } = useProjects();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [view, setView] = useState("list");
@@ -140,7 +140,7 @@ function ProjectsViews() {
           <NoMatch query={query} onClear={() => setQuery("")} />
         ) : view === "grid" ? (
           <ProjectGrid
-            projects={found}
+            projects={found.map((p) => ({ ...p, image: p.image ?? pictures?.[p.id] }))}
             filter={filter}
             selectedIds={selected}
             onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
@@ -172,7 +172,7 @@ function ProjectsViews() {
 export type ProjectPictures = Partial<Record<string, NonNullable<Project["image"]>>>;
 
 export type ProjectsProps = {
-  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. Matte's rows show them. */
+  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. The grid's cards show them, and Matte's rows. */
   pictures?: ProjectPictures;
 };
 
