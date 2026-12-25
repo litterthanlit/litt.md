@@ -31,6 +31,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `time-scrubber`, `run-list`, `heat-run-list`: Heat draws the marks and the progress line square.
 - **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
 - **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
+- **fixed** `run-list`, `heat-run-list`: In Heat, a pointer moving down the runs is always on a run.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
 - **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
 - **changed** `usage`: Rack shows spend by model, this month against last, with a named key.

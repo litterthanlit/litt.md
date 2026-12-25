@@ -15,8 +15,6 @@ import { routeHref } from "./route";
 
 /* The wall opens with the home page's own parts, in its order; the rest follow shelf by shelf. */
 const FIRST = ["button", "switch", "slider", "segmented", "input", "select", "checkbox", "tabs", "progress", "number-field", "menu"];
-/* Heat's own instruments stand near the top of its page: they are the parts that are most Heat's. */
-const OWN: Partial<Record<Material, string[]>> = { heat: ["agent-throttle", "lap-timer", "pursuit-meter", "tune-menu", "tune", "pad", "curve-editor", "spring-editor"] };
 const WORLD =
   "matter-target relative inline-flex h-control-sm shrink-0 items-center justify-center rounded-control px-1.5 text-small sm:px-3 font-title whitespace-nowrap select-none " +
   "[-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus ";
@@ -24,10 +22,9 @@ const WORLD =
 export function WorldGallery({ material }: { material: Material }) {
   const world = materialOf(material);
   const list = useMemo(() => {
-    const own = OWN[material] ?? [];
-    const all = shelvesOf(material).flatMap((s) => s.pages).filter((p) => isCoreComponent(p) || own.includes(p.id));
-    const first = [...own, ...FIRST].flatMap((id) => all.find((p) => p.id === id) ?? []);
-    return [...first, ...all.filter((p) => !first.includes(p))];
+    const all = shelvesOf(material).flatMap((s) => s.pages).filter(isCoreComponent);
+    const first = FIRST.flatMap((id) => all.find((p) => p.id === id) ?? []);
+    return [...first, ...all.filter((p) => !FIRST.includes(p.id))];
   }, [material]);
   const id = useId();
   return (
