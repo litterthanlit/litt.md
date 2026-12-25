@@ -982,16 +982,17 @@ function Site() {
             ))}
           </span>
         </div>
+        {/* At the foot it keeps clear of a phone's sheet, whose top covers the preview's last 20px. */}
         <figcaption
-          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(1rem,6cqmin)]"
+          className="max-w-[6em] px-[max(1.25rem,5cqi)] pt-[max(1rem,6cqmin)] leading-none [@container(min-aspect-ratio:1/1)]:self-end [@container(min-aspect-ratio:1/1)]:pb-[max(2.25rem,6cqmin)]"
           style={{ fontSize: "clamp(1.5rem, min(10cqi, 14cqh), 3.5rem)", boxSizing: "content-box" }} // matter-allow: type, a picture's words are sized by the picture
         >
           {SITE.line}
         </figcaption>
         <div className="relative min-h-0">
           <Picture
-            className="object-[center_45%]"
-            fade="[mask-image:linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-image:linear-gradient(to_right,transparent,black_12%)]"
+            className="object-[center_45%] [@container(min-aspect-ratio:1/1)]:object-[center_26%]"
+            fade="[mask-image:linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-image:linear-gradient(to_right,transparent,black_12%),linear-gradient(to_bottom,transparent,black_12%)] [@container(min-aspect-ratio:1/1)]:[mask-composite:intersect]"
           />
         </div>
       </figure>

@@ -30,12 +30,12 @@ function print(plate: Plate, title: string, from: number, mood: "warm" | "cool",
 export const PRINT_SHOP: CollectionProduct[] = [
   print(BLUE_HOUR, "Blue hour", 100, "cool"),
   print(OPEN_WATER, "Open water", 145, "cool"),
-  print(BUDS, "Branch", 80, "cool"),
+  print(BUDS, "Two buds", 80, "cool"),
   print(DUSK_TIDE, "Dusk tide", 145, "warm"),
   print(RED_SUN, "Red sun", 100, "warm"),
   print(GRAPHITE, "Graphite", 120, "cool", true),
   print(SILK, "Silk", 120, "cool"),
-  print(SPRIG, "Stem", 80, "warm"),
+  print(SPRIG, "Sprig", 80, "warm"),
 ];
 
 const FRAMES = [
