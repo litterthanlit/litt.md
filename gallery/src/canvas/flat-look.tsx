@@ -212,7 +212,7 @@ function Picture({ look, paletteId }: { look: Look; paletteId: string }) {
 
 function Choice<T extends string>({ label, picker, options, value, onChange }: { label: string; picker: string; options: { id: T; name: string }[]; value: T; onChange: (id: T) => void }) {
   return (
-    <div role="group" aria-label={`${label}, ${picker === "accent" ? "an accent of its own" : "the picture lends its colour"}`} data-flat-look-picker={picker} className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={`${label}, ${picker === "accent" ? "an accent of its own" : "the picture lends its color"}`} data-flat-look-picker={picker} className="flex flex-wrap items-center gap-2">
       <span className="text-caption text-fg-subtle">{label}</span>
       {options.map((o) => (
         <Button key={o.id} size="sm" variant={o.id === value ? "secondary" : "ghost"} aria-pressed={o.id === value} data-pick={o.id} onClick={() => onChange(o.id)}>

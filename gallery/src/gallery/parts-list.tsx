@@ -40,6 +40,7 @@ import { findParts, partsElsewhere, partSections, type PartItem, type PartMatch,
 import { prefetchPage } from "./registry";
 import { navigate, routeHref } from "./route";
 import { useOpenSearch } from "./search";
+import { SEARCH_KEYS } from "./search-keys";
 
 /* A group's names in columns by the list's own width, read across. One column under 16rem, so large text on a phone
    never pushes the page sideways; the rail is narrower than that and always has one. */
@@ -282,7 +283,7 @@ export function PartsList({
             rail && (
               <button type="button" {...QUIET} aria-label="Search everything" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" onClick={openSearch} className={BOX_BUTTON}>
                 {/* A keycap where there is a keyboard to press. */}
-                {coarse ? <CommandIcon size={16} aria-hidden="true" /> : <Kbd>⌘K</Kbd>}
+                {coarse ? <CommandIcon size={16} aria-hidden="true" /> : <Kbd>{SEARCH_KEYS}</Kbd>}
               </button>
             )
           )}
