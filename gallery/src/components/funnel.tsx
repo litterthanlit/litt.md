@@ -23,6 +23,7 @@
  * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
  */
 import { useId } from "react";
+import { byWorld, useMaterial } from "@/motion";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type FunnelHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -92,7 +93,8 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
   const unitFor = (v: number) => (Array.isArray(unit) ? (v === 1 ? unit[0] : unit[1]) : unit);
   const withUnit = (v: number) => fmt(v) + (unit ? ` ${unitFor(v)}` : "");
   const between = formatStep ?? continued;
-  const fill = MARK[hue] ?? MARK.blue;
+  /* One series is the ink in Plain. */
+  const fill = byWorld(useMaterial(), { press: MARK[hue] ?? MARK.blue, plain: "bg-fg" });
 
   const rows = steps.map((s) => ({ label: s.label, value: clean(s.value) }));
   const first = rows.length ? rows[0].value : 0;

@@ -10,7 +10,7 @@
  *   the checked radio.
  * - A track holds two to five short words. More of them, or long ones ("30W x 30L"), would be cut, so they open as a
  *   Select, which says the same things: the chosen value in ink, and "sold out" in grey after a value that is.
- * - Colours and images (every value has a swatch) are 32px circles, 10px apart, with no track, in one fieldset named by
+ * - Colours and images (every value has a swatch) are 32px circles (squares in Heat and Plain, 2px corners in Rack), 10px apart, with no track, in one fieldset named by
  *   the option. Rack cuts them square with 2px corners, Heat with none. The chosen one has a 2px ink ring held 2px off, and
  *   nothing else. The colour is the product's, so it is content: forced colors leaves it alone.
  * - Sold out: a value with `available: false` stays in place, focusable and pickable, so picking it tells the person
@@ -181,7 +181,7 @@ export function OptionPicker({
     );
   }
 
-  const corner = material === "heat" ? "rounded-none" : material === "rack" ? "rounded-[2px]" : "rounded-pill"; // matter-allow: Rack's 2px swatch corner
+  const corner = material === "heat" || material === "plain" ? "rounded-none" : material === "rack" ? "rounded-[2px]" : "rounded-pill"; // matter-allow: Rack's 2px swatch corner
   return (
     <fieldset className={"m-0 min-w-0 border-0 p-0 " + className}>
       <legend className="mb-2 p-0 text-small text-fg-muted">

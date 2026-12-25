@@ -566,16 +566,19 @@
   --plain-status-danger-fill: #f4f4f4;
   --plain-status-info-mark: #2563eb;
   --plain-status-info-fill: #f4f4f4;
-  --plain-data-blue: #8a8a8a;
-  --plain-data-blue-text: #5f5f5f;
-  --plain-data-amber: #c47d04;
-  --plain-data-amber-text: #986002;
-  --plain-data-teal: #099d95;
-  --plain-data-teal-text: #027972;
-  --plain-data-violet: #9579ef;
-  --plain-data-violet-text: #7658ca;
-  --plain-data-rose: #e25f93;
-  --plain-data-rose-text: #bb3c72;
+  /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
+     is named by its words, never by colour. These stop short of the accent's full ink (R6). The parts draw
+     the first series in the ink itself, as they draw a single one, and give a fifth the strength blue leaves free. */
+  --plain-data-blue: #373737;
+  --plain-data-blue-text: #373737;
+  --plain-data-amber: #565656;
+  --plain-data-amber-text: #565656;
+  --plain-data-teal: #717171;
+  --plain-data-teal-text: #5f5f5f;
+  --plain-data-violet: #8d8d8d;
+  --plain-data-violet-text: #5f5f5f;
+  --plain-data-rose: #565656;
+  --plain-data-rose-text: #565656;
   /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
   --plain-accent: #171717;
   --plain-accent-hover: #000000;
@@ -1234,16 +1237,16 @@
   --plain-status-danger-fill: #191919;
   --plain-status-info-mark: #5b95f5;
   --plain-status-info-fill: #191919;
-  --plain-data-blue: #8c8c8c;
-  --plain-data-blue-text: #a4a4a4;
-  --plain-data-amber: #c07b03;
-  --plain-data-amber-text: #d79540;
-  --plain-data-teal: #09a198;
-  --plain-data-teal-text: #42b4ab;
-  --plain-data-violet: #8f78df;
-  --plain-data-violet-text: #a896ef;
-  --plain-data-rose: #d55c8c;
-  --plain-data-rose-text: #eb81a7;
+  --plain-data-blue: #c4c4c4;
+  --plain-data-blue-text: #b0b0b0;
+  --plain-data-amber: #a4a4a4;
+  --plain-data-amber-text: #a8a8a8;
+  --plain-data-teal: #848484;
+  --plain-data-teal-text: #a4a4a4;
+  --plain-data-violet: #666666;
+  --plain-data-violet-text: #a4a4a4;
+  --plain-data-rose: #a4a4a4;
+  --plain-data-rose-text: #a8a8a8;
   --plain-accent: #ededed;
   --plain-accent-hover: #ffffff;
   --plain-accent-fg: #0e0e0e;
@@ -1829,16 +1832,16 @@
     --plain-status-danger-fill: #191919;
     --plain-status-info-mark: #5b95f5;
     --plain-status-info-fill: #191919;
-    --plain-data-blue: #8c8c8c;
-    --plain-data-blue-text: #a4a4a4;
-    --plain-data-amber: #c07b03;
-    --plain-data-amber-text: #d79540;
-    --plain-data-teal: #09a198;
-    --plain-data-teal-text: #42b4ab;
-    --plain-data-violet: #8f78df;
-    --plain-data-violet-text: #a896ef;
-    --plain-data-rose: #d55c8c;
-    --plain-data-rose-text: #eb81a7;
+    --plain-data-blue: #c4c4c4;
+    --plain-data-blue-text: #b0b0b0;
+    --plain-data-amber: #a4a4a4;
+    --plain-data-amber-text: #a8a8a8;
+    --plain-data-teal: #848484;
+    --plain-data-teal-text: #a4a4a4;
+    --plain-data-violet: #666666;
+    --plain-data-violet-text: #a4a4a4;
+    --plain-data-rose: #a4a4a4;
+    --plain-data-rose-text: #a8a8a8;
     --plain-accent: #ededed;
     --plain-accent-hover: #ffffff;
     --plain-accent-fg: #0e0e0e;
@@ -3367,17 +3370,22 @@
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
   --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
   --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
-  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. No ramp is set (--data-seq-1
-     to 4 are Flat's alone), so a part mixes its one hue as it always has. */
+  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. */
   --data-sky: var(--data-teal);
   --data-sky-text: var(--data-teal-text);
   --data-sky-tint: var(--data-teal-tint);
-  --data-bubblegum: var(--data-rose);
-  --data-bubblegum-text: var(--data-rose-text);
-  --data-bubblegum-tint: var(--data-rose-tint);
+  /* A crew's four (sky, violet, bubblegum, amber) each take their own strength, so bubblegum is the full ink here. */
+  --data-bubblegum: var(--data-blue);
+  --data-bubblegum-text: var(--data-blue-text);
+  --data-bubblegum-tint: var(--data-blue-tint);
   --data-sun: var(--data-amber);
   --data-sun-text: var(--data-amber-text);
   --data-sun-tint: var(--data-amber-tint);
+  /* The sequential steps (a heatmap, a cohort grid): the same four strengths, palest first. */
+  --data-seq-1: var(--data-violet);
+  --data-seq-2: var(--data-teal);
+  --data-seq-3: var(--data-amber);
+  --data-seq-4: var(--data-blue);
 }
 
 /* Blue 4, pink and monochrome on a Plain element: restated after Plain, so on <html> with both attributes the accent
@@ -4506,6 +4514,66 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-from] + [data-from="user"] {
   margin-top: -1rem;
 }
+/* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
+   initials side by side, one short space apart, so they read as one line of people. A presence mark stands at the foot of
+   its own letters; on a photo it keeps its corner, with the photo cut 2px round it. */
+[data-material="plain"] [data-depth-part="avatar"],
+[data-material="plain"] [data-depth-part="avatar"] > span,
+[data-material="plain"] [data-avatar-edge],
+[data-material="plain"] [data-avatar-group] > span {
+  border-radius: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"] > span:not([data-avatar-dot]) {
+  background: none;
+  color: var(--fg-muted);
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-more] {
+  background: none;
+  box-shadow: none;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) [data-avatar-edge] {
+  box-shadow: none;
+}
+[data-material="plain"] [data-avatar-media] [data-avatar-edge] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-material="plain"] [data-depth-part="avatar"] .matter-trim {
+  padding-right: 0;
+}
+[data-material="plain"] [data-avatar-group] {
+  gap: 0.5rem;
+}
+[data-material="plain"] [data-avatar-group] > span {
+  margin-left: 0;
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-group] :is([data-depth-part="avatar"]:not([data-avatar-media]), [data-avatar-more]) {
+  width: max-content;
+  min-width: 0;
+  padding-inline: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) {
+  min-width: max-content;
+  grid-auto-flow: column;
+  align-content: center;
+  justify-content: center;
+  column-gap: 2px;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) > span {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+}
+[data-material="plain"] [data-depth-part="avatar"] > [data-avatar-dot] {
+  align-self: end;
+}
+[data-material="plain"] [data-avatar-media][data-avatar-status] > span:not([data-avatar-dot]) {
+  --cut: max(10px, 27.3%);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - var(--cut)) 100% no-repeat;
+}
 /* A run's bar is the work going on, so it takes the working blue. */
 [data-material="plain"] [data-hook="run-fill"] {
   background: var(--status-now-mark);
@@ -4585,7 +4653,7 @@ textarea { border-radius: var(--radius-control); }
   padding: 0;
   gap: 0;
 }
-[data-material="plain"] [data-hook="rule-item"] [role="group"] > div:not([data-part]) {
+[data-material="plain"] [data-hook="rule-item"] [role="group"] > div:not([data-hook]) {
   padding-inline: 0;
 }
 [data-material="plain"] [data-hook="rule-group-head"] {
@@ -4641,10 +4709,10 @@ textarea { border-radius: var(--radius-control); }
   text-decoration-line: none;
 }
 /* The operator can be two letters long, so it reaches into the spaces beside it for a target, and moves nothing. */
-[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-part]) {
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-hook]) {
   margin-inline: -0.375rem;
 }
-[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-part]) [role="combobox"] {
+[data-material="plain"] [data-hook="rule-row"] > div:nth-of-type(2):not([data-hook]) [role="combobox"] {
   min-width: 1.5rem;
   padding-inline: 0.375rem;
   color: var(--fg-muted);
