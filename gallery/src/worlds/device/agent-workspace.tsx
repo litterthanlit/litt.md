@@ -60,13 +60,14 @@ type SessionFile = FileItem & {
   gatePending?: boolean;
 };
 
-const MECHANISM_META: Record<AgentPhase, { deviceName: string; line: string }> = {
-  thinking: { deviceName: "Segments", line: "Mapping component tree" },
-  searching: { deviceName: "Tuner", line: "Searching twelve sources" },
-  reading: { deviceName: "Meters", line: "Reading take_1191.wav" },
-  reasoning: { deviceName: "Matrix", line: "Weighing 3 layout cuts" },
-  running: { deviceName: "Chase", line: "Running 8 verify steps" },
-  writing: { deviceName: "Reels", line: "Editing button.tsx" },
+/** What the agent is doing in each phase, in words. */
+const PHASE_LINE: Record<AgentPhase, string> = {
+  thinking: "Mapping component tree",
+  searching: "Searching twelve sources",
+  reading: "Reading take_1191.wav",
+  reasoning: "Weighing 3 layout cuts",
+  running: "Running 8 verify steps",
+  writing: "Editing button.tsx",
 };
 
 const INITIAL_FILES: SessionFile[] = [
@@ -209,10 +210,11 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
   const [previewing, setPreviewing] = useState<boolean>(true);
   const [fileStatus, setFileStatus] = useState<FileStatus | null>(null);
 
+  const [crew, setCrew] = useState<ParallelAgent[]>(DISPATCH_AGENTS);
   const [phase, setPhase] = useState<AgentPhase>("writing");
   const [gateStatus, setGateStatus] = useState<GateStatus>("waiting");
   const [streaming, setStreaming] = useState<boolean>(false);
-  const [tokensK, setTokensK] = useState<number>(314);
+  const [tokensK, setTokensK] = useState<number>(31);
   const [progress, setProgress] = useState<number>(48);
 
   /* Command Menu state (inline Command view + global ⌘K dialog) */
@@ -240,8 +242,9 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
   const selectedIdx = Math.max(0, files.findIndex((f) => f.id === selectedFileId));
   const selectedFile = files[selectedIdx] ?? files[0]!;
   const phaseIdx = Math.max(0, AGENT_PHASES.findIndex((p) => p.phase === phase));
-  const phaseInfo = MECHANISM_META[phase];
-  const ctxLoad = Math.min(96, Math.round((tokensK / (ctxLimit * 9)) * 100));
+  /* The context in use, never more than the ceiling: every figure on the page reads from these two. */
+  const usedK = Math.min(tokensK, ctxLimit);
+  const ctxLoad = Math.round((usedK / ctxLimit) * 100);
 
   function pulseMechanism(ms: number, onEnd?: () => void) {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -281,7 +284,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
     play("key-down");
     setGateStatus("running");
     setPhase("running");
-    setTokensK((t) => t + 42);
+    setTokensK((t) => t + 4);
     setProgress(84);
     setFiles((prev) =>
       prev.map((f) =>
@@ -312,11 +315,12 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
   function resetSession() {
     play("key-up");
     setFiles(INITIAL_FILES);
+    setCrew(DISPATCH_AGENTS);
     setSelectedFileId("button");
     setPhase("writing");
     setGateStatus("waiting");
     setStreaming(false);
-    setTokensK(314);
+    setTokensK(31);
     setProgress(48);
     setFileStatus({ text: "Reset", detail: "Session 12" });
     setCmdStatus({ text: "Reset", detail: "Session 12" });
@@ -329,7 +333,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
     }
     play("key-down");
     setGateStatus("running");
-    setTokensK((t) => t + 18);
+    setTokensK((t) => t + 2);
     setProgress((p) => Math.min(100, p + 16));
     setCmdStatus({ text: "Stepped", detail: selectedFile.name });
     pulseMechanism(850, () => setGateStatus("done"));
@@ -391,7 +395,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
         heading: "Indicators",
         items: AGENT_PHASES.map(({ phase: p, words }) => ({
           id: `phase-${p}`,
-          label: `${words} · ${MECHANISM_META[p].deviceName}`,
+          label: words,
           icon: <TerminalIcon size={15} />,
         })),
       },
@@ -430,7 +434,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
     if (item.id.startsWith("phase-")) {
       const p = item.id.slice(6) as AgentPhase;
       setPhase(p);
-      setCmdStatus({ text: "Switched", detail: MECHANISM_META[p].deviceName });
+      setCmdStatus({ text: "Switched", detail: item.label });
       pulseMechanism(900);
     }
   }
@@ -595,12 +599,9 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                         </div>
 
                         {/* The phase in words. */}
-                        <div className="grid min-w-0 gap-0.5">
-                          <span className="truncate text-caption text-fg-subtle">{phaseInfo.deviceName}</span>
-                          <span className="truncate text-small font-title text-fg">{phaseInfo.line}</span>
-                        </div>
+                        <span className="truncate text-small text-fg">{PHASE_LINE[phase]}</span>
 
-                        {/* 3x2 recessed mechanism wells. The chosen one says so by its lamp, its weight and an ink outline. */}
+                        {/* 3x2 recessed wells. The chosen one says so by its lamp, its weight and an ink outline. */}
                         <div role="radiogroup" aria-label="Agent indicator phase" className="grid grid-cols-2 gap-x-2.5 gap-y-3 sm:grid-cols-3">
                           {AGENT_PHASES.map(({ phase: p, words }) => {
                             const on = p === phase;
@@ -651,7 +652,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                             </span>
                           </span>
                           <span className="text-caption tabular-nums text-fg-subtle">
-                            {tokensK}k · {progress}%
+                            {usedK}k of {ctxLimit}k
                           </span>
                         </div>
 
@@ -701,11 +702,23 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                   </div>
                 )}
 
-                {/* ---------- AGENTS VIEW (ParallelAgents + Telemetry + Reels + Voice Audition + Limits) ---------- */}
+                {/* ---------- AGENTS VIEW (ParallelAgents + Telemetry + Transport + Voice Audition + Limits) ---------- */}
                 {view === "agents" && (
                   <div className="grid grid-cols-1 min-w-0 items-start gap-7 lg:grid-cols-2">
                     <div className="grid grid-cols-1 min-w-0 gap-6">
-                      <ParallelAgents agents={DISPATCH_AGENTS} className="max-w-none" />
+                      <ParallelAgents
+                        agents={crew}
+                        onAnswer={(a, answer) =>
+                          setCrew((c) =>
+                            c.map((x) =>
+                              x.name === a.name
+                                ? { ...x, question: undefined, state: answer === "allow" ? "working" : "stopped", line: answer === "allow" ? "Writing src/session.ts" : "Denied" }
+                                : x,
+                            ),
+                          )
+                        }
+                        className="max-w-none"
+                      />
 
                       <section aria-labelledby={`${uid}-telemetry-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
                         <div className="flex min-w-0 items-center justify-between gap-2">
@@ -713,7 +726,7 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                             Session telemetry · CH 02
                           </span>
                           <span className="text-caption tabular-nums text-fg-subtle">
-                            {progress}% · {ctxLimit}k cap
+                            {ctxLoad}% of {ctxLimit}k
                           </span>
                         </div>
                         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
@@ -726,14 +739,14 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                               <span>{gateWord}</span>
                             </span>
                           </div>
-                          <span className="text-caption tabular-nums text-fg-subtle">{tokensK}k tokens</span>
+                          <span className="text-caption tabular-nums text-fg-subtle">{usedK}k tokens</span>
                         </div>
                       </section>
 
                       <section aria-labelledby={`${uid}-reels-hd`} className="grid grid-cols-1 min-w-0 gap-3 border-t border-line pt-5">
                         <div className="flex items-center justify-between gap-2">
                           <span id={`${uid}-reels-hd`} className="text-small font-title text-fg">
-                            Transport · Reel
+                            Transport
                           </span>
                         </div>
                         <Progress label="Session progress" value={progress} max={100} />
@@ -783,11 +796,11 @@ function DeviceWorkspaceInner({ headingAs = "h2", topActions, className = "" }: 
                             Hardware limits
                           </span>
                           <span className="text-caption tabular-nums text-fg-subtle">
-                            {ctxLoad}% load
+                            {ctxLoad}% in use
                           </span>
                         </div>
 
-                        <div className="justify-self-center">
+                        <div className="w-40 max-w-full justify-self-center">
                           <Gauge
                             label="Context"
                             value={ctxLoad}
