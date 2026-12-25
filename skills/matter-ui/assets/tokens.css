@@ -4741,3 +4741,12 @@ textarea { border-radius: var(--radius-control); }
   text-decoration-color: var(--underline);
   text-underline-offset: 0.3em;
 }
+[data-material="plain"] [data-edge] ~ span.bg-surface-2 {
+  background: transparent;
+}
+[data-material="plain"] [data-depth-part="booking-calendar"] button.h-10.w-full {
+  background: transparent;
+  color: var(--fg);
+  text-decoration: underline 2px;
+  text-underline-offset: 0.4em;
+}
