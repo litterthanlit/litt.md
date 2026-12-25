@@ -166,17 +166,18 @@ function Row({ event, date, stop, onWalk }: { event: ActivityEvent; date: string
         INSET
       }
     >
-      <Avatar name={event.who} size="md" aria-hidden className={"self-start " + (why ? "mt-1" : "-my-1.5")} />
+      <Avatar name={event.who} size="md" aria-hidden className={"self-start " + (why ? "mt-1.5" : "-my-1.5")} />
       {/* The sentence and its time. With no button the time sits level with the first line; with one they share a middle,
-          and where the row is narrow the time goes under the sentence, so the button keeps its place. */}
-      <div className={"flex min-w-0 flex-[1_1_8rem] flex-wrap justify-between gap-x-5 " + (why ? "items-center" : "items-start")}>
+          and where the row is narrow the time goes under the sentence, so the button keeps its place. Its padding makes one line as tall as the button, so the face is level
+          with the first line however many there are. */}
+      <div className={"flex min-w-0 flex-[1_1_8rem] flex-wrap justify-between gap-x-5 " + (why ? "items-center py-3" : "items-start")}>
         <div className={"grid min-w-0 gap-2 " + (why ? "flex-[1_1_15rem]" : "flex-[1_1_8rem]")}>
           <p id={id + "-said"} className="text-body text-fg-muted [overflow-wrap:anywhere]">
             <span className="font-title text-fg">{event.who.split(" ")[0]}</span> {event.plain}
           </p>
           {event.kind === "comment" && event.detail && <p className="max-w-[52ch] text-body text-fg [overflow-wrap:anywhere]">“<bdi>{event.detail}</bdi>”</p>}
         </div>
-        <time dateTime={`${date}T${event.time}`} className="text-small leading-[1.375rem] tabular-nums text-fg-subtle opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100">
+        <time dateTime={`${date}T${event.time}`} className="text-small leading-5 tabular-nums text-fg-subtle opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 pointer-coarse:opacity-100">
           {event.time}
         </time>
       </div>
