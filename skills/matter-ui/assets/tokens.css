@@ -2195,7 +2195,7 @@
   --field-ink-subtle: var(--fg-subtle);
   --field-line: var(--line-control);
   --field-shade: var(--cut-shade);
-  /* A 12px label (R8): sentence case, no engraving. Device engraves it in capitals. */
+  /* A 12px label (R8): sentence case, no engraving. Device engraves it. */
   --label-case: none;
   --label-tracking: var(--type-caption-tracking);
   --engrave: 0 0 0 transparent;
@@ -2997,7 +2997,7 @@
    Device (R3, proposals/device.md): data-material="device" on <html> says the
    depth ladder in hardware. The canvas, a panel and a dialog are one body, a tray
    is a well cut into it, a field is an outlined box, and a block is a key that stands 2px on its
-   skirt and sinks the whole 2px when pressed. 12px labels are engraved capitals. Nothing moves on its own
+   skirt and sinks the whole 2px when pressed. Small labels are engraved, in normal letters. Nothing moves on its own
    (R4). Last in the file, after Flat; the two never share an element.
    -------------------------------------------------------------------------- */
 :root[data-material="device"],
@@ -3102,8 +3102,8 @@
   --type-figure-leading: 1;
   --type-figure-tracking: -0.03em;
   --type-figure-weight: var(--weight-title);
-  --label-case: uppercase;
-  --label-tracking: 0.08em;
+  --label-case: none;
+  --label-tracking: normal;
   --engrave: var(--device-engrave);
   /* The Slab player: brushed rim, pale glass sheet, opposite-finish dial, red signal. */
   --dial: var(--device-dial);
@@ -4318,7 +4318,7 @@ textarea { border-radius: var(--radius-control); }
   }
 
   /* The light source: put it on a hero or section, once per view (R2). */
-  /* A 12px label (R8) as a legend: sentence case in Press and Flat, engraved capitals under Device
+  /* A 12px label (R8) as a legend: sentence case in every world, engraved under Device
      (proposals/device.md). Pair it with text-caption, whose tracking it keeps outside Device. */
   .matter-legend {
     text-transform: var(--label-case);

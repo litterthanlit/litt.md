@@ -1,5 +1,5 @@
 /**
- * Tag, the Device body (proposals/worlds.md, Bodies; material.md, 8): the word engraved in capitals on a small plate.
+ * Tag, the Device body (proposals/worlds.md, Bodies; material.md, 8): the word in normal letters on a small plate.
  *
  * - A plate (--block with --plate-lift; `data-part="plate"`) at the control radius, 24px tall, the word in --fg-muted
  *   as a legend (matter-legend: --label-case, --label-tracking, --engrave).
