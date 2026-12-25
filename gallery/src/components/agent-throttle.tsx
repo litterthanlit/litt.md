@@ -2,7 +2,7 @@
  * AgentThrottle, a Heat part (taste/matter-principles.md, Heat): three settings of an agent run, changed while it works,
  * on one slab with Heat's stripe and the instruments' corners.
  *
- * - One row per setting: its name, twelve dashes and its value in a word. The chosen row is a lit cell in brackets with a
+ * - One row per setting: its name, twelve dashes and its value in a word (dashes on a line of their own when narrow). The chosen row is a lit cell in brackets with a
  *   chevron either side.
  * - The foot says in one sentence how many agents run and about how much budget is left, beside Halt. Halted is said
  *   there once, and the dashes go grey.
@@ -171,13 +171,13 @@ export function AgentThrottle({ label = "Agent overdrive", defaultState, onState
               <div
                 key={row.key}
                 onClick={interactive ? () => select(i) : undefined}
-                className="relative grid h-11 grid-cols-[6.5rem_1.75rem_minmax(0,1fr)_1.75rem_5.25rem] items-center pr-3 text-small @max-[23rem]:grid-cols-[5.5rem_1.5rem_minmax(0,1fr)_1.5rem_4.75rem] @max-[23rem]:pr-1"
+                className="relative grid h-11 grid-cols-[6.5rem_1.75rem_minmax(0,1fr)_1.75rem_5.25rem] items-center pr-3 text-small @max-[23rem]:h-auto @max-[23rem]:grid-cols-[1.75rem_minmax(0,1fr)_1.75rem] @max-[23rem]:grid-rows-[1.75rem_2.75rem] @max-[23rem]:px-1"
               >
                 {active && <span aria-hidden="true" className={"absolute inset-0 bg-block text-accent-text forced-colors:border " + HEAT_BRACKETS} />}
-                <span aria-hidden="true" className="relative text-right font-title">
+                <span aria-hidden="true" className="relative text-right font-title @max-[23rem]:col-span-2 @max-[23rem]:col-start-1 @max-[23rem]:row-start-1 @max-[23rem]:pl-2 @max-[23rem]:text-left">
                   {row.label}
                 </span>
-                <span className="relative">{chevron(-1, "‹", "Lower")}</span>
+                <span className="relative @max-[23rem]:col-start-1 @max-[23rem]:row-start-2">{chevron(-1, "‹", "Lower")}</span>
                 <div
                   ref={(el) => {
                     sliders.current[i] = el;
@@ -196,7 +196,7 @@ export function AgentThrottle({ label = "Agent overdrive", defaultState, onState
                     setRow(i, Math.ceil(((e.clientX - box.left) / box.width) * row.max));
                   }}
                   className={
-                    "relative flex h-full items-center gap-0.5 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus " +
+                    "relative flex h-full items-center gap-0.5 @max-[23rem]:col-start-2 @max-[23rem]:row-start-2 focus-visible:outline-(length:--focus-width) focus-visible:outline-focus " +
                     (interactive ? "cursor-pointer" : "")
                   }
                 >
@@ -217,8 +217,8 @@ export function AgentThrottle({ label = "Agent overdrive", defaultState, onState
                     />
                   ))}
                 </div>
-                <span className="relative">{chevron(1, "›", "Raise")}</span>
-                <span aria-hidden="true" className="relative pl-1 whitespace-nowrap tabular-nums text-fg-muted">
+                <span className="relative @max-[23rem]:col-start-3 @max-[23rem]:row-start-2">{chevron(1, "›", "Raise")}</span>
+                <span aria-hidden="true" className="relative pl-1 whitespace-nowrap tabular-nums text-fg-muted @max-[23rem]:col-span-2 @max-[23rem]:col-start-2 @max-[23rem]:row-start-1 @max-[23rem]:justify-self-end @max-[23rem]:pr-2">
                   {row.describe(value)}
                 </span>
               </div>
