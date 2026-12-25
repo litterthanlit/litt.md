@@ -17,9 +17,10 @@
  *   Retry, and the caller's own). Put it in the turn's children. It shows on hover and focus-within, always under the last
  *   turn of the Conversation, and always on a coarse pointer, where the buttons grow to 44px. It draws nothing while the turn
  *   streams or has stopped.
- * - Edit: pass `onEdit` on the person's turn and a pencil stands beside the bubble, shown on hover and focus and always on a
- *   coarse pointer. It opens the words in a field with Cancel and Send. Enter sends (on touch, Send does) and Esc cancels;
- *   either way focus goes back to the pencil.
+ * - Edit: pass `onEdit` on the person's turn and a pencil stands beside the bubble, shown on hover and focus. On a coarse
+ *   pointer it always shows, beside the person's latest turn only, so older bubbles keep the room; the latest is the last
+ *   one among its siblings, so put the turns straight into the Conversation. It opens the words in a field with Cancel and
+ *   Send. Enter sends (on touch, Send does) and Esc cancels; either way focus goes back to the pencil.
  * - Rating: pass `onRate` on MessageActions and "Did this help? Yes No" ends the row. An answer replaces the question with
  *   a quiet thank you, which takes focus, so it is read once. A Retry asks again.
  * - Error: a turn that stopped says so in one line of --danger words with a Retry sm ghost button, in place of the actions.
@@ -251,7 +252,7 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   stopped?: boolean;
   /** Called by the error line's Retry button. Without it the line has no button. */
   onRetry?: () => void;
-  /** For the person's turn: adds an Edit button beside the bubble. Send calls this with the new words; put them in the turn's children and ask again. */
+  /** For the person's turn: adds an Edit button beside the bubble. Pass it on every turn that may be edited: on touch only the latest shows it. Send calls this with the new words; put them in the turn's children and ask again. */
   onEdit?: (text: string) => void;
   /** The parts of the turn, in order: thinking, a plan, tool calls, a MessageText, then a MessageActions. For the person's turn, the text they wrote (the bubble) and any attachments, which sit above it. */
   children?: ReactNode;
@@ -427,7 +428,9 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
                       data-coarse={coarse ? "" : undefined}
                       className={
                         "opacity-0 group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 pointer-coarse:opacity-100 data-coarse:opacity-100 " +
-                        "pointer-coarse:size-control-md data-coarse:size-control-md"
+                        "pointer-coarse:size-control-md data-coarse:size-control-md " +
+                        /* A finger has no hover: only the person's latest turn keeps its pencil. */
+                        "pointer-coarse:group-has-[~[data-from=user]]/turn:hidden data-coarse:group-has-[~[data-from=user]]/turn:hidden"
                       }
                     />
                   </Tooltip>

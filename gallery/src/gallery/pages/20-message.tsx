@@ -75,7 +75,7 @@ export const docs: PageDocs = {
     [["Enter", "Shift+Enter", "Escape"], "While you edit a message: Enter sends, Shift and Enter is a new line, and Escape cancels. Focus goes back to Edit."],
   ],
   a11y: [
-    "With onEdit, the person's turn has a button named \"Edit message\", reachable by Tab and always shown under a finger. With onRate, Yes and No sit in a group named \"Did this help?\"; after an answer the thanks take focus and are read once.",
+    "With onEdit, the person's turn has a button named \"Edit message\", reachable by Tab. On touch it always shows, on the person's latest turn only. With onRate, Yes and No sit in a group named \"Did this help?\"; after an answer the thanks take focus and are read once.",
     "The conversation is a landmark region named by its label, and it takes focus so a keyboard can scroll it. It is aria-busy while busy is on.",
     "Each turn is an article named by its heading: \"You\", or the agent's name. The heading is visually hidden unless you pass a name, and then the name is the heading, and its Avatar is hidden from assistive tech because the name is written beside it. The heading is an h3, so offset the headings your markdown renderer produces to sit below it.",
     "A polite live region says \"Matter is answering\" when busy turns on and \"Matter answered\" when it turns off, or \"Matter stopped answering\" when a turn reports an error. The words never reach it, so a screen reader is not read to while the answer streams. Read the answer by moving to it.",
