@@ -3886,7 +3886,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
 
   if (matter && has("button")) await (look ? accentContract(browser, url, { accent, look, app }, record) : darkModeContract(browser, url, accent, record));
   if (matter && has("button") && look) await materialContract(browser, url, { accent }, record);
-  if (has("menu")) await menuIcons(browser, url, record);
+  if (has("menu") && app === "vite") await menuIcons(browser, url, record);
   if (has("app-shell")) await shellOnAPhone(browser, url, record);
   return { checks, errors: allErrors };
 }
@@ -4112,7 +4112,8 @@ const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
  * radio, a submenu row and Back always show. Each row reads as what it draws, then its words.
  *
  * Every mounted part reads the motion tokens again when the world changes, which takes seconds on the `all` page. So
- * the other parts leave the page, and each world is set once for both themes and both widths.
+ * the other parts leave the page, and each world is set once for both themes and both widths. It runs in the Vite host
+ * only: the rule is the same CSS in both, and the switches add about five minutes in Next.
  */
 async function menuIcons(browser, url, record) {
   const name = "menu icons show only in a list whose every row has one, in every world, light and dark, wide and on a phone";
