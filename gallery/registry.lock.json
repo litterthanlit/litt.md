@@ -148,7 +148,7 @@
     },
     "composer": {
       "version": "2027.03.18",
-      "hash": "eefa2b3250bdd496"
+      "hash": "b3fc172e7e818bbf"
     },
     "confirm": {
       "version": "2027.03.18",
@@ -328,7 +328,7 @@
     },
     "device-composer": {
       "version": "2027.03.18",
-      "hash": "dd0ed04ab8ec1d19"
+      "hash": "e43c81244b086771"
     },
     "device-confirm": {
       "version": "2027.03.18",
@@ -792,7 +792,7 @@
     },
     "flat-composer": {
       "version": "2027.03.18",
-      "hash": "4dcac94687503ab5"
+      "hash": "3cb353fc09010394"
     },
     "flat-confirm": {
       "version": "2027.03.18",
@@ -1248,7 +1248,7 @@
     },
     "heat-composer": {
       "version": "2027.03.18",
-      "hash": "f3c4f19ab93c283b"
+      "hash": "0720d69283e08673"
     },
     "heat-confirm": {
       "version": "2027.03.18",
@@ -1700,7 +1700,7 @@
     },
     "matte-composer": {
       "version": "2027.03.18",
-      "hash": "22f501905803f0cf"
+      "hash": "67323f974ecba739"
     },
     "matte-confirm": {
       "version": "2027.03.18",
@@ -2020,7 +2020,7 @@
     },
     "number-field": {
       "version": "2027.03.18",
-      "hash": "2ffcb3e8c2adea92"
+      "hash": "d1bff285fd8c9c68"
     },
     "option-picker": {
       "version": "2027.03.18",
@@ -2136,7 +2136,7 @@
     },
     "plain-composer": {
       "version": "2027.03.18",
-      "hash": "f11fbfe5e89bef4b"
+      "hash": "1c7814ab1a7a2c60"
     },
     "plain-confirm": {
       "version": "2027.03.18",
@@ -2268,7 +2268,7 @@
     },
     "plain-number-field": {
       "version": "2027.03.18",
-      "hash": "6a46fa5e376c9c2d"
+      "hash": "392ae4b29c9b45a4"
     },
     "plain-option-picker": {
       "version": "2027.03.18",
@@ -2388,7 +2388,7 @@
     },
     "plain-tabs": {
       "version": "2027.03.18",
-      "hash": "c33566b1268a81f0"
+      "hash": "dc8d73ab99d3f964"
     },
     "plain-tag": {
       "version": "2027.03.18",
@@ -2532,7 +2532,7 @@
     },
     "press-composer": {
       "version": "2027.03.18",
-      "hash": "84e1a215162899eb"
+      "hash": "dd06c3c9848be7e0"
     },
     "press-confirm": {
       "version": "2027.03.18",
@@ -2956,7 +2956,7 @@
     },
     "rack-composer": {
       "version": "2027.03.18",
-      "hash": "a4a025a489714277"
+      "hash": "71d9eae6256abeee"
     },
     "rack-confirm": {
       "version": "2027.03.18",
@@ -3368,7 +3368,7 @@
     },
     "tabs": {
       "version": "2027.03.18",
-      "hash": "19cbb05f635d0e67"
+      "hash": "f86d5059663ff570"
     },
     "tag": {
       "version": "2027.03.18",
