@@ -136,6 +136,9 @@ for (const file of [llms, ...fs.readdirSync(docs).filter((f) => f.endsWith(".md"
   if (!install.includes("An app has one world.")) broken.push(`${path.basename(file)}: Install does not say an app has one world`);
 }
 
+// Said now: a break above can also stop what follows with a worse message.
+for (const b of broken) console.error(`check-registry: ${b}`);
+
 function installed(names) {
   const seen = new Set();
   const modules = new Set();
@@ -261,7 +264,6 @@ try {
   console.log(
     `check-registry: ${pages.length} docs, ${worldChecks} world installs (${failures} install, ${aliasFailures} short-form issues), ${items.size} registry items / ${roots.length} TS files (${errors.length} diagnostics)`,
   );
-  for (const b of broken) console.error(`check-registry: ${b}`);
   if (failures || aliasFailures || errors.length || broken.length) process.exitCode = 1;
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
