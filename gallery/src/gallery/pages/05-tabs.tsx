@@ -215,7 +215,7 @@ const ISSUES: { n: number; title: string; when: string; tone: "success" | "warni
   { n: 14, title: "The last of the spring series", when: "Fri 9:00", tone: "warning" },
   { n: 13, title: "A red sun in March", when: "14 Nov", tone: "success" },
   { n: 12, title: "What the garden did", when: "7 Nov", tone: "success" },
-  { n: 11, title: "Notes on a slow shutter", when: "31 Oct", tone: "success" },
+  { n: 11, title: "Notes on a slow brush", when: "31 Oct", tone: "success" },
 ];
 
 const SITE_SETTINGS: [string, string][] = [

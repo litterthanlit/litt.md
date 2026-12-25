@@ -33,6 +33,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -228,7 +229,7 @@ function read(content) {
   return out;
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: "dark", reducedMotion: "reduce" });
 /* What the self-test puts back: each world's list catches some of it (glass, raised, the tray, the cast, a readout for Flat, or another world named). */
 const INJECTED = "A glass dropdown whose raised block sinks into its tray and tightens its cast under a readout, as in Depth and in Device.";

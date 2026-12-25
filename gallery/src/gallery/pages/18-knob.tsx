@@ -162,7 +162,7 @@ export default function KnobPage() {
         <PresetDemo />
       </Stage>
 
-      <TryIt of="Knob" component={Knob} props={{ label: "Mix", min: 0, max: 100, detents: 20, defaultValue: 40 }} controls={["label", "bipolar"]} />
+      <TryIt lead={false} of="Knob" component={Knob} props={{ label: "Mix", min: 0, max: 100, detents: 20, defaultValue: 40 }} controls={["label", "bipolar"]} />
     </Page>
   );
 }

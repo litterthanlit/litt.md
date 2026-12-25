@@ -325,7 +325,7 @@ export default function GaugePage() {
         <SizesDemo />
       </Stage>
 
-      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62 }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used` })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, "hue", "limit", "label"]} />
+      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62, caption: "of 100 this month", hue: "teal" }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used`, figure: String(v.value) })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, "hue", "label"]} />
     </Page>
   );
 }

@@ -128,7 +128,7 @@ export default function TokenInputPage() {
         <TagsDemo />
       </Stage>
 
-      <TryIt of="TokenInput" component={TokenInput} props={{ label: "Project tags", defaultValue: ["landing", "portfolio"] }} controls={["label", "max", "disabled"]} />
+      <TryIt of="TokenInput" component={TokenInput} props={{ label: "Project tags", defaultValue: ["landing", "portfolio"] }} controls={["label", "disabled"]} />
     </Page>
   );
 }

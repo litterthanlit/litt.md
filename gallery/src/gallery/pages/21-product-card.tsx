@@ -68,7 +68,7 @@ function ThreePrintsDemo() {
   return (
     <ProductGrid label="Three prints" className="w-full max-w-3xl">
       {PRODUCTS.slice(0, 3).map((product, i) => (
-        <ProductCard key={product.id} product={product} href="#product-card" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} className={i === 2 ? "@max-[44rem]:hidden" : ""} />
+        <ProductCard key={product.id} product={product} href="#product-card" ratio="4/3" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} className={i === 2 ? "@max-[44rem]:hidden" : ""} />
       ))}
     </ProductGrid>
   );
@@ -78,7 +78,7 @@ function PrintGridDemo() {
   return (
     <ProductGrid label="Prints" className="w-full">
       {PRODUCTS.slice(0, 6).map((product) => (
-        <ProductCard key={product.id} product={product} href="#product-card" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} />
+        <ProductCard key={product.id} product={product} href="#product-card" ratio="4/3" cover={<PrintCover plate={PLATES[product.id]!} frame="Natural oak" />} />
       ))}
     </ProductGrid>
   );
@@ -127,7 +127,7 @@ export default function ProductCardPage() {
           </Stage>
 
           <Stage
-            title="Photographs, and sold out"
+            title="Paintings, and sold out"
             tier="instant"
             size="lg"
             code="PhotoCardsDemo"

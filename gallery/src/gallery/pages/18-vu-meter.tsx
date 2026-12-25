@@ -158,7 +158,7 @@ export default function VuMeterPage() {
         <MicDemo />
       </Stage>
 
-      <TryIt of="VuMeter" component={VuMeter} props={{ levels: [0.5, 0.42], label: "Mic check" }} controls={["label"]} />
+      <TryIt lead={false} of="VuMeter" component={VuMeter} props={{ levels: [0.5, 0.42], label: "Mic check" }} controls={["label"]} />
     </Page>
   );
 }

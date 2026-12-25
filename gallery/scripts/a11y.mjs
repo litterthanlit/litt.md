@@ -25,6 +25,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants, routes, pageMetas } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 import { costsOf, parseShard, recordCosts, reportShard, shardOf } from "./shard.mjs";
 
 const depthPages = new Set(pageMetas().filter(p => p.group && !["Worlds", "Blocks"].includes(p.group) &&
@@ -106,7 +107,7 @@ const quiet = ({ still, most }) =>
     observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["role", "tabindex", "aria-busy", "hidden"] });
     wait();
   });
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const found = [];
 let runs = 0;
 const seconds = {}; // page -> seconds in a tab, summed over its four runs

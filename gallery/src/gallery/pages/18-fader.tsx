@@ -210,7 +210,7 @@ export default function FaderPage() {
         <AloneDemo />
       </Stage>
 
-      <TryIt of="Fader" component={Fader} props={{ label: "Voice", defaultValue: 75 }} controls={["label", { name: "size", options: ["md", "sm"] }, { name: "owner", options: ["auto", "yours"] }]} />
+      <TryIt lead={false} of="Fader" component={Fader} props={{ label: "Voice", defaultValue: 75 }} controls={["label", { name: "size", options: ["md", "sm"] }, { name: "owner", options: ["auto", "yours"] }]} />
     </Page>
   );
 }

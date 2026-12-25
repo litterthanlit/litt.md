@@ -13,6 +13,18 @@
 @import "./depth-fields.css";
 @import "./depth-crew.css";
 
+/* Where a frame's crop would cut what a painting is about (the sun, the moon, the ribbon's near loop and its orange dab),
+   it crops toward it. */
+img.object-cover[src*="plates/red-sun-1920"] {
+  object-position: 76% 50%;
+}
+img.object-cover[src*="plates/graphite-1920"] {
+  object-position: 18% 50%;
+}
+img.object-cover[src*="plates/blue-hour-1080"] {
+  object-position: 60% 20%;
+}
+
 @font-face {
   font-family: "Geist";
   src: url("./fonts/geist-latin-wght-normal.woff2") format("woff2");
@@ -182,7 +194,7 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. */
-.home-headline { font-size: clamp(1.875rem, 4.4vw, 3rem); line-height: 1.15; letter-spacing: -0.03em; font-weight: var(--font-weight-title, 500); }
+.home-headline { font-size: clamp(2.25rem, 7.2vw, 5.75rem); line-height: 1; letter-spacing: -0.045em; font-weight: var(--font-weight-title, 500); }
 
 /* Depth scenes keep paper white and recess fields and tracks. Dark scenes retain
    their lifted sheet and the existing reversed surfaces inside cards. */

@@ -299,3 +299,6 @@ function TooltipSurface({ content, keys, instant }: Pick<TooltipProps, "content"
     </TooltipPrimitive.Content>
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const TOOLTIP_SURFACE = { Body: TooltipDefaultBody };

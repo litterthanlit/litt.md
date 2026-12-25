@@ -85,6 +85,7 @@ export default function LapTimerPage() {
         <CircuitTimerDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="LapTimer"
         component={LapTimer}
         props={{ track: "Camden Beach sprint", lap: 3, totalLaps: 5, className: "max-w-md" }}
