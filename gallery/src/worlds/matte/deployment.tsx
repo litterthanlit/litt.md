@@ -83,10 +83,10 @@ export function DeploymentMatteBody({ branch, commit, project, domain, reason, s
   );
 }
 
-/** The four steps as four pieces of one low bar, each over its name. */
+/** The four steps as four pieces of one low bar, each over its name. Where four names do not fit, only the step it is on is named. */
 function Steps({ label, state, at, step, steps, progress }: { label: string } & Pick<DeploymentBodyProps, "state" | "at" | "step" | "steps" | "progress">) {
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-valuetext={step} className="grid min-w-0 gap-3">
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-valuetext={step} className="@container grid min-w-0 grid-cols-1 gap-3">
       <div aria-hidden="true" data-part="bar" className={BAR}>
         {steps.map((s, i) => (
           <span key={s.label} className={PIECE + " flex-1 overflow-hidden forced-colors:border " + IDLE}>
@@ -96,7 +96,7 @@ function Steps({ label, state, at, step, steps, progress }: { label: string } & 
       </div>
       <div aria-hidden="true" className="flex gap-[3px] text-small">
         {steps.map((s, i) => (
-          <span key={s.label} className={"min-w-0 flex-1 truncate " + (i <= at ? "text-fg" : "text-fg-muted")}>
+          <span key={s.label} className={"min-w-0 flex-1 truncate " + (i <= at ? "text-fg" : "text-fg-muted") + (i === Math.min(at, steps.length - 1) ? "" : " @max-[14rem]:hidden")}>
             {s.label}
           </span>
         ))}

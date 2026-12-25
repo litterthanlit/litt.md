@@ -35,7 +35,8 @@ export function TagMatteBody({ status, label, remove, rest, className }: TagBody
   );
 }
 
-export const TRAY = "rounded-well bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-1.5 forced-colors:border";
+/** The tray's corner is its chips' 6px and the 6px round them, so both curves share a centre. */
+export const TRAY = "rounded-[calc(var(--radius-control)+2px)] bg-[color-mix(in_oklab,var(--fg)_5%,transparent)] p-1.5 forced-colors:border"; // matter-allow: radius
 export const TRAY_CHIP = "bg-(--matte-chosen-a) shadow-(--matte-key-shadow)";
 
 export function Tray({ items, label }: { items: ReactNode[]; label: string }) {

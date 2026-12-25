@@ -115,7 +115,7 @@ export function Thinking({ active = false, open: openProp, onOpenChange, childre
 
       {/* The region is always here, so aria-controls always points at something. */}
       <div id={bodyId}>
-        {open && <div className="grid max-w-(--measure) gap-2 pt-1 pb-1 pl-6 text-small break-words text-fg-subtle">{children}</div>}
+        {open && <div className="grid max-w-(--measure) gap-2 pt-1 pb-1 pl-6 text-small wrap-anywhere text-fg-subtle">{children}</div>}
       </div>
 
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
