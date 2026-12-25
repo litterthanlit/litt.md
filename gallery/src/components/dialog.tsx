@@ -526,3 +526,6 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
     </RadixDialog.Root>
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const DIALOG_SURFACE = { Panel: DialogDefaultPanel, Slots: DialogDefaultSlots };

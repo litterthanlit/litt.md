@@ -54,7 +54,14 @@ export default function AgentPage() {
   const [run, replayRun] = useReplay();
   const [phone, replayPhone] = useReplay();
   return (
-    <Page meta={meta}>
+    <Page
+      meta={meta}
+      tile={
+        <Frame label="Halo build chat, waiting on you" className="h-180">
+          <AgentChat asking picture={HALO_PICTURE} />
+        </Frame>
+      }
+    >
       <Stage
         title="The run, on a desktop"
         tier="responsive"

@@ -1291,3 +1291,6 @@ export function ContextMenu({ trigger, "aria-label": label, children }: ContextM
 export function Menu(props: MenuProps) {
   return <ButtonMenu {...props} />;
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const MENU_SURFACE = { Panel: MenuDefaultPanel, useLook: useLook };

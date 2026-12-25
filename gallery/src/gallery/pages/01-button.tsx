@@ -655,7 +655,7 @@ export default function ButtonPage() {
         <ShortLineDemo />
       </Stage>
 
-      <TryIt of="Button" component={Button} props={{ children: "Deploy site" }} controls={["variant", "size", "pending", "keys", { name: "disabled", type: "boolean" }]} />
+      <TryIt of="Button" component={Button} props={{ children: "Deploy site", variant: "primary" }} controls={["variant", "size", "pending", { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

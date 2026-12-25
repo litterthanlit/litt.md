@@ -203,9 +203,12 @@ for (const phone of [false, true]) {
   const command = await main.getByLabel("Install command", { exact: true }).textContent();
   await pg.waitForFunction(async text => (await navigator.clipboard.readText()) === text, command);
   check(command.includes("/r/flat/button.json"), "the header copies the same Depth command as Install");
-  await main.getByRole("button", { name: "Try it", exact: true }).click();
   await main.locator("#try-it").waitFor();
-  check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "Try it works independently of Variants");
+  check(await main.locator("#try-it").getByRole("group", { name: "Button props" }).isVisible(), "the knobs stand in the first stage");
+  check(await main.locator("[data-variants]").first().getAttribute("aria-expanded") === "false", "the knobs work independently of Variants");
+  const feel = main.getByRole("button", { name: "Feel", exact: true });
+  await feel.press("Enter");
+  check(await main.getByRole("group", { name: "The press" }).isVisible(), "the keyboard reaches the press knobs behind Feel");
   const alternatives = main.locator("section[aria-labelledby=install] details");
   check(!await alternatives.evaluate(el => el.open), "secondary installation paths start collapsed");
   await alternatives.locator("summary").press("Enter");
@@ -268,7 +271,7 @@ for (const phone of [false, true]) {
   const names = pg.getByRole("navigation", { name: "All parts" });
   const all = await names.getByRole("link").count();
   await search.fill("seg");
-  await pg.waitForTimeout(100);
+  await names.getByRole("list", { name: "Matches", exact: true }).waitFor(); // the list is drawn a beat behind the field
   check(all > 40 && await names.getByRole("link").count() === 1, `${where}, the names list filters as you type`);
   await search.press("Enter");
   await pg.waitForFunction(() => location.pathname === "/heat/segmented", null, { timeout: 3000 });
@@ -375,6 +378,8 @@ for (const look of ["press", "flat"]) {
 /* ---------- A checked box's highlight: Press and Depth catch light; Heat has none ---------- */
 for (const [look, want] of [["press", 1], ["flat", 1], ["heat", 0]]) {
   const { ctx, pg, errors } = await open(`${look}/checkbox`);
+  await pg.locator("main button[data-variants]").first().waitFor();
+  await openVariants(pg); // the checked box is in a demo under Variants: the first stage holds the knobs' own
   const box = pg.locator("main input[type=checkbox]:checked:not(:disabled)").first();
   /* The light falls on what the box draws: under Press the ink block seated in the cut beside the input (wave one's
      body), under Depth the ink fill with its lit top edge, so every shown piece of the mark is read, not only the input. */

@@ -399,8 +399,8 @@ function reduce(s: State, action: Action): State {
 }
 
 /** Plays the script. Each beat is one timer, and the cleanup clears it, so a replay or an unmount leaves nothing running. */
-function useRun() {
-  const [state, dispatch] = useReducer(reduce, { track: "run", cursor: 0, stopped: false });
+function useRun(asking: boolean) {
+  const [state, dispatch] = useReducer(reduce, { track: "run", cursor: asking ? TRACKS.run.beats.length : 0, stopped: false });
   useEffect(() => {
     const beat = TRACKS[state.track].beats[state.cursor];
     if (!beat || state.stopped) return;
@@ -1504,13 +1504,15 @@ export type AgentChatProps = {
   onRestart?: () => void;
   /** The picture on the site's preview. Without one the preview is its paper and words. */
   picture?: AgentPicture;
+  /** Open on the question the first run stops at, with the answer waiting on you and nothing playing first, as a preview of the screen should. */
+  asking?: boolean;
 };
 
 /**
  * The whole screen: the chat, and beside it what Matter made. It fills its box, so give that box a
  * height (a full-height app pane, or a fixed-height frame); the conversation scrolls inside it.
  */
-export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart, picture }: AgentChatProps) {
+export function AgentChat({ finished = false, label = "Conversation with Matter", onRestart, picture, asking = false }: AgentChatProps) {
   const [take, setTake] = useState(0);
   const restart = () => {
     setTake((n) => n + 1);
@@ -1518,13 +1520,13 @@ export function AgentChat({ finished = false, label = "Conversation with Matter"
   };
   return (
     <PictureContext.Provider value={picture}>
-      {finished ? <FinishedChat label={label} /> : <LiveChat key={take} label={label} again={take > 0} restart={restart} />}
+      {finished ? <FinishedChat label={label} /> : <LiveChat key={take} label={label} asking={asking && take === 0} again={take > 0} restart={restart} />}
     </PictureContext.Provider>
   );
 }
 
-function LiveChat({ label, again, restart }: { label: string; again: boolean; restart: () => void }) {
-  const { view, stopped, allow, deny, undo, stop } = useRun();
+function LiveChat({ label, asking, again, restart }: { label: string; asking: boolean; again: boolean; restart: () => void }) {
+  const { view, stopped, allow, deny, undo, stop } = useRun(asking);
   const review = useReview();
   const [asked, setAsked] = useState<Sent[]>([]);
   const send = (text: string, files: Attached[]) => setAsked((all) => [...all, { text, files }]);

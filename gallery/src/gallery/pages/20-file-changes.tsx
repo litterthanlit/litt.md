@@ -719,7 +719,7 @@ export default function FileChangesPage() {
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
+      <TryIt lead={false} of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
     </Page>
   );
 }

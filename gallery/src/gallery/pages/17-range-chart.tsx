@@ -432,6 +432,7 @@ export default function RangeChartPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="RangeChart"
         component={RangeChart}
         props={{ label: "Visitors", unit: "visitors", bars: VISITORS, segments: SEGMENTS, axis: MONTH_TICKS, defaultValue: LAUNCH_RANGE, className: "w-full max-w-2xl" }}

@@ -156,7 +156,7 @@ function Content({ title, children }: { title?: string; children: ReactNode }) {
 }
 
 /* Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
-const FLAT_PANEL =
+export const FLAT_PANEL =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
 

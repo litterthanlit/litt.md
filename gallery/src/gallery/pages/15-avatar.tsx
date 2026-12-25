@@ -356,7 +356,7 @@ export default function AvatarPage() {
         <PhotosDemo />
       </Stage>
 
-      <TryIt of="Avatar" component={Avatar} props={{ name: "Mira Halden" }} controls={["name", "size", { name: "status", options: ["online", "away", "busy", "offline"], optional: true }]} />
+      <TryIt of="Avatar" component={Avatar} props={{ name: "Mira Halden", size: "lg", status: "online" }} controls={["name", "size", { name: "status", options: ["online", "away", "busy", "offline"], optional: true }]} />
     </Page>
   );
 }
