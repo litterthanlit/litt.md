@@ -16,7 +16,7 @@
  *   chosen"), with the names kept for screen readers. A pick clears the query and keeps the list open, and picking a
  *   picked option again removes it. Backspace in an empty query removes the last pick. ArrowLeft at the start of the query walks into the remove
  *   buttons, which are not Tab stops, so the field stays one Tab stop.
- * - The list is anchored under the field and flipped above it when there is no room, as wide as the field: the Menu's
+ * - The list is anchored under the field and flipped above it (and its label) when there is no room, as wide as the field: the Menu's
  *   panel (glass at the surface radius with the 4px inset, 44px rows, one gliding highlight from glide.tsx), at most
  *   eight rows, then it scrolls inside. Opened inside glass (a dialog, a sheet, the header, a popover) it is solid
  *   (bg-surface-2 + shadow-float), found from the DOM when it opens.
@@ -750,6 +750,8 @@ function Panel(props: PanelProps) {
   const [flat] = useState(() => Boolean(field.current?.closest(FLOATING)));
   /* Compact: the room on screen beside the field on the list's side, from the visual viewport. */
   const [room, setRoom] = useState<number | null>(null);
+  /* Above the field, the list sits above its label too: how far the label's top is over the field's. */
+  const [lift, setLift] = useState(0);
 
   /* A quarter of the travel, starting nearer the field than the resting place. */
   const offset = (s: Side) => {
@@ -761,6 +763,10 @@ function Panel(props: PanelProps) {
     if (placedRef.current) return;
     const s = (el.current?.dataset.side as Side | undefined) ?? "bottom";
     placedRef.current = s;
+    const label = document.getElementById(labelId);
+    const box = field.current?.getBoundingClientRect();
+    /* A label for screen readers only is 1px wide, and nothing to clear. */
+    if (s === "top" && box && label && label.offsetWidth > 1) setLift(Math.max(0, box.top - label.getBoundingClientRect().top));
     const o = offset(s);
     x.jump(o.x);
     y.jump(o.y);
@@ -781,7 +787,7 @@ function Panel(props: PanelProps) {
       const origin = overlayRoot ? overlayRoot.getBoundingClientRect().top : 0;
       const top = origin + (screen ? screen.top : 0);
       const bottom = screen ? origin + screen.top + screen.height : window.innerHeight;
-      setRoom(Math.max(0, Math.floor(placed === "top" ? r.top - top - GAP : bottom - r.bottom - GAP)));
+      setRoom(Math.max(0, Math.floor(placed === "top" ? r.top - top - GAP - lift : bottom - r.bottom - GAP)));
     };
     read();
     window.addEventListener("scroll", read, { capture: true, passive: true });
@@ -790,7 +796,7 @@ function Panel(props: PanelProps) {
       window.removeEventListener("scroll", read, { capture: true });
       window.removeEventListener("resize", read);
     };
-  }, [compact, placed, screen, field, overlayRoot]);
+  }, [compact, placed, lift, screen, field, overlayRoot]);
 
   /** Scrolls the list (never the page) so a row, and its group label above it, are in view. */
   const reveal = (index: number, center = false) => {
@@ -885,7 +891,7 @@ function Panel(props: PanelProps) {
       role="presentation"
       side={placed ?? "bottom"}
       align="start"
-      sideOffset={GAP}
+      sideOffset={GAP + lift}
       collisionPadding={GAP}
       avoidCollisions={placed === null}
       hideWhenDetached
