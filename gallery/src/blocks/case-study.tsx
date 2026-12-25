@@ -46,7 +46,7 @@ function plate(sky: string, glow: string, far: string, near: string, width = 160
 /** The project, and where the page sits. Point the links at your routes. */
 export const PROJECT = {
   name: "Atlas portfolio",
-  line: "A photographer's work, on a grid that stays out of the way.",
+  line: "A painter's work, on a grid that stays out of the way.",
   trail: [
     { label: "Work", href: "/work" },
     { label: "Atlas portfolio", href: "/work/atlas" },
@@ -140,10 +140,10 @@ function CaseStudyPage() {
 
       <Section title="The brief">
         <p>
-          Ines shoots long series of one place, often over a year. Her old site showed them as a wall of thumbnails, so
+          Ines paints long series of one place, often over a year. Her old site showed them as a wall of thumbnails, so
           nobody saw a series in order and nobody saw a frame at size.
         </p>
-        <p>She wanted the work first, in the order she made it, and a site she could update herself between shoots.</p>
+        <p>She wanted the work first, in the order she made it, and a site she could update herself between paintings.</p>
       </Section>
 
       <section aria-labelledby={seriesId} className="grid gap-6">

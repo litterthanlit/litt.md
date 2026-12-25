@@ -13,6 +13,14 @@
 @import "./depth-fields.css";
 @import "./depth-crew.css";
 
+/* Where a frame's crop would cut what a painting is about (the sun, the moon), it crops toward it. */
+img.object-cover[src*="plates/red-sun-1920"] {
+  object-position: 76% 50%;
+}
+img.object-cover[src*="plates/blue-hour-1080"] {
+  object-position: 60% 20%;
+}
+
 @font-face {
   font-family: "Geist";
   src: url("./fonts/geist-latin-wght-normal.woff2") format("woff2");

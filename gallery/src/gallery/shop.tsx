@@ -57,14 +57,14 @@ function print(plate: Plate, about: string, { out = [] as string[], sale = 0, al
 }
 
 export const PRODUCTS: Product[] = [
-  print(OPEN_WATER, "Deep blue water in long ripples, the first plate of the series. Printed on 310 gsm cotton rag."),
-  print(DUSK_TIDE, "The same water at dusk, violet with pink light on the crests.", { sale: 0.25 }),
-  print(SILK, "Grey folds like slow water, soft light running across them.", { out: ["A1 / Walnut", "A1 / White"] }),
-  print(RED_SUN, "A red sun fading to pale pink, low over a white ground.", { out: ["A3 / Black"] }),
-  print(SPRIG, "A sprig of pale buds on a rust stem. A photogram, printed at the size it was made."),
-  print(GRAPHITE, "Fine graphite lines curling across off-white paper."),
-  print(BUDS, "A dark stem forking into two buds, on pale paper. The one upright plate."),
-  print(BLUE_HOUR, "A sphere going from orange to blue against a navy sky. Back in the spring.", { allOut: true }),
+  print(OPEN_WATER, "A teal sea with one cream wave across it, the first painting of the series. Printed on 310 gsm cotton rag."),
+  print(DUSK_TIDE, "The sea at dusk, in violet and pink under a peach sky.", { sale: 0.25 }),
+  print(SILK, "Soft strokes of lilac, blue and cream, with one coral streak.", { out: ["A1 / Walnut", "A1 / White"] }),
+  print(RED_SUN, "A red sun sinking behind a band of pink, above dark green waves.", { out: ["A3 / Black"] }),
+  print(SPRIG, "Orange strokes rising out of green leaves, on pale green."),
+  print(GRAPHITE, "A grey ribbon of paint looped like a figure eight, with one orange dab."),
+  print(BUDS, "Two buds, one crimson and one peach. The one upright painting."),
+  print(BLUE_HOUR, "A crescent moon over the sea at the end of the day. Back in the spring.", { allOut: true }),
 ];
 
 export const PLATES: Record<string, Plate> = Object.fromEntries(
@@ -102,7 +102,7 @@ export const CART_SEED: CartItem[] = [
 export function PrintCover({ plate, frame, alt = "" }: { plate: Plate; frame?: string; alt?: string }) {
   const wood = frame ? frameColor(frame) : undefined;
   return (
-    <div className="grid size-full place-items-center bg-surface-2" style={{ padding: "13% 11%" }} role={alt ? "img" : undefined} aria-label={alt || undefined}>
+    <div className="grid size-full place-items-center bg-surface-2" style={{ padding: "7%" }} role={alt ? "img" : undefined} aria-label={alt || undefined}>
       <div
         className="w-full shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_12%,transparent)]"
         style={{ backgroundColor: wood, padding: wood ? "4%" : 0 }}

@@ -204,8 +204,11 @@ const SITE = {
   line: "Light, made to measure.",
 };
 
-/** The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper joins it. */
-export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string };
+/**
+ * The picture on the site's preview, yours to serve. It sits on pale paper in every theme, so a picture on that paper
+ * joins it. A picture with another ground gives it as `ground`, a pale colour of its own that the words still read on.
+ */
+export type AgentPicture = { src: string; srcSet?: string; width: number; height: number; alt: string; ground?: string };
 
 const PictureContext = createContext<AgentPicture | undefined>(undefined);
 
@@ -943,9 +946,10 @@ const PAPER = {
 function Picture({ className }: { className: string }) {
   const picture = useContext(PictureContext);
   if (!picture) return null;
+  const { ground: _ground, ...image } = picture;
   return (
     <img
-      {...picture}
+      {...image}
       sizes="(min-width: 56rem) 36rem, 100vw"
       /* A picture that does not load leaves the paper and the words, not a broken frame. */
       onError={(e) => (e.currentTarget.hidden = true)}
@@ -954,10 +958,17 @@ function Picture({ className }: { className: string }) {
   );
 }
 
+/** The paper, or the picture's own ground where it names one. */
+function usePaper() {
+  const ground = useContext(PictureContext)?.ground;
+  return ground ? { ...PAPER, background: ground } : PAPER;
+}
+
 /** The preview. The words and the picture each have their own cell, so nothing crosses the words at any size. */
 function Site() {
+  const paper = usePaper();
   return (
-    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={PAPER}>
+    <div dir="ltr" lang="en" className="h-full w-full overflow-y-auto forced-color-adjust-none [container-type:size]" style={paper}>
       <figure
         aria-label={`Preview of the ${SITE.name} site`}
         className="m-0 grid min-h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-cols-[auto_minmax(0,1fr)] [@container(min-aspect-ratio:1/1)]:grid-rows-[auto_minmax(0,1fr)]"
@@ -988,9 +999,10 @@ const filesWords = (n: number) => `${sentence(inWords(n))} ${n === 1 ? "file" : 
 
 /** The work when a phone's panel is up: the preview as a strip, or the files as one line. */
 function Strip({ stage, changed }: { stage: Stage; changed: number }) {
+  const paper = usePaper();
   if (stage !== "site") return <p className="m-0 rounded-surface bg-surface-2 px-5 py-4 text-body text-fg-muted">{filesWords(changed)}</p>;
   return (
-    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={PAPER}>
+    <figure dir="ltr" lang="en" aria-label={`Preview of the ${SITE.name} site`} className="m-0 flex min-h-20 overflow-hidden rounded-surface forced-color-adjust-none" style={paper}>
       <figcaption className="min-w-0 flex-1 self-center px-5 py-3 text-h3 leading-tight!">
         <span className="block max-w-[6em]">{SITE.line}</span>
       </figcaption>

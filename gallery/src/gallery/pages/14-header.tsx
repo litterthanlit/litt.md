@@ -708,13 +708,13 @@ function useSiteRouter(initial: string) {
 const LATEST = [
   { name: "Open water", note: "4 min read" },
   { name: "Dusk tide", note: "3 min read" },
-  { name: "Notes on a slow shutter", note: "6 min read" },
+  { name: "Notes on a slow brush", note: "6 min read" },
   { name: "A red sun in March", note: "2 min read" },
 ];
 const SERIES_LIST = [
   ["Spring series", "Six pictures from the coast, one a week since March."],
   ["The garden", "Buds, rust and rain, from the back door."],
-  ["Pencil studies", "The tide line drawn before it was photographed."],
+  ["Pencil studies", "The tide line drawn before it was painted."],
 ];
 const ISSUES = [
   ["Issue 14, the last of the spring series", "Fri 21 Nov"],
@@ -781,7 +781,7 @@ function SitePage() {
       <div data-section="/about" className="grid max-w-[46ch] gap-4">
         <h3 className="text-h3 text-fg">About</h3>
         <p className="text-reading text-fg-muted">
-          I walk the same mile of coast most mornings and photograph what the tide leaves. Write back any time.
+          I walk the same mile of coast most mornings and paint what the tide leaves. Write back any time.
         </p>
         <p className="text-small text-fg-subtle">hello@example.com</p>
       </div>

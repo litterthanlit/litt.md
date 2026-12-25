@@ -100,7 +100,7 @@ const PRODUCT: Product = {
   title: "Red sun",
   vendor: "Field studies",
   description:
-    "A red sun fading to pale pink, low over a white ground under a brown sky. Made in the studio's Brand Playground, then printed on 310 gsm cotton rag with archival pigment inks.",
+    "A red sun fading to pale pink, low over a white ground under a brown sky. Painted in the studio, then printed on 310 gsm cotton rag with archival pigment inks.",
   images: [
     picture(FRAMES[1]!),
     { src: bare(RED_SUN), alt: "Red sun, the print alone: a red sun fading to pink over a pale ground", width: 1200, height: 1500 },
