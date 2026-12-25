@@ -242,6 +242,18 @@ function layout(width: number, height: number, labels: string[], series: ChartSe
   };
 }
 
+/** The large value over the plot. `pointed`: it is the category under the pointer or the keys, not the latest. `several`: the first of several series, not all there is. */
+export type ChartFigureProps = { value: string; at: string; pointed: boolean; several: boolean };
+
+function PressFigure({ value, at }: ChartFigureProps) {
+  return (
+    <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
+      <span className="text-figure-lg tabular-nums text-fg">{value}</span>
+      <span className="text-small text-fg-subtle">{at}</span>
+    </p>
+  );
+}
+
 /** The container's width, measured before paint and kept current. 0 until the first measure. */
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -364,6 +376,7 @@ function ChartCore({
   const empty = n === 0 || series.length === 0;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
   const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody, plain: ChartPlainBody, matte: ChartMatteBody });
+  const Figure = byWorld(body, { press: PressFigure, device: ChartDeviceFigure });
   const marks = bars ? (
     <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} enter={enter} />
   ) : kind === "stack" ? (
@@ -380,14 +393,7 @@ function ChartCore({
     <div data-chart={kind} data-body={body} className={"w-full " + className}>
       <div className={"grid gap-1 " + (body === "device" && !many ? "-mb-2" : "mb-4")}>
         <span className="text-small text-fg-subtle">{label}</span>
-        {/* Device names no series by its first alone: several unstacked ones have no one figure. */}
-        {large !== null && body === "device" && (stacked || !many) && <ChartDeviceFigure value={fmt(large)} at={active === null ? undefined : labels[shown!]} />}
-        {large !== null && body !== "device" && (
-          <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
-            <span className="text-small text-fg-subtle">{labels[shown!]}</span>
-          </p>
-        )}
+        {large !== null && <Figure value={fmt(large)} at={labels[shown!]!} pointed={active !== null} several={many && !stacked} />}
       </div>
       {many && !named && <Legend series={series} kind={kind} paint={paint} />}
       <div ref={boxRef} className="relative isolate w-full" style={{ height }}>

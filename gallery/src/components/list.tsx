@@ -23,9 +23,9 @@ import type { ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { byWorld, useExit, useMaterial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
-import { Checkbox } from "@/components/checkbox";
 import { Empty } from "@/components/states";
 import { Tag, type TagStatus } from "@/components/tag";
+import { ProjectPickDeviceBody } from "@/worlds/device/list";
 import { ProjectCover, type CoverName } from "./list-cover";
 
 export type { CoverName } from "./list-cover";
@@ -240,6 +240,24 @@ export type ProjectCardProps = {
   className?: string;
 };
 
+/** The box that selects a card, in the card's corner. */
+export type ProjectPickProps = { name: string; checked: boolean; onCheckedChange: (checked: boolean) => void };
+
+/* The browser's own box. */
+function ProjectPickBox({ name, checked, onCheckedChange }: ProjectPickProps) {
+  return (
+    <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onCheckedChange(e.target.checked)}
+        aria-label={`Select ${name}`}
+        className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+      />
+    </label>
+  );
+}
+
 /**
  * A raised card: no shadow, nothing moves. Hover (instant tier) strengthens the
  * hairline (line to line-strong) and steps the cover fill (surface-2 to
@@ -249,24 +267,9 @@ export type ProjectCardProps = {
  * checkbox sits above it.
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
-  /* Device draws its own latching key; elsewhere the box is the browser's. */
-  const ownBox = byWorld(useMaterial(), { press: false, device: true });
+  const Pick = byWorld(useMaterial(), { press: ProjectPickBox, device: ProjectPickDeviceBody });
   /* A box that nothing listens to could not be ticked, so there is none. */
-  const select = onSelectedChange && ownBox ? (
-    <span className="absolute top-2 right-2 z-10">
-      <Checkbox label={<span className="sr-only">Select {project.name}</span>} checked={selected} onCheckedChange={onSelectedChange} />
-    </span>
-  ) : onSelectedChange && (
-    <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
-      <input
-        type="checkbox"
-        checked={selected}
-        onChange={(e) => onSelectedChange(e.target.checked)}
-        aria-label={`Select ${project.name}`}
-        className="size-4 cursor-pointer rounded-control accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-      />
-    </label>
-  );
+  const select = onSelectedChange && <Pick name={project.name} checked={selected} onCheckedChange={onSelectedChange} />;
   return (
     <article
       data-depth-part="list"

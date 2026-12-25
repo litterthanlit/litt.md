@@ -19,7 +19,7 @@
  *   Device switches where it stands).
  */
 import { useId, type ReactNode } from "react";
-import type { ChartBodyProps } from "@/components/chart";
+import type { ChartBodyProps, ChartFigureProps } from "@/components/chart";
 
 const PITCH = 6; // a dot and the gap after it
 const DOT = 2; // a dot's radius
@@ -30,7 +30,9 @@ const PLUS: [number, number][] = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
  * The reading, under the chart's title: the number large and its unit small beside it, and the category it belongs to in
  * grey while one is under the pointer or the keys. It is the one readout of a single series, so no label covers the trace.
  */
-export function ChartDeviceFigure({ value, at }: { value: string; at?: string }) {
+export function ChartDeviceFigure({ value, at, pointed, several }: ChartFigureProps) {
+  /* Several unstacked series have no one figure, so none is named by its first. */
+  if (several) return null;
   const [, number, unit] = /^([+−-]?[$€£]?\d(?:[\d.,]*\d)?)\s*(\D*)$/.exec(value) ?? [];
   return (
     <p aria-hidden="true" data-part="figure" className="m-0 flex flex-wrap items-baseline gap-x-3">
@@ -38,7 +40,7 @@ export function ChartDeviceFigure({ value, at }: { value: string; at?: string })
         {number ?? value}
         {unit && <span className="ms-1 text-h1 font-normal text-fg-muted">{unit}</span>}
       </span>
-      {at && <span className="text-small text-fg-muted">{at}</span>}
+      {pointed && <span className="text-small text-fg-muted">{at}</span>}
     </p>
   );
 }
