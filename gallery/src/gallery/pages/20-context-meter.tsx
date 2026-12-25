@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ContextMeter } from "@/components/context-meter";
+import { useMaterial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { useCrewTask } from "../crew-task";
 import { useSelfRun } from "../self-run";
@@ -79,18 +80,18 @@ function CompactDemo() {
   return <ContextMeter sources={sources} limit={1000000} onCompact={() => setSources((all) => all.map((s) => (s.name === "Tools" || s.name === "Conversation" ? { ...s, tokens: Math.round(s.tokens * 0.35) } : s)))} />;
 }
 
+const FULL = [
+  { name: "Files", tokens: 530000 },
+  { name: "Conversation", tokens: 240000 },
+  { name: "Tools", tokens: 90000 },
+  { name: "Other", tokens: 50000 },
+];
+
 function FullDemo() {
-  return (
-    <ContextMeter
-      limit={1000000}
-      sources={[
-        { name: "Files", tokens: 530000 },
-        { name: "Conversation", tokens: 240000 },
-        { name: "Tools", tokens: 90000 },
-        { name: "Other", tokens: 50000 },
-      ]}
-    />
-  );
+  const [sources, setSources] = useState(FULL);
+  /* Matte asks "Sum it up?", so there it has something to call. */
+  const matte = useMaterial() === "matte";
+  return <ContextMeter limit={1000000} sources={sources} onCompact={matte ? () => setSources((all) => all.map((s) => ({ ...s, tokens: Math.round(s.tokens * 0.35) }))) : undefined} />;
 }
 
 export default function ContextMeterPage() {
@@ -102,7 +103,7 @@ export default function ContextMeterPage() {
       <Stage title="Compact" code="CompactDemo" caption="Compact is the caller's to run: here it folds the tools and the conversation to a third.">
         <CompactDemo />
       </Stage>
-      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full beside an amber triangle.">
+      <Stage title="Nearly full" code="FullDemo" caption="Past 90% it says Nearly full with an amber triangle.">
         <FullDemo />
       </Stage>
     </Page>

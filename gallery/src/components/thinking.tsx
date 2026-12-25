@@ -22,7 +22,8 @@
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronRightIcon } from "@/components/icons";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
+import { THINKING_MATTE } from "@/worlds/matte/thinking";
 
 export type ThinkingProps = {
   /** True while the agent is thinking. The line reads "Thinking" and the reasoning is open; when it turns false the line reads "Thought" and folds closed. */
@@ -37,11 +38,14 @@ export type ThinkingProps = {
   className?: string;
 };
 
+const PLAIN_LOOK: { active: string; Mark?: () => ReactNode } = { active: "text-fg " };
+
 /** The agent's reasoning as a disclosure: one grey word, and the reasoning folded under it. Open while the agent thinks, closed once it has, and always the reader's to toggle. */
 export function Thinking({ active = false, open: openProp, onOpenChange, children, className = "" }: ThinkingProps) {
   const uid = useId();
   const bodyId = `${uid}-body`;
   const { coarse } = useDevice();
+  const look = byWorld(useMaterial(), { press: PLAIN_LOOK, matte: THINKING_MATTE });
 
   const controlled = openProp !== undefined;
   const [innerOpen, setInnerOpen] = useState(active);
@@ -94,14 +98,18 @@ export function Thinking({ active = false, open: openProp, onOpenChange, childre
           "group inline-flex max-w-full cursor-pointer items-center gap-2 rounded-control text-small font-normal select-none " +
           "matter-press [-webkit-tap-highlight-color:transparent] " +
           "pointer-coarse:h-control-md " +
-          (active ? "text-fg " : "text-fg-subtle hover:text-fg-muted pointer-coarse:active:text-fg-muted ") +
+          (active ? look.active : "text-fg-subtle hover:text-fg-muted pointer-coarse:active:text-fg-muted ") +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (coarse ? "h-control-md" : "h-control-sm")
         }
       >
-        <ChevronRightIcon
-          className={"shrink-0 transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "rotate-0")}
-        />
+        {active && look.Mark ? (
+          <look.Mark />
+        ) : (
+          <ChevronRightIcon
+            className={"shrink-0 transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "rotate-0")}
+          />
+        )}
         <span className="min-w-0 truncate">{active ? "Thinking" : "Thought"}</span>
       </button>
 

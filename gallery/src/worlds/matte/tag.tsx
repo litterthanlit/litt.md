@@ -1,17 +1,18 @@
 /**
- * Tag, Matte's body: a status is a grey chip with a 6px dot in the status's colour and the word in the ink (R5: the
- * word says it, the dot only sits beside it); a plain label is the same chip without a dot, 28px tall at a 10px corner
+ * Tag, Matte's body: a status is a grey chip with its 14px mark, one of the set every Matte part uses (green check, red
+ * cross, yellow triangle, empty ring), and the word in the ink (R5: the word says it, the mark only sits beside it); a
+ * plain label is the same chip without a mark, 28px tall at a 10px corner
  * (a chip, never a pill). The grey is the ink at 6%, so a chip
  * stays a chip on white paper and on Matte's grey ground alike. A removable tag's × sits last and shows when reached for. Forced colors drops fills, so a
- * chip keeps a border and the dot takes the text color.
+ * chip keeps a border and the mark takes the text color.
  */
+import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import type { TagBodyProps, TagStatus } from "@/components/tag";
 
-const DOT: Record<TagStatus, string> = {
-  success: "bg-success-mark",
-  warning: "bg-warning-mark",
-  danger: "bg-danger-mark",
-  neutral: "bg-fg-muted",
+const MARK: Record<Exclude<TagStatus, "warning">, { status: StepStatus; tone: string }> = {
+  success: { status: "done", tone: "text-done-mark" },
+  danger: { status: "failed", tone: "text-danger-mark" },
+  neutral: { status: "pending", tone: "text-fg-subtle" },
 };
 /** Matte: a chip with a dot and the word for a status, a chip for a label. */
 export function TagMatteBody({ status, label, remove, rest, className }: TagBodyProps) {
@@ -22,8 +23,10 @@ export function TagMatteBody({ status, label, remove, rest, className }: TagBody
       className={"group/tag inline-flex h-7 max-w-full shrink-0 items-center whitespace-nowrap rounded-[calc(var(--radius-control)-4px)] text-small forced-colors:border " + shape + " " + className}
       {...rest}
     >
-      {status && (
-        <span aria-hidden="true" data-status-mark="" className={"size-1.5 shrink-0 rounded-pill forced-colors:[forced-color-adjust:none] forced-colors:bg-[CanvasText] " + DOT[status]} />
+      {status === "warning" ? (
+        <WarningIcon size={14} data-status-mark="" className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+      ) : (
+        status && <StatusIcon status={MARK[status].status} size={14} data-status-mark="" className={"shrink-0 forced-colors:text-[CanvasText] " + MARK[status].tone} />
       )}
       {label}
       {remove}

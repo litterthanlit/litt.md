@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Approval, type ApprovalAnswer } from "@/components/approval";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { BUILDER } from "../crew-task";
+import { useMaterial } from "@/motion";
 import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
@@ -41,9 +42,14 @@ export const docs: PageDocs = {
   ],
 };
 
+const RISKY = { command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" };
+/* Matte asks in plain words and says what it may touch in chips. */
+const RISKY_MATTE = { command: "npm run db:migrate", question: "Update the database?", touches: [{ label: "Production", risk: true }, { label: "Can't be undone" }] };
+
 function ApprovalDemo() {
   const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
-  return <Approval request={{ command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" }} agent={BUILDER} answer={answer} onAnswer={setAnswer} />;
+  const request = useMaterial() === "matte" ? RISKY_MATTE : RISKY;
+  return <Approval request={request} agent={BUILDER} answer={answer} onAnswer={setAnswer} />;
 }
 
 function SafeDemo() {
@@ -55,9 +61,10 @@ function ApprovalTile() {
   /* The wall's tile holds no accent fill (R6), so it shows the asks already answered, alternating between outcomes. */
   const [answer, setAnswer] = useState<ApprovalAnswer | null>("once");
   const self = useSelfRun((n) => setAnswer(n % 2 === 0 ? "always" : "once"), { every: 2400, first: 1600 });
+  const request = useMaterial() === "matte" ? RISKY_MATTE : RISKY;
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <Approval request={{ command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" }} agent={BUILDER} answer={answer} onAnswer={setAnswer} />
+      <Approval request={request} agent={BUILDER} answer={answer} onAnswer={setAnswer} />
     </div>
   );
 }

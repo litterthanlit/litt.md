@@ -51,7 +51,8 @@ import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { ArrowDownIcon, CheckIcon, CopyIcon, RetryIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice, useExit, useTransition } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useTransition } from "@/motion";
+import { MessageMatteTurn } from "@/worlds/matte/message";
 
 /* ----------------------------------------------------------------- conversation */
 
@@ -247,6 +248,15 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   className?: string;
 };
 
+function MessagePressTurn({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
+}
+
+/** The turn's column: the person's to the end, the agent's as its world draws it. */
+function Turn({ person, agent: Agent, children }: { person: boolean; agent: (props: { children: ReactNode }) => ReactNode; children: ReactNode }) {
+  return person ? <div className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
+}
+
 /**
  * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in an ink bubble on the right.
  * The person's own turn scrolls the Conversation to the foot when it arrives.
@@ -255,6 +265,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
   const conversation = useContext(ConversationContext);
   const headingId = useId();
   const { compact, coarse } = useDevice();
+  const AgentTurn = byWorld(useMaterial(), { press: MessagePressTurn, matte: MessageMatteTurn });
 
   /* A turn that mounts with the Conversation is history. One that arrives later is new, and the person's own scrolls to the foot (nothing fades in). */
   const [fresh] = useState(() => conversation?.mounted.current ?? false);
@@ -291,7 +302,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
       className={`group/turn ${className}`}
     >
       <TurnContext value={turn}>
-        <div className={person ? "flex flex-col items-end gap-3" : "flex flex-col gap-3 text-body text-fg-muted"}>
+        <Turn person={person} agent={AgentTurn}>
           {named ? (
             <div className={`flex items-center gap-2 ${person ? "justify-end" : ""}`}>
               <Avatar name={name} size="sm" aria-hidden />
@@ -346,7 +357,7 @@ export function Message({ from = "agent", name, streaming = false, error, onRetr
               )}
             </>
           )}
-        </div>
+        </Turn>
       </TurnContext>
     </article>
   );

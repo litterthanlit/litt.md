@@ -5,28 +5,42 @@
  * the primary with ↵. Answering swaps only the action row for the outcome and Undo in the same grid cell; the question
  * stays, muted, so the card still says what was decided and nothing below moves. Undo takes focus.
  */
+import type { ReactNode } from "react";
 import { Button } from "@/components/button";
 import { WarningIcon } from "@/components/icons";
 import { CrewAvatar } from "@/worlds/flat/parallel-agents";
 import type { ApprovalBodyProps } from "@/components/approval";
 
+/** What another world that shares this body may change. Depth changes nothing. */
+export type ApprovalSkin = {
+  /** The title, in place of the question with the command inside it. */
+  title?: ReactNode;
+  /** What stands between the title and the line on who asked. */
+  more?: ReactNode;
+  /** Ids in `more` that describe every answer. */
+  moreId?: string;
+};
+
+const DEPTH: ApprovalSkin = {};
+
 /** Depth: the asking paper, an agent's question in ink and its answer swapped in where the buttons were. */
 export function ApprovalFlatBody({
-  className, label, before, command, after, risk, riskId, agent, agentLabel, answer, outcome, allowRef, undoRef, decide, onKeyDown, status,
-}: ApprovalBodyProps) {
-  const description = risk ? riskId : undefined;
+  className, label, before, command, after, risk, riskId, agent, agentLabel, answer, outcome, allowRef, undoRef, decide, onKeyDown, status, skin = DEPTH, "data-body": as,
+}: ApprovalBodyProps & { skin?: ApprovalSkin; "data-body"?: "matte" }) {
+  const description = [skin.moreId, risk ? riskId : undefined].filter(Boolean).join(" ") || undefined;
   const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1";
 
   return (
     <div
-      data-body="flat" data-part="paper" data-depth-part="approval"
+      data-body="flat" {...(as && { "data-body": as })} data-part="paper" data-depth-part="approval"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
       className={"matter-paper w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
     >
       <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-responsive) ease-responsive " + (answer ? "text-fg-muted" : "")}>
-        {before}<code className="font-mono">{command}</code>{after}
+        {skin.title ?? <>{before}<code className="font-mono">{command}</code>{after}</>}
       </h3>
+      {skin.more}
       <p className="mt-1 text-small text-fg-muted">
         {risk && (
           <span id={riskId}>

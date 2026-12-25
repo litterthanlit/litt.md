@@ -6,7 +6,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Crew
 **Loud:** the agent that needs you.
-- What needs you goes first, on the paper itself, with no fill: its question and its own Deny / Allow.
+- What needs you goes first, on the paper itself, with no fill (Matte: a pale yellow tint behind the first one only): its question and its own Deny / Allow.
 - Two or more asking stack, oldest first, split by a hairline. Only the first Allow is primary.
 - The others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
 - Rest: one line, "Four agents working". It opens to the rows.
