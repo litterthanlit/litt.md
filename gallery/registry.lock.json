@@ -156,7 +156,7 @@
     },
     "context-meter": {
       "version": "2027.03.18",
-      "hash": "4d39abf7f91ba41f"
+      "hash": "ff4292d445178fcc"
     },
     "curve-editor": {
       "version": "2027.03.18",
@@ -2964,7 +2964,7 @@
     },
     "rack-context-meter": {
       "version": "2027.03.18",
-      "hash": "cc2b588b95a22abc"
+      "hash": "e5ae9a2950c650d2"
     },
     "rack-curve-editor": {
       "version": "2027.03.18",
