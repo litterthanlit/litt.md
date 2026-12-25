@@ -32,7 +32,7 @@ import { Button } from "@/components/button";
 import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice } from "@/motion";
+import { useDevice, useMaterial } from "@/motion";
 
 /** Where an agent's run stands. "needs-you" is a run waiting on the person: an approval, a question. */
 export type RunStatus = "running" | "needs-you" | "done" | "failed" | "stopped";
@@ -138,6 +138,12 @@ const ROW =
 /** The action's column. Every row keeps it while the list has actions, so nothing shifts when one shows. */
 const ROOM = "pr-10 pointer-coarse:pr-13 group-data-coarse/runs:pr-13";
 
+/* Press keeps the column for the title until the action is reached for. */
+const ROOM_ON_REACH = "group-hover/run:pr-10 group-focus-within/run:pr-10 pointer-coarse:pr-13 group-data-coarse/runs:pr-13";
+
+/* And the percent keeps no column until then. */
+const PERCENT_ON_REACH = " hidden group-hover/run:block group-focus-within/run:block pointer-coarse:block group-data-coarse/runs:block";
+
 const ACTION_SLOT =
   "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
   "group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100";
@@ -152,6 +158,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
   const id = useId();
   const labelId = `${id}-label`;
   const { coarse } = useDevice();
+  const material = useMaterial();
   const [filter, setFilter] = useState<Filter>("all");
 
   const seen = new Set<string>();
@@ -254,7 +261,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (onAction ? " " + ROOM : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]"),
+            className: ROW + (onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]"),
           };
           const content = (
             <>
@@ -277,7 +284,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
                 )}
               </span>
               {percent !== null && (
-                <span aria-hidden="true" className={"self-center text-caption font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + lit}>
+                <span aria-hidden="true" className={"self-center text-caption font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + (material === "press" ? PERCENT_ON_REACH : "") + lit}>
                   {percent}%
                 </span>
               )}
