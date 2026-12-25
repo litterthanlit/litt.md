@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
@@ -104,7 +105,9 @@ export const docs: PageDocs = {
 
 /** A status as a Tag: the word in the status color. Color never carries the status alone. */
 function Status({ tone, children }: { tone: "success" | "warning" | "neutral"; children: string }) {
-  return <Tag status={tone}>{children}</Tag>;
+  /* In Matte yellow means something needs you: a review and a sent invoice are under way, so blue. */
+  const matte = useMaterial() === "matte";
+  return <Tag status={matte && (children === "In review" || children === "Sent") ? "info" : tone}>{children}</Tag>;
 }
 
 type Site = {

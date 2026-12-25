@@ -6,7 +6,7 @@
  * Text spacing follows foundations.md (Type, Text spacing).
  */
 import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
-import { DeviceProvider, StillMotion, useFun, useMotionDial, type Tier } from "@/motion";
+import { DeviceProvider, StillMotion, useFun, useMaterial, useMotionDial, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
@@ -521,15 +521,35 @@ const stayPut = (e: MouseEvent) => {
   if (e.target instanceof Element && e.target.closest("a[href]")) e.preventDefault();
 };
 
+/* Matte sets an app as a white window on a grey mat: the mat, then the window on it, whose corner is the mat's less the gap. */
+export const MAT = "rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-3";
+export const MAT_WINDOW =
+  "in-[[data-material=matte]]:rounded-well in-[[data-material=matte]]:shadow-[0_0_0_1px_var(--line)] " +
+  "sm:in-[[data-material=matte]]:rounded-[calc(var(--radius-surface)-0.75rem)]"; // matter-allow: the mat's corner less its 12px gap, so the two share one centre
+
 /**
  * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
  * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
  * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
- * page keeps its one main and h1.
+ * page keeps its one main and h1. `window` is for a screen that paints its own white: under Matte it sits on the
+ * mat instead.
  */
-export function AppFrame({ label, phone = false, bare = false, className = "", children }: { label: string; phone?: boolean; bare?: boolean; className?: string; children: ReactNode }) {
-  const frame = (
+export function AppFrame({ label, phone = false, bare = false, window = false, className = "", children }: { label: string; phone?: boolean; bare?: boolean; window?: boolean; className?: string; children: ReactNode }) {
+  const inset = useMaterial() === "matte" && window;
+  const frame = inset ? (
+    <div data-screen-frame={phone ? "phone" : ""} className={MAT + " flex h-176 w-full flex-col " + className}>
+      <div
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        onClickCapture={stayPut}
+        className={MAT_WINDOW + " min-h-0 w-full flex-1 overflow-y-auto overscroll-contain bg-surface-1 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"}
+      >
+        <Framed>{children}</Framed>
+      </div>
+    </div>
+  ) : (
     <div
       role="region"
       aria-label={label}

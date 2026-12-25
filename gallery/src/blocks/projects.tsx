@@ -76,9 +76,9 @@ export function useProjects() {
 }
 
 /** What every empty search says, and the way back. */
-export function NoMatch({ query, onClear }: { query: string; onClear: () => void }) {
+export function NoMatch({ query, onClear, bare }: { query: string; onClear: () => void; bare?: boolean }) {
   return (
-    <Empty search title={`No project matches “${query.trim()}”.`} action={<Button size="sm" onClick={onClear}>Clear search</Button>}>
+    <Empty search bare={bare} title={`No project matches “${query.trim()}”.`} action={<Button size="sm" onClick={onClear}>Clear search</Button>}>
       Search looks at names, clients and tags.
     </Empty>
   );
