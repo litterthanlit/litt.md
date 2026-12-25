@@ -116,7 +116,7 @@ export default function UsagePage() {
         title="Near the limit"
         tier="expressive"
         code="NearLimitDemo"
-        caption={matte ? "The words carry it: 6% left, and when there is more. The number stays in ink, because running low is not an error." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
+        caption={matte ? "A yellow triangle stands before the words, and the words carry it: 6% left, and when there is more. The parts keep their colours, so you still see what used it. At nothing left it says Full and the triangle is red." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
       >
         <NearLimitDemo />
       </Stage>
