@@ -6,6 +6,9 @@
  */
 import { pages, type PageEntry } from "./registry";
 import { BLOCK_CATEGORIES, SCREEN_CATEGORIES, isScreen } from "./sections";
+import { COMPONENT_GROUPS, componentGroup } from "./groups";
+
+export { COMPONENT_GROUPS, componentGroup, isCoreComponent, type ComponentGroup } from "./groups";
 
 export type CatalogSection = "components" | "blocks" | "screens" | "instruments";
 
@@ -57,13 +60,6 @@ export const SECTION_LABELS: Record<CatalogSection, string> = {
   instruments: "Instruments",
 };
 
-/**
- * The ten groups of the Components section, in the order the names list shows them. The list, ⌘K, the breadcrumb's
- * sections and Previous and Next all read them through part-index.ts, so a group has one name everywhere.
- */
-export const COMPONENT_GROUPS = ["Actions", "Inputs", "Selection", "Overlays", "Navigation", "Layout", "Data", "Charts", "Commerce", "AI & Agents"] as const;
-export type ComponentGroup = (typeof COMPONENT_GROUPS)[number];
-
 const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
   components: COMPONENT_GROUPS,
   blocks: ["Status & Activity"],
@@ -100,70 +96,6 @@ const SURFACES_MOTION_IDS = new Set([
   "reaction-bar",
   "env-switch",
 ]);
-
-/**
- * Parts that live in Instruments and not in the core Components list: they stay installable and keep their pages, but the
- * names list's Components section and a world's Components index leave them out (the Instruments page and section hold them).
- */
-const MOVED_TO_INSTRUMENTS: ReadonlySet<string> = new Set([
-  "memory-bank",
-  "schedule-deck",
-  "file-browser",
-  "event-tape",
-  "click-wheel",
-  "seven-segment",
-  "knob",
-  "fader",
-  "pad",
-  "step-sequencer",
-  "clip-launcher",
-  "device-rack",
-  "vu-meter",
-  "lap-timer",
-  "pursuit-meter",
-  "spring-editor",
-  "curve-editor",
-  "tune",
-  "tune-menu",
-  "agent-throttle",
-  "env-switch",
-  "card-toss",
-  "fling-ruler",
-  "spotlight-card",
-  "dither-card",
-]);
-
-/** Whether a page belongs in the core Components list (the names list's Components section and a world's Components index). */
-export const isCoreComponent = (page: Pick<PageEntry, "id">): boolean => !MOVED_TO_INSTRUMENTS.has(page.id);
-
-/* A page's own group (meta.group) decides where it sits; these few sit elsewhere. */
-const GROUP_TO_COMPONENT_GROUP: Record<string, ComponentGroup> = {
-  Actions: "Actions",
-  Inputs: "Inputs",
-  Selection: "Selection",
-  Overlays: "Overlays",
-  Navigation: "Navigation",
-  Layout: "Layout",
-  Feedback: "Data",
-  Data: "Data",
-  Tools: "Data",
-  Charts: "Charts",
-  Agents: "AI & Agents",
-  Commerce: "Commerce",
-};
-
-const PLACED: Record<string, ComponentGroup> = {
-  "action-bar": "Actions",
-  confirm: "Actions",
-  form: "Inputs",
-  "time-scrubber": "Selection",
-  icons: "Layout",
-  "audio-player": "Layout",
-};
-
-/** The group of the Components section a core part sits in. */
-export const componentGroup = (page: Pick<PageEntry, "id" | "group">): ComponentGroup =>
-  PLACED[page.id] ?? (page.group && GROUP_TO_COMPONENT_GROUP[page.group]) ?? "Layout";
 
 /** Whether a registry page belongs in the component/block/screen/instruments catalog (excludes worlds and wall pages). */
 function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boolean {

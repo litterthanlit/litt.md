@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   summary:
     "What a plan has spent, as one small object: the month's spend as the one loud figure, a grey line that says in words how it changed since last month, one line chart of the month, and under a hairline three quiet facts (runs, tokens, when it resets). It takes each world's material. For an agent, its allowance is one small card of its own.",
   summaryByWorld: {
-    matte: "What a plan has spent as one number on white paper, how it compares in grey words, and one low bar with a colour for each thing it went on. Point at a part, touch it or arrow to it, and the number becomes that part. An agent's allowance is the same card: what is left of the limit that runs out first, when it is full again, and what used the rest.",
+    matte: "What a plan has spent as one number on white paper, how it compares in grey words, and one low bar with a color for each thing it went on. Point at a part, touch it or arrow to it, and the number becomes that part. An agent's allowance is the same card: what is left of the limit that runs out first, when it is full again, and what used the rest.",
   },
   tiers: [],
   block: "usage",
@@ -90,7 +90,7 @@ export default function UsagePage() {
         title="A month's spend"
         size="lg"
         code="UsageDemo"
-        caption={matte ? "Point at a colour or its name and the number becomes that part, while the others fade. From the keyboard the names are one stop: the arrows move between them, and Escape goes back to the month." : "The spend is the one loud figure, with how it changed in grey words under it. The line is the month, one thin data mark with a dot on today, and it has no axes because the figure beside it says the value. Under the hairline, three quiet facts. Nothing moves."}
+        caption={matte ? "Point at a color or its name and the number becomes that part, while the others fade. From the keyboard the names are one stop: the arrows move between them, and Escape goes back to the month." : "The spend is the one loud figure, with how it changed in grey words under it. The line is the month, one thin data mark with a dot on today, and it has no axes because the figure beside it says the value. Under the hairline, three quiet facts. Nothing moves."}
       >
         <UsageDemo />
       </Stage>
@@ -107,7 +107,7 @@ export default function UsagePage() {
         title="An agent's allowance"
         tier="expressive"
         code="AllowanceDemo"
-        caption={matte ? "What is left, not what is used, of the limit that runs out first. This one has a 5-hour limit too, and the week is nearer its end. The grey end of the bar is what is left. Point at a colour for what used it." : "The same plan's quota as one small card, for an agent's tokens: the share used is the one standing figure, with one pill bar and a reset line. Switch between the 5-hour window and the weekly total to watch the percentage digits roll and the bar glide to its new share."}
+        caption={matte ? "What is left, not what is used, of the limit that runs out first. This one has a 5-hour limit too, and the week is nearer its end. The grey end of the bar is what is left. Point at a color for what used it." : "The same plan's quota as one small card, for an agent's tokens: the share used is the one standing figure, with one pill bar and a reset line. Switch between the 5-hour window and the weekly total to watch the percentage digits roll and the bar glide to its new share."}
       >
         <AllowanceDemo />
       </Stage>
@@ -116,7 +116,7 @@ export default function UsagePage() {
         title="Near the limit"
         tier="expressive"
         code="NearLimitDemo"
-        caption={matte ? "A yellow triangle stands before the words, and the words carry it: 6% left, and when there is more. The parts keep their colours, so you still see what used it. At nothing left it says Full and the triangle is red." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
+        caption={matte ? "A yellow triangle stands before the words, and the words carry it: 6% left, and when there is more. The parts keep their colors, so you still see what used it. At nothing left it says Full and the triangle is red." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
       >
         <NearLimitDemo />
       </Stage>

@@ -450,11 +450,11 @@ function Screen({ dir }: { dir: FlatDirection }) {
 
 const ABOUT: Record<FlatDirection, string> = {
   soft:
-    "A · Soft colour. Each kind of thing gets its own pastel as a fill: posts sky, readers lilac, the letter butter, numbers peach, drafts mint. Ink words on every pastel, the ink card kept, more room between things and rounder surfaces (28px).",
+    "A · Soft color. Each kind of thing gets its own pastel as a fill: posts sky, readers lilac, the letter butter, numbers peach, drafts mint. Ink words on every pastel, the ink card kept, more room between things and rounder surfaces (28px).",
   pops:
-    "B · Colour pops. Today's grey ground and white paper, plus six bright hues, one per object: each reader's avatar, a topic's dot, an icon's chip, the chart's bars, the empty state's drawing. Black words on every pop.",
+    "B · Color pops. Today's grey ground and white paper, plus six bright hues, one per object: each reader's avatar, a topic's dot, an icon's chip, the chart's bars, the empty state's drawing. Black words on every pop.",
   playful:
-    "C · Playful. Chunkier: larger controls, a 40px headline, 32px surfaces and the fun icon set. A colour block behind each section, stickers on the corners, and a springy press (Flat's 0.28 spring) on what a hand presses; tap a reaction.",
+    "C · Playful. Chunkier: larger controls, a 40px headline, 32px surfaces and the fun icon set. A color block behind each section, stickers on the corners, and a springy press (Flat's 0.28 spring) on what a hand presses; tap a reaction.",
 };
 
 /** One direction, light over dark. */
@@ -609,10 +609,10 @@ function ColourTagPicker() {
   return (
     <div className="grid gap-3">
       <fieldset className="flex items-center gap-2">
-        <legend className="pb-3 text-small font-title text-fg">Colour for “Garden notes”</legend>
+        <legend className="pb-3 text-small font-title text-fg">Color for “Garden notes”</legend>
         {PICKABLE.map((p) => (
           <label key={p} data-swatch="" data-on={pick === p || undefined} style={popVar(p)} className="relative grid size-9 cursor-pointer place-items-center rounded-pill has-focus-visible:outline-(length:--focus-width) has-focus-visible:outline-offset-(--focus-gap) has-focus-visible:outline-focus">
-            <input type="radio" name="tag-colour" value={p} checked={pick === p} onChange={() => setPick(p)} aria-label={POP_NAMES[p]} className="sr-only" />
+            <input type="radio" name="tag-color" value={p} checked={pick === p} onChange={() => setPick(p)} aria-label={POP_NAMES[p]} className="sr-only" />
             {pick === p && <FlatIcon name="Check" />}
           </label>
         ))}
@@ -782,7 +782,7 @@ const NEW_PARTS: { name: string; line: string; render: () => ReactNode; wide?: b
   { name: "Reaction bar", line: "A reader answers with a mark. One hue per mark; on, it fills.", render: () => <ReactionBar /> },
   { name: "Sticker and badge", line: "A number or a bit of news, tilted, in one pop.", render: () => <Stickers /> },
   { name: "Mood picker", line: "Five faces, one radio group. The chosen one takes its pop.", render: () => <MoodPicker /> },
-  { name: "Colour tag picker", line: "Give a topic one of the six pops; the tag shows it as its dot.", render: () => <ColourTagPicker /> },
+  { name: "Color tag picker", line: "Give a topic one of the six pops; the tag shows it as its dot.", render: () => <ColourTagPicker /> },
   { name: "Progress blob", line: "A soft shape that fills as the parts of an issue get done.", render: () => <ProgressBlob /> },
   { name: "Friendly empty state", line: "A small drawing in three pops, a sentence and one action.", render: () => <FriendlyEmpty /> },
   { name: "Like heart", line: "A press fills the heart and throws six dots, once, from the hand.", render: () => <LikeHeart /> },
@@ -812,7 +812,7 @@ export function FlatNewParts() {
   return (
     <div data-flat-new-parts="" className="grid gap-6">
       <p className="max-w-[90ch] text-small text-fg-muted">
-        New parts Flat would have and the other worlds would not, drawn in B (colour pops: the grey ground, white paper, one
+        New parts Flat would have and the other worlds would not, drawn in B (color pops: the grey ground, white paper, one
         pop per object, black words on each) with C's springy press on a hand. Canvas only, not registry items. Press them:
         the heart and Send issue 14 throw dots once, from the hand; under reduced motion nothing moves.
       </p>

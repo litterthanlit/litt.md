@@ -3561,6 +3561,7 @@
   --radius-pill: 2px;
   /* Rack casts no soft shadow: what floats is held by a 1px line. */
   --shadow-float: 0 0 0 1px var(--line-strong);
+  --shadow-modal: 0 0 0 1px var(--line-strong);
   --shadow-tooltip: 0 0 0 1px var(--line-control);
   --radius-control: 2px;
   --radius-surface: 6px;

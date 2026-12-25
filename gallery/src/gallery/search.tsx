@@ -18,6 +18,7 @@ import { Button } from "@/components/button";
 import { SearchIcon } from "@/components/icons";
 import { Kbd } from "@/components/kbd";
 import type { Material } from "./look";
+import { SEARCH_KEYS } from "./search-keys";
 
 let loaded: typeof import("./search-menu").default | null = null;
 const load = () => import("./search-menu").then((m) => (loaded = m.default));
@@ -162,7 +163,7 @@ export function useOpenSearch(): () => void {
 
 /**
  * The button that opens search. In the header it is quiet (ghost, sm) and an icon on a phone; on the overview it is a
- * hero action beside Get started, so lg (R9), as a raised block. The ⌘K hint shows where there is a keyboard to press.
+ * hero action beside Get started, so lg (R9), as a raised block. The shortcut hint shows where there is a keyboard to press.
  */
 export function SearchButton({ place }: { place: "header" | "hero" }) {
   const open = useContext(OpenSearch);
@@ -182,7 +183,7 @@ export function SearchButton({ place }: { place: "header" | "hero" }) {
     >
       {place === "hero" ? "Search components" : "Search"}
     
-{coarse ? undefined : <Kbd>⌘K</Kbd>}
+{coarse ? undefined : <Kbd>{SEARCH_KEYS}</Kbd>}
 </Button>
   );
 }

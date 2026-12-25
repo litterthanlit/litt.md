@@ -261,7 +261,7 @@ export default function GaugePage() {
             title: "Card left",
             code: "CardLeftDemo",
             caption:
-              "A storage quota, as the recorder says it: the card's time left at the format it records, in hours and minutes as the recorder's clock reads, not gigabytes. No hue, so the ticks are the ink; on Device colour is a signal, red for REC and orange for a hand on it, and a quantity is neither. The figure reads 3H 12M and a screen reader hears the sentence. Nothing glows and nothing moves.",
+              "A storage quota, as the recorder says it: the card's time left at the format it records, in hours and minutes as the recorder's clock reads, not gigabytes. No hue, so the ticks are the ink; on Device color is a signal, red for REC and orange for a hand on it, and a quantity is neither. The figure reads 3H 12M and a screen reader hears the sentence. Nothing glows and nothing moves.",
           },
           heat: {
             demo: <TachometerDemo />,
