@@ -290,7 +290,7 @@ export function CohortGrid({
 
   const row = (cohort: Cohort, line: string, key: string) => (
     <tr key={key}>
-      <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg " + (heat?.sticky ?? "")}>
+      <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg " + (heat?.sticky(scrolls) ?? "")}>
         {cohort.label}
       </th>
       <td className={bodyCell + " " + line + " text-right " + figures + " text-fg-subtle"}>{groupDigits(cohort.size)}</td>
@@ -323,7 +323,7 @@ export function CohortGrid({
           </caption>
           <thead>
             <tr>
-              <th scope="col" className={headCell + " " + sticky + " " + (heat?.sticky ?? "")}>
+              <th scope="col" className={headCell + " " + sticky + " " + (heat?.sticky(scrolls) ?? "")}>
                 {cohortLabel}
               </th>
               <th scope="col" className={headCell + " text-right"}>

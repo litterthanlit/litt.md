@@ -7,8 +7,8 @@ export const COHORT_HEAT = {
   body: "heat",
   box: "border-transparent! bg-transparent!",
   table: "border-spacing-[3px]! [&_:is(th,td)]:h-9 [&_:is(th,td)]:border-transparent!",
-  /* The pinned column needs the page's own ground under it as the cells scroll behind. */
-  sticky: "bg-canvas!",
+  /* The pinned column needs a ground under it only while there is something to scroll behind it. */
+  sticky: (scrolls: boolean) => (scrolls ? "bg-canvas!" : "bg-transparent!"),
   cell: "forced-colors:border",
   /** The share of ink in a cell, from the grid's smallest value (0) to its largest (1). */
   mix: (t: number) => Math.round(7 + t * 31),
