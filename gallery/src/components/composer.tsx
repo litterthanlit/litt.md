@@ -27,6 +27,10 @@
  *   label. A chip enters on the responsive tier and leaves on the exit token. Removing one moves focus to the next chip, or to
  *   the field.
  * - Disabled lies flat and the field is skipped by Tab. Say why next to it.
+ * - Blocked (`blocked`) is for a message that cannot be sent yet, such as a model that is used up. Nothing greys out: the
+ *   field keeps the words and every control works, only Send is unavailable. Under the composer a warning mark, the reason
+ *   in ink and, if there is one, a button that fixes it. The reason describes the field and Send, and is said once when it
+ *   appears. After the button's press focus goes to the field, or to Send after a tap.
  * - Compact screens: the toolbar's buttons grow to 44px, and a bottom safe-area inset sits under the composer. The caller keeps
  *   it above the on-screen keyboard (useVisibleScreen from @/motion sizes the chat frame).
  * - Bodies (proposals/worlds.md): this file resolves the state once into ComposerBodyProps and FileChipBodyProps and renders
@@ -55,7 +59,7 @@ import {
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
-import { ArrowUpIcon, ChevronDownIcon, FileIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
+import { ArrowUpIcon, ChevronDownIcon, FileIcon, MicIcon, PlusIcon, StopIcon, WarningIcon, XIcon } from "@/components/icons";
 import { Menu, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuSub } from "@/components/menu";
 import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
@@ -241,6 +245,8 @@ export type ComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "c
   onStop?: () => void;
   /** Draws Send and the other primary keys as secondary ones, for a view whose one primary is elsewhere, such as a question waiting for its answer. */
   quiet?: boolean;
+  /** Why the message cannot be sent now, such as "Opus 5.6 is used up until Monday". Only Send is unavailable: the words stay and every control works. `action` is a button under the composer that removes the reason; clear `blocked` when it has. */
+  blocked?: { reason: string; action?: { label: string; onPress: () => void } };
   /** Extra classes for the composer. */
   className?: string;
   /** The underlying <textarea>, for focus or a form library. */
@@ -374,6 +380,7 @@ export function Composer({
   streaming = false,
   onStop,
   quiet: calm = false,
+  blocked,
   className = "",
   ref,
   value: valueProp,
@@ -490,7 +497,32 @@ export function Composer({
   }, [files]);
 
   const trimmed = value.trim();
-  const canSend = !disabled && !streaming && trimmed !== "";
+  const canSend = !disabled && !streaming && !blocked && trimmed !== "";
+
+  /* A reason that arrives is said once, and so is its end. One that is there at the start is read with the field. */
+  const reasonId = `${uid}-reason`;
+  const reason = blocked?.reason;
+  const reasonWas = useRef(reason);
+  /* Where focus goes once the action's own button has left with the reason. */
+  const unblocked = useRef<"field" | "send" | null>(null);
+  useEffect(() => {
+    if (reasonWas.current === reason) return;
+    reasonWas.current = reason;
+    setSaid(reason ?? "Send is available again");
+    const to = unblocked.current;
+    unblocked.current = null;
+    if (reason || !to) return;
+    const button = action.current;
+    if (to === "send" && button && !button.disabled) button.focus();
+    else area.current?.focus();
+  }, [reason]);
+  /* The bodies draw Send, so its description is set here, once for all of them. */
+  useEffect(() => {
+    const button = action.current;
+    if (!button || !reason) return;
+    button.setAttribute("aria-describedby", reasonId);
+    return () => button.removeAttribute("aria-describedby");
+  });
 
   /* The last message sent from here, for Up in an empty field. */
   const last = useRef("");
@@ -687,6 +719,7 @@ export function Composer({
       areaId={areaId}
       area={{
         ...textarea,
+        "aria-describedby": [textarea["aria-describedby"], blocked && reasonId].filter(Boolean).join(" ") || undefined,
         ref: setArea,
         value,
         placeholder,
@@ -744,10 +777,37 @@ export function Composer({
           if (!tapped.current) area.current?.focus();
         },
       }}
+      /* Every body draws `status` last inside its root, so the reason sits under each of them. */
       status={
-        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {said}
-        </div>
+        <>
+          {blocked && (
+            <div data-part="blocked" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 ps-5 pt-2.5">
+              <p className="flex min-w-0 flex-[1_1_14rem] items-center gap-2 text-small text-fg">
+                <WarningIcon size={16} aria-hidden="true" className="shrink-0 text-warning-mark" />
+                <span id={reasonId} className="min-w-0 [overflow-wrap:anywhere]">
+                  {blocked.reason}
+                </span>
+              </p>
+              {blocked.action && (
+                <Button
+                  size={big ? "md" : "sm"}
+                  variant="secondary"
+                  type="button"
+                  className="ms-auto max-w-full"
+                  onClick={(e) => {
+                    unblocked.current = coarse && e.detail > 0 ? "send" : "field";
+                    blocked.action?.onPress();
+                  }}
+                >
+                  {blocked.action.label}
+                </Button>
+              )}
+            </div>
+          )}
+          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {said}
+          </div>
+        </>
       }
     />
       <PopoverPrimitive.Portal container={overlay ?? undefined}>

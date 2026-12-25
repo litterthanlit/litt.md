@@ -17,6 +17,11 @@
  *   Retry, and the caller's own). Put it in the turn's children. It shows on hover and focus-within, always under the last
  *   turn of the Conversation, and always on a coarse pointer, where the buttons grow to 44px. It draws nothing while the turn
  *   streams or has stopped.
+ * - Edit: pass `onEdit` on the person's turn and a pencil stands beside the bubble, shown on hover and focus and always on a
+ *   coarse pointer. It opens the words in a field with Cancel and Send. Enter sends (on touch, Send does) and Esc cancels;
+ *   either way focus goes back to the pencil.
+ * - Rating: pass `onRate` on MessageActions and "Did this help? Yes No" ends the row. An answer replaces the question with
+ *   a quiet thank you, which takes focus, so it is read once. A Retry asks again.
  * - Error: a turn that stopped says so in one line of --danger words with a Retry sm ghost button, in place of the actions.
  *   In Matte a stop the person asked for (`stopped`) is grey: red is for what failed.
  *   The line is an alert when the turn is not inside a Conversation, whose own live region says it stopped.
@@ -50,7 +55,8 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
-import { ArrowDownIcon, CheckIcon, CopyIcon, RetryIcon } from "@/components/icons";
+import { ArrowDownIcon, CheckIcon, CopyIcon, EditIcon, RetryIcon } from "@/components/icons";
+import { Textarea } from "@/components/input";
 import { Tooltip } from "@/components/tooltip";
 import { byWorld, useDevice, useExit, useMaterial, useTransition } from "@/motion";
 import { MessageMatteTurn } from "@/worlds/matte/message";
@@ -245,6 +251,8 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   stopped?: boolean;
   /** Called by the error line's Retry button. Without it the line has no button. */
   onRetry?: () => void;
+  /** For the person's turn: adds an Edit button beside the bubble. Send calls this with the new words; put them in the turn's children and ask again. */
+  onEdit?: (text: string) => void;
   /** The parts of the turn, in order: thinking, a plan, tool calls, a MessageText, then a MessageActions. For the person's turn, the text they wrote (the bubble) and any attachments, which sit above it. */
   children?: ReactNode;
   /** Extra classes for the article. */
@@ -260,11 +268,55 @@ function Turn({ person, agent: Agent, children }: { person: boolean; agent: (pro
   return person ? <div className="flex flex-col items-end gap-3">{children}</div> : <Agent>{children}</Agent>;
 }
 
+/** The person's words back in a field. Send hands them on as they now are, changed or not. */
+function Editor({ text, onCancel, onSend }: { text: string; onCancel: () => void; onSend: (text: string) => void }) {
+  const [draft, setDraft] = useState(text);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const { coarse } = useDevice();
+  const words = draft.trim();
+  const send = () => words && onSend(words);
+  useLayoutEffect(() => {
+    field.current?.focus();
+    field.current?.setSelectionRange(text.length, text.length);
+  }, []);
+  const size = coarse ? "md" : "sm";
+  return (
+    <div data-part="editor" className="grid w-full max-w-[32rem] gap-2">
+      <Textarea
+        ref={field}
+        label={<span className="sr-only">Edit message</span>}
+        rows={2}
+        value={draft}
+        onValueChange={setDraft}
+        onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            onCancel();
+          } else if (e.key === "Enter" && !e.shiftKey && (!coarse || e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            send();
+          }
+        }}
+      />
+      <div className="flex justify-end gap-2">
+        <Button size={size} variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button size={size} variant="primary" disabled={!words} onClick={send}>
+          Send
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in an ink bubble on the right.
  * The person's own turn scrolls the Conversation to the foot when it arrives.
  */
-export function Message({ from = "agent", name, streaming = false, error, stopped = false, onRetry, className = "", children, ...rest }: MessageProps) {
+export function Message({ from = "agent", name, streaming = false, error, stopped = false, onRetry, onEdit, className = "", children, ...rest }: MessageProps) {
   const conversation = useContext(ConversationContext);
   const headingId = useId();
   const { compact, coarse } = useDevice();
@@ -297,6 +349,32 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
   const text = parts.filter((c) => typeof c === "string" || typeof c === "number");
   const attached = parts.filter((c) => typeof c !== "string" && typeof c !== "number");
 
+  const [editing, setEditing] = useState(false);
+  const pencil = useRef<HTMLButtonElement>(null);
+  const edited = useRef(false);
+  useEffect(() => {
+    if (editing || !edited.current) return;
+    edited.current = false;
+    pencil.current?.focus({ preventScroll: true });
+  }, [editing]);
+  const edit = (open: boolean) => {
+    edited.current = true;
+    setEditing(open);
+  };
+
+  const bubble = text.length > 0 && (
+    <div
+      className={
+        "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
+        "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+        "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
+        (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
+      }
+    >
+      {text}
+    </div>
+  );
+
   return (
     <article
       {...rest}
@@ -323,16 +401,35 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
           {person ? (
             <>
               {attached.length > 0 && <div className="flex max-w-full flex-wrap justify-end gap-2">{attached}</div>}
-              {text.length > 0 && (
-                <div
-                  className={
-                    "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-                    "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
-                    "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
-                    (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
-                  }
-                >
-                  {text}
+              {!onEdit || !bubble ? (
+                bubble
+              ) : editing ? (
+                <Editor
+                  text={text.join("")}
+                  onCancel={() => edit(false)}
+                  onSend={(next) => {
+                    edit(false);
+                    onEdit(next);
+                  }}
+                />
+              ) : (
+                <div className="flex items-center justify-end gap-1.5 self-stretch">
+                  <Tooltip content="Edit">
+                    <Button
+                      ref={pencil}
+                      icon={<EditIcon />}
+                      size="sm"
+                      variant="ghost"
+                      aria-label="Edit message"
+                      onClick={() => edit(true)}
+                      data-coarse={coarse ? "" : undefined}
+                      className={
+                        "opacity-0 group-hover/turn:opacity-100 group-focus-within/turn:opacity-100 pointer-coarse:opacity-100 data-coarse:opacity-100 " +
+                        "pointer-coarse:size-control-md data-coarse:size-control-md"
+                      }
+                    />
+                  </Tooltip>
+                  {bubble}
                 </div>
               )}
             </>
@@ -447,6 +544,8 @@ export type MessageActionsProps = {
   copyText?: string;
   /** Called by the Retry button. Without it there is no Retry button. */
   onRetry?: () => void;
+  /** Ends the row with "Did this help? Yes No", and is called with the answer. The question then gives way to a thank you. */
+  onRate?: (helped: boolean) => void;
   /** The group's name for screen readers. */
   label?: string;
   /** Your own buttons, after Copy and Retry: sm ghost icon-only Buttons, each in a Tooltip and with an aria-label. */
@@ -462,7 +561,7 @@ const COPIED_FOR = 2000;
  * The row under a finished agent turn: Copy (it swaps to a check and says "Copied" politely), Retry, and your own buttons.
  * Put it last among a Message's children. It shows under the last turn, on hover and focus under older ones, and always on touch.
  */
-export function MessageActions({ copyText, onRetry, label = "Message actions", children, className = "" }: MessageActionsProps) {
+export function MessageActions({ copyText, onRetry, onRate, label = "Message actions", children, className = "" }: MessageActionsProps) {
   const { coarse } = useDevice();
   const { quiet } = useContext(TurnContext);
   const [copied, setCopied] = useState(false);
@@ -478,6 +577,21 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
     if (!document.activeElement || document.activeElement === document.body) home.current.focus({ preventScroll: true });
     home.current = null;
   }, [quiet]);
+  /* The answer's two buttons leave, so the thanks take the focus, and are read by that alone. */
+  const [rated, setRated] = useState(false);
+  const thanks = useRef<HTMLParagraphElement>(null);
+  const askId = useId();
+  useEffect(() => {
+    if (quiet) setRated(false);
+  }, [quiet]);
+  useEffect(() => {
+    if (rated) thanks.current?.focus({ preventScroll: true });
+  }, [rated]);
+  const rate = (helped: boolean) => {
+    setRated(true);
+    onRate?.(helped);
+  };
+
   const retry = (e: MouseEvent<HTMLButtonElement>) => {
     home.current = e.currentTarget === document.activeElement ? e.currentTarget.closest<HTMLElement>('[role="region"]') : null;
     onRetry?.();
@@ -525,6 +639,28 @@ export function MessageActions({ copyText, onRetry, label = "Message actions", c
         </Tooltip>
       )}
       {children}
+      {onRate &&
+        (rated ? (
+          <p
+            ref={thanks}
+            tabIndex={-1}
+            className="ms-auto flex min-h-control-sm items-center rounded-control text-small text-fg-muted focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+          >
+            Thanks for the feedback
+          </p>
+        ) : (
+          <div role="group" aria-labelledby={askId} className="-me-3.5 ms-auto flex items-center">
+            <span id={askId} className="me-1 text-small text-fg-muted">
+              Did this help?
+            </span>
+            {[true, false].map((helped) => (
+              /* The row makes its icon buttons square under a finger; these two are words. */
+              <Button key={String(helped)} size="sm" variant="ghost" className="min-w-11 w-auto! text-fg!" onClick={() => rate(helped)}>
+                {helped ? "Yes" : "No"}
+              </Button>
+            ))}
+          </div>
+        ))}
       <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {said}
       </span>

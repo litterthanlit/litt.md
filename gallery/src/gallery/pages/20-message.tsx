@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Conversation, Message, MessageActions, MessageText } from "@/components/message";
 import { Empty } from "@/components/states";
@@ -72,8 +72,10 @@ export const docs: PageDocs = {
     [["Tab"], "Moves into the conversation's scrolling region, then through the buttons inside it: an answer's actions, a Retry button, and Jump to latest."],
     [["↑", "↓", "Page Up", "Page Down", "Home", "End"], "Scroll the focused region. Scrolling up stops the following and shows Jump to latest. End, or reaching the foot, starts it again."],
     [["Enter", "Space"], "Presses the focused button: Copy, Retry, Jump to latest or one of yours. Jump to latest moves focus back to the region."],
+    [["Enter", "Shift+Enter", "Escape"], "While you edit a message: Enter sends, Shift and Enter is a new line, and Escape cancels. Focus goes back to Edit."],
   ],
   a11y: [
+    "With onEdit, the person's turn has a button named \"Edit message\", reachable by Tab and always shown under a finger. With onRate, Yes and No sit in a group named \"Did this help?\"; after an answer the thanks take focus and are read once.",
     "The conversation is a landmark region named by its label, and it takes focus so a keyboard can scroll it. It is aria-busy while busy is on.",
     "Each turn is an article named by its heading: \"You\", or the agent's name. The heading is visually hidden unless you pass a name, and then the name is the heading, and its Avatar is hidden from assistive tech because the name is written beside it. The heading is an h3, so offset the headings your markdown renderer produces to sit below it.",
     "A polite live region says \"Matter is answering\" when busy turns on and \"Matter answered\" when it turns off, or \"Matter stopped answering\" when a turn reports an error. The words never reach it, so a screen reader is not read to while the answer streams. Read the answer by moving to it.",
@@ -215,9 +217,9 @@ function Frame({ className = "", children }: { className?: string; children: Rea
 const WORD_MS = 60;
 
 /** A finished turn whose Retry writes the answer again, a word at a time, as a model would. */
-function Turn({ blocks, name, busy = false }: { blocks: Block[]; name?: string; busy?: boolean }) {
+function Turn({ blocks, name, busy = false, fresh = false, onRate }: { blocks: Block[]; name?: string; busy?: boolean; fresh?: boolean; onRate?: (helped: boolean) => void }) {
   const count = total(blocks);
-  const [shown, setShown] = useState<number>();
+  const [shown, setShown] = useState<number | undefined>(fresh ? 1 : undefined);
   const again = shown !== undefined && shown < count;
   useEffect(() => {
     if (!again) return;
@@ -227,7 +229,7 @@ function Turn({ blocks, name, busy = false }: { blocks: Block[]; name?: string; 
   return (
     <Message name={name} streaming={busy || again}>
       <Answer blocks={again ? reveal(blocks, shown) : blocks} />
-      <MessageActions copyText={markdownOf(blocks)} onRetry={() => setShown(1)} />
+      <MessageActions copyText={markdownOf(blocks)} onRetry={() => setShown(1)} onRate={onRate} />
     </Message>
   );
 }
@@ -246,6 +248,39 @@ function ThreadDemo() {
           Move it to Geist and run the build again.
         </Message>
         <Turn blocks={DONE} />
+      </Conversation>
+    </Frame>
+  );
+}
+
+/** A thread where the person's words can be edited and sent again, and the latest answer asks if it helped. */
+function EditThreadDemo({ label = "Halo build thread", className = "max-w-2xl" }: { label?: string; className?: string }) {
+  const answers = [ANSWER.slice(0, 2), DONE];
+  const [asked, setAsked] = useState(["Why did the Halo site build fail this morning?", "Move it to Geist and run the build again."]);
+  /* How often each was sent again, and the answer now being written. */
+  const [sent, setSent] = useState([0, 0]);
+  const [writing, setWriting] = useState<number>();
+  useEffect(() => {
+    if (writing === undefined) return;
+    const t = window.setTimeout(() => setWriting(undefined), total(answers[writing]!) * WORD_MS);
+    return () => window.clearTimeout(t);
+  }, [writing, sent]);
+  const send = (at: number) => (text: string) => {
+    setAsked((all) => all.map((words, i) => (i === at ? text : words)));
+    setSent((all) => all.map((n, i) => (i === at ? n + 1 : n)));
+    setWriting(at);
+  };
+  return (
+    <Frame className={className}>
+      <Conversation label={label} busy={writing !== undefined} className="flex-1">
+        {answers.map((blocks, i) => (
+          <Fragment key={i}>
+            <Message from="user" onEdit={send(i)}>
+              {asked[i]}
+            </Message>
+            <Turn key={sent[i]} blocks={blocks} fresh={sent[i]! > 0} onRate={i === answers.length - 1 ? () => {} : undefined} />
+          </Fragment>
+        ))}
       </Conversation>
     </Frame>
   );
@@ -862,6 +897,16 @@ const BOUNCE_ANSWER: Block[] = [
 
 const BOUNCE_DONE: Block[] = [{ p: ["Done. Tomas gets issue 13 now, and issue 14 on Friday with everyone else."] }];
 
+function EditPhoneDemo() {
+  return (
+    <DeviceProvider mode="phone">
+      <div className="mx-auto w-full max-w-sm">
+        <EditThreadDemo label="Halo build thread on a phone" className="h-176" />
+      </div>
+    </DeviceProvider>
+  );
+}
+
 function LetterThreadDemo() {
   return (
     <Frame className="max-w-2xl">
@@ -908,7 +953,7 @@ export default function MessagePage() {
         tier="instant"
         size="lg"
         code="ThreadDemo"
-        byWorld={{ flat: { demo: <LetterThreadDemo />, title: "A thread about the letter", code: "LetterThreadDemo" }, device: { demo: <TakeThreadDemo />, title: "A thread about a take", code: "TakeThreadDemo" } }}
+        byWorld={{ flat: { demo: <LetterThreadDemo />, title: "A thread about the letter", code: "LetterThreadDemo" }, device: { demo: <TakeThreadDemo />, title: "A thread about a take", code: "TakeThreadDemo" }, matte: { demo: <EditThreadDemo />, code: "EditThreadDemo", caption: "Point at your own words, or Tab to them, for the pencil: change them and send again, and Matter answers afresh. The latest answer asks if it helped. Answer, and the question gives way to a thank you." } }}
         caption="Matter's words sit on the page with no bubble and no paper, and the person's turn is a bubble on the right. The actions under the latest answer are always there. Hover the older answer, or tab into it, to see its actions. Nothing moves when the thread loads."
       >
         <ThreadDemo />
@@ -1039,7 +1084,7 @@ export default function MessagePage() {
         tier="instant"
         size="lg"
         code="PhoneDemo"
-        byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" } }}
+        byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" }, matte: { demo: <EditPhoneDemo />, code: "EditPhoneDemo" } }}
         caption="The column takes the full width and the bubble is 85% of it. A finger cannot hover, so the actions always show under every answer, and they are 44px. Press and hold an icon to read its label. Jump to latest and Retry are 44px too."
       >
         <PhoneDemo />

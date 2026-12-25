@@ -13,6 +13,8 @@
  *   fg-subtle). A 16px lead column holds the row's number in grey, the same number the citation shows. A row the turn does
  *   not cite (a search's other results) has an empty lead and says "Not cited" to a screen reader. The row's fill hangs 8px
  *   into the gutter so its text keeps the turn's edge.
+ * - Icons: give a source its site's `icon` and the list's rows go to one line: number, icon, title, and the site at the end.
+ *   Where the list is narrower than 26rem the site goes under the title.
  * - A Sources inside another Sources (a search call's results among the turn's) shares the parent's light and takes its
  *   numbers from the parent, so a result the turn cites wears its number and lights its citations.
  * - The moment: rest on a citation and its row lights (fg 6%), and so does every other citation of that source. Rest on a
@@ -58,6 +60,8 @@ export type Source = {
   site?: string;
   /** The line the answer leans on, quoted in the citation's card. */
   passage?: string;
+  /** The site's mark or a file icon, drawn about 18px before the title in the list. Give one and the list's rows are one line each, with the site at the end. */
+  icon?: ReactNode;
 };
 
 /** A Source after the boundary: the link is safe or absent, the host is a word, and the number is its place. */
@@ -70,6 +74,7 @@ type ParsedSource = {
   href: string | null;
   site: string | null;
   passage: string | null;
+  icon: ReactNode;
 };
 
 /** The url when a browser would open it as a page. A model's `javascript:` or a bare path is not a link. */
@@ -100,6 +105,7 @@ function parseSources(raw: readonly Source[]): ParsedSource[] {
       href,
       site: s.site ?? hostOf(href),
       passage: s.passage ?? null,
+      icon: s.icon,
     });
   }
   return out;
@@ -419,15 +425,16 @@ export function SourceList({ label = "Sources", className = "" }: SourceListProp
   }
   const rows = ctx.list;
   if (!rows.length) return null;
+  const marked = rows.some((row) => row.icon);
 
   return (
-    <div className={"grid min-w-0 font-sans whitespace-normal " + className}>
+    <div className={"grid min-w-0 font-sans whitespace-normal " + (marked ? "@container " : "") + className}>
       <p id={labelId} className="flex min-h-8 items-center text-small text-fg-subtle">
         {label}
       </p>
       <ol role="list" aria-labelledby={labelId} className="m-0 grid list-none p-0">
         {rows.map((row) => (
-          <SourceRow key={row.id} row={row} n={ctx.cited ? (ctx.cited.get(row.id)?.n ?? null) : row.n} store={ctx.store} />
+          <SourceRow key={row.id} row={row} marked={marked} n={ctx.cited ? (ctx.cited.get(row.id)?.n ?? null) : row.n} store={ctx.store} />
         ))}
       </ol>
     </div>
@@ -437,31 +444,39 @@ export function SourceList({ label = "Sources", className = "" }: SourceListProp
 /* The fill hangs 8px into the gutter on the start side (as MessageActions do), so the lead sits on the turn's edge where a
    Tool call row shows its mark, and the row never runs past its container's end. */
 const ROW =
-  "-ms-2 grid min-h-11 grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 rounded-control px-2 py-1 text-start " +
+  "-ms-2 grid min-h-11 rounded-control px-2 py-1 text-start " +
   "transition-colors duration-(--dur-instant) ease-matter";
+const PLAIN = " grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2";
+/* With icons: number, icon, then the words, which are one line where there is room and two where there is not. */
+const MARKED = " grid-cols-[1rem_1.125rem_minmax(0,1fr)] items-center gap-x-3";
 const ROW_LINK =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus [-webkit-tap-highlight-color:transparent]";
 const ROW_LIT = "bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 
 /** One row: the lead (the row's number in grey, empty for a result the turn does not cite), the title over the site. */
-function SourceRow({ row, n, store }: { row: ParsedSource; n: number | null; store: LightStore }) {
+function SourceRow({ row, n, marked, store }: { row: ParsedSource; n: number | null; marked: boolean; store: LightStore }) {
   const lit = useLit(store, row.id);
   const body = (
     <>
       <span className="flex h-5 items-center text-caption font-normal tabular-nums text-fg-subtle forced-colors:text-[inherit]" aria-hidden="true">
         {n}
       </span>
-      <span className="grid min-w-0">
+      {marked && (
+        <span aria-hidden="true" className="flex size-4.5 items-center justify-center text-fg forced-colors:text-[inherit]">
+          {row.icon}
+        </span>
+      )}
+      <span className={marked ? "grid min-w-0 @min-[26rem]:grid-cols-[minmax(0,1fr)_auto] @min-[26rem]:items-baseline @min-[26rem]:gap-x-3" : "grid min-w-0"}>
         <span className="truncate text-small text-fg">
           {n === null ? <span className="sr-only">Not cited: </span> : <span className="sr-only">Source {n}: </span>}
           {row.title}
         </span>
-        {row.site && <span className="truncate text-caption font-normal text-fg-subtle">{row.site}</span>}
+        {row.site && <span className={"truncate text-caption font-normal text-fg-subtle" + (marked ? " @min-[26rem]:max-w-[12rem]" : "")}>{row.site}</span>}
       </span>
     </>
   );
-  const look = ROW + (lit ? " " + ROW_LIT : "");
+  const look = ROW + (marked ? MARKED : PLAIN) + (lit ? " " + ROW_LIT : "");
   return (
     <li className="min-w-0">
       {row.href ? (

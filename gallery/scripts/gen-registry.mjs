@@ -1073,6 +1073,11 @@ const COPY = {
     description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colours, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
     docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
   },
+  "brand-logos": {
+    title: "Brand logos",
+    description: "The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm, for a company's avatar, a source's icon or a sign-in button. Stripe's and npm's keep their colour and the rest are ink. The marks belong to their owners.",
+    docs: "Import GitHubLogo, StripeLogo, BrexLogo, VercelLogo, NextLogo and NpmLogo from components/matter/brand-logos and pass one as Avatar's company, a Source's icon or a Button's icon.",
+  },
   "list-cover": {
     title: "List cover",
     description: "The generated cover art used by project rows and cards.",

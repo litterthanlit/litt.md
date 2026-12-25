@@ -6,6 +6,12 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **added** `brand-logos`, `press-brand-logos`, `flat-brand-logos`, `device-brand-logos`, `plain-brand-logos`, `rack-brand-logos`, `heat-brand-logos`, `matte-brand-logos`: The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm.
+- **changed** `sign-in`: In Matte, Continue with GitHub is a secondary button with GitHub's mark under Sign in; Forgot password stays under the card.
+- **added** `composer`, `press-composer`, `flat-composer`, `device-composer`, `plain-composer`, `rack-composer`, `heat-composer`, `matte-composer`: `blocked`, for a message that cannot be sent yet. The words and every control stay, Send is off and described by the reason, and under the composer a warning mark, the reason and an optional button.
+- **added** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: `onEdit` on the person's turn and `onRate` on MessageActions.
+- **added** `sources`, `press-sources`, `flat-sources`, `device-sources`, `plain-sources`, `rack-sources`, `heat-sources`, `matte-sources`: A source can carry its site's `icon`; the list's rows are then one line with the site at the end.
+- **added** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: `company`, a company's mark on white, or quiet grey initials when it has none.
 - **changed** `projects`, `settings`, `team`: In Matte they are white pages in the grey frame, with no box round a list and lines only between its rows.
 - **changed** `matter`, `matte-matter`: An install of Matte paints its own pale grey page and ink. A page that sets its own `--background` keeps it.
 - **added** `tag`, `press-tag`, `flat-tag`, `device-tag`, `plain-tag`, `rack-tag`, `heat-tag`, `matte-tag`: `info`, for what is under way. In Matte it is a blue dot.
