@@ -217,7 +217,9 @@ const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-0 py-2
 const CHEVRON =
   "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-0 text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
+  /* Rack: the square key Select has, in the same place. */
+  "in-[[data-material=rack]]:m-1 in-[[data-material=rack]]:size-9 in-[[data-material=rack]]:p-0 in-[[data-material=rack]]:enabled:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]";
 
 /* A Tag arrives with a fade and a 0.98 scale and leaves with a fade, on a press; a key's change is instant. The exit
    reads AnimatePresence's `custom`, so a Tag removed by a key goes at once even though it was drawn before the key. */
@@ -611,7 +613,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0" : "")}
+              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0 in-[[data-material=rack]]:-my-1 in-[[data-material=rack]]:-mr-1.5" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();
@@ -856,7 +858,7 @@ function Panel(props: PanelProps) {
         onClick={() => onPick(o)}
         className={"group/option " + ROW + (press ? PRESS_ROW : "") + (grouped ? " scroll-mt-9" : "")}
       >
-        <span className={"grid size-4 shrink-0 place-items-center text-fg" + (press ? " order-last ms-auto" : "")}>{isPicked && <CheckIcon />}</span>
+        <span className={"grid size-4 shrink-0 place-items-center text-fg in-[[data-material=rack]]:order-last in-[[data-material=rack]]:ms-auto" + (press ? " order-last ms-auto" : "")}>{isPicked && <CheckIcon />}</span>
         <span className="min-w-0 truncate">
           {parts ? (
             <>

@@ -544,6 +544,11 @@ export default function StatPage() {
         title="A trend at the foot"
         code="TrendDemo"
         byWorld={{
+          rack: {
+            demo: <TrendDemo />,
+            caption:
+              "A tile can hold a trend: pass a Sparkline as the trend prop. It sits at the very bottom of the tile, under the change, and fills the tile's width. The median build tile has no change and the clients tile has no trend, and the trends that exist still stand on one line, because every tile in a row shares its height. The figure stays above it, since a trend shows shape and not values.",
+          },
           device: {
             demo: <TakesTrendDemo />,
             code: "TakesTrendDemo",

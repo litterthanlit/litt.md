@@ -30,11 +30,11 @@ const base =
 
 /* A key in the strip: a box in an outline, lit when chosen. Each state is its own string, so no two fills meet. */
 const keyOff =
-  "focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus rounded-control bg-block text-fg-subtle shadow-(--block-lift) hover:bg-(--block-hover) hover:text-fg enabled:pointer-coarse:active:text-fg " +
+  "focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus rounded-control bg-block text-fg-subtle shadow-[inset_var(--block-lift)] hover:bg-(--block-hover) hover:text-fg enabled:pointer-coarse:active:text-fg " +
   "disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border";
 /* An ink ring would vanish on the ink key, so there it is drawn in the paper, 2px inside the edge. */
 const keyOn =
-  "focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-canvas rounded-control bg-fg text-canvas shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+  "focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-canvas rounded-control bg-fg text-canvas shadow-[inset_var(--block-lift)] forced-colors:border forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 
 /** One tab: a key. The selected state is Radix's data-state. */
 export function TabsTriggerRackBody({ value, shapeClass, active, className, triggerRef, rootProps, children }: TabsTriggerBodyProps) {

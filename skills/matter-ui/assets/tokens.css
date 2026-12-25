@@ -629,7 +629,7 @@
   --rack-info: #005686;
   --rack-status-warning-mark: #E69500;
   --rack-status-warning-fill: #F3DDA6;
-  --rack-status-success-mark: #0A8F3C;
+  --rack-status-success-mark: #097F36;
   --rack-status-success-fill: #C3E5CE;
   --rack-status-danger-mark: #D4202F;
   --rack-status-danger-fill: #F2C4C6;
@@ -1303,13 +1303,14 @@
   --rack-status-danger-fill: #3A1618;
   --rack-status-info-mark: #009DED;
   --rack-status-info-fill: #0B2F44;
-  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
   --rack-data-blue: #009ded;
   --rack-data-blue-text: #43c4ff;
   --rack-data-blue-tint: #013c5a;
-  --rack-data-amber: #e06d00;
-  --rack-data-amber-text: #ff964b;
-  --rack-data-amber-tint: #562b0d;
+  --rack-data-amber: #ffa06c;
+  --rack-data-amber-text: #ffe084;
+  --rack-data-amber-tint: #a34700;
   --rack-data-teal: #00ab98;
   --rack-data-teal-text: #00d6bf;
   --rack-data-teal-tint: #00433b;
@@ -1902,13 +1903,14 @@
     --rack-status-danger-fill: #3A1618;
     --rack-status-info-mark: #009DED;
     --rack-status-info-fill: #0B2F44;
-    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
     --rack-data-blue: #009ded;
     --rack-data-blue-text: #43c4ff;
     --rack-data-blue-tint: #013c5a;
-    --rack-data-amber: #e06d00;
-    --rack-data-amber-text: #ff964b;
-    --rack-data-amber-tint: #562b0d;
+    --rack-data-amber: #ffa06c;
+    --rack-data-amber-text: #ffe084;
+    --rack-data-amber-tint: #a34700;
     --rack-data-teal: #00ab98;
     --rack-data-teal-text: #00d6bf;
     --rack-data-teal-tint: #00433b;
@@ -2357,6 +2359,7 @@
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
   --radius-control: 28px;
   --radius-surface: 16px;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
 
@@ -2798,6 +2801,7 @@
   /* Concentric corners, and the shadcn radius when the host has one: 22 paper, 18 popover, 10 control, 6 chip, 7 check. Inner = outer less the gap. A control sits 12px in from the 22px paper, a chip 16px, a well 8px. */
   --radius-control: var(--radius, 10px);
   --radius-surface: calc(var(--radius, 10px) + 12px);
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
   --matte-r-popover: 18px;
@@ -3161,6 +3165,7 @@
      size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. */
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-plate);
   --radius-key: 0.7em;
   --radius-chip: 0.4em;
@@ -3316,6 +3321,7 @@
   /* Square, as a page is: the Customize shapes still override it. */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -3482,8 +3488,8 @@
   --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--rack-status-success-fill);
   --status-danger-mark: var(--rack-status-danger-mark);
   --status-danger-fill: var(--rack-status-danger-fill);
@@ -3550,6 +3556,13 @@
   /* A dense grotesque, Inter, for a screen full of small values, unless a face is chosen. */
   --font-sans: var(--font-choice, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   /* Rack opens square: 2px controls in 6px panels (a Customize shape still overrides it). */
+  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. The other worlds
+     say 999px for themselves, so one drawn inside a Rack page keeps its rounds. */
+  --radius-pill: 2px;
+  /* Rack casts no soft shadow: what floats is held by a 1px line. */
+  --shadow-float: 0 0 0 1px var(--line-strong);
+  --shadow-modal: 0 0 0 1px var(--line-strong);
+  --shadow-tooltip: 0 0 0 1px var(--line-control);
   --radius-control: 2px;
   --radius-surface: 6px;
   --radius-panel: var(--radius-surface);
@@ -3737,6 +3750,7 @@
   /* Heat is square: every corner 0, as a cut sheet of metal (a Customize shape still overrides it). */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -3986,6 +4000,9 @@ textarea { border-radius: var(--radius-control); }
   :is(input, textarea)::placeholder { padding-inline-start: 2px; }
   /* Plain's field has no edge of its own, so its words stand flush with the label over them. */
   [data-material="plain"] :is(input, textarea)::placeholder { padding-inline-start: 0; }
+
+  /* A Rack panel is held by its outline; a utility that draws its own edge still wins. */
+  [data-material="rack"] .matter-paper { box-shadow: inset 0 0 0 1px var(--line); }
 
   :focus-visible {
     outline: var(--focus-width) solid var(--focus);
@@ -4945,4 +4962,28 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] :has(> table + hr) > table tbody tr:last-child > *,
 [data-material="plain"] :has(+ hr) > table tbody tr:last-child > * {
   border-bottom-width: 0;
+}
+/* Rack's booking calendar: its keys are Rack's Button, and Book is the one lit key. A press still turns a key to ink. */
+[data-material="rack"] [data-depth-part="booking-calendar"] button:not([data-iso]) {
+  height: var(--control-sm);
+  font-weight: var(--weight-title);
+  box-shadow: inset var(--block-lift);
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] button:is([data-book], .px-5) {
+  height: var(--control-md);
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] button[aria-label]:not([data-iso]) {
+  width: var(--control-sm);
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] [data-book]:enabled {
+  background: var(--accent);
+  color: var(--accent-fg);
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-material="rack"] [data-depth-part="booking-calendar"] [data-book]:enabled:hover { background: var(--accent-hover); }
+}
+[data-material="rack"] [data-depth-part="booking-calendar"] button:not([data-iso]):disabled {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }

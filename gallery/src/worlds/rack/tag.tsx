@@ -4,7 +4,7 @@
  * - A plain tag is a grey key (--surface-3) with its word in --fg-muted, no outline.
  * - A status tag is a flat outlined key: --block inside a 1px line of --line-control, a 6px square in the status's mark colour and the word
  *   in --fg. The word says the status, so colour never carries it alone.
- * - A removable tag's × sits last on the key and shows when reached for.
+ * - A removable tag's × sits last on the key and always shows, so no key holds an empty tail for one.
  * - Nothing moves, and it takes no focus. Forced colors drops shadows, so every key keeps a border.
  */
 import type { TagBodyProps, TagStatus } from "@/components/tag";
@@ -26,7 +26,7 @@ export function TagRackBody({ status, label, remove, rest, className }: TagBodyP
   return (
     <span
       data-body="rack"
-      className={"group/tag inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption forced-colors:border " + look + " " + className}
+      className={"group/tag inline-flex h-6 max-w-full shrink-0 items-center whitespace-nowrap px-2 text-caption forced-colors:border [&_button]:opacity-100 " + look + " " + className}
       {...rest}
     >
       {status && <span aria-hidden="true" data-status-mark="" className={"size-1.5 shrink-0 forced-colors:bg-[CanvasText] " + MARK[status]} />}

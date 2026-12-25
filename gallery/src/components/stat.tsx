@@ -15,8 +15,8 @@
  *   with the quiet label along its top and the figure standing directly on the surface in text-figure (no raised
  *   button box around a read-only number). Flat (worlds/flat/stat.tsx) is a paper card holding one figure that rolls
  *   to a new value, the large figure when the Stat stands alone (taste v1.22). Device (worlds/device/stat.tsx) is a plate with the label engraved above the
- *   figure in seven segments. Rack (worlds/rack/stat.tsx) is a panel with a value box (a light cut in the
- *   control line) for the figure and the delta as a small flat key. Matte (worlds/matte/stat.tsx) is white paper with the
+ *   figure in seven segments. Rack (worlds/rack/stat.tsx) is a panel with the figure in ink on it and
+ *   the change as one grey line. Matte (worlds/matte/stat.tsx) is white paper with the
  *   large figure at 380; Plain (worlds/plain/stat.tsx) is a hairline over the words. Never glass (R3), never an accent rail. A tile links nowhere, so it has no
  *   hover and no motion.
  * - Type: the label is the small size in fg-subtle, the value is the figure step (18px in Press, 28px in Flat) in fg
