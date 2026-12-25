@@ -27,6 +27,7 @@
  *   keeps the shortcut,
  * - the phone's search button does not open the menu,
  * - the browser's Back from a part's Fullscreen does not return to the part's page, or either way throws,
+ * - Back or Forward does not return to where a long page was left,
  * - the page throws.
  *
  * Needs Playwright, found as wall.mjs finds it.
@@ -147,6 +148,23 @@ for (const phone of [false, true]) {
   await pg.goBack();
   const back = await pg.locator("h1#page-button").waitFor({ timeout: 5000 }).then(() => true, () => false);
   check(back && errors.length === 0, `${where}, Back from Fullscreen returns to the part's page${errors.length ? ` (${errors[0].slice(0, 80)})` : ""}`);
+  await ctx.close();
+}
+
+/* A long list is left for a part, and the part for the list again: each comes back at the place it was left. */
+for (const phone of [false, true]) {
+  const { ctx, pg, errors } = await openPath("/matte/components", { phone });
+  const at = (y) => pg.waitForFunction((want) => Math.abs(scrollY - want) < 2, y, { timeout: 8000 }).then(() => true, () => false);
+  await pg.evaluate(() => scrollTo(0, 2400));
+  await pg.evaluate(() => document.querySelector('main a[href="/matte/table"]').click());
+  await pg.locator("h1#page-table").waitFor();
+  const top = await at(0);
+  await pg.evaluate(() => scrollTo(0, 700));
+  await pg.goBack();
+  const back = await at(2400);
+  await pg.goForward();
+  const forward = await at(700);
+  check(top && back && forward && errors.length === 0, `${phone ? "on a phone" : "on a desktop"}, a link opens at the top, and Back and Forward return to where each page was left (top=${top}, back=${back}, forward=${forward})`);
   await ctx.close();
 }
 
