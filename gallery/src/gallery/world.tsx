@@ -39,7 +39,7 @@ const Settings = lazy(() => import("@/blocks/settings").then((m) => ({ default: 
 /** A window onto the app, as the Agent page draws it: the page's canvas with a hairline. */
 function AgentFrame({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=plain]]:bg-transparent in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}>
+    <div role="group" aria-label={label} data-app-window="" className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}>
       {children}
     </div>
   );
