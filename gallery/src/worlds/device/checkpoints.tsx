@@ -13,7 +13,7 @@
  *   says what a move or a rewind did. Silent and still at rest (R4).
  */
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { useMotionDial } from "@/motion";
+import { lastInput, useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { CHECKPOINTS, VERB, turnsIn, type CheckpointsProps } from "@/components/checkpoints";
 
@@ -91,7 +91,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
   };
 
   const pct = (i: number) => (n <= 1 ? 50 : ((i + 0.5) / n) * 100);
-  const slide = reduced ? "none" : "transform var(--dur-instant) var(--ease-matter)";
+  const slide = reduced || lastInput() === "keyboard" ? "none" : "transform var(--dur-instant) var(--ease-matter)";
 
   return (
     <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>

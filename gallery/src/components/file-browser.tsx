@@ -21,7 +21,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { useMotionDial } from "@/motion";
+import { lastInput, useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { ArrowDownIcon, ArrowUpIcon } from "./icons";
 
@@ -74,7 +74,6 @@ function hashSeed(n: number, salt: number) {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Format seconds as `m:ss`. */
 /** Compact 5-bar waveform icon for audio takes, seeded from a numeric key. */
 export function WaveformGlyph({ seed }: { seed: number }) {
   const d = [2.5, 5.25, 8, 10.75, 13.5]
@@ -372,7 +371,7 @@ export function FileBrowser<T extends FileItem>({
                   aria-hidden="true"
                   className={
                     "pointer-events-none absolute inset-x-1 top-0 rounded-surface in-[[data-material=device]]:rounded-key bg-select shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] " +
-                    (reduced ? "" : "transition-[transform] duration-(--dur-responsive) ease-responsive")
+                    (reduced || lastInput() === "keyboard" ? "" : "transition-[transform] duration-(--dur-responsive) ease-responsive")
                   }
                   style={barStyle}
                 />

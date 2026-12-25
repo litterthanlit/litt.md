@@ -3,11 +3,11 @@
  * order left to right, and the tape runs past a fixed red read head: the frame under the head is the one selected,
  * and what it is doing is said under the deck, where a waiting write is approved. A frame's state is the shared status
  * mark and its word; there are no clock times. The scope control and the keys are Device's own. Arrows advance the
- * tape a frame at a time; the strip moves only when a hand moves it, and not at all under reduced motion. Silent and
+ * tape a frame at a time; the strip slides under a pointer, and is there at once for a key or under reduced motion. Silent and
  * still at rest (R4).
  */
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { useDevice } from "@/motion";
+import { lastInput, useDevice } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { Button } from "./button";
 import { ChevronLeftIcon, ChevronRightIcon, StatusIcon, WarningIcon } from "./icons";
@@ -192,6 +192,8 @@ export function EventTape({
   }
 
   function toggleExpanded() {
+    /* A waiting gate has its Approve key under the deck and no output to show. */
+    if (!active?.output?.length || active.status === "waiting") return;
     play("key-down");
     const next = !expanded;
     setExpanded(next);
@@ -213,7 +215,7 @@ export function EventTape({
     <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-body text-fg " + className}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <p className="m-0 min-w-0">
-          <span id={`${uid}-title`} className="font-title">
+          <span className="font-title">
             {title}
           </span>
           <span className="ms-2 tabular-nums text-fg-muted">
@@ -241,7 +243,6 @@ export function EventTape({
             role="listbox"
             tabIndex={0}
             aria-label={label}
-            aria-labelledby={`${uid}-title`}
             aria-orientation="horizontal"
             aria-activedescendant={active ? `${uid}-opt-${active.id}` : undefined}
             onKeyDown={onTapeKeyDown}
@@ -252,7 +253,10 @@ export function EventTape({
             ) : (
               <div
                 data-part="tape"
-                className="ml-[50%] flex w-max flex-col gap-1 bg-block py-1 shadow-(--key-lift) transition-transform duration-(--dur-responsive) ease-responsive motion-reduce:transition-none forced-colors:border"
+                className={
+                  "ml-[50%] flex w-max flex-col gap-1 bg-block py-1 shadow-(--key-lift) forced-colors:border " +
+                  (lastInput() === "keyboard" ? "" : "transition-transform duration-(--dur-responsive) ease-responsive motion-reduce:transition-none")
+                }
                 style={{ transform: `translateX(-${(activeIdx + 0.5) * FRAME_REM}rem)` }}
               >
                 <Sprockets />

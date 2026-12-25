@@ -19,6 +19,7 @@ import { useState, type CSSProperties, type PointerEvent } from "react";
 import { Button } from "@/components/button";
 import type { ComposerBodyProps, FileChipBodyProps, ThinkingRowProps } from "@/components/composer";
 import { MenuAdjustItem } from "@/components/menu";
+import { lastInput } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { capBox, capFace, capLine, fillLook, fillTravel, well } from "@/worlds/device/slider";
 import { ArrowUpIcon, StopIcon, XIcon } from "@/components/icons";
@@ -157,6 +158,7 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
     const box = e.currentTarget.getBoundingClientRect();
     stop(Math.round(((e.clientX - box.left - PAD) / (box.width - 2 * PAD)) * last));
   };
+  const glide = lastInput() === "keyboard" ? "" : GLIDE;
   const travel = { transform: `translateX(${((p - 1) * 100).toFixed(3)}%)` };
   return (
     <MenuAdjustItem label={`Thinking, ${value}`} onStep={(by) => stop(at + by)}>
@@ -180,7 +182,7 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
           className={"relative block h-control-md touch-none select-none forced-colors:border " + (held ? "cursor-grabbing" : "cursor-grab")}
         >
           <span data-part="slot" className={well + " inset-x-0"}>
-            <span className={fillTravel + GLIDE} style={travel}>
+            <span className={fillTravel + glide} style={travel}>
               <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + fillLook} />
             </span>
           </span>
@@ -192,7 +194,7 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
               style={{ left: `calc(${PAD}px + (100% - ${2 * PAD}px) * ${last > 0 ? (i / last).toFixed(4) : 1})` }}
             />
           ))}
-          <span className={"pointer-events-none absolute inset-y-0" + GLIDE} style={{ left: PAD, right: PAD, ...travel }}>
+          <span className={"pointer-events-none absolute inset-y-0" + glide} style={{ left: PAD, right: PAD, ...travel }}>
             <span className={capBox} style={{ transform: `translateY(${held ? "var(--press-depth)" : "0px"})` }}>
               <span data-part="cap" className={capFace(held) + " group-focus-visible/adjust:outline-(length:--focus-width) group-focus-visible/adjust:outline-offset-(--focus-gap) group-focus-visible/adjust:outline-focus"} />
               <span className={capLine} />
