@@ -60,13 +60,18 @@ const MARK: Record<StatTone, StatusTone> = { good: "success", bad: "danger", neu
 
 /** The mark before a delta: an arrow when the words say Up or Down (or lead with + or −), otherwise a dot, in the tone's mark colour. */
 export function deltaMark(delta: string, tone: StatTone): ReactNode {
-  const up = /^(up|\+|increase)/i.test(delta);
-  const down = /^(down|[−-]|decrease)/i.test(delta);
-  const cls = "shrink-0 " + MARK_TEXT[MARK[tone]];
-  if (up) return <ArrowUpIcon size={12} aria-hidden="true" className={cls} />;
-  if (down) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
-  return <StatusDot tone={MARK[tone]} />;
+  return <DeltaMark delta={delta} tone={tone} />;
 }
+
+/* Device's four mark colours say where work stands (tokens.css), and a change is not work, so its arrow is grey there. */
+function DeltaMark({ delta, tone }: { delta: string; tone: StatTone }) {
+  const mark = MARK[useMaterial() === "device" ? "neutral" : tone];
+  const cls = "shrink-0 " + MARK_TEXT[mark];
+  if (/^(up|\+|increase)/i.test(delta)) return <ArrowUpIcon size={12} aria-hidden="true" className={cls} />;
+  if (/^(down|[−-]|decrease)/i.test(delta)) return <ArrowDownIcon size={12} aria-hidden="true" className={cls} />;
+  return <StatusDot tone={mark} />;
+}
+
 const InGroup = createContext(false);
 
 export type StatProps = {

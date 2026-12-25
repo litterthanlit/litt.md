@@ -114,20 +114,21 @@ export const DatabaseIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M4 6A8
 export const GitBranchIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M4 5.5A2.5 2.5 0 0 1 9 5.5A2.5 2.5 0 0 1 4 5.5ZM4 18.5A2.5 2.5 0 0 1 9 18.5A2.5 2.5 0 0 1 4 18.5ZM15 5.5A2.5 2.5 0 0 1 20 5.5A2.5 2.5 0 0 1 15 5.5ZM6.5 8L6.5 16M17.5 8L17.5 8.5C17.5 11.5 16 12.8 13 12.8L11 12.8C8 12.8 6.5 14 6.5 16" }} />;
 export const CalendarIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 6.8Q3 5.2 4.6 5.2L19.4 5.2Q21 5.2 21 6.8L21 19.2Q21 20.8 19.4 20.8L4.6 20.8Q3 20.8 3 19.2ZM3 11L21 11M8 2.4L8 7M16 2.4L16 7" }} />;
 
-/* Status and system: always beside their words. */
+/* Status and system: always beside their words. A drawing that says a state carries data-status-mark, as StatusDot does:
+   only a mark may take a world's state colour, and test:materials reads the attribute in Device. */
 export const InfoIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 11.5L12 16.8", dot: "M10.6 7.8a1.4 1.4 0 1 1 2.8 0a1.4 1.4 0 1 1 -2.8 0z" }} />;
 export const AlertIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM12 7.2L12 12.5", dot: "M10.6 16.2a1.4 1.4 0 1 1 2.8 0a1.4 1.4 0 1 1 -2.8 0z" }} />;
-export const CheckCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8 12.4L9.72 14.12Q11 15.4 12.11 13.97L16 9" }} />;
+export const CheckCircleIcon = (p: IconProps) => <Icon data-status-mark="" {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8 12.4L9.72 14.12Q11 15.4 12.11 13.97L16 9" }} />;
 export const XCircleIcon = (p: IconProps) => <Icon {...p} draw={{ line: "M3 12A9 9 0 0 1 21 12A9 9 0 0 1 3 12ZM8.8 8.8L15.2 15.2M15.2 8.8L8.8 15.2" }} />;
 /* Where the triangle is the warning yellow, a world may give it a thin darker edge by day (--status-warning-edge, clear
    unless a world sets it), so the yellow shows on a light ground. Only the triangle takes the edge. The cut-out "!" would
-   be white on yellow there, so it takes the same colour, much darker; where the edge is clear the "!" stays cut out. */
+   be white on yellow there, so it is ink; where the edge is clear the "!" stays cut out. */
 const WARNING_EDGE = "stroke-none in-[.text-warning-mark]:stroke-(--status-warning-edge) forced-colors:in-[.text-warning-mark]:stroke-none";
-const WARNING_SIGN = "fill-none in-[.text-warning-mark]:fill-[oklch(from_var(--status-warning-edge)_calc(l*0.4)_calc(c*0.4)_h)] forced-colors:in-[.text-warning-mark]:fill-none"; // matter-allow: the token itself, darker, and clear where the token is clear, which color-mix cannot do
+const WARNING_SIGN = "fill-none in-[.text-warning-mark]:fill-[oklch(from_var(--status-warning-edge)_calc(l*0.4)_0_h)] forced-colors:in-[.text-warning-mark]:fill-none"; // matter-allow: the token's own light, dimmed to ink, and clear where the token is clear, which color-mix cannot do
 const TRIANGLE = "M10.26 3.65Q12 0.57 13.74 3.65L22.2 18.62Q23.88 21.6 20.46 21.6L3.54 21.6Q0.12 21.6 1.8 18.62Z";
 const SIGN = "M10.8 9L10.8 13.2A1.2 1.2 0 0 0 13.2 13.2L13.2 9A1.2 1.2 0 0 0 10.8 9ZM10.7 16.9a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0z";
 export const WarningIcon = (p: IconProps) => (
-  <Icon {...p}>
+  <Icon data-status-mark="" {...p}>
     <path fill="currentColor" stroke="none" d={TRIANGLE + SIGN} />
     <path className={WARNING_EDGE} strokeWidth={1.5} fill="none" d={TRIANGLE} />
     <path className={WARNING_SIGN} stroke="none" d={SIGN} />
@@ -179,7 +180,7 @@ export function StatusIcon({ status, ...p }: IconProps & { status: StepStatus })
   const mask = useId().replace(/[^\w-]/g, "");
   if (status === "done" || status === "failed")
     return (
-      <Icon {...p}>
+      <Icon data-status-mark="" {...p}>
         <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
           <rect width="24" height="24" fill="white" stroke="none" /* matter-allow: mask luminance, white keeps */ />
           <path d={status === "done" ? "M7.9 12.4 10.9 15.4 16.3 9" : "M9 9 15 15M15 9 9 15"} stroke="black" /* matter-allow: mask luminance, black cuts */ />
@@ -189,7 +190,7 @@ export function StatusIcon({ status, ...p }: IconProps & { status: StepStatus })
     );
   const skipped = status === "skipped";
   return (
-    <Icon {...p}>
+    <Icon data-status-mark="" {...p}>
       <circle cx="12" cy="12" r="9" strokeDasharray={skipped ? "3.534" : undefined} strokeLinecap={skipped ? "butt" : undefined} />
       {status === "running" && <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />}
     </Icon>

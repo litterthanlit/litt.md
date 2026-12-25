@@ -35,7 +35,7 @@ export function ChartDeviceFigure({ value, at, pointed, several }: ChartFigurePr
   if (several) return null;
   const [, number, unit] = /^([+−-]?[$€£]?\d(?:[\d.,]*\d)?)\s*(\D*)$/.exec(value) ?? [];
   return (
-    <p aria-hidden="true" data-part="figure" className="m-0 flex flex-wrap items-baseline gap-x-3">
+    <p aria-hidden="true" data-part="lettering" className="m-0 flex flex-wrap items-baseline gap-x-3">
       <span className="text-figure-lg leading-10 tabular-nums text-fg" style={FIGURE}>
         {number ?? value}
         {unit && <span className="ms-1 text-h1 font-normal text-fg-muted">{unit}</span>}

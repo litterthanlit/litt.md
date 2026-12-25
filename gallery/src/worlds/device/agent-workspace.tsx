@@ -4,7 +4,7 @@
  *
  * - Body, then parts: the plate and the message box sit straight on the body. No display, dial, wells or tape.
  * - The heading says the count in words ("One thing needs you", then "Nothing needs you").
- * - The black key is the one loud thing. While the question waits, Send is a white key.
+ * - The black key is the one loud thing. Send is a white key.
  * - A row is its light (blue running, green done, grey waiting), the job in ink and where it stands in grey.
  * - Sound is the keys' own. Nothing moves on arrival, and nothing loops.
  */
@@ -15,6 +15,7 @@ import { Composer, ModelPicker } from "@/components/composer";
 import { ChevronRightIcon, StatusDot, type StatusTone } from "@/components/icons";
 import { ClaudeLogo, OpenAILogo } from "@/components/model-logos";
 import { inWords, sentence } from "@/motion/words";
+import { plate } from "@/worlds/device/composer";
 
 type JobState = "running" | "done" | "pending";
 type Job = { id: string; title: string; state: JobState; line: string; more: string };
@@ -63,7 +64,7 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
       <div className="mx-auto w-full max-w-[35rem] pt-5">
         <Heading className="m-0 text-figure font-title">{answer ? "Nothing needs you" : "One thing needs you"}</Heading>
 
-        <section data-part="plate" aria-labelledby={`${id}-ask`} className="mt-6 rounded-surface bg-[color-mix(in_oklab,var(--block)_70%,var(--glass-bg))] p-5 shadow-(--block-lift) forced-colors:border">
+        <section data-part="plate" aria-labelledby={`${id}-ask`} className={"mt-6 p-5 " + plate}>
           <p id={`${id}-ask`} className="m-0 text-h1 font-title wrap-anywhere">
             {answer === "live" ? "The new Halo checkout is live." : answer === "later" ? "The new Halo checkout is kept for later." : "Put the new Halo checkout live?"}
           </p>
@@ -79,7 +80,7 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
           )}
           <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
             {answer ? (
-              <Button ref={undo} size="sm" variant="secondary" type="button" onClick={() => setAnswer(null)}>
+              <Button ref={undo} variant="secondary" type="button" onClick={() => setAnswer(null)}>
                 Undo
               </Button>
             ) : (
@@ -94,10 +95,10 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
                   {changes ? "Hide the changes" : "See the changes"}
                 </button>
                 <div ref={keys} className="flex gap-2">
-                  <Button size="sm" variant="secondary" type="button" onClick={() => setAnswer("later")}>
+                  <Button variant="secondary" type="button" onClick={() => setAnswer("later")}>
                     Not now
                   </Button>
-                  <Button size="sm" variant="primary" type="button" onClick={() => setAnswer("live")}>
+                  <Button variant="primary" type="button" onClick={() => setAnswer("live")}>
                     Put it live
                   </Button>
                 </div>

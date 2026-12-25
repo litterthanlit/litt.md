@@ -99,7 +99,7 @@ function Tape({ label, max, share, known, reading, done }: ProgressBodyProps) {
         </span>
         <span aria-hidden="true" className={"pointer-events-none absolute inset-0" + moves} style={back}>
           <span
-            data-part="head"
+            data-part="tape"
             className={"absolute top-1/2 -right-px h-4.5 w-0.5 -translate-y-1/2 rounded-pill forced-colors:bg-[Highlight] " + (known && !done ? "bg-signal" : "bg-fg-disabled")}
           />
         </span>
