@@ -194,7 +194,12 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
         {said || (searched ? (found.length ? `${count(found.length, "project")} found.` : "No projects found.") : "")}
       </p>
 
-      {searched && !found.length && projects.length > 0 && <NoMatch query={query} onClear={() => (look(""), search.current?.focus())} />}
+      {searched && !found.length && projects.length > 0 && (
+        <div className={"grid justify-items-start gap-6 " + inset}>
+          <StateArt kind="search" />
+          <NoMatch bare query={query} onClear={() => (look(""), search.current?.focus())} />
+        </div>
+      )}
 
       {!projects.length && !adding && (
         <div className="px-2 @min-[36rem]:px-8">

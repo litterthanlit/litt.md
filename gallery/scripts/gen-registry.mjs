@@ -635,9 +635,11 @@ const baseStylesCss = buildBaseStylesCss();
 
 /* Matte brings its own pale grey page, so its white cards keep their edge: the one element rule in the tokens items.
    It goes by the bridge (--canvas is the host's --background when it sets one), and :where() in @layer base leaves it
-   weaker than any rule or utility of the host's own. The ink goes with it, or a dark ground would swallow black words. */
+   weaker than any rule or utility of the host's own. The ink goes with it, or a dark ground would swallow black words:
+   the host's --foreground, else black or white by how light the ground is, as a host that sets --background alone may
+   be light under a dark system or the other way round. */
 const MATTE_GROUND_SELECTOR = ':where(:root[data-material="matte"])';
-const MATTE_GROUND = { "background-color": "var(--matter-canvas)", color: "var(--matter-fg)" };
+const MATTE_GROUND = { "background-color": "var(--matter-canvas)", color: "var(--foreground, oklch(from var(--matter-canvas) clamp(0.19, (0.62 - l) * 1000, 0.97) 0 0))" };
 const withMatteGround = (css) => ({ ...css, "@layer base": { [MATTE_GROUND_SELECTOR]: { ...MATTE_GROUND } } });
 
 /* ====================================================================== the sources */

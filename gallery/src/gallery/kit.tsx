@@ -521,9 +521,11 @@ const stayPut = (e: MouseEvent) => {
   if (e.target instanceof Element && e.target.closest("a[href]")) e.preventDefault();
 };
 
-/* Matte sets an app as a white window on a grey mat: the mat, then the window on it. */
-export const MAT = "rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-5";
-export const MAT_WINDOW = "in-[[data-material=matte]]:rounded-surface in-[[data-material=matte]]:shadow-(--block-lift)";
+/* Matte sets an app as a white window on a grey mat: the mat, then the window on it, whose corner is the mat's less the gap. */
+export const MAT = "rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-3";
+export const MAT_WINDOW =
+  "in-[[data-material=matte]]:rounded-well in-[[data-material=matte]]:shadow-[0_0_0_1px_var(--line)] " +
+  "sm:in-[[data-material=matte]]:rounded-[calc(var(--radius-surface)-0.75rem)]"; // matter-allow: the mat's corner less its 12px gap, so the two share one centre
 
 /**
  * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a

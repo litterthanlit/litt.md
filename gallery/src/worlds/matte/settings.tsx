@@ -26,7 +26,7 @@ const THEMES = [
   { value: "system", label: "System" },
 ];
 
-const group = "min-w-0 divide-y divide-line border-b border-line";
+const group = "min-w-0 divide-y divide-line";
 const inset = "px-2 @min-[36rem]:px-8";
 const row = "flex min-h-16 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 " + inset;
 const pressable =

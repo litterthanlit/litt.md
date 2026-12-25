@@ -83,7 +83,7 @@ export function TeamMatteBody() {
         {said}
       </p>
 
-      <ul aria-label="Team members" className={"min-w-0 divide-y divide-line " + (invites.length ? "border-b border-line" : "")}>
+      <ul aria-label="Team members" className="min-w-0 divide-y divide-line">
         {people.map((m) => {
           const isOpen = open === m.id;
           const panel = `${uid}-${m.id}`;
