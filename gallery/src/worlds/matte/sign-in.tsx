@@ -57,7 +57,8 @@ export function SignInMatteBody() {
                   <Button className="w-full" size="lg" type="submit" variant="primary" pending={busy}>
                     Sign in
                   </Button>
-                  <Button className="w-full" size="lg" type="button" variant="secondary" disabled={busy} icon={<GitHubLogo />}>
+                  {/* The longest label on the card: at twice the text size it takes a second line and the key grows. */}
+                  <Button className="h-auto! min-h-control-lg w-full whitespace-normal! py-2 text-center" size="lg" type="button" variant="secondary" disabled={busy} icon={<GitHubLogo />}>
                     Continue with GitHub
                   </Button>
                 </div>
