@@ -106,10 +106,8 @@ export function StatusTag({
   className?: string;
 }) {
   const s = STATUS[status];
-  /* Tag has no "being looked at" tone; Matte's dot for it is blue, as on its Projects page. */
-  const blue = byWorld(useMaterial(), { press: "", matte: status === "review" ? " [&>[data-status-mark]]:bg-info-mark" : "" });
   return (
-    <Tag status={s.status} className={className + blue}>
+    <Tag status={s.status} className={className}>
       {s.label}
     </Tag>
   );

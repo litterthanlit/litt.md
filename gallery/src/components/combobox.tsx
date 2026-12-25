@@ -3,7 +3,7 @@
  * teammate. Select is for a short fixed list, and Command menu is for actions.
  *
  * - Loud: what you typed, then the first match. The field is Field's recessed field (the Input's cut, 44px, 16px text
- *   on coarse pointers) with the label above it in grey. The text is the query. A 16px chevron button in
+ *   on coarse pointers) with the label above it in ink. The text is the query. A 16px chevron button in
  *   --fg-subtle sits at the end and opens and closes the list; it never turns. Under Device the field is an outlined box, through
  *   the --field tokens.
  * - The list: typing filters it in the original order, ignoring case and accents, and lights the first match. Each
@@ -88,7 +88,7 @@ export type ComboboxGroup = {
 export type ComboboxValue<Multiple extends boolean> = Multiple extends true ? string[] : string;
 
 export type ComboboxProps<Multiple extends boolean = false> = {
-  /** The label above the field, in grey. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
+  /** The label above the field. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
   label?: ReactNode;
   /** The choices: a flat list of { value, label, disabled?, group? }, or groups of { label, options }. */
   options: ComboboxOption[] | ComboboxGroup[];
@@ -518,7 +518,7 @@ export function Combobox<Multiple extends boolean = false>({
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted")}
+        className={label === undefined ? "sr-only" : "text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}
       >
         {label ?? ariaLabel}
       </label>
