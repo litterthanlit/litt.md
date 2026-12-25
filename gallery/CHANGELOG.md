@@ -8,6 +8,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 - **changed** `pad`: In Depth, the thumb is the slider's glass bead, and it squeezes while held.
 - **changed** `step-sequencer`, `flat-step-sequencer`: In Depth, set steps are blue glass; hover floats a step and a press shrinks it.
+- **fixed** `agent-mark`: In Depth, a working agent's mark no longer fades below two thirds strength.
 - **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
 - **changed** `run`, `flat-run`: A Depth run says who is on what.
 - **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
