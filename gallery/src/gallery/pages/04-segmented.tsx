@@ -575,14 +575,14 @@ function SupporterPlanDemo() {
       />
       <div className="matter-paper grid w-full gap-1 rounded-surface bg-surface-1 p-6">
         <p className="text-body font-title text-fg">Supporter</p>
-        <p className="mt-1 flex items-baseline gap-2">
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
           <span className="text-figure-lg tabular-nums text-fg">{plan.amount}</span>
           <span className="text-body text-fg-subtle">{plan.per}</span>
         </p>
         <p role={run.running ? undefined : "status"} className="min-h-5 text-small text-fg-subtle">
           {plan.note}
         </p>
-        <Button variant="secondary" className="mt-3 w-full">
+        <Button variant="secondary" className="mt-3 w-full h-auto! min-h-control-md py-2 text-center whitespace-normal!">
           Become a supporter
         </Button>
       </div>

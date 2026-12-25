@@ -566,7 +566,7 @@ function ReadersCard() {
     <section aria-label="Readers" data-depth-surface="paper" className="matter-raised grid content-start self-start rounded-surface">
       <h3 data-depth-divider="" className="border-b border-line in-[[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Readers</h3>
       <div className="p-6">
-        <Empty bare title="No readers yet." action={<Button icon={<CopyIcon />}>Copy the sign-up link</Button>}>
+        <Empty bare title="No readers yet." action={<Button icon={<CopyIcon />} className="h-auto! min-h-control-md py-2 whitespace-normal!">Copy the sign-up link</Button>}>
           Share the link and each new subscriber is listed here.
         </Empty>
       </div>

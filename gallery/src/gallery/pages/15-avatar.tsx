@@ -151,12 +151,12 @@ function PresenceDemo() {
 function TeamDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
-        <div className="grid min-w-0 gap-1">
+      <div className="matter-raised flex flex-wrap items-center justify-between gap-4 rounded-surface p-4">
+        <div className="grid min-w-0 grow basis-24 gap-1">
           <span className="truncate text-body font-title text-fg">Founder landing</span>
           <span className="truncate text-small text-fg-subtle">Marlow Labs, in review</span>
         </div>
-        <AvatarGroup total={26} className="shrink-0">
+        <AvatarGroup total={26} className="max-w-full shrink-0">
           {TEAM.map((name) => (
             <Avatar key={name} name={name} />
           ))}

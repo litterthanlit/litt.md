@@ -456,7 +456,8 @@ export function Page({
           <header data-arrive="head">
             <div>
               <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-                {meta.title}
+                {/* A title that is one long compound can break at its joint: at 200% text "Checkpoints" is wider than a phone. */}
+                {meta.title.replace("Checkpoints", "Check\u00ADpoints")}
               </h1>
               {world && meta.group && meta.group !== "Worlds" && !meta.world && (
                 <a

@@ -69,8 +69,8 @@ function ReleaseSection({ release }: { release: Release }) {
   const id = `release-${release.version.replaceAll(".", "-")}`;
   const when = new Date(release.date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
-    <section aria-labelledby={id} className="grid content-start gap-4">
-      <header className="grid gap-1">
+    <section aria-labelledby={id} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-1">
         <h2 id={id} className="text-h3 text-fg text-balance">
           {release.title}
         </h2>
@@ -85,11 +85,11 @@ function ReleaseSection({ release }: { release: Release }) {
       ))}
       <ul aria-label={`${release.title}: changes`} className="max-w-[72ch] divide-y divide-line border-y border-line">
         {release.entries.map((e, i) => (
-          <li key={i} className="grid gap-3 py-4 sm:grid-cols-[6rem_1fr] sm:gap-6">
+          <li key={i} className="grid grid-cols-[minmax(0,1fr)] gap-3 py-4 sm:grid-cols-[6rem_1fr] sm:gap-6">
             <span>
               <Tag status={matte && e.kind === "removed" ? undefined : KIND_STATUS[e.kind]}>{KIND_LABEL[e.kind] ?? e.kind}</Tag>
             </span>
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2 [overflow-wrap:anywhere]">
               <p className="text-body text-fg-muted">
                 <Items names={e.items} />: <Words text={e.text} />
               </p>
@@ -110,10 +110,10 @@ export default function ChangelogPage() {
   const releases = changelog.releases as Release[];
   const latest = releases[0];
   return (
-    <article aria-labelledby="page-changelog" className="grid gap-12 pb-24">
+    <article aria-labelledby="page-changelog" className="grid grid-cols-[minmax(0,1fr)] gap-12 pb-24">
       <PageTitle id="page-changelog" title="Changelog" lede={meta.lede} />
 
-      <section aria-labelledby="update-title" className="grid content-start gap-4">
+      <section aria-labelledby="update-title" className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
         <h2 id="update-title" className="-mb-3 text-h4 text-fg">
           Update an item
         </h2>

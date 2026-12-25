@@ -95,7 +95,7 @@ function PlanCard() {
       style={{ borderRadius: card.radius, padding: card.padding }}
     >
       <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-body font-title text-fg">Studio</p>
           {card.badge && <Tag>Most picked</Tag>}
         </div>
@@ -174,7 +174,7 @@ function BackupPlanCard() {
       style={{ borderRadius: card.radius, padding: card.padding }}
     >
       <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-body font-title text-fg">Backup, 200 GB</p>
           {card.badge && <Tag>Most picked</Tag>}
         </div>
@@ -251,7 +251,7 @@ function SupporterCard() {
       style={{ borderRadius: card.radius, padding: card.padding }}
     >
       <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-body font-title text-fg">Supporter</p>
           {card.badge && <Tag>Most picked</Tag>}
         </div>
@@ -260,7 +260,7 @@ function SupporterCard() {
       <p className="text-small text-fg-muted">
         <span className="text-h4 text-fg">$5</span> a month
       </p>
-      <Button className="w-full" size={card.size}>
+      <Button className="w-full h-auto! min-h-control-md py-2 text-center whitespace-normal!" size={card.size}>
         Become a supporter
       </Button>
     </motion.div>

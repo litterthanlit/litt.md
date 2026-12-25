@@ -376,9 +376,9 @@ function LetterSettingsDemo() {
 
   return (
     <div ref={run.ref} className="matter-paper grid w-full max-w-sm gap-2 rounded-surface bg-surface-1 px-5 pt-5 pb-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h3 id="letter-settings" className="text-display text-fg">
-          Newsletter
+          News&shy;letter
         </h3>
         <p className="text-small text-fg-subtle tabular-nums">
           {count} of {LETTER_SETTINGS.length} on
