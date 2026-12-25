@@ -19,6 +19,7 @@
  *   material picks (byWorld). Each body carries data-body on its nav and never changes a prop, the order of the tab
  *   stops, the live range or the focus handoff.
  */
+import { PaginationPlainBody } from "@/worlds/plain/pagination";
 import { useRef, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { PaginationDeviceBody } from "@/worlds/device/pagination";
@@ -136,7 +137,7 @@ export function Pagination({ label, page, pageSize, total, onPageChange, classNa
     if (from === "next" && to >= count) requestAnimationFrame(() => previous.current?.focus());
   };
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: PaginationFlatBody, device: PaginationDeviceBody, rack: PaginationRackBody, heat: PaginationHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: PaginationFlatBody, device: PaginationDeviceBody, rack: PaginationRackBody, heat: PaginationHeatBody, plain: PaginationPlainBody });
   const at = total === 0 ? "" : `${GROUP(first)} to ${GROUP(last)}`;
   const of = total === 0 ? `No ${label}` : `of ${GROUP(total)} ${label}`;
   return (

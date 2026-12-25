@@ -23,7 +23,8 @@
  */
 import { useEffect, useId, useRef, useState, type AriaAttributes, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { useMaterial, useMotionDial, useTransition } from "@/motion";
+import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { CardPickerPlainMark } from "@/worlds/plain/card-picker";
 
 /** One choice: a card. */
 export type CardPickerOption<T extends string> = {
@@ -102,6 +103,8 @@ export function CardPicker<T extends string>({
   const [inner, setInner] = useState<T | null>(defaultValue ?? null);
   const value = valueProp !== undefined ? valueProp : inner;
   const invalid = !!ariaInvalid && ariaInvalid !== "false";
+  /* A world with no card edge says which one is chosen with a mark of its own. */
+  const Mark = byWorld<((props: { picked: boolean; off: boolean }) => ReactNode) | null>(material, { press: null, plain: CardPickerPlainMark });
   const pictures = options.some((o) => o.picture);
 
   return (
@@ -122,6 +125,7 @@ export function CardPicker<T extends string>({
           return (
             <label
               key={o.value}
+              data-hook="picker-card"
               style={device ? detent : undefined}
               className={
                 "relative flex min-h-16 min-w-0 select-none items-center gap-3 rounded-surface bg-surface-1 p-3 text-left [-webkit-tap-highlight-color:transparent] " +
@@ -159,6 +163,7 @@ export function CardPicker<T extends string>({
               />
               {pictures && (
                 <span
+                  data-hook="picker-picture"
                   aria-hidden="true"
                   className={
                     "grid size-10 shrink-0 self-start place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
@@ -170,7 +175,7 @@ export function CardPicker<T extends string>({
                 </span>
               )}
               <span className="grid min-w-0 flex-1 gap-0.5">
-                <span id={`${id}-label`} className={"text-body font-title " + (off ? "text-fg-disabled" : "text-fg")}>
+                <span id={`${id}-label`} data-hook="picker-label" className={"text-body font-title " + (off ? "text-fg-disabled" : "text-fg")}>
                   {o.label}
                 </span>
                 {o.description && (
@@ -184,6 +189,7 @@ export function CardPicker<T extends string>({
                   {o.detail}
                 </span>
               )}
+              {Mark && <Mark picked={picked} off={off} />}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 rounded-surface peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-focus"

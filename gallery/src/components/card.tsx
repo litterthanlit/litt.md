@@ -178,8 +178,8 @@ const bodyPadding: Record<CoverStyle, string> = {
   // The card pads space-6 itself.
   none: "",
   // space-4 above and at the sides, space-3 below (components.md).
-  inset: "px-4 pt-4 pb-3",
-  bleed: "p-6",
+  inset: "px-4 pt-4 pb-3 in-[[data-material=plain]]:px-0 in-[[data-material=plain]]:pb-0",
+  bleed: "p-6 in-[[data-material=plain]]:px-0 in-[[data-material=plain]]:pt-4 in-[[data-material=plain]]:pb-0",
 };
 
 export type CardBodyProps = {

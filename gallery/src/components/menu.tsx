@@ -17,7 +17,7 @@
  * - Flat: a solid surface-1 card (no glass, no hairline), the float shadow; rows are grey bubbles at the panel
  *   radius less its 4px padding, and a separator is a gap, not a line.
  * - Plain: the page inside one line (matter-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
- *   words, the one under the hand or the keys is --fg in four corner brackets, and the glide draws no wash or ring.
+ *   words, the one under the hand or the keys is --fg, and the glide draws no wash or ring.
  * - Surface: floating glass (matter-glass, default float shadow), rounded-surface,
  *   p-1 (4px), min width 240. Rows are 44px and rounded-control, which sits
  *   concentric inside the 4px inset. A submenu is opened from a floating
@@ -231,36 +231,16 @@ const ON_SELECT =
   "in-[[data-material=device]]:in-[.matter-glass]:data-[highlighted]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[highlighted]:**:text-select-ink " +
   "in-[[data-material=device]]:in-[.matter-glass]:data-[state=open]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[state=open]:**:text-select-ink";
 const tone =
-  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text " +
+  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=plain]]:data-[state=checked]:font-title in-[[data-material=heat]]:data-[highlighted]:text-accent-text " +
   ON_SELECT;
 /* status-ok: destructive action. Its red word names what it does, not a state. */
 const toneDanger = "text-danger " + ON_SELECT;
 /** The group label row, and the caption that names a submenu's list. */
 const labelRow = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 
-/* Plain: four corner marks round the row's word, each two 1px bars 4px long, in its color. Shown only on the row under the
-   hand or the keys (or the one being pressed by a finger). Everywhere else they are hidden. */
-const BRACKETS =
-  "hidden in-[[data-material=plain]]:group-data-[highlighted]/row:block in-[[data-material=plain]]:pointer-coarse:group-active/row:block " +
-  "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat " +
-  "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
-  "[background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] " +
-  "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
-
-/**
- * A row's label. Under Press, Flat and Device it truncates with an ellipsis, as before. Under Plain the label sits in
- * a relative box that hugs the words, so the brackets can frame them: the box is trimmed to the caps, the words
- * truncate inside it, and the brackets are siblings of the words, so the truncation does not clip them.
- */
+/** A row's label, on one line with an ellipsis. */
 function Label({ children }: { children: ReactNode }) {
-  return (
-    <span className="min-w-0 truncate in-[[data-material=plain]]:overflow-visible">
-      <span className="relative in-[[data-material=plain]]:inline-block in-[[data-material=plain]]:max-w-full in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">
-        <span aria-hidden="true" className={BRACKETS} />
-        <span className="in-[[data-material=plain]]:block in-[[data-material=plain]]:whitespace-nowrap">{children}</span>
-      </span>
-    </span>
-  );
+  return <span className="min-w-0 truncate">{children}</span>;
 }
 
 /** The fixed 16px cell at the start of every row. */

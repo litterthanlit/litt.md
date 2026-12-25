@@ -353,7 +353,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
                     {percent} percent
                   </span>
                   <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 h-0.5 overflow-hidden rounded-pill bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
-                    <span className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
+                    <span data-hook="run-fill" className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
                   </span>
                 </>
               )}
