@@ -5,7 +5,8 @@
  * - One big figure: a Stat on its own, or the first of a group, stands at the large figure size in the figure weight
  *   (380) and takes a row of the group. The others are row-sized (h2) in ink.
  * - The change is grey words after the arrow mark drawn from them. When the app says which way is good (`good`), the arrow
- *   and the words turns green for good news and red for bad; it still says up or down, and the words stay grey. A number rolls to a new value (RollingNumber).
+ *   turns green for good news and red for bad; it still says up or down, and the words stay grey. A number rolls to a new
+ *   value (RollingNumber).
  */
 import { deltaMark, RollingNumber, type StatBodyProps } from "@/components/stat";
 
@@ -23,9 +24,9 @@ export function StatMatteBody({ label, value, figure, text, format, change, mark
           {typeof value === "number" && figure === text ? <RollingNumber value={value} format={format} /> : figure}
         </span>
         {change && (
-          <span className="inline-flex items-center gap-1.5 text-small text-fg-muted">
-            {tone === "neutral" ? mark : deltaMark(change, tone)}
-            {change}
+          <span className="flex min-w-0 items-start gap-1.5 text-small text-fg-muted">
+            <span className="flex h-[1lh] shrink-0 items-center">{tone === "neutral" ? mark : deltaMark(change, tone)}</span>
+            <span className="min-w-0">{change}</span>
           </span>
         )}
         {trend ? <div className="mt-auto pt-4">{trend}</div> : null}
