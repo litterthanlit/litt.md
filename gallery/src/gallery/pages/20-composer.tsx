@@ -38,7 +38,7 @@ const remove = (id: string) => setFiles((all) => all.filter((f) => f.id !== id))
   onSend={() => setStreaming(true)} // ask your model here, and set it back to false when it answers
   onStop={() => setStreaming(false)}
   files={files}
-  onFiles={(picked) => setFiles(picked.map((f) => ({ id: f.name, name: f.name, onRemove: () => remove(f.name) })))}
+  onFiles={(picked) => setFiles((all) => [...all, ...picked.map((f) => ({ id: f.name, name: f.name, onRemove: () => remove(f.name) }))])}
   suggest={{ "@": [{ name: "checkout.tsx", note: "src/pages" }], "/": [{ name: "review", note: "Read the changes" }] }}
   tools={
     <ModelPicker
