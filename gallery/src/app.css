@@ -195,6 +195,13 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
 [data-material="plain"] :is([data-screen-frame], [data-app-window]) {
   --canvas: light-dark(white, var(--world-canvas));
   --surface-1: light-dark(white, var(--world-surface-1));
+  --block: var(--canvas);
+  --glass-bg: var(--canvas);
+}
+/* The line is a border, since a panel that fills the window (the phone's chat) covers an outline drawn inside it. */
+[data-material="plain"] :is([data-screen-frame], [data-app-window]):not(:focus-visible) {
+  border: 1px solid var(--line);
+  outline-color: transparent;
 }
 [data-material="rack"] .stage-ground { --ground-day: #d4d4d4; } /* matter-allow: Rack's box, a shade lighter than its canvas, gallery only */
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }

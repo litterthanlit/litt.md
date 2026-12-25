@@ -567,8 +567,8 @@
   --plain-status-info-mark: #2563eb;
   --plain-status-info-fill: #f4f4f4;
   /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
-     is named by its words, never by colour. The strongest stops short of the accent's full ink (R6), and rose, the
-     fifth, takes amber's again, which it never stands beside in the fixed order. */
+     is named by its words, never by colour. The strongest stops short of the accent's full ink (R6). There is no
+     room for a fifth between them, so rose takes amber's here, and a chart and its legend draw rose in the ink itself. */
   --plain-data-blue: #373737;
   --plain-data-blue-text: #373737;
   --plain-data-amber: #565656;
@@ -3360,8 +3360,7 @@
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
   --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
   --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
-  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. No ramp is set (--data-seq-1
-     to 4 are Flat's alone), so a part mixes its one hue as it always has. */
+  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. */
   --data-sky: var(--data-teal);
   --data-sky-text: var(--data-teal-text);
   --data-sky-tint: var(--data-teal-tint);
@@ -4506,7 +4505,8 @@ textarea { border-radius: var(--radius-control); }
   margin-top: -1rem;
 }
 /* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
-   initials side by side, so nothing overlaps and nothing is cut. A presence mark stays. */
+   initials side by side, one short space apart, so they read as one line of people. A presence mark stands at the foot of
+   its own letters; on a photo it keeps its corner, with the photo cut 2px round it. */
 [data-material="plain"] [data-depth-part="avatar"],
 [data-material="plain"] [data-depth-part="avatar"] > span,
 [data-material="plain"] [data-avatar-edge],
@@ -4531,9 +4531,38 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-depth-part="avatar"] .matter-trim {
   padding-right: 0;
 }
+[data-material="plain"] [data-avatar-group] {
+  gap: 0.5rem;
+}
 [data-material="plain"] [data-avatar-group] > span {
   margin-left: 0;
   mask-image: none;
+}
+[data-material="plain"] [data-avatar-group] :is([data-depth-part="avatar"]:not([data-avatar-media]), [data-avatar-more]) {
+  width: max-content;
+  min-width: 0;
+  padding-inline: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) {
+  min-width: max-content;
+  grid-auto-flow: column;
+  align-content: center;
+  justify-content: center;
+  column-gap: 2px;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) > span {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+}
+[data-material="plain"] [data-depth-part="avatar"] > [data-avatar-dot] {
+  align-self: end;
+}
+[data-material="plain"] [data-avatar-media][data-avatar-status] > span:not([data-avatar-dot]) {
+  --cut: max(10px, 27.3%);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - var(--cut)) 100% no-repeat;
 }
 /* A run's bar is the work going on, so it takes the working blue. */
 [data-material="plain"] [data-hook="run-fill"] {

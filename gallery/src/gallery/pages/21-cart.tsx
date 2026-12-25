@@ -27,7 +27,6 @@ export const docs: PageDocs = {
   exports: ["Cart", "CartButton", "AddToCart", "CartLine", "CartSummary", "useCartState"],
   usage: `import { AddToCart, Cart, CartButton, useCartState } from "@/components/cart";
 import { toast, Toaster } from "@/components/toast";
-import { byWorld, useMaterial } from "@/motion";
 
 // A cart in memory. With Shopify, useShopifyCart() from the shopify item returns the same shape.
 const cart = useCartState();

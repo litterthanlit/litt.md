@@ -159,15 +159,18 @@ const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)
 /**
  * One paint per series. A pinned `hue` keeps its hue (and its dash, so color is never the only signal). Otherwise the
  * first series is the data colour (the ink in Rack, Plain and Matte) and every other one is grey. `ordered` (a stack) hands unpinned
- * series the next hue in the fixed order instead.
+ * series the next hue in the fixed order instead. `strengths` is Plain: its hues are strengths of ink, so an emphasised
+ * mark keeps its own (the -text tones are nearly one grey), and rose, the fifth, is the ink itself.
  */
-function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number): Paint[] {
+function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number, strengths: boolean): Paint[] {
   let next = 0;
   return series.map((s, j) => {
     const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !inked ? "blue" : undefined);
     if (hue) {
       const [rest, strong, stroke, marker] = HUE_PAINT[hue];
-      return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
+      const dash = s.hue ? HUE_DASH[hue] : undefined;
+      if (strengths) return hue === "rose" ? { ...INK_FIRST, dash } : { rest, strong: rest, stroke, marker: stroke, edge: false, dash };
+      return { rest, strong, stroke, marker, edge: false, dash };
     }
     return j > 0 ? GREY : series.length > 1 ? INK_FIRST : INK;
   });
@@ -285,7 +288,7 @@ function ChartCore({
   const material = useMaterial();
   /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
   const slots = byWorld(material, { press: 5, flat: 8, matte: 5 });
-  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots), [series, material, stacked, slots]);
+  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots, material === "plain"), [series, material, stacked, slots]);
   /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
   const named = series.some((s) => s.hue);
   const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat", plain: "plain", matte: "matte" });
