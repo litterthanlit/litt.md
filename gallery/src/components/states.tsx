@@ -22,7 +22,13 @@ import { byWorld, useMaterial } from "@/motion";
 import { StateArt } from "@/worlds/matte/states";
 
 /** The panel Empty and ErrorState sit in: a surface-2 fill and a line hairline, no shadow. Flat: paper on the ground (v1.17), no hairline. */
-const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat]]:shadow-none in-[[data-material=matte]]:shadow-(--matte-shadow)";
+const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat]]:shadow-none";
+
+/** Matte's cards stand on its own soft edge; the other worlds' panel is PANEL alone. */
+function usePanel(bare: boolean) {
+  const edge = byWorld(useMaterial(), { press: "", matte: "in-[[data-material=matte]]:shadow-(--matte-shadow) " });
+  return bare ? "" : PANEL + " " + edge;
+}
 
 /** The drawing over a whole empty or error screen: only Matte has one, and a bare state (inside another box) has none. */
 function useArt(bare: boolean) {
@@ -55,12 +61,13 @@ export type EmptyProps = HTMLAttributes<HTMLDivElement> & {
  */
 export function Empty({ title, children, action, bare = false, search = false, className = "", ...rest }: EmptyProps) {
   const Art = useArt(bare);
+  const panel = usePanel(bare);
   return (
     <div
       data-depth-part="states"
       data-states-kind="empty"
       data-bare={bare ? "" : undefined}
-      className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + (bare ? "" : PANEL + " ") + className}
+      className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + panel + className}
       {...rest}
     >
       {Art && <Art kind={search ? "search" : "new"} />}
@@ -188,6 +195,7 @@ export type ErrorStateProps = HTMLAttributes<HTMLDivElement> & {
  */
 export function ErrorState({ title, children, action, bare = false, className = "", ...rest }: ErrorStateProps) {
   const Art = useArt(bare);
+  const panel = usePanel(bare);
   const message = (
     <>
       {/* The wrapper takes the title's line height, so the 16px icon centres on the first line. */}
@@ -209,7 +217,7 @@ export function ErrorState({ title, children, action, bare = false, className = 
       data-states-kind="error"
       data-bare={bare ? "" : undefined}
       role="alert"
-      className={(Art ? "grid justify-items-start gap-6 " : "flex items-start gap-2 ") + (bare ? "" : PANEL + " ") + className}
+      className={(Art ? "grid justify-items-start gap-6 " : "flex items-start gap-2 ") + panel + className}
       {...rest}
     >
       {Art ? (

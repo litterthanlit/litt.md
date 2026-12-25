@@ -236,7 +236,9 @@ export function CohortGrid({
   const headers = Array.from({ length: count }, (_, p) => periods?.[p] ?? `${periodLabel} ${p}`);
   const scale = steps ?? quartileSteps(cohorts);
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else teal's as before. */
-  const ramp = byWorld(useMaterial(), { press: HUE.teal, flat: RAMP });
+  const material = useMaterial();
+  const edge = byWorld(material, { press: "", matte: " in-[[data-material=matte]]:shadow-(--matte-shadow)" });
+  const ramp = byWorld(material, { press: HUE.teal, flat: RAMP });
   const fills = hue ? HUE[hue] : ramp;
   const fillOf = (v: number) => {
     const level = levelOf(v, scale);
@@ -282,7 +284,7 @@ export function CohortGrid({
   return (
     <div className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
       {/* Matte's edge is on a box of its own: the pinned column's fill would cover part of it on the box that scrolls. */}
-      <div className="min-w-0 rounded-surface in-[[data-material=matte]]:shadow-(--matte-shadow)">
+      <div className={"min-w-0 rounded-surface" + edge}>
         <div
           ref={region}
           onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}

@@ -9,14 +9,14 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `stat`: Quick changes no longer leave a digit blank.
 - **fixed** `matte-stat`: The arrow stays on the first line.
 - **fixed** `chart`, `matte-chart`, `plain-chart`, `rack-chart`: Two bar series are ink and grey, so they can be told apart.
-- **fixed** `usage`, `matte-usage`: Near a limit the parts keep their colours and a triangle warns.
+- **fixed** `usage`: Near a limit the parts keep their colours and a triangle warns.
 - **fixed** `deployment`: The reason matches the log.
-- **fixed** `team`, `dashboard`, `matte-dashboard`: Times and states agree with Activity and Projects.
-- **fixed** `activity`, `matte-activity`: Faces sit level with the first line.
-- **fixed** `settings`, `matte-settings`: Labels are one size.
+- **fixed** `team`, `dashboard`: Times and states agree with Activity and Projects.
+- **fixed** `activity`: Faces sit level with the first line.
+- **fixed** `settings`: Labels are one size.
 - **fixed** `list`: Focus moves to the next row when one goes; Matte's filter, hover and Review mark show.
-- **fixed** `bar-list`: "No change" lines up; Matte's hover shows.
-- **fixed** `cohort-grid`, `states`: Matte's cards have their edge.
+- **fixed** `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: "No change" lines up; Matte's hover shows.
+- **fixed** `cohort-grid`, `states`, `press-cohort-grid`, `flat-cohort-grid`, `device-cohort-grid`, `plain-cohort-grid`, `rack-cohort-grid`, `heat-cohort-grid`, `matte-cohort-grid`: Matte's cards have their edge.
 - **fixed** `avatar`: The "+23" count shows on Matte's grey.
 - **fixed** `matte-steps`: Every step's name starts under its own piece.
 - **fixed** `matte-confirm`: The slab passes under the words, so they stay readable.

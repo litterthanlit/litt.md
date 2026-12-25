@@ -361,6 +361,7 @@ export function ProjectFilters({
   /** Extra classes for the row of chips. */
   className?: string;
 }) {
+  const chosen = byWorld(useMaterial(), { press: "", matte: "in-[[data-material=matte]]:bg-(--matte-chosen-a) in-[[data-material=matte]]:shadow-(--matte-key-shadow)" });
   return (
     <div
       data-depth-part="list"
@@ -382,7 +383,7 @@ export function ProjectFilters({
               "matter-press [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (on
-                ? "bg-surface-3 text-fg in-[[data-material=matte]]:bg-(--matte-chosen-a) in-[[data-material=matte]]:shadow-(--matte-key-shadow)"
+                ? "bg-surface-3 text-fg " + chosen
                 : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg")
             }
           >
