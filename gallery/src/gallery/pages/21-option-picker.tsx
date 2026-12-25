@@ -38,7 +38,7 @@ const variant = findVariant(product, picks);
 ))}
 
 // When every value has a swatch, they show as circles. The color is the product's (Shopify's hex).
-<OptionPicker name="Color" values={colours.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
+<OptionPicker name="Color" values={colors.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
   use: [
     "A product's option: a size, a fit, a finish. Two to five short words are segments. More of them, or long ones such as 30W x 30L, open as a Select.",
     "A color or a material, where the swatch is the fastest way to tell values apart. Give every value a swatch.",
