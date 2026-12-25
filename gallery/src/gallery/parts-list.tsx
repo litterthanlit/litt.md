@@ -46,7 +46,7 @@ import { useOpenSearch } from "./search";
 const COLUMNS = "grid grid-cols-1 content-start gap-x-6 @min-[16rem]:grid-cols-2 @min-[38rem]:grid-cols-3 @min-[60rem]:grid-cols-4";
 
 /* Each heading's icon, by the name it stands beside. */
-const HEADING_ICONS = {
+export const HEADING_ICONS = {
   Actions: CursorIcon,
   Inputs: EditIcon,
   Selection: CheckCircleIcon,
