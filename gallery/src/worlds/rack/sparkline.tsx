@@ -1,27 +1,18 @@
 /**
- * Sparkline, the Rack body (proposals/rack.md, round two): a clip. A block in the clip's colour with the values drawn
- * in it as a waveform, as an arrangement draws audio.
+ * Sparkline, the Rack body: clips that stand on a line, one for each day.
  *
- * - The clip is the box: the hue's own tint (a pastel in light and a deep colour in dark), or with no hue
- *   a grey clip (--surface-3), at the control radius, inside a 1px edge of the ink at 22%. It keeps the caller's
- *   height, as every body does.
- * - The waveform: one 2px bar every 3px across the clip, 4px in from each end, mirrored about the middle, each as tall
- *   as the line is high there (a value at the bottom of the scale is a 2px dot, never nothing, so silence still reads,
- *   as a waveform's quiet passages do). The bars are the hue's mark tone, which reaches 3:1 on its own tint (check 15);
- *   with no hue, the ink.
- * - Today is the strongest mark: the last bar takes the hue's -text tone (4.5:1 on its tint), a step stronger.
- * - A baseline is the level it marks on both sides of the middle, a 1px dashed line in the mark tone at 60%.
- * - Nothing draws itself or fades in (Rack's motion: things are there on the frame, R4), so there is no fun path. An
- *   empty or unmeasured box is the clip alone at its final height.
+ * - A week of small counts is a block for each unit (see Blocks). Everything else is a column for each value, as tall as
+ *   the line is high there, in the same clip: the hue's own tint inside a 1px edge in its mark tone, square, with nothing
+ *   mirrored, so each day shows once.
+ * - The latest value is the strongest mark: its column is solid. With no hue the columns are grey and the latest is ink.
+ * - More values than columns of 4px fit are averaged, and the last column stays the latest value itself.
+ * - A baseline is one dashed line across the columns, at its own height.
+ * - Nothing draws itself or fades in (Rack: things are there on the frame).
  */
-import type { ReactNode } from "react";
 import type { SparklineBodyProps } from "@/components/sparkline";
 
-const PITCH = 3; // a bar and the gap after it
-const BAR = 2; // a bar's width
-const PAD_X = 4; // between the clip's ends and the first and last bar
-const PAD_Y = 3; // between the clip's top or bottom and the tallest bar
-const QUIET = 1; // half of the shortest bar: a 2px dot at the bottom of the scale
+const PITCH = 4; // the closest two columns stand
+const QUIET = 2; // the shortest column, so the lowest day still shows
 const DASH = "3 3";
 
 const MOST_BLOCKS = 12; // past this a day is too tall to count
@@ -63,46 +54,39 @@ function Blocks({ boxRef, text, data, days, className }: SparklineBodyProps & { 
 const CLIP_BEFORE = "bg-data-blue-tint shadow-[inset_0_0_0_1px_var(--data-blue)]";
 const CLIP_MORE = "bg-data-rose-tint shadow-[inset_0_0_0_1px_var(--data-rose)]";
 
-/** Rack: a clip, its waveform in it. */
+/** Rack: a column for each value, or blocks for a week that can be counted. */
 export function SparklineRackBody(props: SparklineBodyProps) {
-  const { boxRef, width, height, text, data, at, goal, tone, days, className } = props;
+  const { boxRef, width, height, text, data, at, goal, hued, tone, days, className } = props;
   const n = data.length;
   if (days?.length && n >= 2 * days.length && data.every((v) => Number.isInteger(v) && v >= 0 && v <= MOST_BLOCKS)) return <Blocks {...props} days={days} />;
-  const cols = Math.max(0, Math.floor((width - 2 * PAD_X + (PITCH - BAR)) / PITCH));
-  const x0 = (width - (cols * PITCH - (PITCH - BAR))) / 2;
-  const mid = height / 2;
-  const reach = Math.max(QUIET, mid - PAD_Y);
-  const half = (t: number) => QUIET + t * (reach - QUIET);
 
-  const bars: ReactNode[] = [];
-  if (width > 0 && cols > 0 && n > 0) {
-    for (let c = 0; c < cols; c++) {
-      const pos = n > 1 && cols > 1 ? (c * (n - 1)) / (cols - 1) : n - 1;
-      const i = Math.min(n - 1, Math.floor(pos));
-      const next = Math.min(n - 1, i + 1);
-      const t = at(data[i]!) + (at(data[next]!) - at(data[i]!)) * (pos - i);
-      const h = Math.round(half(t) * 2) / 2;
-      const last = c === cols - 1;
-      bars.push(<rect key={c} data-bar={last ? "now" : ""} x={x0 + c * PITCH} y={mid - h} width={BAR} height={2 * h} className={last ? tone.dot : tone.lit} />);
-    }
-  }
-  const level = goal === null ? 0 : Math.round(half(goal));
+  const cols = Math.min(n, Math.max(1, Math.floor(width / PITCH)));
+  const gap = width / Math.max(1, cols) >= 8 ? 2 : 1;
+  /* Whole pixels, so every column has the same crisp edges and every gap the same air. */
+  const edge = (c: number) => Math.round((c * (width + gap)) / cols);
+  const floor = height - 1;
+  const tall = (share: number) => Math.round(QUIET + share * (floor - QUIET));
+  const columns = Array.from({ length: width > 0 ? cols : 0 }, (_, c) => {
+    const last = c === cols - 1;
+    const part = last ? data.slice(-1) : data.slice(Math.floor((c * n) / cols), Math.max(Math.floor(((c + 1) * n) / cols), Math.floor((c * n) / cols) + 1));
+    return { x: edge(c), w: edge(c + 1) - edge(c) - gap, h: tall(part.reduce((sum, v) => sum + at(v), 0) / part.length), last };
+  });
+  const level = goal === null ? 0 : floor - tall(goal) + 0.5;
 
   return (
     <div ref={boxRef} data-body="rack" className={"relative w-full min-w-0 " + className} style={{ height }}>
-      <div
-        aria-hidden="true"
-        data-clip=""
-        className={"absolute inset-0 rounded-control shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_22%,transparent)] forced-colors:border " + tone.clip}
-      />
       {width > 0 && (
-        <svg width={width} height={height} role="img" aria-label={text} className="absolute top-0 left-0 block overflow-visible">
+        <svg width={width} height={height} role="img" aria-label={text} shapeRendering="crispEdges" className="absolute top-0 left-0 block overflow-visible">
           <g aria-hidden="true">
-            {goal !== null &&
-              [mid - level, mid + level].map((y) => (
-                <line key={y} x1={PAD_X} x2={width - PAD_X} y1={Math.round(y) + 0.5} y2={Math.round(y) + 0.5} strokeWidth={1} strokeDasharray={DASH} opacity={0.6} shapeRendering="crispEdges" className={tone.line} />
-              ))}
-            {bars}
+            {columns.map(({ x, w, h, last }) =>
+              hued && !last && w > 3 ? (
+                <rect key={x} x={x + 0.5} y={floor - h + 0.5} width={w - 1} height={h - 1} strokeWidth={1} className={tone.clip + " " + tone.line + " forced-colors:fill-[CanvasText]"} />
+              ) : (
+                <rect key={x} data-bar={last ? "now" : undefined} x={x} y={floor - h} width={w} height={h} className={(hued ? tone.lit : last ? tone.dot : tone.clip) + " forced-colors:fill-[CanvasText]"} />
+              ),
+            )}
+            <line x1={0} x2={width} y1={floor + 0.5} y2={floor + 0.5} strokeWidth={1} className="stroke-line-control forced-colors:stroke-[CanvasText]" />
+            {goal !== null && <line x1={0} x2={width} y1={level} y2={level} strokeWidth={1} strokeDasharray={DASH} className="stroke-fg" />}
           </g>
         </svg>
       )}
