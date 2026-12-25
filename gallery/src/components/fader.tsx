@@ -3,13 +3,13 @@
  * blue is the level, up to the Slider's clear bead, the level in decibels stands above it as a figure, and the channel's name
  * sits under it, with a word for who has it when a host runs automation ("Auto" or "Yours").
  *
- * - The value is the fader's travel, 0 to 100, on a mixing desk's taper: 75 is 0 dB (marked "0" beside the pill), the
+ * - The value is the fader's travel, 0 to 100, on a mixing desk's taper: 75 is 0 dB (marked "0" beside the tube), the
  *   top is +10 dB, and the bottom is −∞. The figure shows tenths near 0 dB and whole decibels further out ("−3.5",
  *   "+10", "−∞"), with tabular figures.
  * - The hand: press on the bead and drag, and the level follows one to one; press beside it and the fill comes
  *   to the hand. Shift drags at a quarter speed. Dragging past 0 dB catches the hand within 1.2% of the travel and lets
  *   go 3.5% clear of it. A double press sends it to 0 dB. A held fader lets go of anything driving it from outside.
- * - Motion: a value the hand sets lands at once; a value set from outside (automation, a reset) is carried there on
+ * - Motion: a value the hand or a key sets lands at once; a value set from outside (automation, a reset) is carried there on
  *   the responsive spring, a motor. Under reduced motion every value lands at once.
  * - Keys: it is a slider (vertical). ↑ and → add half a step of travel, ↓ and ← take it away, Page Up and Page Down a
  *   tenth of the travel, Home and End go to the ends.
@@ -33,7 +33,7 @@ export type FaderProps = {
   onHoldChange?: (held: boolean) => void;
   /** Who has the channel, said under its name: "auto" for automation, "yours" for the hand. */
   owner?: "auto" | "yours";
-  /** md stands alone (240px tall); sm fits a card (116px). */
+  /** md stands alone (216px tall); sm fits a card (116px). */
   size?: "md" | "sm";
   className?: string;
 };
@@ -85,7 +85,7 @@ const SIZES = {
   sm: { h: 116, cap: 28, track: "h-29 w-11", tube: "w-5", bead: "size-8", figure: "text-small" },
 } as const;
 
-/** A mixer channel's level as a fat vertical pill, with its level in decibels above it. A Flat part. */
+/** A mixer channel's level as light in an upright glass tube, with its level in decibels above it. A Flat part. */
 export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange, onHoldChange, owner, size = "md", className = "" }: FaderProps) {
   const { reduced } = useMotionDial();
   const motor = useTransition("responsive");
@@ -132,7 +132,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
     const next = delta !== undefined ? at + delta : e.key === "Home" ? MIN : e.key === "End" ? MAX : null;
     if (next === null) return;
     e.preventDefault();
-    set(next, false);
+    set(next, true);
   };
 
   const drag = useRef<{ id: number; y: number; from: number; raw: number; travel: number; fine: boolean; caught: boolean } | null>(null);
