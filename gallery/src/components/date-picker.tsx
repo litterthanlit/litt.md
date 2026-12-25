@@ -894,7 +894,7 @@ export function DatePicker<M extends CalendarMode = "single">({
             }
           >
             <InPicker value>
-              <Calendar<M> mode={mode} value={value} onValueChange={pick} range={limits} />
+              <Calendar<M> mode={mode} value={value} onValueChange={pick} range={limits} className="mx-auto" />
             </InPicker>
           </Popover>
         </div>
