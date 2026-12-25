@@ -70,13 +70,13 @@ export const docs: PageDocs = {
 /* ---------- shared panels ---------- */
 
 function Rows({ children }: { children: ReactNode }) {
-  return <ul className="min-h-56 px-control-pad-md">{children}</ul>;
+  return <ul className="min-h-56 px-control-pad-md in-[[data-material=plain]]:px-0">{children}</ul>;
 }
 
 /** A panel of big figures under grey names. */
 function Figures({ items, mono = false }: { items: [string, string][]; mono?: boolean }) {
   return (
-    <dl className="grid min-h-56 grid-cols-2 content-start gap-x-6 gap-y-8 px-control-pad-md">
+    <dl className="grid min-h-56 grid-cols-2 content-start gap-x-6 gap-y-8 px-control-pad-md in-[[data-material=plain]]:px-0">
       {items.map(([label, value]) => (
         <div key={label} className="grid gap-1">
           <dt className="text-small text-fg-subtle">{label}</dt>
@@ -103,7 +103,7 @@ function Facts({ items, grey = false }: { items: [string, string][]; grey?: bool
 
 /** A panel that is one grey sentence. */
 function Line({ children }: { children: ReactNode }) {
-  return <p className="min-h-16 px-control-pad-md text-small text-fg-muted">{children}</p>;
+  return <p className="min-h-16 px-control-pad-md in-[[data-material=plain]]:px-0 text-small text-fg-muted">{children}</p>;
 }
 
 /* ---------- (a) Project tabs ---------- */

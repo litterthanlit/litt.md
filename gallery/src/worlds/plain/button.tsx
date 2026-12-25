@@ -1,32 +1,29 @@
 /**
- * Button, Plain's body (proposals/plain.md, Quiet): a word, and the main one held in four corner brackets.
+ * Button, Plain's body (proposals/plain.md): only words.
  *
- * - Nothing is filled or boxed. Primary is --fg at the title weight inside four 6px corner marks, the one
- *   framed thing on a screen, so the main action is found without a fill. Secondary and ghost are --fg-muted words
- *   that come to --fg and take a 1px line under the hand. Danger is --danger words that take the same line; in a dialog's
- *   footer the confirm is framed at the title weight. A press thickens the line to 3px (tokens.css), at once.
- * - The brackets are the word's own color (currentColor), drawn as a background, so they move nothing.
- * - The height is the control scale's, so the hit area holds (WCAG 2.5.8), with no side padding: the words line up
- *   with the text around them, and the brackets stand just outside them. An icon alone holds them inside its own square,
- *   so they never cross the frame it sits in.
- * - Disabled is --fg-disabled with no brackets. Focus is the --focus outline.
+ * - No box, no fill, no side padding. What can be pressed is a word at the title weight, with its sign in front of it
+ *   or, where it has none, over a thin line. The main action is in the ink, the others in grey. So what presses is
+ *   told from a caption at rest, on a phone too, without colour.
+ * - Wider than its word, as a full-width one, it starts at the column's edge like any other line of words.
+ * - Beside another button it stands 16px further off, so two words never read as one line.
+ * - A submit button with no icon of its own takes a check.
+ * - The line is grey under a quiet word and ink, 2px, under a main one. The hand brings a quiet word to the ink, and a
+ *   press thickens the line to 3px (tokens.css), at once.
+ * - Disabled drops the weight and the line, and is --fg-disabled. Focus is the --focus outline.
+ * - Danger is --danger words: the red names what it does.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
+import { CheckIcon } from "@/components/icons";
 import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
 
 const base =
-  "matter-target group/btn relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none cursor-pointer " +
-  "matter-press bg-transparent decoration-1 underline-offset-[0.25em] [-webkit-tap-highlight-color:transparent] " +
-  "disabled:cursor-not-allowed data-loading:cursor-wait " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus";
-
-/* Four corner marks, each two 1px bars 6px long, in the word's color. */
-const brackets =
-  "pointer-events-none absolute bg-no-repeat " +
-  "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
-  "[background-size:6px_1px,1px_6px,6px_1px,1px_6px,6px_1px,1px_6px,6px_1px,1px_6px] " +
-  "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom] " +
-  "group-disabled/btn:hidden";
+  "matter-target relative inline-flex shrink-0 items-center gap-control whitespace-nowrap select-none cursor-pointer " +
+  "matter-press bg-transparent font-title underline-offset-[0.4em] [-webkit-tap-highlight-color:transparent] " +
+  "disabled:cursor-not-allowed disabled:font-normal disabled:text-fg-disabled disabled:no-underline data-loading:cursor-wait " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus " +
+  /* Words side by side stand 28px apart where their row gives 12: with no box, space is what parts them. The space is
+     after the word, so one that wraps to a new line starts at its edge. */
+  "[&:has(+[data-body=plain][data-variant])]:me-4";
 
 const sizes: Record<ButtonSize, string> = {
   sm: "h-control-sm text-small",
@@ -34,27 +31,33 @@ const sizes: Record<ButtonSize, string> = {
   lg: "h-control-lg text-(length:--control-text-lg)",
 };
 
+/* A word with no sign keeps its line. A sign that is not showing yet, as Add to cart's check, does not count. */
+const bare = "[&:not(:has(svg:not([aria-hidden=true]_*)))]:underline";
+
 const variants: Record<ButtonVariant, string> = {
-  primary: "font-title text-fg forced-colors:border-2",
-  secondary: "font-normal text-fg-muted forced-colors:border enabled:hover:text-fg enabled:hover:underline enabled:pointer-coarse:active:text-fg",
-  ghost: "font-normal text-fg-muted enabled:hover:text-fg enabled:hover:underline enabled:pointer-coarse:active:text-fg",
+  primary: "text-fg decoration-2 " + bare,
+  secondary: "text-fg-muted decoration-(--underline) decoration-1 enabled:hover:text-fg enabled:hover:underline " + bare,
+  ghost: "text-fg-muted decoration-(--underline) decoration-1 enabled:hover:text-fg enabled:hover:underline " + bare,
   /* status-ok: destructive action. Its red word names what it does, not a state. */
-  danger: "font-normal text-danger forced-colors:border enabled:hover:underline in-[[data-dialog-footer]]:font-title",
+  danger: "text-danger decoration-1 enabled:hover:underline " + bare,
 };
 
-/* The brackets mark the main action alone. A dialog's danger confirm is one. */
-const framed: Record<ButtonVariant, string> = { primary: "", secondary: "hidden", ghost: "hidden", danger: "hidden in-[[data-dialog-footer]]:block" };
+/* A caller pulls a padded button sideways to line its word up with the text. These have no padding, so the pull would
+   hang the word out of the column. */
+const flush = (className: string) => className.replace(/(^|\s)(?:[\w-]+:)*-m[lrxse]-[\w.-]+(?=\s|$)/g, "$1");
 
 export function ButtonPlainBody({ variant, size, iconOnly, shapeClass, className, fun, children, rootProps }: ButtonBodyProps) {
   const { style, ...root } = rootProps;
+  /* The sign a form's Save takes. A submit with an icon of its own keeps only that one. */
+  const check = variant === "primary" && root.type === "submit" && !iconOnly;
   return (
     <button
       {...root}
       data-body="plain"
-      className={[base, sizes[size], variants[variant], "disabled:text-fg-disabled", shapeClass, className].join(" ")}
+      className={[base, iconOnly ? "justify-center" : "", sizes[size], variants[variant], check ? "no-underline! [&:has(span>svg)>svg:first-child]:hidden" : "", shapeClass, flush(className)].join(" ")}
       style={fun ? { ...fun, ...style } : style}
     >
-      <span aria-hidden="true" className={brackets + (iconOnly ? " inset-1 " : " -inset-x-2.5 inset-y-1.5 ") + framed[variant]} />
+      {check && <CheckIcon className="size-4 shrink-0" />}
       {children}
     </button>
   );

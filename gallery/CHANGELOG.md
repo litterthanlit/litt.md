@@ -6,6 +6,21 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **changed** `button`, `plain-button`, `switch`, `plain-switch`, `tabs`, `plain-tabs`, `segmented`, `plain-segmented`, `select`, `plain-select`, `checkbox`, `plain-checkbox`, `tag`, `plain-tag`, `card`, `plain-card`: Plain is only words, with no boxes, brackets or blue.
+- **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: Ink words and shared status marks, without rules.
+- **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: Lines between rows and plain words for the pages.
+- **changed** `slider`, `plain-slider`, `confirm`, `plain-confirm`, `press-slider`, `flat-slider`, `device-slider`, `rack-slider`, `heat-slider`, `matte-slider`: Each is one line with a small square.
+- **changed** `number-field`, `plain-number-field`, `code-input`, `plain-code-input`, `token-input`, `plain-token-input`, `combobox`: Every field is one line.
+- **changed** `composer`, `plain-composer`, `message`, `product-card`, `run-list`: A line to write on, a conversation as a page, the picture as the card, blue progress.
+- **changed** `rule-builder`, `plain-rule-builder`: The rule reads as a sentence.
+- **fixed** `menu`, `command-menu`, `tree`: Plain's chosen row is ink and weight, and keyboard rows have an outline.
+- **fixed** `date-picker`, `usage`, `deployment`: Square ends and words flush with the column in Plain.
+- **fixed** `message`, `table`, `plain-table`, `code-input`, `plain-code-input`, `date-picker`, `add-row`, `number-field`, `plain-number-field`, `press-add-row`, `flat-add-row`, `device-add-row`, `plain-add-row`, `rack-add-row`, `heat-add-row`, `matte-add-row`: Plain's words are in ink and line up with their labels.
+- **changed** `action-bar`, `card-picker`, `plain-card-picker`, `file-drop`, `inspector`, `tune`, `header`, `app-shell`, `form`, `stat`, `plain-stat`, `approval`, `agent`, `press-action-bar`, `flat-action-bar`, `device-action-bar`, `plain-action-bar`, `rack-action-bar`, `heat-action-bar`, `matte-action-bar`, `press-card-picker`, `flat-card-picker`, `device-card-picker`, `rack-card-picker`, `heat-card-picker`, `matte-card-picker`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: Plain drops leftover boxes and lines.
+- **fixed** `button`, `plain-button`, `segmented`, `plain-segmented`, `tabs`, `plain-tabs`, `tag`, `plain-tag`, `option-picker`, `card`, `list`, `combobox`, `bar-list`, `cohort-grid`, `code-block`, `log-view`, `time-scrubber`, `states`, `cart`, `usage`, `deployment`: Plain's parts sit flush with the column.
+- **fixed** `rule-builder`, `plain-rule-builder`: Even spaces, and a changed join is announced.
+- **added** `popover`, `press-popover`, `flat-popover`, `device-popover`, `plain-popover`, `rack-popover`, `heat-popover`, `matte-popover`: `align` lines the panel up with the trigger's start or end.
+- **changed** `menu`, `tree`, `command-menu`, `dialog`, `file-changes`, `press-tree`, `flat-tree`, `device-tree`, `plain-tree`, `rack-tree`, `heat-tree`, `matte-tree`: Comments no longer mention Plain's brackets.
 - **fixed** `thinking`, `deployment`, `distribution`: At twice the text size on a phone, nothing pushes the page sideways.
 - **fixed** `model-logos`: The makers' marks are marked as artwork, so a world's colour check leaves them alone.
 - **fixed** `matte-tag`, `list`, `deployment`: In Matte, a tray's corners follow the chips inside it.

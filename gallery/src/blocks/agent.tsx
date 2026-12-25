@@ -670,8 +670,7 @@ function Question({ run, say }: { run: Chat; say: string }) {
             Not yet
           </Button>
         </div>
-        {/* Plain's brackets stand just outside the button. */}
-        <div className="min-w-36 flex-[1.6_1_0] in-[[data-material=plain]]:px-2.5">
+        <div className="min-w-36 flex-[1.6_1_0] in-[[data-material=plain]]:min-w-0 in-[[data-material=plain]]:flex-none">
           <Button data-spot="live" size="lg" variant="primary" className={button} aria-describedby={id + "c"} onKeyDown={once} onClick={run.allow}>
             Put it live
           </Button>

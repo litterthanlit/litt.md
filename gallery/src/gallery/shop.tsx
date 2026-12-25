@@ -102,13 +102,13 @@ export const CART_SEED: CartItem[] = [
 export function PrintCover({ plate, frame, alt = "" }: { plate: Plate; frame?: string; alt?: string }) {
   const wood = frame ? frameColor(frame) : undefined;
   return (
-    <div className="grid size-full place-items-center bg-surface-2" style={{ padding: "13% 11%" }} role={alt ? "img" : undefined} aria-label={alt || undefined}>
+    <div className="grid size-full place-items-center bg-surface-2 in-[[data-material=plain]]:block in-[[data-material=plain]]:p-0! in-[[data-material=plain]]:**:size-full in-[[data-material=plain]]:**:p-0! in-[[data-material=plain]]:**:shadow-none" style={{ padding: "13% 11%" }} role={alt ? "img" : undefined} aria-label={alt || undefined}>
       <div
         className="w-full shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_12%,transparent)]"
         style={{ backgroundColor: wood, padding: wood ? "4%" : 0 }}
       >
         <div className="shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_8%,transparent)]" style={{ backgroundColor: "whitesmoke", padding: "7%" }}>
-          <img src={plate.src} srcSet={plate.srcSet} sizes="(min-width: 64rem) 25vw, 50vw" width={plate.width} height={plate.height} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full" />
+          <img src={plate.src} srcSet={plate.srcSet} sizes="(min-width: 64rem) 25vw, 50vw" width={plate.width} height={plate.height} alt="" loading="lazy" decoding="async" draggable={false} className="block h-auto w-full in-[[data-material=plain]]:object-cover" />
         </div>
       </div>
     </div>

@@ -158,17 +158,19 @@ export type ListProps = {
 /* The row fills on hover and on a held touch. The fill is the row's edge: nothing else is drawn around it. */
 const rowFill =
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 " +
-  PRESS_FILL;
+  PRESS_FILL +
+  /* Plain has no fills: the row's name takes a line, as its links do. */
+  " in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent in-[[data-material=plain]]:hover:[&_[data-part=list-name]]:underline in-[[data-material=plain]]:decoration-[color-mix(in_oklab,var(--fg)_30%,var(--canvas))] in-[[data-material=plain]]:decoration-1 in-[[data-material=plain]]:underline-offset-[0.3em]";
 
 const rowOpen =
-  "flex min-h-14 min-w-0 flex-[1_1_6.5rem] cursor-pointer matter-press matter-press-wide flex-wrap items-center gap-x-4 gap-y-0.5 rounded-control px-4 py-2 text-left " +
+  "flex min-h-14 min-w-0 flex-[1_1_6.5rem] cursor-pointer matter-press matter-press-wide flex-wrap items-center gap-x-4 gap-y-0.5 rounded-control px-4 in-[[data-material=plain]]:px-0 py-2 text-left " +
   "[-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
 function RowText({ item }: { item: ListItem }) {
   return (
     <>
       <span className="grid min-w-0 flex-[1_1_5rem] gap-0.5">
-        <span className="truncate text-body font-title text-fg">{item.title}</span>
+        <span data-part="list-name" className="truncate text-body font-title text-fg">{item.title}</span>
         {item.line && <span className="truncate text-caption font-normal text-fg-subtle">{item.line}</span>}
       </span>
       {item.value && <span className="shrink-0 text-right text-caption font-normal tabular-nums whitespace-nowrap text-fg-subtle">{item.value}</span>}
@@ -191,7 +193,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", childr
   }, [items]);
   if (items.length === 0 && !children) {
     return (
-      <p ref={none} tabIndex={-1} role="status" className={"rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-focus px-4 py-3 text-small text-fg-subtle " + className}>
+      <p ref={none} tabIndex={-1} role="status" className={"rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-focus px-4 in-[[data-material=plain]]:px-0 py-3 text-small text-fg-subtle " + className}>
         {empty}
       </p>
     );
@@ -216,7 +218,7 @@ export function List({ items, onOpen, label, empty = "Nothing here yet.", childr
               onClick={item.action.onClick}
               aria-label={`${item.action.label} ${item.title}`}
               className={
-                "matter-target relative mr-2 shrink-0 cursor-pointer rounded-control px-3 text-small text-fg-muted opacity-0 matter-press " +
+                "matter-target relative mr-2 in-[[data-material=plain]]:-mr-3 shrink-0 cursor-pointer rounded-control px-3 text-small text-fg-muted opacity-0 matter-press " +
                 "hover:text-fg group-hover/row:opacity-100 group-has-[:focus-visible]/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 " +
                 "[-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               }
@@ -287,7 +289,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
       <span
         aria-hidden="true"
         className={
-          "pointer-events-none absolute inset-0 rounded-surface border transition-[border-color] duration-(--dur-instant) ease-matter " +
+          "pointer-events-none absolute inset-0 rounded-surface in-[[data-material=plain]]:border-transparent border transition-[border-color] duration-(--dur-instant) ease-matter " +
           (selected ? "border-focus" : "border-line group-hover:border-line-strong pointer-coarse:group-active:border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:group-hover:border-transparent")
         }
       />
@@ -314,13 +316,13 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
       )}
 
       {/* Without a cover the select box sits in the card's corner, so the title keeps clear of it. */}
-      <div className={"grid gap-1 px-3 pt-4 " + (project.image || project.cover || !onSelectedChange ? "" : "pr-12")}>
+      <div className={"grid gap-1 px-3 in-[[data-material=plain]]:px-0 pt-4 " + (project.image || project.cover || !onSelectedChange ? "" : "pr-12")}>
         <h3 className="truncate text-body font-title text-fg">{project.name}</h3>
         {project.description && <p className="truncate text-small text-fg-subtle">{project.description}</p>}
       </div>
       {/* The tray sits low in the card and needs its own air above. */}
       {tray && <div className="h-3 shrink-0" />}
-      <div className={"mt-auto flex flex-wrap " + (tray ? "mt-auto " + tray : "gap-2 px-3 pt-4 pb-3")}>
+      <div className={"mt-auto flex flex-wrap " + (tray ? "mt-auto " + tray : "gap-2 px-3 in-[[data-material=plain]]:gap-x-4 in-[[data-material=plain]]:px-0 pt-4 pb-3")}>
         <StatusTag status={project.status} />
         {project.tags?.map((t) => (
           <ProjectTag key={t}>{t}</ProjectTag>
@@ -368,7 +370,7 @@ export function ProjectFilters({
       data-list-filters=""
       role="group"
       aria-label="Filter projects"
-      className={"flex flex-wrap gap-2 " + className}
+      className={"flex flex-wrap gap-2 in-[[data-material=plain]]:gap-x-6 " + className}
     >
       {FILTERS.map((f) => {
         const on = value === f.id;
@@ -379,12 +381,12 @@ export function ProjectFilters({
             aria-pressed={on}
             onClick={() => onChange(f.id)}
             className={
-              "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-control-pad-sm text-small font-title " +
+              "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-control-pad-sm text-small font-title in-[[data-material=plain]]:px-0 " +
               "matter-press [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (on
-                ? "bg-surface-3 text-fg " + chosen
-                : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg")
+                ? "bg-surface-3 in-[[data-material=plain]]:bg-transparent text-fg " + chosen
+                : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent")
             }
           >
             <span className="matter-trim">{f.label}</span>

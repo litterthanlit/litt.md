@@ -56,9 +56,10 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Voice:** Concise desk-level precision; avoid Press/Flat hardware buzzwords (`cast`, `raised`, `tray`, `pill`, `stone`, `thrown`, `glide`, `lean`, `half a pixel`, or naming other worlds).
 
 ### Plain (documents, admin, forms, dense clarity)
-- **Material & aesthetic:** Crisp square corners (`0px` radius — never `rounded-*`), flat paper canvas (`--canvas`) with crisp `1px` borders (`--line`, `--line-control`) only where structure needs separation, zero `box-shadow`, zero `backdrop-filter`, zero glass, zero gradients, and zero ornament.
-- **Typography & accent:** Native system sans (`--font-sans`), understated document spacing, underlined `--accent` links where navigational, strict tabular numbers for metrics (`tabular-nums`), and clear `4.5:1` / `3:1` contrast in both light and dark themes.
-- **Motion:** Completely still (`0ms` transitions, zero CSS/JS animations). State updates take effect immediately on render. The answer row (R13) is inverted ink (`--fg` fill, `--canvas` words).
+- **Material & aesthetic:** Only words. Near-white paper (`--canvas`), ink and one grey, square corners (never `rounded-*`). No boxes, no fills, no corner brackets, no shadow, glass or gradient. A line (`--line`, `--line-control`) goes only under a form field, between table rows and round an overlay.
+- **Choice and state:** What is chosen is ink and a heavier weight; the rest is grey. The main action stands over a heavier line. Done is a green mark and working a blue one, beside ink words. A data series that would be blue is grey.
+- **Typography & accent:** Native system sans (`--font-sans`), understated document spacing. The accent is the ink: a link is ink over a thin grey underline. Tabular numbers for metrics, and clear `4.5:1` / `3:1` contrast in both light and dark themes.
+- **Motion:** Completely still (`0ms` transitions, zero CSS/JS animations). State updates take effect immediately on render. A press thickens the underline to 3px.
 - **Structure:** Semantic HTML first (`<dl>`/`<dt>`/`<dd>` for labeled stats, native controls where fitting, concise labels, zero clutter). Standalone and grouped layouts must read cleanly at 200% text zoom and down to 320px width.
 
 ### Rack (pro audio, live instruments, multi-parameter control)

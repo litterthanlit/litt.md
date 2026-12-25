@@ -99,12 +99,12 @@ export type BarListProps = {
 
 /*
  * The columns, named by their start line. 0.5rem edge tracks hold the rows' side padding, so a fill reaches past
- * the text. Cells carry their own air (no column gap), so a column that no row uses is 0px wide.
+ * the text (Plain has no fills, so its edge is 0). Cells carry their own air (no column gap), so a column that no row uses is 0px wide.
  */
-const WIDE = "grid-cols-[0.5rem_[lead]_auto_[label]_fit-content(14rem)_[bar]_minmax(6rem,1fr)_[value]_auto_[delta]_auto_[end]_0.5rem]";
-const NARROW = "@max-[28rem]:grid-cols-[0.5rem_[lead]_auto_[label]_minmax(0,1fr)_[value]_auto_[delta]_auto_[end]_0.5rem]";
+const WIDE = "[--bar-edge:0.5rem] in-[[data-material=plain]]:[--bar-edge:0px] grid-cols-[var(--bar-edge)_[lead]_auto_[label]_fit-content(14rem)_[bar]_minmax(6rem,1fr)_[value]_auto_[delta]_auto_[end]_var(--bar-edge)]";
+const NARROW = "@max-[28rem]:grid-cols-[var(--bar-edge)_[lead]_auto_[label]_minmax(0,1fr)_[value]_auto_[delta]_auto_[end]_var(--bar-edge)]";
 
-const ROW = "col-span-full grid min-h-control-md grid-cols-subgrid items-center rounded-control py-2 text-left";
+const ROW = "col-span-full grid min-h-control-md grid-cols-subgrid items-center rounded-control py-2 text-left in-[[data-material=plain]]:hover:bg-transparent";
 const PRESS =
   "w-full cursor-pointer [-webkit-tap-highlight-color:transparent] matter-press " +
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat]]:hover:bg-surface-3 pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
@@ -142,7 +142,7 @@ function Row({
     <>
       {item.lead != null && (
         <span aria-hidden="true" className="col-start-[lead] row-start-1 pr-3">
-          <span className="flex max-w-12 items-center gap-1">{item.lead}</span>
+          <span className="flex max-w-12 items-center gap-1 in-[[data-material=plain]]:[&>kbd]:min-w-0 in-[[data-material=plain]]:[&>kbd]:px-0 in-[[data-material=plain]]:gap-2">{item.lead}</span>
         </span>
       )}
       <span className="relative col-start-[label] row-start-1 block min-w-0 truncate text-small text-fg">

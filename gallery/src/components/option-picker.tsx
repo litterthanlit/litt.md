@@ -76,8 +76,8 @@ const SOLD =
 /* Equal segments across a phone: about 33 letters in all, so three of "Natural oak" or five of "Large". */
 const fits = (labels: string[]) => labels.length <= 5 && labels.length * Math.max(...labels.map((l) => l.length)) <= 33;
 
-/* Plain's segment is its word: the line runs between the brackets' corners, not across the whole hit area. */
-const SOLD_WORD = " [&_label:has([data-out])]:after:inset-x-1! [&_label:has([data-out])]:after:inset-y-2.5!";
+/* Plain's segment is its word: the line runs across the word, not across the whole hit area. */
+const SOLD_WORD = " [&_label:has([data-out])]:after:hidden! [&_[data-out]]:-mx-1 [&_[data-out]]:inline-block [&_[data-out]]:px-1 [&_[data-out]]:bg-(image:--line-across) [&_[data-out]]:forced-color-adjust-none";
 
 /** One option of a product as a choice of its values: a segmented track for words, round swatches for colors and images. */
 export function OptionPicker({

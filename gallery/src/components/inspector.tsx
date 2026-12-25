@@ -128,7 +128,7 @@ function Fold({ id, labelledBy, className, children }: { id: string; labelledBy:
 }
 
 const row =
-  "flex w-full cursor-pointer items-center gap-2 px-3 text-left text-small font-title text-fg h-control-sm pointer-coarse:h-control-md " +
+  "flex w-full cursor-pointer items-center gap-2 px-(--inspector-pad) text-left text-small font-title text-fg h-control-sm pointer-coarse:h-control-md " +
   "matter-press hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
@@ -145,7 +145,7 @@ export function InspectorGroup({ title, summary, defaultOpen = true, children }:
         <Chevron open={open} />
       </button>
       {open && (
-        <Fold id={`${id}-body`} labelledBy={`${id}-row`} className="grid gap-5 px-3 pt-2 pb-4">
+        <Fold id={`${id}-body`} labelledBy={`${id}-row`} className="grid gap-5 px-(--inspector-pad) pt-2 pb-4">
           {children}
         </Fold>
       )}
@@ -265,8 +265,8 @@ export function Inspector<T>({
   };
 
   return (
-    <section aria-labelledby={titleId} className={"matter-glass flex w-full max-w-80 min-w-0 min-h-0 flex-col rounded-surface " + className}>
-      <div className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-3">
+    <section aria-labelledby={titleId} data-part="inspector" className={"matter-glass [--inspector-pad:0.75rem] [[data-material=plain]_&:not([data-floating]_*)]:[--inspector-pad:0px] flex w-full max-w-80 min-w-0 min-h-0 flex-col rounded-surface " + className}>
+      <div data-part="inspector-head" className="flex h-control-md shrink-0 items-center gap-2 pr-1 pl-(--inspector-pad)">
         <SlidersIcon aria-hidden="true" className="shrink-0 text-fg-subtle" />
         <span id={titleId} className="min-w-0 flex-1 truncate text-small font-title text-fg">
           {title}
@@ -289,7 +289,7 @@ export function Inspector<T>({
 
       {open && (
         <Fold id={bodyId} labelledBy={titleId} className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-b-surface">
-          <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 py-3">
+          <div ref={versionRow} className="flex items-center gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
             <div className="min-w-0 flex-1">
               <Select
                 aria-label="Version"
@@ -332,6 +332,7 @@ export function Inspector<T>({
                 id={tokensId}
                 tabIndex={0}
                 aria-label="Tokens to paste"
+                data-part="well"
                 className="max-h-64 overflow-auto rounded-well bg-surface-2 p-3 font-mono text-caption font-normal whitespace-pre text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:shadow-none"
               >
                 {text}
@@ -340,7 +341,7 @@ export function Inspector<T>({
           )}
 
           {tokens && (
-            <div className="border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent p-3">
+            <div className="border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
               <Button className="w-full" size="sm" icon={copied ? <CheckIcon /> : <CopyIcon />} onClick={copy}>
                 {copied ? "Copied" : "Copy tokens"}
               </Button>

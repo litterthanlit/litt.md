@@ -101,13 +101,13 @@ export function AppShell({
         style={{ "--shell-height": viewportHeight } as CSSProperties}
       >
         {!compact && (
-          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r border-line bg-surface-1 in-[[data-material=flat],[data-material=matte]]:border-r-0")}>
+          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r border-line bg-surface-1 in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-r-0")}>
             <div className="sticky top-0 flex h-(--shell-height) flex-col">
               <div className={wordmarkRow + (ground ? " mt-2 px-8" : " px-6")}>{wordmark}</div>
               <div className={"grid min-h-0 flex-1 content-start gap-6 overflow-y-auto pb-6 " + (ground ? "px-5" : "px-3")}>
                 <ShellContext value={inBar}>{nav}</ShellContext>
               </div>
-              {footer && <div className={"shrink-0 " + (ground ? "px-5 py-3" : "border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 p-3")}>{footer}</div>}
+              {footer && <div className={"shrink-0 " + (ground ? "px-5 py-3" : "border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 p-3")}>{footer}</div>}
             </div>
           </div>
         )}
@@ -146,7 +146,7 @@ export function AppShell({
           <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pt-6 pb-(--sheet-foot)" style={{ gridArea: "body" }}>
             <ShellContext value={inSheet}>
               <div className="grid content-start gap-6">{nav}</div>
-              {footer && <div className="mt-6 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 pt-3">{footer}</div>}
+              {footer && <div className="mt-6 border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 pt-3">{footer}</div>}
             </ShellContext>
           </div>
         </DialogSheet>
@@ -155,9 +155,10 @@ export function AppShell({
   );
 }
 
-/** Matte's top bar casts nothing: one hairline, and only while the page runs under it. */
+/** Matte's top bar casts nothing: one hairline, and only while the page runs under it. Plain's has the hairline under it and no box. */
 const BAR_EDGE =
-  "in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:border-b in-[[data-material=matte]]:data-under:before:border-line";
+  "in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:border-b in-[[data-material=matte]]:data-under:before:border-line " +
+  "in-[[data-material=plain]]:before:shadow-none! in-[[data-material=plain]]:before:border-b in-[[data-material=plain]]:before:border-line";
 
 /** Whether the page has scrolled under a sticky bar: the bar then sits below the top of the box that holds it. */
 function useUnderBar() {
