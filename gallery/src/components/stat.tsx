@@ -49,7 +49,7 @@ import { byWorld, useExit, useFun, useFunValue, useMaterial, useTransition, useT
 import { StatFlatBody } from "@/worlds/flat/stat";
 import { StatDeviceBody } from "@/worlds/device/stat";
 import { StatRackBody } from "@/worlds/rack/stat";
-import { StatHeatBody } from "@/worlds/heat/stat";
+import { StatGroupHeat, StatHeatBody } from "@/worlds/heat/stat";
 import { StatPlainBody } from "@/worlds/plain/stat";
 import { StatMatteBody } from "@/worlds/matte/stat";
 
@@ -164,6 +164,7 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
   /* Where the first tile is the large one it takes a row of its own, and the rest share the rows under it, so three tiles
      or five leave no hole. Where every tile is the same rank they stand in the grid. */
   const lead = byWorld(useMaterial(), { press: false, flat: true, plain: true, matte: true });
+  const Joined = byWorld<typeof StatGroupHeat | null>(useMaterial(), { press: null, heat: StatGroupHeat });
   /* A caller who names columns gets a grid of them, with the large tile across the top. The default of two is :where(),
      so theirs wins whatever its number. */
   const columns = className.includes("grid-cols-");
@@ -172,6 +173,13 @@ export function StatGroup({ children, className = "" }: StatGroupProps) {
       ? "grid gap-4 [:where(&)]:grid-cols-2 *:min-w-0 *:first:not-only:col-span-full "
       : "flex flex-wrap gap-4 *:min-w-0 *:flex-[1_1_9.5rem] "
     : "grid grid-cols-2 gap-4 @max-[20rem]:grid-cols-1 @min-[40rem]:grid-cols-4 ";
+  if (Joined) {
+    return (
+      <InGroup.Provider value>
+        <Joined className={className}>{children}</Joined>
+      </InGroup.Provider>
+    );
+  }
   return (
     <InGroup.Provider value>
       <div className="@container">
