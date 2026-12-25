@@ -120,7 +120,7 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
                   aria-expanded={shown}
                   aria-controls={shown ? `${id}-${job.id}` : undefined}
                   onClick={() => setOpen(shown ? null : job.id)}
-                  className={"group matter-press grid min-h-13 w-full cursor-pointer grid-cols-[0.5rem_minmax(0,1fr)_1rem] items-start gap-x-3.5 rounded-control px-4.5 py-1.5 text-left " + RING}
+                  className={"group matter-press grid min-h-13 w-full cursor-pointer grid-cols-[0.5rem_minmax(0,1fr)_min(1rem,5vw)] items-start gap-x-[min(0.875rem,4.5vw)] rounded-control px-[min(1.125rem,6vw)] py-1.5 text-left " + RING}
                 >
                   <StatusDot tone={LIGHT[job.state]} className="mt-1.5" />
                   <span className="min-w-0 text-body wrap-anywhere">
@@ -135,7 +135,7 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
                   />
                 </button>
                 {shown && (
-                  <p id={`${id}-${job.id}`} className="m-0 pt-0.5 pr-4.5 pb-3 pl-10 text-body text-fg-muted wrap-anywhere">
+                  <p id={`${id}-${job.id}`} className="m-0 pt-0.5 pr-[min(1.125rem,6vw)] pb-3 pl-[min(2.5rem,13vw)] text-body text-fg-muted wrap-anywhere">
                     {job.more}
                   </p>
                 )}
