@@ -18,8 +18,7 @@ const C = 200;
 const R = 176;
 const WIDTH = 28;
 
-export function GaugeFlatBody({ label, caption, shown, share, size, className, meter }: GaugeArcBodyProps) {
-
+export function GaugeFlatBody({ label, caption, shown, chars, share, size, className, meter }: GaugeArcBodyProps) {
   const id = useId();
   const captionId = caption ? meter["aria-describedby"] : undefined;
   const turn = { c: C, r: R, width: WIDTH, from: 0.5, cap: "round" as const };
@@ -42,7 +41,7 @@ export function GaugeFlatBody({ label, caption, shown, share, size, className, m
       </svg>
       <div aria-hidden="true" data-part="words" className="col-start-1 row-start-1 flex min-w-0 flex-col items-center self-start text-center text-fg">
         <span data-part="figure-floor">
-          <span data-part="figure" className="tabular-nums whitespace-nowrap" style={{ "--chars": shown.length } as React.CSSProperties}>{shown}</span>
+          <span data-part="figure" className="tabular-nums whitespace-nowrap" style={{ "--chars": chars } as React.CSSProperties}>{shown}</span>
         </span>
         <span data-part="label">{label}</span>
         {caption && (

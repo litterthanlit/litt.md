@@ -41,6 +41,8 @@ export type GaugeArcBodyProps = {
   label: string;
   caption: string | undefined;
   shown: string;
+  /** How many characters the resting figure has, so its size holds while a figure counts. */
+  chars: number;
   /** How far along the range, 0 to 1. */
   share: number;
   size: number;
@@ -184,6 +186,7 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
         label={label}
         caption={caption}
         shown={shownFigure}
+        chars={(figure ?? valueText).length}
         share={fun && sweep.moving ? lit / count : share}
         size={size}
         className={className}
