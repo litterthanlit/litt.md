@@ -38,7 +38,7 @@ const wellDisabled = " bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 /* The key's face. At rest its skirt shows 2px below it; pressed it sinks that 2px and the skirt closes. */
 const keyBase =
   "pointer-events-none flex h-7 w-6 shrink-0 items-center justify-center gap-1 rounded-[calc(var(--radius-control)-2px)] " +
-  "bg-block shadow-(--key-lift) " +
+  "bg-cap shadow-(--key-lift) " +
   "group-active/switch:shadow-(--block-press) group-active/switch:translate-y-(--press-sink) " +
   "forced-colors:border";
 const keyDisabled = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
