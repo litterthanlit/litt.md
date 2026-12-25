@@ -48,7 +48,7 @@ export const docs: PageDocs = {
   a11y: [
     "A nav named by the label, holding an ordered list. The current step has aria-current=\"step\".",
     "Done and not started are said in hidden text, so the tick and the grey never carry it alone.",
-    "The narrow form shows one sentence and keeps the whole list for a screen reader. It has no buttons, so keep a Back button beside it.",
+    "The narrow form shows one sentence and keeps the whole list for a screen reader. Outside Matte it has no buttons, so keep a Back button beside it.",
     "Going back is a real button named by the step, and only done steps get one.",
   ],
 };
