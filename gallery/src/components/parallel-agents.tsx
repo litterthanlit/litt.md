@@ -26,6 +26,7 @@ import { CheckCircleIcon, ChevronRightIcon, StatusIcon, StopIcon, XCircleIcon } 
 import { AgentMark } from "@/components/agent-mark";
 import { STATE_WORD, URGENCY, crewAgentId, crewLabel, type AgentAnswer, type CrewRow, type CrewState } from "@/components/agent-crew";
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
+import { ParallelAgentsMatteBody } from "@/worlds/matte/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
 import { ParallelAgentsRackBody } from "@/worlds/rack/parallel-agents";
 import { ParallelAgentsHeatBody } from "@/worlds/heat/parallel-agents";
@@ -90,7 +91,7 @@ export function crewSummary(rows: CrewRow[], noun: "agents" | "others"): string 
 /** A crew of agents, the one that needs you first, with its question and Deny and Allow inline. */
 export function ParallelAgents({ agents, onAnswer, className = "" }: ParallelAgentsProps) {
   const roster = useCrewRoster(agents, onAnswer);
-  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
+  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, matte: ParallelAgentsMatteBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
   return <Body className={className} roster={roster} />;
 }
 

@@ -14,8 +14,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode,
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
 import type { CrewState } from "@/components/agent-crew";
+import type { AgentId } from "@/components/agent-mark";
 import { byWorld, useMaterial } from "@/motion";
 import { RunFlatBody } from "@/worlds/flat/run";
+import { RunMatteBody } from "@/worlds/matte/run";
 import { RunDeviceBody } from "@/worlds/device/run";
 import { RunPlainBody } from "@/worlds/plain/run";
 
@@ -42,12 +44,14 @@ export type RunProps = {
   elapsed?: number;
   /** Called by Stop and by Escape while it works. Leave it out and there is no Stop. */
   onStop?: () => void;
+  /** Who is running it. Depth shows its own mark and name beside what it is doing; other worlds leave it out. */
+  agent?: AgentId;
   className?: string;
 };
 
 /** What a world's body gets: the props, and the run read once. */
 export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
-  Pick<RunProps, "answer" | "onStop" | "className"> & {
+  Pick<RunProps, "answer" | "onStop" | "agent" | "className"> & {
     /** The state in a word: "Working", "Didn't finish". */
     word: string;
     /** "4 steps · 1m 12s". */
@@ -71,13 +75,13 @@ const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", w
 const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
 /** One agent's run: the answer, and its steps folded into one line. */
-export function Run({ steps, answer, state, elapsed, onStop, className = "" }: RunProps) {
+export function Run({ steps, answer, state, elapsed, onStop, agent, className = "" }: RunProps) {
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
   const listId = useId();
   const working = state === "working";
-  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, device: RunDeviceBody, plain: RunPlainBody });
+  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, matte: RunMatteBody, device: RunDeviceBody, plain: RunPlainBody });
 
   useEffect(() => {
     if (last.current === state) return;
@@ -113,6 +117,7 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
 
   return (
     <Body
+      agent={agent}
       steps={steps}
       answer={answer}
       state={state}

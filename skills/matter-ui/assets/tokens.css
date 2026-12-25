@@ -315,6 +315,7 @@
   --flat-info: #266bbb;
   --flat-warning: #0f0f0f;
   --flat-status-warning-mark: #FFB224;
+  --flat-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white (3:1) */
   --flat-status-warning-fill: #FFF1C2;
   --flat-status-success-mark: #0E9F6E;
   --flat-status-success-fill: #E0F5EC;
@@ -999,6 +1000,7 @@
   --flat-info: #74acfe;
   --flat-warning: #f8f8f8;
   --flat-status-warning-mark: #FFB224;
+  --flat-status-warning-edge: transparent;
   --flat-status-warning-fill: #3A2E0C;
   --flat-status-success-mark: #3EC58F;
   --flat-status-success-fill: #0C2B20;
@@ -1591,6 +1593,7 @@
     --flat-info: #74acfe;
     --flat-warning: #f8f8f8;
     --flat-status-warning-mark: #FFB224;
+    --flat-status-warning-edge: transparent;
     --flat-status-warning-fill: #3A2E0C;
     --flat-status-success-mark: #3EC58F;
     --flat-status-success-fill: #0C2B20;
@@ -2302,11 +2305,11 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: transparent;
+  --status-warning-edge: var(--flat-status-warning-edge);
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
