@@ -90,11 +90,11 @@ function AgentWorkspacePressBody({ headingAs: Heading = "h2", topActions, classN
         <Heading className="m-0 text-[1.5rem] leading-8 font-title tracking-[-0.02em]">{answer ? "Nothing needs you" : "One thing needs you"}</Heading>
 
         <section aria-labelledby={`${id}-ask`} className="mt-7 rounded-surface bg-block p-5 shadow-(--plate-lift) forced-colors:border">
-          <p id={`${id}-ask`} className="m-0 text-body font-title wrap-anywhere">
+          <p id={`${id}-ask`} className="m-0 text-[1rem] leading-6 font-title wrap-anywhere">
             {answer === "live" ? "The new Halo checkout is live." : answer === "later" ? "The new Halo checkout is kept for later." : "Put the new Halo checkout live?"}
           </p>
           <p className="m-0 mt-1 text-small text-fg-muted">
-            {answer === "live" ? "Everyone can see it now." : answer === "later" ? "Nothing changed for your visitors." : `Everyone will see it. ${sentence(inWords(CHANGES.length))} things changed, and every test passed.`}
+            {answer === "live" ? "Everyone can see it now." : answer === "later" ? "Nothing changed for your visitors." : `Everyone will see it. ${sentence(inWords(CHANGES.length))} files changed, and every test passed.`}
           </p>
           {changes && !answer && (
             <ul id={`${id}-changes`} className="m-0 mt-3 grid list-disc gap-1 pl-5 text-small">
