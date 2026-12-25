@@ -1053,8 +1053,8 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
           aria-valuemax={max}
           aria-valuenow={value}
           aria-valuetext={spoken}
-          data-body={rail && !count ? "rack" : undefined}
-          className={count ? "flex h-1 gap-0.5" : rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK}
+          data-body={rail ? "rack" : undefined}
+          className={count ? (rail ? rail.cells : "flex h-1 gap-0.5") : rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK}
         >
           {count ? (
             Array.from({ length: count }, (_, i) => (
@@ -1063,7 +1063,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
                 ref={(el) => {
                   segments.current[i] = el;
                 }}
-                className={"h-full flex-1 rounded-control " + (i < filled ? fill : TRACK)}
+                className={rail ? (i < filled ? rail.full : rail.cell) : "h-full flex-1 rounded-control " + (i < filled ? fill : TRACK)}
               />
             ))
           ) : rail ? (

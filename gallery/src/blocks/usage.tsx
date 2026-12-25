@@ -22,7 +22,7 @@ import { Segmented } from "@/components/segmented";
 import { RollingNumber } from "@/components/stat";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { AllowanceMatteBody, UsageMatteBody } from "@/worlds/matte/usage";
-import { UsageRackBody } from "@/worlds/rack/usage";
+import { allowanceRackRail, UsageRackBody } from "@/worlds/rack/usage";
 
 /* ----------------------------------------------------------------- data */
 
@@ -177,6 +177,7 @@ function AllowancePressBody({
 }: AllowanceBodyProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
+  const rail = byWorld(useMaterial(), { press: null, rack: allowanceRackRail });
   const { reduced } = useMotionDial();
   const spring = useTransition("expressive");
   const titleId = useId();
@@ -245,8 +246,11 @@ function AllowancePressBody({
             aria-valuemax={100}
             aria-valuenow={pct}
             aria-valuetext={`${pct}% used, ${shown.summary}`}
-            className={"relative w-full overflow-hidden rounded-pill bg-block h-2.5"}
+            className={rail ? rail.track : "relative w-full overflow-hidden rounded-pill bg-block h-2.5"}
           >
+            {rail ? (
+              <span aria-hidden="true" className={nearLimit ? rail.near : rail.fill} style={{ width: `${pct}%` }} />
+            ) : (
             <motion.span
               aria-hidden="true"
               initial={reduced ? false : { clipPath: "inset(0 100% 0 0 round 999px)" }}
@@ -254,6 +258,7 @@ function AllowancePressBody({
               transition={spring}
               className={"block size-full transition-colors duration-(--dur-instant) ease-matter " + (nearLimit ? "bg-danger" : "bg-fg")}
             />
+            )}
           </div>
 
           <p className="text-small font-normal tabular-nums text-fg-muted">{shown.summary}</p>
