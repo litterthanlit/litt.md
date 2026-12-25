@@ -1,6 +1,6 @@
 /**
  * Steps, Matte's body: a row of low separate pieces, the context meter's bar made lower (10px, 3px apart), with each
- * step's name under its piece. Done is green, now is blue and what is left is grey; the current name is in ink at the
+ * step's name under the start of its piece. Done is green, now is blue and what is left is grey; the current name is in ink at the
  * title weight. In a narrow box the names give way to one line, the current name and "Step two of four". The contract
  * (the props, the hidden words, going back) is steps.tsx's.
  */
@@ -24,15 +24,13 @@ export function StepsMatteBody({ steps, current, label, className, stateOf, said
   const now = steps[current];
   return (
     <nav data-body="matte" aria-label={label} className={"@container w-full " + className}>
-      {/* The first and last names stand at the row's two ends, the others under the middle of their piece. */}
       <ol role="list" className="m-0 flex list-none gap-[3px] p-0">
         {steps.map((step, i) => {
           const state = stateOf(i);
-          const side = i === 0 ? "text-left" : i === steps.length - 1 ? "text-right" : "text-center";
           const column = (
             <>
               <span aria-hidden="true" data-piece={state} className={PIECE + FILL[state]} />
-              <span className={"text-small wrap-anywhere @max-[29rem]:sr-only " + side + " " + INK[state]}>
+              <span className={"text-start text-small wrap-anywhere @max-[29rem]:sr-only " + INK[state]}>
                 {step.label}
                 <span className="sr-only">{said[state]}</span>
               </span>
