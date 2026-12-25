@@ -124,7 +124,7 @@ const SITES: Site[] = [
     name: "Halden Gallery",
     note: "Wordmark, grid and color for the new wing.",
     cover: "identity",
-    status: "In review",
+    status: "Review",
     tone: "warning",
     url: "https://halden.example",
   },

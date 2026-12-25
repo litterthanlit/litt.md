@@ -303,8 +303,8 @@ function StreamDemo({ replayed = false }: { replayed?: boolean }) {
           )}
         </Conversation>
       </Frame>
-      <p aria-hidden="true" className="font-mono text-caption font-normal text-fg-subtle">
-        {started ? `aria-busy=${streaming ? "true" : "false"}, ${shown} of ${count} words` : "waiting for the turn"}
+      <p aria-hidden="true" className="text-caption font-normal tabular-nums text-fg-subtle">
+        {started ? `${streaming ? "Answering" : "Answered"}, ${shown} of ${count} words` : "Waiting for the question"}
       </p>
     </div>
   );
@@ -593,8 +593,8 @@ function TakeStreamDemo({ replayed = false }: { replayed?: boolean }) {
           )}
         </Conversation>
       </Frame>
-      <p aria-hidden="true" className="font-mono text-caption font-normal text-fg-subtle">
-        {started ? `aria-busy=${streaming ? "true" : "false"}, ${shown} of ${count} words` : "waiting for the turn"}
+      <p aria-hidden="true" className="text-caption font-normal tabular-nums text-fg-subtle">
+        {started ? `${streaming ? "Answering" : "Answered"}, ${shown} of ${count} words` : "Waiting for the question"}
       </p>
     </div>
   );
