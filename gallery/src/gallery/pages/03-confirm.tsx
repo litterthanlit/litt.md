@@ -480,7 +480,7 @@ export default function ConfirmPage() {
         <HoldDemo />
       </Stage>
 
-      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={["label", "method", "disabled"]} />
+      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={[{ name: "label", type: "text" }, "method", "disabled"]} />
     </Page>
   );
 }
