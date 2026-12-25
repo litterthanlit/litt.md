@@ -98,10 +98,12 @@ export type PaginationBodyProps = {
 
 /** Press, the tray: the range on a raised face, then one tray with Previous and Next as blocks. */
 function PressBody({ label, className, range, previous, next }: PaginationBodyProps) {
+  /* In Press only the keys are raised: the range is words, so it is not drawn as one. Plain and Matte keep the face. */
+  const press = useMaterial() === "press";
   return (
     <nav data-body="press" aria-label={label} className={"@container " + className}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p aria-live="polite" aria-atomic="true" className={FACE}>
+        <p aria-live="polite" aria-atomic="true" className={press ? "text-small tabular-nums text-fg-muted" : FACE}>
           {range}
         </p>
         <ul className={TRAY}>

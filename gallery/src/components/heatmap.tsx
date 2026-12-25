@@ -437,8 +437,11 @@ export function Heatmap({
   /* Edges with more dots beyond them: the last whole column there is drawn fainter, and a half one not at all. */
   const [mask, setMask] = useState<string>();
   const [tick, setTick] = useState(0);
+  /* How far the grid is scrolled: a column's name cut by the edge is left out too, as its half dots are. */
+  const [scrolled, setScrolled] = useState(0);
   const readEdges = (el: HTMLElement) => {
     const left = el.scrollLeft;
+    setScrolled(left);
     const start = left > 1;
     const end = left + el.clientWidth < el.scrollWidth - 1;
     if (!start && !end) return setMask(undefined);
@@ -624,7 +627,11 @@ export function Heatmap({
               style={{ height: TICK_H, marginBottom: TICK_GAP }}
             >
               {columnTicks!.map((t) => (
-                <span key={t.index} className="absolute top-0 flex items-center" style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}>
+                <span
+                  key={t.index}
+                  className={"absolute top-0 flex items-center" + (PAD + t.index * pitch < scrolled ? " invisible" : "")}
+                  style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}
+                >
                   <span className="matter-trim">{t.label}</span>
                 </span>
               ))}
