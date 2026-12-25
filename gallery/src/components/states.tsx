@@ -116,7 +116,7 @@ export type SkeletonProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 /* Matte's surface-2 is all but its ground by day, so its blocks take the track grey there; night is surface-2 as before. */
-const FILL = "bg-surface-2 in-[[data-material=matte]]:bg-[light-dark(color-mix(in_oklab,var(--fg)_8%,transparent),var(--surface-2))]";
+const FILL = "bg-surface-2 in-[[data-material=matte]]:bg-(--matte-wait)";
 
 /**
  * A placeholder at the real content's dimensions, filled with surface-2 (Matte's track grey by day). Static, and hidden from
