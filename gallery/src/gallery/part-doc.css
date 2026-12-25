@@ -76,6 +76,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      /* Fullscreen, Copy setup and Copy install share a line at 390. */
+      column-gap: 6px;
       > div { display: contents; }
       > div > * { order: 2; }
       > div > h1 { order: 0; flex-basis: 100%; }
