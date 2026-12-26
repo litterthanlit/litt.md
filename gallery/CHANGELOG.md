@@ -21,6 +21,19 @@ A new shadcn app with Matte installed now looks like the gallery, and the screen
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **added** `brand-logos`, `press-brand-logos`, `flat-brand-logos`, `device-brand-logos`, `plain-brand-logos`, `rack-brand-logos`, `heat-brand-logos`, `matte-brand-logos`: The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm.
+- **changed** `sign-in`: In Matte, Continue with GitHub is a secondary button with GitHub's mark under Sign in; Forgot password stays under the card.
+- **added** `composer`, `press-composer`, `flat-composer`, `device-composer`, `plain-composer`, `rack-composer`, `heat-composer`, `matte-composer`: `blocked`, for a message that cannot be sent yet. The words and every control stay, Send is off and described by the reason, and under the composer a warning mark, the reason and an optional button.
+- **added** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: `onEdit` on the person's turn and `onRate` on MessageActions. In Plain the pencil follows the person's words, which stay at the start.
+- **added** `sources`, `press-sources`, `flat-sources`, `device-sources`, `plain-sources`, `rack-sources`, `heat-sources`, `matte-sources`: A source can carry its site's `icon`; the list's rows are then one line with the site at the end.
+- **added** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: `company`, a company's mark on white, or quiet grey initials when it has none.
+- **fixed** `tooltip`, `press-tooltip`, `flat-tooltip`, `device-tooltip`, `plain-tooltip`, `rack-tooltip`, `heat-tooltip`, `matte-tooltip`: A label no longer opens, and stays, when focus comes back to its button after a mouse press.
+- **fixed** `sources`, `press-sources`, `flat-sources`, `device-sources`, `plain-sources`, `rack-sources`, `heat-sources`, `matte-sources`: In forced colours the words of a row under the pointer stay readable.
+- **changed** `icons`, `press-icons`, `flat-icons`, `device-icons`, `plain-icons`, `rack-icons`, `heat-icons`, `matte-icons`, `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: Matte's warning triangle is plain yellow, with no darker edge by day. `--status-warning-edge` is gone; if you set it, take it out.
+- **changed** `message`, `press-message`, `flat-message`, `device-message`, `plain-message`, `rack-message`, `heat-message`, `matte-message`: On touch, only the person's latest turn shows its Edit pencil, so older bubbles keep the room. Hover and focus still show it on every turn. Nothing to change in your code.
+- **changed** `log-view`, `press-log-view`, `flat-log-view`, `device-log-view`, `plain-log-view`, `rack-log-view`, `heat-log-view`, `matte-log-view`: A warning or an error line starts with "Warning:" or "Error:" for everyone to read, not only screen readers. A line that already starts with the word does not get it twice. Copy still gives the run's own text. Long lines wrap on a phone unless you pass `wrap={false}`.
+- **changed** `deployment`: The build log says "Warning:" and "Error:" the same way.
+- **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: A toast with `mark: "needs-you"` says "Needs you" to screen readers.
 - **changed** `activity`: In Matte it is a white page in the grey frame, with lines between the rows and no cards. On a narrow phone See why stands under its sentence.
 - **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away. The sample projects have shorter lines, so no card cuts one off.
 - **added** `chart`: Meter takes `goal`, for a bar where full is good news, so Matte gives no warning.

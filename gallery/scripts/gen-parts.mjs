@@ -9,7 +9,7 @@
  * The walk starts at the block's page, so it reads what the page shows: a page that returns early for one world
  * (`if (material === "flat") return …`) shows that world no more. From there it goes into the block, takes only the
  * world's entry of a byWorld() call, and follows the declarations named into worlds/, blocks/ and the same file.
- * Only the page's first <Stage> counts, its main view. A page's own imports from components/ are its documentation chrome and do not count, nor do helpers (framed, icons, model-logos).
+ * Only the page's first <Stage> counts, its main view. A page's own imports from components/ are its documentation chrome and do not count, nor do helpers (framed, icons, model-logos, brand-logos).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,7 +19,7 @@ import ts from "typescript";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const src = path.join(root, "src");
 const outFile = path.join(src, "generated", "parts.ts");
-const HELPERS = new Set(["framed", "icons", "model-logos"]);
+const HELPERS = new Set(["framed", "icons", "model-logos", "brand-logos"]);
 /* Blocks a world draws whole, with no part in them: Matte's Usage is a number and a line of its own. */
 const NO_PARTS = new Set(["matte/usage"]);
 const read = (f) => fs.readFileSync(f, "utf8");
