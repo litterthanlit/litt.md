@@ -42,6 +42,7 @@
   }
 
   [data-depth-part="list"] {
+    --focus-tone: var(--flat-study-progress);
     --focus: var(--flat-study-progress);
     &[data-list-card] input[type="checkbox"]:focus-visible {
       outline: var(--focus-width) solid var(--focus);

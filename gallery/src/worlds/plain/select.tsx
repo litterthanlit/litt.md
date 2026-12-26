@@ -15,14 +15,14 @@ import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const field =
-  "group/trigger flex w-full min-w-0 cursor-pointer matter-press items-center gap-control rounded-none bg-transparent px-0 text-left font-normal text-fg " +
+  "matter-rule group/trigger flex w-full min-w-0 cursor-pointer matter-press items-center gap-control rounded-none bg-transparent px-0 text-left font-normal text-fg " +
   "data-placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) [-webkit-tap-highlight-color:transparent] " +
   "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
   "enabled:hover:[--plain-rule:var(--fg)] data-[state=open]:[--plain-rule:var(--fg)] data-[state=open]:[--plain-rule-w:2px] " +
   "focus-visible:outline-none focus-visible:[--plain-rule:var(--focus)] focus-visible:[--plain-rule-w:2px] " +
   "aria-invalid:[--plain-rule:var(--danger)] aria-invalid:[--plain-rule-w:2px] " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:[--plain-rule:var(--line)] " +
-  "forced-colors:border-b";
+  "forced-colors:border-b forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 const sizeMd = "h-control-md text-body";
 

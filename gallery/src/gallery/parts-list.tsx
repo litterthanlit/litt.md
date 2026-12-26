@@ -246,7 +246,7 @@ export function PartsList({
   return (
     <div className={"@container w-full min-w-0 " + (scrolls ? "flex min-h-0 flex-1 flex-col gap-3" : "grid content-start gap-4")}>
       <div className={"grid gap-2 " + (scrolls ? "shrink-0 " : "") + (rail ? "pt-6" : "")}>
-        <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control pl-3 " + (rail ? "bg-surface-2 pr-2 " : "bg-surface-1 pr-3 outline-1 -outline-offset-1 outline-line-control ") + "has-[input:focus]:outline-(length:--focus-width) has-[input:focus]:-outline-offset-(--focus-width) has-[input:focus]:outline-solid has-[input:focus]:outline-focus"}>
+        <div className={"flex h-control-md w-full max-w-100 min-w-0 items-center gap-2 rounded-control pl-3 " + (rail ? "bg-surface-2 pr-2 " : "matter-edge bg-surface-1 pr-3 outline-1 -outline-offset-1 outline-line-control ") + "has-[input:focus]:outline-(length:--focus-width) has-[input:focus]:-outline-offset-(--focus-width) has-[input:focus]:outline-solid has-[input:focus]:outline-focus"}>
           <SearchIcon size={16} aria-hidden="true" className="shrink-0 text-fg-subtle" />
           <input
             ref={input}

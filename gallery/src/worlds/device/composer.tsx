@@ -34,14 +34,9 @@ const steps: CSSProperties = {
 /** A raised plate on the body, for what needs an answer and what you write on: the field's light tone by day, the body's top step at night. */
 export const DEVICE_PLATE = "rounded-surface bg-(--raised) shadow-(--block-lift) forced-colors:border";
 
-const FIRM =
-  "not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:shadow-(--block-lift) " +
-  "not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:outline not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:-outline-offset-1 " +
-  "not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:outline-(--field-line) ";
-
 const BOX =
-  "group/box relative flex flex-col overflow-hidden text-fg " + DEVICE_PLATE + " " +
-  "has-[textarea:focus-visible]:shadow-[var(--block-lift),var(--focus-ring)] " + FIRM +
+  "matter-edge group/box relative flex flex-col overflow-hidden text-fg " + DEVICE_PLATE + " " +
+  "has-[textarea:focus-visible]:shadow-[var(--block-lift),var(--focus-ring)] " +
   "data-[disabled]:bg-transparent data-[disabled]:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
   "forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
 

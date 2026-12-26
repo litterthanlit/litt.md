@@ -13,7 +13,7 @@
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const field =
-  "w-full min-w-0 rounded-none bg-transparent px-0 font-normal text-field-ink placeholder:text-field-ink-subtle " +
+  "matter-rule w-full min-w-0 rounded-none bg-transparent px-0 font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
   "focus-visible:outline-none focus-visible:[--plain-rule:var(--focus)] focus-visible:[--plain-rule-w:2px] " +

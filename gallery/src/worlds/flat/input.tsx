@@ -3,7 +3,7 @@ import { XCircleIcon } from "@/components/icons";
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const flatField =
-  "w-full min-w-0 bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
+  "matter-edge w-full min-w-0 bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +
   "focus-visible:outline-none " +

@@ -8,7 +8,7 @@
 import type { TokenFieldBodyProps } from "@/components/token-input";
 
 const box =
-  "relative flex min-h-control-md w-full min-w-0 cursor-text py-[7px] font-field font-normal text-body text-field-ink " +
+  "matter-rule relative flex min-h-control-md w-full min-w-0 cursor-text py-[7px] font-field font-normal text-body text-field-ink " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
   "has-[input:focus-visible]:[--plain-rule:var(--focus)] has-[input:focus-visible]:[--plain-rule-w:2px] " +

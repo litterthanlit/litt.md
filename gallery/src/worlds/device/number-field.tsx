@@ -14,7 +14,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 
 /* The one well: the keys and the figure sit in it. */
 const frame =
-  "relative flex w-full min-w-0 items-center gap-1 rounded-well bg-field p-1 text-field-ink shadow-(--field-shade) " +
+  "matter-edge relative flex w-full min-w-0 items-center gap-1 rounded-well bg-field p-1 text-field-ink shadow-(--field-shade) " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[var(--field-shade),var(--focus-ring)] " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
