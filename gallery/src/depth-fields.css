@@ -532,6 +532,7 @@
   }
 
   [data-material="flat"] [data-body="flat"]:has(input):not([data-disabled]):focus-within {
+    --focus-tone: var(--flat-study-progress);
     --focus: var(--flat-study-progress);
   }
 }

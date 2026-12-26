@@ -33,6 +33,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
+import { useMaterial } from "@/motion";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
 
@@ -547,6 +548,7 @@ export function ColorPicker({
   "aria-invalid": invalid,
   className = "",
 }: ColorPickerProps) {
+  const plain = useMaterial() === "plain";
   const [inner, setInner] = useState<string | null>(() => (defaultValue ? parseHex(defaultValue) : null));
   const value = valueProp === undefined ? inner : valueProp ? parseHex(valueProp) : null;
   const [open, setOpen] = useState(false);
@@ -581,7 +583,7 @@ export function ColorPicker({
               aria-labelledby={`${labelId} ${valueId}`}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
-              className={FIELD}
+              className={FIELD + (plain ? " matter-rule" : " matter-edge")}
             >
               {value ? (
                 <>

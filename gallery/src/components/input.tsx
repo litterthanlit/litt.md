@@ -49,7 +49,7 @@ import { InputHeatBody, TextareaHeatBody } from "@/worlds/heat/input";
 
 /* The cut every field shares: floor, line, shade, focus, error, disabled. */
 const field =
-  "w-full min-w-0 rounded-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
+  "matter-edge w-full min-w-0 rounded-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +

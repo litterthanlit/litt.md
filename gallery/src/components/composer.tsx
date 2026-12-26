@@ -305,7 +305,7 @@ const PLATE =
   "forced-colors:border";
 
 const WELL =
-  "relative flex flex-col overflow-hidden rounded-[calc(var(--radius-surface)-8px)] bg-field " +
+  "matter-edge relative flex flex-col overflow-hidden rounded-[calc(var(--radius-surface)-8px)] bg-field " +
   "shadow-[var(--slot-shade),var(--field-shade)] transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-[var(--slot-shade),var(--field-shade),var(--focus-ring)] " +
   "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-none " +
@@ -586,7 +586,7 @@ export function Composer({
   const holds = (e: DragEvent) => !!onFiles && !disabled && e.dataTransfer.types.includes("Files");
   const drop: ComposerBodyProps["drop"] = {
     /* A file held over the box: the ring says it can land here. Matte says so in words. */
-    className: dropping ? " outline-(length:--focus-width) outline-solid outline-offset-(--focus-gap) outline-focus" : "",
+    className: dropping ? " outline-(length:--focus-width) outline-solid outline-offset-(--focus-gap) outline-(--focus-tone)" : "",
     onDragOver: (e) => {
       if (!holds(e)) return;
       e.preventDefault();

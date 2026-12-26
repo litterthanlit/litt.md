@@ -4,6 +4,15 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-21 · A click stays calm
+
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`, `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`, `matte-input`, `select`, `press-select`, `flat-select`, `device-select`, `plain-select`, `rack-select`, `heat-select`, `matte-select`, `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`, `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `plain-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`, `token-input`, `press-token-input`, `flat-token-input`, `device-token-input`, `plain-token-input`, `rack-token-input`, `heat-token-input`, `matte-token-input`, `code-input`, `press-code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`, `matte-code-input`, `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`, `composer`, `press-composer`, `flat-composer`, `device-composer`, `plain-composer`, `rack-composer`, `heat-composer`, `matte-composer`, `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`, `add-row`, `press-add-row`, `flat-add-row`, `device-add-row`, `plain-add-row`, `rack-add-row`, `heat-add-row`, `matte-add-row`: A click or a tap into a field no longer lights it up. Its edge goes firm under the caret, or its line does in Plain. The focus ring is for the keyboard, and the next Tab brings it back. Matte already worked this way. An error keeps its red edge, and an app that never loads the motion code keeps the ring.
+- **added** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: `--focus-tone`, the focus colour for things that are not a ring, such as a caret, and `--field-firm`, the edge a clicked field wears.
+- **fixed** `select`, `press-select`, `flat-select`, `plain-select`, `matte-select`: In Windows high contrast, a focused select shows its outline.
+- **fixed** `code-input`, `heat-code-input`: In Heat, the keyboard's ring shows on the current cell.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: A chosen project card keeps its coloured edge after a click.
+- **changed** `matter`, `plain-matter`: In Plain, the caret is ink.
+
 ## 2027-03-20 · Large text, phones and forms
 
 Every page fits a phone with text at 200%, and forms work with a password manager.

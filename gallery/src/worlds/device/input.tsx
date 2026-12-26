@@ -15,7 +15,7 @@ import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/compon
 
 /* The well carries focus and error through :has. */
 const well =
-  "min-w-0 rounded-control bg-field shadow-(--field-shade) " +
+  "matter-edge min-w-0 rounded-control bg-field shadow-(--field-shade) " +
   "hover:shadow-[inset_0_0_0_1px_var(--fg-muted),var(--field-shade)] " +
   "has-focus-visible:shadow-[var(--field-shade),var(--focus-ring)] " +
   "has-[[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
