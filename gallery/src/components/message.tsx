@@ -2,11 +2,12 @@
  * Conversation, Message, MessageText and MessageActions: a chat between a person and an agent, read top to
  * bottom with the newest turn at the foot (taste/anatomies.md, "Message"). The loud thing is the words.
  *
- * - The agent's turn has no bubble and no paper in any world. Its words sit on the page at the body size in --fg-muted, in a
+ * - The agent's turn has no bubble and no paper in any world. Its words sit on the page at the body size in --fg-muted (Depth:
+ *   ink, so the answer leads), in a
  *   measure of about 68ch, because the answer is the content and a box around long prose cramps it. The parts of a turn
  *   (thinking, a plan, tool calls, the answer, its actions) are children of one Message and sit --space-3 apart.
- * - The person's turn is an ink bubble on the right (Depth and Matte: --fg with --canvas text; the other worlds keep their
- *   raised bubble), padding --space-3 and --space-4, at most 80% of the column (85% on compact screens) and 32rem. No tail and
+ * - The person's turn is a bubble on the right (Depth: a soft neutral one with ink words; Matte: --fg with --canvas
+ *   text; the other worlds keep their raised bubble), padding --space-3 and --space-4, at most 80% of the column (85% on compact screens) and 32rem. No tail and
  *   no accent fill: the accent stays on Send. Its children are the text, which becomes the bubble, and any elements (such as
  *   the Composer's file chips), which sit above the bubble.
  * - Who is speaking: the side says it. Each turn is an `article` named by a heading that is visually hidden ("You", or the
@@ -133,6 +134,8 @@ export function Conversation({ label, busy = false, agentName = "Matter", classN
     lastTop.current = el.scrollTop;
     const follow = () => {
       if (stuck.current) el.scrollTop = el.scrollHeight;
+      /* A thread with nothing to scroll lets the page have the wheel. */
+      el.style.overscrollBehaviorY = el.scrollHeight > el.clientHeight ? "" : "auto";
     };
     const watch = new ResizeObserver(follow);
     watch.observe(col);
@@ -240,7 +243,7 @@ export function Conversation({ label, busy = false, agentName = "Matter", classN
 const TurnContext = createContext<{ quiet: boolean }>({ quiet: false });
 
 export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
-  /** Who is speaking. The person's turn is an ink bubble on the right. The agent's turn is words on the page. */
+  /** Who is speaking. The person's turn is a bubble on the right. The agent's turn is words on the page. */
   from?: "user" | "agent";
   /** A name and an Avatar above the turn, for a thread with more than two speakers. It becomes the visible heading. Without it the heading is hidden: "You", or the Conversation's agentName. */
   name?: string;
@@ -261,7 +264,7 @@ export type MessageProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
 };
 
 function MessagePressTurn({ children }: { children: ReactNode }) {
-  return <div data-hook="answer" className="flex flex-col gap-3 text-body text-fg-muted">{children}</div>;
+  return <div data-hook="answer" className="flex flex-col gap-3 text-body text-fg-muted in-[[data-material=flat]]:text-fg">{children}</div>;
 }
 
 /** The turn's column: the person's to the end, the agent's as its world draws it. */
@@ -316,7 +319,7 @@ function Editor({ text, onCancel, onSend }: { text: string; onCancel: () => void
 }
 
 /**
- * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in an ink bubble on the right.
+ * One turn: an article named by a heading. The agent's words sit bare on the page, the person's in a bubble on the right.
  * The person's own turn scrolls the Conversation to the foot when it arrives.
  */
 export function Message({ from = "agent", name, streaming = false, error, stopped = false, onRetry, onEdit, className = "", children, ...rest }: MessageProps) {
@@ -370,8 +373,8 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
       data-hook="said"
       className={
         "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-        "in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-none " +
-        "in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
+        "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas " +
+        "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
         (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
       }
     >

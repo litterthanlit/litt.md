@@ -1,18 +1,18 @@
 /**
- * AgentMark, a Depth part with a Device body (worlds/device/agent-mark.tsx, a halftone screen) (skills/matter-ui/taste/
+ * AgentMark, a Depth part with a Device body (worlds/device/agent-mark.tsx, the glyph as a halftone) (skills/matter-ui/taste/
  * matter-principles.md, Flat): one playful agent glyph in its own traditional Japanese colour, with six states (idle,
  * thinking, working, waiting, done, sorry), seven phases of work (searching, organizing, reasoning, planning, building,
  * running, writing) that are states of the same mark, and sizes from 16 to 112px.
  *
  * - A phase is a state: reasoning and planning move as thinking does, the other five as working does. It says what the
  *   agent is doing; the words for it (a sentence, "3 of 8") belong beside the mark, in your own row, and the steps are a Plan.
- * - Device draws the same states as a halftone form on a small dot-matrix screen: the colours are Depth's, so Device has
- *   none, and the agent is named by the label.
+ * - Device prints the same glyph in ink dots: the colours are Depth's, so Device keeps only the state marks (a yellow
+ *   dot, a green check, a red cross).
  * - Eight agents, eight glyphs, eight colours from a traditional Japanese palette (Vesper / Ruri, Oriel / Sumire,
  *   Rill / Shu, Admiral / Wakatake, Crocus / Asagi, Moss / Moegi, Dawn / Yamabuki, Equinox / Tsutsuji). Each agent's
  *   colour only ever marks that agent; Beni is reserved for sorry.
- * - 3-stop vertical gradient in the agent's own hue (`top oklch(min(L+.12,.94) C*.85 h+6)`, middle stop from the
- *   agent's `--agent-vesper` … `--agent-equinox` token, `bottom oklch(L-.08 C h-6)`), a 55%-to-0% top screen sheen from
+ * - 3-stop vertical gradient in the agent's own hue (middle stop the agent's `--agent-vesper` …
+ *   `--agent-equinox` token, top and bottom worked out from it: `min(L+.12,.94) C*.85 h+6` and `L-.08 C h-6`), a 55%-to-0% top screen sheen from
  *   24px up, and a hue-matched drop shadow.
  * - Below 24px: a 16% wash of the agent colour behind the glyph, with the glyph drawn at 72%.
  * - Motion: thinking breathes to 1.06; working pulses each `.p` part in order, 150ms apart; waiting bobs inside a
@@ -81,7 +81,6 @@ export const AGENT_TOKENS: Record<AgentId, string> = {
 };
 
 const AGENT_MAP: Record<AgentId, AgentInfo> = Object.fromEntries(AGENTS.map((a) => [a.id, a])) as Record<AgentId, AgentInfo>;
-const BENI = { L: 0.58, C: 0.2, h: 22 } as const;
 const DONE_PATH = "m7 12.5 3.5 3.5 6.5-7.5";
 
 export type AgentMarkProps = {
@@ -97,19 +96,13 @@ export type AgentMarkProps = {
 };
 
 const clampSize = (n: number) => Math.max(16, Math.min(112, Math.round(n)));
-const wrapHue = (h: number) => ((h % 360) + 360) % 360;
 const round4 = (n: number) => Number(n.toFixed(4));
 
-function stopsFor(L: number, C: number, h: number) {
-  const topL = round4(Math.min(L + 0.12, 0.94));
-  const topC = round4(C * 0.85);
-  const topH = round4(wrapHue(h + 6));
-  const botL = round4(Math.max(0, L - 0.08));
-  const botH = round4(wrapHue(h - 6));
-  const top = `oklch(${topL} ${topC} ${topH})`; // matter-allow: Depth AgentMark 3-stop gradient derived from agent-glyphs L/C/h
-  const bot = `oklch(${botL} ${round4(C)} ${botH})`; // matter-allow: Depth AgentMark 3-stop gradient derived from agent-glyphs L/C/h
-  return { top, bot };
-}
+/** The glyph's light: the token's own colour lifted at the top and lowered at the foot, so it follows day and night. */
+const stopsFor = (token: string) => ({
+  top: `oklch(from var(${token}) min(l + 0.12, 0.94) calc(c * 0.85) calc(h + 6))`, // matter-allow: Depth AgentMark 3-stop gradient derived from the agent's token
+  bot: `oklch(from var(${token}) calc(l - 0.08) c calc(h - 6))`, // matter-allow: Depth AgentMark 3-stop gradient derived from the agent's token
+});
 
 function renderPart(part: GlyphPart, index: number, paint: string, keyPrefix: string, isSheen = false) {
   const wrapStyle = { transformBox: "fill-box", transformOrigin: "center" } as CSSProperties;
@@ -186,10 +179,9 @@ function AgentMarkFlatBody({ agent, size = 36, state = "idle", decorative = fals
   const waiting = move === "waiting";
   const done = move === "done";
   const token = sorry ? "--agent-beni" : AGENT_TOKENS[info.id];
+  const { top, bot } = stopsFor(token);
   /* Heat has no round corners, so its plate and its ring are square. */
   const corner = byWorld(useMaterial(), { press: "rounded-pill", heat: "rounded-none" });
-  const palette = sorry ? BENI : info;
-  const { top, bot } = stopsFor(palette.L, palette.C, palette.h);
 
   const gradId = `am-g-${uid}`;
   const sheenId = `am-s-${uid}`;

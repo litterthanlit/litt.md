@@ -333,7 +333,7 @@ function LetterNewsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Time on a post" value={4} format={{ style: "unit", unit: "minute", unitDisplay: "short" }} change="Up 30 s on last week" />
+        <Stat label="Time on a post" value="4 min" change="Up 30 s on last week" />
         <Stat label="Unsubscribed" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Replies this week" value={14} change="Same as last week" />
         <Stat label="Series" value={3} />
@@ -476,7 +476,7 @@ export default function StatPage() {
             title: "The shoot this week",
             code: "ShootStatsDemo",
             caption:
-              "Four tiles in a group. The label is engraved and quiet, the value is the largest thing on the tile, in seven segments on the body, and a change says what changed in words. The tiles in a row share its height, so the one without a change stays level with the others. Nothing here moves, and a tile has no hover because it links nowhere.",
+              "Four tiles in a group. The label is grey, the value is the largest thing in the cell, and a change says what changed in words. Cells sit straight on the body with a hairline between rows, so figures line up. Nothing here moves, and a tile has no hover because it links nowhere.",
           },
           heat: {
             demo: <RaceStatsDemo />,

@@ -476,6 +476,8 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
   const confirmedLabel = (material === "press" && happened) || DONE;
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = material === "flat";
+  /* Device: it is a key, so it stands on the key's skirt and sinks onto it while held. */
+  const skirt = byWorld(material, { press: "", device: "matter-press shadow-(--key-lift) enabled:active:translate-y-(--press-sink) enabled:active:shadow-(--block-press) " });
   const { reduced } = useMotionDial();
   const hintId = useId();
   const fill = useMotionValue(0);
@@ -514,7 +516,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
     <div data-depth-part="confirm" className={"w-full " + className}>
       <button
         type="button"
-        data-part={depth ? "hold" : undefined}
+        data-part={depth ? "pill" : undefined}
         aria-describedby={hintId}
         aria-disabled={done || undefined}
         disabled={disabled}
@@ -543,6 +545,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
           "matter-target relative isolate grid h-control-md w-full touch-none place-items-center overflow-hidden rounded-control px-4 text-body font-title select-none pointer-coarse:h-control-lg " +
           "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
           "in-[[data-material=plain]]:[&>span:first-child]:underline in-[[data-material=plain]]:[&>span:first-child]:underline-offset-[0.4em] " +
+          (disabled || done ? "" : skirt) +
           (disabled ? "cursor-not-allowed bg-surface-2 text-fg-subtle" : "bg-block text-fg " + (done ? "cursor-default" : "cursor-pointer"))
         }
       >

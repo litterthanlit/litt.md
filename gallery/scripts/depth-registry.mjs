@@ -62,11 +62,14 @@ function source(name, id) {
 // Tailwind setup is required, and two different installs can coexist.
 function styles(id) {
   const tokens = read("styles/tokens.css");
+  /* Night's own values, from the dark block. An installed app may set no color-scheme, so they ship as a rule, never as light-dark(). */
+  const dark = tokens.split('[data-theme="dark"] {\n  color-scheme: dark;')[1]?.split("\n}")[0];
+  if (!dark) throw Error("tokens.css has no dark block for the Depth studies to read");
+  const atNight = key => dark.match(new RegExp("  --" + key + ": ([^;]+);"))?.[1];
   const value = key => {
     const values = [...tokens.matchAll(new RegExp("  --" + key + ": ([^;]+);", "g"))].map(m => m[1]);
     if (!values.length) throw Error("Missing depth token " + key);
     if (/^(press-scale|(dur|ease)-(down|back)|focus-(width|gap))$/.test(key)) return tokens.split('[data-material="flat"] {')[1].match(new RegExp("--" + key + ": ([^;]+);"))[1];
-    if (/^flat-(line|success|danger|data-)/.test(key)) return "light-dark(" + values[0] + ", " + values[1] + ")";
     return values[0];
   };
   const panel = ".depth-" + id;
@@ -77,9 +80,13 @@ function styles(id) {
   const variables = [...new Set(css.match(/--flat-[\w-]+/g))].map(k => k.slice(2));
   variables.push("flat-surface-2", "flat-well-ground", "flat-panel-lift", "flat-study-paper", "flat-study-ink", "flat-study-muted", "flat-study-well",
     "flat-study-progress", "dur-instant", "dur-responsive", "ease-responsive", "ease-out", "dur-down", "ease-down", "dur-back", "ease-back", "press-scale", "focus-width", "focus-gap");
+  const own = ["data-blue", "data-amber", "data-violet", "line", "line-control", "danger", "success"];
+  const pairs = [...[...new Set(variables)].map(k => [k, k]), ...own.map(k => [k, "flat-" + k])];
+  const day = pairs.map(([name, key]) => "--" + name + ": " + value(key) + ";").join("\n  ");
+  const night = pairs.filter(([, key]) => key.startsWith("flat-") && ![undefined, value(key)].includes(atNight(key)))
+    .map(([name, key]) => "--" + name + ": " + atNight(key) + ";").join("\n  ");
   return `${panel} {
-  ${variables.map(k => "--" + k + ": " + value(k) + ";").join("\n  ")}
-  ${["data-blue","data-amber","data-violet","line","line-control","danger","success"].map(k => "--" + k + ": " + value("flat-" + k) + ";").join("\n  ")}
+  ${day}
   --ease-matter: ${value("ease-out")};
   --focus: var(--fg);
   --surface-1: var(--flat-study-paper);
@@ -99,6 +106,16 @@ function styles(id) {
   .text-danger { color: var(--danger); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (prefers-reduced-motion: reduce) { & * { transition: none !important; animation: none !important; } }
+}
+
+/* Night, as the other installs read it: a theme set on the page, else the system's. */
+:is(.dark, [data-theme="dark"]) ${panel} {
+  ${night}
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light, [data-theme="light"]) ${panel} {
+  ${night}
+  }
 }
 
 ${css}`;

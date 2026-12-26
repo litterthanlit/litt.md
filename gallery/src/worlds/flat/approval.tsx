@@ -8,7 +8,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/button";
 import { WarningIcon } from "@/components/icons";
-import { CrewAvatar } from "@/worlds/flat/parallel-agents";
+import { CrewMark } from "@/components/parallel-agents";
 import type { ApprovalBodyProps } from "@/components/approval";
 
 /** What another world that shares this body may change. Depth changes nothing. */
@@ -50,7 +50,7 @@ export function ApprovalFlatBody({
         )}
         {risk ? "asked" : "Asked"} by{" "}
         <span className="inline-block max-w-full">
-          <CrewAvatar agent={agent} size={14} className="inline-block align-text-bottom" /> {agentLabel}
+          <CrewMark agent={agent} size={14} className="inline-block align-text-bottom" /> {agentLabel}
         </span>
       </p>
       {/* Both rows share one cell, so answering swaps them and nothing below moves. Visibility keeps the hidden row out of the tab order. */}

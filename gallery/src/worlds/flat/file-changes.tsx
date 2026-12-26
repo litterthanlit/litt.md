@@ -51,7 +51,8 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
     const on = document.activeElement;
     if (on && on !== document.body && !on.matches(":disabled")) return;
     const el = want.map((id) => root.current?.querySelector<HTMLElement>(`[data-verb="${CSS.escape(id)}"]`)).find(Boolean);
-    (el ?? root.current)?.focus();
+    /* Keep all and Undo all leave the count, which says what they acted on. */
+    (el ?? root.current?.querySelector<HTMLElement>("[data-count]") ?? root.current)?.focus();
   });
 
   return (
@@ -145,7 +146,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = 
 
       {summary && (
         <div className="mx-1 flex min-h-12 flex-wrap items-center gap-2 border-t border-line px-2 pt-1">
-          <span className="min-w-0 flex-1 text-small tabular-nums text-fg-muted">{rows.length ? count : "No files"}</span>
+          <span data-count="" tabIndex={-1} className="min-w-0 flex-1 rounded-control text-small tabular-nums text-fg-muted focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">{rows.length ? count : "No files"}</span>
           {onDecide && (
             <>
               <Button

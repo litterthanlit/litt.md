@@ -40,7 +40,7 @@ export const SPACES: SpaceEntry[] = [
   { id: "dashboard", label: "Depth · Usage & analytics", world: "flat", route: "flat/dashboard", icon: "analytics" },
   { id: "settings", label: "Depth · Studio settings", world: "flat", route: "flat/settings", icon: "settings" },
   { id: "agent-workspace", label: "Press · Agent workspace", world: "press", route: "press/agent-workspace", icon: "workspace" },
-  { id: "agent-workspace", label: "Device · Agent console", world: "device", route: "device/agent-workspace", icon: "workspace" },
+  { id: "agent-workspace", label: "Device · Agent workspace", world: "device", route: "device/agent-workspace", icon: "workspace" },
 ];
 
 const WORLD_IDS = new Set<string>(MATERIALS.map((m) => m.id));

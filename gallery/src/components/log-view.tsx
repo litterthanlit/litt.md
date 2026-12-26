@@ -48,7 +48,7 @@ const TEXT: Record<LogLevel, string> = {
   error: "text-fg",
 };
 const MARK: Partial<Record<LogLevel, ReactNode>> = {
-  success: <CheckIcon size={12} className="text-success-mark" />,
+  success: <CheckIcon data-status-mark="" size={12} className="text-success-mark" />,
   warn: <WarningIcon size={12} className="text-warning-mark" />,
   error: <AlertIcon size={12} className="text-danger-mark" />,
 };
@@ -144,6 +144,18 @@ export function LogView({
   const timeWidth = lines.reduce((w, l) => Math.max(w, l.time?.length ?? 0), 0);
 
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  /* It keeps the wheel only while it has something to scroll, so a short log never stops the page under it. */
+  const none = lines.length === 0;
+  useEffect(() => {
+    const el = scroller.current!;
+    const measure = new ResizeObserver(() => {
+      el.style.overscrollBehaviorY = el.scrollHeight > el.clientHeight ? "" : "auto";
+    });
+    measure.observe(el);
+    measure.observe(el.firstElementChild!);
+    return () => measure.disconnect();
+  }, [none]);
+
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = useCallback(() => {
@@ -186,7 +198,7 @@ export function LogView({
         style={height === "fill" ? undefined : { height }}
         className="min-h-0 overflow-auto overscroll-contain rounded-b-surface py-4 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
-        {lines.length === 0 ? (
+        {none ? (
           <p className="px-4 in-[[data-material=plain]]:px-0 font-mono text-small font-normal text-fg-subtle">{empty}</p>
         ) : (
           <ol

@@ -13,7 +13,7 @@
  * - One contract, seven bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the label and the
  *   remove button. It resolves them once into TagBodyProps and renders the body the material picks (byWorld).
  *   PressBody, below, is the default: a small block (--block with --block-lift). worlds/flat/tag.tsx is Depth's,
- *   worlds/device/tag.tsx Device's engraved plate, worlds/rack/tag.tsx Rack's small key, worlds/heat/tag.tsx Heat's
+ *   worlds/device/tag.tsx Device's small plate, worlds/rack/tag.tsx Rack's small key, worlds/heat/tag.tsx Heat's
  *   square badge, worlds/matte/tag.tsx Matte's chip and worlds/plain/tag.tsx Plain's hairline box.
  * - Static: no motion of its own. The × fades on the instant tier; it never moves. A tag without `onRemove` takes no
  *   focus: it is a label, not a control.

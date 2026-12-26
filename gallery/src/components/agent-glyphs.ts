@@ -35,14 +35,14 @@ export const GLYPHS = { "vesper": [
   { "el": "path", "d": "M3.6 13.2C5.2 8.4 9.6 4.6 15.6 3.6 14 8.6 9.6 12.2 3.6 13.2Z", "edge": 1.6 },
   { "el": "path", "d": "M20.4 10.8C18.8 15.6 14.4 19.4 8.4 20.4 10 15.4 14.4 11.8 20.4 10.8Z", "edge": 1.6 } ] } as const satisfies Record<string, GlyphPart[]>;
 
-/* Colour: oklch(L C h). Beni oklch(.58 .20 22) is reserved for "sorry". */
+/* The colours themselves are in tokens.css, a token per agent, where three are deeper by day. Beni is reserved for "sorry". */
 export const AGENTS = [
-  { id: "vesper", name: "Vesper", glyph: "vesper", colour: "ruri", label: "瑠璃 Ruri", h: 258, L: 0.56, C: 0.19 },
-  { id: "oriel", name: "Oriel", glyph: "oriel", colour: "sumire", label: "菫 Sumire", h: 300, L: 0.56, C: 0.19 },
-  { id: "rill", name: "Rill", glyph: "rill", colour: "shu", label: "朱 Shu", h: 40, L: 0.66, C: 0.2 },
-  { id: "admiral", name: "Admiral", glyph: "admiral", colour: "wakatake", label: "若竹 Wakatake", h: 160, L: 0.66, C: 0.15 },
-  { id: "crocus", name: "Crocus", glyph: "crocus", colour: "asagi", label: "浅葱 Asagi", h: 215, L: 0.68, C: 0.13 },
-  { id: "moss", name: "Moss", glyph: "moss", colour: "moegi", label: "萌黄 Moegi", h: 128, L: 0.72, C: 0.18 },
-  { id: "dawn", name: "Dawn", glyph: "dawn", colour: "yamabuki", label: "山吹 Yamabuki", h: 78, L: 0.8, C: 0.17 },
-  { id: "equinox", name: "Equinox", glyph: "equinox", colour: "tsutsuji", label: "躑躅 Tsutsuji", h: 352, L: 0.62, C: 0.21 },
+  { id: "vesper", name: "Vesper", glyph: "vesper", colour: "ruri", label: "瑠璃 Ruri" },
+  { id: "oriel", name: "Oriel", glyph: "oriel", colour: "sumire", label: "菫 Sumire" },
+  { id: "rill", name: "Rill", glyph: "rill", colour: "shu", label: "朱 Shu" },
+  { id: "admiral", name: "Admiral", glyph: "admiral", colour: "wakatake", label: "若竹 Wakatake" },
+  { id: "crocus", name: "Crocus", glyph: "crocus", colour: "asagi", label: "浅葱 Asagi" },
+  { id: "moss", name: "Moss", glyph: "moss", colour: "moegi", label: "萌黄 Moegi" },
+  { id: "dawn", name: "Dawn", glyph: "dawn", colour: "yamabuki", label: "山吹 Yamabuki" },
+  { id: "equinox", name: "Equinox", glyph: "equinox", colour: "tsutsuji", label: "躑躅 Tsutsuji" },
 ] as const;

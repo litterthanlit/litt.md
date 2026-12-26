@@ -12,15 +12,84 @@ A new shadcn app with Matte installed now looks like the gallery, and the screen
 - **added** `press-activity`, `flat-activity`, `device-activity`, `plain-activity`, `rack-activity`, `heat-activity`, `matte-activity`, `press-agent`, `flat-agent`, `device-agent`, `plain-agent`, `rack-agent`, `heat-agent`, `matte-agent`, `press-case-study`, `flat-case-study`, `device-case-study`, `plain-case-study`, `rack-case-study`, `heat-case-study`, `matte-case-study`, `press-collection`, `flat-collection`, `device-collection`, `plain-collection`, `rack-collection`, `heat-collection`, `matte-collection`, `press-dashboard`, `flat-dashboard`, `device-dashboard`, `plain-dashboard`, `rack-dashboard`, `heat-dashboard`, `matte-dashboard`, `press-deployment`, `flat-deployment`, `device-deployment`, `plain-deployment`, `rack-deployment`, `heat-deployment`, `matte-deployment`, `press-product`, `flat-product`, `device-product`, `plain-product`, `rack-product`, `heat-product`, `matte-product`, `press-projects`, `flat-projects`, `device-projects`, `plain-projects`, `rack-projects`, `heat-projects`, `matte-projects`, `press-settings`, `flat-settings`, `device-settings`, `plain-settings`, `rack-settings`, `heat-settings`, `matte-settings`, `press-sign-in`, `flat-sign-in`, `device-sign-in`, `plain-sign-in`, `rack-sign-in`, `heat-sign-in`, `matte-sign-in`, `press-team`, `flat-team`, `device-team`, `plain-team`, `rack-team`, `heat-team`, `matte-team`, `press-usage`, `flat-usage`, `device-usage`, `plain-usage`, `rack-usage`, `heat-usage`, `matte-usage`, `press-agent-workspace`, `flat-agent-workspace`, `device-agent-workspace`: Every world has its own install of each screen and block, at `r/<world>/<name>.json`, with that world's files alone. On an app that already has that world's parts it asks nothing.
 - **breaking** `matter`, `base-styles`, `matte-matter`: In Matte, dark follows your page. The computer's setting alone no longer turns the parts dark on a page that stays light. The other worlds are as they were.
   Migrate: an app that turns dark with `.dark` or `data-theme="dark"` changes nothing. If your own colours follow the computer's setting with no class, put `data-theme="system"` on `<html>`.
-- **changed** `matte-accordion`, `matte-action-bar`, `matte-add-row`, `matte-agent-mark`, `matte-app-shell`, `matte-approval`, `matte-avatar`, `matte-breadcrumb`, `matte-brand-logos`, `matte-button`, `matte-callout`, `matte-card`, `matte-card-picker`, `matte-carousel`, `matte-cart`, `matte-chart`, `matte-checkbox`, `matte-code-block`, `matte-code-input`, `matte-cohort-grid`, `matte-color-picker`, `matte-combobox`, `matte-command-menu`, `matte-composer`, `matte-confirm`, `matte-context-meter`, `matte-curve-editor`, `matte-date-picker`, `matte-details`, `matte-dialog`, `matte-distribution`, `matte-file-changes`, `matte-file-drop`, `matte-form`, `matte-glide`, `matte-header`, `matte-heatmap`, `matte-hover-card`, `matte-icons`, `matte-input`, `matte-kbd`, `matte-legend`, `matte-lightbox`, `matte-list`, `matte-log-view`, `matte-media`, `matte-menu`, `matte-message`, `matte-model-logos`, `matte-motion`, `matte-number-field`, `matte-option-picker`, `matte-pad`, `matte-pagination`, `matte-parallel-agents`, `matte-plan`, `matte-popover`, `matte-price`, `matte-product-card`, `matte-progress`, `matte-range-chart`, `matte-resizable`, `matte-rule-builder`, `matte-run`, `matte-run-list`, `matte-scroll-area`, `matte-segmented`, `matte-select`, `matte-shopify`, `matte-shopify-cart`, `matte-slider`, `matte-sources`, `matte-sparkline`, `matte-spring-editor`, `matte-stat`, `matte-states`, `matte-steps`, `matte-switch`, `matte-table`, `matte-table-filter`, `matte-tabs`, `matte-tag`, `matte-thinking`, `matte-time-scrubber`, `matte-toast`, `matte-token-input`, `matte-tool-call`, `matte-tooltip`, `matte-tree`, `matte-tune`: Matte's install holds only what Matte draws. The bodies it shares with Depth are named for Matte, `sound.ts` is a few silent lines, unused tokens of the other worlds are gone, and comments no longer name files you do not have. Nothing looks or behaves differently. After you update, delete these from `components/matter/bodies` if you have them: `approval.flat.tsx`, `code-input.flat.tsx`, `file-changes.flat.tsx`, `number-field.flat.tsx`, `pagination.flat.tsx`, `parallel-agents.flat.tsx`, `run.flat.tsx` and `table.flat.tsx`.
+- **changed** `matte-accordion`, `matte-action-bar`, `matte-add-row`, `matte-agent-mark`, `matte-app-shell`, `matte-approval`, `matte-avatar`, `matte-breadcrumb`, `matte-brand-logos`, `matte-button`, `matte-callout`, `matte-card`, `matte-card-picker`, `matte-carousel`, `matte-cart`, `matte-chart`, `matte-checkbox`, `matte-code-block`, `matte-code-input`, `matte-cohort-grid`, `matte-color-picker`, `matte-combobox`, `matte-command-menu`, `matte-composer`, `matte-confirm`, `matte-context-meter`, `matte-curve-editor`, `matte-date-picker`, `matte-details`, `matte-dialog`, `matte-distribution`, `matte-file-changes`, `matte-file-drop`, `matte-form`, `matte-gauge`, `matte-glide`, `matte-header`, `matte-heatmap`, `matte-hover-card`, `matte-icons`, `matte-input`, `matte-kbd`, `matte-legend`, `matte-lightbox`, `matte-list`, `matte-log-view`, `matte-media`, `matte-menu`, `matte-message`, `matte-model-logos`, `matte-motion`, `matte-number-field`, `matte-option-picker`, `matte-pad`, `matte-pagination`, `matte-parallel-agents`, `matte-plan`, `matte-popover`, `matte-price`, `matte-product-card`, `matte-progress`, `matte-range-chart`, `matte-resizable`, `matte-rule-builder`, `matte-run`, `matte-run-list`, `matte-scroll-area`, `matte-segmented`, `matte-select`, `matte-shopify`, `matte-shopify-cart`, `matte-slider`, `matte-sources`, `matte-sparkline`, `matte-spring-editor`, `matte-stat`, `matte-states`, `matte-steps`, `matte-switch`, `matte-table`, `matte-table-filter`, `matte-tabs`, `matte-tag`, `matte-thinking`, `matte-time-scrubber`, `matte-toast`, `matte-token-input`, `matte-tool-call`, `matte-tooltip`, `matte-tree`, `matte-tune`: Matte's install holds only what Matte draws. The bodies it shares with Depth are named for Matte, `sound.ts` is a few silent lines, unused tokens of the other worlds are gone, and comments no longer name files you do not have. Nothing looks or behaves differently. After you update, delete these from `components/matter/bodies` if you have them: `approval.flat.tsx`, `code-input.flat.tsx`, `file-changes.flat.tsx`, `number-field.flat.tsx`, `pagination.flat.tsx`, `parallel-agents.flat.tsx`, `run.flat.tsx` and `table.flat.tsx`.
 - **changed** `matter`, `matte-matter`, `matte-setup`: Matte's text is drawn at the gallery's weights, 380 and 450. The setup brings the variable Geist for them; a font with fixed weights still draws 400 and 500.
 - **fixed** `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`, `file-changes`, `press-file-changes`, `flat-file-changes`, `device-file-changes`, `plain-file-changes`, `rack-file-changes`, `heat-file-changes`, `matte-file-changes`, `plain-funnel`: One world's install leaves no unused name behind, which stopped `npm run build` in a new Vite app.
 - **changed** `agent`: The type `RunRowStatus` is exported from the screen itself. Nothing to change in your code.
 - **fixed** `composer`, `matte-composer`: In Matte, a composer in a box that shrinks to what it holds keeps a width of 32rem, or the screen's on a phone. It closed to one letter a line.
 - **changed** `context-meter`, `deployment`, `list`, `tag`: Three names inside Matte's bodies say what they are (`BAR_ROW`, `IDLE_PIECE`, `TAG_TRAY`), so no other world's file shares one. Nothing looks or works differently.
+- **changed** `slider`, `device-slider`, `composer`, `device-composer`, `agent-workspace`: Seven names inside Device's bodies say whose they are (`DEVICE_WELL`, `DEVICE_PLATE`), so no other world's file shares one. Nothing looks different.
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `matter`, `device-matter`, `composer`, `device-composer`, `agent-workspace`: Device's message box keeps its night color in an app that sets no `color-scheme`. Its plate reads the new `--matter-raised`.
+- **changed** `icons`, `device-icons`, `agent-mark`, `device-agent-mark`, `matter`, `device-matter`: Device's warning triangle and yellow dots are plain yellow, with no darker edge by day.
+- **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
+- **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
+- **changed** `run`, `device-run`: In Device, the run shows the step it is on.
+- **changed** `composer`, `device-composer`, `menu`, `slider`, `device-slider`: In Device, the thinking level is a slider in the model menu.
+- **changed** `stat`, `device-stat`, `chart`, `device-chart`: In Device, large plain figures with hairlines, no cards or seven-segment digits.
+- **changed** `pagination`, `device-pagination`: In Device, where you are reads as a sentence between two keys.
+- **changed** `progress`, `device-progress`: In Device, a thin tape, with reels for the `large` version.
+- **changed** `memory-bank`, `event-tape`, `device-memory-bank`: Plain lists with real keys and marks.
+- **changed** `switch`, `device-switch`: In Device, keys and switch caps stand up in dark.
+- **fixed** `segmented`, `device-segmented`: More than six options wrap into a grid.
+- **fixed** `gauge`: A small gauge keeps its figure inside the arc.
+- **fixed** `select`, `device-select`: In Device, the list matches its field and narrow rows keep their words.
+- **fixed** `button`, `device-button`: In Device, Copy is a white key.
+- **fixed** `tag`, `device-tag`: In Device, chips show their x.
+- **fixed** `click-wheel`: A drag from an arrow turns the wheel.
+- **breaking** `event-tape`: An entry no longer takes `duration` or `timecode`; remove them. A write can say its size with the new `diff`.
+- **breaking** `file-browser`: `lengthSec` on an item and `playhead` on `WaveformPreview` are gone, as nothing here plays; remove them.
+- **fixed** `file-browser`, `agent-workspace`: Nothing pretends to play.
+- **fixed** `confirm`, `date-picker`, `list`: Device draws its own keys and checkbox.
+- **fixed** `file-changes`, `device-file-changes`, `checkpoints`, `device-checkpoints`, `file-drop`, `device-file-drop`: Keep, Rewind, Redo and Retry no longer drop focus to the page.
+- **fixed** `file-drop`, `device-file-drop`: Retry keeps focus.
+- **fixed** `combobox`, `device-input`: Fields stay in line beside an error.
+- **fixed** `event-tape`, `file-browser`, `device-checkpoints`, `device-composer`: Key presses do not slide.
+- **changed** `chart`, `device-chart`, `list`, `device-list`: Device's parts ship only with Device.
+- **fixed** `device-segmented`: In Device, words fit a narrow box.
+- **fixed** `agent`: Stop stands inside the field.
+- **changed** `tag`, `device-tag`, `token-input`, `rule-builder`, `tabs`, `device-tabs`, `legend`, `device-legend`, `chart`, `device-chart`, `gauge`, `menu`, `combobox`, `table`, `device-table`, `cohort-grid`, `app-shell`, `matter`: Device writes its labels in normal letters, engraved, with no capitals or spacing.
+- **changed** `agent-workspace`: Device's workspace is the agent home: one question, plain rows with a light, and the message box.
+- **changed** `composer`, `device-composer`, `agent-workspace`: Device's message box is a raised plate with a white Send key, and the question's buttons are full size.
+- **changed** `stat`: Trend arrows are grey in Device.
+- **fixed** `icons`, `log-view`: State icons are marked as status marks.
+- **fixed** `chart`, `device-chart`, `progress`, `device-progress`: Parts carry Device's own part names.
+- **changed** `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`: These install a file that changed for Device. Nothing else about them changed.
+- **fixed** `matter`, `flat-matter`, `depth-composer`, `depth-context`, `depth-handoff`, `depth-image-export`, `depth-parallel`, `depth-permission`, `depth-review`, `depth-rewind`, `depth-sequence`, `depth-thinking`: Depth's paper, ink, fields and light keep their night colors in an installed app.
+- **changed** `pad`: In Depth, the thumb is the slider's glass bead, and it squeezes while held.
+- **changed** `step-sequencer`, `flat-step-sequencer`: In Depth, set steps are blue glass; hover floats a step and a press shrinks it.
+- **fixed** `agent-mark`: In Depth, a working agent's mark no longer fades below two thirds strength.
+- **changed** `agent-mark`, `press-agent-mark`, `flat-agent-mark`, `device-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`, `matter`: In Depth, Admiral, Crocus and Moss are deeper by day, 3:1 on white.
+- **breaking** `agent-mark`: `AGENTS` no longer carries `h`, `L` and `C`. Read the agent's colour from its token, such as `var(--agent-moss)`.
+- **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: A fast arrow or Page key in the booking calendar is never lost.
+- **fixed** `step-sequencer`, `flat-step-sequencer`: In Depth, fast arrow keys are never lost, keyboard focus holds the page while it plays, an empty step's hover shows in light, and a phone shows all eight steps whole.
+- **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
+- **changed** `run`, `flat-run`: A Depth run says who is on what.
+- **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
+- **fixed** `agent-workspace`: Its title and count carry Depth's own part names.
+- **changed** `approval`, `flat-approval`: In Depth, the asking agent shows its own mark.
+- **changed** `message`, `flat-message`, `plan`: In Depth, what you write is a soft bubble.
+- **changed** `dialog`, `button`, `cart`, `tool-call`: Depth's final yes is the blue glass, danger words are red, and step marks are green and blue.
+- **changed** `cohort-grid`, `flat-cohort-grid`: Depth draws the grid in blue squares.
+- **changed** `slider`, `flat-slider`, `fader`, `flat-fader`, `confirm`, `flat-confirm`: In Depth, light in a glass tube, with one clear bead.
+- **changed** `context-meter`, `flat-context-meter`: In Depth, a glass ring with a list that adds up to its total.
+- **changed** `gauge`, `flat-gauge`: Depth draws one big number under a glass arc; other worlds keep their ticks.
+- **fixed** `vu-meter`, `flat-vu-meter`: In Depth, no black slab past the peak, and the level word matches the figure.
+- **fixed** `checkpoints`, `flat-checkpoints`: In Depth, the Now chip no longer covers the row above.
+- **fixed** `file-changes`, `flat-file-changes`: Focus stays on the file count after Keep all.
+- **fixed** `tag`, `flat-tag`, `token-input`, `combobox`, `rule-builder`, `avatar`, `command-menu`, `range-chart`, `settings`: In Depth, chips sit evenly, stacked faces have edges, the command panel has no hanging ring, narrow stretches keep their names, and values line up with the switches.
+- **fixed** `heatmap`, `header`, `select`, `stat`, `step-sequencer`: The words match what Depth draws.
+- **fixed** `inspector`, `log-view`, `message`: The page scrolls when the panel has nothing to scroll.
+- **fixed** `range-chart`, `flat-range-chart`: Shares add up to 100, and Depth's rail is a lit glass tube.
+- **fixed** `gauge`, `flat-gauge`: The figure stays clear of the arc.
+- **fixed** `knob`, `fader`, `slider`, `flat-knob`: Depth's knob is a lit tube, and fader keys land at once.
+- **fixed** `confirm`: Depth's hold button carries Depth's own part name.
+- **fixed** `flat-confirm`, `flat-context-meter`: In Depth, clearer words, and a shadow that falls down.
+- **fixed** `number-field`, `combobox`, `color-picker`, `token-input`, `avatar`: Depth's fields share one corner, and small initials fit.
+- **fixed** `agent-workspace`, `gauge`, `flat-gauge`, `context-meter`, `flat-context-meter`: Depth's workspace fits a 320px phone, and its large figures have room for larger text.
+- **fixed** `agent-workspace`: In Depth, a pointer moving down the jobs is always on a job.
 - **fixed** `chart`, `heat-chart`: Heat marks the day being read in a stacked or grouped chart with its corner brackets, today until the pointer moves.
 - **fixed** `range-chart`, `heat-range-chart`, `distribution`, `heat-distribution`: In Heat a bar outside the range and the lightest part of a whole reach 3:1.
 - **fixed** `dashboard`: In Heat the line over the chart says today is the amber bar.

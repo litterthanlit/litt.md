@@ -17,8 +17,8 @@
  *   Progress is what is still going.
  * - Rest: nothing, until work starts.
  * - Forced colors drops the walls and the floor, so the slot gets a real border and the fill takes CanvasText.
- * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window. It takes the
- *   same props and leaves the same way.
+ * - Device (worlds/device/progress.tsx): the same work as one thin tape with a red head, or, `large`, as tape between
+ *   two reels in a window. It takes the same props and leaves the same way.
  * - Accessibility: role="progressbar", named by the label, with aria-valuenow while the value is known and the reading
  *   as aria-valuetext. The end is said once in a polite status ("Importing pages: done."), so a long wait need not be
  *   watched, and it stays mounted after the row has left.
@@ -41,6 +41,8 @@ export type ProgressProps = {
   format?: (value: number, max: number) => string;
   /** Extra classes for the row, such as a width. */
   className?: string;
+  /** For the one piece of work a screen is about: Device draws its two tape reels instead of the thin tape. Other worlds draw the same bar. */
+  large?: boolean;
 };
 
 /** What a body draws: the contract resolves the value, the reading and the end once. */
@@ -55,6 +57,7 @@ export type ProgressBodyProps = {
   /** The reading in words or figures: the percent, the formatted value, or "Done". Empty while unknown. */
   reading: string;
   done: boolean;
+  large?: boolean;
 };
 
 /**
@@ -81,7 +84,7 @@ function textOf(node: ReactNode): string {
 const DONE_MS = 1400;
 
 /** How far along the work is: a thin bar that fills as the value grows or moves while it is not known, then Done in words and the row goes. */
-export function Progress({ label, value, max = 100, format, className = "" }: ProgressProps) {
+export function Progress({ label, value, max = 100, format, className = "", large }: ProgressProps) {
   const Body = byWorld(useMaterial(), { press: ProgressBarBody, device: ProgressDeviceBody, heat: ProgressHeatBody });
   const exit = useTransition("responsive");
   const known = value !== undefined;
@@ -110,7 +113,7 @@ export function Progress({ label, value, max = 100, format, className = "" }: Pr
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: exit }}
           >
-            <Body label={label} max={max} share={share} known={known} reading={reading} done={done} />
+            <Body label={label} max={max} share={share} known={known} reading={reading} done={done} large={large} />
           </motion.div>
         )}
       </AnimatePresence>

@@ -71,33 +71,56 @@
   > p b { font-size: var(--flat-decision-size); line-height: 1.25; }
 }
 
-/* The grip follows the existing gain taper and zero marker. Distinguish a
-   manually held channel from the automatic mix, with the owner text retained. */
+/* The fader's figure is close set, and a short dash ties the 0 to its mark. */
 [data-material="flat"] [data-depth-part="fader"] {
-  --level: var(--flat-study-progress);
-  &[data-owner="yours"] { --level: var(--data-teal); }
   > span:first-child { letter-spacing: -.025em; }
   [role="slider"] > span:last-child {
     display: flex;
     align-items: center;
-    gap: 3px;
-    &::before { content: ""; width: 4px; border-block-start: 1px solid currentColor; }
+    gap: 4px;
+    &::before { content: ""; width: 6px; border-block-start: 1px solid currentColor; }
   }
+}
+
+/* What fills the context: one glass ring, a full turn being all the room, and a short list beside it. */
+[data-material="flat"] [data-depth-part="context-meter"] {
+  [data-part="figure"] { font-size: 2.75rem; line-height: 1.0455; font-weight: 600; letter-spacing: -.04em; }
+  [data-hook="ring"] { filter: drop-shadow(var(--flat-ring-lift)); }
+  [data-swatch] { border-radius: 9px; }
+  [data-hook="share"] { font-weight: 600; }
   @media (forced-colors: none) {
-    [role="slider"] > span:first-child {
-      background: var(--flat-study-well);
-      box-shadow: inset 0 0 0 1px var(--flat-edge);
-    }
-    [data-fader-fill] {
-      background: var(--level);
-      box-shadow: none;
-      > span { background: var(--flat-study-paper); opacity: 1; }
+    [data-swatch] {
+      --part: var(--flat-ring-1);
+      background: var(--flat-swatch-glass), var(--part);
+      box-shadow: var(--flat-swatch-rim), inset 0 0 0 1px color-mix(in oklab, var(--part) 70%, black), 0 10px 18px -10px var(--part);
     }
   }
 }
 
-/* A slim track inside the original hit area. The existing clip and thumb
-   motion keep the same coordinates, including the bipolar midpoint. */
+/* The gauge: one big number, everything else clearly quieter. The figure's size follows the box and its own length,
+   so a longer one never reaches the arc. */
+[data-material="flat"] [data-depth-part="gauge"] {
+  [data-hook="words"] { padding-block-start: 14cqi; padding-inline: 17cqi; }
+  /* The figure stands on one floor, so a small long one sits low, where the arc is widest. */
+  [data-hook="figure-floor"] { display: flex; align-items: flex-end; justify-content: center; height: 28.5cqi; }
+  [data-part="figure"] {
+    --chars: 4;
+    font-size: min(30cqi, calc(100cqi / (1.4 + .76 * var(--chars))));
+    line-height: 1;
+    margin-block-end: -.025em; /* the figure stands where a line of .95 put it */
+    font-weight: 600;
+    letter-spacing: -.045em;
+  }
+  [data-hook="label"] { margin-block-start: .5rem; max-width: 100%; font-size: clamp(.875rem, 6.5cqi, 1.25rem); line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; text-wrap: balance; }
+  /* Below the arc's feet, so it takes the whole width. */
+  [data-hook="caption"] { margin-block-start: min(1.25rem, 5cqi); width: max-content; max-width: 100cqi; overflow-wrap: anywhere; text-wrap: balance; }
+  @media (forced-colors: none) { [data-hook="lit"] { filter: drop-shadow(var(--flat-arc-glow)); } }
+  /* Without the browser's plate behind each line, which would cut into the arc. */
+  @media (forced-colors: active) { [data-hook="words"] { forced-color-adjust: none; color: CanvasText; * { color: CanvasText; } } }
+}
+
+/* The knob is the Slider's light in a tube: the part's own track is the tube, and the bead stands proud of it. The clip
+   and the thumb keep their coordinates, the bipolar midpoint included. */
 [data-material="flat"] [data-depth-part="knob"] {
   > div:first-child {
     span { color: var(--flat-study-ink); font-weight: 500; }
@@ -105,25 +128,27 @@
   }
   @media (forced-colors: none) {
     [role="slider"][data-knob-track] {
-      background: transparent;
-      &::before {
-        content: "";
-        position: absolute;
-        inset: 10px 8px;
-        border-radius: inherit;
-        background: var(--flat-study-track);
-      }
-      > span:first-child {
-        inset: 10px 8px;
-        background: var(--flat-study-progress);
-      }
+      background: var(--flat-channel);
+      box-shadow: var(--flat-channel-well);
+      margin-block: 6px;
+      > span:first-child { background: var(--flat-light); box-shadow: var(--flat-light-edge); }
+      /* 40px, the Slider's bead. */
       > span:last-child > span {
-        background: var(--flat-thumb);
-        box-shadow: var(--flat-thumb-lift);
+        width: auto;
+        height: auto;
+        position: absolute;
+        inset: -10px;
+        background: var(--flat-lens);
+        box-shadow: var(--flat-lens-lift);
+        backdrop-filter: blur(7px);
       }
     }
+    /* Where neither cut nor boost is. */
     &[data-bipolar] [data-knob-track]::before {
-      background: linear-gradient(90deg, var(--flat-study-track) calc(50% - 1px), var(--fg) 0 calc(50% + 1px), var(--flat-study-track) 0);
+      content: "";
+      position: absolute;
+      inset: 0 calc(50% - 1px);
+      background: color-mix(in oklab, var(--fg) 45%, transparent);
     }
   }
 }
@@ -135,20 +160,43 @@
   .matter-paper { gap: 16px; }
   [role="slider"] b { letter-spacing: -.04em; }
   [role="rowheader"] { font-weight: 500; }
+  /* A step's face is drawn by its own button, inside the 32px it answers to. */
   [role="gridcell"] button { height: 32px; border-radius: 9px; }
-  [role="gridcell"] i { inset: 1px; border-radius: 8px; }
+  [role="gridcell"] button::before { content: ""; position: absolute; inset: 1px; border-radius: 8px; }
+  [role="gridcell"] button[data-firing]::before { scale: 1.1; }
+  [role="gridcell"] button:not(:focus-visible)::before { transition: scale var(--dur-back) var(--ease-back); }
   @container (width < 340px) {
     .matter-paper { padding: 14px; }
     [role="row"] { gap: 2px; }
-    [role="gridcell"] i { border-radius: 6px; }
+    [role="gridcell"] button::before { border-radius: 6px; }
   }
   @media (forced-colors: none) {
-    --beat: var(--flat-study-progress);
-    [role="gridcell"] i { background: var(--flat-study-well); }
-    [role="gridcell"] [aria-pressed=true] i {
-      background: var(--beat);
-      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    /* The steps are the buttons' own glass. Off lies flat and grey; lit stands up as blue glass; a pointer floats a
+       step 2px; a finger shrinks it and drops its lift. */
+    [role="gridcell"] button::before { background: var(--flat-study-well); }
+    [role="gridcell"] button[aria-pressed=true]::before {
+      background-color: var(--flat-glass-primary-base);
+      background-image: var(--flat-glass-primary);
+      box-shadow: var(--flat-glass-primary-lift);
     }
+    @media (hover: hover) and (pointer: fine) {
+      [role="gridcell"] button:hover::before {
+        translate: 0 -2px;
+        background-image: var(--flat-glass-hover);
+        /* A firmer edge than a button's: its neighbours are grey, so on white the plain lift is lost. */
+        box-shadow: var(--flat-glass-lift), 0 0 0 1px color-mix(in oklab, var(--flat-firm) 14%, transparent), 0 3px 6px -1px color-mix(in oklab, var(--flat-firm) 22%, transparent);
+      }
+      [role="gridcell"] button[aria-pressed=true]:hover::before {
+        background-image: var(--flat-glass-primary-hover);
+        box-shadow: var(--flat-glass-primary-lift), var(--flat-light-glow);
+      }
+    }
+    [role="gridcell"] button[aria-pressed]:active::before {
+      inset: 3px;
+      translate: 0 1px;
+      box-shadow: var(--flat-glass-press);
+    }
+    [role="gridcell"] button[aria-pressed=true]:active::before { box-shadow: var(--flat-glass-primary-press); }
     .matter-paper > div:first-child button {
       color: var(--flat-study-ink);
       background-color: var(--flat-study-paper);
@@ -171,7 +219,13 @@
       box-shadow: var(--flat-glass-press);
     }
   }
-  [role="gridcell"] [data-current-step] i { outline: 2px solid var(--fg); outline-offset: -2px; }
+  @media (forced-colors: active) {
+    [role="gridcell"] button::before { border: 1px solid ButtonText; }
+    [role="gridcell"] button[aria-pressed=true]::before { background: CanvasText; }
+  }
+  [role="gridcell"] button[data-current-step]::before { outline: 2px solid var(--fg); outline-offset: -2px; }
+  /* Nothing a key does is animated: the step under the keyboard changes at once. */
+  [role="gridcell"] button:focus-visible { transition: none; }
 }
 
 /* The scale is −30 to +3 dB. The amber band starts at −6, red at 0.
@@ -190,7 +244,7 @@
         background: linear-gradient(90deg, var(--data-teal), var(--data-teal) 72.7%, var(--data-amber) 72.7% 90.9%, var(--danger) 90.9%);
         mask-image: repeating-linear-gradient(to right, currentColor 0 6px, transparent 6px 8px);
       }
-      > span:last-child span {
+      > span:last-child > span > span {
         background: var(--flat-study-ink);
         box-shadow: 0 0 0 1px var(--flat-study-paper);
       }
@@ -198,17 +252,58 @@
   }
 }
 
-/* The default ramp goes from pale blue to indigo. A caller-supplied hue
-   continues to determine both the cells and the legend. */
-[data-material="flat"] [data-depth-part="heatmap"] {
+/* One ramp for "how much", pale blue to indigo, in the Heatmap and the cohort grid, so darker always means more. A
+   caller-supplied hue continues to determine both the cells and the legend. */
+[data-material="flat"] :is([data-depth-part="heatmap"], [data-depth-part="cohort-grid"]) {
   --data-seq-1: color-mix(in oklab, var(--data-blue) 30%, var(--flat-study-paper));
   --data-seq-2: color-mix(in oklab, var(--data-blue) 62%, var(--flat-study-paper));
   --data-seq-3: var(--data-blue);
   --data-seq-4: color-mix(in oklab, var(--flat-study-progress) 76%, var(--data-violet));
+}
+
+/* The cohort grid's marks are the Heatmap's soft squares. */
+[data-material="flat"] [data-depth-part="cohort-grid"] [data-cohort-mark] {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+[data-material="flat"] [data-depth-part="heatmap"] {
   > div:first-child { padding-right: 10px; }
   [role="gridcell"][data-r] { border-radius: 24%; }
   [data-active-cell], [role="gridcell"]:focus-visible {
     outline: 2px solid var(--flat-study-ink);
     outline-offset: 1px;
+  }
+}
+
+/* The chosen stretch is a button, so it takes the neutral glass, as in Segmented. By night the paper alone would not show. */
+@media (forced-colors: none) {
+  [data-material="flat"] [data-depth-part="segmented"] > button[aria-pressed="true"] > span:first-child:not(:last-child) {
+    background-color: var(--flat-study-paper);
+    background-image: var(--flat-glass);
+    box-shadow: var(--flat-glass-lift);
+  }
+}
+
+/* A range chart's stretch too narrow for name and share keeps the name: a share with no name says nothing. */
+@container (min-width: 3rem) and (max-width: 7rem) {
+  [data-material="flat"] button[aria-pressed][aria-label$="%"] > span:last-child {
+    padding-inline: 3px;
+    font-size: .75rem;
+    letter-spacing: -.01em;
+  }
+
+  [data-material="flat"] button[aria-pressed][aria-label$="%"] > span > span:first-child {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  [data-material="flat"] button[aria-pressed][aria-label$="%"] > span > span + span {
+    display: none;
   }
 }

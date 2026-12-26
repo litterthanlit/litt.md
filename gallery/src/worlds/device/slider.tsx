@@ -22,23 +22,23 @@ const rootLook =
   "group relative block h-control-md w-full cursor-grab touch-pan-y select-none " +
   "[--sl-pad:17px] pl-(--sl-pad) data-held:cursor-grabbing data-disabled:cursor-not-allowed forced-colors:border";
 /* The well: 16px tall, 12px down, past the cap's travel by its half width and a 3px lip, at the control radius (a pill at most). */
-const well =
+export const DEVICE_WELL =
   "pointer-events-none absolute top-3 h-4 overflow-hidden rounded-control bg-slot shadow-(--slot-shade) " +
   "group-data-disabled:bg-surface-3 group-data-disabled:shadow-none forced-colors:border";
 const capTravel = "pointer-events-none absolute inset-y-0";
-const fillTravel = "absolute inset-y-0 left-2.5 right-2.5";
+export const DEVICE_FILL_TRAVEL = "absolute inset-y-0 left-2.5 right-2.5";
 /* Lit like a meter: the ink. Disabled, it goes dark. */
-const fillLook =
+export const DEVICE_FILL =
   "bg-lamp-on shadow-(--slot-fill-shade) " +
   "group-data-disabled:bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] group-data-disabled:shadow-none forced-colors:bg-[Highlight]";
 const glides = " transition-transform duration-(--dur-responsive) ease-responsive";
 /* The cap: a key 14px wide and 28px tall, 6px from the top, centered on its rail's right edge. It sinks while held. */
-const capBox = "absolute top-1.5 -right-1.75 h-7 w-3.5 transition-transform duration-(--dur-responsive) ease-responsive";
-const capFace = (held: boolean) =>
+export const DEVICE_CAP = "absolute top-1.5 -right-1.75 h-7 w-3.5 transition-transform duration-(--dur-responsive) ease-responsive";
+export const DEVICE_CAP_FACE = (held: boolean) =>
   "absolute inset-0 rounded-[calc(var(--radius-control)-2px)] forced-colors:border forced-colors:bg-[Highlight] " +
   (held ? "bg-cap-held shadow-(--block-press) " : "bg-cap shadow-(--key-lift) ") +
   "group-data-disabled:bg-surface-2 group-data-disabled:shadow-[inset_0_0_0_1px_var(--line)]";
-const capLine = "absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 bg-cap-grip group-data-disabled:bg-line forced-colors:bg-[CanvasText]";
+export const DEVICE_CAP_LINE = "absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 bg-cap-grip group-data-disabled:bg-line forced-colors:bg-[CanvasText]";
 const ringOne = " group-has-[:focus-visible]:outline-(length:--focus-width) group-has-[:focus-visible]:outline-offset-(--focus-gap) group-has-[:focus-visible]:outline-focus";
 const ringOf = " outline-2 outline-offset-2 outline-focus";
 const thumbTrack = "absolute inset-y-0";
@@ -74,9 +74,9 @@ export function SliderDevice({ range, caps, fill, glide, held, plateRef, root, t
 
   return (
     <RadixSlider.Root ref={plateRef} {...root} data-body="device" data-no-drag="" data-held={held ? "" : undefined} className={rootLook}>
-      <span aria-hidden="true" data-part="slot" className={well} style={insetX(10)}>
-        <span className={fillTravel + (range ? " origin-left" : "") + (glide ? glides : "")} style={fill}>
-          <span className={(range ? "absolute inset-0 " : "absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] ") + fillLook} />
+      <span aria-hidden="true" data-part="slot" className={DEVICE_WELL} style={insetX(10)}>
+        <span className={DEVICE_FILL_TRAVEL + (range ? " origin-left" : "") + (glide ? glides : "")} style={fill}>
+          <span className={(range ? "absolute inset-0 " : "absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] ") + DEVICE_FILL} />
         </span>
       </span>
       {ticks.map((n) => (
@@ -92,9 +92,9 @@ export function SliderDevice({ range, caps, fill, glide, held, plateRef, root, t
       ))}
       {caps.map((cap, i) => (
         <span key={i} aria-hidden="true" className={capTravel + (glide ? glides : "")} style={{ ...insetX(), transform: `translateX(${((cap.p - 1) * 100).toFixed(3)}%)` }}>
-          <span className={capBox} style={{ transform: `translateY(${cap.held ? "var(--press-depth)" : "0px"})` }}>
-            <span data-part="cap" className={capFace(cap.held) + (range ? (cap.ring ? ringOf : "") : ringOne)} />
-            <span className={capLine} />
+          <span className={DEVICE_CAP} style={{ transform: `translateY(${cap.held ? "var(--press-depth)" : "0px"})` }}>
+            <span data-part="cap" className={DEVICE_CAP_FACE(cap.held) + (range ? (cap.ring ? ringOf : "") : ringOne)} />
+            <span className={DEVICE_CAP_LINE} />
           </span>
         </span>
       ))}

@@ -17,7 +17,7 @@
  *   where its file is and draws the well's edge red while a file was turned away.
  * - Motion: none beyond the well's own colour, on the instant tier.
  */
-import { useId, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { XCircleIcon, XIcon } from "@/components/icons";
 import { FieldErrorWords } from "@/components/input";
@@ -355,8 +355,30 @@ export function FileList({
   /** Extra classes for the list. */
   className?: string;
 }) {
+  /* Retry and the × leave with the press, and a retried file may come back as a new row. The row now in that place takes
+     the focus, or the last one, and the list itself once it is empty. */
+  const keepFocus = (e: MouseEvent<HTMLUListElement>) => {
+    const list = e.currentTarget;
+    const pressed = (e.target as Element).closest("button");
+    const at = [...list.children].findIndex((row) => row.contains(pressed));
+    if (!pressed || at < 0) return;
+    requestAnimationFrame(() => {
+      if (pressed.isConnected || document.activeElement !== document.body) return;
+      const next = (list.children[Math.min(at, list.children.length - 1)] ?? list) as HTMLElement;
+      next.tabIndex = -1;
+      next.focus({ preventScroll: true });
+    });
+  };
   return (
-    <ul aria-label={label} className={"grid grid-cols-[minmax(0,1fr)] " + className}>
+    <ul
+      aria-label={label}
+      onClickCapture={keepFocus}
+      className={
+        "grid grid-cols-[minmax(0,1fr)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+        "*:focus-visible:outline-(length:--focus-width) *:focus-visible:outline-offset-(--focus-gap) *:focus-visible:outline-focus " +
+        className
+      }
+    >
       {children}
     </ul>
   );

@@ -51,6 +51,7 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
 import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
@@ -1016,7 +1017,7 @@ function bkMonthWeeks({ year, month }: BkMonth): (string | null)[][] {
 }
 
 const BK_CIRCLE_NAV =
-  "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg " +
+  "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill in-[[data-material=device]]:rounded-control bg-block in-[[data-material=device]]:shadow-(--key-lift) text-fg " +
   "matter-press hover:bg-(--block-hover) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
@@ -1146,6 +1147,12 @@ export function BookingCalendar({
     [controlledSlot, onSlotChange, selectedDay],
   );
 
+  /* Focus moves before the next key is read: a frame later, a fast arrow would start from the old day. */
+  const focusOn = (day: string) => {
+    flushSync(() => setFocusDay(day));
+    cellRefs.current.get(day)?.focus({ preventScroll: true });
+  };
+
   const stepMonth = (by: number, moveFocus = false) => {
     const next = bkShiftMonth(view, by);
     setView(next);
@@ -1153,10 +1160,7 @@ export function BookingCalendar({
     if (moveFocus) {
       const nextWeeks = bkMonthWeeks(next).flat();
       const target = nextWeeks.find((d): d is string => d !== null && byDate.has(d)) ?? nextWeeks.find((d): d is string => d !== null);
-      if (target) {
-        setFocusDay(target);
-        requestAnimationFrame(() => cellRefs.current.get(target)?.focus({ preventScroll: true }));
-      }
+      if (target) focusOn(target);
     }
   };
 
@@ -1211,8 +1215,7 @@ export function BookingCalendar({
     if (!byDate.has(probe)) return;
     const p = bkParseIso(probe)!;
     if (p.year !== view.year || p.month !== view.month) setView({ year: p.year, month: p.month });
-    setFocusDay(probe);
-    requestAnimationFrame(() => cellRefs.current.get(probe)?.focus({ preventScroll: true }));
+    focusOn(probe);
   };
 
   /* Keyboard on the timeslot radiogroup: arrows wrap through open times. */
@@ -1276,7 +1279,7 @@ export function BookingCalendar({
                   data-part={depth ? "pill" : undefined}
                     data-hook={depth ? undefined : "booking-change"}
                   onClick={edit}
-                  className={(press ? "h-control-md rounded-control shadow-(--block-lift) " : "h-10 rounded-pill ") + "matter-target relative inline-flex cursor-pointer items-center bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"}
+                  className={(press ? "h-control-md rounded-control shadow-(--block-lift) " : "h-10 rounded-pill in-[[data-material=device]]:rounded-control in-[[data-material=device]]:shadow-(--key-lift) ") + "matter-target relative inline-flex cursor-pointer items-center bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"}
                 >
                   Change time
                 </button>
@@ -1352,7 +1355,7 @@ export function BookingCalendar({
                               onClick={() => open && pickDay(iso)}
                               className={
                                 "relative grid w-full place-items-center text-small tabular-nums matter-press " +
-                                (press ? "h-control-md max-w-11 rounded-control focus-visible:z-1 " : "aspect-square max-w-7 rounded-pill @md:max-w-9 ") +
+                                (press ? "h-control-md max-w-11 rounded-control focus-visible:z-1 " : "aspect-square max-w-7 rounded-pill in-[[data-material=device]]:rounded-control @md:max-w-9 ") +
                                 "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (press && chosen
                                   ? "cursor-pointer font-label " + picked
@@ -1413,7 +1416,7 @@ export function BookingCalendar({
                           onClick={() => pickSlot(s)}
                           className={
                             "matter-target relative flex cursor-pointer items-center justify-center px-2 text-small font-label tabular-nums " +
-                            (press ? "h-control-md rounded-control " : "h-9 rounded-pill ") +
+                            (press ? "h-control-md rounded-control " : "h-9 rounded-pill in-[[data-material=device]]:rounded-control ") +
                             "matter-press " +
                             "@md:px-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                             (press
@@ -1422,7 +1425,7 @@ export function BookingCalendar({
                                 : "bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]"
                               : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
-                              : "bg-block text-fg hover:bg-(--block-hover)")
+                              : "bg-block text-fg hover:bg-(--block-hover) in-[[data-material=device]]:shadow-(--key-lift)")
                           }
                         >
                           {s}
@@ -1443,7 +1446,7 @@ export function BookingCalendar({
                     onClick={confirm}
                     className={
                       "matter-target relative flex w-full items-center justify-center px-4 text-small font-label tabular-nums " +
-                      (press ? "h-control-md rounded-control " : "h-10 rounded-pill ") +
+                      (press ? "h-control-md rounded-control " : "h-10 rounded-pill in-[[data-material=device]]:rounded-control ") +
                       "matter-press " +
                       "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                       (selectedSlot

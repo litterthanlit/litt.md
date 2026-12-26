@@ -1,5 +1,7 @@
 /**
- * Gauge: one value against a range, on a semicircle of fine ticks, with the figure in the opening. A sibling of
+ * Gauge: one value against a range, on a semicircle of fine ticks, with the figure in the opening. Depth draws one big
+ * number under a smooth glass arc instead (worlds/flat/gauge.tsx), with the label under the figure; what follows about
+ * ticks, hue and ramp is the other worlds'. A sibling of
  * the Meter in chart.tsx for a place where the number is the point: credits left, storage used.
  *
  * - Marks: `ticks` radial ticks (48 by default) spread over 180 degrees, each 2px wide with square ends. The ticks
@@ -16,7 +18,7 @@
  * - Ramp (`ramp`, v1.20): the lit ticks walk the world's sequential ramp along the arc, so how far round says how much
  *   twice: each tick takes its place on the arc read off the ramp's four steps, blended in OKLab between the two it
  *   falls between, the start of the arc in the first step and the end in the fourth, and the marking tick its own
- *   place's color. Only Flat sets a ramp (its sunset, plum to gold in dark and gold to plum in light); in a world
+ *   place's color. Matte takes Depth's ramp; in a world
  *   without one the ticks keep the hue, or the foreground, exactly as without `ramp`. The first step stands about
  *   2:1 off the ground, so the figure in the opening (and the meter's value text) says the value, not the color.
  * - Semantics: role="meter" with the label as its name, a min, a max, a now and the value text; the caption is its
@@ -28,12 +30,28 @@
  *   needle with weight; the figure counts with the sweep and never shows more than the value. Still ticks lighting up:
  *   no needle, no glow. At rest it is the static Gauge exactly; reduced motion turns it off.
  */
-import { useId, useState, type AriaAttributes, type ReactNode } from "react";
+import { useId, useState, type AriaAttributes, type ComponentType, type ReactNode } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { limitOf, limitWords } from "@/components/icons";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
+import { GaugeFlatBody } from "@/worlds/flat/gauge";
 import { GaugeFigureHeat, GaugeTicksHeat } from "@/worlds/heat/gauge";
 import { GaugeRackBody } from "@/worlds/rack/gauge";
+
+/** What the contract hands a world that draws its own arc. */
+export type GaugeArcBodyProps = {
+  label: string;
+  caption: string | undefined;
+  shown: string;
+  /** How many characters the resting figure has, so its size holds while a figure counts. */
+  chars: number;
+  /** How far along the range, 0 to 1. */
+  share: number;
+  size: number;
+  className: string;
+  /** The meter's aria, from the contract. */
+  meter: Record<string, string | number | undefined>;
+};
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type GaugeHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -90,7 +108,7 @@ export type GaugeProps = {
   hue?: GaugeHue;
   /** The value counts toward a limit it must not reach, such as storage used (not credits left). Matte then turns the arc yellow in the last tenth and red when full, and says so under the figure. */
   limit?: boolean;
-  /** Lets the lit ticks walk the world's sequential ramp along the arc, deeper toward the end, so the arc reads as a heat scale. Only Flat has a ramp (its sunset); in a world without one the ticks keep `hue` (or the foreground), as if it were off. Off by default. */
+  /** Lets the lit ticks walk the world's sequential ramp along the arc, deeper toward the end, so the arc reads as a heat scale. Only Matte draws it (Depth has its own arc and ignores `hue`, `ramp` and `ticks`); elsewhere the ticks keep `hue` (or the foreground). Off by default. */
   ramp?: boolean;
   /** The width in px. The gauge scales down to fit a narrower container and never exceeds it. */
   size?: number;
@@ -204,19 +222,23 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   };
 
   const material = useMaterial();
+  /* Matte draws the ticks, with the ramp; Depth draws its own arc. */
   const warns = byWorld(material, { press: false, matte: true }) && limit;
   const near = warns ? limitOf(value - min, span) : null;
   const left = warns ? limitWords(value - min, span) : null;
   const under = [left, caption].filter(Boolean).join(", ");
   /* One series is the ink in Plain. */
   const tone = near ? AT_LIMIT[near] : hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : QUIET;
-  const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
+  const worldRamp = byWorld<Ramp | null>(material, { press: null, matte: RAMP });
+  const Arc = byWorld<ComponentType<GaugeArcBodyProps> | false>(material, { press: false, flat: GaugeFlatBody, matte: false });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
   const Ticks = byWorld(material, { press: GaugeTicksPress, heat: GaugeTicksHeat });
   /* Only Heat has a redline, so elsewhere the prop changes nothing, the spoken value included. */
   const redShare = byWorld(material, { press: false, heat: true }) && redline !== undefined && span > 0 ? Math.max(0, Math.min(1, (redline - min) / span)) : undefined;
   const spoken = redShare !== undefined && now >= redline! ? `${valueText}, in the redline` : valueText;
+  /* Device under 12rem wide: no room for a label over the figure, so it is not drawn and the figure stays on one line. */
+  const narrow = byWorld(material, { press: { root: "", label: "", figure: "" }, device: { root: "@container ", label: " @max-[12rem]:hidden", figure: "whitespace-nowrap @max-[12rem]:[&>span]:text-h1!" } });
   /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
      gauge grows with it and it stays clear of what sits above. */
   const grows = byWorld(material, { press: false, heat: figure !== undefined });
@@ -229,6 +251,20 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
     return <Body label={label} shown={figure ?? valueText} caption={caption} captionId={captionId} share={share} size={size} meter={meter} className={className} />;
   }
 
+  if (Arc)
+    return (
+      <Arc
+        label={label}
+        caption={caption}
+        shown={shownFigure}
+        chars={(figure ?? valueText).length}
+        share={fun && sweep.moving ? lit / count : share}
+        size={size}
+        className={className}
+        meter={{ "aria-label": label, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": now, "aria-valuetext": valueText, "aria-describedby": caption ? captionId : undefined }}
+      />
+    );
+
   return (
     <div
       role="meter"
@@ -238,15 +274,17 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       aria-valuenow={now}
       aria-valuetext={left ? `${valueText}, ${left}` : spoken}
       aria-describedby={under ? captionId : undefined}
-      className={(grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
+      className={narrow.root + (grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
       style={{ maxWidth: size }}
     >
       <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={(grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full") + (redShare === undefined ? "" : " overflow-visible")}>
         <Ticks count={count} lit={lit} half={half} inner={inner} outer={outer} tick={tick} run={run} tone={tone} steps={steps} redline={redShare} />
       </svg>
       <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center"} style={{ paddingInline: pad }}>
-        <span className="text-caption text-fg-subtle matter-legend">{label}</span>
-        <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />
+        <span className={"text-caption text-fg-subtle matter-legend" + narrow.label}>{label}</span>
+        <span className={narrow.figure || "contents"}>
+          <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />
+        </span>
         {under && (
           <span id={captionId} className="text-caption font-normal text-fg-subtle">
             {under}

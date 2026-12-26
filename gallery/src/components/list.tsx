@@ -20,15 +20,15 @@
  *   the chips and tags.
  */
 import { CheckIcon } from "@/components/icons";
-import { byWorld, useMaterial } from "@/motion";
 import { TAG_TRAY } from "@/worlds/matte/tag";
 import { LIST_HEAT } from "@/worlds/heat/list";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useExit, useTransition, useTravel } from "@/motion";
+import { byWorld, useExit, useMaterial, useTransition, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { Empty } from "@/components/states";
 import { Tag, type TagStatus } from "@/components/tag";
+import { ProjectPickDeviceBody } from "@/worlds/device/list";
 import { ProjectCover, type CoverName } from "./list-cover";
 
 export type { CoverName } from "./list-cover";
@@ -259,6 +259,25 @@ export type ProjectCardProps = {
   className?: string;
 };
 
+/** The box that selects a card, in the card's corner. */
+export type ProjectPickProps = { name: string; checked: boolean; onCheckedChange: (checked: boolean) => void };
+
+/* The browser's own box. */
+function ProjectPickBox({ name, checked, onCheckedChange }: ProjectPickProps) {
+  return (
+    <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onCheckedChange(e.target.checked)}
+        aria-label={`Select ${name}`}
+        className="peer size-4 cursor-pointer rounded-control accent-fg in-[[data-material=rack]]:appearance-none in-[[data-material=rack]]:bg-slot in-[[data-material=rack]]:checked:bg-fg forced-colors:appearance-auto focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+      />
+      <CheckIcon size={12} aria-hidden="true" className="pointer-events-none absolute hidden text-canvas forced-colors:!hidden in-[[data-material=rack]]:peer-checked:block" />
+    </label>
+  );
+}
+
 /**
  * A raised card: no shadow, nothing moves. Hover (instant tier) strengthens the
  * hairline (line to line-strong) and steps the cover fill (surface-2 to
@@ -270,19 +289,9 @@ export type ProjectCardProps = {
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
   /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
   const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TAG_TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
+  const Pick = byWorld(useMaterial(), { press: ProjectPickBox, device: ProjectPickDeviceBody });
   /* A box that nothing listens to could not be ticked, so there is none. */
-  const select = onSelectedChange && (
-    <label className="absolute top-1 right-1 z-10 grid size-8 cursor-pointer place-items-center pointer-coarse:size-11">
-      <input
-        type="checkbox"
-        checked={selected}
-        onChange={(e) => onSelectedChange(e.target.checked)}
-        aria-label={`Select ${project.name}`}
-        className="peer size-4 cursor-pointer rounded-control accent-fg in-[[data-material=rack]]:appearance-none in-[[data-material=rack]]:bg-slot in-[[data-material=rack]]:checked:bg-fg forced-colors:appearance-auto focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-      />
-      <CheckIcon size={12} aria-hidden="true" className="pointer-events-none absolute hidden text-canvas forced-colors:!hidden in-[[data-material=rack]]:peer-checked:block" />
-    </label>
-  );
+  const select = onSelectedChange && <Pick name={project.name} checked={selected} onCheckedChange={onSelectedChange} />;
   return (
     <article
       data-depth-part="list"

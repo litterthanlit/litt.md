@@ -212,6 +212,33 @@
       box-shadow: inset 0 0 0 1px var(--flat-edge);
     }
 
+    /* A tag holds no empty slot for its hidden cross: the word sits evenly, and the cross covers its end when the tag
+       is reached for. A finger keeps the cross beside the word, always shown. */
+    @media (hover: hover) and (pointer: fine) {
+      [data-tag] { position: relative; }
+      [data-tag] > span > button:last-child {
+        position: absolute;
+        inset-inline-end: 0;
+        margin: 0;
+      }
+      /* The word fades out under the cross, so it reads on any ground the tag sits on. */
+      [data-tag]:is(:hover, :has(:focus-visible)):has(button) > span > span {
+        mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent calc(100% - 0.625rem));
+      }
+    }
+
+    /* In a stack each face takes a fine edge in its own tone, or the pale discs run together and their initials read as
+       one word. */
+    span[role="img"] > span > [data-depth-part="avatar"]:not([data-avatar-media], [data-avatar-more]) [data-avatar-edge] {
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 45%, transparent) !important;
+    }
+
+    /* The smallest face shows 16px of itself in a stack, so its two letters step down to fit inside it. */
+    span[role="img"] > span > [data-depth-part="avatar"][data-avatar-size="sm"] .matter-trim {
+      font-size: .625rem;
+      letter-spacing: -.02em;
+    }
+
     [data-depth-part="table"] {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-card-lift);

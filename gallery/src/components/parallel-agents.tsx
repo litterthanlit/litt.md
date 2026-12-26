@@ -24,7 +24,7 @@ import { inWords, sentence } from "@/motion/words";
 import { Button } from "@/components/button";
 import { CheckCircleIcon, ChevronRightIcon, StatusIcon, StopIcon, XCircleIcon } from "@/components/icons";
 import { AgentMark } from "@/components/agent-mark";
-import { STATE_WORD, URGENCY, crewAgentId, crewLabel, type AgentAnswer, type CrewRow, type CrewState } from "@/components/agent-crew";
+import { STATE_WORD, URGENCY, crewAgentId, crewLabel, type AgentAnswer, type CrewAgent, type CrewRow, type CrewState } from "@/components/agent-crew";
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
 import { ParallelAgentsMatteBody } from "@/worlds/matte/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
@@ -34,6 +34,11 @@ import { ParallelAgentsPlainBody } from "@/worlds/plain/parallel-agents";
 
 /** One agent of the crew: who it is, where it is, what it is doing, and what it asks while it waits. */
 export type ParallelAgent = CrewRow;
+
+/** A crew agent's own mark, small, beside its words in another part. */
+export function CrewMark({ agent, size, className }: { agent: CrewAgent; size: number; className?: string }) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} decorative className={className} />;
+}
 
 export type ParallelAgentsProps = {
   /** The agents, in any order. The ones that ask come first, oldest first (the order you pass them), the rest by urgency. */
@@ -91,7 +96,7 @@ export function crewSummary(rows: CrewRow[], noun: "agents" | "others"): string 
 /** A crew of agents, the one that needs you first, with its question and Deny and Allow inline. */
 export function ParallelAgents({ agents, onAnswer, className = "" }: ParallelAgentsProps) {
   const roster = useCrewRoster(agents, onAnswer);
-  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, matte: ParallelAgentsMatteBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
+  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, matte: ParallelAgentsMatteBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
   return <Body className={className} roster={roster} />;
 }
 
@@ -151,10 +156,12 @@ export type CalmCrewSkin = {
   fold: string;
   /** The padding of one quiet row. */
   row: string;
+  /** A world that shows its states: the text colour of the working mark, and the asking agent's mark drawn waiting. Without it, grey and at rest. */
+  now?: string;
 };
 
 /* A queued ring, a half disc at work, a green check, a square, a red cross. Still: nothing here moves at rest. */
-function CalmMark({ state, world }: { state: CrewState; world?: string }) {
+function CalmMark({ state, world, now }: { state: CrewState; world?: string; now?: string }) {
   const cls = "shrink-0 forced-colors:text-[CanvasText] ";
   /* Press marks a crew as it marks a plan's steps: the same green disc and blue half. */
   if (world === "press" && (state === "done" || state === "working"))
@@ -162,15 +169,15 @@ function CalmMark({ state, world }: { state: CrewState; world?: string }) {
   if (state === "done") return <CheckCircleIcon size={14} aria-hidden="true" className={cls + "text-success-mark"} />;
   if (state === "failed") return <XCircleIcon size={14} aria-hidden="true" className={cls + "text-danger-mark"} />;
   if (state === "stopped") return <StopIcon size={14} aria-hidden="true" className={cls + "text-fg-subtle"} />;
-  return <StatusIcon status={state === "working" ? "running" : "pending"} size={14} aria-hidden="true" className={cls + "text-fg-subtle"} />;
+  return <StatusIcon status={state === "working" ? "running" : "pending"} size={14} aria-hidden="true" className={cls + ((state === "working" && now) || "text-fg-subtle")} />;
 }
 
 /* The mark, the name in ink and what it is doing in grey at the far end, on its own line when the two do not fit. */
-function CalmRow({ agent, className, world }: { agent: CrewRow; className: string; world?: string }) {
+function CalmRow({ agent, className, world, now }: { agent: CrewRow; className: string; world?: string; now?: string }) {
   return (
     <li data-state={agent.state} className={"grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-2.5 " + className}>
       <span aria-hidden="true" className="grid h-6 place-items-center">
-        <CalmMark state={agent.state} world={world} />
+        <CalmMark state={agent.state} world={world} now={now} />
       </span>
       <span className="flex min-h-6 min-w-0 flex-wrap items-center justify-between gap-x-3">
         <span className="min-w-0 text-body wrap-anywhere">
@@ -207,7 +214,7 @@ export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgents
         >
           <div className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-2.5">
             <span className="grid h-6 place-items-center">
-              <AgentMark agent={crewAgentId(a)} size={24} decorative />
+              <AgentMark agent={crewAgentId(a)} size={24} state={skin.now ? "waiting" : "idle"} decorative />
             </span>
             <span id={`${listId}-ask-${i}`} className="min-w-0 text-body wrap-anywhere">
               <span className="font-title">{crewLabel(a)}</span> {a.question ?? a.line}
@@ -229,7 +236,7 @@ export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgents
 
       {alone && (
         <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className={"m-0 grid list-none p-0 pt-3 " + FOCUS}>
-          <CalmRow agent={others[0]!} className={skin.row} world={world} />
+          <CalmRow agent={others[0]!} now={skin.now} className={skin.row} world={world} />
         </ul>
       )}
 
@@ -250,7 +257,7 @@ export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgents
           </button>
           <ul id={listId} aria-label="Agents" hidden={!open} className="m-0 list-none p-0">
             {others.map((a) => (
-              <CalmRow key={a.name} agent={a} className={skin.row} world={world} />
+              <CalmRow key={a.name} agent={a} now={skin.now} className={skin.row} world={world} />
             ))}
           </ul>
         </div>

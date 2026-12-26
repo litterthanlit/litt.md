@@ -5,16 +5,16 @@ import { GhostCycle } from "../self-run";
 export const meta: PageMeta = {
   id: "memory-bank",
   title: "Memory bank",
-  lede: "A bank of memory cartridges: one slot for each memory the agent can keep, so how full it is shows at a glance.",
+  lede: "What an agent keeps between sessions: a short list, the one waiting for you on top.",
   order: 0.95,
   group: "Agents",
   worlds: ["device"],
   verbs: ["select", "press"],
   summary:
-    "Inspect, confirm, pin, mute, or forget the rules an agent keeps between sessions. A recessed well holds one slot per unit of capacity: each stored memory is a cartridge standing in its slot with its number, lamp, rule and scope, and each free slot stays empty, so the bank's fullness is drawn rather than printed. The scope keys dim the cartridges outside the scope and leave every slot where it is. Orange lights only in the lamp of a memory waiting for review. Built for Device.",
+    "Inspect, confirm, pin, mute or forget the rules an agent keeps between sessions. Each memory is one row with its scope; how full the bank is stands in words. A memory waiting for review is first, with a warning mark and its Confirm and Forget keys; the other rows show Pin, Mute and Forget when you point at them or focus them. Built for Device.",
   tiers: ["instant"],
   mechanism:
-    "The cartridges form a single-tab-stop listbox; arrows step the selection outline from slot to slot and the selected rule's full text and keys sit under the well. Forgetting a memory empties its slot and shows an Undo key at once, so nothing is lost on a mispress; every change announces once politely.",
+    "A plain list with Device keys. The keys of a quiet row share their space with its scope, so showing them moves nothing. Forgetting a memory shows an Undo key at once, and every change is announced once.",
 };
 
 export const docs: PageDocs = {
@@ -33,14 +33,14 @@ export const docs: PageDocs = {
     "Allowing or blocking executable tools and MCP servers—use ToolPermissions.",
   ],
   keyboard: [
-    [["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], "Steps the selection from cartridge to cartridge in the current scope."],
-    [["Home", "End"], "Jumps to the first or last visible memory."],
-    [["Tab"], "Moves across the scope keys, the bank, and the Confirm, Pin, Mute and Forget keys."],
+    [["ArrowLeft", "ArrowRight"], "Changes the scope, on the scope control."],
+    [["Tab"], "Moves through the scope control and each row's keys; a row shows its keys while one has focus."],
+    [["Enter", "Space"], "Presses the focused key. Focus stays with the row, or moves to Undo after Forget."],
   ],
   a11y: [
-    "The bank is one listbox with aria-activedescendant, so browsing it is one Tab stop; empty slots are hidden from assistive tech and the slot count is printed in words.",
-    "Every memory state (Pinned, Active, Review, Muted) is spoken in words beside its recessed lamp.",
-    "Confirming, pinning, muting, forgetting, and undoing announce politely in a live status region.",
+    "The memories are a list; each row says whether it is pinned, muted or waiting for review.",
+    "The icon keys are named Pin, Mute, Enable and Forget, and stay in the tab order while they are not drawn.",
+    "Confirming, pinning, muting, forgetting and undoing announce politely in a live status region.",
   ],
 };
 
@@ -60,13 +60,13 @@ function RepoRulesDemo() {
 
 export default function MemoryBankPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<GhostCycle selector="[role=option]"><StudioMemoryDemo /></GhostCycle>}>
+    <Page meta={meta} docs={docs} tile={<GhostCycle selector="li"><StudioMemoryDemo /></GhostCycle>}>
       <Stage
         title="Studio memory bank with pending review"
         tier="instant"
         size="lg"
         code="StudioMemoryDemo"
-        caption="Filter by Global, Repo, or Session, confirm the orange-lit suggested rule, or pin, mute, and forget with one-step Undo."
+        caption="Filter by Global, Repo, or Session, confirm the suggested rule, or pin, mute, and forget with one-step Undo."
       >
         <StudioMemoryDemo />
       </Stage>
@@ -76,7 +76,7 @@ export default function MemoryBankPage() {
         tier="instant"
         size="lg"
         code="RepoRulesDemo"
-        caption="When no memories await review, no lamp is orange."
+        caption="When no memories await review, nothing is marked."
       >
         <RepoRulesDemo />
       </Stage>

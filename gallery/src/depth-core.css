@@ -6,6 +6,7 @@
   --fg-muted: var(--flat-study-muted);
   --fg-subtle: var(--fg-muted);
   --study-blue: var(--flat-study-progress);
+  --flat-cut-raised: var(--flat-study-well); /* a raised card in a part is cut to the part's own well */
   letter-spacing: -.012em;
   @media (forced-colors: none) {
     &:where(.matter-paper), :where(.matter-paper) {
@@ -82,3 +83,13 @@
   }
 }
 
+
+/* One paper. By night every Depth card, pad and sidebar is the same lifted grey, not the near black of the ground,
+   which read as a hole; control outlines are a touch lighter to stay clear of it. By day both are what they were. */
+[data-material="flat"][data-material] {
+  --surface-1: var(--flat-study-paper);
+  --block: var(--surface-1);
+  --cut: var(--flat-cut-paper);
+  --slot: var(--cut);
+  --line-control: var(--flat-line-paper);
+}
