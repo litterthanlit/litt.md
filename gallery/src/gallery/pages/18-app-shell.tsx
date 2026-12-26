@@ -40,11 +40,7 @@ export const docs: PageDocs = {
   {/* the page */}
 </AppShell>
 
-// With a router, draw each link yourself. It receives the same props as an anchor.
-<SidebarLink as={Link} href="/projects" current={pathname === "/projects"}>Projects</SidebarLink>
-
-// In a scrolling frame instead of a page, say how tall the window is so the sidebar can stick.
-<AppShell viewportHeight="34rem" … />`,
+// With a router, pass as={Link} to SidebarLink. In a scrolling frame, set viewportHeight.`,
   use: [
     "An app has a handful of top-level pages that people move between all day: overview, projects, clients, settings. A sidebar keeps them one click away.",
     "The pages are long. The sidebar column fills the page, and its links stay in view while the page scrolls.",
@@ -81,7 +77,7 @@ const PROJECTS = [
   ["Northwind rebrand", "Identity and the marketing site. Building now."],
   ["Atlas portfolio", "A portfolio on the Atlas template. Deployed an hour ago."],
   ["Lumen docs", "Docs for the Lumen product. The last deploy failed."],
-  ["Kassa pitch deck", "A deck and its landing page. Deployed yesterday."],
+  ["Kassa pitch deck", "A deck and its landing page. Not deployed yet."],
   ["Case study template", "The template behind the studio's case studies."],
 ];
 
@@ -114,7 +110,7 @@ function Frame({ label, className = "", children }: { label: string; className?:
       aria-label={label}
       tabIndex={0}
       className={
-        "relative h-136 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=flat],[data-material=matte]]:outline-0 " +
+        "relative h-136 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=plain]]:outline-transparent in-[[data-material=plain]]:border in-[[data-material=plain]]:border-line in-[[data-material=flat],[data-material=matte]]:outline-0 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         className
       }
@@ -193,7 +189,7 @@ function IconsDemo() {
     <Frame label="Studio dashboard, with icons" className="[--gutter:var(--space-8)] h-96">
       <AppShell
         viewportHeight="24rem"
-        wordmark={<a href="#overview">matterui.dev</a>}
+        wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>matterui.dev</a>}
         nav={<StudioNav page={page} onPage={setPage} icons />}
       >
         <DemoPage page={page} />
@@ -323,7 +319,7 @@ function LibraryIconsDemo() {
   const [page, setPage] = useState<LibraryPage>("Takes");
   return (
     <Frame label="Recorder library, with icons" className="[--gutter:var(--space-8)] h-96">
-      <AppShell viewportHeight="24rem" wordmark={<a href="#overview">Library</a>} nav={<LibraryNav page={page} onPage={setPage} icons />}>
+      <AppShell viewportHeight="24rem" wordmark={<a href="#overview" onClick={(e) => { e.preventDefault(); setPage("Overview"); }}>Library</a>} nav={<LibraryNav page={page} onPage={setPage} icons />}>
         <LibraryDemoPage page={page} />
       </AppShell>
     </Frame>
@@ -355,7 +351,7 @@ type SitePageName = (typeof SITE_PAGES)[number];
 
 const SITE_POSTS = [
   ["Open water", "Spring series · published 2 days ago · 612 readers this week."],
-  ["Notes on a slow shutter", "A draft, 6 min read. Last edited this morning."],
+  ["Notes on a slow brush", "A draft, 6 min read. Last edited this morning."],
   ["Dusk tide", "Spring series · published last week · 341 readers."],
   ["Issue 14", "The last of the spring series. Goes out Friday at 9:00."],
   ["What the garden did", "The garden · published in October · 188 readers."],

@@ -33,7 +33,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { FieldFrame, Input } from "@/components/input";
+import { useMaterial } from "@/motion";
+import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
 
 /* ----------------------------------------------------------------- color math */
@@ -445,7 +446,11 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
             maxLength={7}
             value={draft ?? value.slice(1).toUpperCase()}
             onValueChange={type}
-            onBlur={commitDraft}
+            {...selectOnEnter}
+            onBlur={(e) => {
+              selectOnEnter.onBlur(e);
+              commitDraft();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -543,6 +548,7 @@ export function ColorPicker({
   "aria-invalid": invalid,
   className = "",
 }: ColorPickerProps) {
+  const plain = useMaterial() === "plain";
   const [inner, setInner] = useState<string | null>(() => (defaultValue ? parseHex(defaultValue) : null));
   const value = valueProp === undefined ? inner : valueProp ? parseHex(valueProp) : null;
   const [open, setOpen] = useState(false);
@@ -577,7 +583,7 @@ export function ColorPicker({
               aria-labelledby={`${labelId} ${valueId}`}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
-              className={FIELD}
+              className={FIELD + (plain ? " matter-rule" : " matter-edge")}
             >
               {value ? (
                 <>

@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Button } from "@/components/button";
+import { useMaterial } from "@/motion";
 import { Run } from "@/components/run";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { useCrewTask, END } from "../crew-task";
+import { BUILDER, useCrewTask, END } from "../crew-task";
 import { useSelfRun } from "../self-run";
 
 export const meta: PageMeta = {
@@ -12,7 +14,7 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["press", "watch"],
   summary:
-    "One agent's run. The answer is the one line in ink. The steps fold into one grey line (4 steps · 1m 12s) that opens on demand, and Stop shows only while it works.",
+    "One agent's run. The answer is the one line in ink. The steps fold into one grey line (4 steps) that opens on demand, and Stop shows only while it works.",
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves at rest. The fold opens by growing its rows from 0fr to 1fr on the responsive tier and its chevron turns a quarter, with no bounce. A press squeezes a button to Depth's press scale. Under reduced motion it opens at once.",
@@ -24,9 +26,13 @@ export const docs: PageDocs = {
   usage: `import { Run } from "@/components/run";
 
 <Run
+  title="Fix checkout retry"
   state="done"
   elapsed={72}
-  steps={steps}
+  steps={[
+    { id: "read", text: "Read checkout/pay.tsx", detail: "212 lines" },
+    { id: "test", text: "Ran the checkout tests", detail: "14 passed" },
+  ]}
   answer="The annual plan rounded down before tax. I moved the rounding after tax and added a test."
 />`,
   use: ["One agent's turn where the answer matters and the steps are there if someone asks."],
@@ -52,7 +58,7 @@ function RunDemo() {
   const task = useCrewTask(END);
   return (
     <div className="grid w-full max-w-md gap-3">
-      <Run state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
+      <Run agent={BUILDER.agent} title="Fix checkout retry" state={task.state} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
       <Button size="sm" variant="secondary" onClick={() => !task.live && task.start()} aria-disabled={task.live} className="justify-self-start">
         {task.state === "queued" ? "Run it" : "Run again"}
       </Button>
@@ -67,10 +73,13 @@ const DONE_STEPS = [
 ];
 
 function EndsDemo() {
+  const [again, setAgain] = useState(false);
+  /* Matte says why it failed in one line and offers Try again. */
+  const why = useMaterial() === "matte" ? "Two tests failed." : undefined;
   return (
     <div className="grid w-full max-w-md gap-4">
-      <Run state="done" elapsed={72} steps={DONE_STEPS} answer={ANSWER} />
-      <Run state="failed" elapsed={41} steps={DONE_STEPS.slice(0, 2)} />
+      <Run agent={BUILDER.agent} title="Fix checkout retry" state="done" steps={DONE_STEPS} answer={ANSWER} />
+      <Run agent={BUILDER.agent} title="Ship the pricing page" state={again ? "working" : "failed"} steps={DONE_STEPS.slice(0, 2)} answer={again ? undefined : why} onRetry={() => setAgain(true)} />
     </div>
   );
 }
@@ -82,7 +91,7 @@ function RunTile() {
   }, { every: 3000, first: 1200 });
   return (
     <div ref={self.ref} className="grid w-full justify-items-center">
-      <Run state={task.state} elapsed={task.elapsed} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
+      <Run agent={BUILDER.agent} title="Fix checkout retry" state={task.state} steps={task.steps} answer={task.state === "done" ? ANSWER : undefined} onStop={task.stop} />
     </div>
   );
 }

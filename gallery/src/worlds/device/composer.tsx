@@ -1,20 +1,26 @@
 /**
- * Composer, the Device body (proposals/worlds.md, Bodies; material.md, 8): one field you type in, keys along its foot.
+ * Composer, the Device body: one raised plate you type on, with its tools and Send along the foot.
  *
- * - The box is one field (--field, --field-shade) holding the attached files, the text and the row of
- *   keys, with a hairline between the text and the keys. No bezel and no pane inside it. The text area, its growth and
- *   its keys are composer.tsx's.
- * - Attached files are chips in the well, with a remove key.
- * - Stop is a key in the body's grey (secondary), and Send is the one key in the accent (R6). A key has no word on it,
- *   its name is on the button (aria-label), as an icon-only Button's.
- * - Focus rings the well (--focus-ring), a disabled one lies flat with a hairline. They switch in three steps on the
- *   instant tier and the box never moves; nothing glides.
- * - Forced colors drops shadows and fills, so the well gets a real border and focus an outline.
+ * - The box is the plate a question stands on (`plate`, shared with agent-workspace.tsx): a light fill, a fine edge, the
+ *   plate's own lower edge and its soft shadow (--block-lift). It holds the attached files, the text and the tools, with
+ *   no line across it and no pane inside it. The text area, its growth and its keys are composer.tsx's.
+ * - Send is a white key, the same as any secondary Button, and so is Stop in its place. With nothing to send it keeps its
+ *   white face, its arrow dims and its lower edge goes pale. Its name is on the button (aria-label).
+ * - A click firms the plate's edge and shows the caret; the ring (--focus-ring) is for the keyboard. A disabled box lies
+ *   flat with a hairline. They switch in three steps on the instant tier and the box never moves; nothing glides.
+ * - Forced colors drops shadows and fills, so the box gets a real border and focus an outline.
+ * - The model menu's thinking level is Device's fader, in the menu itself, one stop for each level the chosen model has.
+ *   The word beside "Thinking" says where it stands and changes as the cap moves. Drag or press the slot, or reach the row
+ *   with Up and Down and set it with Left, Right, Home and End.
  */
 import { AnimatePresence } from "motion/react";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties, type PointerEvent } from "react";
 import { Button } from "@/components/button";
-import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
+import type { ComposerBodyProps, FileChipBodyProps, ThinkingRowProps } from "@/components/composer";
+import { MenuAdjustItem } from "@/components/menu";
+import { lastInput } from "@/motion";
+import { useSound } from "@/motion/sound";
+import { DEVICE_CAP, DEVICE_CAP_FACE, DEVICE_CAP_LINE, DEVICE_FILL, DEVICE_FILL_TRAVEL, DEVICE_WELL } from "@/worlds/device/slider";
 import { ArrowUpIcon, StopIcon, XIcon } from "@/components/icons";
 
 /* The detent: rings and colors switch in three steps on the instant tier. */
@@ -25,28 +31,33 @@ const steps: CSSProperties = {
   transitionTimingFunction: `${STEPS}, ${STEPS}, ${STEPS}, ${STEPS}`,
 };
 
+/** A raised plate on the body, for what needs an answer and what you write on: the field's light tone by day, the body's top step at night. */
+export const DEVICE_PLATE = "rounded-surface bg-(--raised) shadow-(--block-lift) forced-colors:border";
+
 const BOX =
-  "group/box relative flex flex-col overflow-hidden rounded-surface bg-field text-field-ink shadow-(--field-shade) " +
-  "has-[textarea:focus-visible]:shadow-[var(--field-shade),var(--focus-ring)] " +
+  "matter-edge group/box relative flex flex-col overflow-hidden text-fg " + DEVICE_PLATE + " " +
+  "has-[textarea:focus-visible]:shadow-[var(--block-lift),var(--focus-ring)] " +
   "data-[disabled]:bg-transparent data-[disabled]:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
-  "forced-colors:border forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
+  "forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
 
 const AREA =
-  "block w-full min-w-0 resize-none overflow-y-hidden bg-transparent px-control-pad-md py-3 font-normal text-body text-field-ink " +
-  "outline-none placeholder:text-field-ink-subtle pointer-coarse:text-(length:--control-text-lg) " +
+  "block w-full min-w-0 resize-none overflow-y-hidden bg-transparent px-3.5 pt-3.5 pb-2 font-normal text-body text-fg " +
+  "outline-none placeholder:text-fg-muted pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
+/* Nothing to send: the key stays a white key and only its arrow and its lower edge go quiet. */
+const EMPTY =
+  "disabled:text-[color-mix(in_oklab,var(--fg),var(--block)_50%)]! disabled:[--key:var(--block)]! " +
+  "disabled:[--key-edge:var(--highlight),0_0_0_1px_color-mix(in_oklab,black_18%,transparent),0_2px_0_color-mix(in_oklab,black_18%,transparent)]!";
 
-/** Device, the composer: a well with its keys along the foot. */
-export function ComposerDeviceBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
-  const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
-  const size = big ? "md" : "sm";
+/** Device, the composer: a raised plate with its tools and Send along the foot. */
+export function ComposerDeviceBody({ className, disabled, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   return (
     <div data-body="device" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div data-part="well" data-disabled={disabled ? "" : undefined} className={BOX} style={steps}>
+      <div data-part="plate" data-disabled={disabled ? "" : undefined} {...drop} className={BOX + drop.className} style={steps}>
         <div className="relative flex flex-col">
-          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2.5 has-[li]:pt-2.5 " + (coarse ? "gap-3" : "gap-2")}>
+          <ul role="list" aria-label="Attached files" className={"@container/files hidden flex-wrap has-[li]:flex has-[li]:px-2.5 has-[li]:pt-2.5 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
 
@@ -58,17 +69,15 @@ export function ComposerDeviceBody({ className, disabled, big, chips, label, are
           </div>
         </div>
 
-        <div className="flex items-center gap-2 border-t border-line px-2.5 py-2">
+        <div className="@container/row flex flex-wrap items-center gap-2 pt-2 pr-3 pb-3 pl-1.5">
           {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
-            size={size}
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}
             disabled={send.disabled}
-            className={grow}
+            className={"ml-auto" + (disabled ? "" : " " + EMPTY)}
             onFocus={send.onFocus}
             onBlur={send.onBlur}
             onClick={send.onClick}
@@ -112,7 +121,7 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 text-caption tabular-nums">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums @max-[12rem]/files:sr-only">{sizeText}</span>
           </>
         )
       )}
@@ -127,5 +136,77 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         </button>
       )}
     </span>
+  );
+}
+
+/* The cap's travel stops this far in from the slot's ends: its half width and the 3px lip. */
+const PAD = 10;
+const GLIDE = " transition-transform duration-(--dur-responsive) ease-responsive";
+
+/** Device: the thinking level on the fader, inside the model menu. */
+export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowProps) {
+  const { play } = useSound();
+  const [held, setHeld] = useState(false);
+  const last = levels.length - 1;
+  const at = Math.max(0, levels.indexOf(value));
+  const p = last > 0 ? at / last : 1;
+  const stop = (i: number) => {
+    const to = Math.max(0, Math.min(last, i));
+    if (to === at) return;
+    play("notch", { pitch: 0.9 + (last > 0 ? to / last : 1) * 0.2 });
+    onValueChange(levels[to]!);
+  };
+  const point = (e: PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    stop(Math.round(((e.clientX - box.left - PAD) / (box.width - 2 * PAD)) * last));
+  };
+  const glide = lastInput() === "keyboard" ? "" : GLIDE;
+  const travel = { transform: `translateX(${((p - 1) * 100).toFixed(3)}%)` };
+  return (
+    <MenuAdjustItem label={`Thinking, ${value}`} onStep={(by) => stop(at + by)}>
+      <span data-body="device" className="grid cursor-default gap-1 px-3 pt-3 pb-2 text-body leading-5">
+        <span aria-hidden="true" className="flex justify-between gap-3">
+          <span className="text-fg-muted">Thinking</span>
+          <span className="font-title text-fg">{value}</span>
+        </span>
+        <span
+          aria-hidden="true"
+          data-part="fader"
+          onPointerDown={(e) => {
+            if (e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setHeld(true);
+            point(e);
+          }}
+          onPointerMove={(e) => held && point(e)}
+          onPointerUp={() => setHeld(false)}
+          onPointerCancel={() => setHeld(false)}
+          className={"relative block h-control-md touch-none select-none forced-colors:border " + (held ? "cursor-grabbing" : "cursor-grab")}
+        >
+          <span data-part="slot" className={DEVICE_WELL + " inset-x-0"}>
+            <span className={DEVICE_FILL_TRAVEL + glide} style={travel}>
+              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + DEVICE_FILL} />
+            </span>
+          </span>
+          {levels.map((l, i) => (
+            <span
+              key={l}
+              data-part="tick"
+              className="pointer-events-none absolute top-9 h-1 w-px -translate-x-1/2 bg-notch shadow-(--engrave) forced-colors:bg-[CanvasText]"
+              style={{ left: `calc(${PAD}px + (100% - ${2 * PAD}px) * ${last > 0 ? (i / last).toFixed(4) : 1})` }}
+            />
+          ))}
+          <span className={"pointer-events-none absolute inset-y-0" + glide} style={{ left: PAD, right: PAD, ...travel }}>
+            <span className={DEVICE_CAP} style={{ transform: `translateY(${held ? "var(--press-depth)" : "0px"})` }}>
+              <span data-part="cap" className={DEVICE_CAP_FACE(held) + " group-focus-visible/adjust:outline-(length:--focus-width) group-focus-visible/adjust:outline-offset-(--focus-gap) group-focus-visible/adjust:outline-focus"} />
+              <span className={DEVICE_CAP_LINE} />
+            </span>
+          </span>
+        </span>
+        <span role="status" className="sr-only">
+          {value}
+        </span>
+      </span>
+    </MenuAdjustItem>
   );
 }

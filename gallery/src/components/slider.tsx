@@ -33,7 +33,7 @@
  *   --fg-subtle, because they are still read.
  * - Bodies (proposals/worlds.md, Bodies): this file is the contract (the props, the Radix root and thumbs, the label and
  *   value words, the hand, the keys, the range form) and the Press body, which is the default: a deep slot, and the value on a raised face that rides over the cap (a single slider with a value stands 68px tall for it). Flat
- *   (Depth: a thin recessed track, a blue glass fill, a glass bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
+ *   (Depth: a glass tube, blue light in it, a clear bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
  *   fader: a well, engraved ticks, a key for a cap, the value in words at the end of the label row) in worlds/device/slider.tsx, and Rack (a value bar in a box, a 2px ink line at the value) in worlds/rack/slider.tsx. Each takes
  *   SliderBodyProps and carries data-body on its root. Matte (worlds/matte/slider.tsx) is a white slab in a tray, the handle and the reading in one:
  *   no bead, line or end words (a screen reader still hears them), and the value at the end of the label row. The travel's inset is --sl-pad: the body's root sets it, and
@@ -58,6 +58,7 @@
  * - A form sends both values under name (FormData.getAll(name) is [from, to]), not under name[].
  */
 import { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { SliderPlain } from "@/worlds/plain/slider";
 import * as RadixSlider from "@radix-ui/react-slider";
 import { byWorld, useMaterial } from "@/motion";
 import { SliderDevice } from "@/worlds/device/slider";
@@ -134,7 +135,7 @@ export type RangeSliderProps = {
    carries the focus ring. Disabled, it lies flat. With a value to carry it is 68px tall, so the face that says the
    value rides above the cap (tall); without, it is the control's height (44, md). Its --sl-pad is the cap's inset. */
 const plateBase =
-  "group relative block w-full cursor-grab touch-pan-y select-none rounded-control bg-block shadow-(--plate-lift) " +
+  "group relative block w-full cursor-grab rtl:-scale-x-100 touch-pan-y select-none rounded-control bg-block shadow-(--plate-lift) " +
   "pl-(--sl-pad) data-held:cursor-grabbing " +
   "data-disabled:cursor-not-allowed data-disabled:bg-surface-2 data-disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
   "forced-colors:border";
@@ -224,9 +225,19 @@ function measure(plate: HTMLElement, clientX: number) {
   const r = plate.getBoundingClientRect();
   const w = plate.offsetWidth || r.width;
   const scale = r.width / w || 1;
-  return { x: (clientX - r.left) / scale, w, pad: padOf(plate) };
+  return { x: (mirrored(plate) ? r.right - clientX : clientX - r.left) / scale, w, pad: padOf(plate) };
 }
 type Measure = ReturnType<typeof measure>;
+
+/* Every body mirrors its root right to left (rtl:-scale-x-100), so the hand and the arrow keys read it from there. */
+const mirrored = (plate: Element) => getComputedStyle(plate).scale.startsWith("-");
+
+/* Radix is held left to right, so on a mirrored slider ← and → are answered here. Returns 1 to go up, -1 down, 0 for other keys. */
+function mirroredArrow(event: KeyboardEvent<Element>) {
+  const way = event.key === "ArrowLeft" ? 1 : event.key === "ArrowRight" ? -1 : 0;
+  const plate = event.currentTarget.closest("[data-no-drag]");
+  return plate && mirrored(plate) ? way * (event.shiftKey ? 10 : 1) : 0;
+}
 
 /** Where the cap's center is on the plate when it is p of the way along. */
 const capAt = (p: number, m: Measure) => m.pad + p * (m.w - 2 * m.pad);
@@ -282,7 +293,7 @@ function Cap({ p, held, lean, glide, ring = false, shown }: { p: number; held: b
           className={faceBox + " " + faceLook(held) + (glide ? glides : "")}
           style={{ transform: `translate(${((1 - p) * 100).toFixed(3)}%, ${sink})` }}
         >
-          {shown}
+          <span className="rtl:-scale-x-100">{shown}</span>
         </span>
       )}
       <span className={shown !== undefined ? capBoxTall : capBox} style={{ transform: `translateY(${sink}) rotate(${lean}deg)` }}>
@@ -394,7 +405,7 @@ function Field({ labelId, label, shown, held = false, minLabel, maxLabel, disabl
             className={
               "text-small tabular-nums transition-colors duration-(--dur-instant) ease-matter " +
               (loud ? "font-title " + (disabled ? "text-fg-subtle" : "text-fg")
-                : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted")
+                : disabled ? "text-fg-subtle" : held ? "text-fg" : "text-fg-muted in-[[data-material=plain]]:text-fg")
             }
           >
             {shown}
@@ -451,7 +462,7 @@ function SliderPress({ range, caps, fill, glide, held, shown, plateRef, root, th
 /** The body for the material the slider stands in: the nearest MaterialProvider's, else <html>'s. */
 function useBody() {
   const material = useMaterial();
-  return { Body: byWorld(material, { press: SliderPress, flat: SliderFlat, device: SliderDevice, rack: SliderRack, heat: SliderHeat, matte: SliderMatte }), material };
+  return { Body: byWorld(material, { press: SliderPress, flat: SliderFlat, device: SliderDevice, rack: SliderRack, heat: SliderHeat, matte: SliderMatte, plain: SliderPlain }), material };
 }
 
 /** One slider: a label above that says the value, a cap riding in a slot on a raised plate, and optional words under its ends. Every value is a number, and a form sends it under name. */
@@ -492,9 +503,11 @@ export function Slider({
 
   /* Radix moves ten steps on Page Up and Page Down. The spec says about a tenth of the range, in whole steps. */
   const pageKeys = (event: KeyboardEvent<HTMLSpanElement>) => {
-    if (disabled || (event.key !== "PageUp" && event.key !== "PageDown")) return;
+    if (disabled) return;
+    const steps = event.key === "PageUp" ? pageSteps(min, max, step) : event.key === "PageDown" ? -pageSteps(min, max, step) : mirroredArrow(event);
+    if (!steps) return;
     event.preventDefault();
-    const raw = value + (event.key === "PageUp" ? 1 : -1) * pageSteps(min, max, step) * step;
+    const raw = value + steps * step;
     const next = snapToStep(raw, min, max, step);
     if (next === value) return;
     change(next);
@@ -550,7 +563,7 @@ export function Slider({
 
   const { Body, material } = useBody();
   /* Press, Rack and Heat carry the value in the body (a face, or the end of the track or the box). Depth, Matte and Device say it at the end of the label row. */
-  const inBody = material !== "device" && material !== "flat" && material !== "matte";
+  const inBody = material !== "device" && material !== "flat" && material !== "matte" && material !== "plain";
 
   return (
     <Field
@@ -681,7 +694,11 @@ export function RangeSlider({
     else if (event.key === "End") target = max;
     else if (event.key === "PageUp") target = at + pageSteps(min, max, step) * step;
     else if (event.key === "PageDown") target = at - pageSteps(min, max, step) * step;
-    else return;
+    else {
+      const steps = mirroredArrow(event);
+      if (!steps) return;
+      target = at + steps * step;
+    }
     event.preventDefault();
     const snapped = snapToStep(target, min, max, step);
     const held = hold(i === 0 ? [snapped, to] : [from, snapped]);

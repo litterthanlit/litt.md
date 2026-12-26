@@ -21,27 +21,14 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["range-chart"],
   exports: ["RangeChart"],
-  usage: `import { RangeChart } from "@/components/range-chart";
+  usage: `import { useState } from "react";
+import { RangeChart } from "@/components/range-chart";
 
-const [range, setRange] = useState<[number, number]>([103, 130]);
+const days = Array.from({ length: 60 }, (_, i) => ({ label: \`Day \${i + 1}\`, value: 4000 + ((i * 37) % 23) * 100 }));
+const [range, setRange] = useState<[number, number]>([30, 59]);
 
-<RangeChart
-  label="Visitors"
-  unit="visitors"
-  bars={days}                               // { label: "14 Apr", value: 6240 }, oldest first
-  segments={[
-    { label: "Before the redesign", start: 0 },
-    { label: "Launch", start: 103 },
-    { label: "Since", start: 131 },
-  ]}
-  axis={months}                             // { at: 0, label: "Jan" }, one per month
-  value={range}
-  onValueChange={setRange}
-  onValueCommit={(r) => loadVisits(r)}      // once the edges have settled
-/>
-
-// Money: the total reads as one figure, $816
-<RangeChart label="Spend" bars={days} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />`,
+// Drag the edges. segments and axis name parts of the baseline, and onValueCommit fires once they settle.
+<RangeChart label="Visitors" unit="visitors" bars={days} value={range} onValueChange={setRange} />`,
   use: [
     "A count over many days, hours or builds where the span is the question: how many visitors the launch brought, how many deploys went out during the incident, what a quarter earned.",
     "The series is dense, hundreds of bars, and the reader wants to brush a stretch by eye rather than type two dates.",
@@ -369,7 +356,6 @@ export default function RangeChartPage() {
       <Stage
         title="Visitors to halo.studio"
         tier="responsive"
-        align="start"
         code="VisitorsDemo"
         byWorld={{
           flat: {
@@ -377,17 +363,17 @@ export default function RangeChartPage() {
             title: "Readers of your site",
             code: "ReadersDemo",
             caption:
-              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches highlights in the strip. Press a segment to brush it, or Whole range to let go of all of it.",
+              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches highlights in the strip. Press a segment to brush it, or Whole range to let go of all of it.",
           },
           device: {
             demo: <TakesDemo />,
             title: "Takes recorded",
             code: "TakesDemo",
             caption:
-              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press Prep, The shoot or Pickups to brush it, or Whole range to let go of all of it.",
+              "Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press Prep, The shoot or Pickups to brush it, or Whole range to let go of all of it.",
           },
         }}
-        caption="Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls, its last group in the quiet ink. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press a segment to brush it, or Whole range to let go of all of it."
+        caption="Drag across the bars and a new range is brushed from where you pressed. Take an edge within a few pixels and it follows your hand exactly, held where you took it; take the fill and the whole span moves. Each bar lights as an edge passes it and the figure rolls. Let go and the edges settle on the nearest bar, or on a segment start they are let go near, on the responsive spring, and the segment the range matches rises in the tray. Press a segment to brush it, or Whole range to let go of all of it."
       >
         <VisitorsDemo />
       </Stage>
@@ -433,6 +419,7 @@ export default function RangeChartPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="RangeChart"
         component={RangeChart}
         props={{ label: "Visitors", unit: "visitors", bars: VISITORS, segments: SEGMENTS, axis: MONTH_TICKS, defaultValue: LAUNCH_RANGE, className: "w-full max-w-2xl" }}

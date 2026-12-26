@@ -13,17 +13,17 @@ export const meta: PageMeta = {
   verbs: ["watch"],
   worlds: ["flat", "device"],
   ledeByWorld: {
-    flat: "Eight agents, each with its own glyph and traditional Japanese colour.",
+    flat: "Eight agents, each with its own glyph and traditional Japanese color.",
     device: "An agent's state drawn as a halftone form on a small dot matrix.",
   },
   summary:
-    "Depth's eight agent marks (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn and Equinox), each drawn in a three-stop gradient from a traditional Japanese palette, with a top sheen from 24px up, a 16% tinted wash below 24px, and six states (idle, thinking, working, waiting, done and sorry). What an agent is doing (searching, organizing, reasoning, planning, building, running or writing) is a state of the same mark. An agent's colour only ever marks that agent; Beni is reserved for sorry. It belongs to Depth.",
+    "Depth's eight agent marks (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn and Equinox), each drawn in a three-stop gradient from a traditional Japanese palette, with a top sheen from 24px up, a 16% tinted wash below 24px, and six states (idle, thinking, working, waiting, done and sorry). What an agent is doing (searching, organizing, reasoning, planning, building, running or writing) is a state of the same mark. An agent's color only ever marks that agent; Beni is reserved for sorry. It belongs to Depth.",
   summaryByWorld: {
-    device: "An agent's mark on a small dot matrix: its state drawn as a halftone form, a ring that breathes while it thinks, a wave that travels while it runs, lines that fill while it writes. Idle, waiting, done and sorry hold one still frame. Device has no agent colours, so the agent is named in words beside the mark.",
+    device: "An agent's mark on a small dot matrix: its state drawn as a halftone form, a ring that breathes while it thinks, a wave that travels while it runs, lines that fill while it writes. Idle, waiting, done and sorry hold one still frame. Device has no agent colors, so the agent is named in words beside the mark.",
   },
   tiers: ["expressive"],
   mechanism:
-    "Nothing moves at rest. Thinking breathes gently to 1.06; working pulses each glyph part in order, 150ms apart; waiting bobs inside a Depth blue ring; done pops once into a white check on a circle in the agent\u2019s colour on Depth's expressive spring; sorry turns Beni and shakes once. A phase moves as thinking or working does. Under reduced motion every state stands still.",
+    "Nothing moves at rest. Thinking breathes gently to 1.06; working pulses each glyph part in order, 150ms apart; waiting bobs inside a Depth blue ring; done pops once into a white check on a circle in the agent\u2019s color on Depth's expressive spring; sorry turns Beni and shakes once. A phase moves as thinking or working does. Under reduced motion every state stands still.",
   movesByWorld: {
     device: "Nothing moves at rest. While the agent thinks, works or is in a phase, one frame loop draws its form and a new state fades in over the old one; it runs only while the part is on screen. Idle, waiting, done and sorry hold one still frame. Under reduced motion every state is one still frame.",
   },
@@ -37,7 +37,7 @@ export const docs: PageDocs = {
 <AgentMark agent="vesper" size={36} state="working" />
 <AgentMark agent="crocus" size={28} state="searching" />`,
   use: [
-    "Identifying each agent in a crew, swarm, approval, or status row with a distinct shape and colour.",
+    "Identifying each agent in a crew, swarm, approval, or status row with a distinct shape and color.",
     "Showing what an agent is doing (thinking, working, waiting, done, sorry, or a phase such as searching or writing) beside its name.",
   ],
   useByWorld: {
@@ -47,8 +47,8 @@ export const docs: PageDocs = {
     ],
   },
   skip: [
-    "Another world's page. AgentMark's colours belong to Depth and need data-material=\"flat\" on <html>.",
-    "Buttons or general status indicators. An agent's colour only ever marks that agent.",
+    "Another world's page. AgentMark's colors belong to Depth and need data-material=\"flat\" on <html>.",
+    "Buttons or general status indicators. An agent's color only ever marks that agent.",
     "A sentence or a step count. Put the words beside the mark, and use Plan for the steps.",
   ],
   skipByWorld: {
@@ -79,25 +79,19 @@ const paper = (flat: boolean, layout: string) =>
 const SIZES = [16, 20, 24, 32, 48] as const;
 
 function TeamDemo() {
-  const flat = useMaterial() === "flat";
+  const world = useMaterial();
+  const flat = world === "flat";
   const [state, setState] = useState<AgentMarkState>("idle");
   return (
     <div className="grid w-full max-w-2xl justify-items-center gap-6">
-      <div className="max-w-full overflow-x-auto">
-        <Segmented
-          label="State"
-          value={state}
-          onValueChange={setState}
-          options={AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }))}
-        />
-      </div>
+      <Segmented label="State" value={state} onValueChange={setState} options={AGENT_STATES.map((s) => ({ value: s, label: AGENT_STATE_WORDS[s] }))} />
       <ul className="m-0 grid w-full list-none grid-cols-2 gap-4 p-0 sm:grid-cols-4">
         {AGENTS.map((a) => (
           <li
             key={a.id}
             {...paper(flat, "flex flex-col items-center gap-2 px-3 py-4 text-center")}
           >
-            <AgentMark agent={a.id} size={44} state={state} />
+            <AgentMark agent={a.id} size={world === "device" ? 48 : 44} state={state} />
             <div className="grid gap-0.5">
               <span className="text-body font-label text-fg">{a.name}</span>
               <span className="text-caption text-fg-muted">{a.label}</span>
@@ -235,6 +229,7 @@ export default function AgentMarkPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="AgentMark"
         component={AgentMark}
         props={{ agent: "vesper", size: 48, state: "working" }}

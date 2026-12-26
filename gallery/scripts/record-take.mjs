@@ -88,14 +88,7 @@ const port = server.address().port;
 fs.mkdirSync(out, { recursive: true });
 
 const viewport = frame === "phone" ? { width: 460, height: 820 } : { width: size, height: size };
-const chromeCandidates = [
-  "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-];
-const executablePath = chromeCandidates.find((p) => fs.existsSync(p));
-const browser = await chromium.launch({ executablePath });
+const browser = await chromium.launch();
 
 const ctx = await browser.newContext({
   viewport,

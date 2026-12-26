@@ -3,7 +3,8 @@
  * Consumer-side registry check: verifies that every documented Install command (both full URLs and
  * the @matter/* short form) provides every module imported by its Usage snippet, and compiles every
  * generated registry item across all worlds with strict TypeScript + erasableSyntaxOnly (matching
- * fresh Vite and Next.js consumer apps).
+ * fresh Vite and Next.js consumer apps). It also holds what a world's install promises: every screen in every world its
+ * page is in, no other world's body, and for Matte its setup, its dark rule and files with nothing of this repo in them.
  *
  * Run after gen:registry and gen:llms:
  *   node scripts/check-registry.mjs
@@ -13,6 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { REPO_ONLY } from "./matte-install.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const gallery = process.argv[2] ? path.resolve(process.argv[2], "gallery") : path.resolve(here, "..");
@@ -51,6 +53,108 @@ for (const [itemPath, item] of items) {
     throw new Error(`${itemPath}: Depth ${hasMarkup ? "styles" : "markup"} missing for ${marker} in the registry`);
   }
 }
+
+const broken = [];
+const WORLDS = [...new Set([...items.keys()].filter((id) => id.endsWith("/matter")).map((id) => id.split("/")[0]))];
+
+// Every screen and block installs in each world its page is in, as that world's own item.
+const pagesDir = path.join(gallery, "src", "gallery", "pages");
+for (const file of fs.readdirSync(pagesDir).filter((f) => f.endsWith(".tsx"))) {
+  const src = read(path.join(pagesDir, file));
+  const block = /^ {2}block: "([\w-]+)",$/m.exec(src)?.[1];
+  if (!block) continue;
+  const only = /^ {2}worlds: \[([^\]]*)\],$/m.exec(src)?.[1];
+  for (const world of only ? [...only.matchAll(/"(\w+)"/g)].map((m) => m[1]) : WORLDS) {
+    const item = items.get(`${world}/${block}`);
+    if (!item) broken.push(`${file}: no ${world} install, r/${world}/${block}.json`);
+    else if (!item.docs.includes(`/${world === "flat" ? "depth" : world}/${block}.`)) broken.push(`${world}/${block}: "See it live" does not open in ${world}`);
+  }
+}
+
+// Two items of one world never write different words into one file, or the second install asks "overwrite?" over the first.
+const written = new Map();
+for (const [id, item] of items) {
+  const world = id.includes("/") ? id.split("/")[0] : "";
+  if (world && !WORLDS.includes(world)) continue;
+  for (const f of item.files ?? []) {
+    const key = `${world}/${f.target}`;
+    const first = written.get(key);
+    if (!first) written.set(key, { id, content: f.content });
+    else if (first.content !== f.content) broken.push(`${id}: writes ${f.target} differently from ${first.id}`);
+  }
+}
+
+// What each world's bodies are called, read from the all-worlds items, as test-registry.mjs reads them from an installed app.
+const BODY = /^components\/matter\/bodies\/[\w-]+\.([\w-]+)\.tsx$/;
+const bodyNames = new Map();
+for (const [id, item] of items) {
+  if (id.includes("/")) continue;
+  for (const f of item.files ?? []) {
+    const world = BODY.exec(f.target)?.[1];
+    if (world) for (const m of f.content.matchAll(/^export\s+(?:function|const|class)\s+(\w+)/gm)) bodyNames.set(m[1], (bodyNames.get(m[1]) ?? new Set()).add(world));
+  }
+}
+
+// One world's install is that world's alone: no other world's body, no name one exports, no dependency outside it.
+for (const [id, item] of items) {
+  const world = id.includes("/") ? id.split("/")[0] : null;
+  if (!world || !WORLDS.includes(world)) continue;
+  for (const f of item.files ?? []) {
+    const body = BODY.exec(f.target)?.[1];
+    if (body && body !== world) broken.push(`${id}: ships ${f.target}`);
+    for (const word of new Set(f.content.match(/\b\w+\b/g))) {
+      const from = bodyNames.get(word);
+      if (from && !from.has(world)) broken.push(`${id} ${f.target}: names ${word}, from ${[...from].join(" and ")}'s body`);
+    }
+  }
+  for (const url of item.registryDependencies ?? []) if (!url.includes(`/r/${world}/`)) broken.push(`${id}: depends on ${url}`);
+}
+
+// Matte is what a new app gets first, so its files hold nothing of another world's or of this repo's.
+const SYSTEM_DARK = "@media (prefers-color-scheme: dark)";
+for (const [id, item] of items) {
+  if (!id.startsWith("matte/")) continue;
+  for (const f of item.files ?? []) {
+    const where = `${id} ${f.target}`;
+    if (/data-body="(?:flat|device|plain|rack|heat)"/.test(f.content)) broken.push(`${where}: marks a body as another world's`);
+    if (/AudioContext|--matter-sound-/.test(f.content)) broken.push(`${where}: carries Device's sound`);
+    for (const c of f.content.match(/\/\*[\s\S]*?\*\/|(?<=^|\s)\/\/ [^\n]*/g) ?? []) {
+      const left = REPO_ONLY.exec(c.replace(/^\/\/ @matter\/.*$/, ""));
+      if (left) broken.push(`${where}: a comment names "${left[0]}", which a buyer does not have (matte-install.mjs, buyerComment)`);
+    }
+  }
+}
+// light-dark() reads color-scheme, which an app without the setup may not set: the colour is then blank, or day's at night.
+for (const [id, item] of items) if (id.startsWith("matte/") && JSON.stringify([item.css, item.cssVars, item.files]).includes("light-dark(")) broken.push(`${id}: uses light-dark(), so give it a day and a night token instead`);
+const foreign = JSON.stringify(items.get("matte/matter").css).match(/"--matter-(?:device|plain|rack|heat)-[\w-]+":/g);
+if (foreign) broken.push(`matte/matter: declares ${foreign.length} tokens of other worlds`);
+
+// Matte's parts turn dark with a shadcn page and never before it: the computer's setting alone is not enough.
+for (const id of ["matter", "matte/matter", "base-styles"]) {
+  for (const selector of Object.keys(items.get(id).css[SYSTEM_DARK] ?? {})) {
+    if (selector.includes(':root:not([data-theme="light"], .light)')) broken.push(`${id}: ${SYSTEM_DARK} still reaches Matte with ${selector}`);
+  }
+}
+
+// The setup: one item, no question from the CLI, Matte's tokens alone, and named before the part on every Matte page.
+const setup = items.get("matte/setup");
+if (!setup) broken.push("matte/setup is missing");
+else {
+  if (/^registry:(?:style|theme|base|font|item|file)$/.test(setup.type)) broken.push(`matte/setup: ${setup.type} makes the shadcn CLI ask before it writes`);
+  if (setup.files?.length || setup.registryDependencies.length !== 1 || !setup.registryDependencies[0].endsWith("/r/matte/matter.json")) broken.push("matte/setup: brings more than Matte's tokens");
+  if (setup.cssVars) broken.push("matte/setup: cssVars would overwrite the app's own");
+}
+const llms = path.join(gallery, "public", "llms.txt");
+for (const file of [llms, ...fs.readdirSync(docs).filter((f) => f.endsWith(".md")).map((f) => path.join(docs, f))]) {
+  const install = read(file).split("## Install")[1]?.split("\n## ")[0] ?? "";
+  if (!/\/r\/matte\/(?!setup)/.test(install)) continue;
+  const first = install.indexOf("/r/matte/");
+  if (!install.startsWith("/r/matte/setup.json", first)) broken.push(`${path.basename(file)}: Install names a Matte part before Matte's setup`);
+  if (!install.includes("An app has one world.")) broken.push(`${path.basename(file)}: Install does not say an app has one world`);
+}
+
+// Said now: a break above can also stop what follows with a worse message.
+for (const b of broken) console.error(`check-registry: ${b}`);
 
 function installed(names) {
   const seen = new Set();
@@ -155,7 +259,10 @@ try {
     noEmit: true,
     skipLibCheck: true,
     types: [],
+    // As `npm create vite` sets them, so an install never fails a new app's own build.
     erasableSyntaxOnly: true,
+    noUnusedLocals: true,
+    noUnusedParameters: true,
   });
   const errors = ts.getPreEmitDiagnostics(program);
   const distinct = new Map();
@@ -177,7 +284,7 @@ try {
   console.log(
     `check-registry: ${pages.length} docs, ${worldChecks} world installs (${failures} install, ${aliasFailures} short-form issues), ${items.size} registry items / ${roots.length} TS files (${errors.length} diagnostics)`,
   );
-  if (failures || aliasFailures || errors.length) process.exitCode = 1;
+  if (failures || aliasFailures || errors.length || broken.length) process.exitCode = 1;
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

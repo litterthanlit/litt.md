@@ -1,12 +1,13 @@
+import { useMaterial } from "@/motion";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/button";
 import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
 import { ArrowUpRightIcon, WarningIcon } from "@/components/icons";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Sparkline } from "@/components/sparkline";
 import { Stat } from "@/components/stat";
 import { Tag } from "@/components/tag";
-import { GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, type Plate } from "@/gallery/plates";
+import { toast, Toaster } from "@/components/toast";
+import { BLUE_HOUR_PAGE, DUSK_TIDE, GRAPHITE, OPEN_WATER, RED_SUN, SERIES, SILK, SPRIG, type Plate } from "@/gallery/plates";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -22,7 +23,7 @@ export const meta: PageMeta = {
     "A surface for one independent object that links somewhere. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
   summaryByWorld: {
     flat: "A sheet of paper on the grey ground for one independent object that links somewhere, held off the page by one soft lift; a nested card drops the lift for a hairline, and the rim nearest your pointer catches the light. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
-    matte: "A sheet of paper on the pale ground for one independent object that links somewhere, edged by a hairline ring and a short soft shadow. A linked card is one real link stretched over the card; hover moves its fill one step, and nothing lifts, grows or scales.",
+    matte: "A sheet of paper on the pale ground for one independent object that links somewhere, edged by a hairline ring and a short soft shadow. A linked card is one real link stretched over the card; its paper and picture hold still under the pointer.",
   },
   tiers: ["instant"],
 };
@@ -30,13 +31,12 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["card"],
   exports: ["Card", "CardCover", "CardBody", "CardTitle", "CardDescription", "CardLink", "CardProgress"],
-  usage: `import { Card, CardBody, CardCover, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
+  usage: `import { Card, CardBody, CardDescription, CardLink, CardProgress, CardTitle } from "@/components/card";
 
-// A linked card with a cover inset by 4px. The link wraps the title and stretches over the whole card.
-<Card cover="inset">
-  <CardCover>
-    <img src="/halden.png" alt="The Halden wordmark on a grid" className="size-full object-cover" />
-  </CardCover>
+const sent: number = 40;
+
+// A linked card. The link wraps the title and stretches over the whole card. CardCover adds a picture above.
+<Card>
   <CardBody>
     <CardTitle>
       <CardLink href="/work/halden-gallery">Halden Gallery</CardLink>
@@ -45,23 +45,12 @@ export const docs: PageDocs = {
   </CardBody>
 </Card>
 
-// No cover: the card pads 24px itself. Leave out CardLink and the card is not a link, and has no hover.
-<Card>
-  <CardBody>
-    <CardTitle>Next invoice</CardTitle>
-    <CardDescription>Sends on 1 Nov.</CardDescription>
-  </CardBody>
-</Card>
-
-// Anything else you can press inside a linked card needs relative, or the link covers it.
-<a href="https://halden.example" className="relative">Visit site</a>
-
 // A card that is one job. CardProgress says how far it has got, under the name.
 <Card>
   <CardBody>
     <CardTitle>Weekly report</CardTitle>
     <CardProgress value={sent} label="Weekly report" done={sent === 100}>
-      {sent === 100 ? "Four cost more than last month" : \`Reading eleven invoices, \${sent}%\`}
+      {\`Reading eleven invoices, \${sent}%\`}
     </CardProgress>
   </CardBody>
 </Card>`,
@@ -92,7 +81,7 @@ export const docs: PageDocs = {
     "Hover moves the fill and the cover by one step and reveals nothing, so touch loses nothing. Text still passes 4.5:1 on surface-2.",
     "Give any second control inside a linked card `relative`. Without it the stretched link sits on top and the control cannot be pressed.",
     "The stretched link covers the card, so text inside it cannot be selected by dragging. Keep text people copy, such as an invoice number, in a control with `relative`, or outside the card.",
-    "A cover image needs alt text that says what it shows. Decorative art should be aria-hidden, as the drawn covers here are.",
+    "A cover image needs alt text that says what it shows. Art that only decorates, such as a drawn cover, is aria-hidden.",
     "CardTitle renders an h3 by default. Pass as=\"h2\" or \"h4\" to match the page's outline; the size does not change.",
     "Under reduced motion the fill still changes, with no fade, because the duration token is zero.",
     "CardProgress's words are the progress bar: role=\"progressbar\", named by label, with aria-valuenow and the same words as aria-valuetext. The end is said once in a polite status.",
@@ -103,14 +92,16 @@ export const docs: PageDocs = {
 
 /** A status as a Tag: the word in the status color. Color never carries the status alone. */
 function Status({ tone, children }: { tone: "success" | "warning" | "neutral"; children: string }) {
-  return <Tag status={tone}>{children}</Tag>;
+  /* In Matte yellow means something needs you: a review and a sent invoice are under way, so blue. */
+  const matte = useMaterial() === "matte";
+  return <Tag status={matte && (children === "In review" || children === "Sent") ? "info" : tone}>{children}</Tag>;
 }
 
 type Site = {
   id: string;
   name: string;
   note: string;
-  cover: CoverName;
+  cover: Plate;
   status: string;
   tone: "success" | "warning" | "neutral";
   url: string;
@@ -121,7 +112,7 @@ const SITES: Site[] = [
     id: "halden",
     name: "Halden Gallery",
     note: "Wordmark, grid and color for the new wing.",
-    cover: "identity",
+    cover: SPRIG,
     status: "In review",
     tone: "warning",
     url: "https://halden.example",
@@ -130,7 +121,7 @@ const SITES: Site[] = [
     id: "marlow",
     name: "Marlow Labs",
     note: "A launch page for a dev tool, built in Framer.",
-    cover: "landing",
+    cover: DUSK_TIDE,
     status: "Live",
     tone: "success",
     url: "https://marlow.example",
@@ -139,42 +130,64 @@ const SITES: Site[] = [
     id: "kassa",
     name: "Kassa",
     note: "Cash, invoices and runway on one screen.",
-    cover: "dashboard",
+    cover: OPEN_WATER,
     status: "Draft",
     tone: "neutral",
     url: "https://kassa.example",
   },
 ];
 
+/** A plate as a card's cover. */
+function PlateCover({ plate }: { plate: Plate }) {
+  return <img src={plate.src} srcSet={plate.srcSet} sizes="20rem" alt={plate.alt} loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />;
+}
+
 /* ---------- (a) Linked cards ---------- */
+
+function SiteCard({ site }: { site: Site }) {
+  return (
+    <Card as="li" cover="inset">
+      <CardCover>
+        <PlateCover plate={site.cover} />
+      </CardCover>
+      <CardBody>
+        <CardTitle>
+          <CardLink href="#card">{site.name}</CardLink>
+        </CardTitle>
+        <CardDescription>{site.note}</CardDescription>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-4">
+          <Status tone={site.tone}>{site.status}</Status>
+          {/* A second control inside a linked card sits above the stretched link with relative. */}
+          <a
+            href={site.url}
+            className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
+          >
+            Visit site
+            <ArrowUpRightIcon />
+          </a>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
 
 function ClientCardsDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      {SITES.map((site) => (
-        <Card key={site.id} as="li" cover="inset">
-          <CardCover>
-            <ProjectCover name={site.cover} />
-          </CardCover>
-          <CardBody>
-            <CardTitle>
-              <CardLink href="#card">{site.name}</CardLink>
-            </CardTitle>
-            <CardDescription>{site.note}</CardDescription>
-            <div className="mt-auto flex items-center justify-between pt-4">
-              <Status tone={site.tone}>{site.status}</Status>
-              {/* A second control inside a linked card sits above the stretched link with relative. */}
-              <a
-                href={site.url}
-                className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
-              >
-                Visit site
-                <ArrowUpRightIcon />
-              </a>
-            </div>
-          </CardBody>
-        </Card>
-      ))}
+    <div className="@container w-full">
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
+        {SITES.map((site) => (
+          <SiteCard key={site.id} site={site} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* One card on its own: the lead. */
+function OneCardDemo() {
+  return (
+    <ul className="grid w-full max-w-xs">
+      <SiteCard site={SITES[0]!} />
     </ul>
   );
 }
@@ -183,63 +196,71 @@ function ClientCardsDemo() {
 
 function CoverStylesDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      <Card as="li" cover="inset">
-        <CardCover>
-          <ProjectCover name="landing" />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Inset cover</CardLink>
-          </CardTitle>
-          <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
-        </CardBody>
-      </Card>
+    <div className="@container w-full">
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
+        <Card as="li" cover="inset">
+          <CardCover>
+            <PlateCover plate={SILK} />
+          </CardCover>
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Inset cover</CardLink>
+            </CardTitle>
+            <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
+          </CardBody>
+        </Card>
 
-      <Card as="li" cover="bleed">
-        <CardCover>
-          <ProjectCover name="system" />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Full-bleed cover</CardLink>
-          </CardTitle>
-          <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
-        </CardBody>
-      </Card>
+        <Card as="li" cover="bleed">
+          <CardCover>
+            <PlateCover plate={GRAPHITE} />
+          </CardCover>
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Full-bleed cover</CardLink>
+            </CardTitle>
+            <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
+          </CardBody>
+        </Card>
 
-      <Card as="li">
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">INV-0412</CardLink>
-          </CardTitle>
-          <CardDescription>Halden Gallery, due 24 Oct</CardDescription>
-          <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€4,800.00</p>
-          <div className="mt-auto pt-4">
-            <Status tone="warning">Sent</Status>
-          </div>
-        </CardBody>
-      </Card>
-    </ul>
+        <Card as="li">
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">INV-0412</CardLink>
+            </CardTitle>
+            <CardDescription>Halden Gallery, due 24 Oct</CardDescription>
+            <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€4,800.00</p>
+            <div className="mt-auto pt-4">
+              <Status tone="warning">Sent</Status>
+            </div>
+          </CardBody>
+        </Card>
+      </ul>
+    </div>
   );
 }
 
 /* ---------- (c) Light, and a card that is not a link ---------- */
 
+function InvoiceCard() {
+  return (
+    <Card as="li" lit>
+      <CardBody>
+        <CardTitle>Next invoice</CardTitle>
+        <CardDescription>Marlow Labs, sends on 1 Nov.</CardDescription>
+        <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
+        {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
+        <div className="pt-6">
+          <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the invoice" })}>Edit invoice</Button>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
+
 function LightDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      <Card as="li" lit>
-        <CardBody>
-          <CardTitle>Next invoice</CardTitle>
-          <CardDescription>Marlow Labs, sends on 1 Nov.</CardDescription>
-          <p className="mt-6 text-h4 font-normal tabular-nums text-fg">€1,200.00</p>
-          {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
-          <div className="pt-6">
-            <Button size="sm">Edit invoice</Button>
-          </div>
-        </CardBody>
-      </Card>
+    <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+      <InvoiceCard />
 
       <Card as="li" cover="inset">
         <CardCover lit />
@@ -248,6 +269,27 @@ function LightDemo() {
             <CardLink href="#card">Motion study: light</CardLink>
           </CardTitle>
           <CardDescription>The cover carries the light. It falls from the top and never moves.</CardDescription>
+        </CardBody>
+      </Card>
+    </ul>
+  );
+}
+
+/** Matte's cards carry no light, so the card beside the plain one has a picture. */
+function NoLinkDemo() {
+  return (
+    <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
+      <InvoiceCard />
+
+      <Card as="li" cover="inset">
+        <CardCover>
+          <PlateCover plate={BLUE_HOUR_PAGE} />
+        </CardCover>
+        <CardBody>
+          <CardTitle>
+            <CardLink href="#card">Festival site</CardLink>
+          </CardTitle>
+          <CardDescription>Nadir Films, three nights on one page.</CardDescription>
         </CardBody>
       </Card>
     </ul>
@@ -366,90 +408,102 @@ export function DashboardJobsDemo() {
   );
 }
 
-/* ---------- Flat's covers: a real picture, never a wireframe (Flat's call 3, v1.17) ---------- */
-
-/** A plate as a card's cover. */
-function PlateCover({ plate }: { plate: Plate }) {
-  return <img src={plate.src} srcSet={plate.srcSet} sizes="20rem" alt={plate.alt} className="absolute inset-0 size-full object-cover" />;
-}
 
 /* Flat's voice (plans/024, phase 3): the posts of a small site, each with its picture. */
 const POSTS: { id: string; name: string; note: string; status: string; tone: Site["tone"]; url: string }[] = [
   { id: "open-water", name: "Open water", note: "The first of the spring series. 4 min read.", status: "Published", tone: "success", url: "https://example.com/open-water" },
   { id: "dusk-tide", name: "Dusk tide", note: "Twenty minutes after sunset, from the pier. 3 min read.", status: "Goes out Friday", tone: "warning", url: "https://example.com/dusk-tide" },
-  { id: "silk", name: "Notes on a slow shutter", note: "How the water turns to silk. 6 min read.", status: "Draft", tone: "neutral", url: "https://example.com/silk" },
+  { id: "silk", name: "Notes on a slow brush", note: "How the water turns to silk. 6 min read.", status: "Draft", tone: "neutral", url: "https://example.com/silk" },
 ];
+
+function PostCard({ post, plate }: { post: (typeof POSTS)[number]; plate: Plate }) {
+  return (
+    <Card as="li" cover="inset">
+      <CardCover>
+        <PlateCover plate={plate} />
+      </CardCover>
+      <CardBody>
+        <CardTitle>
+          <CardLink href="#card">{post.name}</CardLink>
+        </CardTitle>
+        <CardDescription>{post.note}</CardDescription>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-4">
+          <Status tone={post.tone}>{post.status}</Status>
+          <a
+            href={post.url}
+            className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
+          >
+            View post
+            <ArrowUpRightIcon />
+          </a>
+        </div>
+      </CardBody>
+    </Card>
+  );
+}
 
 function FlatClientCardsDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      {POSTS.map((post, i) => (
-        <Card key={post.id} as="li" cover="inset">
-          <CardCover>
-            <PlateCover plate={SERIES[i % SERIES.length]!} />
-          </CardCover>
-          <CardBody>
-            <CardTitle>
-              <CardLink href="#card">{post.name}</CardLink>
-            </CardTitle>
-            <CardDescription>{post.note}</CardDescription>
-            <div className="mt-auto flex items-center justify-between pt-4">
-              <Status tone={post.tone}>{post.status}</Status>
-              <a
-                href={post.url}
-                className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
-              >
-                View post
-                <ArrowUpRightIcon />
-              </a>
-            </div>
-          </CardBody>
-        </Card>
-      ))}
+    <div className="@container w-full">
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
+        {POSTS.map((post, i) => (
+          <PostCard key={post.id} post={post} plate={SERIES[i % SERIES.length]!} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function FlatOneCardDemo() {
+  return (
+    <ul className="grid w-full max-w-xs">
+      <PostCard post={POSTS[0]!} plate={SERIES[0]!} />
     </ul>
   );
 }
 
 function FlatCoverStylesDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      <Card as="li" cover="inset">
-        <CardCover>
-          <PlateCover plate={SILK} />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Inset cover</CardLink>
-          </CardTitle>
-          <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
-        </CardBody>
-      </Card>
+    <div className="@container w-full">
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
+        <Card as="li" cover="inset">
+          <CardCover>
+            <PlateCover plate={SILK} />
+          </CardCover>
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Inset cover</CardLink>
+            </CardTitle>
+            <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
+          </CardBody>
+        </Card>
 
-      <Card as="li" cover="bleed">
-        <CardCover>
-          <PlateCover plate={GRAPHITE} />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Full-bleed cover</CardLink>
-          </CardTitle>
-          <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
-        </CardBody>
-      </Card>
+        <Card as="li" cover="bleed">
+          <CardCover>
+            <PlateCover plate={GRAPHITE} />
+          </CardCover>
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Full-bleed cover</CardLink>
+            </CardTitle>
+            <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
+          </CardBody>
+        </Card>
 
-      <Card as="li">
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Issue 13</CardLink>
-          </CardTitle>
-          <CardDescription>The letter of 7 November</CardDescription>
-          <p className="mt-6 text-h4 font-normal tabular-nums text-fg">68% opened</p>
-          <div className="mt-auto pt-4">
-            <Status tone="success">Sent</Status>
-          </div>
-        </CardBody>
-      </Card>
-    </ul>
+        <Card as="li">
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Issue 13</CardLink>
+            </CardTitle>
+            <CardDescription>The letter of 7 November</CardDescription>
+            <p className="mt-6 text-h4 font-normal tabular-nums text-fg">68% opened</p>
+            <div className="mt-auto pt-4">
+              <Status tone="success">Sent</Status>
+            </div>
+          </CardBody>
+        </Card>
+      </ul>
+    </div>
   );
 }
 
@@ -460,7 +514,7 @@ const READERS = [142, 160, 151, 170, 158, 149, 166, 171, 158, 180, 166, 175, 190
     data hue on its line. Beside it a card with no link, paper on the ground. */
 function FlatInkDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" tone="ink">
         <Stat
           label="Readers this week"
@@ -477,7 +531,7 @@ function FlatInkDemo() {
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">412 subscribers</p>
           {/* No CardLink, so this card is a surface: it has no hover, and the button inside is its own target. */}
           <div className="pt-6">
-            <Button size="sm">Edit the letter</Button>
+            <Button size="sm" onClick={() => toast({ mark: "working", message: "Opening the letter" })}>Edit the letter</Button>
           </div>
         </CardBody>
       </Card>
@@ -485,65 +539,7 @@ function FlatInkDemo() {
   );
 }
 
-function FlatCardTile() {
-  const post = POSTS[0]!;
-  return (
-    <ul className="grid w-full max-w-xs">
-      <Card as="li" cover="inset">
-        <CardCover>
-          <PlateCover plate={SERIES[0]!} />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">{post.name}</CardLink>
-          </CardTitle>
-          <CardDescription>{post.note}</CardDescription>
-          <div className="mt-auto flex items-center justify-between pt-4">
-            <Status tone={post.tone}>{post.status}</Status>
-            <a
-              href={post.url}
-              className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
-            >
-              View post
-              <ArrowUpRightIcon />
-            </a>
-          </div>
-        </CardBody>
-      </Card>
-    </ul>
-  );
-}
 
-/* ---------- the overview's tile ---------- */
-
-function CardTile() {
-  const site = SITES[0]!;
-  return (
-    <ul className="grid w-full max-w-xs">
-      <Card as="li" cover="inset">
-        <CardCover>
-          <ProjectCover name={site.cover} />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">{site.name}</CardLink>
-          </CardTitle>
-          <CardDescription>{site.note}</CardDescription>
-          <div className="mt-auto flex items-center justify-between pt-4">
-            <Status tone={site.tone}>{site.status}</Status>
-            <a
-              href={site.url}
-              className="relative inline-flex h-control-sm items-center gap-1 text-caption text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg pointer-coarse:h-control-md"
-            >
-              Visit site
-              <ArrowUpRightIcon />
-            </a>
-          </div>
-        </CardBody>
-      </Card>
-    </ul>
-  );
-}
 
 /* ---------- Device's own (plans/024, phase 3): takes and mixes in the library, with their waveforms ---------- */
 
@@ -582,7 +578,7 @@ function TakeCard({ take }: { take: Take }) {
           <CardLink href="#card">{take.name}</CardLink>
         </CardTitle>
         <CardDescription>{take.note}</CardDescription>
-        <div className="mt-auto flex items-center justify-between pt-4">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 pt-4">
           <Status tone={take.tone}>{take.status}</Status>
           <a
             href="#card"
@@ -599,67 +595,79 @@ function TakeCard({ take }: { take: Take }) {
 
 function TakeCardsDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      {TAKES.map((take) => (
-        <TakeCard key={take.id} take={take} />
-      ))}
+    <div className="@container w-full">
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
+        {TAKES.map((take) => (
+          <TakeCard key={take.id} take={take} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TakeOneCardDemo() {
+  return (
+    <ul className="grid w-full max-w-xs">
+      <TakeCard take={TAKES[0]!} />
     </ul>
   );
 }
 
 function TakeCoverStylesDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
-      <Card as="li" cover="inset">
-        <CardCover>
-          <Waveform seed={1.7} />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Inset cover</CardLink>
-          </CardTitle>
-          <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
-        </CardBody>
-      </Card>
+    <div className="@container w-full">
+      <ul className="grid w-full grid-cols-1 gap-4 @min-[36rem]:grid-cols-3">
+        <Card as="li" cover="inset">
+          <CardCover>
+            <Waveform seed={1.7} />
+          </CardCover>
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Inset cover</CardLink>
+            </CardTitle>
+            <CardDescription>Padded by 4px. The cover takes the control radius, so the corners nest.</CardDescription>
+          </CardBody>
+        </Card>
 
-      <Card as="li" cover="bleed">
-        <CardCover>
-          <Waveform seed={2.3} />
-        </CardCover>
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Full-bleed cover</CardLink>
-          </CardTitle>
-          <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
-        </CardBody>
-      </Card>
+        <Card as="li" cover="bleed">
+          <CardCover>
+            <Waveform seed={2.3} />
+          </CardCover>
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Full-bleed cover</CardLink>
+            </CardTitle>
+            <CardDescription>Runs to the edges and takes the card's own radius at the top.</CardDescription>
+          </CardBody>
+        </Card>
 
-      <Card as="li">
-        <CardBody>
-          <CardTitle>
-            <CardLink href="#card">Card A</CardLink>
-          </CardTitle>
-          <CardDescription>128 GB, recording at 48 kHz · 24 bit</CardDescription>
-          <p className="mt-6 text-h4 font-normal tabular-nums text-fg">3H 12M left</p>
-          <div className="mt-auto pt-4">
-            <Status tone="warning">Not backed up</Status>
-          </div>
-        </CardBody>
-      </Card>
-    </ul>
+        <Card as="li">
+          <CardBody>
+            <CardTitle>
+              <CardLink href="#card">Card A</CardLink>
+            </CardTitle>
+            <CardDescription>128 GB, recording at 48 kHz · 24 bit</CardDescription>
+            <p className="mt-6 text-h4 font-normal tabular-nums text-fg">3H 12M left</p>
+            <div className="mt-auto pt-4">
+              <Status tone="warning">Not backed up</Status>
+            </div>
+          </CardBody>
+        </Card>
+      </ul>
+    </div>
   );
 }
 
 function TakeLightDemo() {
   return (
-    <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+    <ul className="grid w-full max-w-xl grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-4">
       <Card as="li" lit>
         <CardBody>
           <CardTitle>Next backup</CardTitle>
           <CardDescription>Card A, at wrap.</CardDescription>
           <p className="mt-6 text-h4 font-normal tabular-nums text-fg">42 GB</p>
           <div className="pt-6">
-            <Button size="sm">Back up now</Button>
+            <Button size="sm" onClick={() => toast({ mark: "working", message: "Backup started" })}>Back up now</Button>
           </div>
         </CardBody>
       </Card>
@@ -677,113 +685,138 @@ function TakeLightDemo() {
   );
 }
 
-function TakeCardTile() {
-  return (
-    <ul className="grid w-full max-w-xs">
-      <TakeCard take={TAKES[0]!} />
-    </ul>
-  );
-}
 
 export default function CardPage() {
+  const press = useMaterial() === "press";
   return (
-    <Page meta={meta} docs={docs} tile={<CardTile />} tileByWorld={{ device: <TakeCardTile />, flat: <FlatCardTile /> }}>
-      <Stage
-        title="Linked cards"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="ClientCardsDemo"
-        byWorld={{
-          flat: {
-            demo: <FlatClientCardsDemo />,
-            title: "Posts on the site",
-            code: "FlatClientCardsDemo",
-            caption:
-              "Each card is a post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover a card and its fill moves one step, a color fade on the instant tier, and its rim catches the light nearest the pointer. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
-          },
-          device: {
-            demo: <TakeCardsDemo />,
-            title: "Takes in the library",
-            code: "TakeCardsDemo",
-            caption:
-              "Each card is a take or a mix, with its waveform as the cover. Hover a card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are colour fades on the instant tier. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
-          },
-        }}
-        caption="Hover a card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: each card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link."
-      >
-        <ClientCardsDemo />
-      </Stage>
+    <Toaster>
+      <Page meta={meta} docs={docs} tile={<OneCardDemo />} tileByWorld={{ device: <TakeOneCardDemo />, flat: <FlatOneCardDemo /> }}>
+        <Stage
+          title="A linked card"
+          tier="instant"
+          code="OneCardDemo"
+          byWorld={{
+            flat: {
+              demo: <FlatOneCardDemo />,
+              title: "A post on the site",
+              code: "FlatOneCardDemo",
+              caption:
+                "A post, with its picture as the cover: white paper on the grey ground, with one soft lift. Hover it and its fill moves one step, a color fade on the instant tier, and its rim catches the light nearest the pointer. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. View post is a second control, so it sits above the stretched link.",
+            },
+            device: {
+              demo: <TakeOneCardDemo />,
+              title: "A take in the library",
+              code: "TakeOneCardDemo",
+              caption:
+                "A take, with its waveform as the cover. Hover it and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Open in library is a second control, so it sits above the stretched link.",
+            },
+            matte: {
+              demo: <OneCardDemo />,
+              code: "OneCardDemo",
+              caption:
+                "A sheet of paper with its picture as the cover. The whole card is the link, and it holds still under the pointer. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
+            },
+            plain: {
+              demo: <OneCardDemo />,
+              code: "OneCardDemo",
+              caption:
+                "A cover with its words under it, on the page itself, with no box and no fill. The title is an underlined link, and its line thickens under the pointer. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link.",
+            },
+          }}
+          caption="Hover the card and its fill moves one step, to surface-2, with the cover stepping to surface-3 so it keeps its edge. Both are color fades on the instant tier. Nothing lifts, grows or scales. Press Tab: the card is one stop, and the focus ring wraps the whole card. Visit site is a second control, so it sits above the stretched link."
+        >
+          <OneCardDemo />
+        </Stage>
 
-      <Stage
-        title="Cover styles"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="CoverStylesDemo"
-        byWorld={{ flat: { demo: <FlatCoverStylesDemo />, code: "FlatCoverStylesDemo" }, device: { demo: <TakeCoverStylesDemo />, code: "TakeCoverStylesDemo" } }}
-        caption="A plain card pads 24px. An inset cover pads the card by 4px and gives the cover the control radius, then the text pads 16px above and at the sides and 12px below. A full-bleed cover takes the card's radius at the top and the text pads 24px. Same hover on all three."
-      >
-        <CoverStylesDemo />
-      </Stage>
+        <Stage
+          title="In a grid"
+          tier="instant"
+          size="lg"
+          code="ClientCardsDemo"
+          byWorld={{
+            flat: { demo: <FlatClientCardsDemo />, title: "Posts on the site", code: "FlatClientCardsDemo" },
+            device: { demo: <TakeCardsDemo />, title: "Takes in the library", code: "TakeCardsDemo" },
+          }}
+          caption="Cards in a list, three across where the box is wide enough and one under another where it is not. Each card is one tab stop."
+        >
+          <ClientCardsDemo />
+        </Stage>
 
-      <Stage
-        title="Light, and no link"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="LightDemo"
-        byWorld={{
-          device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
-          flat: {
-            demo: <FlatInkDemo />,
-            title: "The ink card, and no link",
-            code: "FlatInkDemo",
-            caption:
-              "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
-          },
-        }}
-        caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
-      >
-        <LightDemo />
-      </Stage>
+        <Stage
+          title="Cover styles"
+          tier="instant"
+          size="lg"
+          code="CoverStylesDemo"
+          byWorld={{ flat: { demo: <FlatCoverStylesDemo />, code: "FlatCoverStylesDemo" }, device: { demo: <TakeCoverStylesDemo />, code: "TakeCoverStylesDemo" } }}
+          caption="A plain card pads 24px. An inset cover pads the card by 4px and gives the cover the control radius, then the text pads 16px above and at the sides and 12px below. A full-bleed cover takes the card's radius at the top and the text pads 24px. Same hover on all three."
+        >
+          <CoverStylesDemo />
+        </Stage>
 
-      <Stage
-        title="Images being added"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="CaseStudyImagesDemo"
-        byWorld={{
-          matte: {
-            demo: <CaseStudyImagesDemo />,
-            code: "CaseStudyImagesDemo",
-            caption:
-              "Each card is one job, so the card is the progress: a soft tint crosses it from the start edge and clears when the upload is in. Ink and grey stay above 4.5:1 on it, by day and at night. In forced colors the tint is not drawn and a bar shows under the words.",
-          },
-        }}
-        caption="Each card is one job, so the card says how far it has got, under its name. The bar goes when the upload is in."
-      >
-        <CaseStudyImagesDemo />
-      </Stage>
+        {/* Press draws no card light, so it has no example of one. */}
+        {!press && (
+          <Stage
+            title="Light, and no link"
+            tier="instant"
+            size="lg"
+            code="LightDemo"
+            byWorld={{
+              device: { demo: <TakeLightDemo />, code: "TakeLightDemo" },
+              matte: {
+                demo: <NoLinkDemo />,
+                title: "No link",
+                code: "NoLinkDemo",
+                caption: "A card with no CardLink is just a surface: no hover, and the button inside is the only target. Matte's cards carry no light of their own.",
+              },
+              flat: {
+                demo: <FlatInkDemo />,
+                title: "The ink card, and no link",
+                code: "FlatInkDemo",
+                caption:
+                  "One card per view can be the ink card: Card with tone=\"ink\", black on a light page and white on a dark one, with no ring and no shadow. It holds one live thing, here this week's readers, with the figure standing up, and its one color is the first data hue, on the line only. Its words are the page's paper, and its quiet words keep 4.5:1. Beside it, a card with no CardLink is just paper on the ground: no hover, and the button inside is the only target.",
+              },
+            }}
+            caption="A card can carry its own light and grain from the top, on the card or on its cover. It is static, and this gallery's page already has one light, so it is the exception, not the rule. A card with no CardLink is just a surface: no hover, and the button inside is the only target."
+          >
+            <LightDemo />
+          </Stage>
+        )}
 
-      <Stage
-        title="Jobs on a dashboard"
-        tier="instant"
-        size="lg"
-        align="start"
-        code="DashboardJobsDemo"
-        byWorld={{
-          matte: {
-            demo: <DashboardJobsDemo />,
-            code: "DashboardJobsDemo",
-            caption: "A card that waits has no tint. A card that finishes clears it and says what happened. A card that fails keeps its words and its mark, with no tint.",
-          },
-        }}
-        caption="A card that waits only says so. A card that finishes says what happened. A card that fails keeps its words and its mark."
-      >
-        <DashboardJobsDemo />
-      </Stage>
-    </Page>
+        <Stage
+          title="Images being added"
+          tier="instant"
+          size="lg"
+          code="CaseStudyImagesDemo"
+          byWorld={{
+            matte: {
+              demo: <CaseStudyImagesDemo />,
+              code: "CaseStudyImagesDemo",
+              caption:
+                "Each card is one job, so the card is the progress: a soft tint crosses it from the start edge and clears when the upload is in. Ink and grey stay above 4.5:1 on it, by day and at night. In forced colors the tint is not drawn and a bar shows under the words.",
+            },
+          }}
+          caption="Each card is one job, so the card says how far it has got, under its name. The bar goes when the upload is in."
+        >
+          <CaseStudyImagesDemo />
+        </Stage>
+
+        <Stage
+          title="Jobs on a dashboard"
+          tier="instant"
+          size="lg"
+          code="DashboardJobsDemo"
+          byWorld={{
+            matte: {
+              demo: <DashboardJobsDemo />,
+              code: "DashboardJobsDemo",
+              caption: "A card that waits has no tint. A card that finishes clears it and says what happened. A card that fails keeps its words and its mark, with no tint.",
+            },
+          }}
+          caption="A card that waits only says so. A card that finishes says what happened. A card that fails keeps its words and its mark."
+        >
+          <DashboardJobsDemo />
+        </Stage>
+      </Page>
+    </Toaster>
   );
 }

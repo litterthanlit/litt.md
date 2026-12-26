@@ -14,13 +14,13 @@ import type { NumberFieldBodyProps } from "@/components/number-field";
 const brackets =
   "pointer-events-none absolute inset-0 opacity-0 bg-no-repeat text-accent-text " +
   "transition-opacity duration-(--dur-instant) ease-matter " +
-  "group-has-[input:focus-visible]/box:opacity-100 group-data-[disabled]/box:opacity-0 " +
+  "not-in-data-[hand=pointer]:group-has-[input:focus-visible]/box:opacity-100 group-data-[disabled]/box:opacity-0 " +
   "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
   "[background-size:6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px,6px_2px,2px_6px] " +
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 const box =
-  "group/box relative flex min-w-0 flex-1 items-center rounded-none border border-line-control bg-field font-field font-normal text-field-ink " +
+  "matter-edge group/box relative flex min-w-0 flex-1 items-center rounded-none border border-line-control bg-field font-field font-normal text-field-ink " +
   "transition-[border-color] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:outline-(length:--focus-width) has-[input:focus-visible]:outline-offset-(--focus-gap) has-[input:focus-visible]:outline-focus " +
   "data-[invalid]:border-danger " +
@@ -43,7 +43,7 @@ export function NumberFieldHeatBody({ sz, invalid, disabled, unit, input, inputR
           ref={inputRef}
           {...input}
           className={
-            "h-full min-h-6 min-w-6 flex-1 bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
+            "h-full min-h-6 min-w-[calc(2ch+var(--control-pad-md))] max-w-full field-sizing-content not-supports-[field-sizing:content]:w-(--nf-w) bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
             "pointer-coarse:text-(length:--control-text-lg) " +
             sz.pad +
             " " +

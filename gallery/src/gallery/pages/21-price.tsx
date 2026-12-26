@@ -19,22 +19,16 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["price"],
   exports: ["Price", "PlanCard", "formatMoney", "multiplyMoney", "sumMoney", "savingOf"],
-  usage: `import { Price } from "@/components/price";
+  usage: `import { Price, PlanCard } from "@/components/price";
 
-// Money is an amount and a currency code: Shopify's MoneyV2 as it comes, { amount: "90.0", currencyCode: "EUR" }.
-<Price price={{ amount: "90.0", currencyCode: "EUR" }} />
+// Money is an amount and a currency code: Shopify's MoneyV2 as it comes. from says the lowest of several.
+<Price price={{ amount: "90.0", currencyCode: "EUR" }} from />
 
-// A product whose variants differ in price shows its lowest after "From".
-<Price price={{ amount: 100, currencyCode: "EUR" }} from />
-
-// A sale: the old price struck through, and on a product page the saving as a tag.
+// A sale: the old price struck through, and the saving as a tag. formatMoney gives the words alone.
 <Price price={{ amount: 108, currencyCode: "EUR" }} compareAt={{ amount: 145, currencyCode: "EUR" }} saving />
 
-// A plan: Depth's pricing card, with a Monthly/Yearly switch and a rolling figure.
-<PlanCard name="Studio" monthlyPrice={24} yearlyPrice={19} yearlyNote="Billed yearly · save 20%" features={["Unlimited sites", "Custom domains"]} />
-
-// Anywhere you need the words: "€12.50", "€90".
-formatMoney({ amount: 12.5, currencyCode: "EUR" });`,
+// A plan: a card with a Monthly/Yearly switch and a rolling figure.
+<PlanCard name="Studio" monthlyPrice={24} yearlyPrice={19} yearlyNote="Billed yearly · save 20%" features={["Unlimited sites", "Custom domains"]} />`,
   use: [
     "Any amount someone pays: a product, a variant, a cart line, a plan.",
     "A sale, where the old price matters to the choice. Pass compareAt; it shows only when it is higher.",
@@ -56,7 +50,7 @@ formatMoney({ amount: 12.5, currencyCode: "EUR" });`,
 
 function PricesDemo() {
   return (
-    <dl className="grid w-full max-w-md gap-4 text-body">
+    <dl className="grid w-full max-w-xs gap-4 text-body">
       <div className="flex items-baseline justify-between gap-4">
         <dt className="text-fg-muted">Open water, A2</dt>
         <dd>
@@ -78,7 +72,7 @@ function PricesDemo() {
       <div className="flex items-baseline justify-between gap-4">
         <dt className="text-fg-muted">Print care kit</dt>
         <dd>
-          <Price price={eur(18)} unitPrice={{ price: eur(3.6), per: "100 ml" }} className="text-right" />
+          <Price price={eur(18)} unitPrice={{ price: eur(3.6), per: "100 ml" }} className="justify-items-end" />
         </dd>
       </div>
     </dl>
@@ -87,10 +81,9 @@ function PricesDemo() {
 
 function ProductPriceDemo() {
   return (
-    <div className="grid w-full max-w-md gap-1">
-      <p className="text-caption font-normal text-fg-subtle">Field studies</p>
-      <h3 className="text-h1 text-fg">Dusk tide</h3>
-      <Price price={eur(108.75)} compareAt={eur(145)} saving className="text-body" />
+    <div className="grid w-full justify-items-center gap-1 text-center">
+      <h3 className="text-body font-normal text-fg-muted">Dusk tide</h3>
+      <Price price={eur(108.75)} compareAt={eur(145)} saving className="text-[length:1.125rem]" />
     </div>
   );
 }
@@ -103,7 +96,7 @@ function LocalesDemo() {
     { label: "Japan", locale: "ja-JP", money: { amount: "198000", currencyCode: "JPY" } },
   ];
   return (
-    <dl className="grid w-full max-w-md gap-4 text-body">
+    <dl className="grid w-full max-w-xs gap-4 text-body">
       {amounts.map((a) => (
         <div key={a.label} className="flex items-baseline justify-between gap-4">
           <dt className="text-fg-muted">{a.label}</dt>
@@ -118,11 +111,6 @@ function LocalesDemo() {
 
 const STUDIO_FEATURES = ["Unlimited personal sites", "Custom domains and SSL", "Direct email support"];
 const SOLO_FEATURES = ["One personal site", "Custom domain included", "Weekly backups"];
-
-/** PlanCard belongs to Depth's white paper; other worlds get a pointer instead of a card drawn in the wrong tokens. */
-function DepthOnly({ children }: { children: React.ReactNode }) {
-  return useMaterial() === "flat" ? <>{children}</> : <p className="text-small text-fg-subtle">The plan card is drawn in Depth. Switch the world to Depth to see it.</p>;
-}
 
 function StudioPlanDemo() {
   return (
@@ -186,20 +174,11 @@ function PairPlanDemo() {
 }
 
 export default function PricePage() {
+  const depth = useMaterial() === "flat";
   return (
-    <Page meta={meta} docs={docs} tile={<DepthOnly><PlanTile /></DepthOnly>}>
-      <Stage
-        title="Prices in a list"
-        align="start"
-        code="PricesDemo"
-        caption="The amount takes the size of where it sits, at the title weight in the foreground, with tabular figures. From says the lowest of several. A sale strikes the old price through in the grey, after the new one. A unit price sits under it at the caption size. Nothing here moves."
-      >
-        <PricesDemo />
-      </Stage>
-
+    <Page meta={meta} docs={docs} tile={<ProductPriceDemo />} tileByWorld={{ flat: <PlanTile /> }}>
       <Stage
         title="On a product page"
-        align="start"
         code="ProductPriceDemo"
         caption="Under the page's one 18px title, the price stays at 14px and ranks by weight and ink. The saving is a neutral tag: a sale is not a status, so it is never red and never the accent."
       >
@@ -207,33 +186,45 @@ export default function PricePage() {
       </Stage>
 
       <Stage
+        title="Prices in a list"
+        code="PricesDemo"
+        caption="The amount takes the size of where it sits, at the title weight in the foreground, with tabular figures. From says the lowest of several. A sale strikes the old price through in the grey, after the new one. A unit price sits under it at the caption size. Nothing here moves."
+      >
+        <PricesDemo />
+      </Stage>
+
+      <Stage
         title="In the page's locale"
-        align="start"
         code="LocalesDemo"
         caption="The same code in four locales and three currencies. Intl.NumberFormat places the symbol and the separators; whole amounts drop the cents, and a currency with no minor unit, such as the yen, never shows any."
       >
         <LocalesDemo />
       </Stage>
 
-      <Stage
-        title="A plan"
-        tier="responsive"
-        code="StudioPlanDemo"
-        caption="Depth's pricing card: switch between Monthly and Yearly to watch the price digits roll in place while the quiet billing note swaps underneath. Press Start Studio to toggle selection."
-      >
-        <DepthOnly><StudioPlanDemo /></DepthOnly>
-      </Stage>
+      {/* PlanCard is drawn for Depth's white paper only. */}
+      {depth && (
+        <>
+          <Stage
+            title="A plan"
+            tier="responsive"
+            code="StudioPlanDemo"
+            caption="Depth's pricing card: switch between Monthly and Yearly to watch the price digits roll in place while the quiet billing note swaps underneath. Press Start Studio to toggle selection."
+          >
+            <StudioPlanDemo />
+          </Stage>
 
-      <Stage
-        title="Two plans, shared billing"
-        tier="responsive"
-        code="PairPlanDemo"
-        caption="Control billing from the parent so switching Monthly or Yearly on either card rolls both prices together."
-      >
-        <DepthOnly><PairPlanDemo /></DepthOnly>
-      </Stage>
+          <Stage
+            title="Two plans, shared billing"
+            tier="responsive"
+            code="PairPlanDemo"
+            caption="Control billing from the parent so switching Monthly or Yearly on either card rolls both prices together."
+          >
+            <PairPlanDemo />
+          </Stage>
+        </>
+      )}
 
-      <TryIt of="Price" component={Price} props={{ price: eur(145), compareAt: eur(180) }} />
+      <TryIt of="Price" component={Price} props={{ price: eur(145), compareAt: eur(180), saving: true }} />
     </Page>
   );
 }

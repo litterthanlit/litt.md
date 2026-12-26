@@ -54,7 +54,7 @@ export const DEFAULT_WHEEL_ITEMS: ClickWheelItem[] = [
   { id: "indicators", title: "Agent Indicators", detail: "6 hardware mechanisms" },
   { id: "dispatch", title: "Agent Dispatch", detail: "4 parallel channels" },
   { id: "tape", title: "Tape Transport", detail: "48 kHz · 24 bit" },
-  { id: "limits", title: "Hardware Limits", detail: "128k context ceiling" },
+  { id: "limits", title: "Hardware Limits", detail: "1M context ceiling" },
 ];
 
 const DETENT_RAD = (24 * Math.PI) / 180;
@@ -94,6 +94,8 @@ export function ClickWheel({
   const ringRef = useRef<HTMLDivElement>(null);
   const dragAngleRef = useRef<number | null>(null);
   const accumRef = useRef(0);
+  /* A press becomes a turn only past this much travel, so a tap on an arrow still steps. */
+  const turnedRef = useRef(false);
   const idxRef = useRef(currentIdx);
   idxRef.current = currentIdx;
 
@@ -126,9 +128,10 @@ export function ClickWheel({
     setLive(`${current.title}: ${next ? "active" : "standby"}.`);
   }
 
-  /* Angular drag around the black matte ring (ignores clicks that originate on the cardinal/center buttons). */
+  /* Angular drag around the black matte ring, from anywhere but the center key. */
   function onRingPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (e.button !== 0 || (e.target as HTMLElement).closest("button")) return;
+    turnedRef.current = false;
+    if (e.button !== 0 || (e.target as HTMLElement).closest('[data-part="key"]')) return;
     const el = ringRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -136,13 +139,16 @@ export function ClickWheel({
     const cy = rect.top + rect.height / 2;
     dragAngleRef.current = Math.atan2(e.clientY - cy, e.clientX - cx);
     accumRef.current = 0;
-    el.setPointerCapture(e.pointerId);
   }
 
   function onRingPointerMove(e: PointerEvent<HTMLDivElement>) {
     if (dragAngleRef.current === null) return;
     const el = ringRef.current;
     if (!el) return;
+    if (e.buttons === 0) {
+      dragAngleRef.current = null;
+      return;
+    }
     const rect = el.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
@@ -152,6 +158,11 @@ export function ClickWheel({
     if (diff < -Math.PI) diff += Math.PI * 2;
     dragAngleRef.current = angle;
     accumRef.current += diff;
+    if (!turnedRef.current) {
+      if (Math.abs(accumRef.current) < DETENT_RAD / 3) return;
+      turnedRef.current = true;
+      el.setPointerCapture(e.pointerId);
+    }
     while (accumRef.current >= DETENT_RAD) {
       accumRef.current -= DETENT_RAD;
       step(1, "notch");
@@ -238,6 +249,9 @@ export function ClickWheel({
           data-part="cap"
           ref={ringRef}
           onPointerDown={onRingPointerDown}
+          onClickCapture={(e) => {
+            if (turnedRef.current && e.detail > 0) e.stopPropagation();
+          }}
           onPointerMove={onRingPointerMove}
           onPointerUp={onRingPointerUp}
           onPointerCancel={onRingPointerUp}

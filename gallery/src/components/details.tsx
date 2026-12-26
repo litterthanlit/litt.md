@@ -120,8 +120,8 @@ export function Details({
     <DetailsContext.Provider value={{ layout, loading }}>
       <Tag aria-busy={loading || undefined} className={`@container min-w-0 ${surface} ${className}`} {...rest}>
         {header && (
-          <div className="flex items-start justify-between gap-4 pb-4">
-            <div className="grid min-w-0 gap-1">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-4">
+            <div className="grid max-w-full flex-1 gap-1">
               {title !== undefined && <Heading className="text-body font-title text-fg">{title}</Heading>}
               {description !== undefined && <p className="text-small text-fg-subtle">{description}</p>}
             </div>
@@ -223,7 +223,17 @@ export function DetailsItem({ label, children, mono = false, copy, wide = false,
   let value: ReactNode;
   if (loading) value = <Skeleton text={mono ? "small" : "body"} className="w-32 max-w-full" />;
   else if (missing) value = <span className="text-fg-subtle">{empty}</span>;
-  else value = children;
+  /* An address too long for its column breaks after the @, not in the middle of the domain. */
+  else if (typeof children === "string" && /^\S+@\S+$/.test(children)) {
+    const at = children.indexOf("@") + 1;
+    value = (
+      <>
+        {children.slice(0, at)}
+        <wbr />
+        {children.slice(at)}
+      </>
+    );
+  } else value = children;
 
   return (
     <div className={`${ITEM[layout]} ${layout === "grid" && wide ? "col-span-full" : ""} ${className}`}>

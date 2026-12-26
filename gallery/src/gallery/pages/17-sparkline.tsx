@@ -1,5 +1,7 @@
+import { useMaterial } from "@/motion";
 import { Sparkline } from "@/components/sparkline";
 import { Stat, StatGroup } from "@/components/stat";
+import { StatSwitch } from "@/components/stat-switch";
 import { Table } from "@/components/table";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
@@ -11,6 +13,9 @@ export const meta: PageMeta = {
   group: "Charts",
   summary:
     "A trend in one thin line, with no axes, gridlines or labels: a 2px line in the foreground or a data hue, a dot on the latest value and an optional dashed baseline. It sits beside a figure or in a table row. It is static, and it shows shape, not values.",
+  summaryByWorld: {
+    heat: "A trend in one row of thin square bars, with no axes, gridlines or labels: ink with the latest bar in amber, or a data hue, and an optional dashed baseline. It sits beside a figure or in a table row. It is static, and it shows shape, not values.",
+  },
   fun: "The line draws itself and its dot lands as the pen reaches it.",
   tiers: [],
 };
@@ -25,9 +30,9 @@ import { Stat } from "@/components/stat";
 <Stat
   label="Median build"
   value={41}
-  unit="s"
-  delta="Down 6 s on last week"
-  tone="good"
+  format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+  change="Down 6 s on last week"
+  good="down"
   trend={
     <Sparkline
       label="Median build time, last 14 days"
@@ -38,12 +43,9 @@ import { Stat } from "@/components/stat";
   }
 />
 
-// A hue, when the color says which quantity this is.
-<Sparkline label="Deploys per day, last 14 days" values={deploys} hue="blue" />
-
-// In a table cell, give it a box with a width, and fix the scale so the rows compare.
+// In a table cell, give it a box with a width, and fix the scale (min, max) so the rows compare. hue names a quantity.
 <div className="w-40">
-  <Sparkline label="Northwind visits per day, last 14 days" values={visits} hue="blue" min={0} max={2400} />
+  <Sparkline label="Northwind visits per day, last 7 days" values={[1200, 1350, 980, 1720, 2100, 1600, 1900]} hue="blue" min={0} max={2400} />
 </div>`,
   use: [
     "A figure already says where things stand, and the shape of the last days or weeks is worth a glance beside it: median build time over two weeks, deploys per day, uptime.",
@@ -73,6 +75,8 @@ import { Stat } from "@/components/stat";
 
 /** Deploys per day for 14 days. The last seven add up to the 38 on the tile. */
 const DEPLOYS = [5, 6, 4, 7, 6, 2, 4, 3, 1, 8, 5, 7, 9, 5];
+/** The names of the last seven of them. */
+const WEEKDAYS = ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 /** Median build time per day in seconds. It fell from 47 to 41, against a goal of 45. */
 const BUILD = [47, 46, 48, 45, 46, 44, 45, 43, 44, 42, 43, 40, 42, 41];
 /** Uptime per day in percent, with one bad day. */
@@ -103,19 +107,43 @@ const VIEWS = [812, 640, 1204, 903, 771, 698, 540, 480, 960, 1120, 1010, 890, 12
 
 /* ----------------------------------------------------------------- demos */
 
+/** The last 14 days, oldest first, named. */
+const dayPoints = (values: number[]) => values.map((value, i) => ({ label: `${i + 3} Oct`, value }));
+
+/** Press's four numbers in one tray. Active projects has no daily figures: its two are what the change states, 12 now and two fewer a month ago. */
+function WeekSwitchDemo() {
+  return (
+    <div className="w-full max-w-[32.5rem]">
+      <StatSwitch
+        label="This week"
+        stats={[
+          { label: "Deploys this week", value: "38", change: "Up 12% on last week", period: "Last 14 days", points: dayPoints(DEPLOYS) },
+          { label: "Median build", value: "41s", change: "Down 6 s on last week", period: "Last 14 days", points: dayPoints(BUILD), format: seconds },
+          { label: "Uptime", value: "99.98%", period: "Last 14 days", points: dayPoints(UPTIME), format: percent },
+          { label: "Active projects", value: "12", change: "Up 2 on last month", period: "Since last month", points: [{ label: "Last month", value: 10 }, { label: "Now", value: 12 }] },
+        ]}
+      />
+    </div>
+  );
+}
+
 function BesideAFigureDemo() {
+  const press = useMaterial() === "press";
+  if (press) return <WeekSwitchDemo />;
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
         <Stat
           label="Deploys this week"
           value={38}
+          good="up"
           change="Up 12% on last week"
           trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue="blue" />}
         />
         <Stat
           label="Median build"
           value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }}
+          good="down"
           change="Down 6 s on last week"
           trend={<Sparkline label="Median build time, last 14 days" values={BUILD} formatValue={seconds} baseline={45} />}
         />
@@ -124,7 +152,7 @@ function BesideAFigureDemo() {
           value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }}
           trend={<Sparkline label="Uptime, last 14 days" values={UPTIME} hue="teal" formatValue={percent} />}
         />
-        <Stat label="Active projects" value={12} change="Up 2 on last month" />
+        <Stat label="Active projects" value={12} good="up" change="Up 2 on last month" />
       </StatGroup>
     </div>
   );
@@ -171,6 +199,22 @@ function QuietAndHueDemo() {
       <div className="grid gap-2">
         <p className="text-caption font-normal text-fg-subtle">In a hue</p>
         <Sparkline label="Page views per day, last 14 days" values={VIEWS} hue="blue" height={48} />
+      </div>
+    </div>
+  );
+}
+
+/* Heat draws the first data hue in ink, so its pair needs another to differ. */
+function ViewsInTealDemo() {
+  return (
+    <div className="grid w-full max-w-xl gap-x-12 gap-y-8 sm:grid-cols-2">
+      <div className="grid gap-2">
+        <p className="text-caption font-normal text-fg-subtle">Quiet, the default</p>
+        <Sparkline label="Page views per day, last 14 days" values={VIEWS} height={48} />
+      </div>
+      <div className="grid gap-2">
+        <p className="text-caption font-normal text-fg-subtle">In a hue</p>
+        <Sparkline label="Page views per day, last 14 days" values={VIEWS} hue="teal" height={48} />
       </div>
     </div>
   );
@@ -311,13 +355,78 @@ function SiteWeekDemo() {
   );
 }
 
+/* The lead: one figure and its line. */
+
+function OneFigureDemo() {
+  /* Matte and Plain draw one series in ink, as their charts do. */
+  const world = useMaterial();
+  const hue = world === "matte" || world === "plain" ? undefined : "blue";
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Deploys this week" value={38} good="up" change="Up 12% on last week" trend={<Sparkline label="Deploys per day, last 14 days" values={DEPLOYS} hue={hue} height={48} days={WEEKDAYS} />} />
+    </div>
+  );
+}
+
+function OneTakesDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Takes this week" value={38} change="Up 12% on last week" trend={<Sparkline label="Takes per day, last 14 days" values={TAKES} height={48} />} />
+    </div>
+  );
+}
+
+function OneReadersDemo() {
+  return (
+    <div className="w-full max-w-xs">
+      <Stat label="Readers this week" value="1,204" change="Up 86 on last week" trend={<Sparkline label="Readers a day, last 14 days" values={READERS} hue="blue" height={48} />} />
+    </div>
+  );
+}
+
 export default function SparklinePage() {
+  const press = useMaterial() === "press";
   return (
     <Page meta={meta} docs={docs}>
+      <Stage
+        title="Under a figure"
+        code="OneFigureDemo"
+        byWorld={{
+          rack: {
+            demo: <OneFigureDemo />,
+            caption:
+              "One block is one deploy. The blue blocks are as many as the same day last week, and the green ones on top are the days that did better, as the key under the week says. Nothing moves.",
+          },
+          flat: {
+            demo: <OneReadersDemo />,
+            code: "OneReadersDemo",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, in one hue, with a dot on the latest day.",
+          },
+          device: {
+            demo: <OneTakesDemo />,
+            code: "OneTakesDemo",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, lit in the glass's ink, with the latest column the strongest.",
+          },
+        }}
+        caption="The figure says how many and the line says which way, because a sparkline shows shape, not values. It sits in the Stat's trend slot, with the latest day marked. Nothing moves."
+      >
+        <OneFigureDemo />
+      </Stage>
+
       <Stage
         title="Beside a figure"
         code="BesideAFigureDemo"
         byWorld={{
+          heat: {
+            demo: <BesideAFigureDemo />,
+            caption:
+              "Three of the four tiles carry a trend in the Stat's trend slot, one bar a day. It sits at the foot of the tile, so the bars stay level even though the uptime tile has no change. Deploys and the build time are in ink with the latest day in amber, and uptime is teal, because each color names one quantity. The build time has a dashed line at its 45 s goal. The figure above the bars is the exact reading. Nothing moves.",
+          },
+          rack: {
+            demo: <BesideAFigureDemo />,
+            caption:
+              "Three of the four tiles carry a trend in the Stat's trend slot, one column a day on a shared line. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no change. Deploys are blue and uptime is teal, because each color names one quantity. The build time is gray, with a dashed line at its 45 s goal. The solid column is the latest day. Nothing moves.",
+          },
           flat: {
             demo: <SiteWeekDemo />,
             title: "A site's week",
@@ -332,7 +441,11 @@ export default function SparklinePage() {
               "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the card tile has no delta. Every line is the ink, because Device's charts take no hue. The peak has a dashed line at its −6 dBFS ceiling, and the card drops to 4% on the day it was offloaded. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves.",
           },
         }}
-        caption="Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no delta. Deploys are blue and uptime is teal, because each color names one quantity. The build time stays in the foreground, with a dashed line at its 45 s goal. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves."
+        caption={
+          press
+            ? "Four numbers in one tray, and the pressed one is a white key. Its change, its days and its line show under the tray. Point at the line, touch it or arrow along it to read a day."
+            : "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no delta. Deploys are blue and uptime is teal, because each color names one quantity. The build time stays in the foreground, with a dashed line at its 45 s goal. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves."
+        }
       >
         <BesideAFigureDemo />
       </Stage>
@@ -341,6 +454,16 @@ export default function SparklinePage() {
         title="In a table"
         code="InATableDemo"
         byWorld={{
+          heat: {
+            demo: <InATableDemo />,
+            caption:
+              "Visits per day for each Framer site, one sparkline per row, in ink with the latest day in amber. Every row shares one scale, from 0 to 2,400, so a quiet site reads as quiet. The total sits in its own column in tabular figures, for the exact figure.",
+          },
+          rack: {
+            demo: <InATableDemo />,
+            caption:
+              "Visits per day for each Framer site, a column a day and one sparkline per row. Every row shares one scale, from 0 to 2,400, so a quiet site reads as quiet. The columns measure one thing, so they are one hue. The total sits in its own column in tabular figures, for the exact figure.",
+          },
           device: {
             demo: <ChannelsDemo />,
             code: "ChannelsDemo",
@@ -357,6 +480,16 @@ export default function SparklinePage() {
         title="A goal line"
         code="GoalLineDemo"
         byWorld={{
+          heat: {
+            demo: <GoalLineDemo />,
+            caption:
+              "Reply time, one bar a day in ink, with a dashed line at the 4 h goal and the latest day in amber. The default scale includes the goal, so it never leaves the box. The reading and the goal are written beside it, because a sparkline shows shape, not values.",
+          },
+          rack: {
+            demo: <GoalLineDemo />,
+            caption:
+              "Reply time, one column a day, with a dashed line at the 4 h goal. The columns are gray, because the point is which side of the goal each day falls on. The reading and the goal are written beside it, because a sparkline shows shape, not values.",
+          },
           device: {
             demo: <NoiseFloorDemo />,
             title: "A ceiling",
@@ -374,6 +507,17 @@ export default function SparklinePage() {
         title="Quiet and in a hue"
         code="QuietAndHueDemo"
         byWorld={{
+          heat: {
+            demo: <ViewsInTealDemo />,
+            code: "ViewsInTealDemo",
+            caption:
+              "The same page views twice. The quiet default is ink with the latest day in amber, and the first data hue, `blue`, is drawn the same way. Another hue is for when the color says which quantity this is elsewhere on the page. The shape is the same either way.",
+          },
+          rack: {
+            demo: <QuietAndHueDemo />,
+            caption:
+              "The same page views twice. The quiet default is gray with the latest day in ink, right when these are the only columns in view. A hue is for when the color says which quantity this is elsewhere on the page. The shape is the same either way.",
+          },
           device: {
             demo: <TakesQuietDemo />,
             code: "TakesQuietDemo",

@@ -23,7 +23,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
 
 /* The button holds the track's well and its words side by side; its label is the row's, stretched over the whole row. */
 const housing =
-  "[--sw-travel:20px] " +
+  "[--sw-travel:1.25rem] " +
   "peer relative z-1 inline-flex h-8 shrink-0 cursor-pointer matter-press touch-pan-y items-center gap-2 self-start rounded-control " +
   "disabled:cursor-not-allowed " +
   focusRing;
@@ -38,10 +38,10 @@ const wellDisabled = " bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 /* The key's face. At rest its skirt shows 2px below it; pressed it sinks that 2px and the skirt closes. */
 const keyBase =
   "pointer-events-none flex h-7 w-6 shrink-0 items-center justify-center gap-1 rounded-[calc(var(--radius-control)-2px)] " +
-  "bg-block shadow-(--key-lift) " +
   "group-active/switch:shadow-(--block-press) group-active/switch:translate-y-(--press-sink) " +
   "forced-colors:border";
-const keyDisabled = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
+const keyOn = " bg-cap shadow-(--key-lift)";
+const keyDisabled = " bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 
 const grip = "h-3 w-px bg-[color-mix(in_oklab,var(--fg)_28%,transparent)] forced-colors:bg-[CanvasText]";
 
@@ -82,7 +82,7 @@ export function SwitchDeviceBody({ shown, disabled, dragging, x, words, root, cl
       <span aria-hidden="true" data-part="well" className={well + (disabled ? wellDisabled : wellOn)}>
         <SwitchPrimitive.Thumb
           data-part="key"
-          className={keyBase + (disabled ? " " + keyDisabled : "")}
+          className={keyBase + (disabled ? keyDisabled : keyOn)}
           style={{ ...(dragging ? follow : flip), translate: `${x} 0` }}
         >
           <span className={grip} />

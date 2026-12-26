@@ -14,11 +14,13 @@ export const meta: PageMeta = {
   summary:
     "A dot matrix whose depth says how much: usage per day, deploys per week, mail per hour. One data hue in four steps over an empty dot, labels in tabular figures, a tooltip on hover, touch and focus, and a legend from less to more.",
   summaryByWorld: {
+    matte: "A dot matrix whose depth says how much: usage per day, deploys per week, mail per hour. One data hue in four steps over an empty dot, a small ink label on hover, touch and focus, and a key from less to more.",
     flat: "A grid of small rounded squares on white paper whose depth says how much: reads by hour, posts per week, replies per day. One hue in four steps over an empty square; hover pops a square and floats an ink pill tooltip with its count.",
   },
   fun: "The grid arrives in two waves, the peaks last; move over it and a lens follows the pointer.",
   tiers: ["instant", "responsive"],
 };
+
 
 export const docs: PageDocs = {
   components: ["heatmap"],
@@ -30,22 +32,13 @@ export const docs: PageDocs = {
 <Heatmap
   label="Page views per day"
   hue="teal"
-  cell={12}
-  columns={Array.from({ length: 31 }, (_, i) => \`day \${i + 1}\`)}
+  cell={16}
+  columns={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
   unit={["view", "views"]}
   rows={[
-    { label: "August", values: [812, 640, 1204 /* … */], total: "25,998" },
-    { label: "September", values: [903, 771, 698 /* … */], total: "24,310" },
+    { label: "Last week", values: [812, 640, 1204, 903, 771, 210, 0], total: "4,540" },
+    { label: "This week", values: [698, 955, 1010, 870, null, null, null], total: "3,533" },
   ]}
-/>
-
-// A year of weeks: seven rows, 53 columns, month names over the columns it starts in.
-<Heatmap
-  label="Deploys per day, last 53 weeks"
-  rows={weekdays}
-  columns={weeks}
-  columnTicks={[{ index: 0, label: "Oct" }, { index: 3, label: "Nov" } /* … */]}
-  unit={["deploy", "deploys"]}
 />`,
   use: [
     "A person needs to see where the weight sits in a long run of values: usage per day across a few months, deploys across a year, mail by hour of the week. The eye reads pattern before it reads numbers.",
@@ -54,6 +47,12 @@ export const docs: PageDocs = {
     "Pick the hue for what the grid is about, and keep it the same wherever that same thing is drawn in a view. Blue is the first hue, then amber, teal, violet and rose.",
   ],
   useByWorld: {
+    matte: [
+      "A person needs to see where the weight sits in a long run of values: usage per day across a few months, deploys across a year, mail by hour of the week. The eye reads pattern before it reads numbers.",
+      "Each cell is one count, and the counts share a scale. The four steps are the quartiles of the non-zero values by default, so the dots stay evenly spread. Pass `steps` when the levels should mean something fixed, such as an SLA.",
+      "The grid is wider than its box, such as a year on a phone. The dots keep their size and scroll sideways inside the box, starting at the latest column.",
+      "Pick the hue for what the grid is about, and keep it the same wherever that same thing is drawn in a view. Blue is the first hue, then amber, teal, violet and rose.",
+    ],
     flat: [
       "Seeing where the weight sits across days or hours on a small site: reads by hour of the week, posts per month, replies per day.",
       "Monochrome by default: omit `hue` and the four steps walk Depth's ink from light grey to full ink on rounded squares, set on one white paper beside a standing total.",
@@ -68,6 +67,13 @@ export const docs: PageDocs = {
     "The grid has more than a few hundred columns. Aggregate first, because a dot per hour for a year is not a reading.",
   ],
   skipByWorld: {
+    matte: [
+      "The exact numbers are the point. Use a Table.",
+      "You compare a handful of amounts. Use a Bar chart, which puts the values on a scale the eye can measure.",
+      "You need to show how a value moves in time, with a trend. Use a Line chart.",
+      "The values go below zero, or two things share one grid. A heatmap has one scale and one direction: more or less.",
+      "The grid has more than a few hundred columns. Aggregate first, because a dot per hour for a year is not a reading.",
+    ],
     flat: [
       "One headline count on its own. Use Stat.",
       "Values that go below zero, or two series on one grid. A heatmap has one scale and one direction: less to more.",
@@ -92,6 +98,15 @@ export const docs: PageDocs = {
     "Under reduced motion the tooltip appears at once. Hover adds a ring and nothing moves.",
   ],
   a11yByWorld: {
+    matte: [
+      "The grid is role=\"grid\" with rows and gridcells, named by `label` and described by a summary such as \"Deploys per day, 214 in all, most on Wed, week of 12 Oct with 31\". Pass `summary` to say something better.",
+      "Each dot is named by its row, its column and its value (\"Wed, week of 12 Oct, 31 deploys\", or \"no data\"), so color is never the only signal. The tooltip repeats that name, so it is hidden from screen readers.",
+      "The visible row labels and totals sit in their own columns and are hidden from screen readers. The same words are in each row as a hidden row header and a hidden cell, so the grid still reads row by row.",
+      "One tab stop (a roving tabindex), arrow keys in two dimensions, and a focus ring around the dot, drawn only for the keyboard. The ring uses the focus color, so it passes 3:1 in both themes.",
+      "A 12px dot is far smaller than a finger, so one layer takes the pointer. When the grid fits, a finger scrubs across it and the dot under it shows its tooltip, which stays until the next touch elsewhere. When the grid scrolls, a drag scrolls it and a tap picks a dot. So the pointer's target is that one layer, never a 12px dot on its own, which is how the grid meets WCAG's target size (2.5.8). The lightest step is under 3:1 against a card, which is why the names and the tooltip carry every number.",
+      "The caller must give the grid a `label` that says what the dots count, and `columns` that say what each column is. Without columns, dots are named by number.",
+      "Under reduced motion the tooltip appears at once. Hover adds a ring and nothing moves.",
+    ],
     flat: [
       "The grid is role=\"grid\" with rows and gridcells, named by `label` and described by a summary with the total and busiest slot.",
       "Every square is named by its row, its column and its value (\"Fri, 18:00, 42 reads\"), so depth is never the only signal.",
@@ -401,7 +416,7 @@ function ReadsWeekDemo() {
 function NotesYearDemo() {
   return (
     <div data-part="paper" className="matter-paper grid w-full max-w-3xl min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="text-body font-label text-fg">Notes published</p>
         <p className="text-small text-fg-muted">Last 53 weeks</p>
       </div>
@@ -414,7 +429,7 @@ function NotesYearDemo() {
 function RepliesHueDemo() {
   return (
     <div data-part="paper" className="matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="text-body font-label text-fg">Replies by hour</p>
         <p className="flex items-baseline gap-1.5">
           <span className="text-figure tabular-nums text-fg">418</span>
@@ -470,7 +485,7 @@ function ReadsTile() {
       data-part="paper"
       className="matter-paper grid w-full max-w-sm min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border"
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="truncate text-body font-label text-fg">Reads by hour</p>
         <p className="flex shrink-0 items-baseline gap-1.5">
           <span className="text-figure tabular-nums text-fg">1,204</span>
@@ -501,6 +516,11 @@ export default function HeatmapPage() {
         tier="responsive"
         code="UsageDemo"
         byWorld={{
+          rack: {
+            demo: <UsageDemo />,
+            caption:
+              "One row of squares per month, with the month's total at the end in tabular figures. The whole square takes the color, in four steps of teal over an empty square, and the days still to come draw nothing. Hover a square, press it, or arrow to it, and an outline and a tooltip name the day and the count. Nothing fades.",
+          },
           flat: {
             demo: <ReadsWeekDemo />,
             title: "The week in the ink",
@@ -526,6 +546,11 @@ export default function HeatmapPage() {
         tier="instant"
         code="DeploysDemo"
         byWorld={{
+          rack: {
+            demo: <DeploysDemo />,
+            caption:
+              "Seven weekday rows by fifty-three weeks, with the month names over the columns they start in. The squares keep their size, so on a narrow screen the grid scrolls sideways inside its own box and starts at the latest week, while the weekday labels stay put. Arrow keys move in two dimensions, and Ctrl with Home or End jumps to the corners.",
+          },
           flat: {
             demo: <NotesYearDemo />,
             title: "A year of notes",
@@ -545,6 +570,11 @@ export default function HeatmapPage() {
         tier="instant"
         code="MailDemo"
         byWorld={{
+          rack: {
+            demo: <MailDemo />,
+            caption:
+              "Mail received by hour, in violet. The scale is the quartiles of the non-zero hours, so the busiest quarter of the week is full color wherever it falls. On a touch screen the square under your finger shows its tooltip, which stays until you touch elsewhere. When the grid fits, a finger scrubs across it. When it scrolls, a drag scrolls it and a tap picks a square.",
+          },
           flat: {
             demo: <RepliesHueDemo />,
             title: "One Depth hue",

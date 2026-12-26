@@ -12,12 +12,22 @@
  *   can say the share: `(value, total) => \`${value} GB\``. The default is the share as a whole percent.
  * - There is no donut, no hover state and no entrance: the bar is there on the first frame.
  * - Rest: the bar and its legend.
+ * - Matte paints the parts in the data colours in order instead, and pointing at the bar, dragging on it or arrowing
+ *   along it says a part and its share (worlds/matte/tooltip.tsx).
  * - Forced colors gives each part a border, so the parts stay apart.
  * - Accessibility: the group is named by the label. The bar is hidden from screen readers because the legend, a list,
  *   already says every name and value.
  */
-import { useId } from "react";
-import { useMaterial } from "@/motion";
+import { useId, type ReactNode } from "react";
+import { DistributionRackBody } from "@/worlds/rack/distribution";
+import { byWorld, useMaterial } from "@/motion";
+import { partPoints, PointReader } from "@/worlds/matte/tooltip";
+
+/** What reads a value off the bar under a pointer, a finger or the arrow keys. Only Matte has one. */
+type Reading = {
+  Reader: (props: { label: string; points: { name: string; value: string; x: number; end: number }[] }) => ReactNode;
+  points: (parts: { name: string; value: string; weight: number }[]) => { name: string; value: string; x: number; end: number }[];
+};
 
 /** One part of the whole. */
 export type DistributionPart = {
@@ -38,12 +48,29 @@ export type DistributionProps = {
   className?: string;
 };
 
+/** What a world's own body gets: the parts as drawn, biggest first with Other last, and the figure's writer. */
+export type DistributionBodyProps = {
+  labelId: string;
+  label: string;
+  parts: DistributionPart[];
+  /** The folded part's name, which a body draws quietly. */
+  other: string;
+  format: (value: number) => string;
+  className: string;
+};
+
 const OTHER = "Other";
 const MAX_PARTS = 4;
 
 /** The data colour at each step, biggest first: 100%, then lighter. Other takes the last. Mixed into transparent so it sits on any surface. */
 const SHADES = [100, 72, 52, 36, 22];
-const shade = (base: string, step: number) => `color-mix(in oklab, ${base} ${SHADES[Math.min(step, SHADES.length - 1)]}%, transparent)`;
+/** Heat's are ink on paper or black, and the lightest still holds 3:1 there. */
+const HEAT_SHADES = [100, 80, 68, 58, 48];
+const shade = (base: string, shades: number[], step: number) => `color-mix(in oklab, ${base} ${shades[Math.min(step, shades.length - 1)]}%, transparent)`;
+
+/** Matte's parts take the data colours in order, not shades of one; Other stays grey. */
+const HUES = ["var(--data-sky)", "var(--data-violet)", "var(--data-bubblegum)", "var(--data-amber)"];
+const OTHER_GREY = "color-mix(in oklab, var(--fg) 45%, transparent)";
 
 const percent = (value: number, total: number) => `${Math.round((value / total) * 100)}%`;
 
@@ -61,38 +88,53 @@ function fold(parts: DistributionPart[]) {
 export function Distribution({ label, parts, format, className = "" }: DistributionProps) {
   const labelId = useId();
   const material = useMaterial();
-  /* One series is the data colour, and the ink in Rack, where blue would read as the accent (SKILL.md, Rack yellow). */
-  const base = material === "rack" ? "var(--fg)" : "var(--data-blue)";
+  const base = "var(--data-blue)";
+  const shades = byWorld(material, { press: SHADES, heat: HEAT_SHADES });
+  const Body = byWorld<((props: DistributionBodyProps) => ReactNode) | null>(material, { press: null, rack: DistributionRackBody });
   const shown = fold(parts);
   const total = shown.reduce((sum, p) => sum + p.value, 0);
   if (total <= 0) return null;
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
+  const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
+  const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, shades, p.name === OTHER ? shades.length - 1 : i));
+  const bar = (
+    <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
+      {shown.map((p, i) => (
+        <span
+          key={p.name}
+          className={"h-full forced-colors:border forced-colors:border-[CanvasText] " + (matte ? "min-w-1.5" : "min-w-0.5")}
+          style={{ flexGrow: p.value, flexBasis: 0, backgroundColor: paint(p, i) }}
+        />
+      ))}
+    </div>
+  );
+  if (Body) return <Body labelId={labelId} label={label} parts={shown} other={OTHER} format={fmt} className={className} />;
 
   return (
-    <div role="group" aria-labelledby={labelId} data-body={material} className={"grid min-w-0 gap-3 " + className}>
+    <div role="group" aria-labelledby={labelId} data-body={material} data-plot="" className={"grid min-w-0 gap-3 " + className}>
       <div className="grid gap-1">
         <span id={labelId} className="text-small text-fg-subtle">
           {label}
         </span>
-        <p className="flex min-w-0 items-baseline gap-3">
-          <span className="text-figure-lg tabular-nums text-fg">{fmt(top.value)}</span>
-          <span className="min-w-0 truncate text-body text-fg">{top.name}</span>
+        {/* In a narrow box the name drops under the figure. The figure itself wraps only when it is alone and still too wide. */}
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+          <span className="min-w-0 text-figure-lg tabular-nums text-fg wrap-anywhere">{fmt(top.value)}</span>
+          <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{top.name}</span>
         </p>
       </div>
-      <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
-        {shown.map((p, i) => (
-          <span
-            key={p.name}
-            className="h-full min-w-0.5 forced-colors:border forced-colors:border-[CanvasText]"
-            style={{ flexGrow: p.value, flexBasis: 0, backgroundColor: shade(base, p.name === OTHER ? SHADES.length - 1 : i) }}
-          />
-        ))}
-      </div>
+      {matte ? (
+        <div className="relative">
+          {bar}
+          <matte.Reader label={label} points={matte.points(shown.map((p) => ({ name: p.name, value: fmt(p.value), weight: p.value })))} />
+        </div>
+      ) : (
+        bar
+      )}
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-small text-fg-subtle">
         {shown.map((p, i) => (
-          <li key={p.name} className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: shade(base, p.name === OTHER ? SHADES.length - 1 : i) }} />
+          <li key={p.name} className="flex min-w-0 flex-wrap items-center gap-x-2">
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill in-[[data-material=heat]]:rounded-none forced-colors:border" style={{ backgroundColor: paint(p, i) }} />
             <span className="min-w-0 truncate">{p.name}</span>
             <span className="tabular-nums text-fg">{fmt(p.value)}</span>
           </li>

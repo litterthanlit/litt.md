@@ -16,7 +16,7 @@ export const meta: PageMeta = {
     rack: "A value in a box you drag, filled up to where you set it.",
     heat: "A value as a row of dashes, lit up to where you set it.",
     press: "A cap you hold, riding in a slot on a raised plate.",
-    flat: "One value on a range: a thin recessed track, filled to a glass bead.",
+    flat: "One value on a range: blue light in a glass tube, up to a clear bead.",
     matte: "A white slab in a tray: the slab is the handle and the reading.",
   },
   order: 3.03,
@@ -26,7 +26,7 @@ export const meta: PageMeta = {
     "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. Take the thumb and it follows your hand 1:1, or press the track and it goes there. The label row says the value.",
   summaryByWorld: {
     matte: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. A white slab fills a tray up to the value: it is the handle and the reading in one, with a thin grip near its leading edge. Take it and it follows your hand 1:1, or press the tray and it goes there. A span is a slab between two grips. The label row says the value.",
-    flat: "One value on a range, such as how large a post's words are, or a span. A thin recessed track fills with blue glass from its start to a glass bead riding at the fill's end: take the bead and it follows your hand 1:1, press the track and it goes there. The value is the loud thing: it sits in ink at the end of the label's line, with the label in grey, and the words for the two ends sit under the track only when they mean something.",
+    flat: "One value on a range, such as how large a post's words are, or a span. A glass tube is lit blue from its start to a clear bead riding at the light's end: take the bead and it follows your hand 1:1, press the track and it goes there. The value is the loud thing: it sits in ink at the end of the label's line, with the label in grey, and the words for the two ends sit under the track only when they mean something.",
     device: "One value on a range, such as a level, or a span. A fader: a well cut into the body with engraved ticks under it, the pulled-out part lit in the ink like a meter, and a key for a cap with a line across its face. Take the key and it follows your hand 1:1, or press the well and it goes there. The value reads as plain figures in the label row.",
     rack: "One value on a range, such as a track's gain, or a span. A box set into the panel fills as a solid bar up to the value, with a 2px line in the ink at it: take the box anywhere and the line and the bar follow your hand 1:1. The value reads at the box's end in words with its unit.",
     press: "One value on a range, such as the default animation speed, or a span, such as the builds that took between 20s and 80s. A raised plate holds a slot, and a cap rides in it: take the cap and it follows your hand 1:1, press the slot and it goes there on the spring. The label row says the value.",
@@ -48,30 +48,20 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["slider"],
   exports: ["Slider", "RangeSlider"],
-  usage: `import { Slider, RangeSlider } from "@/components/slider";
+  usage: `import { useState } from "react";
+import { Slider, RangeSlider } from "@/components/slider";
+
+const [speed, setSpeed] = useState(1);
 
 <Slider
   label="Animation speed"
   range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
-  defaultValue={1}
+  value={speed}
+  onValueChange={setSpeed}
   format={(v) => \`\${v.toFixed(1)}x\`}
-  onValueChange={(v) => setSpeed(v)}
 />
 
-// In a form, pass a name. The number is sent as text, like a native field.
-<Slider name="quality" label="Image quality" range={{ min: 60, max: 100, step: 5 }} defaultValue={85} format={(v) => \`\${v}%\`} />
-
-// Two caps for a span, with the fill between them. The value is [from, to], and the ends never cross.
-// The span reads at the end of the label's line: "20s to 80s".
-<RangeSlider
-  label="Build time"
-  range={{ min: 0, max: 120, minLabel: "Faster", maxLabel: "Slower" }}
-  defaultValue={[20, 80]}
-  format={(v) => \`\${v}s\`}
-  onValueChange={([from, to]) => setWindow({ from, to })}
-/>
-
-// In a form, both values are sent under the one name: formData.getAll("price") is ["40", "160"].
+// Two caps for a span. The value is [from, to]; in a form both are sent under the one name.
 <RangeSlider name="price" label="Price" range={{ min: 0, max: 300, step: 10 }} defaultValue={[40, 160]} format={(v) => \`€\${v}\`} />`,
   use: [
     "A value on a range, where the position matters more than the exact number: animation speed, image quality, a volume. A span with two ends, such as the builds that took between 20s and 80s or a price window, is a RangeSlider.",
@@ -298,13 +288,13 @@ function QualityDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const quality = new FormData(e.currentTarget).get("quality");
-        setStatus(`Exporting 24 images from atelier-nord.com. The form sent quality=${quality}.`);
+        setStatus(`Exporting 24 images from atelier-nord.com. Quality is ${quality}%.`);
       }}
     >
       <Slider
         name="quality"
         label="Image quality"
-        range={{ min: 60, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
+        range={{ min: 0, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
         defaultValue={85}
         format={formatQuality}
       />
@@ -416,7 +406,7 @@ function PriceDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const [from, to] = new FormData(e.currentTarget).getAll("price");
-        setStatus(`Showing Framer templates from ${formatPrice(Number(from))} to ${formatPrice(Number(to))}. The form sent price=${from} and price=${to}.`);
+        setStatus(`Showing Framer templates from ${formatPrice(Number(from))} to ${formatPrice(Number(to))}.`);
       }}
     >
       <RangeSlider
@@ -441,10 +431,10 @@ function PriceDemo() {
 function DisabledDemo() {
   return (
     <div className="grid w-full max-w-xl gap-x-12 gap-y-8 sm:grid-cols-2">
-      <Slider label="Image quality" range={{ min: 60, max: 100, step: 5 }} defaultValue={70} format={formatQuality} />
+      <Slider label="Image quality" range={{ min: 0, max: 100, step: 5 }} defaultValue={70} format={formatQuality} />
       <Slider
         label="Image quality"
-        range={{ min: 60, max: 100, step: 5 }}
+        range={{ min: 0, max: 100, step: 5 }}
         defaultValue={80}
         format={formatQuality}
         disabled
@@ -497,7 +487,7 @@ function MotionSheetDemo() {
             format={formatSpeed}
           />
           <Slider
-            range={{ min: 60, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
+            range={{ min: 0, max: 100, step: 5, minLabel: "Smaller files", maxLabel: "Sharper images" }}
             label="Image quality"
             value={quality}
             onValueChange={setQuality}
@@ -572,7 +562,7 @@ function BitrateDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const bitrate = new FormData(e.currentTarget).get("bitrate");
-        setStatus(`Exporting 14 takes from card A. The form sent bitrate=${bitrate}.`);
+        setStatus(`Exporting 14 takes from card A. The bitrate is ${bitrate} kbps.`);
       }}
     >
       <Slider
@@ -653,7 +643,7 @@ function LoopRegionDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const [from, to] = new FormData(e.currentTarget).getAll("loop");
-        setStatus(`Looping take_04 from ${formatClock(Number(from))} to ${formatClock(Number(to))}. The form sent loop=${from} and loop=${to}.`);
+        setStatus(`Looping take_04 from ${formatClock(Number(from))} to ${formatClock(Number(to))}.`);
       }}
     >
       <RangeSlider
@@ -836,7 +826,7 @@ function DownforceFormDemo() {
       onSubmit={(e) => {
         e.preventDefault();
         const downforce = new FormData(e.currentTarget).get("downforce");
-        setStatus(`Saved Camden Beach setup. The form sent downforce=${downforce}.`);
+        setStatus(`Saved Camden Beach setup. Rear downforce is ${downforce}%.`);
       }}
     >
       <Slider
@@ -962,7 +952,7 @@ export default function SliderPage() {
           matte: {
             demo: <SpeedDemo />,
             caption:
-              "Take the slab and pull: it follows your hand 1:1 and grows with the value. Press the tray, or use an arrow key, and its edge moves at once. The label row says 1.0x, and a screen reader says the same. The note follows every move, from onValueChange.",
+              "Take the slab and pull: it follows your hand 1:1 and grows with the value. Press the tray, or use an arrow key, and its edge moves at once. The label row says 1.0x, and a screen reader says the same. The note follows every move as you make it.",
           },
           press: {
             demo: <CanaryTrafficDemo />,
@@ -983,7 +973,7 @@ export default function SliderPage() {
             title: "Monitor level",
             code: "MonitorLevelDemo",
             caption:
-              "How loud the headphones play, from −24 dB to +12 dB. Take the cap and push: it follows your hand 1:1 along the slot, and the slot lights in the ink up to it. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says the level with a true minus, and a screen reader says the same. The note follows every move, from onValueChange.",
+              "How loud the headphones play, from −24 dB to +12 dB. Take the cap and push: it follows your hand 1:1 along the slot, and the slot lights in the ink up to it. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says the level with a true minus, and a screen reader says the same. The note follows every move as you make it.",
           },
           rack: {
             demo: <TrackFaderDemo />,
@@ -1000,7 +990,7 @@ export default function SliderPage() {
               "Sixteen crisp dashes in a flat square channel, lighting amber up to the boost pressure. Drag along the channel or step with arrow keys; amber corner brackets snap onto the channel while held or focused.",
           },
         }}
-        caption="Take the cap and push: it follows your hand 1:1, sinks half a pixel and its cast tightens, and pushed fast it leans into the move. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says 1.0x, and a screen reader says the same. The note follows every move, from onValueChange."
+        caption="Take the cap and push: it follows your hand 1:1, sinks half a pixel and its cast tightens, and pushed fast it leans into the move. Press the slot and the cap goes there on the responsive spring, as it does on the arrow keys. The label row says 1.0x, and a screen reader says the same. The note follows every move as you make it."
       >
         <SpeedDemo />
       </Stage>
@@ -1117,7 +1107,7 @@ export default function SliderPage() {
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="Slider" component={Slider} props={{ label: "Animation speed", defaultValue: 40, range: { minLabel: "Slower", maxLabel: "Faster" } }} />
+      <TryIt fill of="Slider" component={Slider} props={{ label: "Animation speed", defaultValue: 40, range: { minLabel: "Slower", maxLabel: "Faster" } }} />
     </Page>
   );
 }

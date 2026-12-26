@@ -119,11 +119,11 @@ export function Breadcrumb({ items, label = "Breadcrumb", className = "" }: Brea
     <nav aria-label={label} className={"min-w-0 " + className}>
       <ol
         ref={list}
-        className={"flex min-h-control-sm min-w-0 items-center text-small pointer-coarse:min-h-control-md " + (unfolded ? "flex-wrap" : "")}
+        className={"flex min-h-control-sm min-w-0 flex-wrap items-center text-small pointer-coarse:min-h-control-md"}
       >
         {rows.map((row, i) => (
           /* The current page's item may shrink, so it is the one that truncates. */
-          <li key={row.key} className={"flex items-center " + (i === rows.length - 1 ? "min-w-0" : "shrink-0")}>
+          <li key={row.key} className={"flex items-center " + (i === rows.length - 1 ? "min-w-[8ch] flex-[1_1_0%]" : "shrink-0")}>
             {i > 0 && <Slash />}
             {row.node}
           </li>

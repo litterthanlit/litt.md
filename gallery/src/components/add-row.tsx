@@ -108,9 +108,11 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
         type="button"
         onClick={() => setOpen(true)}
         className={
-          "matter-target matter-press matter-press-wide relative flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-4 py-2 text-left text-body font-title text-fg [grid-area:1/1] " +
+          "matter-target matter-press matter-press-wide relative flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-4 in-[[data-material=plain]]:px-0 py-2 text-left text-body font-title text-fg [grid-area:1/1] " +
           /* The list's own rows: the same tint under a pointer and a held finger. */
           "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 " +
+          /* Plain has no fills: the words take a line, as its links do. */
+          "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent in-[[data-material=plain]]:hover:[&>span]:underline in-[[data-material=plain]]:decoration-[color-mix(in_oklab,var(--fg)_30%,var(--canvas))] in-[[data-material=plain]]:decoration-1 in-[[data-material=plain]]:underline-offset-[0.3em] " +
           "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] [-webkit-tap-highlight-color:transparent] " +
           "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
           (open ? "invisible" : "")
@@ -133,7 +135,7 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
           if (!name.trim()) close(false);
         }}
         className={
-          "flex min-h-14 flex-wrap content-center items-center gap-x-3 gap-y-1 px-4 py-1 text-fg [grid-area:1/1] " +
+          "matter-rule flex min-h-14 flex-wrap content-center items-center gap-x-3 gap-y-1 px-4 in-[[data-material=plain]]:px-0 py-1 text-fg [grid-area:1/1] " +
           "bg-[linear-gradient(var(--rule),var(--rule))] bg-[length:100%_var(--rule-w)] bg-bottom bg-no-repeat [--rule:var(--focus)] [--rule-w:0px] " +
           "has-[input:focus-visible]:[--rule-w:var(--focus-width)] has-[input[aria-invalid=true]]:[--rule:var(--danger)] has-[input[aria-invalid=true]]:[--rule-w:var(--focus-width)] " +
           /* Forced colors drops the gradient, so the line becomes a real outline round the row. */
@@ -168,7 +170,7 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
           Add
         </Button>
       </div>
-      <div className="grid px-4 pt-2 pb-1 text-small text-fg-muted">
+      <div className="grid px-4 in-[[data-material=plain]]:px-0 pt-2 pb-1 text-small text-fg-muted">
         {hint && empty && <p className={cell + (open ? "invisible" : "")}>{hint}</p>}
         <p id={keysId} className={cell + (open && !why ? "" : "invisible")}>
           {KEYS}

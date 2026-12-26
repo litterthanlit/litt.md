@@ -11,28 +11,28 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["press"],
   summary:
-    "A note in the page flow. The message leads: one sentence in ink, with a status mark on its left and no box around it. A grey second line only when it adds something, and at most one action, a text button on the sentence's line. Only the mark takes the status colour, and a warning or an error is announced once. Nothing about it moves.",
+    "A note in the page flow. The message leads: one sentence in ink, with a status mark on its left and no box around it. A grey second line only when it adds something, and at most one action, a text button on the sentence's line. Only the mark takes the status color, and a warning or an error is announced once. Nothing about it moves.",
   tiers: [],
 };
 
 export const docs: PageDocs = {
   components: ["callout"],
   exports: ["Callout"],
-  usage: `import { Callout } from "@/components/callout";
+  usage: `import { useState } from "react";
+import { Callout } from "@/components/callout";
 
-// Information: a mark and one sentence. It is a note and is not announced.
-<Callout title="Invoices now round after tax." />
+const [news, setNews] = useState(true);
 
 // A warning with one thing to do: a text button on the sentence's line.
-<Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: openBilling }} />
+<Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => console.log("billing") }} />
 
 // An error, with a grey second line that adds something. It is announced as it appears.
 <Callout tone="danger" title="The last deploy failed.">
   The build couldn't find the Geist font file.
 </Callout>
 
-// A quiet × at the end of the line. The callout does not hide itself.
-<Callout title="Preview links now last a month." onDismiss={() => setOpen(false)} />`,
+// Information, with a quiet × at the end of the line. The callout does not hide itself.
+{news && <Callout title="Preview links now last a month." onDismiss={() => setNews(false)} />}`,
   use: [
     "A note belongs in the page, next to the thing it is about, and the reader can carry on without it.",
     "There is one thing to do about it, and the sentence says why. Put it in action, as words.",
@@ -52,7 +52,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Information is a note and is not announced. A success or a warning is a polite status and an error an alert, so a callout that appears after something the person did is said once as it arrives.",
-    "Colour is never the only signal. A tone adds a hidden \"Success: \", \"Warning: \" or \"Error: \" before the sentence, and the mark is hidden from assistive tech.",
+    "Color is never the only signal. A tone adds a hidden \"Success: \", \"Warning: \" or \"Error: \" before the sentence, and the mark is hidden from assistive tech.",
     "The status marks reach 3:1 as an icon on the page in light and dark, and the words are in fg and fg-subtle, which reach 4.5:1.",
     "The action is a real button, words alone until it is hovered or focused, 32px tall under a mouse and 44px on a touch screen as its own box.",
     "The × is named \"Dismiss\" and the sentence, so two of them on a page are told apart. It grows to 44px on a coarse pointer. Remove the callout in the handler, and if focus was on the ×, move it somewhere sensible.",
@@ -62,7 +62,7 @@ export const docs: PageDocs = {
 
 function TonesDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-5">
+    <div className="grid w-fit max-w-full gap-5">
       <Callout title="Invoices now round after tax." />
       <Callout tone="success" title="atelier-nord.com is live." />
       <Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => {} }} />
@@ -73,12 +73,12 @@ function TonesDemo() {
   );
 }
 
-function RenewalDemo() {
+function RenewalDemo({ tone = "warning" }: { tone?: "neutral" | "warning" }) {
   const [open, setOpen] = useState(true);
   if (!open) return <p className="text-small text-fg-subtle">Dismissed. The callout is gone from the page.</p>;
   return (
-    <div className="w-full max-w-xl">
-      <Callout tone="warning" title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setOpen(false)}>
+    <div className="w-fit max-w-full">
+      <Callout tone={tone} title="Your plan renews on 4 November." action={{ label: "Manage plan", onClick: () => {} }} onDismiss={() => setOpen(false)}>
         Switch to monthly billing before then if the studio is slowing down.
       </Callout>
     </div>
@@ -89,7 +89,7 @@ function ArriveDemo() {
   const [failed, setFailed] = useState(false);
   const deploy = useRef<HTMLButtonElement>(null);
   return (
-    <div className="grid w-full max-w-xl justify-items-start gap-4">
+    <div className="grid w-full max-w-xl justify-items-center gap-4">
       <Button ref={deploy} size="sm" onClick={() => setFailed(true)}>
         Deploy
       </Button>
@@ -116,7 +116,7 @@ function ArriveDemo() {
 
 function RecorderTonesDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-5">
+    <div className="grid w-fit max-w-full gap-5">
       <Callout title="Links to a take expire after a week." />
       <Callout tone="success" title="take_04.wav is backed up." />
       <Callout tone="warning" title="Card A has twelve minutes left." action={{ label: "Switch to card B", onClick: () => {} }} />
@@ -131,7 +131,7 @@ function FormatCardDemo() {
   const [open, setOpen] = useState(true);
   if (!open) return <p className="text-small text-fg-subtle">Dismissed. The callout is gone from the page.</p>;
   return (
-    <div className="w-full max-w-xl">
+    <div className="w-fit max-w-full">
       <Callout tone="warning" title="Card B was last formatted a month ago." action={{ label: "Format card", onClick: () => {} }} onDismiss={() => setOpen(false)}>
         Its takes are in the library, so it can start clean before the next shoot day.
       </Callout>
@@ -143,7 +143,7 @@ function FormatCardDemo() {
 
 function SiteTonesDemo() {
   return (
-    <div className="grid w-full max-w-xl gap-5">
+    <div className="grid w-fit max-w-full gap-5">
       <Callout title="Pictures now load as you scroll." />
       <Callout tone="success" title="Issue fourteen is scheduled for Friday." />
       <Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => {} }} />
@@ -159,51 +159,56 @@ export default function CalloutPage() {
   return (
     <Page meta={meta} docs={docs}>
       <Stage
-        title="The four tones"
-        align="start"
-        code="TonesDemo"
-        byWorld={{
-          flat: { demo: <SiteTonesDemo />, code: "SiteTonesDemo" },
-          device: { demo: <RecorderTonesDemo />, code: "RecorderTonesDemo" },
-        }}
-        caption="No box: a status mark on the left, then one sentence in ink. Only the mark takes the status colour. A grey second line shows only when it adds something, and the one action is a text button on the sentence's line."
-      >
-        <TonesDemo />
-      </Stage>
-
-      <Stage
         title="An action and a ×"
-        align="start"
         code="RenewalDemo"
         byWorld={{
           device: {
             demo: (
-              <div key={renewalKey} className="w-full">
+              <div key={renewalKey} className="grid w-full justify-items-center">
                 <FormatCardDemo />
               </div>
             ),
             code: "FormatCardDemo",
+          },
+          /* A renewal goes ahead by itself, and Matte keeps yellow for what needs you. */
+          matte: {
+            demo: (
+              <div key={renewalKey} className="grid w-full justify-items-center">
+                <RenewalDemo tone="neutral" />
+              </div>
+            ),
           },
         }}
         onReplay={showRenewal}
         replayLabel="Show again"
         caption="The action sits at the end of the sentence, and a quiet × at the end of the line. Closing calls your handler and the callout unmounts at once, with no exit. On a phone both grow to 44px."
       >
-        <div key={renewalKey} className="w-full">
+        <div key={renewalKey} className="grid w-full justify-items-center">
           <RenewalDemo />
         </div>
       </Stage>
 
       <Stage
+        title="The four tones"
+        code="TonesDemo"
+        byWorld={{
+          flat: { demo: <SiteTonesDemo />, code: "SiteTonesDemo" },
+          device: { demo: <RecorderTonesDemo />, code: "RecorderTonesDemo" },
+        }}
+        caption="No box: a status mark on the left, then one sentence in ink. Only the mark takes the status color. A grey second line shows only when it adds something, and the one action is a text button on the sentence's line."
+      >
+        <TonesDemo />
+      </Stage>
+
+      <Stage
         title="Said once"
-        align="start"
         code="ArriveDemo"
         caption="Press Deploy: the error appears under it and a screen reader hears it once, as an alert. A warning is said politely; information is not said at all."
       >
         <ArriveDemo />
       </Stage>
 
-      <TryIt of="Callout" component={Callout} props={{ title: "The deploy to atelier-nord.com is queued.", children: "It starts when the build for Marlow Labs finishes." }} controls={["title", "tone"]} />
+      <TryIt of="Callout" component={Callout} props={{ tone: "warning", title: "Your card expires on 31 January.", children: "Add a new one before then to keep atelier-nord.com live." }} controls={["title", "tone"]} />
     </Page>
   );
 }

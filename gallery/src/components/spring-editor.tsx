@@ -304,7 +304,7 @@ export function SpringEditor({
 
   return (
     <div className={["grid gap-2", className].join(" ")}>
-      <div className="flex items-baseline justify-between gap-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <span id={labelId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
           {label}
         </span>

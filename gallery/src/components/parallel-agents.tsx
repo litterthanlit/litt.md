@@ -8,28 +8,37 @@
  *   the name in ink, what it is doing in grey. With nothing asking, the whole crew is one line ("Four agents working")
  *   that opens to the rows. One agent alone is just its row. Counts are said in words.
  * - No clocks and no elapsed times: a row has no time. When something happened belongs to your history, not the row.
- * - The contract reads the crew once (who asks, who else, the summary line, the focus that follows an answer, the tasks done,
- *   the head's state) into ParallelAgentsBodyProps and renders the body the material picks (byWorld): Depth's paper
- *   (worlds/flat/parallel-agents.tsx), Press's raised card (here), Device's channel strip and Rack's hue-coded modules. Heat and
- *   Plain draw Press's. The bars and the tasks done belong to those worlds: an agent's `progress` feeds them and Depth
- *   leaves it out. Only Depth draws Deny and Allow so far; the other worlds say what an agent asks and wait for a world pass.
+ * - The contract reads the crew once (who asks, who else, the summary line, the focus that follows an answer) into
+ *   ParallelAgentsBodyProps and renders the body the material picks (byWorld): Depth's paper
+ *   (worlds/flat/parallel-agents.tsx), Heat's slab, Plain's ruled document, and CalmCrew (here) as Press's raised card,
+ *   straight on Device's body and as Rack's one outlined panel. No world draws a bar, a figure or a head.
+ * - Press, Device and Rack show Deny and Allow only when there is an `onAnswer` to call; without one an agent that asks
+ *   says its question (or its line).
  * - Controlled: pass each agent's state and line; it never moves on its own.
  * - Semantics: a group named "Crew". A decision, and an agent that finishes or fails, is said once in a polite status. After
  *   an answer focus goes to the next agent that asks, else to the summary line, so it never drops to the body.
  */
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
-import { URGENCY, crewLabel, type AgentAnswer, type CrewRow, type CrewState } from "@/components/agent-crew";
+import { Button } from "@/components/button";
+import { CheckCircleIcon, ChevronRightIcon, StatusIcon, StopIcon, XCircleIcon } from "@/components/icons";
+import { AgentMark } from "@/components/agent-mark";
+import { STATE_WORD, URGENCY, crewAgentId, crewLabel, type AgentAnswer, type CrewAgent, type CrewRow, type CrewState } from "@/components/agent-crew";
 import { ParallelAgentsFlatBody } from "@/worlds/flat/parallel-agents";
+import { ParallelAgentsMatteBody } from "@/worlds/matte/parallel-agents";
 import { ParallelAgentsDeviceBody } from "@/worlds/device/parallel-agents";
 import { ParallelAgentsRackBody } from "@/worlds/rack/parallel-agents";
+import { ParallelAgentsHeatBody } from "@/worlds/heat/parallel-agents";
+import { ParallelAgentsPlainBody } from "@/worlds/plain/parallel-agents";
 
 /** One agent of the crew: who it is, where it is, what it is doing, and what it asks while it waits. */
-export type ParallelAgent = CrewRow & {
-  /** How far along, from 0 to 1, for the worlds that draw a bar. Left out, a done agent is full and the rest are empty. */
-  progress?: number;
-};
+export type ParallelAgent = CrewRow;
+
+/** A crew agent's own mark, small, beside its words in another part. */
+export function CrewMark({ agent, size, className }: { agent: CrewAgent; size: number; className?: string }) {
+  return <AgentMark agent={crewAgentId(agent)} size={size} decorative className={className} />;
+}
 
 export type ParallelAgentsProps = {
   /** The agents, in any order. The ones that ask come first, oldest first (the order you pass them), the rest by urgency. */
@@ -53,26 +62,16 @@ export type CrewRoster = {
   rowRef: (name: string) => (el: HTMLElement | null) => void;
   /** The ref for the summary line's button (or a lone agent's row), where focus lands when nothing else asks. */
   anchorRef: RefObject<HTMLElement | null>;
+  /** Whether the caller takes answers (`onAnswer`). */
+  answerable: boolean;
   /** Called by Deny and Allow. */
   answer: (agent: CrewRow, answer: AgentAnswer) => void;
 };
 
-/** What a world's body gets: the agents with their progress read, the crew's state, and the roster. */
+/** What a world's body gets: the roster, and the caller's classes. */
 export type ParallelAgentsBodyProps = {
   className?: string;
-  /** The agents in the order they were passed, each with its progress. */
-  agents: (ParallelAgent & { progress: number })[];
-  /** Tasks done so far. */
-  done: number;
-  /** Tasks in all. */
-  total: number;
-  /** The agents at work. */
-  working: ParallelAgent[];
-  /** The head's state, from the agents'. */
-  head: CrewState;
-  /** The polite status for the bar worlds: tasks done. */
-  said: string;
-  /** Who asks and who else, with the answer and the focus, for the worlds that draw the crew as rows. */
+  /** Who asks and who else, with the answer and the focus. */
   roster: CrewRoster;
 };
 
@@ -95,14 +94,10 @@ export function crewSummary(rows: CrewRow[], noun: "agents" | "others"): string 
 }
 
 /** A crew of agents, the one that needs you first, with its question and Deny and Allow inline. */
-export function ParallelAgents({ agents: given, onAnswer, className = "" }: ParallelAgentsProps) {
-  const roster = useCrewRoster(given, onAnswer);
-  const agents = given.map((m) => ({ ...m, progress: m.progress ?? (m.state === "done" ? 1 : 0) }));
-  const working = agents.filter((m) => m.state === "working");
-  const done = agents.filter((m) => m.state === "done").length;
-  const head: CrewState = working.length ? "working" : done === agents.length && agents.length > 0 ? "done" : agents.some((m) => m.state === "waiting") ? "waiting" : "queued";
-  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody });
-  return <Body className={className} agents={agents} done={done} total={agents.length} working={working} head={head} said={`${done} of ${agents.length} tasks done`} roster={roster} />;
+export function ParallelAgents({ agents, onAnswer, className = "" }: ParallelAgentsProps) {
+  const roster = useCrewRoster(agents, onAnswer);
+  const Body = byWorld(useMaterial(), { press: ParallelAgentsPressBody, flat: ParallelAgentsFlatBody, matte: ParallelAgentsMatteBody, device: ParallelAgentsDeviceBody, rack: ParallelAgentsRackBody, heat: ParallelAgentsHeatBody, plain: ParallelAgentsPlainBody });
+  return <Body className={className} roster={roster} />;
 }
 
 /** The crew read once: who asks (oldest first), who else (by urgency), the summary line, the answer and the focus that follows it. */
@@ -110,7 +105,8 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
   const [said, setSaid] = useState("");
   const rows = useRef(new Map<string, HTMLElement>());
   const anchorRef = useRef<HTMLElement | null>(null);
-  const focusAfter = useRef(false);
+  const focusAfter = useRef<string | null>(null);
+  const left = useRef<HTMLElement | undefined>(undefined);
   const seen = useRef<Map<string, CrewState> | null>(null);
   const asking = agents.filter((a) => a.state === "waiting");
   const others = agents.filter((a) => a.state !== "waiting").sort((a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state));
@@ -118,7 +114,8 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
 
   const answer = (a: CrewRow, ans: AgentAnswer) => {
     setSaid(`${crewLabel(a)}: ${ans === "allow" ? "allowed" : "denied"}`);
-    focusAfter.current = true;
+    focusAfter.current = a.name;
+    left.current = rows.current.get(a.name);
     onAnswer?.(a, ans);
   };
   /* An agent that finishes or fails is said once. Nothing is said for the first crew, or for an agent that was already there. */
@@ -131,8 +128,12 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
   });
   /* The answered agent leaves the asking stack; focus goes to the next that asks, else to the summary line, never the body. */
   useEffect(() => {
-    if (!focusAfter.current) return;
-    focusAfter.current = false;
+    /* A caller may take a while to move the agent on: wait for it, or the focus would go to a row about to leave. */
+    if (focusAfter.current === null || asking.some((a) => a.name === focusAfter.current)) return;
+    focusAfter.current = null;
+    /* You may have gone on to something else meanwhile: then your focus is left alone. */
+    const on = document.activeElement;
+    if (on && on !== document.body && !left.current?.contains(on)) return;
     const next = asking[0] && rows.current.get(asking[0].name);
     (next ?? anchorRef.current)?.focus();
   });
@@ -140,43 +141,128 @@ function useCrewRoster(agents: CrewRow[], onAnswer?: (agent: CrewRow, answer: Ag
     if (el) rows.current.set(name, el);
     else rows.current.delete(name);
   };
-  return { asking, others, summary, said, rowRef, anchorRef, answer };
+  return { asking, others, summary, said, rowRef, anchorRef, answerable: Boolean(onAnswer), answer };
 }
 
-/** Press: a raised card, a row per agent with a bar, and the tasks done in the footer. */
-function ParallelAgentsPressBody({ agents, done, total, head, said, className = "" }: ParallelAgentsBodyProps) {
+/** Where one world's calm crew differs: its surface and its spacing. */
+export type CalmCrewSkin = {
+  /** The surface: Press's raised card, nothing on Device, Rack's outlined panel. */
+  box: string;
+  /** The padding of one asking agent. */
+  ask: string;
+  /** The hairline over the fold, when an agent asks above it. */
+  rule: string;
+  /** The fold's padding. */
+  fold: string;
+  /** The padding of one quiet row. */
+  row: string;
+  /** A world that shows its states: the text colour of the working mark, and the asking agent's mark drawn waiting. Without it, grey and at rest. */
+  now?: string;
+};
+
+/* A queued ring, a half disc at work, a green check, a square, a red cross. Still: nothing here moves at rest. */
+function CalmMark({ state, world, now }: { state: CrewState; world?: string; now?: string }) {
+  const cls = "shrink-0 forced-colors:text-[CanvasText] ";
+  /* Press marks a crew as it marks a plan's steps: the same green disc and blue half. */
+  if (world === "press" && (state === "done" || state === "working"))
+    return <StatusIcon status={state === "done" ? "done" : "running"} size={14} aria-hidden="true" className={cls + (state === "done" ? "text-done-mark" : "text-now-mark")} />;
+  if (state === "done") return <CheckCircleIcon size={14} aria-hidden="true" className={cls + "text-success-mark"} />;
+  if (state === "failed") return <XCircleIcon size={14} aria-hidden="true" className={cls + "text-danger-mark"} />;
+  if (state === "stopped") return <StopIcon size={14} aria-hidden="true" className={cls + "text-fg-subtle"} />;
+  return <StatusIcon status={state === "working" ? "running" : "pending"} size={14} aria-hidden="true" className={cls + ((state === "working" && now) || "text-fg-subtle")} />;
+}
+
+/* The mark, the name in ink and what it is doing in grey at the far end, on its own line when the two do not fit. */
+function CalmRow({ agent, className, world, now }: { agent: CrewRow; className: string; world?: string; now?: string }) {
   return (
-    <div role="group" aria-label="Crew" data-body="press" className={"matter-raised grid w-full max-w-md min-w-0 gap-1 py-2 text-fg " + className}>
-      <div className="flex min-w-0 items-baseline justify-between gap-3 px-4 pt-2 pb-1">
-        <span className="min-w-0 truncate text-body font-title">Crew</span>
-        <span className="shrink-0 text-small text-fg-muted">{STATE_WORD[head]}</span>
-      </div>
-      <ul className="m-0 list-none p-0">
-        {agents.map((m) => (
-          <li key={m.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5 border-line px-4 py-2.5 not-first:border-t">
-            <span className="grid min-w-0 text-body">
-              <span className="font-title">{crewLabel(m)}</span>
-              {m.line && <span className="text-small text-fg-muted">{m.line}</span>}
-            </span>
-            <span className="text-small text-fg-muted">{STATE_WORD[m.state]}</span>
-            <span
-              role="progressbar"
-              aria-label={crewLabel(m)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(m.progress * 100)}
-              className="col-span-2 h-1.5 overflow-hidden rounded-pill bg-cut forced-colors:border"
-            >
-              <span className="block h-full origin-left rounded-pill bg-fg forced-colors:bg-[CanvasText]" style={{ transform: `scaleX(${Math.max(0, Math.min(1, m.progress))})` }} />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex items-center gap-3 border-t border-line px-4 pt-3 pb-2">
-        <span className="text-body text-fg-muted tabular-nums">
-          {done} of {total} tasks done
+    <li data-state={agent.state} className={"grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-2.5 " + className}>
+      <span aria-hidden="true" className="grid h-6 place-items-center">
+        <CalmMark state={agent.state} world={world} now={now} />
+      </span>
+      <span className="flex min-h-6 min-w-0 flex-wrap items-center justify-between gap-x-3">
+        <span className="min-w-0 text-body wrap-anywhere">
+          {crewLabel(agent)}
+          <span className="sr-only">, {STATE_WORD[agent.state]}</span>
         </span>
-      </div>
+        <span className="min-w-0 text-small text-fg-muted wrap-anywhere">{agent.line}</span>
+      </span>
+    </li>
+  );
+}
+
+const FOCUS = "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
+
+/** The calm crew Press, Device and Rack share: what needs you first, the rest folded into one grey line. */
+export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgentsBodyProps & { world: "press" | "device" | "rack"; skin: CalmCrewSkin }) {
+  const { asking, others, summary, said, rowRef, anchorRef, answerable, answer } = roster;
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const alone = asking.length === 0 && others.length === 1;
+  const fold = others.length > 0 && !alone;
+  return (
+    <div role="group" aria-label="Crew" data-body={world} className={"grid w-full max-w-md min-w-0 text-fg " + skin.box + " " + className}>
+      {asking.map((a, i) => (
+        <div
+          role="group"
+          key={a.name}
+          ref={rowRef(a.name)}
+          tabIndex={-1}
+          data-state="waiting"
+          data-answer=""
+          aria-labelledby={`${listId}-ask-${i}`}
+          className={"grid min-w-0 gap-4 not-first:border-t not-first:border-line " + FOCUS + " " + skin.ask}
+        >
+          <div className="grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-x-2.5">
+            <span className="grid h-6 place-items-center">
+              <AgentMark agent={crewAgentId(a)} size={24} state={skin.now ? "waiting" : "idle"} decorative />
+            </span>
+            <span id={`${listId}-ask-${i}`} className="min-w-0 text-body wrap-anywhere">
+              <span className="font-title">{crewLabel(a)}</span> {a.question ?? a.line}
+              <span className="sr-only">, {STATE_WORD.waiting}</span>
+            </span>
+          </div>
+          {answerable && (
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} onClick={() => answer(a, "deny")}>
+                Deny
+              </Button>
+              <Button size="sm" variant={i === 0 ? "primary" : "secondary"} type="button" aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
+                Allow
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {alone && (
+        <ul ref={(el) => void (anchorRef.current = el)} tabIndex={-1} aria-label="Agents" className={"m-0 grid list-none p-0 pt-3 " + FOCUS}>
+          <CalmRow agent={others[0]!} now={skin.now} className={skin.row} world={world} />
+        </ul>
+      )}
+
+      {fold && (
+        <div className={"grid min-w-0 " + (asking.length ? skin.rule : "")}>
+          <button
+            ref={(el) => void (anchorRef.current = el)}
+            type="button"
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => setOpen((v) => !v)}
+            className={"flex min-h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-control text-start text-small text-fg-muted matter-press hover:text-fg " + FOCUS + " " + skin.fold}
+          >
+            <span className="grid w-6 shrink-0 place-items-center">
+              <ChevronRightIcon size={12} aria-hidden="true" className={open ? "rotate-90" : ""} />
+            </span>
+            <span className="min-w-0">{summary}</span>
+          </button>
+          <ul id={listId} aria-label="Agents" hidden={!open} className="m-0 list-none p-0">
+            {others.map((a) => (
+              <CalmRow key={a.name} agent={a} now={skin.now} className={skin.row} world={world} />
+            ))}
+          </ul>
+        </div>
+      )}
+
       <span role="status" className="sr-only">
         {said}
       </span>
@@ -184,4 +270,10 @@ function ParallelAgentsPressBody({ agents, done, total, head, said, className = 
   );
 }
 
-const STATE_WORD: Record<CrewState, string> = { queued: "Queued", working: "Working", waiting: "Needs you", done: "Done", stopped: "Stopped", failed: "Didn't finish" };
+/* The card's lift is a shadow, which forced colours drop, so the edge is drawn there. */
+const PRESS: CalmCrewSkin = { box: "matter-raised forced-colors:border", ask: "p-4", rule: "border-t border-line", fold: "px-4 py-3", row: "px-4 pb-3" };
+
+/** Press: the calm crew on a raised card. */
+function ParallelAgentsPressBody(props: ParallelAgentsBodyProps) {
+  return <CalmCrew {...props} world="press" skin={PRESS} />;
+}

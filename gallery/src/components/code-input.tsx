@@ -17,9 +17,10 @@
  *   worlds/flat/code-input.tsx is Depth's (and Matte's), and Device, Rack and Heat draw their own.
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { CodeInputPlainBody } from "@/worlds/plain/code-input";
 import { byWorld, useMaterial } from "@/motion";
-import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
-import { FieldFrame } from "@/components/input";
+import { CheckCircleIcon } from "@/components/icons";
+import { FieldErrorWords, FieldFrame } from "@/components/input";
 import { CodeInputDeviceBody } from "@/worlds/device/code-input";
 import { CodeInputFlatBody } from "@/worlds/flat/code-input";
 import { CodeInputHeatBody } from "@/worlds/heat/code-input";
@@ -79,15 +80,17 @@ export type CodeInputBodyProps = {
 /** Press: each cell a cut, its line and shade, with no plate round them. */
 function PressBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div aria-hidden="true" data-body="press" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="press" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
         return (
           <span
             key={i}
+            data-current={current || undefined}
+            data-error-cell={error || undefined}
             className={
-              "grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 tabular-nums font-label " +
+              "matter-edge grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 tabular-nums font-label " +
               "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border " +
               /* Forced colors drop the ring (a box-shadow), so the current cell takes an outline there. */
               (current ? "forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight] " : "") +
@@ -110,7 +113,7 @@ function PressBody({ length, code, at, focused, disabled, error, selected, verif
                   "px-1 leading-7 " +
                   /* status-ok: the field's verified state */
                   (verified ? "text-success " : "") +
-                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
+                  (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_24%,transparent)] in-[[data-material=matte]]:bg-[color-mix(in_oklab,var(--matte-focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
                 }
               >
                 {char}
@@ -141,7 +144,7 @@ export function CodeInput({
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: CodeInputProps) {
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: CodeInputFlatBody, device: CodeInputDeviceBody, rack: CodeInputRackBody, heat: CodeInputHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: CodeInputFlatBody, device: CodeInputDeviceBody, rack: CodeInputRackBody, heat: CodeInputHeatBody, plain: CodeInputPlainBody });
   const uid = useId();
   const id = idProp ?? `${uid}-input`;
   const noteId = `${uid}-note`;
@@ -272,9 +275,8 @@ export function CodeInput({
             />
           </div>
           <p id={noteId} role="status" className={"flex min-h-5 items-center gap-2 text-small in-[[data-material=flat]]:px-0.5 " + (wrong ? "text-danger" : "text-fg-subtle")}>
-            {wrong && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
             {verified && <CheckCircleIcon size={16} aria-hidden="true" className="shrink-0 text-success-mark" />}
-            {wrong ? <span className="min-w-0">{problem}</span> : verified ? <span>Verified.</span> : null}
+            {wrong ? <FieldErrorWords mark>{problem}</FieldErrorWords> : verified ? <span>Verified.</span> : null}
           </p>
         </div>
       </FieldFrame>

@@ -23,12 +23,13 @@ export const docs: PageDocs = {
   exports: ["CodeInput"],
   usage: `import { CodeInput } from "@/components/code-input";
 
+const verify = async (code: string) => code === "123456"; // your server's check
+
 <CodeInput
   label="Enter the code we sent to ana@ink.studio"
   onComplete={async (code) => {
     try {
-      const { ok } = await verify(code);
-      return ok ? true : "That code didn't match. Type it again.";
+      return (await verify(code)) ? true : "That code didn't match. Type it again.";
     } catch {
       return "We couldn't check that. Paste or type it again.";
     }
@@ -130,9 +131,9 @@ export const study: PageStudy = {
 function SignInDemo() {
   const [round, setRound] = useState(0);
   return (
-    <div className="grid w-full max-w-sm justify-items-start gap-4">
+    <div className="grid w-fit max-w-full justify-items-start gap-4">
       <CodeInput key={round} className="w-full" label="Enter the code we sent to ana@ink.studio" onComplete={verify} />
-      <Button size="sm" variant="ghost" onClick={() => setRound((r) => r + 1)}>
+      <Button size="sm" variant="ghost" className="-ml-3" onClick={() => setRound((r) => r + 1)}>
         Send a new code
       </Button>
     </div>
@@ -141,7 +142,7 @@ function SignInDemo() {
 
 function PairingDemo() {
   return (
-    <div className="w-full max-w-sm">
+    <div className="w-fit max-w-full">
       <CodeInput label="Enter the four digits on the meeting room screen" length={4} onComplete={(code) => (code === "0412" ? true : "No screen shows that code. Check it and type it again.")} />
     </div>
   );
@@ -153,7 +154,6 @@ export default function CodeInputPage() {
       <Stage
         title="Sign in with a code"
         tier="instant"
-        align="start"
         code="SignInDemo"
         caption={`Type or paste six digits; "424 242" pastes as 424242. The sixth checks the code. The right one here is ${RIGHT}. Any other says so and stays selected, so typing again replaces it.`}
       >
@@ -163,14 +163,13 @@ export default function CodeInputPage() {
       <Stage
         title="A shorter code"
         tier="instant"
-        align="start"
         code="PairingDemo"
         caption="Four digits, answered at once. The right one is 0412."
       >
         <PairingDemo />
       </Stage>
 
-      <TryIt of="CodeInput" component={CodeInput} props={{ label: "Sign-in code" }} controls={["label", "length", "disabled"]} />
+      <TryIt of="CodeInput" component={CodeInput} props={{ label: "Enter the code we sent to ana@ink.studio" }} controls={["label", "length", "disabled"]} />
     </Page>
   );
 }

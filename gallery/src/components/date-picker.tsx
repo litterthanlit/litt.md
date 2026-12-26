@@ -15,7 +15,7 @@
  *   not this year; a range is "Fri 3 Oct to Fri 17 Oct"), never a format hint. Typing a date in any common form works
  *   ("jan 20", "20 Jan 2027", "20/1", "2027-01-20", "tomorrow"; a range is two of them with "to" between), read when
  *   the field is left or Enter is pressed. A date it cannot read, or a day that cannot be picked, puts the field back to
- *   the last date and says why on the note line under it ("From Mon 21 Dec", "Try a date like 14 Jan"), with the danger
+ *   the last date and says why on the note line under it ("Pick Mon 21 Dec or later", "Try a date like 14 Jan"), with the danger
  *   mark, once in a polite status too. A grey calendar button at the field's start opens the calendar, as do ↓ and
  *   Alt+↓ in the field.
  * - Calendar: the month and year, previous and next as icon-only ghost buttons, weekday names in grey, and six weeks of
@@ -51,11 +51,13 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
-import { useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
-import { FieldFrame, Input } from "@/components/input";
+import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
 
 /* ------------------------------------------------------------- date math */
@@ -199,9 +201,11 @@ const FILLER = new Set(["the", "of", "on"]);
 /**
  * A day typed in any common form, as YYYY-MM-DD, or null when it cannot be read: "today", "tomorrow", "yesterday",
  * "2027-01-20", "20/1", "20.1.27", "20 jan", "jan 20", "Tue 20 January 2027", "20th Jan". Numbers put the day first,
- * as en-GB writes them. With no year it is this year.
+ * as en-GB writes them. With no year it is the next such day from today that min and max allow, else the last one
+ * before today; pass `from` to count from another day, as a range's end does from its start. Pass `year` to read such a
+ * day in that year instead (the year of the value the field shows), when min, max and `from` allow it.
  */
-export function parseDay(text: string, today: string): string | null {
+export function parseDay(text: string, today: string, { min, max, from = today, year: shown }: { min?: string; max?: string; from?: string; year?: number } = {}): string | null {
   const s = text.trim().toLowerCase().replace(/,/g, " ").replace(/(\d)(st|nd|rd|th)\b/g, "$1");
   if (!s) return null;
   if (s === "today") return today;
@@ -209,10 +213,24 @@ export function parseDay(text: string, today: string): string | null {
   if (s === "yesterday") return addDays(today, -1);
   if (ISO.test(s)) return isDate(s) ? s : null;
   const year0 = Number(today.slice(0, 4));
-  const day = (d: number, m: number, y?: number) => {
-    const full = y === undefined ? year0 : y < 100 ? 2000 + y : y;
-    const iso = `${pad(full, 4)}-${pad(m)}-${pad(d)}`;
-    return isDate(iso) ? iso : null;
+  const day = (d: number, m: number, y?: number): string | null => {
+    const at = (full: number) => `${pad(full, 4)}-${pad(m)}-${pad(d)}`;
+    if (y !== undefined) {
+      const iso = at(y < 100 ? 2000 + y : y);
+      return isDate(iso) ? iso : null;
+    }
+    if (shown !== undefined) {
+      const iso = at(shown);
+      if (isDate(iso) && (!min || iso >= min) && (!max || iso <= max) && (from === today || iso >= from)) return iso;
+    }
+    /* Eight years each way, so 29 February finds a leap year. */
+    const real = Array.from({ length: 17 }, (_, i) => at(year0 - 8 + i)).filter(isDate);
+    const fits = real.filter((iso) => (!min || iso >= min) && (!max || iso <= max));
+    const next = fits.find((iso) => iso >= from);
+    if (next) return next;
+    /* Nothing ahead: a field for past days takes the last one. A range's end never goes back before its start. */
+    const last = from === today ? fits.filter((iso) => iso < from).pop() : undefined;
+    return last ?? real.find((iso) => iso >= from) ?? null;
   };
   const numeric = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?$/.exec(s);
   if (numeric) return day(Number(numeric[1]), Number(numeric[2]), numeric[3] ? Number(numeric[3]) : undefined);
@@ -230,13 +248,21 @@ export function parseDay(text: string, today: string): string | null {
 }
 
 /** What is typed in the field read as a value: one day, or in a range two days with "to" (or a dash) between. */
-function parseTyped(text: string, range: boolean, today: string): { start: string; end: string } | null {
+function parseTyped(text: string, range: boolean, today: string, limits: { min?: string; max?: string }, shown: { start?: string | null; end?: string | null }): { start: string; end: string } | null {
+  const yearOf = (date: string | null | undefined) => (date ? Number(date.slice(0, 4)) : undefined);
   const parts = range ? text.split(/\s+(?:to|until|-|–|—)\s+|\s*[–—]\s*/i) : [text];
   if (parts.length > 2) return null;
-  const days = parts.map((p) => parseDay(p, today));
-  if (days.some((d) => !d)) return null;
-  const [a, b = a] = days as string[];
-  return a! <= b! ? { start: a!, end: b! } : { start: b!, end: a! };
+  const a = parseDay(parts[0]!, today, { ...limits, year: yearOf(shown.start) });
+  if (!a) return null;
+  const end = yearOf(shown.end);
+  /* A shown end that falls before the new start belongs to the year after it, which `from` finds. */
+  let b: string | null = a;
+  if (parts.length > 1) {
+    const inShown = parseDay(parts[1]!, today, { ...limits, from: a, year: end });
+    b = inShown && inShown >= a ? inShown : parseDay(parts[1]!, today, { ...limits, from: a });
+  }
+  if (!b) return null;
+  return a <= b ? { start: a, end: b } : { start: b, end: a };
 }
 
 /* ------------------------------------------------------------------ props */
@@ -365,6 +391,7 @@ export function Calendar<M extends CalendarMode = "single">({
   const exit = useExit("responsive");
   const travel = useTravel();
   const titleId = useId();
+  const body = byWorld<string | undefined>(useMaterial(), { press: undefined, heat: "heat" });
 
   const [inner, setInner] = useState<CalendarValue<M> | null>(defaultValue);
   const value = valueProp === undefined ? inner : valueProp;
@@ -514,6 +541,8 @@ export function Calendar<M extends CalendarMode = "single">({
       ref={root}
       role={label ? "group" : undefined}
       aria-label={label}
+      data-hook="calendar"
+      data-body={body}
       className={"grid w-full max-w-max content-start gap-3 " + className}
     >
       {presets && presets.length > 0 && (
@@ -543,12 +572,12 @@ export function Calendar<M extends CalendarMode = "single">({
           })}
         </div>
       )}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {/* The grid's name, and a polite live region, so paging is announced. The animated title is only seen. */}
         <span id={titleId} aria-live="polite" aria-atomic="true" className="sr-only">
           {title}
         </span>
-        <div aria-hidden="true" className="relative min-w-0 flex-1">
+        <div aria-hidden="true" className="relative flex-1">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={month}
@@ -590,9 +619,9 @@ export function Calendar<M extends CalendarMode = "single">({
               key={w.long}
               role="columnheader"
               aria-label={w.long}
-              className="grid h-6 w-full place-items-center text-caption text-fg-subtle"
+              className="@container grid h-6 w-full place-items-center text-caption text-fg-subtle"
             >
-              {w.short}
+              <Weekday name={w.short} />
             </div>
           ))}
         </div>
@@ -613,6 +642,16 @@ export function Calendar<M extends CalendarMode = "single">({
         </div>
       </div>
     </div>
+  );
+}
+
+/** A weekday over its column: two letters where three would run into the next, as with large text on a phone. */
+function Weekday({ name }: { name: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      {name.slice(0, 2)}
+      <span className="hidden @min-[2.75em]:inline">{name.slice(2)}</span>
+    </span>
   );
 }
 
@@ -676,6 +715,7 @@ function DayCell({
   onHover?: (date: string) => void;
 }) {
   const number = FMT.day.format(asUtc(day.date));
+  const heat = byWorld<{ chosen: string } | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
   if (!day.inMonth) {
     /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
        control's is. Depth leaves the cell blank. */
@@ -688,7 +728,7 @@ function DayCell({
     );
   }
   const look = day.filled
-    ? "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
+    ? heat ? heat.chosen : "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
     : day.disabled
       ? "text-fg-disabled"
       : "text-fg " + HOVER;
@@ -724,7 +764,9 @@ const opener =
   "matter-target absolute inset-y-0 start-0 z-10 grid w-11 place-items-center rounded-control text-fg-subtle " +
   "[-webkit-tap-highlight-color:transparent] matter-press " +
   "enabled:cursor-pointer enabled:hover:text-fg data-[state=open]:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
+  /* Plain: the sign ends the line, where a Select has its chevron, so the date starts under its label. */
+  "in-[[data-material=plain]]:start-auto in-[[data-material=plain]]:end-0 in-[[data-material=plain]]:justify-items-end";
 
 /**
  * A form field for a day or a range: the date in words, typed or picked from a Calendar in a popover (a bottom sheet on a
@@ -761,6 +803,8 @@ export function DatePicker<M extends CalendarMode = "single">({
   const noteId = `${id}-note`;
   const picked = readValue(value);
   const text = draft ?? fieldText(value, today) ?? "";
+  /* The month opens under the field, so it lines up with the end that the button is at. */
+  const align = byWorld<"start" | "end">(useMaterial(), { press: "start", plain: "end" });
 
   const set = (next: CalendarValue<M>) => {
     setInner(next);
@@ -778,8 +822,8 @@ export function DatePicker<M extends CalendarMode = "single">({
   /** Why a day cannot be picked, in words, or null when it can. */
   const refuse = (day: string) => {
     const now = today ?? getToday();
-    if (min && day < min) return `From ${inWords(min, now)}`;
-    if (max && day > max) return `Up to ${inWords(max, now)}`;
+    if (min && day < min) return `Pick ${inWords(min, now)} or later`;
+    if (max && day > max) return `Pick ${inWords(max, now)} or earlier`;
     if (isDisabled?.(day)) return `${inWords(day, now)} can't be picked`;
     return null;
   };
@@ -789,7 +833,9 @@ export function DatePicker<M extends CalendarMode = "single">({
     const typed = draft.trim();
     setDraft(null);
     if (!typed) return setNote(null); // empty: back to the last date
-    const read = parseTyped(typed, range, today ?? getToday());
+    /* The words as they stood: reading them again could move a day whose year they leave out. */
+    if (typed === fieldText(value, today)) return setNote(null);
+    const read = parseTyped(typed, range, today ?? getToday(), { min, max }, picked);
     if (!read) return setNote(range ? "Try dates like 3 Oct to 17 Oct" : "Try a date like 14 Jan");
     const why = refuse(read.start) ?? (read.end !== read.start ? refuse(read.end) : null);
     if (why) return setNote(why);
@@ -814,7 +860,7 @@ export function DatePicker<M extends CalendarMode = "single">({
   return (
     <div className={"min-w-0 " + className}>
       <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={note} disabled={disabled}>
-        <div data-date-field="" className="relative">
+        <div data-date-field="" className="relative [--date-start:2.75rem] in-[[data-material=plain]]:[--date-start:0px] in-[[data-material=plain]]:[&_input]:pe-8">
           <Input
             id={id}
             value={text}
@@ -822,7 +868,11 @@ export function DatePicker<M extends CalendarMode = "single">({
               setDraft(t);
               setNote(null);
             }}
-            onBlur={commit}
+            {...selectOnEnter}
+            onBlur={(e) => {
+              selectOnEnter.onBlur(e);
+              commit();
+            }}
             onKeyDown={onKeyDown}
             disabled={disabled}
             required={required}
@@ -831,12 +881,13 @@ export function DatePicker<M extends CalendarMode = "single">({
             placeholder={range ? "Pick or type dates" : "Pick or type a date"}
             aria-invalid={invalid || undefined}
             aria-describedby={[describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined}
-            style={{ paddingInlineStart: "2.75rem" }}
+            style={{ paddingInlineStart: "var(--date-start)" }}
             className="tabular-nums"
           />
           <Popover
             open={open}
             onOpenChange={setOpen}
+            align={align}
             trigger={
               <button type="button" disabled={disabled} aria-label={`Calendar for ${label}`} className={opener}>
                 <CalendarIcon />
@@ -844,7 +895,7 @@ export function DatePicker<M extends CalendarMode = "single">({
             }
           >
             <InPicker value>
-              <Calendar<M> mode={mode} value={value} onValueChange={pick} range={limits} />
+              <Calendar<M> mode={mode} value={value} onValueChange={pick} range={limits} className="mx-auto" />
             </InPicker>
           </Popover>
         </div>
@@ -965,12 +1016,6 @@ function bkMonthWeeks({ year, month }: BkMonth): (string | null)[][] {
   return weeks;
 }
 
-const BK_CIRCLE_NAV =
-  "matter-target relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-pill bg-block text-fg " +
-  "matter-press hover:bg-(--block-hover) " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]";
-
 /** The booking calendar, an option of the date picker: pick an open day, pick a timeslot, confirm on one white paper. */
 export function BookingCalendar({
   title = "Portfolio chat",
@@ -990,6 +1035,10 @@ export function BookingCalendar({
 }: BookingCalendarProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
+  /* Press's keys are square-cornered and 44 high, a chosen one is the ink, as the Calendar's picked day, and Book is its
+     one blue key. Today keeps the Calendar's 1px ring, in a grey that reads on a key by night too. The other worlds that draw this body keep their rounds. */
+  const press = useMaterial() === "press";
+  const picked = "bg-fg text-canvas shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const swap = useTransition("responsive");
@@ -1091,6 +1140,12 @@ export function BookingCalendar({
     [controlledSlot, onSlotChange, selectedDay],
   );
 
+  /* Focus moves before the next key is read: a frame later, a fast arrow would start from the old day. */
+  const focusOn = (day: string) => {
+    flushSync(() => setFocusDay(day));
+    cellRefs.current.get(day)?.focus({ preventScroll: true });
+  };
+
   const stepMonth = (by: number, moveFocus = false) => {
     const next = bkShiftMonth(view, by);
     setView(next);
@@ -1098,10 +1153,7 @@ export function BookingCalendar({
     if (moveFocus) {
       const nextWeeks = bkMonthWeeks(next).flat();
       const target = nextWeeks.find((d): d is string => d !== null && byDate.has(d)) ?? nextWeeks.find((d): d is string => d !== null);
-      if (target) {
-        setFocusDay(target);
-        requestAnimationFrame(() => cellRefs.current.get(target)?.focus({ preventScroll: true }));
-      }
+      if (target) focusOn(target);
     }
   };
 
@@ -1156,8 +1208,7 @@ export function BookingCalendar({
     if (!byDate.has(probe)) return;
     const p = bkParseIso(probe)!;
     if (p.year !== view.year || p.month !== view.month) setView({ year: p.year, month: p.month });
-    setFocusDay(probe);
-    requestAnimationFrame(() => cellRefs.current.get(probe)?.focus({ preventScroll: true }));
+    focusOn(probe);
   };
 
   /* Keyboard on the timeslot radiogroup: arrows wrap through open times. */
@@ -1183,7 +1234,7 @@ export function BookingCalendar({
         aria-labelledby={headingId}
         data-depth-part="booking-calendar"
         data-part={depth ? "paper" : undefined}
-        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5"
+        className="matter-paper rounded-surface bg-surface-1 p-4 text-fg forced-colors:border @md:p-5 max-[26rem]:p-[min(1rem,3vw)]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {booked ? (
@@ -1209,7 +1260,7 @@ export function BookingCalendar({
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
+                <Button
                   ref={(el) => {
                     changeBtnRef.current = el;
                     if (el && pendingFocusRef.current === "booked") {
@@ -1217,13 +1268,12 @@ export function BookingCalendar({
                       el.focus({ preventScroll: true });
                     }
                   }}
-                  type="button"
                   data-part={depth ? "pill" : undefined}
+                  data-hook={depth ? undefined : "booking-change"}
                   onClick={edit}
-                  className="matter-target relative inline-flex h-10 cursor-pointer items-center rounded-pill bg-block px-5 text-small font-label text-fg matter-press hover:bg-(--block-hover) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent]"
                 >
                   Change time
-                </button>
+                </Button>
               </div>
             </motion.div>
           ) : (
@@ -1243,27 +1293,25 @@ export function BookingCalendar({
             >
               {/* Month column */}
               <div className="grid min-w-0 gap-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p id={headingId} data-month="" className="truncate text-body font-label text-fg @md:text-h3">
                       {BK_MONTHS[view.month]} <span className="font-normal text-fg-muted tabular-nums">{view.year}</span>
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button type="button" aria-label="Previous month" disabled={!canPrev} onClick={() => stepMonth(-1)} className={BK_CIRCLE_NAV}>
-                      <ChevronLeftIcon />
-                    </button>
-                    <button type="button" aria-label="Next month" disabled={!canNext} onClick={() => stepMonth(1)} className={BK_CIRCLE_NAV}>
-                      <ChevronRightIcon />
-                    </button>
+                    <Button icon={<ChevronLeftIcon />} size={press ? "md" : "sm"} variant="secondary" aria-label="Previous month" disabled={!canPrev} onClick={() => stepMonth(-1)} />
+                    <Button icon={<ChevronRightIcon />} size={press ? "md" : "sm"} variant="secondary" aria-label="Next month" disabled={!canNext} onClick={() => stepMonth(1)} />
                   </div>
                 </div>
 
                 <div role="grid" aria-label={`${BK_MONTHS[view.month]} ${view.year}`} onKeyDown={onGridKey} className="grid gap-0.5 @md:gap-1">
                   <div role="row" className="grid grid-cols-7 pb-0.5 text-center">
                     {BK_WEEKDAYS.map((w) => (
-                      <span key={w} role="columnheader" className="text-caption font-normal text-fg-subtle">
-                        {w}
+                      <span key={w} role="columnheader" aria-label={w} className="@container text-caption font-normal text-fg-subtle">
+                        {/* One letter where two would run into the next. */}
+                        {w[0]}
+                        <span className="hidden @min-[1.75em]:inline">{w[1]}</span>
                       </span>
                     ))}
                   </div>
@@ -1271,7 +1319,7 @@ export function BookingCalendar({
                     <div key={wi} role="row" className="grid grid-cols-7">
                       {week.map((iso, di) => {
                         if (!iso) {
-                          return <span key={`e-${wi}-${di}`} role="gridcell" aria-hidden="true" className="h-7 @md:h-9" />;
+                          return <span key={`e-${wi}-${di}`} role="gridcell" aria-hidden="true" className={press ? "h-control-md" : "h-7 @md:h-9"} />;
                         }
                         const dayNum = Number(iso.slice(8, 10));
                         const open = byDate.has(iso);
@@ -1293,13 +1341,18 @@ export function BookingCalendar({
                               aria-current={isToday ? "date" : undefined}
                               onClick={() => open && pickDay(iso)}
                               className={
-                                "relative grid size-7 place-items-center rounded-pill text-small tabular-nums matter-press " +
-                                "@md:size-9 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
-                                (chosen
+                                "relative grid w-full place-items-center text-small tabular-nums matter-press " +
+                                (press ? "h-control-md max-w-11 rounded-control focus-visible:z-1 " : "aspect-square max-w-7 rounded-pill in-[[data-material=device]]:rounded-control in-[[data-material=heat]]:rounded-control @md:max-w-9 ") +
+                                "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
+                                (press && chosen
+                                  ? "cursor-pointer font-label " + picked
+                                  : press && open
+                                    ? "cursor-pointer bg-block text-fg hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label shadow-[var(--block-lift),inset_0_0_0_1px_var(--fg-muted)]" : "shadow-(--block-lift)")
+                                    : chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
                                     ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
-                                    : "cursor-default text-fg-disabled")
+                                    : "cursor-default text-fg-disabled" + (press && isToday ? " shadow-[inset_0_0_0_1px_var(--fg-muted)]" : ""))
                               }
                             >
                               {dayNum}
@@ -1349,12 +1402,17 @@ export function BookingCalendar({
                           tabIndex={chosen || (!selectedSlot && idx === 0) ? 0 : -1}
                           onClick={() => pickSlot(s)}
                           className={
-                            "matter-target relative flex h-9 cursor-pointer items-center justify-center rounded-pill px-2 text-small font-label tabular-nums " +
+                            "matter-target relative flex cursor-pointer items-center justify-center px-2 text-small font-label tabular-nums " +
+                            (press ? "h-control-md rounded-control " : "h-9 rounded-pill in-[[data-material=device]]:rounded-control in-[[data-material=heat]]:rounded-control in-[[data-material=matte]]:rounded-control ") +
                             "matter-press " +
                             "@md:px-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
-                            (chosen
+                            (press
+                              ? chosen
+                                ? picked
+                                : "bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]"
+                              : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
-                              : "bg-block text-fg hover:bg-(--block-hover)")
+                              : "bg-block text-fg hover:bg-(--block-hover) in-[[data-material=device]]:shadow-(--key-lift)")
                           }
                         >
                           {s}
@@ -1367,23 +1425,16 @@ export function BookingCalendar({
                 )}
 
                 <div className="grid gap-1.5 pt-1 in-[.flat-stage]:hidden in-[.depth-tile]:hidden">
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    className="w-full justify-center tabular-nums"
                     data-part={depth ? "pill" : undefined}
                     data-book=""
                     disabled={!selectedSlot}
                     onClick={confirm}
-                    className={
-                      "matter-target relative flex h-10 w-full items-center justify-center rounded-pill px-4 text-small font-label tabular-nums " +
-                      "matter-press " +
-                      "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
-                      (selectedSlot
-                        ? "cursor-pointer bg-fg text-canvas hover:opacity-90"
-                        : "cursor-not-allowed bg-block text-fg-disabled")
-                    }
                   >
                     {selectedSlot ? `${actionLabel} ${selectedSlot}` : actionLabel}
-                  </button>
+                  </Button>
                   <p className="truncate text-center text-caption font-normal text-fg-muted">
                     {title}
                     {detail ? ` · ${detail}` : ""}

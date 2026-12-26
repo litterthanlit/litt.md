@@ -33,6 +33,8 @@
  * - Focus: when an input is focus-visible, the thumb gets the 2px focus ring, 2px away. A press focuses the x input
  *   without the ring.
  * - Flat (v1.17): the well is paper on the grey ground with no edge, as a Flat field is; disabled keeps its hairline.
+ * - Depth: the thumb is the Slider's glass bead (data-lens), 28px; held, it squeezes as that bead does, and it is flat
+ *   grey when nothing can move it.
  * - Disabled: everything lies flat (nothing to reach into or push): the well and the word plates --surface-2 with the
  *   plain --line hairline, the thumb --surface-2 with a --line edge, the crosshairs at --line, every word in
  *   --fg-disabled, no pointer and no tab stop.
@@ -44,7 +46,7 @@
  */
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { useDevice, useExit, useTransition } from "@/motion";
+import { useDevice, useExit, useMaterial, useTransition } from "@/motion";
 
 /** One axis of the pad: its name, its range and the words at its ends. */
 export type PadAxis = {
@@ -97,7 +99,8 @@ export type PadProps = {
 /* ----------------------------------------------------------------- geometry */
 
 const R = 10; // the thumb's radius
-const INSET = 14; // how far the thumb's centre stays from every edge: its radius, the 2px ring and the 2px offset, so the ring never crosses the edge
+const AIR = 4; // the 2px ring and its 2px offset: a centre stays its radius plus this from every edge, so the ring never crosses it
+const BEAD_R = 14; // Depth's thumb is its glass bead (depth-actions.css)
 const EDGE = 4; // the air the tooltip keeps from the pad's edge
 const DOT = 16; // pitch of the dot grid
 const GAP = 8; // between the thumb's edge and the tooltip
@@ -119,7 +122,7 @@ function snap(raw: number, axis: PadAxis) {
 const fraction = (v: number, axis: PadAxis) => (axis.max > axis.min ? clamp((v - axis.min) / (axis.max - axis.min), 0, 1) : 0);
 
 /** The CSS for a centre that is `f` of the way along an edge, kept `INSET` clear of both ends. No measuring, so it works on the server. */
-const along = (f: number) => `calc(${INSET}px + (100% - ${2 * INSET}px) * ${f})`;
+const along = (f: number, inset: number) => `calc(${inset}px + (100% - ${2 * inset}px) * ${f})`;
 
 /** The pad's width, measured before paint and kept current. 0 until the first measure. */
 function useWidth() {
@@ -142,8 +145,8 @@ function useWidth() {
  * Where the tooltip goes: the first side where it fits whole inside the pad, with the other axis kept inside. If no
  * side fits (a very small pad), the first choice is pushed inside.
  */
-function placeTip(cx: number, cy: number, w: number, h: number, width: number, height: number, gap: number, coarse: boolean) {
-  const reach = R + gap;
+function placeTip(cx: number, cy: number, w: number, h: number, width: number, height: number, r: number, gap: number, coarse: boolean) {
+  const reach = r + gap;
   const fitX = (left: number) => clamp(left, EDGE, Math.max(EDGE, width - w - EDGE));
   const fitY = (top: number) => clamp(top, EDGE, Math.max(EDGE, height - h - EDGE));
   const sides = {
@@ -162,7 +165,9 @@ function placeTip(cx: number, cy: number, w: number, h: number, width: number, h
 
 /* The well: the cut, or flat when disabled. Forced colors drops box-shadow, so the edge becomes a real border. */
 const well = "relative w-full touch-none select-none rounded-surface forced-colors:border ";
-const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none";
+/* Depth's ground is the well's own grey, so off paper the well is paper: white, with a soft lift. */
+const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+  "[[data-material=flat]_&:not(:is(.matter-paper,.matter-raised)_*)]:[--cut:var(--surface-1)] [[data-material=flat]_&:not(:is(.matter-paper,.matter-raised)_*)]:shadow-(--block-lift)!";
 const wellOff = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 
 /* The round cap. The pad never has a hover fill: the tooltip is the hover cue. Held, it sinks: the translate that
@@ -183,8 +188,10 @@ function Tip({
   width,
   height,
   coarse,
+  r,
   children,
 }: {
+  r: number;
   cx: number;
   cy: number;
   width: number;
@@ -201,7 +208,7 @@ function Tip({
     const el = ref.current;
     if (el && (el.offsetWidth !== size.w || el.offsetHeight !== size.h)) setSize({ w: el.offsetWidth, h: el.offsetHeight });
   });
-  const { left, top } = placeTip(cx, cy, size.w, size.h, width, height, coarse ? GAP_TOUCH : GAP, coarse);
+  const { left, top } = placeTip(cx, cy, size.w, size.h, width, height, r, coarse ? GAP_TOUCH : GAP, coarse);
   return (
     <div aria-hidden="true" className="pointer-events-none absolute z-10" style={{ left, top }}>
       <motion.div
@@ -243,6 +250,8 @@ export function Pad({
   const yRangeId = y.minLabel && y.maxLabel ? `${id}-y-range` : undefined;
   const pattern = `${id}-dots`;
   const { coarse } = useDevice();
+  const r = useMaterial() === "flat" ? BEAD_R : R;
+  const inset = r + AIR;
 
   /* The pad keeps its own value when you do not control it, because a key needs to read it. */
   const [inner, setInner] = useState<PadValue>(() => defaultValue ?? { x: snap((x.min + x.max) / 2, x), y: snap((y.min + y.max) / 2, y) });
@@ -270,8 +279,8 @@ export function Pad({
 
   const fromPointer = (e: PointerEvent<HTMLDivElement>): PadValue => {
     const box = e.currentTarget.getBoundingClientRect();
-    const fx = clamp((e.clientX - box.left - INSET) / Math.max(1, box.width - 2 * INSET), 0, 1);
-    const fy = clamp((box.bottom - INSET - e.clientY) / Math.max(1, box.height - 2 * INSET), 0, 1);
+    const fx = clamp((e.clientX - box.left - inset) / Math.max(1, box.width - 2 * inset), 0, 1);
+    const fy = clamp((box.bottom - inset - e.clientY) / Math.max(1, box.height - 2 * inset), 0, 1);
     return { x: snap(x.min + fx * (x.max - x.min), x), y: snap(y.min + fy * (y.max - y.min), y) };
   };
 
@@ -349,16 +358,16 @@ export function Pad({
 
   /* ---- what is drawn */
 
-  const px = along(fraction(value.x, x));
-  const py = along(1 - fraction(value.y, y));
-  const cx = INSET + fraction(value.x, x) * Math.max(0, width - 2 * INSET);
-  const cy = INSET + (1 - fraction(value.y, y)) * Math.max(0, height - 2 * INSET);
+  const px = along(fraction(value.x, x), inset);
+  const py = along(1 - fraction(value.y, y), inset);
+  const cx = inset + fraction(value.x, x) * Math.max(0, width - 2 * inset);
+  const cy = inset + (1 - fraction(value.y, y)) * Math.max(0, height - 2 * inset);
   const show = !disabled && !dismissed && (dragging || hover || keys);
 
   /* The default mark's word stands to the right of its circle, or to the left when there is no room. */
   const markFraction = defaultMark ? fraction(defaultMark.x, x) : 0;
-  const markX = INSET + markFraction * Math.max(0, width - 2 * INSET);
-  const wordLeft = width > 0 && markX + R + 4 + DEFAULT_WORD.length * FIGURE + 8 > width;
+  const markX = inset + markFraction * Math.max(0, width - 2 * inset);
+  const wordLeft = width > 0 && markX + r + 4 + DEFAULT_WORD.length * FIGURE + 8 > width;
 
   const describedBy = (range?: string) => [labelId, helpId, defaultId, range].filter(Boolean).join(" ");
   const plate = disabled ? "bg-surface-2 text-fg-disabled" : "bg-cut text-fg-subtle";
@@ -440,7 +449,7 @@ export function Pad({
             <span
               aria-hidden="true"
               className="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2"
-              style={{ left: along(markFraction), top: along(1 - fraction(defaultMark.y, y)) }}
+              style={{ left: along(markFraction, inset), top: along(1 - fraction(defaultMark.y, y), inset) }}
             >
               <svg width={20} height={20} viewBox="0 0 20 20" focusable="false" className="block overflow-visible">
                 <circle
@@ -507,6 +516,9 @@ export function Pad({
 
           <span
             aria-hidden="true"
+            data-pad-thumb=""
+            data-lens={disabled ? "off" : ""}
+            data-held={dragging || undefined}
             className={
               thumb +
               (disabled ? thumbOff : dragging ? thumbHeld : thumbUp) +
@@ -517,7 +529,7 @@ export function Pad({
 
           <AnimatePresence>
             {show && width > 0 && (
-              <Tip key="tip" cx={cx} cy={cy} width={width} height={height} coarse={coarse}>
+              <Tip key="tip" r={r} cx={cx} cy={cy} width={width} height={height} coarse={coarse}>
                 {text}
               </Tip>
             )}

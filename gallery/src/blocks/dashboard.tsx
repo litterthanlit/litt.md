@@ -5,7 +5,8 @@
  * An app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys
  * with its pagination. On a phone the sidebar becomes a top bar and the nav opens in the bottom sheet. One accent fill
  * in the view would be a primary button, and this view has none. Depth draws another screen from the same props: what the
- * studio's agents spend (worlds/flat/dashboard.tsx).
+ * studio's agents spend (worlds/flat/dashboard.tsx). Matte draws one too: what needs you, one number and the latest
+ * builds (worlds/matte/dashboard.tsx).
  */
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
@@ -19,6 +20,7 @@ import { RangeSlider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { byWorld, useMaterial } from "@/motion";
 import { DashboardFlatBody } from "@/worlds/flat/dashboard";
+import { DashboardMatteBody } from "@/worlds/matte/dashboard";
 import { type Cohort, CohortGrid } from "@/components/cohort-grid";
 import { Funnel } from "@/components/funnel";
 import { Legend } from "@/components/legend";
@@ -50,7 +52,7 @@ const FIRST_PAGE: PressDeploy[] = [
   { project: "Northwind rebrand", branch: "redesign/nav", status: "building", time: "9 min ago" },
   { project: "Atlas portfolio", branch: "main", status: "ready", time: "1 hour ago" },
   { project: "Lumen docs", branch: "fix/search", status: "failed", time: "3 hours ago" },
-  { project: "Kassa pitch deck", branch: "main", status: "ready", time: "yesterday" },
+  { project: "Halden gallery", branch: "main", status: "ready", time: "yesterday" },
   { project: "Case study template", branch: "content/q4", status: "ready", time: "2 days ago" },
 ];
 
@@ -121,7 +123,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
           <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
         </StatGroup>
 
-        <PressSection title="Deploys per day" note="The last 14 days, oldest first. Today is the full-strength bar.">
+        <PressSection title="Deploys per day" note={"The last 14 days, oldest first. " + byWorld(useMaterial(), { press: "Today is the full-strength bar.", heat: "Today is the amber bar." })}>
           <div className="matter-raised rounded-surface p-4 @min-[36rem]:p-6">
             <BarChart
               label="Deploys per day, last 14 days"
@@ -137,7 +139,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
     columns={[
       { id: "project", label: "Project", cell: (d) => d.project },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
+      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status[0]!.toUpperCase() + d.status.slice(1)}</Tag> },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.time },
     ]}
     rows={rows.map((d) => ({ ...d, id: `${page}-${d.project}-${d.time}` }))}
@@ -185,16 +187,16 @@ function weekly(seed: number, level: number, growth: number) {
 
 /* Each source keeps one hue everywhere on the page (R7): the legend, the chart and the tooltip agree. */
 const SOURCES: ChartSeries[] = [
-  { name: "Search", values: weekly(11, 120, 0.06), hue: "blue" },
-  { name: "Social", values: weekly(12, 70, 0.11), hue: "amber" },
-  { name: "Referral", values: weekly(13, 40, 0.09), hue: "teal" },
-  { name: "Direct", values: weekly(14, 30, 0.03), hue: "violet" },
+  { name: "Search", values: weekly(11, 540, 0.06), hue: "blue" },
+  { name: "Social", values: weekly(12, 315, 0.11), hue: "amber" },
+  { name: "Referral", values: weekly(13, 180, 0.09), hue: "teal" },
+  { name: "Direct", values: weekly(14, 135, 0.03), hue: "violet" },
 ];
 
 const total = (values: number[]) => values.reduce((s, v) => s + v, 0);
 const groupDigits = (n: number) => n.toLocaleString("en-GB");
 
-/** Retention by signup week: each cohort starts at 100% and settles, and later cohorts have fewer weeks behind them. */
+/** Retention by signup week: each cohort starts at 100% and settles, and later cohorts have fewer weeks behind them. Its size is that week's sign-ups. */
 function cohorts(): Cohort[] {
   const next = Growthseeded(21);
   return WEEKS.slice(-8).map((label, c) => {
@@ -205,7 +207,8 @@ function cohorts(): Cohort[] {
       level = level * (w === 1 ? 0.46 + next() * 0.06 : 0.86 + next() * 0.06);
       return Math.round(level);
     });
-    return { label: `Week of ${label}`, size: Math.round(260 + next() * 120 + c * 18), values };
+    next(); // The run's spare draw, so the shares above stay as they are.
+    return { label: `Week of ${label}`, size: total(SOURCES.map((s) => s.values[WEEKS.length - 8 + c]!)), values };
   });
 }
 const COHORTS = cohorts();
@@ -248,7 +251,7 @@ export function Growth() {
         <StatGroup>
           <Stat label="Visitors" value="64,210" change="Up 18% on the 12 weeks before" trend={<Sparkline label="Visitors per week" values={weekly(31, 4200, 0.05)} />} />
           <Stat label="Sign-ups" value={groupDigits(total(SOURCES.flatMap((s) => s.values)))} change="Up 24%" trend={<Sparkline label="Sign-ups per week" values={WEEKS.map((_, i) => total(SOURCES.map((s) => s.values[i] ?? 0)))} />} />
-          <Stat label="Paid" value={748} change="Up 9%" trend={<Sparkline label="New paid accounts per week" values={weekly(33, 52, 0.03)} />} />
+          <Stat label="Paid" value={2106} change="Up 9%" trend={<Sparkline label="New paid accounts per week" values={weekly(33, 150, 0.03)} />} />
           <Stat label="Week 4 retention" value={34} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Down 2 points" />
         </StatGroup>
 
@@ -382,9 +385,9 @@ function Panel({ title, tag, wide = false, children }: { title: string; tag: Rea
   return (
     <section
       aria-labelledby={id}
-      className={"matter-raised grid min-w-0 content-start gap-6 rounded-surface p-6 max-sm:p-4" + (wide ? " @min-[56rem]:col-span-2" : "")}
+      className={"matter-raised grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 rounded-surface p-6 max-sm:p-4" + (wide ? " @min-[56rem]:col-span-2" : "")}
     >
-      <header className="flex items-center gap-3">
+      <header className="flex flex-wrap items-center gap-3">
         <h3 id={id} className="text-body text-fg">
           {title}
         </h3>
@@ -466,13 +469,14 @@ function Shortcuts() {
 
 const CAUGHT = [
   { from: "Stripe", subject: "Invoice #4821 is ready" },
-  { from: "Ramp", subject: "Your March invoice" },
+  { from: "Ramp", subject: "Your October invoice" },
   { from: "Brex", subject: "Your invoice is paid" },
 ];
 
 function NewRule() {
+  const [made, setMade] = useState(false);
   return (
-    <Panel title="New rule" tag={<Tag status="neutral">Draft</Tag>}>
+    <Panel title="New rule" tag={<Tag status="neutral">{made ? "On" : "Draft"}</Tag>}>
       <div className="grid gap-4">
         <TokenInput label="Mail from" defaultValue={["@stripe.com", "ramp.com", "brex.com"]} />
         <TextField label="That says" defaultValue="invoice" />
@@ -495,8 +499,15 @@ function NewRule() {
         </ul>
       </div>
       <div className="flex justify-end gap-3">
-        <Button variant="secondary">Test</Button>
-        <Button variant="primary">Create rule</Button>
+        {/* aria-disabled, not disabled: a disabled button drops keyboard focus to the body. */}
+        <Button
+          variant={made ? "secondary" : "primary"}
+          aria-disabled={made || undefined}
+          className={made ? "cursor-default! text-fg-subtle!" : ""}
+          onClick={() => setMade(true)}
+        >
+          {made ? "Rule created" : "Create rule"}
+        </Button>
       </div>
     </Panel>
   );
@@ -621,8 +632,8 @@ export type DashboardProps = {
   className?: string;
 };
 
-/** The studio's dashboard. Depth draws what its agents spend, brushed by hand; every other world draws the deploy dashboard. */
+/** The studio's dashboard. Depth draws what its agents spend, brushed by hand; Matte draws what needs you and one number; every other world draws the deploy dashboard. */
 export function Dashboard(props: DashboardProps) {
-  const Body = byWorld(useMaterial(), { press: PressDashboard, flat: DashboardFlatBody, matte: PressDashboard });
+  const Body = byWorld(useMaterial(), { press: PressDashboard, flat: DashboardFlatBody, matte: DashboardMatteBody });
   return <Body {...props} />;
 }

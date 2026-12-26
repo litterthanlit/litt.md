@@ -10,7 +10,7 @@
  *   only signal.
  * - Color (components.md, Heatmap): zero is an empty dot at fg 8%. The four steps are the hue's mark tone over
  *   transparent at 30, 55, 80 and 100%. With no `hue`, the steps are the world's sequential ramp where it has one
- *   (Flat's sunset, v1.20) and teal's four mixes in every other world, as before. The default steps are
+ *   (Depth's pale blue to indigo) and teal's four mixes in every other world, as before. The default steps are
  *   the quartiles of the non-zero values, as in the Heatmap. A missing or `null` value (a cohort too young for that period) is an empty cell: no dot, no number,
  *   and "no data" for a screen reader. The legend under the table is "Less", the five levels, "More", hidden from
  *   screen readers because the numbers already say it.
@@ -32,8 +32,10 @@
  *   table. No roving tabindex and no tooltip: every number is already on screen.
  * - Motion: none. Static, like the Meter and the Breakdown.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { CohortGridRackBody } from "@/worlds/rack/cohort-grid";
+import { COHORT_HEAT } from "@/worlds/heat/cohort-grid";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type CohortHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -63,7 +65,7 @@ export type CohortGridProps = {
   sizeLabel?: string;
   /** Whether the values are shares of the cohort (0 to 100, written "42%") or counts of people (written "1,240"). */
   valueType?: "percent" | "count";
-  /** The one data hue the dots are made of. Pick it for what the grid is about and keep it the same for the same thing across a view. Leave it out for the world's sequential ramp: Flat's sunset ramp, or teal's four steps in a world with no ramp. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; elsewhere its teal, rose and amber. */
+  /** The one data hue the dots are made of. Pick it for what the grid is about and keep it the same for the same thing across a view. Leave it out for the world's sequential ramp: Depth's blue ramp, or teal's four steps in a world with no ramp. `sky`, `bubblegum` and `sun` are Flat's slots six to eight; elsewhere its teal, rose and amber. */
   hue?: CohortHue;
   /** Where each of the four dot levels starts, lowest first. Zero is always the empty dot, and a value under the first step is still the lightest level. The default is the quartiles of the non-zero values. */
   steps?: [number, number, number, number];
@@ -73,6 +75,22 @@ export type CohortGridProps = {
   average?: boolean;
   /** Extra classes for the grid's outer box, such as a max width. */
   className?: string;
+};
+
+/** What a world's own grid gets: the rows, the written headers and values, and the scroll box's ref and semantics. */
+export type CohortGridBodyProps = {
+  captionId: string;
+  label: string;
+  rows: Cohort[];
+  summary: Cohort | null;
+  headers: string[];
+  cohortLabel: string;
+  sizeLabel: string;
+  format: (value: number) => string;
+  formatSize: (size: number) => string;
+  /** Spread on the box that scrolls, so it is measured and focusable only when it has something to scroll. */
+  box: HTMLAttributes<HTMLDivElement> & { ref: RefObject<HTMLDivElement | null> };
+  className: string;
 };
 
 /* ----------------------------------------------------------------- tokens and helpers */
@@ -132,7 +150,7 @@ const HUE: Record<CohortHue, readonly [string, string, string, string]> = {
   ],
 };
 
-/** With no hue, under Flat: its sequential ramp (v1.20), the sunset. Every other world has none and draws teal's four steps. */
+/** With no hue, under Depth and Matte: the world's sequential ramp (Depth's pale to deep blue, the Heatmap's). Every other world has none and draws teal's four steps. */
 const RAMP = ["bg-[color:var(--data-seq-1)]", "bg-[color:var(--data-seq-2)]", "bg-[color:var(--data-seq-3)]", "bg-[color:var(--data-seq-4)]"] as const;
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 0 });
@@ -185,10 +203,10 @@ const headCell = "h-control-md border-b border-line in-[[data-material=flat],[da
 const bodyCell = "h-control-md px-3 py-3 align-middle whitespace-nowrap";
 /** The sticky cohort column: the box's own surface under it (under Device only once the periods scroll under it), and a hairline at its end once the periods scroll under it. */
 const sticky =
-  "sticky left-0 z-10 bg-surface-1 pl-4 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100 in-[[data-material=device]]:group-data-[scrolled=false]:bg-transparent";
+  "sticky left-0 z-10 bg-surface-1 pl-4 in-[[data-material=plain]]:pl-0 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100 in-[[data-material=device]]:group-data-[scrolled=false]:bg-transparent";
 const figures = "text-caption font-normal tabular-nums";
 
-function ValueCell({ value, fill, text, line, chars }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number }) {
+function ValueCell({ value, fill, text, line, chars, shade }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number; shade?: { mix: number | null; cell: string } }) {
   if (!isValue(value)) {
     return (
       <td className={bodyCell + " " + line}>
@@ -196,11 +214,22 @@ function ValueCell({ value, fill, text, line, chars }: { value: number | null | 
       </td>
     );
   }
+  if (shade) {
+    return (
+      <td
+        data-mix={shade.mix ?? undefined}
+        className={bodyCell + " " + line + " text-right " + figures + (shade.mix === null ? " text-fg-muted" : " text-fg " + shade.cell)}
+        style={shade.mix === null ? undefined : { background: `color-mix(in oklab, var(--fg) ${shade.mix}%, var(--canvas))` }}
+      >
+        {text}
+      </td>
+    );
+  }
   return (
     <td className={bodyCell + " " + line}>
       {/* The dot sits just before its number, and the number keeps the width of the grid's longest, so the dots line up too. */}
       <span className="flex items-center justify-end gap-2">
-        <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + fill} />
+        <span aria-hidden="true" data-cohort-mark="" className={"size-2 shrink-0 rounded-pill " + fill} />
         <span className={figures + " text-right text-fg"} style={{ minWidth: `${chars}ch` }}>
           {text}
         </span>
@@ -236,8 +265,13 @@ export function CohortGrid({
   const headers = Array.from({ length: count }, (_, p) => periods?.[p] ?? `${periodLabel} ${p}`);
   const scale = steps ?? quartileSteps(cohorts);
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else teal's as before. */
-  const ramp = byWorld(useMaterial(), { press: HUE.teal, flat: RAMP });
-  const fills = hue ? HUE[hue] : ramp;
+  const material = useMaterial();
+  const edge = byWorld(material, { press: "", matte: " in-[[data-material=matte]]:shadow-(--matte-shadow)" });
+  const ramp = byWorld(material, { press: HUE.teal, flat: RAMP, plain: RAMP });
+  /* Plain's steps are its four strengths of ink whatever hue is asked for: one grey mixed four ways falls under 3:1. */
+  const fills = hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : ramp;
+  const Body = byWorld<((props: CohortGridBodyProps) => ReactNode) | null>(material, { press: null, rack: CohortGridRackBody });
+  const heat = byWorld<{ body: string; box: string; table: string; sticky: (scrolls: boolean) => string; line?: string; cell: string; mix: (t: number) => number; legend: string[] } | null>(material, { press: null, heat: COHORT_HEAT });
   const fillOf = (v: number) => {
     const level = levelOf(v, scale);
     return level === 0 ? EMPTY : fills[level - 1]!;
@@ -248,6 +282,15 @@ export function CohortGrid({
     1,
     ...[...cohorts, ...(summary ? [summary] : [])].flatMap((c) => c.values.filter(isValue).map((v) => fmt(v).length)),
   );
+
+  /* Heat fills the cell by how much it holds, between the grid's own smallest and largest. A first column that is
+     everyone says nothing by shade, so it stays plain. */
+  const whole = valueType === "percent" && cohorts.every((c) => !isValue(c.values[0]) || c.values[0] === 100);
+  const spread = cohorts.flatMap((c) => c.values.slice(whole ? 1 : 0)).filter((v): v is number => isValue(v) && v > 0);
+  const low = Math.min(...spread);
+  const high = Math.max(...spread);
+  const shadeOf = (v: number | null | undefined, p: number) =>
+    heat ? { cell: heat.cell, mix: !isValue(v) || v <= 0 || (whole && p === 0) ? null : heat.mix(high > low ? (Math.min(high, Math.max(low, v)) - low) / (high - low) : 1) } : undefined;
 
   // The box is focusable only while there is something to scroll, and the sticky column's edge shows once it has scrolled.
   useEffect(() => {
@@ -265,59 +308,74 @@ export function CohortGrid({
     return () => observer.disconnect();
   }, []);
 
+  if (Body) {
+    const box = {
+      ref: region,
+      onScroll: (e: { currentTarget: HTMLDivElement }) => setScrolled(e.currentTarget.scrollLeft > 1),
+      ...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {}),
+    };
+    return <Body captionId={captionId} label={label} rows={cohorts} summary={summary} headers={headers} cohortLabel={cohortLabel} sizeLabel={sizeLabel} format={fmt} formatSize={groupDigits} box={box} className={className} />;
+  }
+
   const row = (cohort: Cohort, line: string, key: string) => (
     <tr key={key}>
-      <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg"}>
+      <th scope="row" className={bodyCell + " " + sticky + " " + line + " text-small font-normal text-fg " + (heat?.sticky(scrolls) ?? "")}>
         {cohort.label}
       </th>
       <td className={bodyCell + " " + line + " text-right " + figures + " text-fg-subtle"}>{groupDigits(cohort.size)}</td>
       {headers.map((_, p) => {
         const v = cohort.values[p];
         const end = p === headers.length - 1 ? " pr-4" : "";
-        return <ValueCell key={p} value={v} fill={isValue(v) ? fillOf(v) : ""} text={isValue(v) ? fmt(v) : ""} line={line + end} chars={chars} />;
+        return <ValueCell key={p} value={v} fill={isValue(v) ? fillOf(v) : ""} text={isValue(v) ? fmt(v) : ""} line={line + end} chars={chars} shade={shadeOf(v, p)} />;
       })}
     </tr>
   );
 
   return (
-    <div className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
-      <div
-        ref={region}
-        onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
-        {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
-        data-scrolled={scrolled}
-        className={
-          "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
-          "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
-          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-        }
-      >
-        <table className="w-full min-w-max border-separate border-spacing-0 text-left text-small">
-          <caption id={captionId} className="sr-only">
-            {label}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" className={headCell + " " + sticky}>
-                {cohortLabel}
-              </th>
-              <th scope="col" className={headCell + " text-right"}>
-                {sizeLabel}
-              </th>
-              {headers.map((h, p) => (
-                <th key={p} scope="col" className={headCell + " text-right" + (p === headers.length - 1 ? " pr-4" : "")}>
-                  {h}
+    <div data-depth-part="cohort-grid" className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
+      {/* Matte's edge is on a box of its own: the pinned column's fill would cover part of it on the box that scrolls. */}
+      <div className={"min-w-0 rounded-surface" + edge}>
+        <div
+          ref={region}
+          onScroll={(e) => setScrolled(e.currentTarget.scrollLeft > 1)}
+          {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
+          data-scrolled={scrolled}
+          data-hook="cohort-region"
+          className={
+            "group relative w-full overflow-x-auto rounded-surface border border-line in-[[data-material=flat],[data-material=matte]]:border-transparent bg-surface-1 in-[[data-material=device]]:border-transparent in-[[data-material=device]]:bg-transparent " +
+            "[scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " +
+            "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+            (heat?.box ?? "")
+          }
+          data-body={heat?.body}
+        >
+          <table className={"w-full min-w-max border-separate border-spacing-0 text-left text-small " + (heat?.table ?? "")}>
+            <caption id={captionId} className="sr-only">
+              {label}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" className={headCell + " " + sticky + " " + (heat?.sticky(scrolls) ?? "")}>
+                  {cohortLabel}
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {cohorts.map((c, i) => row(c, i === cohorts.length - 1 ? "" : "border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent", `${i}-${c.label}`))}
-          </tbody>
-          {summary && <tfoot>{row(summary, "border-t border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent", "summary")}</tfoot>}
-        </table>
+                <th scope="col" className={headCell + " text-right"}>
+                  {sizeLabel}
+                </th>
+                {headers.map((h, p) => (
+                  <th key={p} scope="col" className={headCell + " text-right" + (p === headers.length - 1 ? " pr-4" : "")}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {cohorts.map((c, i) => row(c, i === cohorts.length - 1 ? "" : "border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent", `${i}-${c.label}`))}
+            </tbody>
+            {summary && <tfoot>{row(summary, "border-t border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent", "summary")}</tfoot>}
+          </table>
+        </div>
       </div>
-      <Legend fills={fills} />
+      <Legend fills={heat ? heat.legend : fills} square={!!heat} />
     </div>
   );
 }
@@ -325,13 +383,13 @@ export function CohortGrid({
 /* ----------------------------------------------------------------- legend */
 
 /** "Less", the five levels, "More", under the table at its end. Hidden from screen readers: the numbers carry it. */
-function Legend({ fills }: { fills: readonly string[] }) {
+function Legend({ fills, square }: { fills: readonly string[]; square: boolean }) {
   return (
     <div aria-hidden="true" className={"flex items-center gap-2 justify-self-end whitespace-nowrap text-fg-subtle " + figures}>
       <span>Less</span>
       <span className="flex items-center gap-1">
-        {[EMPTY, ...fills].map((fill, i) => (
-          <span key={i} className={"size-2 rounded-pill " + fill} />
+        {(square ? fills : [EMPTY, ...fills]).map((fill, i) => (
+          <span key={i} data-cohort-mark="" className={(square ? "size-3 " : "size-2 rounded-pill ") + fill} />
         ))}
       </span>
       <span>More</span>

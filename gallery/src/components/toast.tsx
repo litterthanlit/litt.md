@@ -4,6 +4,9 @@
  *
  * - <Toaster> is a provider plus a portal. Mount it once around the part of the app that fires toasts; children call
  *   useToast(). A bare toast() also works and routes to the Toaster mounted last.
+ * - `mark` says what happened ("done", "working", "failed", "needs-you") as a shape and colour before the words, in a body
+ *   that draws one (Matte). The words still say it, and "needs-you" names the card "Needs you" and is spoken before
+ *   the message, unless the message says so itself. toast.error is "failed" unless told otherwise.
  * - `toast({ message, action })`: the message is one line (it wraps to two at most). The action is one small button, such as
  *   Undo; give it `keys: "⌘Z"` and the key shows beside the label and presses it while the toast is up (never from inside a
  *   text field, which keeps its own undo).
@@ -41,12 +44,13 @@
  * - compact (narrower than 640): the stack spans the page gutters and sits
  *   --space-4 above the bottom edge or the safe-area inset. A toast that leaves
  *   by itself (timeout, close, Esc) drops by --travel instead of going sideways.
- * - compact, while a bottom sheet is open (useSheetOpen): the stack docks at the top
- *   edge instead, --space-2 below the safe-area inset where the command menu sits,
- *   so it never covers the sheet's buttons. It arrives from above, older toasts peek
- *   below the newest, and a timeout lifts it by --travel. The stack picks its edge
- *   when its first toast arrives and keeps it until it empties, so a toast never
- *   jumps between edges when the sheet closes.
+ * - While a sheet is open (useSheetOpen) the stack keeps off the sheet's buttons. On
+ *   compact screens it docks at the top edge, --space-2 below the safe-area inset where
+ *   the command menu sits; it arrives from above, older toasts peek below the newest,
+ *   and a timeout lifts it by --travel. Wider screens have the sheet on the right, so it
+ *   docks bottom left, no wider than the room beside the sheet. A toast already up moves when a sheet opens, and stays where it is
+ *   until the stack empties, so it never jumps back when the sheet closes. Pressing a
+ *   toast never closes the dialog under it.
  * - coarse (a finger): the front toast follows a sideways drag one to one, through
  *   useDismissDrag. Past --dismiss-distance of its width, or faster than
  *   --dismiss-velocity, it carries on the way it was going on the exit token;
@@ -75,15 +79,19 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, type Transition } from "motion/react";
 import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, useTransition, useTravel } from "@/motion";
 import { useMatteMotion } from "@/motion/deal";
+import { ToastHeatBody } from "@/worlds/heat/toast";
 import { ToastMatteBody } from "@/worlds/matte/toast";
 import { ToastDeviceBody } from "@/worlds/device/toast";
 import { ToastFlatBody } from "@/worlds/flat/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
+import { XCircleIcon } from "@/components/icons";
 
 export type ToastOptions = {
   /** What happened, in one line. It wraps to two lines at most. */
   message: ReactNode;
+  /** What happened, as a mark at the start, in a world that draws one (Matte): a green check ("done"), a blue half disc ("working"), a red cross ("failed") or a yellow triangle ("needs-you"). Without it a toast is plain; toast.error is "failed". The words still have to say it. */
+  mark?: "done" | "working" | "failed" | "needs-you";
   /** One small button on the right, such as Undo. Pressing it runs onClick and dismisses the toast. `keys` ("⌘Z") shows the key beside the label and presses it from the keyboard while the toast is up. */
   action?: { label: string; onClick: () => void; keys?: string };
 };
@@ -119,6 +127,8 @@ export type ToastBodyProps = {
   /** The responsive tier, for what fades with the stack. */
   move: Transition;
   message: ReactNode;
+  /** What happened, for a body that draws a mark for it. */
+  mark?: ToastOptions["mark"];
   action?: { label: string; onClick: () => void; keys?: string };
   /** Runs the action, then dismisses. */
   onAction: () => void;
@@ -127,6 +137,8 @@ export type ToastBodyProps = {
 /** The card of Press, Plain, Rack and Heat: glass in the world's tokens, one line and the action. */
 function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
   const { style, ...root } = rootProps;
+  /* Press marks a failure as Callout does; the group's name already says "Error". */
+  const failed = useMaterial() === "press" && rootProps["data-toast-kind"] === "error";
   return (
     <motion.div
       {...root}
@@ -137,6 +149,7 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
       {/* A folded toast cut to the front's height hides the rest here: clipping the glass itself would cut its shadow. */}
       <div className={"h-full " + (fit ? "overflow-hidden" : "")}>
         <motion.div ref={contentRef} className="flex min-h-18 items-center gap-3 px-4 py-3" initial={false} animate={{ opacity: showContent ? 1 : 0, transition: move }}>
+          {failed && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
           <div ref={wordsRef} className="min-w-0 flex-1">
             <p className="line-clamp-2 text-small font-title text-fg">{message}</p>
           </div>
@@ -245,7 +258,7 @@ function ToasterRoot({ children }: { children?: ReactNode }) {
     const id = `toast-${++counter.current}`;
     /* An error with no action still needs a way out for a mouse: Dismiss, which does nothing but close it. */
     const action = options.action ?? (error ? { label: "Dismiss", onClick: () => {} } : undefined);
-    setItems((list) => [...list, { ...options, action, error, id }]);
+    setItems((list) => [...list, { ...options, mark: options.mark ?? (error ? "failed" : undefined), action, error, id }]);
     return id;
   }, []);
   const fail = useCallback((options: ToastOptions) => push(options, true), [push]);
@@ -295,15 +308,20 @@ function useAnnouncer() {
   return { status, announce };
 }
 
+/** What a toast is, when its message may not say: an error, or something that waits on you. */
+const kindOf = (item: ToastItem) => (item.error ? "Error" : item.mark === "needs-you" ? "Needs you" : undefined);
+
 /* The message, read as a sentence, then the action and its key when there is one. */
-function spoken(words: HTMLElement, action?: { label: string; keys?: string }, error?: boolean): string {
+function spoken(words: HTMLElement, action?: { label: string; keys?: string }, kind?: string): string {
   const said = [...words.children]
     .map((el) => el.textContent?.trim() ?? "")
     .filter(Boolean)
     .map((line) => (/[.!?…]$/.test(line) ? line : line + "."))
     .join(" ");
   const heard = action ? said + " " + action.label + (action.keys ? ", " + action.keys : "") + "." : said;
-  return error ? "Error. " + heard : heard;
+  /* "Halo needs you" already says it. */
+  if (!kind || (kind === "Needs you" && /\bneeds you\b/i.test(said))) return heard;
+  return kind + ". " + heard;
 }
 
 function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (id: string) => void; place: number }) {
@@ -311,9 +329,9 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
   const live = useAnnouncer();
   /* The edge is chosen while the stack is empty and kept until it empties again, so a toast never jumps. */
   const sheetOpen = useSheetOpen();
-  const overSheet = compact && sheetOpen;
-  const [docked, setDocked] = useState(overSheet);
-  if (items.length === 0 && docked !== overSheet) setDocked(overSheet);
+  const [docked, setDocked] = useState(sheetOpen);
+  /* A sheet opening under a toast moves it too, or it would lie over the sheet's main button. */
+  if (items.length === 0 ? docked !== sheetOpen : sheetOpen && !docked) setDocked(sheetOpen);
   const top = compact && docked;
   const regionRef = useRef<HTMLElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -332,6 +350,11 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
       else next[id] = h;
       return next;
     });
+  }, []);
+
+  /* A pressed action takes its toast away, so focus goes back to what had it before, unless the action moved it. */
+  const leave = useCallback(() => {
+    if (regionRef.current?.contains(document.activeElement)) returnFocus.current?.focus();
   }, []);
 
   const visible = MAX_VISIBLE;
@@ -410,6 +433,7 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
   return (
     <section
       ref={regionRef}
+      data-toast-region=""
       aria-label={place > 0 ? `Notifications ${place + 1} (F8)` : "Notifications (F8)"}
       className={
         "fixed z-60 " +
@@ -417,8 +441,10 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
           ? "inset-x-gutter top-[calc(var(--space-2)+env(safe-area-inset-top,0px))] mx-auto max-w-[40rem] "
           : compact
             ? "inset-x-gutter bottom-[calc(var(--space-4)+env(safe-area-inset-bottom,0px))] mx-auto max-w-[40rem] "
-            : "right-6 bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] w-90 ") +
-        (count === 0 ? "pointer-events-none" : "")
+            : /* Docked, it also stops short of the 25rem sheet, which on a narrow window reaches past the usual width. */
+            (docked ? "left-6 w-[min(22.5rem,calc(100vw-25rem-2.5rem))] " : "right-6 w-90 ") + "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] ") +
+        /* A modal dialog turns the body's pointer events off; the toast's action still has to be pressed. */
+        (count === 0 ? "pointer-events-none" : "pointer-events-auto")
       }
       style={{ height }}
       onPointerEnter={(e) => {
@@ -469,6 +495,7 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
               paused={paused}
               top={top}
               onDismiss={dismiss}
+              onActed={leave}
               onMeasure={measured}
               onAnnounce={live.announce}
             />
@@ -489,6 +516,7 @@ function ToastView({
   paused,
   top,
   onDismiss,
+  onActed,
   onMeasure,
   onAnnounce,
 }: {
@@ -503,13 +531,15 @@ function ToastView({
   paused: boolean;
   top: boolean;
   onDismiss: (id: string) => void;
+  /** The action has run and the toast is about to go. */
+  onActed: () => void;
   onMeasure: (id: string, height: number | null) => void;
   onAnnounce: Announce;
 }) {
   const { compact, coarse } = useDevice();
   const material = useMaterial();
   const calm = useMatteMotion();
-  const Body = byWorld(material, { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody });
+  const Body = byWorld(material, { press: ToastDefaultBody, flat: ToastFlatBody, matte: ToastMatteBody, device: ToastDeviceBody, heat: ToastHeatBody });
   const matte = material === "matte";
   const enter = useTransition("expressive");
   const move = useTransition("responsive");
@@ -560,7 +590,7 @@ function ToastView({
   }, [item.id, onMeasure]);
 
   useEffect(() => {
-    if (words.current) onAnnounce(item.id, spoken(words.current, item.action, item.error));
+    if (words.current) onAnnounce(item.id, spoken(words.current, item.action, kindOf(item)));
   }, [item.id, item.action, item.error, onAnnounce]);
 
   /* A finger resting on a toast holds its clock, so it never leaves under the thumb. */
@@ -601,9 +631,11 @@ function ToastView({
       showContent={showContent}
       move={matte ? calm.menuIn : move}
       message={item.message}
+      mark={item.mark}
       action={item.action}
       onAction={() => {
         item.action?.onClick();
+        onActed();
         onDismiss(item.id);
       }}
       rootProps={{
@@ -611,8 +643,8 @@ function ToastView({
         ...drag.panel,
         "data-toast-id": item.id,
         "data-toast-kind": item.error ? "error" : undefined,
-        role: item.error ? "group" : undefined,
-        "aria-label": item.error ? "Error" : undefined,
+        role: kindOf(item) ? "group" : undefined,
+        "aria-label": kindOf(item),
         tabIndex: -1,
         inert: away,
         style: drag.panel.style,
@@ -654,3 +686,6 @@ function ToastView({
     />
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const TOAST_SURFACE = { Body: ToastDefaultBody };

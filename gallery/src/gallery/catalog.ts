@@ -5,6 +5,10 @@
  * Pure TypeScript (no JSX), safe to import from navigation and directory pages.
  */
 import { pages, type PageEntry } from "./registry";
+import { BLOCK_CATEGORIES, SCREEN_CATEGORIES, isScreen } from "./sections";
+import { COMPONENT_GROUPS, componentGroup } from "./groups";
+
+export { COMPONENT_GROUPS, componentGroup, isCoreComponent, type ComponentGroup } from "./groups";
 
 export type CatalogSection = "components" | "blocks" | "screens" | "instruments";
 
@@ -57,41 +61,10 @@ export const SECTION_LABELS: Record<CatalogSection, string> = {
 };
 
 const CATEGORY_ORDER: Record<CatalogSection, readonly string[]> = {
-  components: [
-    "Foundations",
-    "Buttons",
-    "Inputs",
-    "Selection",
-    "Overlays & Menus",
-    "Navigation",
-    "Layout",
-    "Feedback",
-    "Data & Tables",
-    "Charts",
-    "Commerce",
-  ],
-  blocks: ["AI & Agents", "Analytics", "Auth", "Team & Activity", "Marketing"],
-  screens: ["Workspaces", "Dashboards", "Settings", "Projects", "Commerce"],
+  components: COMPONENT_GROUPS,
+  blocks: ["Status & Activity"],
+  screens: ["Workspace", "Account", "Public site"],
   instruments: ["AI & Agents", "Hardware & Audio", "Surfaces & Motion"],
-};
-
-const SCREEN_CATEGORIES: Record<string, string> = {
-  "agent-workspace": "Workspaces",
-  dashboard: "Dashboards",
-  settings: "Settings",
-  projects: "Projects",
-  deployment: "Projects",
-  collection: "Commerce",
-  product: "Commerce",
-};
-
-const BLOCK_CATEGORIES: Record<string, string> = {
-  agent: "AI & Agents",
-  usage: "Analytics",
-  "sign-in": "Auth",
-  activity: "Team & Activity",
-  team: "Team & Activity",
-  "case-study": "Marketing",
 };
 
 const HARDWARE_AUDIO_IDS = new Set([
@@ -124,65 +97,16 @@ const SURFACES_MOTION_IDS = new Set([
   "env-switch",
 ]);
 
-/**
- * Parts that live in Instruments and not in the core Components list: they stay installable and keep their pages, but the
- * names list's Components section and a world's Components index leave them out (the Instruments page and section hold them).
- */
-const MOVED_TO_INSTRUMENTS: ReadonlySet<string> = new Set([
-  "memory-bank",
-  "schedule-deck",
-  "file-browser",
-  "event-tape",
-  "click-wheel",
-  "seven-segment",
-  "knob",
-  "fader",
-  "pad",
-  "step-sequencer",
-  "clip-launcher",
-  "device-rack",
-  "vu-meter",
-  "lap-timer",
-  "pursuit-meter",
-  "spring-editor",
-  "curve-editor",
-  "tune",
-  "tune-menu",
-  "agent-throttle",
-  "env-switch",
-  "card-toss",
-  "fling-ruler",
-  "spotlight-card",
-  "dither-card",
-]);
-
-/** Whether a page belongs in the core Components list (the names list's Components section and a world's Components index). */
-export const isCoreComponent = (page: Pick<PageEntry, "id">): boolean => !MOVED_TO_INSTRUMENTS.has(page.id);
-
-const GROUP_TO_COMPONENT_CATEGORY: Record<string, string> = {
-  Actions: "Buttons",
-  Inputs: "Inputs",
-  Selection: "Selection",
-  Overlays: "Overlays & Menus",
-  Navigation: "Navigation",
-  Layout: "Layout",
-  Feedback: "Feedback",
-  Data: "Data & Tables",
-  Tools: "Data & Tables",
-  Charts: "Charts",
-  Commerce: "Commerce",
-};
-
 /** Whether a registry page belongs in the component/block/screen/instruments catalog (excludes worlds and wall pages). */
 function isCatalogPage(page: Pick<PageEntry, "group" | "world" | "wall">): boolean {
   return Boolean(page.group && page.group !== "Worlds" && !page.world && !page.wall);
 }
 
 /** Maps any catalog page to its section and subcategory. */
-export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "block" | "worlds">): CatalogItemMeta {
-  const { id, group, category } = page;
+export function itemMeta(page: Pick<PageEntry, "id" | "group" | "block" | "worlds">): CatalogItemMeta {
+  const { id, group } = page;
 
-  if (id in SCREEN_CATEGORIES) {
+  if (isScreen(id)) {
     return {
       id,
       section: "screens",
@@ -194,7 +118,7 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "bl
     return {
       id,
       section: "blocks",
-      category: BLOCK_CATEGORIES[id] ?? "Marketing",
+      category: BLOCK_CATEGORIES[id] ?? "Status & Activity",
     };
   }
 
@@ -225,7 +149,7 @@ export function itemMeta(page: Pick<PageEntry, "id" | "group" | "category" | "bl
   return {
     id,
     section: "components",
-    category: category ?? ((group && GROUP_TO_COMPONENT_CATEGORY[group]) || "Layout"),
+    category: componentGroup({ id, group }),
   };
 }
 

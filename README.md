@@ -19,8 +19,13 @@ This repository ships two separate things:
 In any React + Tailwind CSS v4 project with `components.json` configured:
 
 ```bash
-npx shadcn@latest add https://matterui.dev/r/button.json
+npx shadcn@latest add https://matterui.dev/r/matte/setup.json    # once per app
+npx shadcn@latest add https://matterui.dev/r/matte/button.json   # each part, screen or block
 ```
+
+Then put `data-material="matte"` on `<html>` (`app/layout.tsx` in Next.js). The setup gives the page Geist, the pale grey ground and dark mode.
+
+An app has one world, and Matte is the one the gallery opens in. Another world's parts are at `r/<world>/`, such as `r/device/button.json`. The items at `r/` itself, such as `r/button.json`, bring every world's body: use those, and only those, in an app that draws more than one world.
 
 Or add the `@matter` registry to `components.json` once:
 
@@ -32,10 +37,10 @@ Or add the `@matter` registry to `components.json` once:
 }
 ```
 
-Then install by short name (or install a single world's body, e.g. `r/flat/button.json` or `r/device/button.json`):
+Then install by short name (`@matter/button` is the item with every world's body):
 
 ```bash
-npx shadcn@latest add @matter/button
+npx shadcn@latest add @matter/matte/setup @matter/matte/button
 ```
 
 ```tsx
@@ -114,6 +119,6 @@ A targeted result covers the selected pages only. Dynamic dependencies can escap
 
 ### Timing and coverage
 
-All 19 browser jobs share one build and one snapshot of page weights. The coverage job verifies that the accessibility and reduced-motion shards each reported every route exactly once. Successful full pushes to `main` cache the average of each old and new duration for the next run. New pages start at the median. Cache misses use the checked-in `gallery/scripts/page-costs.json`. Artifacts expire after one day, so rerun the whole workflow if they have expired.
+All 25 browser jobs share one build and one snapshot of page weights. The coverage job verifies that the accessibility and reduced-motion shards each reported every route exactly once. `test:shards` checks that the accessibility, reduced-motion and target jobs in the workflow deal every route to exactly one shard. Successful full pushes to `main` cache the average of each old and new duration for the next run. New pages start at the median. Cache misses use the checked-in `gallery/scripts/page-costs.json`. Artifacts expire after one day, so rerun the whole workflow if they have expired.
 
 From the repo root, run `npm run test:ci --prefix gallery` to exercise selection, coverage and timing checks locally. With an authenticated GitHub CLI, `node gallery/scripts/ci-audit.mjs 150` reports median and 95th percentile timings for successful first attempts, separating legacy runs from the current workflow. It also counts failures and cancellations. Runner-minutes round each job up and estimate usage only. After five comparable runs the report warns if the median exceeds 20 seconds for docs, three minutes for targeted PRs or seven minutes for full runs.

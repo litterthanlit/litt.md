@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "git": { "deploymentEnabled": { "claude/**": false } },
   "installCommand": "npm ci --prefix gallery",
   "buildCommand": "npm run verify --prefix gallery && npm run build --prefix gallery",
   "outputDirectory": "gallery/dist",

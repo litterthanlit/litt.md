@@ -12,13 +12,20 @@ export const meta: PageMeta = {
   verbs: ["press"],
   summary:
     "Where someone is in a flow of a few steps, said in words: \"Step two of four\" over a row of names, the current one in ink, done ones grey with a tick. In a narrow box it is one sentence. Done steps can be gone back to; nothing animates.",
+  summaryByWorld: {
+    matte:
+      "Where someone is in a flow of a few steps: a low bar in as many pieces, green behind, blue now and grey ahead, with each step's name under its piece. In a narrow box the names give way to the current one and \"Step two of four\". Done steps can be gone back to; nothing animates.",
+  },
   tiers: [],
 };
 
 export const docs: PageDocs = {
   components: ["steps"],
   exports: ["Steps"],
-  usage: `import { Steps } from "@/components/steps";
+  usage: `import { useState } from "react";
+import { Steps } from "@/components/steps";
+
+const [step, setStep] = useState(1);
 
 <Steps
   label="Checkout"
@@ -48,7 +55,7 @@ export const docs: PageDocs = {
   a11y: [
     "A nav named by the label, holding an ordered list. The current step has aria-current=\"step\".",
     "Done and not started are said in hidden text, so the tick and the grey never carry it alone.",
-    "The narrow form shows one sentence and keeps the whole list for a screen reader. It has no buttons, so keep a Back button beside it.",
+    "The narrow form shows one sentence and keeps the whole list for a screen reader. Outside Matte it has no buttons, so keep a Back button beside it.",
     "Going back is a real button named by the step, and only done steps get one.",
   ],
 };
@@ -131,6 +138,12 @@ export default function StepsPage() {
       <Stage
         title="Checkout"
         code="CheckoutDemo"
+        byWorld={{
+          matte: {
+            demo: <CheckoutDemo />,
+            caption: "Continue moves on and Back moves back, and a done step is a button that goes back to it. Done pieces are green, the current one is blue with its name in ink, and later ones are grey. Place the order and the line says all four steps are done.",
+          },
+        }}
         caption="Continue moves on and Back moves back, and a done step is a button that goes back to it. The current step is in ink at weight, done ones are grey with a tick and later ones grey. Place the order and the line says all four steps are done."
       >
         <CheckoutDemo />

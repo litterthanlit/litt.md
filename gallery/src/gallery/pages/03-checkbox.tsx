@@ -12,10 +12,10 @@ export const meta: PageMeta = {
   group: "Selection",
   verbs: ["press"],
   summary:
-    "Real checkboxes and radios. The option's words lead; the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all is a dash, and unchecked has no colour. A group has a grey legend above it and no frame, and an error takes its help line with a mark and words. Fill, edge and mark fade on the instant tier, and nothing moves.",
+    "Real checkboxes and radios. The option's words lead; the box sits left of them and the whole row is the target. Checked is the ink with a tick, some-but-not-all is a dash, and unchecked has no color. A group has a grey legend above it and no frame, and an error takes its help line with a mark and words. Fill, edge and mark fade on the instant tier, and nothing moves.",
   summaryByWorld: {
     press: "Real checkboxes and radios, drawn as a small cut, like a field: a 20px box at the control radius, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small bead at its middle. The words lead and the whole row is the target. A group has a grey legend and no frame. Fill, edge and mark fade on the instant tier, and nothing moves.",
-    flat: "Real checkboxes and radios. The option's words lead, in ink; the 20px box sits left of them, recessed into the paper with no colour. Checked, the ink fills it around a tick; some-but-not-all is a dash. A group has a grey legend and no frame, and an error takes its help line with a mark and words. Nothing moves.",
+    flat: "Real checkboxes and radios. The option's words lead, in ink; the 20px box sits left of them, recessed into the paper with no color. Checked, the ink fills it around a tick; some-but-not-all is a dash. A group has a grey legend and no frame, and an error takes its help line with a mark and words. Nothing moves.",
     matte: "Real checkboxes and radios: a 20px well with a subtle ring, or a circle for a radio. On, the ink fills the box around its tick, and a chosen radio takes a small dot at its middle. The words lead and the whole row is the target. A group has a grey legend and no frame. Fill, edge and mark fade on the instant tier, and nothing moves.",
     heat: "Real checkboxes and radios: a 20px square cell in a 1px line, or a ring for a radio. On, a checkbox takes four corner brackets and a lit check, and a chosen radio a small lit dot. The accent fill stays for the one primary action. The words lead and the whole row is the target. Edge, brackets and marks fade on the instant tier, and nothing moves.",
   },
@@ -26,9 +26,11 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["checkbox"],
   exports: ["Checkbox", "CheckboxGroup", "Radio", "RadioGroup"],
-  usage: `import { Checkbox, CheckboxGroup, Radio, RadioGroup, type CheckboxOption } from "@/components/checkbox";
+  usage: `import { useState } from "react";
+import { CheckboxGroup, Radio, RadioGroup } from "@/components/checkbox";
 
-<Checkbox label="Send me a copy" checked={copy} onCheckedChange={setCopy} />
+const [topics, setTopics] = useState(["comments"]);
+const [target, setTarget] = useState("preview");
 
 <CheckboxGroup
   legend="Email me about"
@@ -42,9 +44,6 @@ export const docs: PageDocs = {
   onValueChange={setTopics}
   error={topics.length ? undefined : "Pick at least one, or we can't reach you."}
 />
-
-// Select all: "mixed" draws a dash while only some of the items are on.
-<Checkbox label="All pages" checked={all ? true : some ? "mixed" : false} onCheckedChange={toggleAll} />
 
 <RadioGroup legend="Deploy to" value={target} onValueChange={setTarget}>
   <Radio value="production" label="Production" description="matterui.dev, visible to everyone." />
@@ -86,7 +85,28 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** A group whose help line takes an error when every box is off. */
 function TopicsGroup({ legend, options, start, error }: { legend: string; options: CheckboxOption[]; start: string[]; error: string }) {
   const [picked, setPicked] = useState(start);
-  return <CheckboxGroup legend={legend} options={options} value={picked} onValueChange={setPicked} error={picked.length ? undefined : error} className="w-full max-w-xs" />;
+  /* Said once the group is left empty, not while its boxes are being changed; gone the moment one is on. */
+  const [told, setTold] = useState(start.length === 0);
+  return (
+    <div
+      className="contents"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTold(!picked.length);
+      }}
+    >
+      <CheckboxGroup
+        legend={legend}
+        options={options}
+        value={picked}
+        onValueChange={(next) => {
+          setPicked(next);
+          if (next.length) setTold(false);
+        }}
+        error={told ? error : undefined}
+        className="w-full max-w-xs"
+      />
+    </div>
+  );
 }
 
 const TOPICS: CheckboxOption[] = [
@@ -320,7 +340,7 @@ export default function CheckboxPage() {
             demo: <IssueOptionsDemo />,
             code: "IssueOptionsDemo",
             caption:
-              "What goes in this week's issue. The option's words lead, in ink. An empty box is recessed into the paper with no colour and a checked one fills with the ink around its tick. Untick every box: the help line says what to fix, with a mark and words. The paid plan's group is frosted and skipped by Tab.",
+              "What goes in this week's issue. The option's words lead, in ink. An empty box is recessed into the paper with no color and a checked one fills with the ink around its tick. Untick every box: the help line says what to fix, with a mark and words. The paid plan's group is frosted and skipped by Tab.",
           },
           device: {
             demo: <RecordingOptionsDemo />,
@@ -365,7 +385,7 @@ export default function CheckboxPage() {
         <DeployTargetDemo />
       </Stage>
 
-      <TryIt of="Checkbox" component={Checkbox} props={{ label: "Send the invoice to Marlow Labs", description: "A PDF goes to billing@marlowlabs.com." }} controls={["label", "description", { name: "disabled", type: "boolean" }]} />
+      <TryIt of="Checkbox" component={Checkbox} props={{ label: "Send the invoice to Marlow Labs", description: "A PDF goes to billing@marlowlabs.com.", defaultChecked: true }} controls={["label", "description", { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

@@ -190,7 +190,7 @@ function Picture({ look, paletteId }: { look: Look; paletteId: string }) {
         <Breadcrumb label={`Where this page is, ${look.name}`} items={[{ label: "Work", href: "#canvas" }, { label: "Atlas portfolio", href: "#canvas" }]} />
         <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-balance">
           <h3 className="text-fg">Atlas portfolio</h3>
-          <p className="font-normal text-fg-muted">A photographer's work, on a grid that stays out of the way.</p>
+          <p className="font-normal text-fg-muted">A painter's work, on a grid that stays out of the way.</p>
         </div>
       </header>
       <div role="img" aria-label={`A long exposure in ${exposure.name}`} className="relative isolate w-full overflow-hidden rounded-surface" style={{ aspectRatio: "2.4" }}>
@@ -212,7 +212,7 @@ function Picture({ look, paletteId }: { look: Look; paletteId: string }) {
 
 function Choice<T extends string>({ label, picker, options, value, onChange }: { label: string; picker: string; options: { id: T; name: string }[]; value: T; onChange: (id: T) => void }) {
   return (
-    <div role="group" aria-label={`${label}, ${picker === "accent" ? "an accent of its own" : "the picture lends its colour"}`} data-flat-look-picker={picker} className="flex flex-wrap items-center gap-2">
+    <div role="group" aria-label={`${label}, ${picker === "accent" ? "an accent of its own" : "the picture lends its color"}`} data-flat-look-picker={picker} className="flex flex-wrap items-center gap-2">
       <span className="text-caption text-fg-subtle">{label}</span>
       {options.map((o) => (
         <Button key={o.id} size="sm" variant={o.id === value ? "secondary" : "ghost"} aria-pressed={o.id === value} data-pick={o.id} onClick={() => onChange(o.id)}>

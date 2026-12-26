@@ -34,7 +34,10 @@ const [runId, setRunId] = useState("world");
   runs={runs}
   selectedId={runId}
   onSelect={(run) => setRunId(run.id)}  // a row with an href is a link and calls this too
-  onAction={(run, action) => (action === "stop" ? agent.stop(run.id) : setRuns((all) => all.filter((r) => r.id !== run.id)))}
+  onAction={(run, action) => {
+    if (action === "archive") setRuns((all) => all.filter((r) => r.id !== run.id));
+    else console.log(action, run.id); // stop or retry it
+  }}
 />`,
   use: [
     "An app runs agents in the background and the person needs to see them all: in a sidebar beside the chat, or as an inbox of their own.",
@@ -74,7 +77,7 @@ const STUDIO: AgentRun[] = [
   { id: "world", title: "Creating your world", status: "running", progress: 0.45 },
   { id: "halo", title: "Fix the Halo build", status: "needs-you", detail: "Approve npm run deploy" },
   { id: "framer", title: "Compress the Framer site images", status: "running", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing" },
+  { id: "northwind", title: "Move the Northwind site", status: "failed", detail: "Font file missing", retryable: true },
   { id: "cosmos", title: "Import the Cosmos catalog", status: "done", detail: "1,240 products" },
   { id: "atelier", title: "Rename the Atelier Nord pages", status: "stopped", detail: "Left partway" },
 ];
@@ -86,9 +89,13 @@ function useStudio(start: AgentRun[]) {
     setRuns((all) =>
       action === "archive"
         ? all.filter((r) => r.id !== run.id)
+        : action === "retry"
+          ? all.map((r) => (r.id === run.id ? { ...r, status: "running", detail: "Trying again", progress: 0.1 } : r))
         : all.map((r) => (r.id === run.id ? { ...r, status: "stopped", detail: r.detail && `At ${r.detail[0].toLowerCase()}${r.detail.slice(1)}`, progress: undefined } : r)),
     );
-  return { runs, act };
+  const allow = (run: AgentRun) =>
+    setRuns((all) => all.map((r) => (r.id === run.id ? { ...r, status: "running", detail: run.detail?.replace("Approve", "Running") } : r)));
+  return { runs, act, allow };
 }
 
 /* What the agent does on its own, one frame at a time: the Halo build comes to need you, the Northwind move fails,
@@ -123,7 +130,7 @@ function useFrame(count: number, ms: number) {
 const INBOX: AgentRun[] = [
   { id: "case", title: "Write the Halo case study from the launch notes", status: "needs-you", detail: "Pick one of three intros" },
   { id: "framer", title: "Compress every image on the Framer portfolio site", status: "running", detail: "The project pages", progress: 0.62 },
-  { id: "northwind", title: "Move the Northwind site to the new grid", status: "failed", detail: "The build could not find Geist Mono" },
+  { id: "northwind", title: "Move the Northwind site to the new grid", status: "failed", detail: "The build could not find Geist Mono", retryable: true },
   { id: "cosmos", title: "Import the Cosmos catalog into the shop", status: "done", detail: "1,240 products, 3 skipped" },
   { id: "atelier", title: "Rename the Atelier Nord pages to the new names", status: "stopped", detail: "Left partway" },
 ];
@@ -131,22 +138,11 @@ const INBOX: AgentRun[] = [
 /* ---------------------------------------------------------------- demos */
 
 function SidebarDemo() {
-  const { runs, act } = useStudio(STUDIO);
+  const { runs, act, allow } = useStudio(STUDIO);
   const [runId, setRunId] = useState("world");
-  const open = runs.find((r) => r.id === runId);
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-8 md:grid-cols-[18rem_minmax(0,1fr)]">
-      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
-      <div className="grid min-h-64 content-start gap-1 rounded-surface p-6 shadow-[inset_0_0_0_1px_var(--line)] max-md:hidden">
-        {open ? (
-          <>
-            <p className="text-body font-title text-fg">{open.title}</p>
-            <p className="text-small text-fg-muted">{open.detail}</p>
-          </>
-        ) : (
-          <p className="text-small text-fg-muted">Pick a run to open it here.</p>
-        )}
-      </div>
+    <div className="w-full max-w-72">
+      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
@@ -161,19 +157,19 @@ function LiveDemo() {
 }
 
 function InboxDemo() {
-  const { runs, act } = useStudio(INBOX);
+  const { runs, act, allow } = useStudio(INBOX);
   const [runId, setRunId] = useState("case");
   return (
     <div className="w-full max-w-64">
-      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
 
 const RELEASES: AgentRun[] = [
-  { id: "4f9c2e1", title: "Add pricing page", status: "needs-you", detail: "4f9c2e1 · built in 1m 25s · Promote to live" },
+  { id: "4f9c2e1", title: "Add pricing page", status: "needs-you", detail: "4f9c2e1 · Promote to live" },
   { id: "9a2b810", title: "Tighten cache headers", status: "done", detail: "9a2b810 · live" },
-  { id: "c71d044", title: "Fix OAuth callback", status: "done", detail: "c71d044 · built in 1m 31s" },
+  { id: "c71d044", title: "Fix OAuth callback", status: "done", detail: "c71d044 · built" },
   { id: "3e8f129", title: "Upgrade edge runtime", status: "failed", detail: "3e8f129 · build failed" },
 ];
 
@@ -187,13 +183,13 @@ function ReleasesDemo() {
 }
 
 function PhoneDemo() {
-  const { runs, act } = useStudio(STUDIO);
+  const { runs, act, allow } = useStudio(STUDIO);
   const [runId, setRunId] = useState("halo");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
-          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
         </DeviceProvider>
       </div>
     </div>
@@ -205,7 +201,7 @@ function TryRunList(props: { label?: string }) {
   const [runId, setRunId] = useState("world");
   return (
     <div className="w-full max-w-72">
-      <RunList {...props} runs={STUDIO} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={() => {}} />
+      <RunList {...props} runs={STUDIO} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={() => {}} onAllow={() => {}} />
     </div>
   );
 }
@@ -258,22 +254,11 @@ const SHOOT_INBOX: AgentRun[] = [
 ];
 
 function ShootSidebarDemo() {
-  const { runs, act } = useStudio(SHOOT);
+  const { runs, act, allow } = useStudio(SHOOT);
   const [runId, setRunId] = useState("mix");
-  const open = runs.find((r) => r.id === runId);
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-8 md:grid-cols-[18rem_minmax(0,1fr)]">
-      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
-      <div className="grid min-h-64 content-start gap-1 rounded-surface p-6 shadow-[inset_0_0_0_1px_var(--line)] max-md:hidden">
-        {open ? (
-          <>
-            <p className="text-body font-title text-fg">{open.title}</p>
-            <p className="text-small text-fg-muted">{open.detail}</p>
-          </>
-        ) : (
-          <p className="text-small text-fg-muted">Pick a run to open it here.</p>
-        )}
-      </div>
+    <div className="w-full max-w-72">
+      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
@@ -288,23 +273,23 @@ function ShootLiveDemo() {
 }
 
 function ShootInboxDemo() {
-  const { runs, act } = useStudio(SHOOT_INBOX);
+  const { runs, act, allow } = useStudio(SHOOT_INBOX);
   const [runId, setRunId] = useState("slate");
   return (
     <div className="w-full max-w-64">
-      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+      <RunList label="Inbox" runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
 
 function ShootPhoneDemo() {
-  const { runs, act } = useStudio(SHOOT);
+  const { runs, act, allow } = useStudio(SHOOT);
   const [runId, setRunId] = useState("lavs");
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
-          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
+          <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
         </DeviceProvider>
       </div>
     </div>
@@ -332,22 +317,11 @@ const SITE_RUNS: AgentRun[] = [
 ];
 
 function SiteSidebarDemo() {
-  const { runs, act } = useStudio(SITE_RUNS);
+  const { runs, act, allow } = useStudio(SITE_RUNS);
   const [runId, setRunId] = useState("series");
-  const open = runs.find((r) => r.id === runId);
   return (
-    <div className="grid w-full max-w-3xl grid-cols-1 items-start gap-8 md:grid-cols-[18rem_minmax(0,1fr)]">
-      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} />
-      <div className="grid min-h-64 content-start gap-1 rounded-surface p-6 shadow-[inset_0_0_0_1px_var(--line)] max-md:hidden">
-        {open ? (
-          <>
-            <p className="text-body font-title text-fg">{open.title}</p>
-            <p className="text-small text-fg-muted">{open.detail}</p>
-          </>
-        ) : (
-          <p className="text-small text-fg-muted">Pick a run to open it here.</p>
-        )}
-      </div>
+    <div className="w-full max-w-72">
+      <RunList runs={runs} selectedId={runId} onSelect={(run) => setRunId(run.id)} onAction={act} onAllow={allow} />
     </div>
   );
 }
@@ -368,7 +342,7 @@ export default function RunListPage() {
   return (
     <Page meta={meta} docs={docs} tile={<RunTile />} tileByWorld={{ device: <ShootRunTile />, flat: <SiteRunTile /> }}>
       <Stage
-        title="Runs in a sidebar"
+        title="Runs in order"
         tier="instant"
         size="lg"
         align="start"
@@ -378,18 +352,18 @@ export default function RunListPage() {
         byWorld={{
           flat: {
             demo: (
-              <div key={sidebarKey} className="w-full">
+              <div key={sidebarKey} className="grid w-full justify-items-center">
                 <SiteSidebarDemo />
               </div>
             ),
-            title: "A site's runs in a sidebar",
+            title: "A site's runs",
             code: "SiteSidebarDemo",
             caption:
               "Six runs for a small site. This week's issue waits for your approval, so it sits first, its title at the title weight, with Needs you in a word. The others keep the order they came in and are grey. The open run is lifted, and the picture-links run says Failed. The pictures run, which is running, has a thin line under its row, and its percent shows when you point at it. Stop and Archive show when you point at a row or move to it. All and Needs you filter the list.",
           },
           device: {
             demo: (
-              <div key={sidebarKey} className="w-full">
+              <div key={sidebarKey} className="grid w-full justify-items-center">
                 <ShootSidebarDemo />
               </div>
             ),
@@ -400,7 +374,7 @@ export default function RunListPage() {
         }}
         caption="Six runs from the studio. The Halo build waits for your approval, so it sits first, its title at the title weight, with Needs you in a word, and the others keep the order they came in. The open run is lifted, and the Northwind move says Failed. A running run has a thin line under its row, and its percent shows when you point at it. Stop and Archive show when you point at a row or move to it. All and Needs you filter the list, and Needs you with nothing to answer says so in one grey line."
       >
-        <div key={sidebarKey} className="w-full">
+        <div key={sidebarKey} className="grid w-full justify-items-center">
           <SidebarDemo />
         </div>
       </Stage>
@@ -476,7 +450,7 @@ export default function RunListPage() {
         <ReleasesDemo />
       </Stage>
 
-      <TryIt of="RunList" component={TryRunList} props={{ label: "Runs" }} controls={["label"]} />
+      <TryIt lead={false} of="RunList" component={TryRunList} props={{ label: "Runs" }} controls={["label"]} />
     </Page>
   );
 }

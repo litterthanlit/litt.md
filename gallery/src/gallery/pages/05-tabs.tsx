@@ -31,9 +31,9 @@ export const docs: PageDocs = {
 <Tabs
   label="Atelier Nord"
   tabs={[
-    { value: "overview", label: "Overview", panel: <Overview /> },
-    { value: "activity", label: "Activity", panel: <Activity /> },
-    { value: "deploys", label: "Deploys", panel: <Deploys /> },
+    { value: "overview", label: "Overview", panel: <p>Four pages, live since Monday.</p> },
+    { value: "activity", label: "Activity", panel: <p>Ines changed the home page.</p> },
+    { value: "deploys", label: "Deploys", panel: <p>The last deploy took 41 seconds.</p> },
   ]}
 />`,
   use: [
@@ -70,17 +70,17 @@ export const docs: PageDocs = {
 /* ---------- shared panels ---------- */
 
 function Rows({ children }: { children: ReactNode }) {
-  return <ul className="min-h-56 px-control-pad-md">{children}</ul>;
+  return <ul className="min-h-56 px-control-pad-md in-[[data-material=plain]]:px-0">{children}</ul>;
 }
 
 /** A panel of big figures under grey names. */
 function Figures({ items, mono = false }: { items: [string, string][]; mono?: boolean }) {
   return (
-    <dl className="grid min-h-56 grid-cols-2 content-start gap-x-6 gap-y-8 px-control-pad-md">
+    <dl className="grid min-h-56 grid-cols-2 content-start gap-x-6 gap-y-8 px-control-pad-md in-[[data-material=plain]]:px-0">
       {items.map(([label, value]) => (
         <div key={label} className="grid gap-1">
           <dt className="text-small text-fg-subtle">{label}</dt>
-          <dd className={"text-h3 text-fg" + (mono ? " font-mono tabular-nums" : "")}>{value}</dd>
+          <dd className={"text-h3 text-fg" + (mono ? " font-mono tabular-nums in-[[data-material=heat]]:font-sans" : "")}>{value}</dd>
         </div>
       ))}
     </dl>
@@ -103,7 +103,7 @@ function Facts({ items, grey = false }: { items: [string, string][]; grey?: bool
 
 /** A panel that is one grey sentence. */
 function Line({ children }: { children: ReactNode }) {
-  return <p className="min-h-16 px-control-pad-md text-small text-fg-muted">{children}</p>;
+  return <p className="min-h-16 px-control-pad-md in-[[data-material=plain]]:px-0 text-small text-fg-muted">{children}</p>;
 }
 
 /* ---------- (a) Project tabs ---------- */
@@ -111,7 +111,7 @@ function Line({ children }: { children: ReactNode }) {
 /** A deploy's result as a status Tag in a fixed column, so the hashes line up: the live one, an earlier one that is ready, or a failure. */
 function Result({ tone }: { tone: "success" | "danger" | "muted" }) {
   return (
-    <span className="flex w-16 shrink-0">
+    <span className="flex w-16 shrink-0 in-[[data-material=matte]]:w-21">
       {tone === "success" ? <Tag status="success">Live</Tag> : tone === "danger" ? <Tag status="danger">Failed</Tag> : <Tag status="neutral">Ready</Tag>}
     </span>
   );
@@ -150,7 +150,7 @@ const SETTINGS: [string, string][] = [
 
 function ExportResult({ tone }: { tone: "success" | "danger" | "muted" }) {
   return (
-    <span className="flex w-16 shrink-0">
+    <span className="flex w-16 shrink-0 in-[[data-material=matte]]:w-21">
       {tone === "success" ? <Tag status="success">Done</Tag> : tone === "danger" ? <Tag status="danger">Failed</Tag> : <Tag status="neutral">Queued</Tag>}
     </span>
   );
@@ -189,7 +189,7 @@ const TAKE_SETTINGS: [string, string][] = [
 
 function IssueResult({ tone }: { tone: "success" | "warning" | "muted" }) {
   return (
-    <span className="flex w-20 shrink-0">
+    <span className="flex w-20 shrink-0 in-[[data-material=matte]]:w-22">
       {tone === "success" ? <Tag status="success">Sent</Tag> : tone === "warning" ? <Tag status="warning">Friday</Tag> : <Tag status="neutral">Draft</Tag>}
     </span>
   );
@@ -215,7 +215,7 @@ const ISSUES: { n: number; title: string; when: string; tone: "success" | "warni
   { n: 14, title: "The last of the spring series", when: "Fri 9:00", tone: "warning" },
   { n: 13, title: "A red sun in March", when: "14 Nov", tone: "success" },
   { n: 12, title: "What the garden did", when: "7 Nov", tone: "success" },
-  { n: 11, title: "Notes on a slow shutter", when: "31 Oct", tone: "success" },
+  { n: 11, title: "Notes on a slow brush", when: "31 Oct", tone: "success" },
 ];
 
 const SITE_SETTINGS: [string, string][] = [
@@ -227,7 +227,7 @@ const SITE_SETTINGS: [string, string][] = [
 
 
 const GARAGE_STATS: [string, string][] = [
-  ["Best lap", "1:11.402"],
+  ["Best lap", "1:14.382"],
   ["Top speed", "318 km/h"],
   ["Bounty", "142,500"],
   ["Heat level", "×3"],
@@ -298,7 +298,7 @@ function ProjectTabs() {
               {DEPLOYS.map((d) => (
                 <li key={d.hash} className="flex min-h-control-md items-center gap-3 py-2 text-small">
                   <Result tone={d.tone} />
-                  <span className="font-mono text-caption font-normal text-fg-subtle">{d.hash}</span>
+                  <span className="font-mono tabular-nums in-[[data-material=heat]]:font-sans text-caption font-normal text-fg-subtle">{d.hash}</span>
                   <span className="min-w-0 flex-1 truncate text-fg">{d.message}</span>
                   <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{d.time}</span>
                 </li>
@@ -413,7 +413,7 @@ function TakeTabs() {
               {TAKE_EXPORTS.map((x) => (
                 <li key={x.id} className="flex min-h-control-md items-center gap-3 py-2 text-small">
                   <ExportResult tone={x.tone} />
-                  <span className="font-mono text-caption font-normal text-fg-subtle">{x.format}</span>
+                  <span className="font-mono tabular-nums in-[[data-material=heat]]:font-sans text-caption font-normal text-fg-subtle">{x.format}</span>
                   <span className="min-w-0 flex-1 truncate text-fg">{x.to}</span>
                   <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{x.time}</span>
                 </li>
@@ -502,7 +502,7 @@ function GarageTabs() {
               {GARAGE_SPLITS.map(([what, when]) => (
                 <li key={what} className="flex min-h-control-md items-center justify-between gap-4 py-2 text-small">
                   <span className="text-fg">{what}</span>
-                  <span className="shrink-0 font-mono tabular-nums text-accent-text">{when}</span>
+                  <span className="shrink-0 font-mono in-[[data-material=heat]]:font-sans tabular-nums text-accent-text">{when}</span>
                 </li>
               ))}
             </Rows>
@@ -515,12 +515,12 @@ function GarageTabs() {
             <Rows>
               {GARAGE_RUNS.map((r) => (
                 <li key={r.code} className="flex min-h-control-md items-center gap-3 py-2 text-small">
-                  <span className="flex w-20 shrink-0">
+                  <span className="flex w-20 shrink-0 in-[[data-material=matte]]:w-22">
                     {r.tone === "success" ? <Tag status="success">Win</Tag> : r.tone === "danger" ? <Tag status="danger">Busted</Tag> : <Tag status="neutral">Clean</Tag>}
                   </span>
-                  <span className="font-mono text-caption font-normal text-fg-subtle">{r.code}</span>
+                  <span className="font-mono tabular-nums in-[[data-material=heat]]:font-sans text-caption font-normal text-fg-subtle">{r.code}</span>
                   <span className="min-w-0 flex-1 truncate text-fg">{r.event}</span>
-                  <span className="shrink-0 font-mono tabular-nums text-caption font-normal text-fg-subtle">{r.time}</span>
+                  <span className="shrink-0 font-mono in-[[data-material=heat]]:font-sans tabular-nums text-caption font-normal text-fg-subtle">{r.time}</span>
                 </li>
               ))}
             </Rows>
@@ -533,7 +533,7 @@ function GarageTabs() {
 }
 
 const HEAT_TILE_TABS = ["Garage", "Splits", "Heat"];
-const HEAT_TILE_TEXT = ["Skyline GT-R · 318 km/h top speed.", "Best lap 1:11.402 · −0.248 s delta.", "Condition ×3 · 142,500 bounty."];
+const HEAT_TILE_TEXT = ["Skyline GT-R · 318 km/h top speed.", "Best lap 1:14.382 · −0.248 s delta.", "Condition ×3 · 142,500 bounty."];
 const GarageTabsTile = () => <LoopTile label="Garage" names={HEAT_TILE_TABS} text={HEAT_TILE_TEXT} />;
 
 export default function TabsPage() {

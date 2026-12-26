@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
 import { CardPicker, CoverPicker, type GradientCover } from "@/components/card-picker";
 import { useMaterial } from "@/motion";
@@ -20,10 +21,12 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["card-picker"],
   exports: ["CardPicker", "CoverPicker"],
-  usage: `import { CardPicker } from "@/components/card-picker";
+  usage: `import { useState } from "react";
+import { CardPicker } from "@/components/card-picker";
 
 const [delivery, setDelivery] = useState<string | null>(null);
 
+// An option can also have a picture: an icon, a logo or a small image.
 <CardPicker
   legend="Delivery"
   name="delivery"
@@ -31,14 +34,11 @@ const [delivery, setDelivery] = useState<string | null>(null);
   onValueChange={setDelivery}
   className="max-w-md"
   options={[
-    { value: "standard", label: "Standard", description: "Thursday", detail: "Free", picture: <BoxIcon /> },
-    { value: "express", label: "Express", description: "Tomorrow by noon", detail: "$12", picture: <ZapIcon /> },
-    { value: "pickup", label: "Pick up", description: "Today, at Bay Street", detail: "Free", picture: <PinIcon /> },
+    { value: "standard", label: "Standard", description: "Thursday", detail: "Free" },
+    { value: "express", label: "Express", description: "Tomorrow by noon", detail: "$12" },
+    { value: "pickup", label: "Pick up", description: "Today, at Bay Street", detail: "Free" },
   ]}
-/>
-
-// Depth only, when the picture is the choice: covers are your artwork, five colour stops each, dark to light.
-<CoverPicker covers={covers} value={cover} onValueChange={setCover} />`,
+/>`,
   use: [
     "One choice from two to six where each answer carries a picture or a price: a delivery, a plan, an onboarding question.",
     "A question in a form. The cards are native radios, so name, required and the form value work as usual.",
@@ -47,7 +47,7 @@ const [delivery, setDelivery] = useState<string | null>(null);
   skip: [
     "A choice with neither a picture nor a price. It needs no box: use the Segmented control, or a CheckboxGroup for several.",
     "More than six options, or a long list. Use a RadioGroup or a Select.",
-    "A product's size or colour. Use the Option picker, which writes the choice after its name and says when it is sold out.",
+    "A product's size or color. Use the Option picker, which writes the choice after its name and says when it is sold out.",
     "Cards that hold links or buttons. A card here is one label around one radio; use Cards beside a RadioGroup.",
   ],
   keyboard: [
@@ -58,7 +58,7 @@ const [delivery, setDelivery] = useState<string | null>(null);
     "A fieldset of native radios named by its legend, or by aria-label when there is none.",
     "A card's radio is named by its title, then described by its line and its detail: Express, Tomorrow by noon, $12.",
     "Pictures are hidden from screen readers, so the title must stand alone.",
-    "The chosen card is told by the width of its ring, never by colour alone, in forced colors too.",
+    "The chosen card is told by the width of its ring, never by color alone, in forced colors too.",
     "A card is at least 64px tall. A disabled card is greyed and skipped by the arrow keys; its line stays readable, since it says why.",
     "aria-invalid draws every hairline in the danger color and marks the radios. Draw the message yourself and link it with aria-describedby.",
   ],
@@ -120,8 +120,7 @@ function OnboardingDemo() {
         />
         {missing && (
           <p id={noteId} role="alert" className="flex items-center gap-1.5 text-small text-danger">
-            <AlertIcon className="shrink-0" />
-            Pick one to continue.
+            <FieldErrorWords mark={<AlertIcon className="shrink-0" />}>Pick one to continue.</FieldErrorWords>
           </p>
         )}
       </div>
@@ -151,14 +150,12 @@ const COVERS: GradientCover[] = [
 
 function CoverDemo() {
   const [cover, setCover] = useState("wakatake");
-  const material = useMaterial();
-  if (material !== "flat") {
-    return <p className="text-small text-fg-subtle">Covers are drawn in Depth. Switch the world to Depth to pick one.</p>;
-  }
   return <CoverPicker covers={COVERS} value={cover} onValueChange={setCover} />;
 }
 
 export default function CardPickerPage() {
+  /* CoverPicker is drawn for Depth only. */
+  const depth = useMaterial() === "flat";
   return (
     <Page meta={meta} docs={docs} tile={<DeliveryTile />}>
       <Stage
@@ -188,14 +185,16 @@ export default function CardPickerPage() {
         <OnboardingDemo />
       </Stage>
 
-      <Stage
-        title="A cover"
-        tier="responsive"
-        code="CoverDemo"
-        caption="Depth only: when the picture is the choice, the cards become swatches under one live cover. Pick a swatch and the new cover runs out along the streaks from that side, while its name rises into place. Move over the picture and it streams under your hand; press it and it rings out from where you pressed."
-      >
-        <CoverDemo />
-      </Stage>
+      {depth && (
+        <Stage
+          title="A cover"
+          tier="responsive"
+          code="CoverDemo"
+          caption="Depth only: when the picture is the choice, the cards become swatches under one live cover. Pick a swatch and the new cover runs out along the streaks from that side, while its name rises into place. Move over the picture and it streams under your hand; press it and it rings out from where you pressed."
+        >
+          <CoverDemo />
+        </Stage>
+      )}
 
     </Page>
   );

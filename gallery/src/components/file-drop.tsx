@@ -13,16 +13,19 @@
  *   reached for, and a thin data line under the row while it uploads. A failed row says why and offers Retry. The app
  *   does the uploading; a row draws the progress it is given.
  * - Bodies: a world draws the well in its own line and corner (worlds/<world>/file-drop.tsx) and the rows in its own
- *   hairline. This file is the contract and Press's body; Matte uses Depth's and Plain uses Press's.
+ *   hairline. This file is the contract and Press's body; Plain uses Press's. Matte's (worlds/matte/file-drop.tsx) marks each row with
+ *   where its file is and draws the well's edge red while a file was turned away.
  * - Motion: none beyond the well's own colour, on the instant tier.
  */
-import { useId, useRef, useState, type ComponentProps, type DragEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type DragEvent, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { XCircleIcon, XIcon } from "@/components/icons";
+import { FieldErrorWords } from "@/components/input";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { inWords } from "@/motion/words";
 import { FileDropDeviceBody, FileRowDeviceBody } from "@/worlds/device/file-drop";
 import { FileDropFlatBody, FileRowFlatBody } from "@/worlds/flat/file-drop";
+import { FileDropMatteBody, FileRowMatteBody, FileRowWhyMatteBody } from "@/worlds/matte/file-drop";
 import { FileDropHeatBody, FileRowHeatBody } from "@/worlds/heat/file-drop";
 import { FileDropRackBody, FileRowRackBody } from "@/worlds/rack/file-drop";
 
@@ -100,9 +103,11 @@ function namesOf(accept: string[] | undefined): Kind {
 /* A row's ×: a 24px box under a mouse and 44px on a coarse pointer, drawn when its row is reached for. */
 const REACH =
   "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted opacity-0 hover:text-fg " +
-  "matter-press group-hover/row:opacity-100 group-focus-within/row:opacity-100 " +
+  "matter-press group-hover/row:opacity-100 group-focus-within/row:opacity-100 in-[[data-material=rack]]:opacity-100 " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus " +
-  "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
+  "pointer-coarse:-mr-2.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100 " +
+  /* Plain: always there to press, or it leaves a blank tail, and its sign ends where the row does. */
+  "in-[[data-material=plain]]:opacity-100 in-[[data-material=plain]]:pointer-fine:-mr-1.5 in-[[data-material=plain]]:pointer-coarse:-mr-4";
 
 /* The one row every list here is made of, before a world gives it its hairline. */
 const ROW = "group/row grid min-h-11 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-3 gap-y-2 py-1.5";
@@ -141,8 +146,8 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
   const [over, setOver] = useState(0); // how many dragged items are over the well: enter and leave fire for children too
   const [turnedAway, setTurnedAway] = useState<Rejection[]>([]);
   const [said, setSaid] = useState<{ batch: number; words: string }>({ batch: 0, words: "" });
-  const Well = byWorld(useMaterial(), { press: PressWell, flat: FileDropFlatBody, device: FileDropDeviceBody, rack: FileDropRackBody, heat: FileDropHeatBody });
-  const Row = byWorld(useMaterial(), { press: PressRow, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody });
+  const Well = byWorld(useMaterial(), { press: PressWell, flat: FileDropFlatBody, device: FileDropDeviceBody, rack: FileDropRackBody, heat: FileDropHeatBody, matte: FileDropMatteBody });
+  const Row = byWorld(useMaterial(), { press: PressRow, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody, matte: FileRowMatteBody });
 
   const names = namesOf(accept);
   const each = maxSize === undefined ? "" : `Up to ${limitWords(maxSize)}${multiple ? " each" : ""}`;
@@ -219,7 +224,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
 
   return (
     <div className={"grid grid-cols-[minmax(0,1fr)] " + className}>
-      <Well area={area} dragging={dragging} disabled={disabled}>
+      <Well area={area} dragging={dragging} disabled={disabled} invalid={turnedAway.length > 0}>
         <p id={sentenceId} className={"text-body text-balance " + (disabled ? "text-fg-subtle" : "text-fg")}>
           {coarse ? (
             choose(`Choose ${multiple ? names.many : names.one}`)
@@ -259,8 +264,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
             <Row key={r.key} className={ROW}>
               {/* status-ok: field error */}
               <p className="flex min-w-0 items-start gap-2 text-small wrap-anywhere text-danger">
-                <XCircleIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-mark" />
-                {r.reason}
+                <FieldErrorWords mark={<XCircleIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-mark" />}>{r.reason}</FieldErrorWords>
               </p>
               <button type="button" aria-label={`Dismiss ${r.name}`} onClick={() => dismiss(r.key)} className={REACH}>
                 <XIcon size={12} aria-hidden="true" />
@@ -282,6 +286,8 @@ export type FileDropBodyProps = {
   area: ComponentProps<"div">;
   dragging: boolean;
   disabled: boolean;
+  /** Something it was given could not be taken: a world with an error edge draws it. */
+  invalid: boolean;
   children: ReactNode;
 };
 
@@ -310,7 +316,22 @@ function PressWell({ area, dragging, disabled, children }: FileDropBodyProps) {
 /* ------------------------------------------------------------------ FileList and FileRow */
 
 /** What the contract hands a row's body: what stands in the row. The body adds its hairline and data-body. */
-export type FileRowBodyProps = { className: string; children: ReactNode };
+export type FileRowBodyProps = {
+  className: string;
+  /** Where the file is, for a world that marks it. A row for a file turned away has none. */
+  state?: "uploading" | "done" | "failed";
+  children: ReactNode;
+};
+
+/* Why the upload failed: the danger mark and the reason. */
+function PressWhy({ children }: { children: ReactNode }) {
+  return (
+    <p className="col-span-2 flex min-w-0 items-start gap-2 text-small text-fg">
+      <XCircleIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-mark" />
+      <span className="min-w-0">{children}</span>
+    </p>
+  );
+}
 
 /* Press: a row on the cut line. */
 function PressRow({ className, children }: FileRowBodyProps) {
@@ -334,8 +355,30 @@ export function FileList({
   /** Extra classes for the list. */
   className?: string;
 }) {
+  /* Retry and the × leave with the press, and a retried file may come back as a new row. The row now in that place takes
+     the focus, or the last one, and the list itself once it is empty. */
+  const keepFocus = (e: MouseEvent<HTMLUListElement>) => {
+    const list = e.currentTarget;
+    const pressed = (e.target as Element).closest("button");
+    const at = [...list.children].findIndex((row) => row.contains(pressed));
+    if (!pressed || at < 0) return;
+    requestAnimationFrame(() => {
+      if (pressed.isConnected || document.activeElement !== document.body) return;
+      const next = (list.children[Math.min(at, list.children.length - 1)] ?? list) as HTMLElement;
+      next.tabIndex = -1;
+      next.focus({ preventScroll: true });
+    });
+  };
   return (
-    <ul aria-label={label} className={"grid grid-cols-[minmax(0,1fr)] " + className}>
+    <ul
+      aria-label={label}
+      onClickCapture={keepFocus}
+      className={
+        "grid grid-cols-[minmax(0,1fr)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+        "*:focus-visible:outline-(length:--focus-width) *:focus-visible:outline-offset-(--focus-gap) *:focus-visible:outline-focus " +
+        className
+      }
+    >
       {children}
     </ul>
   );
@@ -356,12 +399,13 @@ export type FileRowProps = {
 
 /** One file in a FileList: its name and size, a thin line while it uploads, why it failed, Retry and the ×. */
 export function FileRow({ file, progress, error, onRetry, onRemove }: FileRowProps) {
-  const Row = byWorld(useMaterial(), { press: PressRow, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody });
+  const Row = byWorld(useMaterial(), { press: PressRow, flat: FileRowFlatBody, device: FileRowDeviceBody, rack: FileRowRackBody, heat: FileRowHeatBody, matte: FileRowMatteBody });
+  const Why = byWorld(useMaterial(), { press: PressWhy, matte: FileRowWhyMatteBody });
   const { name, size } = file;
   const uploading = progress !== undefined && progress < 100 && !error;
   const percent = Math.round(Math.max(0, Math.min(100, progress ?? 0)));
   return (
-    <Row className={ROW}>
+    <Row className={ROW} state={error ? "failed" : uploading ? "uploading" : "done"}>
       <p className="flex min-w-0 items-baseline justify-between gap-3">
         <span className="min-w-0 truncate text-small text-fg" title={name}>
           {name}
@@ -380,7 +424,7 @@ export function FileRow({ file, progress, error, onRetry, onRemove }: FileRowPro
           </button>
         ) : (
           /* Its room is kept, so sizes line up down the list. */
-          <span aria-hidden="true" className="w-6" />
+          <span aria-hidden="true" className="w-6 in-[[data-material=plain]]:w-4.5" />
         )}
       </span>
       {uploading && (
@@ -401,12 +445,7 @@ export function FileRow({ file, progress, error, onRetry, onRemove }: FileRowPro
           />
         </div>
       )}
-      {error && (
-        <p className="col-span-2 flex min-w-0 items-start gap-2 text-small text-fg">
-          <XCircleIcon size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-danger-mark" />
-          <span className="min-w-0">{error}</span>
-        </p>
-      )}
+      {error && <Why>{error}</Why>}
       <span role="status" className="sr-only">
         {error ? `Uploading ${name}: failed.` : progress !== undefined && progress >= 100 ? `Uploading ${name}: done.` : ""}
       </span>

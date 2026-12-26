@@ -1,12 +1,16 @@
 /**
- * MemoryBank: a Device bank of memory cartridges. The capacity is drawn, not printed: a recessed well holds one
- * position per slot, a stored memory is a cartridge standing in its position and a free one is an empty slot, so how
- * full the bank is reads at a glance. The selected cartridge wears the selection outline; its whole rule, scope and
- * state sit under the well beside its keys. A scope filter dims the cartridges outside it and leaves every slot in
- * place. Orange lives only in the lamp of a memory waiting for review. Silent and still at rest (R4).
+ * MemoryBank: what an agent keeps between sessions, as a plain list on the Device body. A head with the count and the
+ * scope control, then one row per memory: the rule, its scope, and a hairline over it. A memory waiting for review
+ * stands first, with a yellow warning mark and its Confirm and Forget keys; the other rows show their keys (Pin, Mute,
+ * Forget) when pointed at or focused, or under the row once it is tapped. A muted rule is grey. There are no empty slots: the count says how full
+ * it is. Silent and still at rest (R4).
  */
-import { useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useDevice } from "@/motion";
 import { useSound } from "@/motion/sound";
+import { Button } from "./button";
+import { EyeIcon, EyeOffIcon, PinIcon, TrashIcon, WarningIcon } from "./icons";
+import { Segmented } from "./segmented";
 
 export type MemoryScope = "global" | "repo" | "session";
 export type MemoryState = "pinned" | "active" | "review" | "muted";
@@ -25,7 +29,7 @@ export type MemoryEntry = {
 export type MemoryBankProps = {
   /** Header title printed in All Geist. Defaults to "Memory bank". */
   title?: string;
-  /** Total capacity shown on the readout. Defaults to 12. */
+  /** How many memories the agent can keep, said beside the count. Defaults to 12. */
   capacity?: number;
   /** Initial persistent memories and rules. */
   entries?: MemoryEntry[];
@@ -45,11 +49,11 @@ export const DEFAULT_MEMORY_ENTRIES: MemoryEntry[] = [
 
 type ScopeFilter = "all" | MemoryScope;
 
-const FILTERS: { id: ScopeFilter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "global", label: "Global" },
-  { id: "repo", label: "Repo" },
-  { id: "session", label: "Session" },
+const FILTERS: { value: ScopeFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "global", label: "Global" },
+  { value: "repo", label: "Repo" },
+  { value: "session", label: "Session" },
 ];
 
 const SCOPE_WORD: Record<MemoryScope, string> = {
@@ -58,44 +62,7 @@ const SCOPE_WORD: Record<MemoryScope, string> = {
   session: "Session",
 };
 
-const STATE_WORD: Record<MemoryState, string> = {
-  pinned: "Pinned",
-  active: "Active",
-  review: "Review",
-  muted: "Muted",
-};
-
-const KEY =
-  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2.5 text-caption font-title select-none pointer-coarse:h-11 " +
-  "matter-press " +
-  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
-
-const KEY_TONE = {
-  quiet: "bg-block text-fg shadow-(--key-lift) hover:bg-(--block-hover)",
-  primary: "bg-fg text-canvas shadow-(--key-lift)",
-} as const;
-
-const LAMP_TONE: Record<MemoryState, string> = {
-  pinned: "bg-lamp-on",
-  active: "bg-lamp-on",
-  review: "bg-accent",
-  muted: "bg-lamp-off",
-};
-
-function Lamp({ state }: { state: MemoryState }) {
-  return (
-    <span
-      aria-hidden="true"
-      data-part="light"
-      className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + LAMP_TONE[state]}
-    />
-  );
-}
-
-const slotNumber = (i: number) => String(i + 1).padStart(2, "0");
-
-/** A Device bank of memory cartridges: one recessed slot per unit of capacity, a cartridge in each one in use. */
+/** A Device list of the rules an agent keeps, the one waiting for review on top. */
 export function MemoryBank({
   title = "Memory bank",
   capacity = 12,
@@ -105,252 +72,163 @@ export function MemoryBank({
 }: MemoryBankProps) {
   const uid = useId();
   const { play } = useSound();
+  const { coarse } = useDevice();
+  const size = coarse ? "md" : "sm";
 
-  const [bank, setBank] = useState<(MemoryEntry | null)[]>(initialEntries);
+  /* What waits for review stands first. The order is set once, so a confirmed row does not jump away from the hand. */
+  const [bank, setBank] = useState<MemoryEntry[]>(() => [...initialEntries].sort((a, b) => Number(b.state === "review") - Number(a.state === "review")));
   const [filter, setFilter] = useState<ScopeFilter>("all");
-  const [selectedId, setSelectedId] = useState<string>(initialEntries[3]?.id ?? initialEntries[0]?.id ?? "");
-  const [forgotten, setForgotten] = useState<{ entry: MemoryEntry; slot: number } | null>(null);
+  const [forgotten, setForgotten] = useState<{ entry: MemoryEntry; at: number } | null>(null);
   const [live, setLive] = useState("");
 
-  const entries = bank.filter((e): e is MemoryEntry => e !== null);
-  const inScope = (e: MemoryEntry) => filter === "all" || e.scope === filter;
-  const visible = entries.filter(inScope);
-  const activeIdx = Math.max(0, visible.findIndex((e) => e.id === selectedId));
-  const active = visible[activeIdx];
-  const slots = Math.max(capacity, bank.length);
+  /* A pressed key can leave with its row or its state, so focus is handed to what took its place. */
+  const rows = useRef(new Map<string, HTMLLIElement>());
+  const undo = useRef<HTMLButtonElement>(null);
+  const next = useRef<string | null>(null);
+  useEffect(() => {
+    if (next.current === null) return;
+    (next.current === "undo" ? undo.current : rows.current.get(next.current))?.focus();
+    next.current = null;
+  });
 
-  function commit(next: (MemoryEntry | null)[], message: string) {
-    setBank(next);
-    onEntriesChange?.(next.filter((e): e is MemoryEntry => e !== null));
+  const shown = bank.filter((e) => filter === "all" || e.scope === filter);
+
+  function commit(list: MemoryEntry[], message: string) {
+    setBank(list);
+    onEntriesChange?.(list);
     setLive(message);
   }
 
-  function selectIdx(nextIdx: number) {
-    const item = visible[nextIdx];
-    if (!item) return;
-    setSelectedId(item.id);
-    play("notch");
-    setLive(`Slot ${slotNumber(bank.indexOf(item))}: ${item.text}, ${SCOPE_WORD[item.scope]}, ${STATE_WORD[item.state]}.`);
-  }
-
-  function setEntryState(entry: MemoryEntry, nextState: MemoryState, message: string) {
+  function setEntryState(entry: MemoryEntry, state: MemoryState, message: string) {
     play("key-down");
-    commit(bank.map((e) => (e?.id === entry.id ? { ...e, state: nextState } : e)), message);
+    commit(bank.map((e) => (e.id === entry.id ? { ...e, state } : e)), message);
   }
 
-  function forgetActive() {
-    if (!active) return;
+  function forget(entry: MemoryEntry) {
     play("key-down");
-    const slot = bank.indexOf(active);
-    setForgotten({ entry: active, slot });
-    const next = bank.map((e, i) => (i === slot ? null : e));
-    setSelectedId(next.find((e): e is MemoryEntry => e !== null && inScope(e))?.id ?? "");
-    commit(next, `Forgot memory: ${active.text}. Slot ${slotNumber(slot)} is free.`);
+    setForgotten({ entry, at: bank.indexOf(entry) });
+    next.current = "undo";
+    commit(bank.filter((e) => e.id !== entry.id), `Forgot memory: ${entry.text}.`);
   }
 
-  function undoForget() {
+  function restore() {
     if (!forgotten) return;
     play("key-up");
-    const { entry, slot } = forgotten;
-    const next = [...bank];
-    const home = next[slot] == null ? slot : next.findIndex((e) => e === null);
-    if (home === -1) next.push(entry);
-    else next[home] = entry;
-    setSelectedId(entry.id);
-    commit(next, `Restored memory: ${entry.text}.`);
+    const { entry, at } = forgotten;
+    next.current = entry.id;
+    commit([...bank.slice(0, at), entry, ...bank.slice(at)], `Restored memory: ${entry.text}.`);
     setForgotten(null);
   }
 
-  function onBankKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const n = visible.length;
-    if (n === 0) return;
-    const step: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-    if (e.key in step) selectIdx((activeIdx + step[e.key]! + n) % n);
-    else if (e.key === "Home") selectIdx(0);
-    else if (e.key === "End") selectIdx(n - 1);
-    else return;
-    e.preventDefault();
-  }
-
   return (
-    <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span id={`${uid}-title`} className="text-small font-title text-fg">
+    <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-2 text-body text-fg " + className}>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 pb-2">
+        <p className="m-0 min-w-0">
+          <span id={`${uid}-title`} className="font-title">
             {title}
           </span>
-          <span className="text-caption tabular-nums text-fg-subtle">
-            {entries.length} of {slots} slots
+          <span className="ms-2 tabular-nums text-fg-muted">
+            {bank.length} of {Math.max(capacity, bank.length)} used
           </span>
-        </div>
-        <div
-          role="group"
-          aria-label="Filter memory scope"
-          data-part="well"
-          className="grid grid-cols-4 gap-0.5 rounded-surface bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
-        >
-          {FILTERS.map((f) => {
-            const on = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                data-part="key"
-                aria-pressed={on}
-                onClick={() => {
-                  setFilter(f.id);
-                  play("notch");
-                  const first = entries.find((e) => f.id === "all" || e.scope === f.id);
-                  if (first && !(f.id === "all" || active?.scope === f.id)) setSelectedId(first.id);
-                  setLive(`Showing ${f.label.toLowerCase()} memories.`);
-                }}
-                className={
-                  "matter-target relative inline-flex h-6 cursor-pointer items-center justify-center rounded-control px-2 text-caption font-title select-none pointer-coarse:h-11 " +
-                  "matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
-                  (on ? "bg-block text-fg shadow-(--key-lift) forced-colors:border" : "text-fg-subtle hover:text-fg")
-                }
-              >
-                {f.label}
-              </button>
-            );
-          })}
-        </div>
+        </p>
+        <Segmented
+          label="Filter memory scope"
+          options={FILTERS}
+          value={filter}
+          onValueChange={(v) => {
+            setFilter(v);
+            setLive(`Showing ${v} memories.`);
+          }}
+        />
       </div>
 
-      <div
-        role="listbox"
-        tabIndex={0}
-        aria-labelledby={`${uid}-title`}
-        aria-orientation="horizontal"
-        aria-activedescendant={active ? `${uid}-m-${active.id}` : undefined}
-        onKeyDown={onBankKeyDown}
-        data-part="well"
-        className="grid grid-cols-3 gap-1 rounded-surface bg-tray p-1 shadow-(--tray-shade) sm:grid-cols-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
-      >
-        {Array.from({ length: slots }, (_, i) => {
-          const entry = bank[i];
-          if (!entry) {
-            return (
-              <div
-                key={`empty-${i}`}
-                aria-hidden="true"
-                data-part="slot"
-                className="grid min-h-22 place-items-center rounded-control bg-slot font-mono text-caption tabular-nums text-fg-subtle shadow-(--slot-shade) forced-colors:border"
-              >
-                {slotNumber(i)}
-              </div>
-            );
-          }
-          const shown = inScope(entry);
-          const selected = shown && active?.id === entry.id;
+      <ul aria-labelledby={`${uid}-title`} className="m-0 grid list-none p-0">
+        {shown.map((entry) => {
+          const review = entry.state === "review";
           const muted = entry.state === "muted";
+          const pinned = entry.state === "pinned";
+          const keys = review ? null : (
+            <>
+              <Button
+                size={size}
+                variant={pinned ? "secondary" : "ghost"}
+                icon={<PinIcon />}
+                aria-label="Pin"
+                aria-pressed={pinned}
+                onClick={() => setEntryState(entry, pinned ? "active" : "pinned", pinned ? "Unpinned memory." : "Pinned memory.")}
+              />
+              <Button
+                size={size}
+                variant="ghost"
+                icon={muted ? <EyeIcon /> : <EyeOffIcon />}
+                aria-label={muted ? "Enable" : "Mute"}
+                onClick={() => setEntryState(entry, muted ? "active" : "muted", muted ? "Enabled memory." : "Muted memory.")}
+              />
+              <Button size={size} variant="ghost" icon={<TrashIcon />} aria-label="Forget" onClick={() => forget(entry)} />
+            </>
+          );
           return (
-            <div
+            <li
               key={entry.id}
-              id={`${uid}-m-${entry.id}`}
-              role={shown ? "option" : undefined}
-              aria-selected={shown ? selected : undefined}
-              aria-hidden={shown ? undefined : true}
-              data-part="key"
-              onClick={() => shown && selectIdx(visible.indexOf(entry))}
-              className={
-                "grid min-h-22 min-w-0 content-between gap-2 rounded-control bg-block p-2 shadow-(--key-lift) select-none forced-colors:border " +
-                "transition-opacity duration-(--dur-instant) ease-matter " +
-                (shown ? "cursor-pointer hover:bg-(--block-hover) " : "pointer-events-none opacity-40 ") +
-                (selected
-                  ? "outline-2 -outline-offset-2 outline-select forced-colors:outline-[Highlight]"
-                  : "outline-2 -outline-offset-2 outline-transparent")
-              }
+              ref={(el) => {
+                if (el) rows.current.set(entry.id, el);
+                else rows.current.delete(entry.id);
+              }}
+              tabIndex={-1}
+              className="group/memory grid min-w-0 gap-3 border-t border-line-strong py-3.5 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
             >
-              <span className="flex items-center justify-between gap-2">
-                <span className="font-mono text-caption tabular-nums text-fg-subtle">{slotNumber(i)}</span>
-                <Lamp state={entry.state} />
-              </span>
-              <span
-                className={
-                  "line-clamp-3 min-w-0 text-caption break-words " +
-                  (muted ? "text-fg-subtle line-through" : "font-title text-fg")
-                }
-              >
-                {entry.text}
-              </span>
-              <span className="text-caption text-fg-subtle">{SCOPE_WORD[entry.scope]}</span>
-            </div>
+              <div className="flex min-h-5 min-w-0 items-center gap-3">
+                {review && <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />}
+                <span className={"min-w-0 flex-1 wrap-anywhere " + (review ? "font-title" : muted ? "text-fg-muted" : "")}>
+                  {review && <span className="sr-only">Waiting for review: </span>}
+                  {muted && <span className="sr-only">Muted: </span>}
+                  {pinned && <span className="sr-only">Pinned: </span>}
+                  {entry.text}
+                </span>
+                {/* The scope and the keys share one cell, so showing the keys moves nothing. */}
+                <span className={"grid shrink-0 items-center justify-items-end *:[grid-area:1/1] " + (review || coarse ? "" : "min-w-26")}>
+                  <span className={"text-fg-muted " + (review || coarse ? "" : "group-focus-within/memory:invisible group-hover/memory:invisible")}>{SCOPE_WORD[entry.scope]}</span>
+                  {!review && !coarse && (
+                    <span className="pointer-events-none -my-1.5 flex gap-1 opacity-0 group-focus-within/memory:pointer-events-auto group-focus-within/memory:opacity-100 group-hover/memory:pointer-events-auto group-hover/memory:opacity-100">
+                      {keys}
+                    </span>
+                  )}
+                </span>
+              </div>
+              {/* A finger cannot point, so a tapped row opens its keys under it. */}
+              {!review && coarse && <div className="sr-only gap-1 group-focus-within/memory:not-sr-only group-focus-within/memory:flex">{keys}</div>}
+              {review && (
+                <div className="flex flex-wrap gap-2 ps-7">
+                  <Button
+                    size={size}
+                    variant="primary"
+                    onClick={() => {
+                      next.current = entry.id;
+                      setEntryState(entry, "pinned", "Confirmed and pinned memory.");
+                    }}
+                  >
+                    Confirm
+                  </Button>
+                  <Button size={size} onClick={() => forget(entry)}>
+                    Forget
+                  </Button>
+                </div>
+              )}
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      <div className="grid min-w-0 gap-2.5 sm:flex sm:items-center sm:justify-between">
-        <p className="min-w-0 text-small text-fg">
-          {active ? (
-            <>
-              <span className="font-title">{active.text}</span>
-              <span className="text-fg-subtle">
-                {" "}
-                · {SCOPE_WORD[active.scope]} · {STATE_WORD[active.state]}
-              </span>
-            </>
-          ) : (
-            <span className="text-fg-subtle">No memories in this scope.</span>
-          )}
-        </p>
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {active?.state === "review" ? (
-            <button
-              type="button"
-              data-part="key"
-              onClick={() => setEntryState(active, "pinned", "Confirmed and pinned memory.")}
-              className={KEY + " " + KEY_TONE.primary}
-            >
-              <span aria-hidden="true" data-part="light" className="inline-block size-1.5 shrink-0 rounded-pill bg-accent forced-colors:border" />
-              Confirm
-            </button>
-          ) : (
-            active && (
-              <button
-                type="button"
-                data-part="key"
-                onClick={() =>
-                  setEntryState(
-                    active,
-                    active.state === "pinned" ? "active" : "pinned",
-                    active.state === "pinned" ? "Unpinned memory." : "Pinned memory.",
-                  )
-                }
-                className={KEY + " " + KEY_TONE.quiet}
-              >
-                {active.state === "pinned" ? "Unpin" : "Pin"}
-              </button>
-            )
-          )}
-          {active && (
-            <>
-              <button
-                type="button"
-                data-part="key"
-                onClick={() =>
-                  setEntryState(
-                    active,
-                    active.state === "muted" ? "active" : "muted",
-                    active.state === "muted" ? "Enabled memory." : "Muted memory.",
-                  )
-                }
-                className={KEY + " " + KEY_TONE.quiet}
-              >
-                {active.state === "muted" ? "Enable" : "Mute"}
-              </button>
-              <button type="button" data-part="key" onClick={forgetActive} className={KEY + " " + KEY_TONE.quiet}>
-                Forget
-              </button>
-            </>
-          )}
-          {forgotten && (
-            <button type="button" data-part="key" onClick={undoForget} className={KEY + " " + KEY_TONE.quiet}>
-              Undo
-            </button>
-          )}
+      {shown.length === 0 && <p className="m-0 border-t border-line-strong py-3.5 text-fg-muted">{bank.length === 0 ? "No memories yet." : "No memories in this scope."}</p>}
+
+      {forgotten && (
+        <div className="flex min-w-0 items-center justify-between gap-3 border-t border-line-strong pt-3">
+          <span className="min-w-0 truncate text-fg-muted">Forgot: {forgotten.entry.text}</span>
+          <Button ref={undo} size={size} onClick={restore}>
+            Undo
+          </Button>
         </div>
-      </div>
+      )}
 
       <span role="status" aria-live="polite" className="sr-only">
         {live}

@@ -31,8 +31,7 @@ export const docs: PageDocs = {
   ]}
 />
 
-// A long trail folds its middle behind "…". Give a second breadcrumb on the page its own label.
-<Breadcrumb items={docsTrail} label="Docs breadcrumb" />`,
+// A long trail folds its middle behind "…". Give a second breadcrumb on the page its own label.`,
   use: [
     "A page two or more levels deep, where people need to see where it sits and step back up: a project's settings, a docs article, a folder.",
     "The top of a page or an app's bar, beside the page's own actions.",
@@ -83,7 +82,7 @@ const DOCS_TRAIL: BreadcrumbItem[] = [
 
 /** A stand-in for your router: a click on any link in the demo stays on this page and says where it would have gone. */
 function useDemoRouter() {
-  const [went, setWent] = useState("Nothing followed yet");
+  const [went, setWent] = useState("");
   return {
     went,
     onClick: (e: MouseEvent) => {
@@ -95,34 +94,33 @@ function useDemoRouter() {
   };
 }
 
-function Status({ children }: { children: ReactNode }) {
+function Status({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <p role="status" className="text-caption font-normal text-fg-subtle">
+    <p role="status" className={"text-caption font-normal text-fg-subtle " + className}>
       {children}
     </p>
+  );
+}
+
+/** A trail on its own, centred by its own width. Where a link went is said under it, without moving it. */
+function Trail({ items, label }: { items: BreadcrumbItem[]; label?: string }) {
+  const router = useDemoRouter();
+  return (
+    <div className="relative w-fit max-w-full" onClick={router.onClick}>
+      <Breadcrumb items={items} label={label} />
+      <Status className="absolute inset-x-0 top-full mt-3 text-center wrap-anywhere">{router.went}</Status>
+    </div>
   );
 }
 
 /* ----------------------------------------------------------------------- demos */
 
 function SettingsTrailDemo() {
-  const router = useDemoRouter();
-  return (
-    <div className="grid w-full max-w-lg gap-4" onClick={router.onClick}>
-      <Breadcrumb items={SETTINGS} />
-      <Status>{router.went}</Status>
-    </div>
-  );
+  return <Trail items={SETTINGS} />;
 }
 
 function DocsTrailDemo() {
-  const router = useDemoRouter();
-  return (
-    <div className="grid w-full max-w-xl gap-4" onClick={router.onClick}>
-      <Breadcrumb items={DOCS_TRAIL} label="Docs breadcrumb" />
-      <Status>{router.went}</Status>
-    </div>
-  );
+  return <Trail items={DOCS_TRAIL} label="Docs breadcrumb" />;
 }
 
 const SECTIONS: { title: string; rows: [string, string][] }[] = [
@@ -204,6 +202,30 @@ function Frame({ ref, label, className = "", children }: { ref?: Ref<HTMLDivElem
   );
 }
 
+/** The sticky bar at the top of a Frame. Matte's casts nothing: one hairline once the page has scrolled under it. */
+function PageBar({ children }: { children: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const [under, setUnder] = useState(false);
+  useEffect(() => {
+    const box = bar.current?.parentElement;
+    if (!box) return;
+    const check = () => setUnder(box.scrollTop > 0);
+    check();
+    box.addEventListener("scroll", check, { passive: true });
+    return () => box.removeEventListener("scroll", check);
+  }, []);
+  return (
+    /* Full-bleed glass, so no corners: .matter-glass carries the surface radius. */
+    <div
+      ref={bar}
+      data-under={under || undefined}
+      className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-0 rounded-none px-gutter in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:shadow-[0_var(--matte-ring-w)_0_var(--line)]!"
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Opens the frame partway down, so the glass has content to blur from the start. */
 function useStartUnderBar(frame: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -224,8 +246,7 @@ function GlassBarDemo() {
   return (
     <div className="grid w-full gap-4" onClick={router.onClick}>
       <Frame ref={frame} label="Marlow Labs settings page" className="h-112 max-sm:[--gutter:var(--space-4)]">
-        {/* Full-bleed glass, so no corners: .matter-glass carries the surface radius. */}
-        <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
+        <PageBar>
           <Breadcrumb
             items={SETTINGS}
            
@@ -236,9 +257,9 @@ function GlassBarDemo() {
             size="sm"
             variant="ghost"
             aria-label="Share settings"
-            className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
+            className="pointer-coarse:-mr-2 pointer-coarse:h-control-md pointer-coarse:w-control-md"
            />
-        </div>
+        </PageBar>
         <SettingsPage />
       </Frame>
       <Status>{router.went}</Status>
@@ -277,23 +298,11 @@ const MANUAL_TRAIL: BreadcrumbItem[] = [
 ];
 
 function TakeTrailDemo() {
-  const router = useDemoRouter();
-  return (
-    <div className="grid w-full max-w-lg gap-4" onClick={router.onClick}>
-      <Breadcrumb items={TAKE_TRAIL} />
-      <Status>{router.went}</Status>
-    </div>
-  );
+  return <Trail items={TAKE_TRAIL} />;
 }
 
 function ManualTrailDemo() {
-  const router = useDemoRouter();
-  return (
-    <div className="grid w-full max-w-xl gap-4" onClick={router.onClick}>
-      <Breadcrumb items={MANUAL_TRAIL} label="Manual breadcrumb" />
-      <Status>{router.went}</Status>
-    </div>
-  );
+  return <Trail items={MANUAL_TRAIL} label="Manual breadcrumb" />;
 }
 
 const TAKE_SECTIONS: { title: string; rows: [string, string][] }[] = [
@@ -363,15 +372,15 @@ function TakeBarDemo() {
   return (
     <div className="grid w-full gap-4" onClick={router.onClick}>
       <Frame ref={frame} label="take_04.wav page" className="h-112 max-sm:[--gutter:var(--space-4)]">
-        <div className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter">
+        <PageBar>
           <Breadcrumb items={TAKE_TRAIL} className="flex-1" />
           <Button icon={<ShareIcon />}
             size="sm"
             variant="ghost"
             aria-label="Share take"
-            className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
+            className="pointer-coarse:-mr-2 pointer-coarse:h-control-md pointer-coarse:w-control-md"
            />
-        </div>
+        </PageBar>
         <TakePage />
       </Frame>
       <Status>{router.went}</Status>
@@ -399,13 +408,7 @@ const POST_TRAIL: BreadcrumbItem[] = [
 ];
 
 function PostTrailDemo() {
-  const router = useDemoRouter();
-  return (
-    <div className="grid w-full max-w-lg gap-4" onClick={router.onClick}>
-      <Breadcrumb items={POST_TRAIL} />
-      <Status>{router.went}</Status>
-    </div>
-  );
+  return <Trail items={POST_TRAIL} />;
 }
 
 export default function BreadcrumbPage() {
@@ -414,7 +417,6 @@ export default function BreadcrumbPage() {
       <Stage
         title="Where a page sits"
         tier="instant"
-        align="start"
         code="SettingsTrailDemo"
         byWorld={{ flat: { demo: <PostTrailDemo />, title: "Where a post sits", code: "PostTrailDemo" }, device: { demo: <TakeTrailDemo />, title: "Where a take sits", code: "TakeTrailDemo" } }}
         caption="Where you are is the loud thing: the current page, in ink and not a link, with aria-current. The levels before it are grey links that turn ink on hover, on the instant tier, with no underline and no fill, split by a grey slash, because a chevron reads as something that opens. Nothing moves."
@@ -426,7 +428,6 @@ export default function BreadcrumbPage() {
         title="A long trail folds"
         tier="responsive"
         size="lg"
-        align="start"
         code="DocsTrailDemo"
         byWorld={{ device: { demo: <ManualTrailDemo />, code: "ManualTrailDemo" } }}
         caption={"Past four levels the middle ones fold into a quiet button named in words (\"Show four more levels\"). Press it and they unfold in place, as links, with focus on the first of them. The first level and the last two stay. The current page is long here, so it truncates with an ellipsis instead of wrapping onto a second line."}

@@ -25,6 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -102,7 +103,7 @@ const BREAKS = {
   mute: () => addEventListener("pointerdown", () => localStorage.getItem("matter-gallery:sound") === "off" && new AudioContext().createOscillator().start(), true),
 };
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 
 /** Runs one scenario in a fresh context: returns its failures as [rule, what]. */
 async function run(name, body, broken) {

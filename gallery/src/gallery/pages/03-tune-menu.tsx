@@ -88,6 +88,7 @@ export default function TuneMenuPage() {
         <AudioMenuDemo />
       </Stage>
       <TryIt
+        lead={false}
         of="TuneMenu"
         component={TuneMenu}
         props={{ title: "Performance tuning", className: "max-w-lg" }}

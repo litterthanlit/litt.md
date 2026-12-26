@@ -1,5 +1,5 @@
 /**
- * Discovery: how someone finds a component in a world's gallery view and wall (world-gallery.tsx, studies-wall.tsx),
+ * Discovery: how someone finds a component on the Showcase's wall (studies-wall.tsx),
  * kept to one quiet row of words.
  *
  * - The row: Search, a category, the five interactions (Drag, Press, Swipe, Type, Scroll), Recently added, Saved, and
@@ -236,7 +236,7 @@ export function DiscoveryBar({
   const [open, setOpen] = useState(false);
   const panel = useId();
   return (
-    <div role="group" aria-label="Find a component" className="-mx-3 flex flex-wrap items-center gap-x-1 gap-y-1">
+    <div role="group" aria-label="Find a component" className="-mx-[min(0.75rem,16px)] flex flex-wrap items-center gap-x-1 gap-y-1">
       <button
         type="button"
         aria-keyshortcuts="/ Meta+K Control+K"

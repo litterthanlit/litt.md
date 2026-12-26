@@ -96,8 +96,7 @@ export function EnvSwitch({
         aria-label={label}
         onKeyDown={onKeyDown}
         data-part="tray"
-        className="grid gap-1 rounded-control bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
-        style={{ gridTemplateColumns: `repeat(${Math.max(1, environments.length)}, minmax(0, 1fr))` }}
+        className="flex flex-wrap gap-1 rounded-control bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
       >
         {environments.map((env) => {
           const selected = env.id === current.id;
@@ -111,7 +110,7 @@ export function EnvSwitch({
               data-part={selected ? "block" : "tray"}
               onClick={() => pick(env)}
               className={
-                "matter-target relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-2.5 text-caption select-none " +
+                "matter-target relative flex h-control-sm min-w-0 flex-auto cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-2px)] px-1.5 text-caption select-none " +
                 "matter-press " +
                 "active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " +
                 (selected
@@ -126,7 +125,7 @@ export function EnvSwitch({
       </div>
 
       {/* Quiet tabular host + region readout */}
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span id={headingId} data-part="lettering" className="truncate font-mono text-small text-fg">
           {current.host}
         </span>

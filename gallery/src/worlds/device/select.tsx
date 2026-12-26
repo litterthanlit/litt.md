@@ -6,6 +6,8 @@
  *   `data-part="key"`) that step to the previous and the next option without opening the list, 44px wide with a 44px
  *   target on a coarse pointer. They sink the whole --press-depth (2px), and one lies flat at the end of the list.
  * - Inside another well, such as a composer, it is a plain trigger with a chevron: a well in a well reads as a hole.
+ *   A well under 12rem wide, as in a rule's row, shows the chevron too: the keys would eat the value.
+ * - The value's button runs the whole well, under the keys, so the open list is as wide as the field.
  * - The keys are a pointer extra: out of the tab order and the accessibility tree, and a press on one never moves focus,
  *   so the keyboard is Radix's alone.
  * - The list floats: a plate of the body with a lift. The current row is marked by a lamp lit at its start, never the
@@ -18,7 +20,7 @@
  */
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { motion } from "motion/react";
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronDownIcon } from "@/components/icons";
 import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
@@ -29,7 +31,7 @@ const stepped: CSSProperties = { transitionTimingFunction: `${STEPS}` };
 
 /* The well holds the value and the keys, 4px in, so their corners are the well's less 4px. */
 const wellLook =
-  "group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-field p-1 text-field-ink " +
+  "matter-edge group/readout relative flex w-full min-w-0 items-stretch gap-1 rounded-control bg-field p-1 text-field-ink " +
   "shadow-(--field-shade) forced-colors:border " +
   "has-[:focus-visible]:outline-(length:--focus-width) has-[:focus-visible]:outline-offset-(--focus-gap) has-[:focus-visible]:outline-focus " +
   "data-[invalid]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
@@ -48,7 +50,11 @@ const readout =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] data-[state=open]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent";
 
-const keys = "flex shrink-0 gap-0.5";
+const keys = "absolute inset-y-1 right-1 flex gap-0.5";
+/* The room the two keys and their gap take at the value's end. */
+const keysRoom = "pr-[4.875rem] pointer-coarse:pr-[5.875rem]";
+/** A well narrower than this has no room for the keys. */
+const TIGHT = 192;
 const keyBox =
   "matter-target relative grid w-9 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] bg-block text-fg-muted shadow-(--key-lift) " +
   "pointer-coarse:w-11 [-webkit-tap-highlight-color:transparent] " +
@@ -89,24 +95,38 @@ function Key({ up, onPress, disabled }: { up?: boolean; onPress: () => void; dis
 /** Device, the trigger: the value in a well, with its step keys at the end. The trigger is a well itself, so what changes
     inside another well (a composer) asks for two. There it is the value and a chevron. */
 export function SelectDeviceTrigger({ root, className, invalid, disabled, selected, placeholder, step }: SelectTriggerBodyProps) {
+  const well = useRef<HTMLDivElement>(null);
+  const [tight, setTight] = useState(false);
+  useLayoutEffect(() => {
+    const el = well.current;
+    if (!el) return;
+    const measure = () => setTight(el.offsetWidth > 0 && el.offsetWidth < TIGHT);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   return (
     <div
+      ref={well}
       data-body="device"
       data-part="well"
       data-invalid={invalid ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={[wellLook, sizeMd, className].join(" ")}
     >
-      <SelectPrimitive.Trigger {...root} className={[readout, padMd].join(" ")} style={stepped}>
+      <SelectPrimitive.Trigger {...root} className={[readout, padMd, tight ? "pr-2" : keysRoom + " in-[[data-part=well]_[data-part=well]]:pr-0"].join(" ")} style={stepped}>
         <span className="min-w-0 flex-1 truncate">
           <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
         </span>
-        <ChevronDownIcon className="ml-1 hidden shrink-0 text-fg-subtle in-[[data-part=well]_[data-part=well]]:block" />
+        <ChevronDownIcon className={"ml-1 shrink-0 text-fg-subtle " + (tight ? "" : "hidden in-[[data-part=well]_[data-part=well]]:block")} />
       </SelectPrimitive.Trigger>
-      <span className={keys + " in-[[data-part=well]_[data-part=well]]:hidden"}>
-        <Key up onPress={step.prev} disabled={disabled || !step.canPrev} />
-        <Key onPress={step.next} disabled={disabled || !step.canNext} />
-      </span>
+      {!tight && (
+        <span className={keys + " in-[[data-part=well]_[data-part=well]]:hidden"}>
+          <Key up onPress={step.prev} disabled={disabled || !step.canPrev} />
+          <Key onPress={step.next} disabled={disabled || !step.canNext} />
+        </span>
+      )}
     </div>
   );
 }

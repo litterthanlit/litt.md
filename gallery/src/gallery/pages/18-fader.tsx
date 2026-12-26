@@ -14,16 +14,20 @@ export const meta: PageMeta = {
   verbs: ["drag", "press"],
   worlds: ["flat"],
   summary:
-    "A mixer channel's level as a fat vertical pill on white paper: the ink fill is the level, the level stands above it in decibels, and its name sits under it. Values set from outside glide on a motor while the hand's land at once; 0 dB catches the hand, a double press sends it home, and Shift drags finely. It belongs to Depth.",
+    "A mixer channel's level as light in an upright glass tube: the lit blue is the level, up to a clear bead you drag, the level stands above it in decibels, and its name sits under it. Values set from outside glide on a motor while the hand's land at once; 0 dB catches the hand, a double press sends it home, and Shift drags finely. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
-    "A value the hand sets lands at once; a value from outside (automation, a reset) is carried there on the responsive spring, a motor, and a held fader lets go of it. Dragging past 0 dB catches the hand within 1.2% of the travel and lets go 3.5% clear. The fill moves by a transform inside its pill. Under reduced motion every value lands at once.",
+    "A value the hand sets lands at once; a value from outside (automation, a reset) is carried there on the responsive spring, a motor, and a held fader lets go of it. Dragging past 0 dB catches the hand within 1.2% of the travel and lets go 3.5% clear. An arrow key moves it at once. The light and the bead move by a transform. Under reduced motion every value lands at once.",
 };
 
 export const docs: PageDocs = {
   components: ["fader"],
   exports: ["Fader"],
-  usage: `import { Fader } from "@/components/fader";
+  usage: `import { useState } from "react";
+import { Fader } from "@/components/fader";
+
+const [voice, setVoice] = useState(75);
+const [held, setHeld] = useState(false);
 
 // 75 is 0 dB. onHoldChange says when a hand takes it, to hand a channel back to automation.
 <Fader label="Voice" value={voice} onValueChange={setVoice} onHoldChange={setHeld} owner={held ? "yours" : "auto"} />`,
@@ -32,7 +36,7 @@ export const docs: PageDocs = {
     "Automation a hand can take over: set the value from your playback, and let onHoldChange hand the channel back.",
   ],
   skip: [
-    "Another world's page. Fader belongs to Depth's white paper and ink pill, and needs data-material=\"flat\" on <html>.",
+    "Another world's page. Fader belongs to Depth's glass, and needs data-material=\"flat\" on <html>.",
     "A setting that is not a level in decibels. Use a slider.",
   ],
   keyboard: [
@@ -44,7 +48,7 @@ export const docs: PageDocs = {
   a11y: [
     "Each fader is a vertical slider named by its channel, its value said in decibels (\"−3.5 dB\").",
     "Who has the channel is said once in a polite status when it changes (\"Voice is yours\"), and Play says the automation is playing.",
-    "The level is a figure in words above the pill, so it never rests on the fill alone.",
+    "The level is a figure in words above the tube, so it never rests on the fill alone.",
     "Under reduced motion every value lands at once.",
   ],
 };
@@ -133,7 +137,7 @@ function EpisodeMix({ size = "md", autoplay = 0 }: { size?: "md" | "sm"; autopla
 
   return (
     <div className="matter-paper grid w-full max-w-md gap-4 rounded-surface bg-surface-1 p-4 pb-4.5 text-fg">
-      <div className="flex items-center justify-between gap-3 ps-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 ps-1">
         <p className="truncate text-body font-label">
           Episode 12 <span className="font-normal text-fg-muted">mix</span>
         </p>
@@ -150,7 +154,7 @@ function EpisodeMix({ size = "md", autoplay = 0 }: { size?: "md" | "sm"; autopla
           {playing ? "Pause" : "Play"}
         </Button>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
         {CHANNELS.map(({ key, label }) => (
           <Fader
             key={key}
@@ -210,7 +214,7 @@ export default function FaderPage() {
         <AloneDemo />
       </Stage>
 
-      <TryIt of="Fader" component={Fader} props={{ label: "Voice", defaultValue: 75 }} controls={["label", { name: "size", options: ["md", "sm"] }, { name: "owner", options: ["auto", "yours"] }]} />
+      <TryIt lead={false} of="Fader" component={Fader} props={{ label: "Voice", defaultValue: 75 }} controls={["label", { name: "size", options: ["md", "sm"] }, { name: "owner", options: ["auto", "yours"] }]} />
     </Page>
   );
 }

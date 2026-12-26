@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, type Transition } from "motion/react";
-import { surfaceRadius, useMaterial, useMotionDial, useTransition, useTravel } from "@/motion";
+import { useMaterial, useMotionDial, useTransition, useTravel } from "@/motion";
 import type { Material } from "@/motion/deal";
 import { springRules, LIMITS } from "@/motion/rules";
 import { toCss, type Spring } from "@/motion/spring";
@@ -43,11 +43,11 @@ const [card, setCard] = useState(DEFAULT);
   onValueChange={setCard}
   defaultValue={DEFAULT}
   storageKey="studio:card-inspector"
-  checks={(v) => [{ ok: v.radius === 8, text: \`Corners on the surface radius, 8px: \${v.radius}px\` }]}
+  checks={(v) => [{ ok: v.radius === DEFAULT.radius, text: \`Corners as designed: \${v.radius}px\` }]}
   tokens={(v) => \`:root {\\n  --card-radius: \${v.radius}px;\\n  --card-padding: \${v.padding}px;\\n}\`}
 >
   <InspectorGroup title="Shape" summary={\`\${card.radius}px\`}>
-    <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} min={0} max={24} step={2} />
+    <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} />
   </InspectorGroup>
 </Inspector>`,
   use: [
@@ -83,7 +83,7 @@ type ToastLook = { radius: number; padding: number; float: boolean; enter: Sprin
 /** Matter UI's own toast: the surface radius, 16px in, the float shadow, the expressive spring and the instant ease-out. */
 function useMatterToast(): ToastLook {
   const { locked } = useMotionDial();
-  return { radius: surfaceRadius(locked.radius), padding: 16, float: true, enter: locked.dial.expressive, exit: locked.easeOut };
+  return { radius: locked.surface, padding: 16, float: true, enter: locked.dial.expressive, exit: locked.easeOut };
 }
 
 /* A take someone might try: it is the content being tuned, not Matter UI's motion. */
@@ -141,7 +141,7 @@ function TunedToast({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-success-mark" />
@@ -157,12 +157,12 @@ function ToastInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [
     { label: "Matter UI's toast", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -215,13 +215,15 @@ const CARD_DEFAULT: CardLook = { radius: 8, padding: 24, float: false };
 const CARD_EDGE = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]";
 
 function CardVersionsDemo() {
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const surface = useMotionDial().locked.surface;
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
     <div className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float" : CARD_EDGE)}
+          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : CARD_EDGE)}
           style={{ borderRadius: card.radius, padding: card.padding }}
         >
           <p className="text-body font-title text-fg">Atelier Nord</p>
@@ -231,10 +233,10 @@ function CardVersionsDemo() {
           title="Project card"
           value={card}
           onValueChange={setCard}
-          defaultValue={CARD_DEFAULT}
+          defaultValue={{ ...CARD_DEFAULT, radius: surface }}
           storageKey="matter-gallery:inspector-card"
           checks={(v) => [
-            { ok: v.radius === 8, text: `Corners on the surface radius, 8px: ${v.radius}px` },
+            { ok: v.radius === surface, text: `Corners on the surface radius, ${surface}px: ${v.radius}px` },
             { ok: v.padding % 4 === 0, text: `Padding on the 4px grid: ${v.padding}px` },
             { ok: !v.float, text: `A card sits on the page with a hairline, and only overlays float: ${v.float ? "floating" : "on the page"}` },
           ]}
@@ -265,10 +267,12 @@ function CardVersionsDemo() {
 /* ---------- the overview's tile ---------- */
 
 function InspectorTile() {
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const surface = useMotionDial().locked.surface;
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
-      <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
+      <Inspector title="Project card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
@@ -304,7 +308,7 @@ function TunedNotice({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-fg" />
@@ -320,12 +324,12 @@ function NoticeInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [
     { label: "Matter UI's notice", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -372,13 +376,15 @@ function NoticeInspectorDemo() {
 }
 
 function TakeCardVersionsDemo() {
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const surface = useMotionDial().locked.surface;
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   const set = (patch: Partial<CardLook>) => setCard((c) => ({ ...c, ...patch }));
   return (
     <div className="@container w-full">
       <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
         <div
-          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float" : CARD_EDGE)}
+          className={"mx-auto grid w-full max-w-xs gap-1 bg-surface-1 " + (card.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : CARD_EDGE)}
           style={{ borderRadius: card.radius, padding: card.padding }}
         >
           <p className="text-body font-title text-fg">take_04.wav</p>
@@ -388,10 +394,10 @@ function TakeCardVersionsDemo() {
           title="Take card"
           value={card}
           onValueChange={setCard}
-          defaultValue={CARD_DEFAULT}
+          defaultValue={{ ...CARD_DEFAULT, radius: surface }}
           storageKey="matter-gallery:inspector-take-card"
           checks={(v) => [
-            { ok: v.radius === 8, text: `Corners on the surface radius, 8px: ${v.radius}px` },
+            { ok: v.radius === surface, text: `Corners on the surface radius, ${surface}px: ${v.radius}px` },
             { ok: v.padding % 4 === 0, text: `Padding on the 4px grid: ${v.padding}px` },
             { ok: !v.float, text: `A card sits on the page with a hairline, and only overlays float: ${v.float ? "floating" : "on the page"}` },
           ]}
@@ -420,10 +426,12 @@ function TakeCardVersionsDemo() {
 }
 
 function TakeCardInspectorTile() {
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const surface = useMotionDial().locked.surface;
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
-      <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
+      <Inspector title="Take card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
@@ -459,7 +467,7 @@ function TunedSentNote({ look, run }: { look: ToastLook; run: number }) {
             initial={{ opacity: 0, y: travel }}
             animate={{ opacity: 1, y: 0, transition: enter }}
             exit={{ opacity: 0, y: travel / 2, transition: exit }}
-            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+            className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
             style={{ borderRadius: look.radius, padding: look.padding }}
           >
             <CheckCircleIcon className="shrink-0 text-success-mark" />
@@ -475,12 +483,12 @@ function SentNoteInspectorDemo() {
   const { locked } = useMotionDial();
   const material = useMaterial();
   const matter = useMatterToast();
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
   const presets: InspectorVersion<ToastLook>[] = [
     { label: "Matter UI's note", value: matter },
     { label: "Lively", value: LIVELY },
   ];
-  const [look, setLook] = useState<ToastLook>(LIVELY);
+  const [look, setLook] = useState<ToastLook>(material === "heat" ? { ...LIVELY, radius: surface } : LIVELY);
   const [run, setRun] = useState(0);
   const replay = () => setRun((r) => r + 1);
   const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
@@ -527,10 +535,12 @@ function SentNoteInspectorDemo() {
 }
 
 function PostCardInspectorTile() {
-  const [card, setCard] = useState<CardLook>({ radius: 12, padding: 20, float: true });
+  const surface = useMotionDial().locked.surface;
+  const square = useMaterial() === "heat";
+  const [card, setCard] = useState<CardLook>({ radius: square ? 0 : 12, padding: 20, float: true });
   return (
     <div className="w-full max-w-xs">
-      <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={CARD_DEFAULT}>
+      <Inspector title="Post card" value={card} onValueChange={setCard} defaultValue={{ ...CARD_DEFAULT, radius: surface }}>
         <InspectorGroup title="Shape" summary={`${card.radius}px`}>
           <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
         </InspectorGroup>
@@ -585,7 +595,7 @@ function AutoFilterInspectorDemo() {
   ];
   return (
     <div className="@container w-full">
-      <div className="grid w-full items-start gap-6 @2xl:grid-cols-[1fr_auto]">
+      <div className="grid w-full items-center gap-6 @2xl:grid-cols-[1fr_auto]">
         <div className="mx-auto grid w-full max-w-xs gap-2 rounded-surface border border-line-strong bg-surface-1 p-3 forced-colors:border">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-small font-title text-fg">Auto filter</p>
@@ -633,7 +643,7 @@ function AutoFilterInspectorDemo() {
             <Slider label="Frequency" value={f.freq} onValueChange={(freq) => set({ freq })} range={{ min: 100, max: 12000, step: 100 }} format={hz} />
             <Slider label="Resonance" value={f.res} onValueChange={(res) => set({ res })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>
-          <InspectorGroup title="Modulation" summary={`LFO ${pct(f.lfo)}`}>
+          <InspectorGroup title="Modulation" summary={`LFO ${pct(f.lfo)}`} defaultOpen={false}>
             <Slider label="LFO amount" value={f.lfo} onValueChange={(lfo) => set({ lfo })} range={{ min: 0, max: 100, step: 1 }} format={pct} />
           </InspectorGroup>
           <InspectorGroup title="Output" summary={`${pct(f.mix)} wet${f.on ? "" : ", off"}`} defaultOpen={false}>
@@ -646,6 +656,62 @@ function AutoFilterInspectorDemo() {
   );
 }
 
+/* ---------- the lead: the same toast, its shape alone ---------- */
+
+/** A small inspector that fits one screen: two sliders, one fold, a rule each way and the tokens. The preview follows. */
+function ShapeInspector({ title, mark, message }: { title: string; mark: string; message: string }) {
+  const { locked } = useMotionDial();
+  const material = useMaterial();
+  const matter = useMatterToast();
+  const surface = locked.surface;
+  const presets: InspectorVersion<ToastLook>[] = [{ label: "Matter UI's", value: matter }];
+  const [look, setLook] = useState<ToastLook>({ ...LIVELY, padding: 16, ...(material === "heat" && { radius: 0 }) });
+  const set = (patch: Partial<ToastLook>) => setLook((l) => ({ ...l, ...patch }));
+
+  return (
+    <div className="@container w-full">
+      <div className="grid w-full items-center justify-items-center gap-6 @2xl:grid-cols-[1fr_auto]">
+        <div
+          className={"flex w-full max-w-xs items-center gap-3 bg-surface-1 " + (look.float ? "shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]" : "shadow-[inset_0_0_0_1px_var(--line)]")}
+          style={{ borderRadius: look.radius, padding: look.padding }}
+        >
+          <CheckCircleIcon className={"shrink-0 " + mark} />
+          <p className="text-small text-fg">{message}</p>
+        </div>
+        <Inspector
+          title={title}
+          value={look}
+          onValueChange={setLook}
+          defaultValue={matter}
+          presets={presets}
+          checks={(v) => toastChecks(v, surface, material).slice(0, 2)}
+          tokens={toastTokens}
+        >
+          <InspectorGroup title="Shape" summary={`${look.radius}px, ${look.padding}px in`}>
+            <Slider label="Corner radius" value={look.radius} onValueChange={(radius) => set({ radius })} range={{ min: 0, max: 24, step: 2 }} format={px} />
+            <Slider label="Padding" value={look.padding} onValueChange={(padding) => set({ padding })} range={{ min: 8, max: 32, step: 2 }} format={px} />
+          </InspectorGroup>
+          <InspectorGroup title="Depth" summary={look.float ? "Floats" : "Flat"} defaultOpen={false}>
+            <Switch label="Float shadow" checked={look.float} onCheckedChange={(float) => set({ float })} />
+          </InspectorGroup>
+        </Inspector>
+      </div>
+    </div>
+  );
+}
+
+function ToastShapeDemo() {
+  return <ShapeInspector title="Toast" mark="text-success-mark" message="Invoice sent to Atelier Nord." />;
+}
+
+function NoticeShapeDemo() {
+  return <ShapeInspector title="Export notice" mark="text-fg" message="take_04.wav exported to card A." />;
+}
+
+function SentNoteShapeDemo() {
+  return <ShapeInspector title="Sent note" mark="text-success-mark" message="Issue 14 went out to 412 subscribers." />;
+}
+
 export default function InspectorPage() {
   return (
     <Page meta={meta} docs={docs} tile={<InspectorTile />} tileByWorld={{ device: <TakeCardInspectorTile />, flat: <PostCardInspectorTile />, rack: <TrackInspectorTile /> }}>
@@ -653,31 +719,43 @@ export default function InspectorPage() {
         <Stage
           title="Tune a toast"
           tier="responsive"
+          code="ToastShapeDemo"
+          caption="The toast follows its panel as you drag. Corner radius and Padding are Sliders in the Shape group, Depth starts folded with the float shadow in it, and each rule says Fits or Change in words. Save keeps a version of your own, Reset goes back to Matter UI's, and Copy tokens hands over CSS custom properties."
+          byWorld={{
+            flat: { demo: <SentNoteShapeDemo />, title: "Tune a sent note", code: "SentNoteShapeDemo" },
+            device: { demo: <NoticeShapeDemo />, title: "Tune an export notice", code: "NoticeShapeDemo" },
+            rack: {
+              demo: <AutoFilterInspectorDemo />,
+              title: "Set a device",
+              code: "AutoFilterInspectorDemo",
+              caption:
+                "Every parameter of the Auto filter on the synth track in one panel: its type on a Segmented control, its frequency and resonance on Sliders, and the LFO's amount and Dry/Wet in groups that start folded. The device beside it shows each value in words as you set it. Init and Sweep into the drop are its presets, Save keeps a version of your own, and Reset goes back to Init. The Rules group says Fits or Change for each rule: push Resonance past 90% and the filter rings. A group cuts open, and nothing animates its height.",
+            },
+          }}
+        >
+          <ToastShapeDemo />
+        </Stage>
+
+        <Stage
+          title="Every value of a toast"
+          tier="responsive"
           code="ToastInspectorDemo"
           size="lg"
-          align="start"
           caption="Every value of the toast in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the toast leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's toast from the version list and every row fits. Copy tokens hands over CSS custom properties, and the Tokens group shows them. The chevrons turn on the responsive tier; a group snaps open and fades in, and nothing animates its height."
           byWorld={{
             flat: {
               demo: <SentNoteInspectorDemo />,
-              title: "Tune a sent note",
+              title: "Every value of a sent note",
               code: "SentNoteInspectorDemo",
               caption:
                 "Every value of the note a small site shows when an issue goes out, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the note leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's note from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
             },
             device: {
               demo: <NoticeInspectorDemo />,
-              title: "Tune an export notice",
+              title: "Every value of an export notice",
               code: "NoticeInspectorDemo",
               caption:
                 "Every value of the notice a recorder's app shows when a take is exported, in one panel: its corners and padding on Sliders, its shadow on a Switch, its entrance on a Spring editor and its exit on a Curve editor, which starts folded. Let go of a spring or a curve and the notice leaves on the exit and enters on the spring. The Rules group checks every value against matter and says Fits or Change; Lively breaks five of them. Pick Matter UI's notice from the version list and every row fits. Copy tokens hands over CSS custom properties. A group snaps open, and nothing animates its height.",
-            },
-            rack: {
-              demo: <AutoFilterInspectorDemo />,
-              title: "Set a device",
-              code: "AutoFilterInspectorDemo",
-              caption:
-                "Every parameter of the Auto filter on the synth track in one panel: its type on a Segmented control, its frequency and resonance on Sliders, the LFO's amount, and Dry/Wet and the device's power under Output, which starts folded. The device beside it shows each value in words as you set it. Init and Sweep into the drop are its presets, Save keeps a version of your own, and Reset goes back to Init. The Rules group says Fits or Change for each rule: push Resonance past 90% and the filter rings. A group cuts open, and nothing animates its height.",
             },
           }}
         >
@@ -688,7 +766,6 @@ export default function InspectorPage() {
           title="Versions you keep"
           tier="responsive"
           code="CardVersionsDemo"
-          align="start"
           caption="Save keeps the current value as Version 1, Version 2 and so on, and the version list puts any of them back; while the value matches none, it says Unsaved changes. This panel passes a storageKey, so its versions are still here after a reload. A picked version can be deleted with the trash button, and a toast offers Undo. The groups start folded, with their summaries in the rows, and the chevron in the header folds the whole panel to its title."
           byWorld={{ device: { demo: <TakeCardVersionsDemo />, code: "TakeCardVersionsDemo" } }}
         >

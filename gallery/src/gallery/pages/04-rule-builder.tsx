@@ -1,3 +1,4 @@
+import { useMaterial } from "@/motion";
 import { useState } from "react";
 import { RuleBuilder, isGroup, type RuleBuilderField, type RuleBuilderGroup, type RuleBuilderNode } from "@/components/rule-builder";
 import { DeviceProvider } from "@/motion";
@@ -19,7 +20,8 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["rule-builder"],
   exports: ["RuleBuilder", "newCondition", "newGroup", "isGroup"],
-  usage: `import { RuleBuilder, type RuleBuilderField, type RuleBuilderGroup } from "@/components/rule-builder";
+  usage: `import { useState } from "react";
+import { RuleBuilder, type RuleBuilderField, type RuleBuilderGroup } from "@/components/rule-builder";
 
 const fields: RuleBuilderField[] = [
   { id: "status", label: "Expense status", type: "choice", options: [{ value: "submitted", label: "Submitted" }, { value: "paid", label: "Paid" }] },
@@ -167,10 +169,14 @@ function reads(node: RuleBuilderNode, fields: RuleBuilderField[], top = true): s
 
 function ExpensePolicyDemo() {
   const [rule, setRule] = useState(POLICY);
+  /* Plain's builder reads as this sentence itself, so it takes the words as its lead and does not say them twice. */
+  const plain = useMaterial() === "plain";
   return (
     <div className="grid w-full max-w-2xl gap-6">
-      <RuleBuilder label="Expense approval" fields={EXPENSE_FIELDS} value={rule} onValueChange={setRule} />
+      <RuleBuilder label="Expense approval" fields={EXPENSE_FIELDS} value={rule} onValueChange={setRule} lead={plain ? "Needs a manager's approval when" : undefined} />
+      {!plain && (
       <p className="max-w-[60ch] text-small text-fg-subtle">Needs a manager's approval when {reads(rule, EXPENSE_FIELDS)}.</p>
+      )}
     </div>
   );
 }
@@ -642,7 +648,6 @@ export default function RuleBuilderPage() {
         title="An expense policy"
         tier="responsive"
         size="lg"
-        align="start"
         code="ExpensePolicyDemo"
         caption="Take a row by its handle: it rises into a raised block at once and follows your hand one to one, and the rows it passes make room, each settling on the responsive spring. Let go and it settles into its place; only then does the rule change, once, so the sentence under it changes as the rows come to rest. The first row is the trigger: it is locked, never moves, and nothing passes above it. Rows stay in their own group. With the keys, Space picks a row up, the arrows move it and Space drops it."
         byWorld={{
@@ -689,6 +694,7 @@ export default function RuleBuilderPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="RuleBuilder"
         component={RuleBuilder}
         props={{ label: "Expense approval", fields: EXPENSE_FIELDS, defaultValue: POLICY, className: "w-full max-w-2xl" }}

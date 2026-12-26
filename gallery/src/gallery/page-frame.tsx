@@ -1,10 +1,10 @@
 /**
  * Unified page frame pieces shared across world pages:
  * - Breadcrumb (World / Section / Page) rendered above the page h1.
- * - PageToc ("On this page") rendered on the right rail at >= 1180px only, built live from
+ * - PageToc ("On this page") rendered on the right rail at >= 1240px only, built live from
  *   visible main h2 headings with scroll-tracked active highlighting.
- * - PrevNextNav at the foot of main: Previous and Next inside the part's group, then the ways out, All parts and the
- *   other worlds, one quiet row.
+ * - PrevNextNav at the foot of main: Previous and Next through the whole list, then below 1024px the ways out, All
+ *   parts and the other worlds, one quiet row.
  */
 import {
   useEffect,
@@ -73,8 +73,8 @@ const PREV_NEXT_CARD =
   "in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:outline-0 in-[[data-material=plain]]:border-y in-[[data-material=plain]]:border-line in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:hover:underline " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
-/** The foot of a part: Previous and Next inside its group, All parts, and the other worlds (in a popover, so a world's
-    page still links to no other world at rest, plans/019). */
+/** The foot of a part: Previous and Next through the list, and below 1024px All parts and the other worlds (in a
+    popover, so a world's page still links to no other world at rest, plans/019). */
 export function PrevNextNav({
   material,
   currentId,
@@ -129,7 +129,8 @@ export function PrevNextNav({
       )}
     </nav>
       )}
-      <div data-foot-ways="" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {/* From 1024px the list and the header's world menu are both in view, so the foot does not offer them again. */}
+      <div data-foot-ways="" className="flex flex-wrap items-center gap-x-4 gap-y-2 min-[1024px]:hidden">
         <Button size="sm" variant="ghost" aria-haspopup="dialog" onClick={(e) => openAllParts(e.currentTarget)}>
           All parts
         </Button>
@@ -139,7 +140,7 @@ export function PrevNextNav({
   );
 }
 
-const TOC_QUERY = "(min-width: 1180px)";
+const TOC_QUERY = "(min-width: 1240px)";
 
 function useWideToc(): boolean {
   return useSyncExternalStore(
@@ -212,7 +213,7 @@ const TOC_LINK_ACTIVE =
   "font-title text-fg " + CURRENT_EDGE;
 
 /**
- * Right-hand "On this page" table of contents, mounted only at >= 1180px.
+ * Right-hand "On this page" table of contents, mounted only at >= 1240px.
  * Reads visible h2 elements from `mainRef` and highlights the active section while scrolling.
  */
 export function PageToc({

@@ -25,15 +25,17 @@
 
 @media (forced-colors: none) {
   [data-material="flat"] {
-    /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen; secondary and danger are the neutral
-       glass, with the words in the ink. A dialog's danger confirm stays a flat danger fill. A press only drops the lift
+    /* Buttons are the glass (Nick: glassy buttons). Primary is the one blue sheen, a dialog's and a cart's final yes
+       included; secondary is the neutral glass and danger the same with red words. In a dialog's footer the cancel stays
+       quiet and the danger confirm a flat red fill. A press only drops the lift
        (the 0.96 scale is the button's), hover is a touch brighter and quiet buttons light up on hover and focus. */
-    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"]:not([data-icon-only]), [data-variant="danger"]:not([data-icon-only])):not([data-dialog-footer] *):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
+    [data-depth-part="button"]:enabled:is([data-variant="primary"], [data-variant="secondary"]:not([data-icon-only]), [data-variant="danger"]:not([data-icon-only])):not([data-dialog-footer] *:not([data-variant="primary"])):not([data-depth-float]):not([data-depth-float="action-bar"] *) {
       background-color: var(--flat-study-paper);
       background-image: var(--flat-glass);
       box-shadow: var(--flat-glass-lift);
       color: var(--flat-study-ink);
-      &[data-variant="danger"] { background-color: var(--status-danger-fill); }
+      /* status-ok: destructive action. Its red word names what it does, not a state. */
+      &[data-variant="danger"] { background-color: var(--status-danger-fill); color: var(--danger); }
       &[data-variant="primary"] {
         background-color: var(--flat-glass-primary-base);
         background-image: var(--flat-glass-primary);
@@ -105,21 +107,12 @@
     [data-depth-bead] {
       background: var(--flat-bead);
       box-shadow: var(--flat-bead-lift);
-      color: light-dark(var(--flat-study-ink), var(--flat-paper));
+      color: var(--flat-bead-ink);
     }
 
     [data-depth-part="copy"] {
       background-color: var(--flat-study-paper);
       box-shadow: var(--flat-panel-lift);
-    }
-
-    [data-depth-part="confirm"] button {
-      background-color: var(--flat-study-paper);
-      background-image: var(--flat-glass);
-      color: var(--flat-study-ink);
-      box-shadow: var(--flat-glass-lift);
-      @media (hover: hover) { &:hover { background-image: var(--flat-glass-hover); } }
-      &:active { box-shadow: var(--flat-glass-press); }
     }
 
     [data-depth-part="copy"] {
@@ -257,4 +250,24 @@
   [data-material="flat"] :is([data-depth-part="toast"], [data-depth-float="action-bar"], [data-depth-float="lightbox"]) {
     border: 1px solid CanvasText;
   }
+}
+
+/* One bead for the Slider, the Fader and slide to confirm: a clear glass lens that takes up the blue behind it, filled
+   with that blue on slide to confirm, and flat grey when nothing can move it. */
+[data-material="flat"] [data-lens] {
+  background: var(--flat-lens);
+  box-shadow: var(--flat-lens-lift);
+  backdrop-filter: blur(7px);
+  &[data-lens="lit"] { background: var(--flat-lens-lit); box-shadow: var(--flat-lens-lit-lift); }
+  &[data-lens="off"] { background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent); color: var(--fg-disabled); }
+}
+/* The Pad's thumb is the same bead, a size down so the pad stays roomy; held, it squeezes as the Slider's does. */
+[data-material="flat"] [data-pad-thumb] { width: 28px; height: 28px; transition: scale var(--dur-instant) var(--ease-out); }
+[data-material="flat"] [data-pad-thumb][data-held] { scale: 0.85; }
+/* The slide's bead is a button under its own lens, so the frost is the button's. */
+[data-material="flat"] [data-depth-part="confirm"] > button { backdrop-filter: blur(7px); }
+[data-material="flat"] [data-depth-part="confirm"] [data-lens] { backdrop-filter: none; }
+[data-material="flat"] [data-disabled] [data-lens] { background: var(--surface-3); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent); }
+@media (forced-colors: active) {
+  [data-material="flat"] [data-lens] { background: Canvas; box-shadow: none; border: 1px solid CanvasText; color: CanvasText; }
 }

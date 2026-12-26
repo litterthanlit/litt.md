@@ -1,15 +1,15 @@
 /**
- * Fader, a Flat part (the Flat studies, Fader): a mixer channel's level as a fat vertical pill. The ink fill is the
- * level (at the bottom stop it is a circle), the level in decibels stands above it as a figure, and the channel's name
+ * Fader, a Flat part (the Flat studies, Fader): a mixer channel's level as light in an upright glass tube. The lit
+ * blue is the level, up to the Slider's clear bead, the level in decibels stands above it as a figure, and the channel's name
  * sits under it, with a word for who has it when a host runs automation ("Auto" or "Yours").
  *
- * - The value is the fader's travel, 0 to 100, on a mixing desk's taper: 75 is 0 dB (marked "0" beside the pill), the
+ * - The value is the fader's travel, 0 to 100, on a mixing desk's taper: 75 is 0 dB (marked "0" beside the tube), the
  *   top is +10 dB, and the bottom is −∞. The figure shows tenths near 0 dB and whole decibels further out ("−3.5",
  *   "+10", "−∞"), with tabular figures.
- * - The hand: press on the fill's handle and drag, and the level follows one to one; press beside it and the fill comes
+ * - The hand: press on the bead and drag, and the level follows one to one; press beside it and the fill comes
  *   to the hand. Shift drags at a quarter speed. Dragging past 0 dB catches the hand within 1.2% of the travel and lets
  *   go 3.5% clear of it. A double press sends it to 0 dB. A held fader lets go of anything driving it from outside.
- * - Motion: a value the hand sets lands at once; a value set from outside (automation, a reset) is carried there on
+ * - Motion: a value the hand or a key sets lands at once; a value set from outside (automation, a reset) is carried there on
  *   the responsive spring, a motor. Under reduced motion every value lands at once.
  * - Keys: it is a slider (vertical). ↑ and → add half a step of travel, ↓ and ← take it away, Page Up and Page Down a
  *   tenth of the travel, Home and End go to the ends.
@@ -33,7 +33,7 @@ export type FaderProps = {
   onHoldChange?: (held: boolean) => void;
   /** Who has the channel, said under its name: "auto" for automation, "yours" for the hand. */
   owner?: "auto" | "yours";
-  /** md stands alone (240px tall); sm fits a card (116px). */
+  /** md stands alone (216px tall); sm fits a card (116px). */
   size?: "md" | "sm";
   className?: string;
 };
@@ -79,12 +79,13 @@ export function faderFigure(value: number): string {
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const snap = (v: number) => clamp(Math.round(clamp(v, MIN, MAX) / STEP) * STEP, MIN, MAX);
 
+/* h: the tube. cap: the bead's span of it at each stop, so its middle travels h - cap. */
 const SIZES = {
-  md: { w: 64, h: 240, track: "h-60 w-16", figure: "text-h2" },
-  sm: { w: 46, h: 116, track: "h-29 w-11.5", figure: "text-body" },
+  md: { h: 216, cap: 36, track: "h-54 w-11", tube: "w-7", bead: "size-10", figure: "text-body" },
+  sm: { h: 116, cap: 28, track: "h-29 w-11", tube: "w-5", bead: "size-8", figure: "text-small" },
 } as const;
 
-/** A mixer channel's level as a fat vertical pill, with its level in decibels above it. A Flat part. */
+/** A mixer channel's level as light in an upright glass tube, with its level in decibels above it. A Flat part. */
 export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange, onHoldChange, owner, size = "md", className = "" }: FaderProps) {
   const { reduced } = useMotionDial();
   const motor = useTransition("responsive");
@@ -94,8 +95,10 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
 
   /* The drawn level, 0–1 of the travel: the hand writes it at once, an outside value is carried by the motor. */
   const shown = useMotionValue((at - MIN) / (MAX - MIN));
-  /* The fill is a whole-height pill slid down by what is not level; the track clips it, so only a transform moves. */
-  const fill = useTransform(shown, (f) => (1 - f) * (s.h - s.w));
+  /* The bead slides down by what is not level, and the light starts at its middle; the tube clips it, so only
+     transforms move. */
+  const drop = useTransform(shown, (f) => (1 - f) * (s.h - s.cap));
+  const fill = useTransform(drop, (y) => y + s.cap / 2);
   const [figure, setFigure] = useState(faderFigure(at));
   useEffect(() => shown.on("change", (f) => setFigure(faderFigure(snap(MIN + f * (MAX - MIN))))), [shown]);
 
@@ -129,7 +132,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
     const next = delta !== undefined ? at + delta : e.key === "Home" ? MIN : e.key === "End" ? MAX : null;
     if (next === null) return;
     e.preventDefault();
-    set(next, false);
+    set(next, true);
   };
 
   const drag = useRef<{ id: number; y: number; from: number; raw: number; travel: number; fine: boolean; caught: boolean } | null>(null);
@@ -145,7 +148,7 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
     const dbl = e.timeStamp - last.current.at < DOUBLE && Math.abs(e.clientY - last.current.y) < 24;
     last.current = { at: dbl ? -Infinity : e.timeStamp, y: e.clientY };
     const box = el.getBoundingClientRect();
-    const knob = box.width;
+    const knob = s.cap;
     const travel = box.height - knob;
     if (dbl) {
       held.current = false;
@@ -204,12 +207,12 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
     onHoldChange?.(false);
   };
 
-  const unityAt = `calc(${s.w / 2}px + 0.75 * (100% - ${s.w}px))`;
+  const unityAt = `${s.cap / 2 + 0.75 * (s.h - s.cap)}px`;
   return (
     <div data-depth-part="fader" data-owner={owner} className={"flex flex-col items-center gap-2.5 select-none " + className}>
       <span aria-hidden="true" className={"font-label whitespace-nowrap text-fg tabular-nums " + s.figure}>
         {figure}
-        <small className="ms-0.5 text-caption text-fg-muted">dB</small>
+        <small className="ms-0.75 text-caption font-normal text-fg-muted">dB</small>
       </span>
       <div
         role="slider"
@@ -227,12 +230,11 @@ export function Fader({ label, value, defaultValue = FADER_UNITY, onValueChange,
         onPointerCancel={onUp}
         className={"relative cursor-ns-resize touch-none rounded-pill focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-3 focus-visible:outline-focus " + s.track}
       >
-        <span aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-pill bg-block forced-colors:border">
-          <motion.span data-fader-fill="" style={{ y: fill }} className="absolute inset-0 rounded-pill bg-fg forced-colors:bg-[CanvasText]">
-            <span className="absolute inset-x-[32%] h-0.75 rounded-pill bg-canvas opacity-85" style={{ top: `calc(${s.w / 2}px - 1.5px)` }} />
-          </motion.span>
+        <span aria-hidden="true" data-fader-tube="" className={"absolute inset-y-0 left-1/2 -translate-x-1/2 overflow-hidden rounded-pill bg-(image:--flat-channel) shadow-(--flat-channel-well) forced-colors:border " + s.tube}>
+          <motion.span data-fader-fill="" style={{ y: fill }} className="absolute inset-0 rounded-b-pill bg-(image:--flat-light-up) shadow-(--flat-light-edge) forced-colors:bg-[CanvasText]" />
         </span>
-        <span aria-hidden="true" className="absolute left-[calc(100%+6px)] translate-y-1/2 text-caption leading-none text-fg-muted" style={{ bottom: unityAt }}>
+        <motion.span aria-hidden="true" data-lens="" style={{ y: drop, x: "-50%", top: `calc(${s.cap / 2}px - var(--half))` }} className={"absolute left-1/2 rounded-pill [--half:1.25rem] " + (size === "sm" ? "[--half:1rem]! " : "") + s.bead} />
+        <span aria-hidden="true" className="absolute left-[calc(100%+2px)] translate-y-1/2 text-caption leading-none text-fg-muted" style={{ bottom: unityAt }}>
           0
         </span>
       </div>

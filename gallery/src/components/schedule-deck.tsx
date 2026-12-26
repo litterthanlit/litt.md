@@ -13,6 +13,7 @@
  */
 import { useId, useState } from "react";
 import { useSound } from "@/motion/sound";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 export type ScheduledJobMode = "auto" | "ask" | "paused" | "running";
 
@@ -191,9 +192,7 @@ export function ScheduleDeck({
               onClick={() => stepMonth(-1)}
               className={MICRO_KEY + " w-7 px-0"}
             >
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M10 3.5 5.5 8 10 12.5" />
-              </svg>
+              <ChevronLeftIcon size={14} />
             </button>
             <button
               type="button"
@@ -202,9 +201,7 @@ export function ScheduleDeck({
               onClick={() => stepMonth(1)}
               className={MICRO_KEY + " w-7 px-0"}
             >
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M6 3.5 10.5 8 6 12.5" />
-              </svg>
+              <ChevronRightIcon size={14} />
             </button>
           </div>
         </div>
@@ -280,8 +277,8 @@ export function ScheduleDeck({
       </div>
 
       {/* Selected day's scheduled agent runs */}
-      <div className="grid min-w-0 gap-2 border-t border-line pt-2.5">
-        <div className="flex items-baseline justify-between gap-2">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 border-t border-line pt-2.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-caption font-title text-fg">
             {monthName.slice(0, 3)} {clampedSelected}
           </span>
@@ -300,13 +297,13 @@ export function ScheduleDeck({
                 role="listitem"
                 className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
               >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="flex min-w-0 grow basis-32 items-center gap-2">
                   <JobLamp mode={job.mode} />
                   <span className="shrink-0 font-mono text-caption tabular-nums text-fg-subtle">{job.time}</span>
                   <span className="min-w-0 truncate text-small font-title text-fg">{job.name}</span>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5 max-w-full">
                   <span className="text-caption text-fg-subtle">{MODE_WORD[job.mode]}</span>
                   <button
                     type="button"

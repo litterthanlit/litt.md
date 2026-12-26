@@ -3,7 +3,7 @@
  * teammate. Select is for a short fixed list, and Command menu is for actions.
  *
  * - Loud: what you typed, then the first match. The field is Field's recessed field (the Input's cut, 44px, 16px text
- *   on coarse pointers) with the label above it in grey. The text is the query. A 16px chevron button in
+ *   on coarse pointers) with the label above it, drawn as Input draws its own. The text is the query. A 16px chevron button in
  *   --fg-subtle sits at the end and opens and closes the list; it never turns. Under Device the field is an outlined box, through
  *   the --field tokens.
  * - The list: typing filters it in the original order, ignoring case and accents, and lights the first match. Each
@@ -16,12 +16,13 @@
  *   chosen"), with the names kept for screen readers. A pick clears the query and keeps the list open, and picking a
  *   picked option again removes it. Backspace in an empty query removes the last pick. ArrowLeft at the start of the query walks into the remove
  *   buttons, which are not Tab stops, so the field stays one Tab stop.
- * - The list is anchored under the field and flipped above it when there is no room, as wide as the field: the Menu's
+ * - The list is anchored under the field and flipped above it (and its label) when there is no room, as wide as the field: the Menu's
  *   panel (glass at the surface radius with the 4px inset, 44px rows, one gliding highlight from glide.tsx), at most
  *   eight rows, then it scrolls inside. Opened inside glass (a dialog, a sheet, the header, a popover) it is solid
  *   (bg-surface-2 + shadow-float), found from the DOM when it opens.
  * - Behavior: the combobox and listbox pattern. Focus stays in the field and aria-activedescendant names the lit
  *   option; rows never take focus (the panel prevents mousedown). With an empty query the picked option is lit.
+ *   A click in the field opens the list, and going into the field selects the picked label, so typing replaces it.
  *   ArrowDown opens or moves, ArrowUp moves, both wrap and skip disabled options, and Enter picks the lit option. Esc
  *   closes the list first (the list is a Radix layer, so inside a dialog it closes only the list), then puts back the
  *   picked option's label. Leaving the field closes the list and puts the label back, so the field never holds text
@@ -57,11 +58,13 @@ import {
 } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, type Transition, type Variants } from "motion/react";
-import { AT_ONCE, lastInput, useDevice, useExit, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { inWords, sentence } from "@/motion/words";
+import { COMBOBOX_HEAT } from "@/worlds/heat/combobox";
 import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import { Tag, TagRemove } from "@/components/tag";
+import { selectOnEnter } from "@/components/input";
 import { GLIDE_ROW, useGlide, type GlideSource } from "@/components/glide";
 
 export type ComboboxOption = {
@@ -86,7 +89,7 @@ export type ComboboxGroup = {
 export type ComboboxValue<Multiple extends boolean> = Multiple extends true ? string[] : string;
 
 export type ComboboxProps<Multiple extends boolean = false> = {
-  /** The label above the field, in grey. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
+  /** The label above the field. Clicking it focuses the field. Leave it out only where the row around the field says what it holds, and give `aria-label` instead. */
   label?: ReactNode;
   /** The choices: a flat list of { value, label, disabled?, group? }, or groups of { label, options }. */
   options: ComboboxOption[] | ComboboxGroup[];
@@ -210,12 +213,14 @@ const ONE_FIELD = "h-control-md";
 /* Several values: the Tags sit as far in from the side as a 24px Tag sits from the top of a 44px field (10px), so a
    Tag's corner nests in the field's at any radius, and the field grows by whole rows of Tags. The chevron cancels the
    padding to fill the field's height and keeps the control padding from the right edge. */
-const MANY_FIELD = "min-h-control-md px-2.5 py-2";
+const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-0 py-2";
 
 const CHEVRON =
-  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md text-field-ink-subtle outline-none " +
+  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-0 text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
+  /* Rack: the square key Select has, in the same place. */
+  "in-[[data-material=rack]]:m-1 in-[[data-material=rack]]:size-9 in-[[data-material=rack]]:p-0 in-[[data-material=rack]]:enabled:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]";
 
 /* A Tag arrives with a fade and a 0.98 scale and leaves with a fade, on a press; a key's change is instant. The exit
    reads AnimatePresence's `custom`, so a Tag removed by a key goes at once even though it was drawn before the key. */
@@ -254,6 +259,10 @@ export function Combobox<Multiple extends boolean = false>({
   const uid = useId();
   const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
+  /* Each world's Input draws its label its own way, and this one matches it. */
+  const material = useMaterial();
+  const plain = material === "plain";
+  const labelTone = byWorld(material, { press: ["font-title text-fg", "font-title text-fg-disabled"], flat: ["font-normal text-fg-muted", "text-fg-disabled"], plain: ["text-fg", "text-fg-disabled"], matte: ["font-title text-fg", "text-fg-disabled"] });
   const listId = `${uid}-list`;
   const optionId = (o: Entry) => `${uid}-option-${o.index}`;
   const invalid = ariaInvalid === true || ariaInvalid === "true";
@@ -492,6 +501,15 @@ export function Combobox<Multiple extends boolean = false>({
       spellCheck={false}
       onChange={onChange}
       onKeyDown={onKeyDown}
+      {...selectOnEnter}
+      onClick={(e) => {
+        selectOnEnter.onClick(e);
+        if (open) return;
+        /* The field kept focus after a pick, so this press is not an entry: typing must still replace the old value. */
+        const el = e.currentTarget;
+        if (query === null && el.selectionStart === el.selectionEnd) el.select();
+        openList("chevron");
+      }}
       className={
         "min-w-0 flex-1 truncate bg-transparent text-field-ink outline-none " +
         "disabled:cursor-not-allowed disabled:text-fg-disabled " +
@@ -503,11 +521,11 @@ export function Combobox<Multiple extends boolean = false>({
   const names = picked.map(labelOf);
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div className={"grid grid-cols-[minmax(0,1fr)] content-start gap-2 in-[[data-material=plain]]:gap-1 " + className}>
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small font-normal " + (disabled ? "text-fg-disabled" : "text-fg-muted")}
+        className={label === undefined ? "sr-only" : "text-small " + labelTone[disabled ? 1 : 0]}
       >
         {label ?? ariaLabel}
       </label>
@@ -524,12 +542,13 @@ export function Combobox<Multiple extends boolean = false>({
             data-combobox-field=""
             data-invalid={invalid ? "" : undefined}
             data-disabled={disabled ? "" : undefined}
-            className={FIELD + " " + (many ? MANY_FIELD : ONE_FIELD)}
+            className={FIELD + (plain ? " matter-rule " : " matter-edge ") + (many ? MANY_FIELD : ONE_FIELD)}
             onMouseDown={(e) => {
               /* A press on the field's own air focuses the text field and keeps focus from falling off it. */
               if (disabled || (e.target as HTMLElement).closest("button, input")) return;
               e.preventDefault();
               inputRef.current?.focus();
+              if (!open) openList("chevron");
             }}
             onBlur={(e) => {
               if (e.currentTarget.contains(e.relatedTarget as Node | null)) return; // moving inside the field
@@ -581,8 +600,8 @@ export function Combobox<Multiple extends boolean = false>({
                     </AnimatePresence>
                   </ul>
                 )}
-                {/* A disabled field takes no text, so its query does not claim a line of its own after the Tags. */}
-                <motion.div layout="position" transition={instant ? AT_ONCE : enter} className={"flex flex-1 " + (disabled && picked.length ? "min-w-1" : "min-w-[8ch]")}>
+                {/* With picks and nothing typed, the query claims no line of its own after the Tags. */}
+                <motion.div layout="position" transition={instant ? AT_ONCE : enter} className={"flex flex-1 " + (picked.length && !text ? "-ms-2 min-w-1" : "min-w-[8ch]")}>
                   {input}
                 </motion.div>
               </div>
@@ -597,7 +616,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + (many ? " -my-2 -mr-2.5" : "")}
+              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0 in-[[data-material=rack]]:-my-1 in-[[data-material=rack]]:-mr-1.5" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();
@@ -685,6 +704,9 @@ const ROW =
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "in-[[data-material=device]]:in-[.matter-glass]:data-[active]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[active]:**:text-select-ink " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
+/* Press: every row is ink and the names line up; the chosen row stands up as a white key with its check at the end. */
+const PRESS_ROW =
+  " !text-fg aria-disabled:!text-fg-disabled aria-selected:bg-block aria-selected:shadow-[var(--row-skirt),var(--block-lift)] aria-selected:mb-0.5 forced-colors:aria-selected:border forced-colors:data-[active]:!text-[HighlightText]";
 const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";
 /** The group label row: the Menu's. */
 const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
@@ -704,6 +726,7 @@ function Panel(props: PanelProps) {
   /* The material's motion language (@/motion/deal): it grows from om.grow, and under Device it switches on and off
      in steps where it stands, with no slide. */
   const om = useOverlayMotion();
+  const heat = byWorld<{ body: string; panel: string; list: string; edge: ReactNode } | null>(useMaterial(), { press: null, heat: COMBOBOX_HEAT });
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
   const enter = om.switches ? om.switchIn : springIn;
@@ -713,6 +736,7 @@ function Panel(props: PanelProps) {
   const latest = useRef(enter);
   latest.current = enter;
   const { compact } = useDevice();
+  const press = useMaterial() === "press";
   const screen = useVisibleScreen(compact);
   /* Inside an OverlayRoot the visible screen is the frame, measured from its own top edge. */
   const overlayRoot = useOverlayRoot();
@@ -728,6 +752,8 @@ function Panel(props: PanelProps) {
   const [flat] = useState(() => Boolean(field.current?.closest(FLOATING)));
   /* Compact: the room on screen beside the field on the list's side, from the visual viewport. */
   const [room, setRoom] = useState<number | null>(null);
+  /* Above the field, the list sits above its label too: how far the label's top is over the field's. */
+  const [lift, setLift] = useState(0);
 
   /* A quarter of the travel, starting nearer the field than the resting place. */
   const offset = (s: Side) => {
@@ -739,6 +765,10 @@ function Panel(props: PanelProps) {
     if (placedRef.current) return;
     const s = (el.current?.dataset.side as Side | undefined) ?? "bottom";
     placedRef.current = s;
+    const label = document.getElementById(labelId);
+    const box = field.current?.getBoundingClientRect();
+    /* A label for screen readers only is 1px wide, and nothing to clear. */
+    if (s === "top" && box && label && label.offsetWidth > 1) setLift(Math.max(0, box.top - label.getBoundingClientRect().top));
     const o = offset(s);
     x.jump(o.x);
     y.jump(o.y);
@@ -759,7 +789,7 @@ function Panel(props: PanelProps) {
       const origin = overlayRoot ? overlayRoot.getBoundingClientRect().top : 0;
       const top = origin + (screen ? screen.top : 0);
       const bottom = screen ? origin + screen.top + screen.height : window.innerHeight;
-      setRoom(Math.max(0, Math.floor(placed === "top" ? r.top - top - GAP : bottom - r.bottom - GAP)));
+      setRoom(Math.max(0, Math.floor(placed === "top" ? r.top - top - GAP - lift : bottom - r.bottom - GAP)));
     };
     read();
     window.addEventListener("scroll", read, { capture: true, passive: true });
@@ -768,7 +798,7 @@ function Panel(props: PanelProps) {
       window.removeEventListener("scroll", read, { capture: true });
       window.removeEventListener("resize", read);
     };
-  }, [compact, placed, screen, field, overlayRoot]);
+  }, [compact, placed, lift, screen, field, overlayRoot]);
 
   /** Scrolls the list (never the page) so a row, and its group label above it, are in view. */
   const reveal = (index: number, center = false) => {
@@ -836,9 +866,9 @@ function Panel(props: PanelProps) {
         data-active={at === current || undefined}
         {...GLIDE_ROW}
         onClick={() => onPick(o)}
-        className={"group/option " + ROW + (grouped ? " scroll-mt-9" : "")}
+        className={"group/option " + ROW + (press ? PRESS_ROW : "") + (grouped ? " scroll-mt-9" : "")}
       >
-        <span className="grid size-4 shrink-0 place-items-center text-fg">{isPicked && <CheckIcon />}</span>
+        <span className={"grid size-4 shrink-0 place-items-center text-fg in-[[data-material=rack]]:order-last in-[[data-material=rack]]:ms-auto" + (press ? " order-last ms-auto" : "")}>{isPicked && <CheckIcon />}</span>
         <span className="min-w-0 truncate">
           {parts ? (
             <>
@@ -863,7 +893,7 @@ function Panel(props: PanelProps) {
       role="presentation"
       side={placed ?? "bottom"}
       align="start"
-      sideOffset={GAP}
+      sideOffset={GAP + lift}
       collisionPadding={GAP}
       avoidCollisions={placed === null}
       hideWhenDetached
@@ -886,10 +916,11 @@ function Panel(props: PanelProps) {
       <motion.div
         ref={el}
         data-depth-float="combobox"
+        data-body={heat?.body}
         className={
           "relative z-50 w-(--radix-popover-trigger-width) origin-(--radix-popover-content-transform-origin) rounded-surface outline-none " +
           "data-[state=closed]:pointer-events-none " +
-          (flat ? "bg-surface-2 shadow-float" : "matter-glass")
+          (heat ? heat.panel : flat ? "bg-surface-2 shadow-float" : "matter-glass")
         }
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
@@ -898,6 +929,7 @@ function Panel(props: PanelProps) {
         /* Rows never take focus: the caret stays in the field. */
         onMouseDown={(e) => e.preventDefault()}
       >
+        {heat?.edge}
         {/* The glass cannot clip, its shadow lives on ::before, so this box clips and scrolls the rows. */}
         <div
           ref={(node) => {
@@ -905,7 +937,7 @@ function Panel(props: PanelProps) {
             glide.ref(node);
           }}
           {...glide.props}
-          className="relative overflow-y-auto overscroll-contain rounded-surface p-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]"
+          className={"relative overflow-y-auto overscroll-contain rounded-surface p-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] " + (heat?.list ?? "")}
           style={{ maxHeight }}
         >
           {glide.highlight}

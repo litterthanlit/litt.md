@@ -26,7 +26,7 @@ const PANEL =
   "shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border";
 
 const WELL =
-  "relative flex flex-col overflow-hidden rounded-control bg-field " +
+  "matter-edge relative flex flex-col overflow-hidden rounded-control bg-field " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[textarea:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
   "group-data-[disabled]/box:bg-transparent group-data-[disabled]/box:shadow-[inset_0_0_0_1px_var(--line)] " +
@@ -40,14 +40,14 @@ const AREA =
 /* Shown over the text while files are dragged over the box: the same place and size as the placeholder. */
 
 /** Rack, the composer: a light box in a panel, a row of keys under it, Send the one lit key. */
-export function ComposerRackBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse }: ComposerBodyProps) {
+export function ComposerRackBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   return (
     <div data-body="rack" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
-      <div data-disabled={disabled ? "" : undefined} className={PANEL}>
+      <div data-disabled={disabled ? "" : undefined} {...drop} className={PANEL + drop.className}>
         <div className={WELL}>
-          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
+          <ul role="list" aria-label="Attached files" className={"@container/files hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
 
@@ -60,12 +60,12 @@ export function ComposerRackBody({ className, disabled, big, chips, label, areaI
         </div>
 
         {/* Too narrow for the whole row, Send wraps to its own row at the right rather than running into the tools. */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="@container/row flex flex-wrap items-center gap-2">
           {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
           <div className="min-w-0 flex-1" />
           <Button
             ref={send.ref}
-            variant={send.streaming ? "secondary" : "primary"}
+            variant={send.streaming || send.quiet ? "secondary" : "primary"}
             size={big ? "md" : "sm"}
             icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
             aria-label={send.streaming ? "Stop" : "Send"}
@@ -97,11 +97,11 @@ export function FileChipRackBody({ name, sizeText, uploading, percent, onRemove,
       data-body="rack"
       className={[
         "inline-flex h-6 max-w-full min-w-0 items-center gap-2 rounded-control pl-2 font-normal text-fg",
-        onRemove ? "bg-block pr-0 shadow-(--block-lift) forced-colors:border" : "bg-surface-2 pr-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border",
+        onRemove ? "bg-block pr-0 shadow-[inset_var(--block-lift)] forced-colors:border" : "bg-surface-2 pr-2 shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border",
         className,
       ].join(" ")}
     >
-      <FileIcon className="shrink-0 text-fg-muted" />
+      <FileIcon className="shrink-0 text-fg-muted @max-[12rem]/files:hidden" />
       <span className="min-w-0 truncate text-caption font-normal text-fg">{name}</span>
       {uploading ? (
         <>
@@ -114,7 +114,7 @@ export function FileChipRackBody({ name, sizeText, uploading, percent, onRemove,
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle @max-[12rem]/files:sr-only">{sizeText}</span>
           </>
         )
       )}

@@ -5,6 +5,9 @@
  * - Well: `--surface-2` at the surface radius, with no hairline and no header bar, in every world. The code is mono at the
  *   small size in `--fg`, padded `--space-4`, with a tab size of 2. A filename, when it matters, is one grey mono line
  *   above the well at the caption size in `--fg-subtle`. It is hidden from screen readers when it is also the well's name.
+ * - Depth: paper too, for the same reason, and the grey well inside other paper.
+ * - Matte: on the page's grey ground a grey well all but disappears, so there the block is paper (.matter-paper), white
+ *   with Matte's soft shadow, as the LogView is. Inside other paper, Matte's paper rule makes it the grey well again.
  * - Copy: a ghost icon button in the well's top corner. It shows on hover and on focus within, and always on a coarse
  *   pointer, where it is 44px. Its tooltip says "Copy", then "Copied", and a polite live region says "Copied" (or that the
  *   copy failed). It copies `code` exactly as given, a diff with its signs included. No toast.
@@ -31,12 +34,13 @@
  * - Forced colors: the well takes a real border, since its grey fill is dropped.
  * - Motion: none. The copy icon swaps at once.
  */
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { highlight } from "sugar-high";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
+import { CodeBlockMatteLines } from "@/worlds/matte/code-block";
 
 export type CodeBlockProps = {
   /** The source to show. Copy puts exactly this text on the clipboard. */
@@ -64,9 +68,18 @@ const SYNTAX =
   "[--sh-string:color-mix(in_oklab,var(--accent-text)_90%,var(--fg))] [--sh-jsxliterals:var(--sh-string)] " +
   "[--sh-space:currentColor] [--sh-break:currentColor]";
 
+const BESIDE_COPY = "max-sm:mr-12 pointer-coarse:mr-12 group-data-coarse/code:mr-12 ";
+/* Matte's coloured bands run to both edges, so there a diff starts under Copy. */
+const BELOW_COPY = "max-sm:pt-11 pointer-coarse:pt-11 group-data-coarse/code:pt-11 ";
+
 /* The band behind an added or removed line: the foreground at 4%, so it follows both themes. Device draws none: the sign
    in its column says it, on the body. */
 const BAND = "bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=device]]:bg-transparent";
+
+/* Depth's box, and Matte's grey ground, are as grey as the well, so there the block is paper, and a grey well again
+   inside other paper. Copy takes the colour of whichever it sits on. */
+const PAPER = "matter-paper bg-surface-1 in-[.matter-paper,.matter-raised]:bg-surface-2 in-[.matter-paper,.matter-raised]:shadow-none";
+const PAPER_COPY = "bg-surface-1 [:is(.matter-paper,.matter-raised)_.matter-paper_&]:bg-surface-2";
 
 const HIGHLIGHT: Partial<Record<Lang, "typescript" | "javascript">> = {
   tsx: "typescript",
@@ -100,6 +113,10 @@ const SIGN: Partial<Record<Kind, string>> = { add: "+", remove: "-" };
 const SIGN_COLOR: Partial<Record<Kind, string>> = { add: "text-success", remove: "text-danger" };
 /* What a screen reader hears before a changed line. */
 const SAID: Partial<Record<Kind, string>> = { add: "Added: ", remove: "Removed: " };
+const PRESS_DIFF: Partial<Record<Kind, string>> = {
+  add: "text-fg bg-success-fill",
+  remove: "text-fg bg-danger-fill",
+};
 const ROW_COLOR: Record<Kind, string> = {
   code: "text-fg",
   context: "text-fg",
@@ -107,6 +124,9 @@ const ROW_COLOR: Record<Kind, string> = {
   remove: `text-fg-subtle ${BAND}`,
   meta: "text-fg-subtle",
 };
+
+/** The element that holds the lines. A world may draw it to give the changed ones bands of its own. */
+const Lines = (props: ComponentProps<"code">) => <code {...props} />;
 
 /** The older route for pages without the async clipboard API (plain http). It must run inside the click. */
 function copyBySelection(text: string): boolean {
@@ -153,6 +173,7 @@ function useCopy(): [CopyState, (text: string) => void] {
 
 /**
  * Code in one grey well, with the filename, when it matters, as a grey line above it and Copy in the corner on hover or focus.
+ * On touch and on a narrow screen Copy has a column of its own, so the code never runs under it.
  * tsx, ts, jsx and js are highlighted in the foreground's tones; lang "diff" shows signs, bands and hidden
  * "Added" and "Removed" words; the rest is plain. Long code scrolls inside the well, and a focusable,
  * labelled scroller lets a keyboard reach it.
@@ -167,7 +188,14 @@ export function CodeBlock({
 }: CodeBlockProps) {
   const [state, copy] = useCopy();
   const { coarse } = useDevice();
+  const material = useMaterial();
+  const paper = material === "flat" || material === "matte";
+  const Code = byWorld(material, { press: Lines, matte: CodeBlockMatteLines });
+  /* Press: the code is on a pale sheet cut into the page, and a changed line is washed green or red under its sign. */
+  const press = material === "press";
+  const face = press ? "bg-cut" : "bg-surface-2";
   const diff = lang === "diff";
+  const diffClear = byWorld(material, { press: BESIDE_COPY, matte: BELOW_COPY });
 
   const rows = useMemo<Row[]>(() => {
     /* One trailing line break is the end of the last line, not a blank line. */
@@ -189,7 +217,7 @@ export function CodeBlock({
           {filename}
         </p>
       )}
-      <div className={"relative rounded-surface bg-surface-2 forced-colors:border" + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
+      <div data-hook="panel" className={"relative rounded-surface in-[[data-material=rack]]:shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border " + (paper ? PAPER : press ? "bg-cut shadow-(--cut-shade)" : face) + (diff ? " in-[[data-material=device]]:bg-transparent" : "")}>
         {/* The scroller. A diff's bands and the gutter live in the rows, so they scroll with the code. */}
         <pre
           tabIndex={0}
@@ -197,12 +225,14 @@ export function CodeBlock({
           aria-label={name}
           className={
             "m-0 max-h-[28rem] overflow-auto rounded-surface py-4 font-mono text-small font-normal text-fg [tab-size:2] " +
+            /* Where Copy always shows, the code stops short of it, so no line ever runs under it. */
+            (diff ? diffClear : BESIDE_COPY) +
             "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           }
         >
-          <code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
+          <Code style={{ "--code-gutter": `${digits}ch` } as CSSProperties} className="block w-max min-w-full">
             {rows.map((row, i) => (
-              <span key={i} className={`flex items-baseline gap-3 px-4 ${ROW_COLOR[row.kind]}`}>
+              <span key={i} className={`flex items-baseline gap-3 px-4 in-[[data-material=plain]]:px-0 ${press ? (PRESS_DIFF[row.kind] ?? ROW_COLOR[row.kind]) : ROW_COLOR[row.kind]}`} data-row={diff ? row.kind : undefined}>
                 {lineNumbers && (
                   <span aria-hidden="true" className="w-(--code-gutter) shrink-0 select-none text-right font-mono text-caption font-normal text-fg-subtle">
                     {i + 1}
@@ -220,7 +250,7 @@ export function CodeBlock({
                 </span>
               </span>
             ))}
-          </code>
+          </Code>
         </pre>
         {/* Copy sits over the well's corner, outside the scroller so it stays put while the code scrolls. */}
         <div
@@ -235,7 +265,7 @@ export function CodeBlock({
               variant="ghost"
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className="bg-surface-2 focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md"
+              className={`${paper ? PAPER_COPY : face} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
               onClick={() => copy(code)}
             />
           </Tooltip>

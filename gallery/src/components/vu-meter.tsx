@@ -116,7 +116,7 @@ export function VuMeter({ levels, channels = ["L", "R"], label = "Mic check", cl
       s.recent.push(d);
       if (s.recent.length > 15) s.recent.shift();
       const avg = s.recent.reduce((a, b) => a + b, 0) / s.recent.length;
-      const next: Word = now < s.loudUntil ? "loud" : avg < -26 ? "quiet" : avg < -16 ? "low" : "good";
+      const next: Word = now < s.loudUntil ? "loud" : avg < -26 && d < -26 ? "quiet" : avg < -16 && d < -16 ? "low" : "good";
       if (next !== s.word) {
         s.word = next;
         setWord(next);

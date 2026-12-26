@@ -78,6 +78,7 @@ import { byWorld, useDevice, useExit, useMaterial, useMotionDial, useOverlayRoot
 import { useDismissDrag } from "@/motion/drag";
 import { MATTE_GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { MATTE_SCRIM, DialogMattePanel, DialogMatteSlots } from "@/worlds/matte/dialog";
+import { DialogHeatPanel, HEAT_FRAME, HeatEdge } from "@/worlds/heat/dialog";
 
 export type DialogProps = {
   /** Whether the dialog is open. You own it: set it from your button, and from onOpenChange. */
@@ -116,6 +117,11 @@ function focusOnOpen(event: Event, panel: HTMLElement | null, coarse: boolean, f
   event.preventDefault();
   (panel.querySelector<HTMLElement>("[data-autofocus]") ?? panel).focus({ preventScroll: true });
 }
+
+/** A toast is drawn outside the dialog, and pressing it (Undo) is not a press on the page behind. */
+const keepForToast = (e: Event) => {
+  if ((e.target as Element | null)?.closest?.("[data-toast-region]")) e.preventDefault();
+};
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
 const FLAT_PANEL =
@@ -228,19 +234,21 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
         ref={setPanel}
         onOpenAutoFocus={(e) => focusOnOpen(e, panel.current, coarse, onOpenAutoFocus)}
         onCloseAutoFocus={onCloseAutoFocus}
+        onInteractOutside={keepForToast}
         {...(described ? {} : { "aria-describedby": undefined })}
       >
         <motion.div
           {...drag.panel}
           data-depth-part="dialog"
           data-depth-sheet="bottom"
-          data-body={calm ? "matte" : undefined}
+          data-body={calm ? "matte" : material === "heat" ? "heat" : undefined}
           onPointerDown={drag.onPointerDown}
           className={
             "matter-glass relative grid max-h-full w-full max-w-[40rem] -mb-6 justify-self-center pb-6 " +
             "grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_minmax(0,1fr)_auto] rounded-t-surface rounded-b-none " +
             SOLID_PANEL + EDGE + FLAT_PANEL + PLAIN_PANEL + "[--glass-shadow:var(--shadow-modal)] [--sheet-foot:max(var(--space-6),env(safe-area-inset-bottom,0px))] " +
             "focus-visible:outline-none " +
+            byWorld(material, { press: "", heat: HEAT_FRAME + " px-px pt-1 " }) +
             className
           }
           style={{ ...drag.panel.style, gridTemplateAreas: '"head close" "body body" "foot foot"' }}
@@ -250,8 +258,9 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute top-2 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:h-px in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-line-control"
+            className="pointer-events-none absolute top-2 in-[[data-material=heat]]:top-3.5 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:h-px in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-line-control"
           />
+          {byWorld(material, { press: null, heat: <HeatEdge /> })}
           {children}
         </motion.div>
       </RadixDialog.Content>
@@ -319,7 +328,7 @@ function DialogDefaultSlots({ title, description, footer, sheet, compact, hasBod
         <div
           data-dialog-footer
           className={
-            /* Plain's main key stands its corner marks 10px outside itself, so its pair needs more room. */
+            /* Plain's keys are words with no box, so its pair needs more room. */
             "flex flex-wrap justify-end gap-3 in-[[data-material=plain]]:gap-5 px-6 sm:px-8 " +
             (compact
               ? "border-t border-line pt-6 pb-(--sheet-foot) in-[[data-material=flat],[data-material=matte]]:border-transparent"
@@ -386,10 +395,12 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
   const calm = material === "matte";
   const matteMotion = useMatteMotion();
   const scrimClass = byWorld(material, { press: SCRIM, matte: MATTE_SCRIM });
-  const Panel = byWorld(material, { press: DialogDefaultPanel, matte: DialogMattePanel });
+  const Panel = byWorld(material, { press: DialogDefaultPanel, matte: DialogMattePanel, heat: DialogHeatPanel });
   const Slots = byWorld(material, { press: DialogDefaultSlots, matte: DialogMatteSlots });
   const enter = usePanelEnter(tier);
   const exit = useExit(flat && tier === "expressive" ? "responsive" : tier);
+  /* The phone sheet counts itself (DialogSheet). */
+  useSheetPresence(open && !compact && side === "right");
   const fadeIn = useTransition("instant");
   const fadeOut = useExit("instant");
   const travel = useTravel();
@@ -488,6 +499,7 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
                 ref={panelRef}
                 onOpenAutoFocus={(e) => focusOnOpen(e, ref.current, coarse, pickFocus)}
                 onCloseAutoFocus={giveFocusBack}
+                onInteractOutside={keepForToast}
                 {...(description ? {} : { "aria-describedby": undefined })}
               >
                 <Panel
@@ -517,3 +529,6 @@ function DialogLayer({ open, onOpenChange: change, title, actions: footer, side,
     </RadixDialog.Root>
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const DIALOG_SURFACE = { Panel: DialogDefaultPanel, Slots: DialogDefaultSlots };

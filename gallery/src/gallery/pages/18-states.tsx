@@ -22,7 +22,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["states"],
   exports: ["Empty", "Skeleton", "Loading", "ErrorState"],
-  usage: `import { Button, Spinner } from "@/components/button";
+  usage: `import { Button } from "@/components/button";
 import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 
 // Empty: what will appear here, and the one action that makes it appear.
@@ -39,7 +39,7 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
 </Loading>
 
 // Error: what went wrong, how to fix it, and the retry.
-<ErrorState title="The deploy to atelier-nord.com failed." action={<Button onClick={retry}>Retry deploy</Button>}>
+<ErrorState title="The deploy to atelier-nord.com failed." action={<Button onClick={() => console.log("retry")}>Retry deploy</Button>}>
   The build ran out of memory. Make the images smaller, then retry.
 </ErrorState>`,
   use: [
@@ -97,14 +97,14 @@ const FIRST: Project = {
 function FirstProject() {
   const [started, setStarted] = useState(false);
   return (
-    <section aria-label="Projects" className="grid content-start">
+    <section aria-label="Projects" className="grid grid-cols-[minmax(0,1fr)] content-start">
       {started ? (
         <List label="Projects" items={[projectItem(FIRST)]} />
       ) : (
         <Empty
           title="No projects yet."
           action={
-            <Button variant="primary" onClick={() => setStarted(true)}>
+            <Button variant="primary" className="h-auto min-h-control-md max-w-full whitespace-normal py-2" onClick={() => setStarted(true)}>
               Import from Framer
             </Button>
           }
@@ -121,7 +121,7 @@ function DeploysCard() {
     <section aria-label="Deploys" className="matter-raised grid content-start self-start rounded-surface">
       <h3 className="border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Deploys</h3>
       <div className="p-6">
-        <Empty bare title="No deploys yet." action={<Button>Open in Framer
+        <Empty bare title="No deploys yet." action={<Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2">Open in Framer
 <ArrowUpRightIcon />
 </Button>}>
           Publish from Framer and each deploy is listed here.
@@ -133,8 +133,15 @@ function DeploysCard() {
 
 function EmptyDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-4xl gap-8 md:grid-cols-2">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <FirstProject />
+    </div>
+  );
+}
+
+function CardEmptyDemo() {
+  return (
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <DeploysCard />
     </div>
   );
@@ -213,7 +220,7 @@ function LoadingCardsDemo() {
       {loaded ? (
         <ProjectGrid projects={GRID_SAMPLE} filter="all" />
       ) : (
-        <Loading label="Loading projects" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+        <Loading label="Loading projects" className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
           {GRID_SAMPLE.map((p) => (
             <CardSkeleton key={p.id} />
           ))}
@@ -224,6 +231,11 @@ function LoadingCardsDemo() {
 }
 
 /* ---------------------------------------------------------------- error */
+
+/** The retry button leaves with the error, so the status that takes its place takes its focus. */
+const keepFocus = (el: HTMLDivElement | null) => {
+  if (el && document.activeElement === document.body) el.focus({ preventScroll: true });
+};
 
 function DeployFailed() {
   const [phase, setPhase] = useState<"failed" | "retrying" | "live">("failed");
@@ -246,9 +258,11 @@ function DeployFailed() {
   // The retry hands over to a status line in the same panel. A Button's loading look would vanish on this surface-2 fill.
   return (
     <div
+      ref={keepFocus}
+      tabIndex={-1}
       role="status"
       data-depth-surface="paper"
-      className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none"
+      className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none"
     >
       {phase === "retrying" ? (
         <>
@@ -304,7 +318,7 @@ function SyncFailed() {
 
 function ErrorDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-2xl gap-8">
+    <div className="grid w-full min-w-0 max-w-2xl grid-cols-[minmax(0,1fr)] gap-8">
       <DeployFailed />
       <SyncFailed />
     </div>
@@ -338,7 +352,7 @@ const FIRST_MIX: Project = {
 function FirstMix() {
   const [started, setStarted] = useState(false);
   return (
-    <section aria-label="Mixes" className="grid content-start">
+    <section aria-label="Mixes" className="grid grid-cols-[minmax(0,1fr)] content-start">
       {started ? (
         <List label="Mixes" items={[projectItem(FIRST_MIX)]} />
       ) : (
@@ -374,8 +388,15 @@ function ExportsCard() {
 
 function MixesEmptyDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-4xl gap-8 md:grid-cols-2">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <FirstMix />
+    </div>
+  );
+}
+
+function CardExportsDemo() {
+  return (
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <ExportsCard />
     </div>
   );
@@ -415,7 +436,7 @@ function MixesCardsDemo() {
       {loaded ? (
         <ProjectGrid projects={MIXES} filter="all" />
       ) : (
-        <Loading label="Loading mixes" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-4">
+        <Loading label="Loading mixes" className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
           {MIXES.map((m) => (
             <CardSkeleton key={m.id} />
           ))}
@@ -442,7 +463,7 @@ function ExportFailed() {
   }
   // The retry hands over to a status line in the same panel. A Button's loading look would vanish on this surface-2 fill.
   return (
-    <div role="status" className="flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+    <div ref={keepFocus} tabIndex={-1} role="status" className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
       {phase === "retrying" ? (
         <>
           <span className="text-fg-subtle">
@@ -497,7 +518,7 @@ function StudioSyncFailed() {
 
 function ExportErrorDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-2xl gap-8">
+    <div className="grid w-full min-w-0 max-w-2xl grid-cols-[minmax(0,1fr)] gap-8">
       <ExportFailed />
       <StudioSyncFailed />
     </div>
@@ -521,7 +542,7 @@ const FIRST_POST: Project = {
 function FirstPost() {
   const [started, setStarted] = useState(false);
   return (
-    <section aria-label="Posts" className="grid content-start">
+    <section aria-label="Posts" className="grid grid-cols-[minmax(0,1fr)] content-start">
       {started ? (
         <List label="Posts" items={[projectItem(FIRST_POST)]} />
       ) : (
@@ -545,7 +566,7 @@ function ReadersCard() {
     <section aria-label="Readers" data-depth-surface="paper" className="matter-raised grid content-start self-start rounded-surface">
       <h3 data-depth-divider="" className="border-b border-line in-[[data-material=matte]]:border-transparent px-6 py-4 text-small text-fg">Readers</h3>
       <div className="p-6">
-        <Empty bare title="No readers yet." action={<Button icon={<CopyIcon />}>Copy the sign-up link</Button>}>
+        <Empty bare title="No readers yet." action={<Button icon={<CopyIcon />} className="h-auto! min-h-control-md py-2 whitespace-normal!">Copy the sign-up link</Button>}>
           Share the link and each new subscriber is listed here.
         </Empty>
       </div>
@@ -555,8 +576,15 @@ function ReadersCard() {
 
 function NewSiteEmptyDemo() {
   return (
-    <div className="grid w-full min-w-0 max-w-4xl gap-8 md:grid-cols-2">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <FirstPost />
+    </div>
+  );
+}
+
+function CardReadersDemo() {
+  return (
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)]">
       <ReadersCard />
     </div>
   );
@@ -576,8 +604,6 @@ export default function StatesPage() {
     >
       <Stage
         title="Empty"
-        size="lg"
-        align="start"
         code="EmptyDemo"
         onReplay={resetEmpty}
         replayLabel="Reset"
@@ -587,18 +613,35 @@ export default function StatesPage() {
             title: "A new site",
             code: "NewSiteEmptyDemo",
             caption:
-              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import posts fills the list, and the row appears at once, because this state does not move.",
+              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import posts fills the list, and the row appears at once, because this state does not move.",
           },
           device: {
             demo: <MixesEmptyDemo key={emptyKey} />,
             code: "MixesEmptyDemo",
             caption:
-              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import a mix fills the list, and the row appears at once, because this state does not move.",
+              "Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import a mix fills the list, and the row appears at once, because this state does not move.",
+          },
+          matte: {
+            demo: <EmptyDemo key={emptyKey} />,
+            caption:
+              "Three quiet blocks hold the place of what will be there, one sentence says what that is, and one action makes it appear. Import from Framer fills the list, and the row appears at once, because this state does not move.",
           },
         }}
-        caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. The first panel is boxed; the second sits bare in a card that already has its box. Import from Framer fills the list, and the row appears at once, because this state does not move."
+        caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import from Framer fills the list, and the row appears at once, because this state does not move."
       >
         <EmptyDemo key={emptyKey} />
+      </Stage>
+
+      <Stage
+        title="Empty, in a card"
+        code="CardEmptyDemo"
+        byWorld={{
+          flat: { demo: <CardReadersDemo />, code: "CardReadersDemo" },
+          device: { demo: <CardExportsDemo />, code: "CardExportsDemo" },
+        }}
+        caption="A card already has its box, so the empty view sits bare in it, under the card's name."
+      >
+        <CardEmptyDemo />
       </Stage>
 
       <Stage
@@ -619,10 +662,10 @@ export default function StatesPage() {
             demo: <MixesListDemo key={listKey} />,
             code: "MixesListDemo",
             caption:
-              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are a static surface-2. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load mixes and the rows arrive in the page's one expressive cascade.",
+              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load mixes and the rows arrive in the page's one expressive cascade.",
           },
         }}
-        caption="The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are a static surface-2. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade."
+        caption="The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade."
       >
         <LoadingListDemo key={listKey} />
       </Stage>

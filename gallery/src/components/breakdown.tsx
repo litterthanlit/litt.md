@@ -17,7 +17,7 @@
  * - Hues (R7): a part without a hue takes the next free one in the fixed order (blue, amber, teal, violet, rose).
  *   Parts past the fifth fold into one "Other" part in fg at 55% (their values summed), so the hues are never cycled
  *   and a sixth never gets one. Flat has eight slots (v1.18): sky, bubblegum and sun follow rose, and only parts past
- *   the eighth fold. Every other world keeps five, since there the three are its own teal, rose and amber. A hue the caller sets is never reused for another part in the same Breakdown: if it
+ *   the eighth fold. Plain gives its four strengths of ink by position and folds past four (Other takes the fourth). Every other world keeps five, since there the three are its own teal, rose and amber. A hue the caller sets is never reused for another part in the same Breakdown: if it
  *   would be, development logs a console error and the part takes the next free hue.
  * - Semantics: the split rail is `role="img"` named by a summary ("Storage, 91 of 100 GB: Video 58 GB, ..., 9 GB
  *   free"). In rows, each row is a list item whose rail is `role="meter"` named by the row's label, with the value,
@@ -25,8 +25,16 @@
  *   assistive tech so nothing is read twice. In the legend the entries are a list, read as "Video, 58 GB".
  * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
  */
-import { useEffect, useId } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { BreakdownRackBody } from "@/worlds/rack/breakdown";
+import { partPoints, PointReader } from "@/worlds/matte/tooltip";
+
+/** What reads a value off the bar under a pointer, a finger or the arrow keys. Only Matte has one. */
+type Reading = {
+  Reader: (props: { label: string; points: { name: string; value: string; x: number; end: number }[] }) => ReactNode;
+  points: (parts: { name: string; value: string; weight: number }[]) => { name: string; value: string; x: number; end: number }[];
+};
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type BreakdownHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -87,14 +95,31 @@ export type BreakdownProps = {
   className?: string;
 };
 
-type Part = { label: string; value: number; fill: string };
+type Part = { label: string; value: number; fill: string; hue: BreakdownHue | null };
+
+/** What a world's own body gets: the parts with their hues (null is Other), the whole, and how a value is written. */
+export type BreakdownBodyProps = {
+  id: string;
+  label: string;
+  parts: Part[];
+  free: number;
+  whole: number;
+  reading: string;
+  summary: string;
+  layout: "rows" | "legend";
+  share: (value: number) => number;
+  percent: (share: number) => string;
+  withUnit: (value: number) => string;
+  format: (value: number) => string;
+  className: string;
+};
 
 /**
  * Cuts the items into drawn parts: the first five (eight under Flat) keep their own hue, the rest fold into Other. Hues
  * the caller set are reserved first, then every part without one takes the next free hue in the fixed order, so
- * pinning one part never repaints the others by position.
+ * pinning one part never repaints the others by position. `other` paints the folded part, and `first` the blue one.
  */
-function plan(items: BreakdownItem[], name: string, slots: number) {
+function plan(items: BreakdownItem[], name: string, slots: number, other = OTHER, first = MARK.blue) {
   const shown = items.slice(0, slots);
   const folded = items.slice(slots);
   const taken = new Set<BreakdownHue>();
@@ -116,9 +141,9 @@ function plan(items: BreakdownItem[], name: string, slots: number) {
       hue = ORDER.slice(0, slots).find((h) => !taken.has(h)) ?? ORDER[0];
       taken.add(hue);
     }
-    return { label: item.label, value: clean(item.value), fill: MARK[hue] };
+    return { label: item.label, value: clean(item.value), fill: hue === "blue" ? first : MARK[hue], hue };
   });
-  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: OTHER });
+  if (folded.length) parts.push({ label: "Other", value: folded.reduce((sum, item) => sum + clean(item.value), 0), fill: other, hue: null });
   return { parts, problems };
 }
 
@@ -143,7 +168,17 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   const withUnit = (v: number) => fmt(v) + (unit ? ` ${unitFor(v)}` : "");
 
   /* How many parts get a hue before the rest fold into Other: five, and Flat's eight (v1.18). */
-  const { parts, problems } = plan(items, label, byWorld(useMaterial(), { press: 5, flat: 8 }));
+  const material = useMaterial();
+  /* Plain has four strengths of ink, given by position (the first part the ink itself) whatever hue is pinned, and past
+     four parts the fourth is Other's. */
+  const { parts, problems } = byWorld(material, {
+    press: () => plan(items, label, 5),
+    flat: () => plan(items, label, 8),
+    matte: () => plan(items, label, 5),
+    plain: () => plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 4 ? 3 : 4, MARK.violet, "bg-fg"),
+  })();
+  const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
+  const Body = byWorld<((props: BreakdownBodyProps) => ReactNode) | null>(material, { press: null, rack: BreakdownRackBody });
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);
@@ -159,6 +194,11 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
       ? ": " + [...parts.map((p) => `${p.label} ${withUnit(p.value)}`), ...(free > 0 ? [`${withUnit(free)} free`] : [])].join(", ")
       : "");
 
+  if (Body) {
+    const share = (v: number) => (whole > 0 ? Math.min(1, v / whole) : 0);
+    return <Body id={id} label={label} parts={parts} free={free} whole={whole} reading={reading} summary={summary} layout={layout} share={share} percent={percent} withUnit={withUnit} format={fmt} className={className} />;
+  }
+
   /* The split rail: parts of zero draw nothing, and an empty Breakdown is one quiet track. */
   const segments = [
     ...parts.filter((p) => p.value > 0).map((p, i) => ({ key: `${i}-${p.label}`, value: p.value, fill: p.fill })),
@@ -169,26 +209,37 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   const widest = segments.reduce((best, s, i) => (s.value > segments[best].value ? i : best), 0);
   const gaps = (segments.length - 1) * SEGMENT_GAP;
 
+  const rail = (
+    <div role="img" aria-label={summary} className="flex h-1 gap-0.5 overflow-hidden">
+      {segments.map((s, i) =>
+        i === widest ? (
+          <span key={s.key} className={"min-w-1 flex-1 rounded-control " + s.fill} />
+        ) : (
+          <span
+            key={s.key}
+            className={"shrink-0 rounded-control " + s.fill}
+            style={{ width: `max(${SEGMENT_MIN}px, calc((100% - ${gaps}px) * ${Math.round((s.value / whole) * 1e5) / 1e5}))` }}
+          />
+        ),
+      )}
+    </div>
+  );
+
   return (
-    <div className={"grid grid-cols-1 content-start " + (layout === "legend" ? "gap-4 " : "gap-6 ") + className}>
+    <div data-plot="" className={"grid grid-cols-1 content-start " + (layout === "legend" ? "gap-4 " : "gap-6 ") + className}>
       <div className="grid grid-cols-1 gap-2">
         <div aria-hidden="true" className="flex items-baseline justify-between gap-4">
           <span className="min-w-0 truncate text-small text-fg">{label}</span>
           <span className="shrink-0 whitespace-nowrap text-caption font-normal tabular-nums text-fg-subtle">{reading}</span>
         </div>
-        <div role="img" aria-label={summary} className="flex h-1 gap-0.5 overflow-hidden">
-          {segments.map((s, i) =>
-            i === widest ? (
-              <span key={s.key} className={"min-w-1 flex-1 rounded-control " + s.fill} />
-            ) : (
-              <span
-                key={s.key}
-                className={"shrink-0 rounded-control " + s.fill}
-                style={{ width: `max(${SEGMENT_MIN}px, calc((100% - ${gaps}px) * ${Math.round((s.value / whole) * 1e5) / 1e5}))` }}
-              />
-            ),
-          )}
-        </div>
+        {matte ? (
+          <div className="relative">
+            {rail}
+            <matte.Reader label={label} points={matte.points([...parts.filter((p) => p.value > 0).map((p) => ({ name: p.label, value: withUnit(p.value), weight: p.value })), ...(free > 0 ? [{ name: "Free", value: withUnit(free), weight: free }] : [])])} />
+          </div>
+        ) : (
+          rail
+        )}
       </div>
 
       {layout === "legend" ? (

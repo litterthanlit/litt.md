@@ -10,21 +10,22 @@
  *   (in one right-aligned column as wide as the longest time, so the text stays in line as "+9.6s" becomes "+10.2s"),
  *   then the text. Info is --fg-muted, debug --fg-subtle, and success, warning and error read in --fg: the level is a
  *   mark in the gutter (a green check, an amber triangle, a red alert), never colored words. A warning and an error
- *   also carry a hidden "Warning:" or "Error:" before the text, so color is never the only signal.
+ *   also start with "Warning:" or "Error:" in the same ink, so the mark never stands alone; a line that already starts
+ *   with the word does not get it twice.
  * - Following: while the view is at the bottom, new lines keep it there, as a terminal does. Scroll up to read and it
  *   stays put; a "Jump to latest" button appears at the bottom with how many lines came since, and takes you back
  *   (smoothly, or at once under reduced motion) and follows again.
- * - Long lines scroll sideways inside the view; `wrap` wraps them. Lines out of view skip their layout
- *   (content-visibility), so a few thousand stay cheap; past `maxLines` the oldest go.
+ * - Long lines wrap on a compact screen and scroll sideways inside the view on a wider one; `wrap` sets either. Lines
+ *   out of view skip their layout (content-visibility), so a few thousand stay cheap; past `maxLines` the oldest go.
  * - Accessibility: the scroller is a region named by the label and a Tab stop, so the arrow keys scroll it. Lines are
  *   an ordered list. New lines are not read out one by one; say how the run ended in your own status (a Progress, a
  *   Toast) when it does.
  * - Motion: none, apart from the jump back, which is the browser's own smooth scroll.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useMotionDial } from "@/motion";
+import { byWorld, useDevice, useMaterial, useMotionDial } from "@/motion";
 import { Button } from "@/components/button";
-import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon, WarningIcon } from "@/components/icons";
+import { AlertIcon, ArrowDownIcon, CheckIcon, CopyIcon, StatusIcon, WarningIcon } from "@/components/icons";
 
 export type LogLevel = "debug" | "info" | "success" | "warn" | "error";
 
@@ -33,7 +34,7 @@ export type LogLine = {
   id?: string | number;
   /** When it was written, as you want it shown: "12:04:31", "+3.2s". */
   time?: string;
-  /** How it reads: debug is quiet, info is the default, success, warn and error take their status color and words. */
+  /** How it reads: debug is quiet, info is the default, success, warn and error get a mark, and warn and error start with the word too, unless the line already does. */
   level?: LogLevel;
   /** The line itself. */
   text: string;
@@ -47,11 +48,16 @@ const TEXT: Record<LogLevel, string> = {
   error: "text-fg",
 };
 const MARK: Partial<Record<LogLevel, ReactNode>> = {
-  success: <CheckIcon size={12} className="text-success-mark" />,
+  success: <CheckIcon data-status-mark="" size={12} className="text-success-mark" />,
   warn: <WarningIcon size={12} className="text-warning-mark" />,
   error: <AlertIcon size={12} className="text-danger-mark" />,
 };
-const SAID: Partial<Record<LogLevel, string>> = { warn: "Warning: ", error: "Error: " };
+/** The word a warning or an error starts with, for everyone to read. Empty where the line already starts with it ("Error: not found"). */
+export function levelWord({ level, text }: LogLine): string {
+  if (level === "warn") return /^\W*warn(?:ing)?\b/i.test(text) ? "" : "Warning: ";
+  if (level === "error") return /^\W*error\b/i.test(text) ? "" : "Error: ";
+  return "";
+}
 
 /** Within this many px of the bottom counts as at the bottom. */
 const NEAR = 8;
@@ -64,7 +70,7 @@ export type LogViewProps = {
   lines: LogLine[];
   /** Keep the view at the newest line while it is at the bottom. */
   follow?: boolean;
-  /** Wrap long lines instead of scrolling them sideways. */
+  /** Wrap long lines (true) or scroll them sideways (false). Left out, they wrap on a phone and scroll on a wider screen. */
   wrap?: boolean;
   /** Show the line numbers. */
   lineNumbers?: boolean;
@@ -85,7 +91,7 @@ export function LogView({
   label,
   lines: allLines,
   follow = true,
-  wrap = false,
+  wrap: wrapSet,
   lineNumbers = true,
   maxLines = 5000,
   empty = "Waiting for output.",
@@ -94,6 +100,10 @@ export function LogView({
   className = "",
 }: LogViewProps) {
   const { reduced } = useMotionDial();
+  const { compact } = useDevice();
+  const wrap = wrapSet ?? compact;
+  /* Matte sits the failing line on pale red; a warning keeps only its mark. */
+  const failed = byWorld<{ row: string; text: string; mark: ReactNode } | null>(useMaterial(), { press: null, matte: { row: " bg-danger-fill", text: "text-fg", mark: <StatusIcon status="failed" size={12} aria-hidden="true" className="text-danger-mark" /> } });
   const lines = useMemo(() => (allLines.length > maxLines ? allLines.slice(-maxLines) : allLines), [allLines, maxLines]);
   const firstNumber = allLines.length - lines.length + 1;
   const scroller = useRef<HTMLDivElement>(null);
@@ -134,6 +144,18 @@ export function LogView({
   const timeWidth = lines.reduce((w, l) => Math.max(w, l.time?.length ?? 0), 0);
 
   const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  /* It keeps the wheel only while it has something to scroll, so a short log never stops the page under it. */
+  const none = lines.length === 0;
+  useEffect(() => {
+    const el = scroller.current!;
+    const measure = new ResizeObserver(() => {
+      el.style.overscrollBehaviorY = el.scrollHeight > el.clientHeight ? "" : "auto";
+    });
+    measure.observe(el);
+    measure.observe(el.firstElementChild!);
+    return () => measure.disconnect();
+  }, [none]);
+
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const copy = useCallback(() => {
@@ -151,10 +173,10 @@ export function LogView({
   }, [lines]);
 
   return (
-    <div className={"relative grid min-w-0 max-w-full grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
-      <div className="flex h-control-sm items-center justify-between gap-2 pr-1 pl-4 pointer-coarse:h-control-md">
-        <span className="min-w-0 truncate text-caption font-normal text-fg-subtle">{label}</span>
-        <div className="flex shrink-0 items-center gap-1">
+    <div data-hook="panel" className={"relative grid min-w-0 max-w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] rounded-surface bg-surface-2 matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 " + className}>
+      <div className="flex min-h-control-sm flex-wrap items-center justify-between gap-x-2 pr-1 pl-4 in-[[data-material=plain]]:px-0 pointer-coarse:min-h-control-md">
+        <span className="grow basis-0 text-caption font-normal text-fg-subtle">{label}</span>
+        <div className="flex shrink-0 items-center gap-1 in-[[data-material=plain]]:-me-2">
           {actions}
           <Button icon={copied === "copied" ? <CheckIcon /> : <CopyIcon />}
             variant="ghost"
@@ -176,8 +198,8 @@ export function LogView({
         style={height === "fill" ? undefined : { height }}
         className="min-h-0 overflow-auto overscroll-contain rounded-b-surface py-4 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
       >
-        {lines.length === 0 ? (
-          <p className="px-4 font-mono text-small font-normal text-fg-subtle">{empty}</p>
+        {none ? (
+          <p className="px-4 in-[[data-material=plain]]:px-0 font-mono text-small font-normal text-fg-subtle">{empty}</p>
         ) : (
           <ol
             style={{ "--log-gutter": `${digits}ch`, "--log-time": `${timeWidth}ch` } as CSSProperties}
@@ -185,16 +207,18 @@ export function LogView({
           >
             {lines.map((line, i) => {
               const level = line.level ?? "info";
+              const word = levelWord(line);
               return (
-                <li key={line.id ?? firstNumber + i} className="flex items-baseline gap-3 px-4 [contain-intrinsic-size:auto_1.25rem] [content-visibility:auto]">
+                <li key={line.id ?? firstNumber + i} className={(wrap ? "flex-wrap " : "") + "flex items-baseline gap-x-3 px-4 in-[[data-material=plain]]:px-0 [contain-intrinsic-size:auto_1lh] [content-visibility:auto]" + (level === "error" && failed ? failed.row : "")}>
                   {/* The gutter: the number, then a 12px cell for the level's mark. */}
                   <span aria-hidden="true" className="flex shrink-0 items-baseline gap-1.5 select-none">
                     {lineNumbers && <span className="w-(--log-gutter) text-right text-caption text-fg-subtle tabular-nums">{firstNumber + i}</span>}
-                    <span className="inline-grid w-3 translate-y-0.5 place-items-center">{MARK[level]}</span>
+                    <span className="inline-grid w-3 translate-y-0.5 place-items-center">{level === "error" && failed ? failed.mark : MARK[level]}</span>
                   </span>
                   {timeWidth > 0 && <span className="w-(--log-time) shrink-0 text-right text-caption text-fg-subtle tabular-nums">{line.time}</span>}
-                  <span className={"min-w-0 grow " + TEXT[level] + " " + (wrap ? "whitespace-pre-wrap [overflow-wrap:anywhere]" : "whitespace-pre")}>
-                    {SAID[level] && <span className="sr-only select-none">{SAID[level]}</span>}
+                  <span className={"grow " + (level === "error" && failed ? failed.text : TEXT[level]) + " " + (wrap ? "basis-0 min-w-[min(100%,8ch)] whitespace-pre-wrap [overflow-wrap:anywhere]" : "min-w-0 whitespace-pre")}>
+                    {/* Ours, not the run's, so like the number it is never selected or copied. */}
+                    {word && <span className="select-none">{word}</span>}
                     {line.text}
                   </span>
                 </li>
@@ -212,7 +236,7 @@ export function LogView({
         </div>
       )}
 
-      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
+      <span data-hook="panel-edge" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-surface shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:hidden" />
       <span role="status" aria-live="polite" className="sr-only">
         {copied === "copied" ? "Copied" : copied === "failed" ? "Copy failed. Select the lines and copy them by hand." : ""}
       </span>

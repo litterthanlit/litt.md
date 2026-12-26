@@ -106,12 +106,37 @@ function Tracks() {
 /* Clips on tracks: move one and an ink hairline says when its start or end meets another clip's edge. */
 
 const BARS = 16;
-const LANE = "h-control-sm pointer-coarse:h-control-md";
-const SONG = [
-  { id: "drums", name: "Drums", tint: "bg-data-amber-tint", start: 1, length: 8 },
-  { id: "bass", name: "Bass", tint: "bg-data-blue-tint", start: 3, length: 4 },
-  { id: "synth", name: "Synth", tint: "bg-data-violet-tint", start: 11, length: 4 },
-];
+const LANE = "h-14";
+const TONE: Record<Track["hue"], string> = {
+  amber: "bg-data-amber-tint fill-data-amber",
+  blue: "bg-data-blue-tint fill-data-blue",
+  teal: "bg-data-teal-tint fill-data-teal",
+  violet: "bg-data-violet-tint fill-data-violet",
+  rose: "bg-data-rose-tint fill-data-rose",
+};
+const PLACED: Record<string, { start: number; length: number; beat: number }> = {
+  drums: { start: 1, length: 8, beat: 4 },
+  bass: { start: 3, length: 8, beat: 8 },
+  perc: { start: 9, length: 4, beat: 3 },
+  synth: { start: 5, length: 6, beat: 10 },
+  keys: { start: 11, length: 6, beat: 6 },
+};
+const SONG = TRACKS.map((t, i) => {
+  const { start, length, beat } = PLACED[t.id]!;
+  return { id: t.id, name: t.name, short: t.id === "perc" ? "Perc" : t.name, tone: TONE[t.hue], start, length, sound: wave(i * 1.3 + 0.2, beat, length * 8) };
+});
+
+/** A clip's waveform, in its colour's mark tone: eight strokes to each bar of the song. */
+function Sound({ values }: { values: number[] }) {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none block size-full">
+      {values.map((v, i) => (
+        <rect key={i} x={`${((i + 0.2) / values.length) * 100}%`} width={`${60 / values.length}%`} y={`${46 - v * 34}%`} height={`${8 + v * 68}%`} />
+      ))}
+    </svg>
+  );
+}
+
 const left = (bar: number) => `${((bar - 1) / BARS) * 100}%`;
 
 function Clips() {
@@ -133,8 +158,7 @@ function Clips() {
   };
   const down = (i: number) => (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
-    e.preventDefault();
-    e.currentTarget.focus({ preventScroll: true });
+    /* The browser gives it focus itself, so a mouse shows no ring and the arrow keys still work after. */
     e.currentTarget.setPointerCapture(e.pointerId);
     grip.current = { pointer: e.pointerId, x: e.clientX, start: starts[i]! };
   };
@@ -160,7 +184,7 @@ function Clips() {
       <div aria-hidden="true" className="grid gap-px border-r border-line-strong pt-6">
         {SONG.map((c) => (
           <span key={c.id} className={"flex items-center px-3 text-small text-fg " + LANE}>
-            {c.name}
+            {c.short}
           </span>
         ))}
       </div>
@@ -191,10 +215,12 @@ function Clips() {
               className={
                 "absolute inset-y-0 cursor-grab touch-pan-y rounded-control border border-line-control select-none active:cursor-grabbing " +
                 "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
-                c.tint
+                c.tone
               }
               style={{ left: left(starts[i]!), width: `${(c.length / BARS) * 100}%` }}
-            />
+            >
+              <Sound values={c.sound} />
+            </div>
           </div>
         ))}
         {/* It starts under the ruler, so it never cuts a bar number. */}
@@ -290,11 +316,11 @@ function Automation() {
 
 export const rack: SystemScenes = {
   scenes: [
-    { id: "takes", title: "Takes", line: "What was just made, each take a clip: a block in its colour with its waveform in it.", Render: Takes },
+    { id: "takes", title: "Takes", line: "What was just made, each take a clip: a block in its color with its waveform in it.", Render: Takes },
     { id: "clips", title: "Clips", line: "Clips on tracks. Drag one, or use the arrow keys. An ink hairline shows while its start or end lines up with another.", Render: Clips },
-    { id: "tracks", title: "Tracks", line: "Each track named in its clip colour with its clip beside it, its level in tabular figures, its state as a tag.", Render: Tracks },
-    { id: "arrangement", title: "Arrangement", line: "The song as sections, each in the colour of the track that leads it, and the playhead that settles on them.", Render: Arrangement },
-    { id: "levels", title: "Levels", line: "Every track's peak as a bar in the track's own colour.", Render: Levels },
+    { id: "tracks", title: "Tracks", line: "Each track named in its clip color with its clip beside it, its level in tabular figures, its state as a tag.", Render: Tracks },
+    { id: "arrangement", title: "Arrangement", line: "The song as sections, each in the color of the track that leads it, and the playhead that settles on them.", Render: Arrangement },
+    { id: "levels", title: "Levels", line: "Every track's peak as a bar in the track's own color.", Render: Levels },
     { id: "effect", title: "An effect", line: "An echo's values as bars you set by dragging anywhere in them, and a switch that lights.", Render: Effect },
     { id: "automation", title: "Automation", line: "A filter's sweep into the drop, drawn with two handles.", Render: Automation },
   ],

@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
-import { Input, TextField, Textarea } from "@/components/input";
+import { Input, TextField, Textarea, FieldErrorWords } from "@/components/input";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -23,19 +23,19 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["input"],
   exports: ["TextField", "Input", "Textarea"],
-  usage: `import { Input, TextField, Textarea } from "@/components/input";
+  usage: `import { useState } from "react";
+import { Input, TextField } from "@/components/input";
 import { Button } from "@/components/button";
 
+const [name, setName] = useState("Atelier Nord");
+
 <TextField label="Project name" hint="Shown in the dashboard." value={name} onValueChange={setName} />
-<TextField label="Work email" type="email" error="Enter a full address, like nina@halo.studio." />
 
 // An inline form: no visible label, so the input gets an aria-label.
-<form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={send}>
+<form className="grid gap-2 sm:grid-cols-[1fr_auto]" onSubmit={(e) => { e.preventDefault(); /* send it here */ }}>
   <Input type="email" aria-label="Work email" placeholder="you@studio.com" />
-  <Button size="lg" variant="primary" type="submit">Get the template</Button>
-</form>
-
-<Textarea label="Project brief" rows={5} hint="What you are building, and when it ships." />`,
+  <Button variant="primary" type="submit">Get the template</Button>
+</form>`,
   use: [
     "One line of text: a name, an email, a slug, a domain. Use TextField, which carries the label, the hint and the error.",
     "A field beside its submit button, such as an email signup. Use the bare Input, with an aria-label.",
@@ -67,16 +67,34 @@ import { Button } from "@/components/button";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+const SCENE = /^[a-z0-9_]+$/i;
+
+/** A field that starts wrong, and drops its error the moment the value is right. */
+function CheckedField({ label, start, rule, message }: { label: string; start: string; rule: RegExp; message: string }) {
+  const [value, setValue] = useState(start);
+  /* The error goes the moment the value is right; a new one waits until the field is left. */
+  const [told, setTold] = useState(() => !rule.test(start));
+  return (
+    <TextField
+      label={label}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        if (rule.test(next)) setTold(false);
+      }}
+      onBlur={() => setTold(!rule.test(value))}
+      spellCheck={false}
+      error={told ? message : undefined}
+    />
+  );
+}
+
 function StatesDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
       <TextField label="Project name" defaultValue="Halo site" hint="Shown in the dashboard and the browser tab." />
-      <TextField
-        label="Custom domain"
-        defaultValue="halo studio"
-        spellCheck={false}
-        error="Use letters, numbers and dots only, like halo.studio."
-      />
+      <CheckedField label="Custom domain" start="halo studio" rule={DOMAIN} message="Use letters, numbers and dots only, like halo.studio." />
       <TextField label="Client email" type="email" inputMode="email" placeholder="name@studio.com" hint="The invoice goes here." />
       <TextField label="Framer project" defaultValue="halo-site" disabled hint="Linked at kickoff, so it cannot change." />
     </div>
@@ -87,13 +105,17 @@ function BesideDemo() {
   return (
     <div className="grid w-full max-w-xl gap-6">
       <Input aria-label="Filter deploys" placeholder="Filter deploys" />
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input aria-label="Project name" defaultValue="Halo site" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input aria-label="Project name" defaultValue="Halo site" />
+        </div>
         <Button size="md">Rename</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input aria-label="Work email" placeholder="you@studio.com" />
-        <Button size="lg" variant="primary">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input aria-label="Work email" placeholder="you@studio.com" />
+        </div>
+        <Button variant="primary">
           Invite
         </Button>
       </div>
@@ -135,15 +157,15 @@ function InlineFormDemo() {
           aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (error) setError(null);
+            if (error && EMAIL.test(e.target.value.trim())) setError(null);
           }}
         />
-        <Button size="lg" variant="primary" type="submit">
+        <Button variant="primary" type="submit">
           Get the template
         </Button>
       </div>
       <p id={noteId} role="status" className={"min-h-5 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-        {error ?? sent}
+        {error ? <FieldErrorWords>{error}</FieldErrorWords> : sent}
       </p>
     </form>
   );
@@ -177,7 +199,7 @@ function BriefDemo() {
         error={error}
         onChange={(e) => {
           setBrief(e.target.value);
-          if (error) setError(null);
+          if (error && e.target.value.trim().length >= 40) setError(null);
         }}
       />
       <div className="flex flex-wrap items-center gap-4">
@@ -208,12 +230,7 @@ function TakeFieldsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
       <TextField label="Take name" defaultValue="take_04" spellCheck={false} hint="Saved to the card as take_04.wav." />
-      <TextField
-        label="Scene"
-        defaultValue="scene a"
-        spellCheck={false}
-        error="Use letters, numbers and underscores only, like scene_a."
-      />
+      <CheckedField label="Scene" start="scene a" rule={SCENE} message="Use letters, numbers and underscores only, like scene_a." />
       <TextField label="Send takes to" type="email" inputMode="email" placeholder="name@studio.com" hint="A link to each take goes here." />
       <TextField label="Recorder" defaultValue="FR-2 · 0418" disabled hint="Read from the recorder, so it cannot change." />
     </div>
@@ -224,13 +241,17 @@ function TakeBesideDemo() {
   return (
     <div className="grid w-full max-w-xl gap-6">
       <Input aria-label="Filter takes" placeholder="Filter takes" />
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input aria-label="Take name" defaultValue="take_04" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input aria-label="Take name" defaultValue="take_04" />
+        </div>
         <Button size="md">Rename</Button>
       </div>
-      <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-        <Input type="email" aria-label="Email" placeholder="you@studio.com" />
-        <Button size="lg" variant="primary">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0 flex-[1_1_8rem]">
+          <Input type="email" aria-label="Email" placeholder="you@studio.com" />
+        </div>
+        <Button variant="primary">
           Send take
         </Button>
       </div>
@@ -272,15 +293,15 @@ function ManualFormDemo() {
           aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (error) setError(null);
+            if (error && EMAIL.test(e.target.value.trim())) setError(null);
           }}
         />
-        <Button size="lg" variant="primary" type="submit">
+        <Button variant="primary" type="submit">
           Get the manual
         </Button>
       </div>
       <p id={noteId} role="status" className={"min-h-5 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-        {error ?? sent}
+        {error ? <FieldErrorWords>{error}</FieldErrorWords> : sent}
       </p>
     </form>
   );
@@ -343,7 +364,7 @@ function SiteFieldsDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-x-6 gap-y-8 sm:grid-cols-2">
       <TextField label="Site name" defaultValue="Notes from the coast" hint="Shown at the top of every page and in the browser tab." />
-      <TextField label="Address" defaultValue="notes from the coast" spellCheck={false} error="Use letters, numbers and dots only, like example.com." />
+      <CheckedField label="Address" start="notes from the coast" rule={DOMAIN} message="Use letters, numbers and dots only, like example.com." />
       <TextField label="Your email" type="email" inputMode="email" placeholder="name@example.com" hint="Replies from readers come here." />
       <TextField label="Letter sender" defaultValue="letter@example.com" disabled hint="Set when you made the site, so it cannot change." />
     </div>
@@ -392,15 +413,15 @@ function SubscribeFormDemo() {
           aria-invalid={!!error}
           onChange={(e) => {
             setEmail(e.target.value);
-            if (error) setError(null);
+            if (error && EMAIL.test(e.target.value.trim())) setError(null);
           }}
         />
-        <Button size="lg" variant="primary" type="submit">
+        <Button variant="primary" type="submit">
           Subscribe
         </Button>
       </div>
       <p id={noteId} role="status" className={"min-h-5 text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-        {error ?? sent}
+        {error ? <FieldErrorWords>{error}</FieldErrorWords> : sent}
       </p>
     </form>
   );
@@ -474,7 +495,7 @@ export default function InputPage() {
       <Stage
         title="Inline form"
         tier="instant"
-        caption="A large input and a large primary button, side by side from 640px and stacked full width below it. The label is an aria-label, because the button says what the field is for. Try sending an invalid address: the line turns to danger, the message is linked to the field and focus returns to it."
+        caption="An input and a primary button, side by side from 640px and stacked full width below it. No label shows, because the button says what the field is for; a screen reader still hears one. Try sending an invalid address: the line turns to danger, the message is linked to the field and focus returns to it."
         code="InlineFormDemo"
         byWorld={{ flat: { demo: <SubscribeFormDemo />, code: "SubscribeFormDemo" }, device: { demo: <ManualFormDemo />, code: "ManualFormDemo" } }}
       >
@@ -491,7 +512,7 @@ export default function InputPage() {
         <BriefDemo />
       </Stage>
 
-      <TryIt of="TextField" component={TextField} props={{ label: "Site name", hint: "Shown in the browser tab.", error: "", placeholder: "Atelier Nord" }} controls={["label", "hint", "error", { name: "placeholder", type: "text" }, { name: "disabled", type: "boolean" }]} />
+      <TryIt of="TextField" component={TextField} props={{ label: "Site name", hint: "Shown in the browser tab.", defaultValue: "Atelier Nord", placeholder: "Your site" }} controls={["label", "hint", { name: "placeholder", type: "text" }, { name: "disabled", type: "boolean" }]} />
     </Page>
   );
 }

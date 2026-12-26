@@ -10,7 +10,7 @@
 import type { InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const field =
-  "w-full min-w-0 rounded-none border border-line-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
+  "matter-edge w-full min-w-0 rounded-none border border-line-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "transition-[border-color,background-color] duration-(--dur-instant) ease-matter " +
   "enabled:not-aria-invalid:hover:border-fg " +

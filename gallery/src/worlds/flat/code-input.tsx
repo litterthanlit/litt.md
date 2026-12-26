@@ -17,7 +17,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
   }, []);
   const byKey = lastInput() === "keyboard";
   return (
-    <div aria-hidden="true" data-body="flat" data-depth-part="code-input" data-disabled={disabled || undefined} data-error={error || undefined} className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="flat" data-depth-part="code-input" data-disabled={disabled || undefined} data-error={error || undefined} className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
@@ -28,7 +28,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
             data-disabled={disabled || undefined}
             data-error-cell={error || undefined}
             className={
-              "matter-field relative grid h-13 min-w-7 flex-1 basis-0 place-items-center overflow-hidden rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 font-label in-[[data-material=matte]]:text-h2 tabular-nums " +
+              "matter-field matter-edge relative grid h-13 min-w-[28px] flex-1 basis-0 place-items-center overflow-hidden rounded-control in-[[data-material=flat]]:rounded-[calc(var(--radius-surface)-4px)] text-h1 font-label in-[[data-material=matte]]:text-h2 tabular-nums " +
               "transition-[box-shadow,color] duration-(--dur-instant) ease-matter forced-colors:border " +
               /* Forced colors drop the ring (a box-shadow), so the current cell takes an outline there. */
               (current ? "shadow-[inset_0_0_0_2px_var(--fg)] forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight] " : error ? "shadow-[inset_0_0_0_1px_var(--danger)] " : "") +
@@ -50,7 +50,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
                   "block px-1 leading-7 " +
                   /* status-ok: the field's verified state */
                   (verified ? "text-success " : "") +
-                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
+                  (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
                 }
               >
                 {char}

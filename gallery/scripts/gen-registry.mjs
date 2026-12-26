@@ -26,11 +26,14 @@
  *   shopify       registry:lib    components/shopify.tsx, shipped as lib/matter/shopify.ts (the Storefront API client and the mapping)
  *   shopify-cart  registry:lib    components/shopify-cart.tsx (the cart kept in Shopify)
  *   <stem>        registry:ui     one per src/components/*.tsx that has a page
- *   <block>       registry:block  one per src/blocks/*.tsx: a whole screen built from the components, named after its page
+ *   <block>       registry:block  one per src/blocks/*.tsx: a screen or a block (src/gallery/sections.ts) built from the components, named after its page
  *   <stem>-demo   registry:example  the first demo on the component's page, as a working component (see EXAMPLES)
  *   <world>/...   each world's own install beside all of the above, which stays as it is: r/<world>/<part>.json (named
- *                 <world>-<part>) for every part in the world and every engine, its byWorld cut to that world's body,
- *                 and r/<world>/matter.json with :root and that world's tokens alone (see "one world's install")
+ *                 <world>-<part>) for every part, screen and block in the world and every engine, its byWorld cut to
+ *                 that world's body, and r/<world>/matter.json with :root and that world's tokens alone (see "one
+ *                 world's install"). Matte's files are also cleaned for a buyer (matte-install.mjs): no comment about
+ *                 another world's body or a file only this repo has, and no Device sound
+ *   matte/setup     registry:lib    CSS only, once per app: Geist, the pale ground and dark mode for a shadcn page
  *
  * WHY THE FILES ARE TRANSFORMED (nothing in src/, tokens.css or tailwind.css is edited)
  *   tokens.css declares --accent, --font-sans, --radius-control and friends globally, and its
@@ -49,9 +52,10 @@
  * WHAT THE HOST KEEPS
  *   No strict mode, no reset of Tailwind's palette, radii, weights or text sizes, no default
  *   transition change (tailwind.css's --default-transition-* are not shipped), no color-scheme on
- *   :root, nothing on html, body, headings or buttons. Those live only in base-styles.
+ *   :root, nothing on html, body, headings or buttons. Those live only in base-styles. One exception: under
+ *   data-material="matte" the tokens paint the page (MATTE_GROUND).
  *   Dark mode keeps Matter UI's model ([data-theme="dark"], [data-theme="light"], else the system
- *   preference) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
+ *   preference, which Matte leaves to the page: matteDarkWithPage) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
  *   .light like [data-theme="light"].
  *
  * WHERE FILES LAND IN A HOST (shadcn puts a target without "~/" under src/ when the host has one)
@@ -113,6 +117,7 @@ import ts from "typescript";
 import { createHash } from "node:crypto";
 import { compareVersions, itemVersions, readChangelog } from "./changelog.mjs";
 import { depthItems } from "./depth-registry.mjs";
+import { buyerComment, matteDarkWithPage, matteSetupCss, pruneForeign, QUIET_SOUND, withMatteWeights } from "./matte-install.mjs";
 
 // Anything this script cannot resolve is a message and exit 1, not a stack trace.
 process.on("uncaughtException", (e) => {
@@ -630,13 +635,46 @@ function buildBaseStylesCss() {
   }
   return css;
 }
-const baseStylesCss = buildBaseStylesCss();
+const baseStylesCss = matteDarkWithPage(buildBaseStylesCss());
+
+/* Matte brings its own pale grey page, so its white cards keep their edge: the one element rule in the tokens items.
+   It goes by the bridge (--canvas is the host's --background when it sets one), and :where() in @layer base leaves it
+   weaker than any rule or utility of the host's own. The ink goes with it, or a dark ground would swallow black words:
+   the host's --foreground, else black or white by how light the ground is, as a host that sets --background alone may
+   be light under a dark system or the other way round. */
+const MATTE_GROUND_SELECTOR = ':where(:root[data-material="matte"])';
+const MATTE_GROUND = { "background-color": "var(--matter-canvas)", color: "var(--foreground, oklch(from var(--matter-canvas) clamp(0.19, (0.62 - l) * 1000, 0.97) 0 0))" };
+const withMatteGround = (css) => ({ ...css, "@layer base": { [MATTE_GROUND_SELECTOR]: { ...MATTE_GROUND } } });
+
+/* ---- Matte's setup (matte-install.mjs), from tokens.css's own values */
+
+/** A Matte value in one theme, from the block tokens.css sets it in. */
+function matteValue(theme, name) {
+  const rule = tokensCss.find((n) => n.k === "rule" && n.selector.split(",").some((s) => s.trim() === `[data-theme="${theme}"]`) && n.nodes.some((d) => d.k === "decl" && d.prop === name));
+  const value = rule?.nodes.find((d) => d.k === "decl" && d.prop === name).value;
+  return /^#[0-9a-f]{6}$/i.test(value ?? "") ? value : fail(`tokens.css: ${name} is not a hex colour in the ${theme} theme, and Matte's setup is counted from it`);
+}
+const matteFonts = (() => {
+  const values = tokensCss.filter((n) => n.k === "rule" && n.selector.includes('[data-material="matte"]')).flatMap((n) => n.nodes.filter((d) => d.k === "decl" && d.prop === "--font-sans"));
+  return /^var\(--font-choice, (.+)\)$/s.exec(values.at(-1)?.value ?? "")?.[1] ?? fail("tokens.css: Matte's --font-sans is not var(--font-choice, <fonts>)");
+})();
+
+/* The weights Matte is drawn at: app.css's rule, since check.mjs holds tokens.css to one weight per role (R8). */
+const MATTE_WEIGHTS = (() => {
+  const isWeight = (d) => d.k === "decl" && /^--weight(?:-title|-label)?$/.test(d.prop);
+  const drawn = parseCss(read(path.join(srcDir, "app.css")), "app.css").find((n) => n.k === "rule" && n.selector.includes('[data-material="matte"]') && n.nodes.some(isWeight));
+  const root = tokensCss.find((n) => n.k === "rule" && n.selector === ":root" && n.nodes.some(isWeight));
+  if (!drawn || !root) fail("Matte's weights: app.css or tokens.css no longer sets --weight, --weight-title and --weight-label");
+  const [weights, defaults] = [drawn, root].map((r) => Object.fromEntries(r.nodes.filter(isWeight).map((d) => [renameVars(d.prop), renameVars(d.value)])));
+  return { weights, defaults };
+})();
+const matteSetup = matteSetupCss({ tokens: matteValue, fonts: matteFonts });
 
 /* ====================================================================== the sources */
 
 const docs = JSON.parse(read(docsFile));
 const stems = Object.keys(docs).sort();
-/** The blocks: every file in src/blocks, each a whole screen that imports only components and the motion engine. */
+/** The blocks: every file in src/blocks, a screen or a block (src/gallery/sections.ts), that imports only components and the motion engine. */
 const blockNames = fs.existsSync(blocksDir) ? fs.readdirSync(blocksDir).filter((f) => f.endsWith(".tsx")).map((f) => f.slice(0, -4)).sort() : [];
 
 /** The worlds that can have a body of their own (Press's lives in the contract), and a body's path under src/. */
@@ -897,8 +935,8 @@ const COPY = {
   },
   "lap-timer": {
     title: "Lap timer",
-    description: "A street-racing lap clock and sector split slab framed by corner brackets and hazard stripes, with amber-bracketed sector rows and Start, Record split and Reset keys. A Heat part.",
-    docs: "Needs data-material=\"heat\" on <html>. Starts paused with reference splits; press Start lap to run the clock or Record split to log the next sector.",
+    description: "A lap clock with a bar for each sector, on a slab with corner brackets and a hazard stripe, with Start lap, Record split and Reset. A Heat part.",
+    docs: "Needs data-material=\"heat\" on <html>. Starts paused with reference splits; press Start lap to run the clock, then Record split at the end of each sector.",
   },
   "tune-menu": {
     title: "Tune menu",
@@ -975,8 +1013,8 @@ const COPY = {
   },
   "agent-mark": {
     title: "Agent mark",
-    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
-    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws a halftone dot matrix.",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese color with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
+    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colors the glyph; Device draws a halftone dot matrix.",
   },
   "spotlight-card": {
     title: "Spotlight card",
@@ -985,13 +1023,13 @@ const COPY = {
   },
   "agent-throttle": {
     title: "Agent throttle",
-    description: "A street-racing HUD steering and overdrive slab framed by corner brackets and hazard stripes with three 12-dash tuning rows and an instant Halt kill-switch. A Heat part.",
-    docs: "Needs data-material=\"heat\" on <html>. Focus the slab to drive rows with Up and Down, tune dashes with Left and Right, press H to halt or R to reset to Cruise.",
+    description: "Reasoning, workers and guardrail as three 12-dash rows on a slab with corner brackets and a hazard stripe, with one sentence on the run and Halt. A Heat part.",
+    docs: "Needs data-material=\"heat\" on <html>. Focus the slab to drive rows with Up and Down, tune dashes with Left and Right, press H to halt or resume.",
   },
   matter: {
     title: "Matter UI tokens",
     description: "Matter UI's colors, type, space, shape, depth and motion as CSS variables, Tailwind names and the matter-glass, matter-raised, matter-trim, matter-lit and matter-grain classes. Every name starts with matter, so none of it touches your own.",
-    docs: "Added to your global CSS: --matter-* variables, Tailwind names such as bg-matter-surface-1 and rounded-matter-control, and the matter-glass class and its siblings. Nothing of yours is changed. Dark follows .dark, [data-theme=\"dark\"] or the system setting. For Monochrome or Pink instead of Blue 4, set data-accent=\"mono\" or \"pink\" on <html>. For Flat instead of the press material, set data-material=\"flat\" on <html>.",
+    docs: "Added to your global CSS: --matter-* variables, Tailwind names such as bg-matter-surface-1 and rounded-matter-control, and the matter-glass class and its siblings. Nothing of yours is changed, save that under data-material=\"matte\" the page takes Matte's pale grey ground and ink (your --background and --foreground win where you set them). Dark follows .dark, [data-theme=\"dark\"] or the system setting. For Monochrome or Pink instead of Blue 4, set data-accent=\"mono\" or \"pink\" on <html>. For Flat instead of the press material, set data-material=\"flat\" on <html>.",
   },
   "base-styles": {
     title: "Matter UI base styles",
@@ -1020,7 +1058,7 @@ const COPY = {
   },
   icons: {
     title: "Icons",
-    description: "99 solid icons and a status mark on one 16-unit grid: filled shapes with their details cut out, lines at 1.5, four keylines, in the text color.",
+    description: "100 line icons and a status mark on one 24-unit grid: one 2.2 line with round ends and corners, four keylines, in the text color.",
     docs: "Import the icons you need from components/matter/icons. They are decorative unless you label them. Draw a missing one on the same grid, never from another set.",
   },
   tooltip: {
@@ -1057,6 +1095,16 @@ const COPY = {
     title: "Framed",
     description: "Whether a whole screen stands alone or sits inside a page that has its own main landmark and h1. Inside Framed, a block's Main is a div and its headings drop one level, so the page keeps one main, one h1 and an outline that never skips.",
     docs: "Import Framed from components/matter/framed and wrap a block's preview in it, such as a screen shown in a docs page. A block rendered as your page needs nothing.",
+  },
+  "model-logos": {
+    title: "Model logos",
+    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colors, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
+    docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
+  },
+  "brand-logos": {
+    title: "Brand logos",
+    description: "The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm, for a company's avatar, a source's icon or a sign-in button. Stripe's and npm's keep their colour and the rest are ink. The marks belong to their owners.",
+    docs: "Import GitHubLogo, StripeLogo, BrexLogo, VercelLogo, NextLogo and NpmLogo from components/matter/brand-logos and pass one as Avatar's company, a Source's icon or a Button's icon.",
   },
   "list-cover": {
     title: "List cover",
@@ -1110,7 +1158,7 @@ const COPY = {
   },
   tag: {
     title: "Tag",
-    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status colour beside the word, which says the status. A removable tag shows its × when reached for.",
+    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status color beside the word, which says the status. A removable tag shows its × when reached for.",
     docs: "Import Tag from components/matter/tag. It takes children, status (success, warning, danger or neutral) and onRemove, which shows a × named \"Remove\" and the tag's word on hover or focus, and always on touch.",
   },
   popover: {
@@ -1119,8 +1167,8 @@ const COPY = {
     docs: "Import Popover from components/matter/popover. It takes trigger, children, title, open and onOpenChange. It turns solid when its trigger sits inside another floating surface.",
   },
   header: {
-    title: "Glass header",
-    description: "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls, and on a narrow bar the links fold behind a menu button instead of squeezing.",
+    title: "Header",
+    description: "A sticky bar with a wordmark, a nav and your actions. The page scrolls under it, and on a narrow bar the links fold behind a menu button instead of squeezing.",
     docs: "Import Header from components/matter/header. Pass a wordmark, links with a current flag and your actions. It needs no router and no provider; pass renderLink and onNavigate to use yours.",
   },
   card: {
@@ -1140,7 +1188,7 @@ const COPY = {
   },
   chart: {
     title: "Chart",
-    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data colour and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
+    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data color and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
     docs: "Import Chart, BarChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, and format((value) => string) to say a value in your unit. Chart takes baseline for a line that lives far from zero. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
   },
 
@@ -1168,12 +1216,12 @@ const COPY = {
   },
   callout: {
     title: "Callout",
-    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status colour, and a warning or an error is announced once.",
+    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status color, and a warning or an error is announced once.",
     docs: "Import Callout from components/matter/callout. It takes tone (neutral, success, warning or danger), title (the sentence), children (a grey second line), action ({ label, onClick }) and onDismiss. Information is a note; success and warning are polite statuses and danger an alert.",
   },
   distribution: {
     title: "Distribution",
-    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data colour, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
+    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data color, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
     docs: "Import Distribution from components/matter/distribution. Pass a label and parts as { name, value }, in any order: the four biggest keep their own and the rest fold into Other. format((value, total) => string) says each value in your unit; the default is the share as a percent.",
   },
 
@@ -1244,6 +1292,11 @@ const COPY = {
     description: "Toggles which series a chart shows: a wrapping row of buttons, each a 12 by 4px hued rail swatch, the name and an optional mono reading, pressed while its series shows. Hidden turns the swatch to the grey track and the name to the subtle ink. The last shown series cannot be hidden.",
     docs: "Import Legend and legendHues from components/matter/legend. Pass a label and the items as { name, hue?, value? } in the chart's order, five at most. Control it with hidden and onHiddenChange, or start it with defaultHidden. Pass the chart only the shown series, each with hue: legendHues(items)[name], so a series keeps its color when another is hidden, and turn the chart's own legend off with legend={false}. Alt with a click or Enter shows only that series.",
   },
+  "stat-switch": {
+    title: "Stat switch",
+    description: "Four numbers in one tray with the pressed one raised as a white key; its change, its days and its line show under the tray, and the line is read by pointing, touching or arrowing along it. A Press part.",
+    docs: "Import StatSwitch from components/matter/stat-switch and give each stat its value, its period and its points, oldest first.",
+  },
   sparkline: {
     title: "Sparkline",
     description: "A trend in one thin line, with no axes, gridlines or labels: a 2px line in the foreground or a data hue, a dot on the latest value and an optional dashed baseline. For a stat tile, a table cell or a list row. It shows shape, not values.",
@@ -1257,8 +1310,8 @@ const COPY = {
   },
   composer: {
     title: "Composer",
-    description: "Where the person writes to an agent: a box on surface-1 with the Input's edge, a text field that grows a line at a time to eight rows, file chips, a toolbar for your controls and a round Send that turns into Stop while the agent answers. Send is the view's one accent fill. Enter sends, Shift+Enter starts a line, Esc stops, and Enter never sends mid-composition. Attach, paste and drop add files, suggestions fill the field, and a count shows near maxLength. FileChip is exported for a message that was already sent.",
-    docs: "Import Composer (and FileChip) from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. files draws the context chips (give a file onRemove to make its chip removable) and tools holds a model Select or ghost Button at sm. In Depth and Matte Cmd+Enter sends and Enter adds a line; on a touch screen Return adds a line and Send sends by itself. Keep the composer above the keyboard with useVisibleScreen.",
+    description: "Where the person writes to an agent: a field that grows a line at a time to eight rows, the files the ask is about, a row for the model, and Send, which turns into Stop while the agent answers. Files can be picked, dropped or pasted, @ and / offer names above the field, and a microphone stands ready when you pass one. ModelPicker is the model and its effort behind one quiet button. Under Matte it is one sheet of white paper: click anywhere and type, a picture shows as a picture, and speaking turns the row into your voice as a line of bars. FileChip is exported for a message that was already sent.",
+    docs: "Import Composer, ModelPicker and FileChip from components/matter/composer. Pass onSend, streaming and onStop: the field clears after a send, and Send becomes Stop while streaming is true. The text area's own attributes (value, onChange, placeholder, disabled, aria-label) pass through. onFiles hands you the files a person picks, drops or pastes; put them in files with an onRemove, a progress and, for a picture, a preview address. suggest lists what @ and / offer. voice puts a microphone in the row: you own the recording and put the words in value. Enter sends and Shift+Enter adds a line; in Depth Cmd+Enter sends and Enter adds a line, and on a touch screen Return adds a line. Keep the composer above the keyboard with useVisibleScreen.",
   },
   thinking: {
     title: "Thinking",
@@ -1304,7 +1357,7 @@ const COPY = {
   },
   "range-chart": {
     title: "Range chart",
-    description: "One quantity over time as a barcode of thin bars, with labelled segments and their shares in a tray above, and a range you brush by hand: drag across the bars, drag either edge, or drag the whole span. The edges follow the pointer one to one and settle on a bar or a segment start; the segment that matches the range is raised. The total of what is brushed rolls as you go, its last group of digits in the quiet ink. In fun mode the span can be thrown and the bars it sweeps rise and settle.",
+    description: "One quantity over time as a barcode of thin bars, with labelled segments and their shares in a tray above, and a range you brush by hand: drag across the bars, drag either edge, or drag the whole span. The edges follow the pointer one to one and settle on a bar or a segment start; the segment that matches the range is raised. The total of what is brushed rolls as you go. In fun mode the span can be thrown and the bars it sweeps rise and settle.",
     docs: "Import RangeChart from components/matter/range-chart. Give it a label, bars as { label, value }, and optionally segments as { label, start }, axis ticks, a unit, or a format for money. Hold the range in state with value and onValueChange ([first, last], both inclusive), or load on onValueCommit, which fires once the edges have settled. The figure is a sum, so the values must add up. A single moment in a run is a TimeScrubber; a value that stays is a Slider.",
   },
   "rule-builder": {
@@ -1329,8 +1382,8 @@ const COPY = {
   },
   "parallel-agents": {
     title: "Crew",
-    description: "A crew of agents, the one that needs you first: its question with Deny and Allow on the paper itself, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times. Depth draws a white paper, Press a raised card with bars, Device a channel strip with an LCD and Rack hue-coded modules. It also holds the one-agent row that AgentStatus used to be.",
-    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question?, progress? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
+    description: "A crew of agents, the one that needs you first: its question with Deny and Allow, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times and no bars. Depth draws a white paper, Press a raised card, Device draws it straight on the body and Rack in one outlined panel. It also holds the one-agent row that AgentStatus used to be.",
+    docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
   },
   "run-list": {
     title: "Run list",
@@ -1424,7 +1477,7 @@ const COPY = {
   },
   "log-view": {
     title: "Log view",
-    description: "A build's or a deploy's output as it arrives, on the code block's surface: numbered, timed lines, warnings and errors in their status color with a mark and a hidden word, following the newest line until you scroll up to read.",
+    description: "A build's or a deploy's output as it arrives, on the code block's surface: numbered, timed lines, warnings and errors with a mark in their status color and the word before the line, following the newest line until you scroll up to read.",
     docs: "Import LogView and LogLine from components/matter/log-view. Append lines ({ time, level, text }) as the run writes, and give it a height. Say how the run ended in your own status; lines are not read out one by one.",
   },
   details: {
@@ -1437,25 +1490,25 @@ const COPY = {
     description: "A filter for one column of a Table, in its header: a funnel button that opens the column's values as Menu rows, checkboxes with how many rows each would show, or radio buckets for a number. A filtering column's button wears the selected segment.",
     docs: "Import TableFilter from components/matter/table-filter and pass it as a column's filter in a Table. Hold the values on in state ([] is no filter) and filter your rows with them; count each value against the other filters. To keep them in the page address, so the view can be shared or reloaded, hold them with useUrlFilter (and a search or sort with useUrlParam) instead of useState.",
   },
-  /* Blocks: whole screens. The docs line says where the sample data is, because that is the first thing to change. */
+  /* Screens and blocks (src/gallery/sections.ts). The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {
     title: "Dashboard block",
-    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
-    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's spend at the top of its own body: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
+    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. Under Matte it is a quiet page: a card for what didn't go live, this week's deploys as one number over its seven days, and the latest builds. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
+    docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's and Matte's sample data at the top of their own bodies: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
   },
   usage: {
     title: "Usage block",
-    description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card.",
+    description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card. Under Matte the figure becomes the total by the day you point at, drag to or arrow to, the facts are gone, and Allowance says what is left of the limit that runs out first.",
     docs: "Import Usage from components/matter-blocks/usage. The sample spend, its daily values and the three facts sit at the top of the file: replace them with your billing's.",
   },
   agent: {
     title: "Agent block",
-    description: "A chat with an agent as one screen, from the first word to the deploy: the conversation, the thinking, a plan, a run of tool calls, an approval, the answer with its code and the composer. A scripted run plays every state without a model and waits for you at the approval.",
-    docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and the layout and replace useRun with your stream.",
+    description: "A chat with an agent beside the work it makes, as one screen: one line that folds the thought, the plan and the tool calls, one sentence, and the question before it deploys. The work is the changed files with Keep and Undo, then a preview of the site. On a phone the work fills the screen and the question, the message field and the conversation come from the bottom. A scripted run plays every state without a model and waits for you at the question.",
+    docs: "Import AgentChat from components/matter-blocks/agent and give its box a height; the layout follows the box, and the conversation scrolls inside it. The run is a script: to wire in your agent, keep MatterTurn and Screen and replace useRun with your stream. The preview's words are at SITE at the top of the file; pass your own picture as the picture prop, or leave it out for words alone.",
   },
   "agent-workspace": {
     title: "Agent workspace",
-    description: "A full-bleed Flat agent studio on pure white paper with a whisper-soft sidebar, standing RollingNumber count, live AgentMark and WorkingLoader sweep, vertical ink step list, crisp hairline review cards, continuous Chat, and Connectors & Usage.",
+    description: "An agent workspace on one screen, drawn by each world: what your agents finished, what needs you, and the one action that moves it on.",
     docs: "Import AgentWorkspace from components/matter-blocks/agent-workspace and render it full-bleed; Press, Depth and Device each draw their own body; pass headingAs=\"h1\" and topActions when it owns the page.",
   },
   "file-browser": {
@@ -1470,7 +1523,7 @@ const COPY = {
   },
   "event-tape": {
     title: "Event tape",
-    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a status readout.",
+    description: "A Device event log on tape: frames with a status mark and word run past a red read head, and the one under it is said below with its Approve write or Output key. Device's own scope control and keys.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/matter/event-tape.",
   },
   "context-meter": {
@@ -1485,37 +1538,37 @@ const COPY = {
   },
   "memory-bank": {
     title: "Memory bank",
-    description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a slot count.",
+    description: "A Device list of the rules an agent keeps: a count in words, a scope control, and one row per memory with the one waiting for review on top and its Confirm and Forget keys. The other rows show Pin, Mute and Forget when pointed at or focused.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/matter/memory-bank.",
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back.",
-    docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the cards, or the rows, with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog.",
-    docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog. Under Matte it has no form and no Save: rows on white cards that save as they change, with Name and Email edited in their own row.",
+    docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request. Under Matte, the save in bodies/settings.matte is where each change goes.",
   },
   team: {
     title: "Team block",
-    description: "A studio's people as one screen: the seats as a meter, and a table with each person's role to change in place, open invites, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses, and a removal is undone from its toast.",
-    docs: "Import Team from components/matter-blocks/team and render it inside your app's shell, with the Toaster mounted once near your root. The members and the seat count sit at the top of the file; setRole, remove and invite are where your requests go.",
+    description: "A studio's people as one screen: the seats as a meter, and a table with each person's role to change in place, open invites, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses, and a removal is undone from its toast. Under Matte it is the count of people in words over one card of rows that open in place, with the open invites under it.",
+    docs: "Import Team from components/matter-blocks/team and render it inside your app's shell, with the Toaster mounted once near your root. The members and the seat count sit at the top of the file; setRole, remove and invite are where your requests go. Matte's body brings its own Send again and Sent: point that at your request too.",
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one screen: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, plain sentences on a white page with lines between the rows, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {
     title: "Deployment block",
-    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place.",
-    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream.",
+    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place. Under Matte the title is the news (Halo site is live, or didn't go live and why), with one thin line while it builds and one button that is Cancel, then Visit site or Try again.",
+    docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream, and point visit at your site.",
   },
   "sign-in": {
     title: "Sign in block",
-    description: "The page before the app: the wordmark, one left-aligned column with email, password, Sign in and a second way in, and a quiet column of what is new on a wide screen. Wrong fields say so under themselves and take focus, and a refusal shows in a callout.",
+    description: "The page before the app: the wordmark, one left-aligned column with email, password, Sign in and a second way in, and a quiet column of what is new on a wide screen. Wrong fields say so under themselves and take focus, and a refusal shows in a callout. Under Matte it is just the form: Welcome back, one white card and two quiet ways under it, with no news column.",
     docs: "Import SignIn from components/matter-blocks/sign-in and render it as a whole page. signIn at the top of the file stands in for your auth call; return your server's message the same way, and point the links at your routes.",
   },
   price: {
@@ -1525,7 +1578,7 @@ const COPY = {
   },
   "option-picker": {
     title: "Option picker",
-    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
+    description: "One option of a product (a size, a fit, a color) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colors and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
     docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give every value a swatch ({ color } or { image }) to show circles. optionsFor from product-card marks which values are sold out among the other picks.",
   },
   "product-card": {
@@ -1550,18 +1603,18 @@ const COPY = {
   },
   product: {
     title: "Product block",
-    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox.",
-    docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Mount the Toaster once near your root.",
+    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colors and Add to cart.",
+    docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Or pass your own as product; under Matte its pictures are the art alone, since the page draws the frame. Mount the Toaster once near your root.",
   },
   collection: {
     title: "Collection block",
-    description: "A store's products as a grid: the title and the count, a filter row with what to show and the order, product cards with no buy buttons (two across on a phone), an empty state for a filter with nothing in it, and the cart as a sheet.",
-    docs: "Import Collection from components/matter-blocks/collection and render it as a page's content. The products sit at the top of the file: replace them with yours, or with the ones the shopify item's toProduct maps from a collection.",
+    description: "A store's products as a grid: the title and the count, a filter row with what to show and the order, product cards with no buy buttons (two across on a phone), an empty state for a filter with nothing in it, and the cart as a sheet. Under Matte it is the count of prints in words over a wall of framed prints, with one menu for what to show and the order.",
+    docs: "Import Collection from components/matter-blocks/collection and render it as a page's content. The products sit at the top of the file: replace them with yours, or with the ones the shopify item's toProduct maps from a collection. Or pass your own as products; under Matte each first picture is the art alone, since the page draws the frame.",
   },
   "case-study": {
     title: "Case study block",
-    description: "One project told as a page: a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as a card. Every image opens one lightbox that runs through them all, and the carousel follows it.",
-    docs: "Import CaseStudy from components/matter-blocks/case-study and render it as a page's content. The project, its words and its images sit at the top of the file: replace the drawn stand-ins with your images and give each its width and height.",
+    description: "One project told as a page: a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as a card. Every image opens one lightbox that runs through them all, and the carousel follows it. Under Matte it is the work first: a large picture, the title, the other pictures on an uneven grid, then the story, the facts and the next project.",
+    docs: "Import CaseStudy from components/matter-blocks/case-study and render it as a page's content. The project, its words and its images sit at the top of the file: replace the drawn stand-ins with your images and give each its width and height. Matte's page takes them as the pictures prop too, and keeps its own 16px margin.",
   },
 };
 
@@ -1646,7 +1699,7 @@ function collectDemos(extractDemo) {
       skipped.push({ page: f, why: `${name} imports ${outside}, which does not ship` });
       continue;
     }
-    const exported = code.replace(new RegExp(`^function ${name}\\(`, "m"), `export default function ${name}(`);
+    const exported = code.replace(new RegExp(`^(?:export )?function ${name}\\(`, "m"), `export default function ${name}(`);
     if (exported === code) {
       skipped.push({ page: f, why: `${name} is not a plain function declaration` });
       continue;
@@ -1776,7 +1829,7 @@ function build(demos = []) {
     title: COPY.matter.title,
     description: COPY.matter.description,
     cssVars: { theme: themeVars },
-    css: baseCssObject,
+    css: matteDarkWithPage(withMatteGround(withMatteWeights(baseCssObject, MATTE_WEIGHTS.weights, MATTE_WEIGHTS.defaults))),
     docs: COPY.matter.docs,
   }));
   items.push(base({
@@ -1802,7 +1855,7 @@ function build(demos = []) {
       targets,
       urlOfDep: urlOf,
       copy: COPY[name],
-      docs: block ? `${COPY[name].docs} See it live at ${PRODUCTION_ORIGIN}/#${name}.` : COPY[name].docs,
+      docs: block ? `${COPY[name].docs} See it live at ${PRODUCTION_ORIGIN}/${name}.` : COPY[name].docs,
     }));
   }
   // standalone Depth interactive studies (self-contained TSX + scoped CSS)
@@ -1855,8 +1908,8 @@ async function loadWorlds() {
   const tmp = path.join(dir, "look.mjs");
   fs.writeFileSync(tmp, js);
   try {
-    const { MATERIALS } = await import(pathToFileURL(tmp).href);
-    const worlds = MATERIALS.map((m) => ({ id: m.id, name: m.name, attribute: m.attribute }));
+    const { MATERIALS, publicRoute } = await import(pathToFileURL(tmp).href);
+    const worlds = MATERIALS.map((m) => ({ id: m.id, name: m.name, attribute: m.attribute, route: publicRoute(m.id) }));
     for (const w of worlds) if (w.id !== "press" && !BODY_WORLDS.includes(w.id)) fail(`look.ts has the world "${w.id}", which BODY_WORLDS in gen-registry.mjs does not know`);
     return worlds;
   } finally {
@@ -1883,18 +1936,21 @@ const stringsOf = (node, where) => {
   return node.elements.map((e) => e.text);
 };
 
-/** The parts each world holds: a part is in a world when a page that documents it is (meta.worlds absent, or naming it). */
+/** The parts and blocks each world holds: one is in a world when a page that documents it is (meta.worlds absent, or naming it). */
 function partsByWorld(worlds) {
   const out = new Map(worlds.map((w) => [w.id, new Set()]));
   for (const f of fs.readdirSync(pagesDir).filter((x) => x.endsWith(".tsx")).sort()) {
     const file = path.join(pagesDir, f);
     const sf = parseTsx(file, read(file));
+    const meta = pageObject(sf, "meta");
     const docsOf = pageObject(sf, "docs")?.get("components");
-    if (!docsOf) continue;
-    const metaWorlds = pageObject(sf, "meta")?.get("worlds");
+    const block = meta?.get("block");
+    if (!docsOf && !block) continue;
+    if (block && !(ts.isStringLiteral(block) && blockNames.includes(block.text))) fail(`${rel(file)}: meta.block is not the name of a file in src/blocks`);
+    const metaWorlds = meta?.get("worlds");
     const pageWorlds = metaWorlds ? stringsOf(metaWorlds, `${rel(file)} meta.worlds`) : worlds.map((w) => w.id);
-    for (const stem of stringsOf(docsOf, `${rel(file)} docs.components`)) {
-      if (!stems.includes(stem)) fail(`${rel(file)}: docs.components names "${stem}", which is not a component`);
+    for (const stem of [...(docsOf ? stringsOf(docsOf, `${rel(file)} docs.components`) : []), ...(block ? [block.text] : [])]) {
+      if (!stems.includes(stem) && !blockNames.includes(stem)) fail(`${rel(file)}: docs.components names "${stem}", which is not a component`);
       for (const w of pageWorlds) (out.get(w) ?? fail(`${rel(file)}: meta.worlds names "${w}", which look.ts does not have`)).add(stem);
     }
   }
@@ -1961,7 +2017,7 @@ function oneWorld(file, text, world) {
 /**
  * Drop what a rewrite left unused, as noUnusedLocals would flag it in a host: a top-level declaration (not exported)
  * or an imported name that `before` used and `after` no longer does. Repeats until nothing more goes, since a body
- * that goes can leave its own helpers unused.
+ * that goes can leave its own helpers unused. A component's own prop goes too, from where its parameter takes it apart.
  */
 function dropUnused(file, before, after) {
   const uses = (sf) => {
@@ -1980,7 +2036,8 @@ function dropUnused(file, before, after) {
     const p = node.parent;
     if (ts.isPropertyAccessExpression(p) || ts.isQualifiedName(p)) return (p.name ?? p.right) === node;
     if (ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignature(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isEnumMember(p) || ts.isJsxAttribute(p)) return p.name === node;
-    if (ts.isBindingElement(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
+    if (ts.isBindingElement(p)) return p.initializer !== node;
+    if (ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
     return false;
   };
   const wasUsed = uses(parseTsx(file, before));
@@ -2006,6 +2063,14 @@ function dropUnused(file, before, after) {
         edits.push([st.getFullStart(), st.getEnd(), ""]);
       } else fail(`${rel(file)}: "${st.getText(sf).slice(0, 60)}" declares several names and some went unused; dropUnused() removes whole statements only`);
     }
+    (function walk(node) {
+      if (ts.isParameter(node) && ts.isObjectBindingPattern(node.name) && !node.name.elements.some((e) => e.dotDotDotToken)) {
+        const { elements } = node.name;
+        const keep = elements.filter((e) => !(ts.isIdentifier(e.name) && gone(e.name)));
+        if (keep.length < elements.length) edits.push([node.name.getStart(sf), node.name.getEnd(), `{ ${keep.map((e) => e.getText(sf)).join(", ")} }`]);
+      }
+      ts.forEachChild(node, walk);
+    })(sf);
     if (!edits.length) return after;
     after = applyEdits(after, edits);
   }
@@ -2049,16 +2114,60 @@ function worldCss(world) {
   return toCssObject(prune(keep(sharedCss)), `tokens.css for ${world}`);
 }
 
+/** Said with a world's tokens, which come with every part, since a second world's part over the first would replace the file they share. */
+const ONE_WORLD = (w) => `An app has one world: to draw ${w.name} beside another, install every part from ${origin}/r/<part>.json instead.`;
+
 /**
- * Every world's items, named <world>-<part> (and <world>-matter), each with the files it ships. A world holds its parts
- * (partsByWorld) and any item they import, so its items only ever depend on its own.
+ * Where a source file lands in one world. Matte draws some of Depth's bodies (byWorld, motion/deal.ts), so in its install
+ * each is Matte's body, or the base of Matte's own where it has one.
  */
-function buildWorlds(worlds, { targets, transformed, itemFiles }) {
+function worldTargets(world, targets) {
+  if (world !== "matte") return targets;
+  const own = new Map(targets);
+  for (const f of targets.keys()) {
+    const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
+    if (body?.[1] !== "flat") continue;
+    const base = targets.has(path.join(worldsDir, "matte", `${body[2]}.tsx`));
+    own.set(f, `components/matter/bodies/${body[2]}${base ? "-base" : ""}.matte.tsx`);
+  }
+  return own;
+}
+
+/** What a Matte file calls the names of a Depth body it is, or imports: a base of Matte's own body, or Matte's body. */
+function borrowedNames(f, text) {
+  const files = [f, ...[...text.matchAll(/from "@\/worlds\/flat\/([\w-]+)"/g)].map((m) => path.join(worldsDir, "flat", `${m[1]}.tsx`))];
+  return files
+    .filter((file) => path.dirname(file) === path.join(worldsDir, "flat"))
+    .flatMap((file) => {
+      const as = fs.existsSync(path.join(worldsDir, "matte", path.basename(file))) ? "MatteBase" : "Matte";
+      return [...read(file).matchAll(/^export (?:function|const|class) (\w+)/gm)].map(([, name]) => [name, name.includes("Flat") ? name.replace("Flat", as) : `${as}${name}`]);
+    });
+}
+
+/** A source file as one world's install starts from it: for Matte, with nothing in it that belongs to this repo or another world. */
+function worldSource(world, f) {
+  const r = norm(path.relative(srcDir, f));
+  if (world === "matte" && r === "motion/sound.ts") return QUIET_SOUND;
+  let text = f.startsWith(motionDir + path.sep) ? read(f) : oneWorld(f, read(f), world);
+  if (world !== "matte") return text;
+  for (const [from, to] of borrowedNames(f, text)) text = text.replace(new RegExp(`\\b${from}\\b`, "g"), to);
+  const sf = parseTsx(f, text);
+  const edits = commentRanges(sf).map((c) => [c.pos, c.end, buyerComment(text.slice(c.pos, c.end))]);
+  return applyEdits(text, edits).replaceAll('data-body="flat"', 'data-body="matte"');
+}
+
+/**
+ * Every world's items, named <world>-<part> (and <world>-matter), each with the files it ships. A world holds its parts and
+ * blocks (partsByWorld) and any item they import, so its items only ever depend on its own.
+ */
+function buildWorlds(worlds, { targets: shared, transformed, itemFiles }) {
   const parts = partsByWorld(worlds);
   return worlds.map((w) => {
     const out = [];
+    const matte = w.id === "matte";
+    const targets = worldTargets(w.id, shared);
     const attr = w.attribute ? `data-material="${w.attribute}"` : null;
-    out.push({
+    const tokens = {
       $schema: SCHEMA_URL,
       name: `${w.id}-matter`,
       type: "registry:style",
@@ -2066,37 +2175,45 @@ function buildWorlds(worlds, { targets, transformed, itemFiles }) {
       description: `${COPY.matter.description.replace(/ Every name starts with matter.*$/, "")} ${w.name}'s alone: the defaults (:root) and ${attr ? `${w.name}'s own tokens, under ${attr}` : "nothing for another world"}. Every name starts with matter, so none of it touches your own.`,
       cssVars: { theme: themeVars },
       css: worldCss(w.id),
-      docs: `Added to your global CSS: --matter-* variables and Tailwind names such as bg-matter-surface-1, with ${w.name}'s tokens and no other world's. ${attr ? `Put ${attr} on <html> for ${w.name} to draw. ` : ""}Dark follows .dark, [data-theme="dark"] or the system setting. Install ${w.name}'s parts from ${origin}/r/${w.id}/<part>.json.`,
-    });
+      docs: `Added to your global CSS: --matter-* variables and Tailwind names such as bg-matter-surface-1, with ${w.name}'s tokens and no other world's. ${attr ? `Put ${attr} on <html> for ${w.name} to draw. ` : ""}${
+        matte
+          ? `Your --background, --foreground, --primary and --radius win where you set them. In a new app, run npx shadcn@latest add ${worldUrlOf(w.id, "setup")} once, for Geist, the pale grey page and dark mode. Dark follows .dark or [data-theme="dark"], as a shadcn page does; add data-theme="system" to <html> only if your own colors follow the computer's setting.`
+          : `Dark follows .dark, [data-theme="dark"] or the system setting.`
+      } Install ${w.name}'s parts from ${origin}/r/${w.id}/<part>.json. ${ONE_WORLD(w)}`,
+    };
+    out.push(tokens);
     const queue = [...parts.get(w.id)].sort();
     const done = new Set();
     while (queue.length) {
       const stem = queue.shift();
       if (done.has(stem)) continue;
       done.add(stem);
+      const block = blockNames.includes(stem);
       /* The files: the item's own (the contract, an engine's modules), each as this world draws it, and the bodies they
          still import. A body of another world left behind is a bug here. */
       const mine = itemFiles.get(stem);
       const local = new Map(transformed);
       const files = mine.filter((f) => !BODY_FILE.test(norm(path.relative(srcDir, f))));
-      /* The engine defines byWorld and draws no body: only a component is cut to one world. */
-      for (const f of files) if (f.startsWith(componentsDir + path.sep)) local.set(f, transformFile(f, targets, oneWorld(f, read(f), w.id)));
       for (let i = 0; i < files.length; i++) {
-        for (const imp of local.get(files[i]).imports) if (imp.file && mine.includes(imp.file) && !files.includes(imp.file)) files.push(imp.file);
+        const f = files[i];
+        /* The engine defines byWorld and draws no body: only a component or a block is cut to one world. */
+        if (matte || f.startsWith(componentsDir + path.sep) || f.startsWith(blocksDir + path.sep)) local.set(f, transformFile(f, targets, worldSource(w.id, f)));
+        for (const imp of local.get(f).imports) if (imp.file && mine.includes(imp.file) && !files.includes(imp.file)) files.push(imp.file);
       }
       for (const f of files) {
         const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
-        if (body && body[1] !== w.id && !(w.id === "matte" && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
+        if (body && body[1] !== w.id && !(matte && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
       }
       const item = fileItem({
         name: `${w.id}-${stem}`,
-        type: ITEM_TYPE[stem] ?? "registry:ui",
+        type: ITEM_TYPE[stem] ?? (block ? "registry:block" : "registry:ui"),
+        block,
         files,
         transformed: local,
         targets,
         urlOfDep: (dep) => worldUrlOf(w.id, dep),
         copy: { title: `${COPY[stem].title}, ${w.name}`, description: `${COPY[stem].description} ${w.name}'s install: ${w.name}'s body alone.` },
-        docs: `${COPY[stem].docs}${attr && !COPY[stem].docs.includes(attr) ? ` Draws ${w.name}: put ${attr} on <html>.` : ""}`,
+        docs: `${matte ? COPY[stem].docs.replace(/ Under Device, useSound\(\)[^.]*\./, "") : COPY[stem].docs}${attr && !COPY[stem].docs.includes(attr) ? ` Draws ${w.name}: put ${attr} on <html>.` : ""}${block ? ` See it live at ${PRODUCTION_ORIGIN}/${w.route}/${stem}.` : ""}`,
       });
       out.push(item);
       for (const url of item.registryDependencies ?? []) {
@@ -2104,6 +2221,22 @@ function buildWorlds(worlds, { targets, transformed, itemFiles }) {
         if (!m) fail(`${w.id}-${stem}: depends on ${url}, outside ${w.id}`);
         if (m[1] !== "matter" && !done.has(m[1])) queue.push(m[1]);
       }
+    }
+    if (matte) {
+      if (done.has("setup")) fail('a part is named "setup", which is Matte\'s setup item (r/matte/setup.json)');
+      tokens.css = matteDarkWithPage(withMatteGround(pruneForeign(withMatteWeights(tokens.css, MATTE_WEIGHTS.weights), themeVars, out.flatMap((i) => (i.files ?? []).map((f) => f.content)))));
+      out.push({
+        $schema: SCHEMA_URL,
+        name: "matte-setup",
+        /* Not registry:style: that type makes the CLI warn that it overwrites components, and this has none. */
+        type: "registry:lib",
+        title: "Matte setup",
+        description: "Run once in a new app, so it looks like Matte's gallery: Geist, the pale grey page, the blue focus ring and dark mode. It reads the white and greys shadcn init wrote as Matte's, and keeps every other --background, --foreground, --primary, --radius and font you set.",
+        dependencies: ["@fontsource-variable/geist", "@fontsource/geist-mono"],
+        registryDependencies: [worldUrlOf(w.id, "matter")],
+        css: matteSetup,
+        docs: `Added to your global CSS. Put ${attr} on <html> (app/layout.tsx in Next.js). A plain white --background now reads as Matte's grey, as white is what shadcn init writes; for a white page, delete the --matter-canvas and --matter-well lines this added. The page is dark under .dark, so add dark mode the way shadcn's guide does (next-themes), and it can follow the computer.`,
+      });
     }
     return { world: w.id, items: out };
   });
@@ -2226,6 +2359,19 @@ function validateItem(item) {
   return errs;
 }
 
+/** Every light-dark() an item would ship, by file or CSS rule. Nothing that ships may use it: it follows color-scheme, which an installed app does not set. */
+function lightDarkUses(item) {
+  const uses = (item.files ?? []).filter((f) => /light-dark\(/i.test(f.content ?? "")).map((f) => f.path);
+  const walk = (obj, trail) => {
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === "object") walk(v, [...trail, k]);
+      else if (/light-dark\(/i.test(`${k} ${v}`)) uses.push([...trail, k].join(" "));
+    }
+  };
+  walk({ cssVars: item.cssVars ?? {}, css: item.css ?? {} }, []);
+  return uses;
+}
+
 /** shadcn's own zod schema, when the package can be found (SHADCN_PKG, or `shadcn` next to the gallery). */
 async function loadShadcnSchema() {
   const candidates = [];
@@ -2294,7 +2440,10 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
       }
     }
   };
-  walkCss(matter.css, []);
+  /* Matte's ground, exactly as written above, is the one rule allowed on the page itself. */
+  const { "@layer base": baseLayer, ...tokensOnly } = matter.css;
+  if (baseLayer && JSON.stringify(baseLayer) !== JSON.stringify({ [MATTE_GROUND_SELECTOR]: MATTE_GROUND })) bad("matter", "has an @layer base rule other than Matte's ground; those belong in base-styles");
+  walkCss(tokensOnly, []);
   for (const [k, v] of Object.entries(matter.cssVars.theme)) {
     declared.add(`--${k}`);
     reads(v);
@@ -2571,10 +2720,21 @@ async function main() {
   const shadcn = await loadShadcnSchema();
   const { extractDemo } = await loadExtract();
   const { demos, skipped } = collectDemos(extractDemo);
+  /* Skipping is quiet, one page at a time, so a change that drops every example has to stop here. */
+  if (!demos.length) throw new Error(`No page gave an example. The first says: ${skipped[0]?.page}: ${skipped[0]?.why}`);
   const built = build(demos);
   const { items, targets, transformed } = built;
   const worlds = await loadWorlds();
   const worldItems = buildWorlds(worlds, built);
+  /* Before the versions, so this is what a person reads first: adding a changelog bullet would not help. */
+  const lightDark = [...items, ...worldItems.flatMap((w) => w.items)].flatMap((i) => lightDarkUses(i).map((use) => `${i.name}: ${use}`));
+  if (lightDark.length) {
+    console.error(`gen-registry: ${lightDark.length} shipped place${lightDark.length === 1 ? " uses" : "s use"} light-dark():`);
+    for (const e of lightDark) console.error(`  - ${e}`);
+    console.error("  light-dark() follows color-scheme, which an installed app does not set, so there the color stays on its day value or is lost at night.");
+    console.error("  Give the color a token in tokens.css, with its day value in :root and its night value in both dark blocks, and read the token.");
+    process.exit(1);
+  }
   const versioned = versionItems([...items, ...worldItems.flatMap((w) => w.items)]);
   if (versioned.errs.length) {
     console.error(`gen-registry: ${versioned.errs.length} version problem${versioned.errs.length === 1 ? "" : "s"}:`);

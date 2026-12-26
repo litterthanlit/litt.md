@@ -1,7 +1,7 @@
 /**
  * Flat's scenes (scene.ts): a small site and its letter, and the people who read them (plans/024, call 9). Ink on paper,
  * the grey is the ground, nothing casts, and the pill is what a hand touches, catching the light as the pointer comes near. Colour is the data and who a reader is,
- * in Candy: the week's reads on the sunset ramp, a kind of post in its own hue, a reader's avatar (R7, R10). Nothing
+ * in Candy: the week's reads on the blue ramp, a kind of post in its own hue, a reader's avatar (R7, R10). Nothing
  * moves on its own; what moves answers a hand (a pill's bubble, a heatmap's lens).
  */
 import { useState } from "react";
@@ -99,7 +99,7 @@ function Post() {
       </header>
       <ul className="flex flex-wrap gap-2" aria-label="Filed under">
         <li>
-          <Tag>Photos</Tag>
+          <Tag>Paintings</Tag>
         </li>
         <li>
           <Tag>The coast</Tag>
@@ -114,13 +114,13 @@ function Post() {
 
 /* --------------------------------------------------------------- your posts */
 
-type Kind = "Photos" | "Letters" | "Notes";
+type Kind = "Paintings" | "Letters" | "Notes";
 /* One hue per kind of post, the same wherever the kind shows (R7). */
-const KIND_HUE: Record<Kind, BarListHue> = { Photos: "sky", Letters: "bubblegum", Notes: "sun" };
+const KIND_HUE: Record<Kind, BarListHue> = { Paintings: "sky", Letters: "bubblegum", Notes: "sun" };
 const POSTS: { title: string; kind: Kind; reads: number }[] = [
   { title: "Issue 13: the long way round", kind: "Letters", reads: 856 },
-  { title: "Dusk tide", kind: "Photos", reads: 712 },
-  { title: "Open water", kind: "Photos", reads: 640 },
+  { title: "Dusk tide", kind: "Paintings", reads: 712 },
+  { title: "Open water", kind: "Paintings", reads: 640 },
   { title: "What I read in March", kind: "Notes", reads: 388 },
   { title: "Issue 12: a quiet month", kind: "Letters", reads: 352 },
   { title: "On keeping a small site", kind: "Notes", reads: 214 },
@@ -136,7 +136,7 @@ function YourPosts() {
         label="Kind"
         value={filter}
         onValueChange={setFilter}
-        options={(["All", "Photos", "Letters", "Notes"] as const).map((v) => ({ value: v, label: v }))}
+        options={(["All", "Paintings", "Letters", "Notes"] as const).map((v) => ({ value: v, label: v }))}
       />
       <BarList label="Reads this month" unit={["read", "reads"]} items={rows.map((p) => ({ label: p.title, value: p.reads, hue: KIND_HUE[p.kind] }))} />
       <p className="text-caption text-fg-muted" aria-live="polite">
@@ -164,7 +164,7 @@ function Letter() {
         <p className="text-small text-fg-muted">One letter a week: the pictures, what went wrong making them, and what I read.</p>
       </div>
       <div className="grid justify-items-center">
-        <Gauge label="Issue 13 opened" value={71} valueText="71 percent, 856 of 1,204 readers" figure="71%" caption="856 of 1,204 readers" ramp size={240} />
+        <Gauge label="Issue 13 opened" value={71} valueText="71 percent, 856 of 1,204 readers" figure="71%" caption="856 of 1,204 readers" size={240} />
       </div>
       <TextField
         label="Email"
@@ -237,10 +237,10 @@ function Reading() {
 }
 
 const scenes: Scene[] = [
-  { id: "this-week", title: "This week", line: "Your readers by the hour, on the sunset ramp that warms where they read; a pill switches the week, and the people who wrote back each wear their own colour.", Render: ThisWeek },
-  { id: "a-post", title: "A post", line: "A post's top: a real picture on paper, the words in ink, and a tag for each thing it is filed under, in that thing's colour.", Render: Post },
-  { id: "your-posts", title: "Your posts", line: "The posts read most this month, each bar in its kind's colour, and a pill that filters them; no rules and no frames.", Render: YourPosts },
-  { id: "the-letter", title: "The letter", line: "Friday's letter: the last issue's opens walk the sunset round the arc, and one white field on the ground to join.", Render: Letter },
+  { id: "this-week", title: "This week", line: "Your readers by the hour, a deeper blue where more of them read; a pill switches the week, and the people who wrote back each wear their own color.", Render: ThisWeek },
+  { id: "a-post", title: "A post", line: "A post's top: a real picture on paper, the words in ink, and a tag for each thing it is filed under, in that thing's color.", Render: Post },
+  { id: "your-posts", title: "Your posts", line: "The posts read most this month, each bar in its kind's color, and a pill that filters them; no rules and no frames.", Render: YourPosts },
+  { id: "the-letter", title: "The letter", line: "Friday's letter: the last issue's opens fill the glass arc, and one white field on the ground to join.", Render: Letter },
   { id: "reading", title: "Reading", line: "A post's top in ink, with who wrote it, a standfirst and a pager to step on.", Render: Reading },
 ];
 

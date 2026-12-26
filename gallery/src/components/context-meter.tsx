@@ -2,27 +2,34 @@
  * ContextMeter: how full the context window is, and what filled it (skills/matter-ui/taste/anatomies.md, Context meter).
  * The loud thing is the percent.
  *
- * - Depth (and Matte, which shares its body): the percent is the one figure ("62% of context"), with the parts in grey words
+ * - Matte, worlds/matte/context-meter.tsx: a white card with the percent, one low bar in up to four colours and a line of
+ *   names. Point at a part and the figure becomes its share, so no amount is written twice.
+ * - Depth: the percent is the one figure ("62% of context"), with the parts in grey words
  *   under it, in the order you pass them ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would
  *   say the figure a second time. The percent changes in place. The other worlds keep a bar of their own.
- * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink.
+ * - Past 90% the words beside the percent become an amber triangle and "Nearly full", in ink (Matte says it on a line at
+ *   the foot, with "Sum it up?").
  * - Props: `sources`, `limit`, `onCompact`.
  * - Compact appears on demand: pass `onCompact` and a ghost Compact shows on hover or focus (always on touch). The caller
  *   owns the sources, so Compact only says it was pressed.
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
  *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a bar of 24
  *   segments with the sources as a listbox that lights each one's share, and one Compact key.
- * - One contract, three bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
- *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Rack, Heat and Plain draw
+ * - Rack, worlds/rack/context-meter.tsx: the sources are the Breakdown's coloured clips, each named beside its square.
+ * - One contract, five bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
+ *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Heat and Plain draw
  *   Press's in their own tokens.
  * - Semantics: a group named "Context"; the percent and its words are text and the parts are a list. Where a world draws a
- *   bar (Press, Device) it is a meter with the share used and the full sentence as its value text and its steps aria-hidden.
+ *   bar (Press, Device, Rack) it is a meter with the share used and the full sentence as its value text and its steps aria-hidden.
  */
 import { byWorld, useMaterial } from "@/motion";
+import { CONTEXT_STEP_HEAT } from "@/worlds/heat/context-meter";
 import { WarningIcon } from "@/components/icons";
 import { Button } from "@/components/button";
 import { ContextMeterDeviceBody } from "@/worlds/device/context-meter";
 import { ContextMeterFlatBody } from "@/worlds/flat/context-meter";
+import { ContextMeterMatteBody } from "@/worlds/matte/context-meter";
+import { ContextMeterRackBody } from "@/worlds/rack/context-meter";
 
 export type ContextSource = {
   /** What it is: "Files", "Conversation", "Tools". */
@@ -34,9 +41,9 @@ export type ContextSource = {
 export type ContextMeterProps = {
   /** The sources in the window, largest first reads best. */
   sources: ContextSource[];
-  /** The window's size in tokens: 128000. */
+  /** The window's size in tokens: 1000000. */
   limit: number;
-  /** Called by Compact. Leave it out and there is no Compact. */
+  /** Called by Compact, and past 90% in Matte by "Sum it up?". Leave it out and there is neither. */
   onCompact?: () => void;
   /** Extra classes on the meter. */
   className?: string;
@@ -59,9 +66,9 @@ export type ContextMeterBodyProps = {
   className: string;
 };
 
-/** A context window: the share used as the one figure, its parts in grey beneath (Press and Device add a bar). */
+/** A context window: the share used as the one figure, its parts beneath (Press, Device, Rack and Matte draw them as a bar). */
 export function ContextMeter({ sources, limit, onCompact, className = "" }: ContextMeterProps) {
-  const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody });
+  const Body = byWorld(useMaterial(), { press: ContextMeterPressBody, flat: ContextMeterFlatBody, device: ContextMeterDeviceBody, rack: ContextMeterRackBody, matte: ContextMeterMatteBody });
   const used = sources.reduce((a, s) => a + s.tokens, 0);
   const share = Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
   return (
@@ -79,7 +86,7 @@ export function ContextMeter({ sources, limit, onCompact, className = "" }: Cont
   );
 }
 
-const k = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
+const k = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
 
 /** Each source a step lighter than the last, all one fill. */
 const STEP = [
@@ -91,8 +98,11 @@ const STEP = [
 
 /* Press, the instrument: the percent stands on the ground over a slot cut into it, the sources steps of one fill. */
 function ContextMeterPressBody({ title, sources, limit, used, free, share, nearly, onCompact, className }: ContextMeterBodyProps) {
+  const material = useMaterial();
+  const body = byWorld(material, { press: "press", heat: "heat" });
+  const steps = byWorld(material, { press: STEP, heat: CONTEXT_STEP_HEAT });
   return (
-    <div role="group" aria-label={title} data-body="press" className={"group grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
+    <div role="group" aria-label={title} data-body={body} className={"group grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span aria-hidden="true" className="flex min-w-0 items-baseline gap-2">
           <span className="text-figure-lg tabular-nums">{share}%</span>
@@ -123,7 +133,7 @@ function ContextMeterPressBody({ title, sources, limit, used, free, share, nearl
         className="flex h-2.5 gap-px overflow-hidden rounded-control bg-slot shadow-(--slot-shade) forced-colors:border"
       >
         {sources.map((s, i) => (
-          <span key={s.name} aria-hidden="true" data-part="fill" style={{ flexGrow: s.tokens }} className={"min-w-px forced-colors:bg-[CanvasText] " + STEP[Math.min(i, STEP.length - 1)]} />
+          <span key={s.name} aria-hidden="true" data-part="fill" style={{ flexGrow: s.tokens }} className={"min-w-px forced-colors:bg-[CanvasText] " + steps[Math.min(i, steps.length - 1)]} />
         ))}
         <span aria-hidden="true" style={{ flexGrow: free }} />
       </div>

@@ -18,19 +18,32 @@
  *   screen below it. Flat counts both the general ink accent and the blue action fill,
  * - Foundations is not five cards labelled Color, Type, Light, Shape and Motion, or a card's text is not the world's
  *   line in src/gallery/look.ts (read from that file, so the prose lives once),
- * - a world's pages (#<world>, #<world>/about, #<world>/components, #<world>/button) link to no other world at rest,
- *   have a Home link (/, /systems/, or matterui.dev/systems/), draw no sidebar, offer All parts, mark the current page
+ * - a world's pages (#<world>, #<world>/about, #<world>/components, #<world>/button) link to no other world at rest
+ *   (but for the components wall's row of worlds, in order with its own marked),
+ *   have a Home link (/, /systems/, or matterui.dev/systems/), draw no component sidebar, list all parts beside them, mark the current page
  *   with aria-current="page", and wear only their world,
  * - each world opens on Button with Button marked current, while /<world>/about keeps its distinct live hero frame,
  * - the All parts search narrows the names and restores them on Esc, Enter opens the first match, the sheet marks the
- *   part on screen, Previous and Next stay inside its group, nothing stands beside a part's column, the About page's
+ *   part on screen, the list beside the page does the same from 1024px, Previous and Next follow the whole list in its
+ *   order (Docs among themselves, a full-screen app stepped over), only that list and On this page stand beside a part's column, the About page's
  *   On this page rail exists at 1440 and not at 390, and an old /<world>#only-here anchor lands on /<world>/about,
+ * - another name for a part (dropdown, modal, toggle and the rest) does not find it, best first, with that name said on
+ *   the row and the number of matches announced, or ⌘K answers in another order than the list, at rest or typed,
+ * - the phone's sheet does not open with the current part in its upper third, or puts focus in the search,
+ * - Next, pressed from the first part, does not reach the last,
+ * - a title that is the query is not first, punctuation alone matches, or a name people type (NAMES_WANT) misses,
+ * - the list or the sheet opens with a row or heading sliced under the search, or, 330px high, the current row covered,
+ * - a page shows two search boxes, or none: from 1024px where the list shows only the list's box, with Search
+ *   everything in it; otherwise the header's Search,
+ * - a Used in or Made with line points at a page that world does not have, names more than four, or none is drawn,
+ * - a page with the list beside it, short or long, scrolls past its own content (the names' hidden words once
+ *   stretched it), at 1440 and 1024, light and dark,
  * - a world page scrolls sideways at 390 or at 320,
  * - a world page has no Only here section (section#only-here[data-only-here]), or its abilities are not the world's
  *   abilities from look.ts, in order, or its parts are not exactly the pages whose meta.worlds names this world alone
  *   (read from src/gallery/pages, so no list is written here): a part missing, or a part of another world,
- * - the home page does not list every world with its line from look.ts, each linking to its About page, or its world row
- *   does not name every world, or it scrolls sideways,
+ * - the home page does not show every world in its own look, with a slider, a switch and a button and a link to its About
+ *   page, or one slider does not move them all, or its world row does not name every world, or it scrolls sideways,
  * - a count of worlds said on the home page, the Compare worlds page or in the README is not the number of worlds,
  * - public/llms.txt lacks a Worlds section with Press, Flat and Device, or lists a world page as a component's docs,
  * - two addresses in routes() share a document.title, or one but systems (the gallery's own front page) is titled
@@ -54,6 +67,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 import { routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -134,7 +148,7 @@ const claim = (name, bad) => {
   if (bad) claims.get(name).push(bad);
 };
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 
 /* Read in the page: the accent fills (as wall.mjs reads them), how wide the page is, and the hero's way in. */
 function inspect() {
@@ -288,12 +302,59 @@ async function openPath(pathname, { width = 1440, height = 900, scheme = "light"
   return { ctx, pg, errors };
 }
 
+const RAIL_CLAIM = "from 1024px the list beside the page takes / to its search, filters, restores on Esc, opens on Enter and marks the part on screen";
 const FILTER_CLAIM = "the All parts search narrows the names, restores them on Esc and opens the first match on Enter";
 const CURRENT_CLAIM = 'the All parts sheet marks the part on screen with aria-current="page"';
-const PREV_NEXT_CLAIM = "Previous and Next stay inside the part's group, in the names list's order";
+const PREV_NEXT_CLAIM = "Previous and Next follow the whole list in its order, across groups, Docs among themselves";
+const WALK_CLAIM = "Next, pressed from the first part, reaches the last part";
+const SYNONYM_CLAIM = "another name finds the part, best first, says which name on the row, and the count is announced";
+const SAME_ORDER_CLAIM = "⌘K and the list give the same parts in the same order, at rest and typed";
+const FIRST_CLAIM = "a title that is the query, or its plural, is first, and punctuation alone finds nothing";
+const NAMES_CLAIM = "every other name finds its parts, in every world that has them, and a group's name lists its group";
+const WHOLE_CLAIM = "on load nothing under the search is sliced: a row or a heading starts clean at the top of the names";
+const SHORT_CLAIM = "at 330px high the sheet's current row is not under its foot";
+const SHEET_CLAIM = "the phone's sheet opens with the current part in its upper third, and the search not focused";
+const ONE_SEARCH_CLAIM = "each page has one search box: the list's from 1024px where it shows, else the header's Search";
+const USED_CLAIM = "a Used in or Made with line names at most four pages, each one that exists in the world";
 const TOC_CLAIM = "the About page's On this page rail exists at 1440 and not at 390";
 const ANCHOR_CLAIM = "an old /<world>#only-here anchor lands on /<world>/about";
-const ALONE_CLAIM = "nothing stands beside a part's column, at any width";
+const END_CLAIM = "a page with the list beside it does not scroll past its own content";
+const BESIDE_CLAIM = "beside a part's column stand only the list of parts on the left from 1024px and On this page on the right from 1240px";
+
+const FULL_APPS = ["/depth/agent-workspace", "/depth/dashboard", "/press/agent-workspace", "/device/agent-workspace"];
+const SYNONYM_WANT = [
+  ["dropdown", ["Menu > dropdown", "Select > dropdown", "Combobox > dropdown"]],
+  ["modal", ["Dialog > modal"]],
+  ["toggle", ["Switch > toggle", "Segmented control > toggle"]],
+  ["calender", ["Date picker > calendar"]],
+  ["calendar", ["Date picker > calendar"]],
+  ["otp", ["Code input > otp"]],
+  ["slider", ["Slider", "Carousel > slider"]],
+  ["stepper", ["Steps > stepper", "Number field > stepper"]],
+  ["tags", ["Tag", "Token input > tags"]],
+  ["picker date", ["Date picker"]],
+  ["drawer", ["Dialog > drawer"]],
+  ["spinner", ["Empty and loading states > spinner", "Progress > spinner"]],
+  ["upload", ["File drop > upload", "Composer > upload"]],
+  ["sidebar", ["App shell > sidebar"]],
+  ["calander", ["Date picker > calendar"]],
+];
+/** A title that is the query, or its plural, is first: the first row, whatever else follows. */
+const FIRST_WANT = [["card", "Card"], ["product", "Product"], ["menus", "Menu"], ["Menu", "Menu"], ["tag", "Tag"], ["?", null], ["-", null]];
+/** Names a designer or a developer would type, and the parts each must find in every world that has them. */
+const NAMES_WANT = {
+  popup: "popover dialog menu", loader: "progress states", money: "price number-field", currency: "price number-field",
+  profile: "avatar hover-card", multiselect: "token-input combobox", "date range": "date-picker", "pie chart": "breakdown gauge",
+  "bottom sheet": "dialog", calander: "date-picker", "alert dialog": "dialog confirm", "aspect ratio": "media", collapsible: "accordion",
+  "navigation menu": "header menu", "app bar": "header", menubar: "menu", kebab: "menu", "navigation drawer": "app-shell",
+  hamburger: "app-shell", "input otp": "code-input", "data table": "table", "empty state": "states", fab: "button", picker: "select date-picker color-picker",
+  listbox: "select", "popup button": "select", "searchable select": "combobox", "tag input": "token-input", "tab bar": "tabs",
+  "page control": "pagination carousel", "action sheet": "dialog menu", "activity indicator": "progress states", meter: "gauge context-meter",
+  timeline: "checkpoints", logs: "log-view", snippet: "code-block", eyedropper: "color-picker", emoji: "reaction-bar", panel: "card",
+  histogram: "distribution", conversion: "funnel", retention: "cohort-grid", "verification code": "code-input", snackbar: "toast",
+  "linear progress": "progress", sheet: "dialog", chips: "token-input tag", navigation: "breadcrumb header steps pagination tree app-shell",
+  overlays: "popover dialog tooltip",
+};
 
 /** The header's All parts sheet, or the phone's menu, open and waiting. */
 async function openParts(pg, phone = false) {
@@ -305,9 +366,35 @@ async function openParts(pg, phone = false) {
 
 async function checkNavReworkClaims(mutateMap = {}, only = null) {
   /* 1. The search narrows by name, Esc restores without closing the sheet, Enter opens the first match */
-  if (!only || only === "filter") {
+  if (!only || only === "rail") {
     const { ctx, pg } = await open("flat/button", { width: 1440, height: 900 });
-    const sheet = await openParts(pg);
+    const nav = pg.locator('aside nav[aria-label="All parts"]');
+    await nav.waitFor();
+    const beforeCount = await nav.locator("a[href]").count();
+    if (mutateMap.rail) await pg.evaluate(mutateMap.rail);
+    const current = await nav.locator('a[aria-current="page"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    await pg.keyboard.press("/");
+    const input = nav.locator("input[data-sidebar-filter]");
+    const focused = await input.evaluate((el) => document.activeElement === el);
+    await input.fill("sel");
+    await pg.waitForTimeout(100);
+    const filteredCount = await nav.locator("a[href]").count();
+    await input.press("Escape");
+    await pg.waitForTimeout(100);
+    const afterCount = await nav.locator("a[href]").count();
+    await input.fill("select");
+    await input.press("Enter");
+    const opened = await pg.waitForFunction(() => location.pathname === "/depth/select", null, { timeout: 3000 }).then(() => true, () => false);
+    /* A picked result leaves no filter behind. */
+    const cleared = await pg.waitForFunction(() => document.querySelector("aside input[data-sidebar-filter]").value === "", null, { timeout: 2000 }).then(() => true, () => false);
+    const ok = focused && beforeCount > 40 && filteredCount > 0 && filteredCount < beforeCount && afterCount === beforeCount && opened && cleared && current.join() === "/depth/button";
+    claim(RAIL_CLAIM, ok ? null : `focused=${focused}, before=${beforeCount}, filtered=${filteredCount}, after=${afterCount}, opened=${opened}, cleared=${cleared}, current=${JSON.stringify(current)}`);
+    await ctx.close();
+  }
+
+  if (!only || only === "filter") {
+    const { ctx, pg } = await open("flat/button", { width: 900, height: 900 });
+    const sheet = await openParts(pg, true);
     const nav = sheet.getByRole("navigation", { name: "All parts" });
     const beforeCount = await nav.locator("a[href]").count();
     if (mutateMap.filter) await pg.evaluate(mutateMap.filter);
@@ -343,9 +430,9 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
       ["matte/table", "/matte/table"],
     ];
     for (const [route, wantHref] of checks) {
-      const { ctx, pg } = await open(route, { width: 1440, height: 900 });
+      const { ctx, pg } = await open(route, { width: 900, height: 900 });
       await pg.locator("main h1").first().waitFor();
-      const sheet = await openParts(pg);
+      const sheet = await openParts(pg, true);
       if (mutateMap.current) await pg.evaluate(mutateMap.current);
       const current = await sheet.locator('a[aria-current="page"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
       claim(CURRENT_CLAIM, current.length === 1 && current[0] === wantHref ? null : `${route}: aria-current=${JSON.stringify(current)} (want ["${wantHref}"])`);
@@ -353,27 +440,274 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
-  /* 3. Previous and Next stay inside the group */
+  /* 3. Previous and Next follow the whole list: the last of a group steps into the next group */
   if (!only || only === "prevNext") {
-    for (const route of ["flat/checkbox", "device/button"]) {
-      const { ctx, pg } = await open(route, { width: 1440, height: 900 });
+    for (const route of ["flat/checkbox", "flat/kbd", "flat/reaction-bar", "device/button", "press/agent", "flat/about"]) {
+      const { ctx, pg } = await open(route, { width: 900, height: 900 });
       await pg.locator("main h1").first().waitFor();
-      await openParts(pg);
+      await openParts(pg, true);
       if (mutateMap.prevNext) await pg.evaluate(mutateMap.prevNext);
-      const r = await pg.evaluate(() => {
+      const r = await pg.evaluate((apps) => {
         const at = document.querySelector('[role=dialog] a[aria-current="page"]');
-        const own = at ? [...at.closest("ul").querySelectorAll("a[href]")] : [];
-        /* A group of one walks its section. */
-        const links = own.length === 1 ? [...at.closest("section").querySelectorAll("a[href]")] : own;
+        const all = [...document.querySelectorAll("[role=dialog] [data-part-names] section")];
+        const docs = at?.closest("section") === all.at(-1);
+        const links = all.filter((s) => (s === all.at(-1)) === docs).flatMap((s) => [...s.querySelectorAll("a[href]")])
+          .filter((a) => a === at || !apps.includes(a.getAttribute("href")));
         const idx = links.indexOf(at);
         const wantPrev = links[idx - 1]?.getAttribute("href") ?? null;
         const wantNext = links[idx + 1]?.getAttribute("href") ?? null;
         const gotPrev = document.querySelector("[data-prev-page]")?.getAttribute("href") ?? null;
         const gotNext = document.querySelector("[data-next-page]")?.getAttribute("href") ?? null;
         return { idx, wantPrev, wantNext, gotPrev, gotNext };
-      });
+      }, FULL_APPS);
       const ok = r.idx >= 0 && r.gotPrev === r.wantPrev && r.gotNext === r.wantNext;
       claim(PREV_NEXT_CLAIM, ok ? null : `${route}: ${JSON.stringify(r)}`);
+      await ctx.close();
+    }
+  }
+
+  /* 3b. Next, pressed over and over, gets from the first part to the last */
+  if (!only || only === "walk") {
+    for (const world of ["matte", "press", "flat"]) {
+      const { ctx, pg } = await open(`${world}/button`, { width: 1440, height: 900 });
+      const rail = pg.locator("aside [data-part-names] section");
+      await rail.first().waitFor();
+      const want = await pg.evaluate((apps) => [...document.querySelectorAll("aside [data-part-names] section")].slice(0, -1)
+        .flatMap((s) => [...s.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"))).filter((h) => !apps.includes(h)), FULL_APPS);
+      /* The address changes before the page does: until its file lands, the foot is still the page it opened on. */
+      const opened = new URL(pg.url()).pathname;
+      const foot = await pg.locator("[data-next-page]").getAttribute("href");
+      await pg.locator(`aside a[href="${want[0]}"]`).click();
+      await pg.waitForFunction((h) => location.pathname === h, want[0]);
+      if (want[0] !== opened) await pg.waitForFunction((h) => document.querySelector("[data-next-page]")?.getAttribute("href") !== h, foot);
+      if (mutateMap.walk) await pg.evaluate(mutateMap.walk);
+      const seen = [want[0]];
+      while (seen.length <= want.length) {
+        const next = pg.locator("[data-next-page]");
+        const href = await next.getAttribute("href", { timeout: 1500 }).catch(() => null);
+        if (!href) break;
+        await next.press("Enter"); // a late stage can move the foot from under a pointer
+        await pg.waitForFunction((h) => location.pathname === h, href);
+        await pg.waitForFunction((h) => document.querySelector("[data-next-page]")?.getAttribute("href") !== h, href);
+        seen.push(href);
+      }
+      const at = want.findIndex((h, i) => seen[i] !== h);
+      claim(WALK_CLAIM, at < 0 && seen.length === want.length ? null : `${world}: ${seen.length} of ${want.length} reached, last ${seen.at(-1)}`);
+      await ctx.close();
+    }
+  }
+
+  /* Another name for a part finds it, and ⌘K answers in the same order */
+  if (!only || only === "synonym" || only === "order") {
+    for (const world of ["matte", "flat"]) {
+      const { ctx, pg } = await open(`${world}/button`, { width: 1440, height: 900 });
+      const input = pg.locator("aside input[data-sidebar-filter]");
+      await input.waitFor();
+      const matches = () => pg.locator('aside ul[aria-label="Matches"] a').evaluateAll((els) => els.map((a) => [...a.children].map((c) => c.textContent).join(" > ")));
+      const menuRows = () => pg.locator("dialog[open] [role=option], [role=dialog] [role=option]").evaluateAll((els) => els.map((el) => el.innerText.replace("↵", "").trim().replace(/\s*\n\s*/g, " > ")));
+      const openMenu = async () => {
+        await pg.keyboard.press("Control+k");
+        await pg.getByRole("dialog").locator("[role=option]").first().waitFor();
+      };
+      const closeMenu = async () => {
+        await input.page().keyboard.press("Escape");
+        if (await pg.getByRole("dialog").count()) await pg.keyboard.press("Escape");
+        await pg.getByRole("dialog").waitFor({ state: "detached" });
+      };
+      if (!only || only === "synonym") {
+        for (const [query, want] of SYNONYM_WANT) {
+          await input.fill(query);
+          await pg.locator('aside ul[aria-label="Matches"] a').first().waitFor({ timeout: 2000 }).catch(() => {});
+          await pg.waitForTimeout(150);
+          if (mutateMap.synonym) await pg.evaluate(mutateMap.synonym);
+          const got = await matches();
+          claim(SYNONYM_CLAIM, got.join(" | ") === want.join(" | ") ? null : `${world} "${query}": ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+        }
+        await input.fill("dropdown");
+        const said = await pg.waitForFunction(() => [...document.querySelectorAll("aside [role=status]")].some((s) => s.textContent === "Three matches for dropdown"), null, { timeout: 2000 }).then(() => true, () => false);
+        claim(SYNONYM_CLAIM, said ? null : `${world}: the number of matches is not announced`);
+        await input.fill("");
+      }
+      if (!only || only === "order") {
+        for (const query of ["dropdown", "se", "da", "in", "ta", "calender"]) {
+          await input.fill(query);
+          await pg.locator('aside ul[aria-label="Matches"] a').first().waitFor();
+          await pg.waitForTimeout(150); // the list is drawn a beat behind the field
+          if (mutateMap.order) await pg.evaluate(mutateMap.order);
+          const list = await matches();
+          await openMenu();
+          await pg.keyboard.type(query);
+          await pg.waitForTimeout(150);
+          /* ⌘K also answers with other worlds, pages and themes, after the parts. */
+          const menu = (await menuRows()).slice(0, list.length);
+          claim(SAME_ORDER_CLAIM, menu.join(" | ") === list.join(" | ") ? null : `${world} "${query}": list ${JSON.stringify(list)}, ⌘K ${JSON.stringify(menu)}`);
+          await closeMenu();
+          await input.fill("");
+        }
+        const list = await pg.locator("aside [data-part-names] a").evaluateAll((els) => els.map((a) => a.children[0].textContent));
+        await openMenu();
+        const menu = await pg.getByRole("dialog").locator("[role=option]").evaluateAll((els) => els.map((el) => el.innerText.replace("↵", "").trim()));
+        const start = menu.indexOf(list[0]);
+        const got = menu.slice(start, start + list.length);
+        claim(SAME_ORDER_CLAIM, start >= 0 && got.join() === list.join() ? null : `${world} at rest: differs at ${list.findIndex((t, i) => got[i] !== t)} (${got.length} of ${list.length})`);
+        await closeMenu();
+      }
+      await ctx.close();
+    }
+  }
+
+  if (!only || only === "first" || only === "names") {
+    for (const world of mutateMap.first || mutateMap.names ? [WORLDS.find((w) => w.id === "matte")] : WORLDS) {
+      const { ctx, pg } = await open(`${world.id}/button`, { width: 1440, height: 900 });
+      const input = pg.locator("aside input[data-sidebar-filter]");
+      await input.waitFor();
+      const have = await pg.locator("aside [data-part-names] a").evaluateAll((els) => els.map((a) => a.getAttribute("href").split("/").at(-1)));
+      const find = async (query) => {
+        await input.fill("");
+        await input.fill(query);
+        await pg.waitForTimeout(120); // the list is drawn a beat behind the field
+      };
+      const titles = () => pg.locator('aside ul[aria-label="Matches"] a').evaluateAll((els) => els.map((a) => a.children[0].textContent));
+      if (!only || only === "first") {
+        for (const [query, want] of FIRST_WANT) {
+          await find(query);
+          if (mutateMap.first) await pg.evaluate(mutateMap.first);
+          const got = await titles();
+          claim(FIRST_CLAIM, (want === null ? !got.length : got[0] === want) ? null : `${world.id} "${query}": ${got.length} matches, ${JSON.stringify(got.slice(0, 3))}`);
+        }
+      }
+      if (!only) {
+        /* An accent is folded away, not read as nothing. */
+        await find("e");
+        const plain = (await titles()).join();
+        await find("é");
+        claim(FIRST_CLAIM, (await titles()).join() === plain ? null : `${world.id}: "é" does not answer as "e"`);
+      }
+      if (!only || only === "names") {
+        for (const [query, ids] of Object.entries(NAMES_WANT)) {
+          await find(query);
+          if (mutateMap.names) await pg.evaluate(mutateMap.names);
+          const got = await pg.locator('aside ul[aria-label="Matches"] a').evaluateAll((els) => els.map((a) => a.getAttribute("href").split("/").at(-1)));
+          const missing = ids.split(" ").filter((id) => id && have.includes(id) && !got.includes(id));
+          claim(NAMES_CLAIM, !missing.length ? null : `${world.id} "${query}": missing ${missing.join(", ")} of ${got.slice(0, 6).join(", ")}`);
+          if (mutateMap.names) break;
+        }
+      }
+      await ctx.close();
+    }
+  }
+
+  /* The list and the sheet open on a whole row or heading */
+  if (!only || only === "whole") {
+    const routes = ["matte/menu", "flat/slider", "press/tooltip", "rack/table", "heat/date-picker", "device/toast", "plain/tree", "matte/card", "flat/settings", "press/combobox"];
+    for (const route of mutateMap.whole ? routes.slice(0, 1) : routes) {
+      for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
+        const phone = width < 640;
+        const { ctx, pg } = await open(route, { width, height, phone });
+        await pg.locator("main h1").first().waitFor();
+        const scope = phone ? await openParts(pg, true) : pg.locator("aside");
+        await scope.locator('a[aria-current="page"]').waitFor();
+        await pg.waitForTimeout(phone ? 700 : 150);
+        if (mutateMap.whole) await pg.evaluate(mutateMap.whole);
+        const cut = await scope.locator("[data-part-names]").evaluate((view) => {
+          const top = view.getBoundingClientRect().top;
+          return [...view.querySelectorAll("li, h2:not(.sr-only), h3:not(.sr-only), h4:not(.sr-only)")]
+            .filter((el) => el.getBoundingClientRect().top < top - 1 && el.getBoundingClientRect().bottom > top + 1)
+            .map((el) => el.textContent);
+        });
+        claim(WHOLE_CLAIM, cut.length ? `${route} at ${width}: ${cut.join(", ")} cut` : null);
+        await ctx.close();
+      }
+    }
+  }
+
+  if (!only || only === "short") {
+    for (const route of ["matte/menu", "device/slider"]) {
+      const { ctx, pg } = await open(route, { width: 390, height: 330, phone: true });
+      await pg.locator("main h1").first().waitFor();
+      const sheet = await openParts(pg, true);
+      await pg.waitForTimeout(700);
+      if (mutateMap.short) await pg.evaluate(mutateMap.short);
+      /* What is drawn at the middle of the row is the row. */
+      const clear = await sheet.locator('a[aria-current="page"]').evaluate((a) => {
+        const r = a.getBoundingClientRect();
+        return [r.top + 2, r.bottom - 2].every((y) => a.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+      });
+      claim(SHORT_CLAIM, clear ? null : `${route}: the current row is covered or out of sight`);
+      await ctx.close();
+    }
+  }
+
+  /* The phone's sheet opens where you are */
+  if (!only || only === "sheet") {
+    for (const route of ["matte/menu", "flat/slider", "press/tooltip", "rack/table"]) {
+      const { ctx, pg } = await open(route, { width: 390, height: 844, phone: true });
+      await pg.locator("main h1").first().waitFor();
+      const sheet = await openParts(pg, true);
+      await pg.waitForTimeout(700);
+      if (mutateMap.sheet) await pg.evaluate(mutateMap.sheet);
+      const r = await sheet.evaluate((el) => {
+        const view = el.querySelector("[data-part-names]");
+        const on = view.querySelector('a[aria-current="page"]').getBoundingClientRect();
+        const box = view.getBoundingClientRect();
+        return { at: ((on.top + on.bottom) / 2 - box.top) / box.height, typing: document.activeElement?.tagName === "INPUT", shown: on.bottom <= innerHeight };
+      });
+      claim(SHEET_CLAIM, r.at > 0 && r.at <= 0.34 && r.shown && !r.typing ? null : `${route}: ${JSON.stringify(r)}`);
+      await ctx.close();
+    }
+  }
+
+  /* One search box a page */
+  if (!only || only === "oneSearch") {
+    for (const [route, width, listed] of [
+      ["flat/button", 1440, true], ["matte/table", 1024, true], ["heat/blocks", 1440, true], ["device/about", 1440, true],
+      ["flat/button", 900, false], ["matte/table", 390, false], ["systems", 1440, false], ["showcase", 1440, false],
+    ]) {
+      const { ctx, pg } = await open(route, { width, height: 900 });
+      await pg.locator("main h1").first().waitFor({ state: "attached" });
+      await pg.locator("header").first().waitFor();
+      if (mutateMap.oneSearch) await pg.evaluate(mutateMap.oneSearch);
+      const seen = (selector) => pg.locator(selector).evaluateAll((els) => els.filter((el) => el.getClientRects().length).length);
+      const inHeader = await seen('header [data-header-search] button');
+      const inRail = await seen("aside input[data-sidebar-filter]");
+      const everything = await seen('aside button[aria-label="Search everything"]');
+      const ok = listed ? inHeader === 0 && inRail === 1 && everything === 1 : inHeader === 1 && inRail === 0;
+      claim(ONE_SEARCH_CLAIM, ok ? null : `${route} at ${width}: header ${inHeader}, rail ${inRail}, Search everything ${everything}`);
+      if (listed && ok) {
+        await pg.locator('aside button[aria-label="Search everything"]').click();
+        const opened = await pg.getByRole("dialog").waitFor({ timeout: 2000 }).then(() => true, () => false);
+        claim(ONE_SEARCH_CLAIM, opened ? null : `${route} at ${width}: Search everything opens nothing`);
+      }
+      await ctx.close();
+    }
+  }
+
+  /* Used in and Made with point only at pages that exist */
+  if (!only || only === "used") {
+    for (const world of mutateMap.used ? [WORLDS.find((w) => w.id === "matte")] : WORLDS) {
+      const { ctx, pg } = await open(`${world.id}/button`, { width: 1440, height: 900 });
+      await pg.locator("aside [data-part-names] a").first().waitFor();
+      const hrefs = await pg.locator("aside [data-part-names] a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));
+      /* Docs is the last section, and some of its pages are the gallery's own. */
+      const parts = await pg.locator("aside [data-part-names] section").evaluateAll((els) => els.slice(0, -1).flatMap((s) => [...s.querySelectorAll("a")].map((a) => a.getAttribute("href"))));
+      let lines = 0;
+      for (const href of parts.filter((h) => !FULL_APPS.includes(h))) {
+        /* Followed in the list, as a reader would, so the page is not loaded anew each time. */
+        await pg.locator(`aside [data-part-names] a[href="${href}"]`).evaluate((a) => a.click());
+        await pg.waitForFunction((h) => location.pathname === h && document.querySelector(`aside a[aria-current="page"]`)?.getAttribute("href") === h && document.querySelector("main h1"), href);
+        if (mutateMap.used) await pg.evaluate(mutateMap.used);
+        const line = await pg.evaluate(() => {
+          const nav = document.querySelector("main [data-used-in]");
+          return nav && { label: nav.getAttribute("aria-label"), to: [...nav.querySelectorAll("a")].map((a) => a.getAttribute("href")) };
+        });
+        if (!line) continue;
+        lines++;
+        const bad = line.to.filter((h) => !hrefs.includes(h));
+        const ok = !bad.length && line.to.length >= 1 && line.to.length <= 4 && ["Used in", "Made with"].includes(line.label);
+        claim(USED_CLAIM, ok ? null : `${href}: ${JSON.stringify(line)}`);
+        if (mutateMap.used) break;
+      }
+      claim(USED_CLAIM, lines ? null : `${world.id}: no page draws a line`);
       await ctx.close();
     }
   }
@@ -432,20 +766,46 @@ async function checkNavReworkClaims(mutateMap = {}, only = null) {
     }
   }
 
-  /* 6. Nothing stands beside a part's column: no element shares its rows to the left or right of <main> */
-  if (!only || only === "alone") {
-    for (const route of ["flat/details", "device/button"]) {
-      for (const width of [900, 1440]) {
-        const { ctx, pg } = await open(route, { width, height: 900 });
+  /* Nothing in the list beside the page stretches the document */
+  if (!only || only === "end") {
+    for (const route of ["press/blocks", "rack/cart", "device/agent-mark", "heat/showcase"]) {
+      for (const [width, scheme] of [[1440, "light"], [1440, "dark"], [1024, "light"]]) {
+        const { ctx, pg } = await open(route, { width, height: 900, scheme });
+        await pg.locator('aside nav[aria-label="All parts"] a[href]').first().waitFor();
         await pg.locator("main h1").first().waitFor();
         await pg.waitForTimeout(150);
-        if (mutateMap.alone) await pg.evaluate(mutateMap.alone);
+        if (mutateMap.end) await pg.evaluate(mutateMap.end);
+        /* The body's box ends with what is laid out in it; a stray positioned word does not move it. */
+        const past = await pg.evaluate(() => Math.round(document.documentElement.scrollHeight - Math.max(innerHeight, document.body.getBoundingClientRect().bottom + scrollY)));
+        claim(END_CLAIM, past <= 1 ? null : `${route} at ${width}, ${scheme}: ${past}px past the last content`);
+        await ctx.close();
+      }
+    }
+  }
+
+  /* 6. Beside the column: the list from 1024px, On this page from 1240px, and nothing else */
+  if (!only || only === "beside") {
+    for (const route of ["flat/details", "device/button"]) {
+      for (const [width, want] of [[900, ""], [1100, "left ASIDE Library"], [1440, "left ASIDE Library, right ASIDE Page rail"]]) {
+        const { ctx, pg } = await open(route, { width, height: 900 });
+        await pg.locator("main h1").first().waitFor();
+        if (width >= 1240) await pg.locator('nav[aria-label="On this page"]').waitFor();
+        await pg.waitForTimeout(150);
+        if (mutateMap.beside) await pg.evaluate(mutateMap.beside);
         const beside = await pg.evaluate(() => {
           const main = document.querySelector("main");
           const column = main.parentElement;
-          return [...column.parentElement.children].filter((el) => el !== column && el.getClientRects().length).map((el) => el.tagName);
+          const at = column.getBoundingClientRect();
+          return [...column.parentElement.children]
+            .filter((el) => el !== column && el.getClientRects().length)
+            .map((el) => {
+              const box = el.getBoundingClientRect();
+              const side = box.right <= at.left ? "left" : box.left >= at.right ? "right" : "over";
+              return `${side} ${el.tagName} ${el.getAttribute("aria-label") ?? ""}`.trim();
+            })
+            .join(", ");
         });
-        claim(ALONE_CLAIM, beside.length ? `${route} at ${width}: beside the column: ${beside.join(", ")}` : null);
+        claim(BESIDE_CLAIM, beside === want ? null : `${route} at ${width}: "${beside}", want "${want}"`);
         await ctx.close();
       }
     }
@@ -480,6 +840,39 @@ async function counts(mutate) {
     await ctx.close();
   }
   countClaim("README.md", fs.readFileSync(path.join(here, "..", "..", "README.md"), "utf8"));
+}
+const HOME_CLAIM = "the home page shows every world in its own look, each linking to its About page, and one slider moves them all";
+/** The home page at one size. `mutate` runs in the page before it is read, for --self-test. */
+async function home(size, mutate) {
+  const { ctx, pg, errors } = await open("systems", { ...size });
+  await pg.locator("main ul[aria-label=Worlds] > li").first().waitFor();
+  await pg.waitForLoadState("networkidle");
+  if (mutate) await pg.evaluate(mutate);
+  const read = () => pg.evaluate(() => ({
+    panels: [...document.querySelectorAll("main ul[aria-label=Worlds] > li")].map((li) => {
+      const slider = li.querySelector("[role=slider], input[type=range]");
+      return {
+        name: li.querySelector("h3")?.textContent.trim(),
+        href: li.querySelector("h3 a[href]")?.getAttribute("href"),
+        look: li.querySelector("[data-compare-world]")?.getAttribute("data-material") ?? null,
+        value: slider?.getAttribute("aria-valuenow") ?? slider?.value,
+        parts: Boolean(slider && li.querySelector("[role=switch]") && li.querySelector("button:not([role=switch])")),
+      };
+    }),
+    row: [...document.querySelectorAll("main [role=group][aria-label=World] button")].map((b) => b.textContent.trim()),
+    wide: document.documentElement.scrollWidth > innerWidth,
+  }));
+  const r = await read();
+  const ok = r.panels.length === WORLDS.length && r.panels.every((p, i) =>
+    p.name === WORLDS[i].name && p.href === `/${publicRoute(`${WORLDS[i].id}/about`)}` && (p.look ?? "press") === WORLDS[i].id && p.parts);
+  claim(HOME_CLAIM, ok ? null : `${size.label}: ${JSON.stringify(r.panels)}`);
+  await pg.locator("main ul[aria-label=Worlds] > li").first().locator("[role=slider], input[type=range]").first().press("ArrowRight");
+  const values = (await read()).panels.map((p) => p.value);
+  claim(HOME_CLAIM, values[0] !== r.panels[0]?.value && new Set(values).size === 1 ? null : `${size.label}: one step from ${r.panels[0]?.value} left the sliders at ${values.join(", ")}`);
+  claim("the home page's world row names every world in order", r.row.join(",") === WORLDS.map((w) => w.name).join(",") ? null : `${size.label}: ${JSON.stringify(r.row)}`);
+  claim("the home page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);
+  for (const e of errors) claim("the home page throws nothing", `${size.label}: ${e}`);
+  await ctx.close();
 }
 if (selfTest) {
   /* The titles: every one the bare gallery name again, as every world page was before S1. */
@@ -522,7 +915,19 @@ if (selfTest) {
     [TOC_CLAIM, "toc", { tocPhone: () => { const n = document.createElement("nav"); n.setAttribute("aria-label", "On this page"); document.body.append(n); } }],
     [TOC_CLAIM, "toc", { tocDesktop: () => document.querySelectorAll('nav[aria-label="On this page"]').forEach((el) => el.remove()) }],
     [ANCHOR_CLAIM, "anchor", { anchor: () => document.querySelector("section#only-here")?.remove() }],
-    [ALONE_CLAIM, "alone", { alone: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
+    [WALK_CLAIM, "walk", { walk: () => new MutationObserver(() => { if (location.pathname.endsWith("/input")) document.querySelector("[data-next-page]")?.removeAttribute("data-next-page"); }).observe(document.body, { subtree: true, childList: true, attributes: true }) }],
+    [SYNONYM_CLAIM, "synonym", { synonym: () => { document.querySelector('aside ul[aria-label="Matches"] a span').textContent = "Nope"; } }],
+    [SAME_ORDER_CLAIM, "order", { order: () => { const ul = document.querySelector('aside ul[aria-label="Matches"]'); if (ul.children.length > 1) ul.prepend(ul.lastElementChild); } }],
+    [SHEET_CLAIM, "sheet", { sheet: () => { document.querySelector("[role=dialog] [data-part-names]").scrollTop = 0; } }],
+    [ONE_SEARCH_CLAIM, "oneSearch", { oneSearch: () => document.querySelector("[data-header-search]")?.classList.remove("min-[1024px]:hidden") }],
+    [USED_CLAIM, "used", { used: () => document.querySelector("main [data-used-in] a")?.setAttribute("href", "/matte/nope") }],
+    [FIRST_CLAIM, "first", { first: () => { const a = document.querySelector('aside ul[aria-label="Matches"] a span'); if (a) a.textContent = "Nope"; } }],
+    [NAMES_CLAIM, "names", { names: () => document.querySelectorAll('aside ul[aria-label="Matches"] a').forEach((a) => a.setAttribute("href", "/matte/nope")) }],
+    [WHOLE_CLAIM, "whole", { whole: () => { document.querySelector("aside [data-part-names]").scrollTop += 9; } }],
+    [SHORT_CLAIM, "short", { short: () => { document.querySelector("[role=dialog] [data-part-names]").scrollTop = 0; } }],
+    [END_CLAIM, "end", { end: () => { const names = document.querySelector('aside nav[aria-label="All parts"] .overflow-y-auto'); names.classList.remove("relative"); [...names.querySelectorAll("li")].at(-1).append(Object.assign(document.createElement("span"), { className: "sr-only", textContent: "a hidden word" })); } }],
+    [RAIL_CLAIM, "rail", { rail: () => document.querySelectorAll('aside a[aria-current="page"]').forEach((el) => el.removeAttribute("aria-current")) }],
+    [BESIDE_CLAIM, "beside", { beside: () => document.querySelector("main").parentElement.after(document.createElement("aside"), Object.assign(document.createElement("aside"), { textContent: "rail" })) }],
   ];
   for (const [name, only, mutateMap] of navBreaks) {
     claims.clear();
@@ -530,6 +935,20 @@ if (selfTest) {
     const caught = (claims.get(name) ?? []).length > 0;
     if (!caught) missed++;
     console.log(`${caught ? "✓" : "✗"} self-test: "${name.slice(0, 60)}…" ${caught ? "is caught" : "is MISSED"}`);
+  }
+
+  /* The home page: a panel in another world's look, a panel with no link, and a panel that no longer moves with the rest. */
+  const homeBreaks = [
+    () => document.querySelector('[data-compare-world="heat"]').setAttribute("data-material", "rack"),
+    () => document.querySelector("main ul[aria-label=Worlds] > li:last-child h3 a").removeAttribute("href"),
+    () => { const li = document.querySelector("main ul[aria-label=Worlds] > li:last-child"); li.firstElementChild.style.display = "none"; li.prepend(li.firstElementChild.cloneNode(true)); },
+  ];
+  for (const mutate of homeBreaks) {
+    claims.clear();
+    await home(SIZES[0], mutate);
+    const caught = (claims.get(HOME_CLAIM) ?? []).length > 0;
+    if (!caught) missed++;
+    console.log(`${caught ? "✓" : "✗"} self-test: "${HOME_CLAIM.slice(0, 60)}…" ${caught ? "is caught" : "is MISSED"}`);
   }
 
   claims.clear();
@@ -541,7 +960,7 @@ if (selfTest) {
   await browser.close();
   server.close();
   if (missed) { console.error(`\nworlds --self-test: ${missed} injected break${missed === 1 ? "" : "s"} went unseen.`); process.exit(1); }
-  console.log(`\nworlds --self-test: all ${breaks.length + navBreaks.length + 1} injected breaks are caught.`);
+  console.log(`\nworlds --self-test: all ${breaks.length + navBreaks.length + homeBreaks.length + 1} injected breaks are caught.`);
   process.exit(0);
 }
 
@@ -581,7 +1000,7 @@ for (const world of WORLDS) for (const scheme of ["light", "dark"]) {
 }
 
 let menuReference;
-/* ---------- a world is closed at rest, offers All parts, and wears only its world ---------- */
+/* ---------- a world is closed at rest, lists all parts, and wears only its world ---------- */
 for (const world of WORLDS) {
   for (const sub of ["", "/about", "/components", "/button"]) {
     const { ctx, pg, errors } = await open(`${world.id}${sub}`, { width: 1440, height: 900 });
@@ -590,21 +1009,27 @@ for (const world of WORLDS) {
     const r = await pg.evaluate((id) => {
       const others = ["press", "flat", "device", "plain", "rack", "heat", "matte"].filter((w) => w !== id);
       if (id !== "flat") others.push("depth");
-      const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+      const links = [...document.querySelectorAll("a[href]")];
+      /* The components wall's row of worlds is the one way across, so its links are read apart. */
+      const row = document.querySelector('main nav[aria-label="World"]');
+      const hrefs = links.filter((a) => !row?.contains(a)).map((a) => a.getAttribute("href"));
       const current = document.querySelectorAll('[aria-current="page"]').length;
       return {
         foreign: hrefs.filter((h) => others.some((w) => h === `/${w}` || h.startsWith(`/${w}/`) || h === `#${w}` || h.startsWith(`#${w}/`))),
+        row: row ? [...row.querySelectorAll("a")].map((a) => `${a.getAttribute("href")}${a.getAttribute("aria-current") === "page" ? " (here)" : ""}`) : null,
         home: hrefs.includes("/") || hrefs.includes("/systems/") || hrefs.includes("https://matterui.dev/systems/"),
         sidebar: document.querySelector('nav[aria-label="Components"]') !== null,
-        allParts: [...document.querySelectorAll("header button")].some((b) => b.textContent.trim() === "All parts"),
+        allParts: [...document.querySelectorAll('aside nav[aria-label="All parts"]')].filter((n) => n.getClientRects().length && n.querySelectorAll("a[href]").length > 40).length === 1,
         markedCurrent: current > 0,
         material: document.documentElement.dataset.material ?? "press",
       };
     }, world.id);
     const where = `/${world.id}${sub}`;
+    const wantRow = sub === "/components" ? WORLDS.map((w) => `/${publicRoute(w.id)}/components${w.id === world.id ? " (here)" : ""}`) : null;
+    claim("only the components wall has a row of worlds, naming all of them in order with its own marked", JSON.stringify(r.row) === JSON.stringify(wantRow) ? null : `${where}: ${JSON.stringify(r.row)}`);
     claim("a world's pages link to no other world at rest, and Home is the way out", r.foreign.length === 0 && r.home ? null : `${where}: links to ${JSON.stringify(r.foreign)}, Home ${r.home ? "present" : "missing"}`);
     claim(
-      "a world's pages draw no sidebar, offer All parts, mark the current page, and wear only their world",
+      "a world's pages draw no component sidebar, list all parts beside them, mark the current page, and wear only their world",
       !r.sidebar && r.allParts && r.markedCurrent && r.material === world.id
         ? null
         : `${where}: sidebar=${r.sidebar}, allParts=${r.allParts}, markedCurrent=${r.markedCurrent}, material=${r.material}`,
@@ -649,7 +1074,7 @@ for (const world of WORLDS) {
   }
 }
 
-/* ---------- All parts search, aria-current, prev/next, the lone column, the rail and old #only-here anchors ---------- */
+/* ---------- All parts search, aria-current, prev/next, what stands beside a part, the rail and old #only-here anchors ---------- */
 await checkNavReworkClaims();
 
 /* ---------- the phone's world switcher sheet ---------- */
@@ -676,25 +1101,7 @@ await checkNavReworkClaims();
 }
 
 /* ---------- the home page ---------- */
-for (const size of SIZES) {
-  const { ctx, pg, errors } = await open("systems", { ...size });
-  await pg.locator("main ul[aria-label=Worlds] > li").first().waitFor();
-  await pg.waitForLoadState("networkidle");
-  const r = await pg.evaluate(() => ({
-    cards: [...document.querySelectorAll("main ul[aria-label=Worlds] > li")].map((li) => ({
-      href: li.querySelector(":scope > a")?.getAttribute("href"),
-      name: li.textContent.trim(),
-    })),
-    row: [...document.querySelectorAll("main [role=group][aria-label=World] button")].map((b) => b.textContent.trim()),
-    wide: document.documentElement.scrollWidth > innerWidth,
-  }));
-  const ok = r.cards.length === WORLDS.length && r.cards.every((c, i) => c.href === `/${publicRoute(`${WORLDS[i].id}/about`)}` && c.name.startsWith(WORLDS[i].name) && c.name.includes(WORLDS[i].line));
-  claim("the home page lists every world with its line, each linking to its About page", ok ? null : `${size.label}: ${JSON.stringify(r.cards)}`);
-  claim("the home page's world row names every world in order", r.row.join(",") === WORLDS.map((w) => w.name).join(",") ? null : `${size.label}: ${JSON.stringify(r.row)}`);
-  claim("the home page does not scroll sideways", r.wide ? `${size.label}: the page scrolls sideways` : null);
-  for (const e of errors) claim("the home page throws nothing", `${size.label}: ${e}`);
-  await ctx.close();
-}
+for (const size of SIZES) await home(size);
 
 await counts();
 

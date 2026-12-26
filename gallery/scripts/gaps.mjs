@@ -22,6 +22,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { openVariants, routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -106,7 +107,7 @@ function measure() {
   return found;
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "light", reducedMotion: "reduce" });
 if (selfTest) {
   await ctx.addInitScript(() => {

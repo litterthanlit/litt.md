@@ -4,6 +4,9 @@
  * - Loud: what you typed, then the first match, a soft fill. One field and one list: no tabs and no footer of key
  *   hints. Groups get a grey label. A row's shortcut sits grey on its right. The letters you typed show at the title
  *   weight in each row.
+ * - A row's `note` is one grey word at its right, such as the other name that found it. Give `groups` as a
+ *   function of the query for your own search: its groups are shown as they come, best first; `hideHeading` makes
+ *   them one list.
  * - Recent items (a group with `kind: "recent"`) show only before you type. When nothing matches, one grey line says
  *   so ("Nothing called teel") and a `kind: "fallback"` group offers the nearest thing with the query in it ("Search
  *   the docs for teel"); onSelect gets the query as its second argument.
@@ -33,8 +36,8 @@
  * - Device: under data-material="device" the search and the results set in the mono (font-field), the group labels
  *   are engraved (matter-legend), and its own footer holds keys and the count in plain words.
  * - Plain: the panel is the page inside its line (matter-glass). The search has one 1px --line-control rule under the
- *   words, drawn as a background so the text never moves. Rows are grey words; the row under the keys is --fg with
- *   four corner brackets round its label, and the glide's wash and ring are removed.
+ *   words, drawn as a background so the text never moves. Rows are grey words; the row under the keys is --fg,
+ *   and the glide's wash and ring are removed.
  */
 import {
   useEffect,
@@ -51,8 +54,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { byWorld, lastInput, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel, useVisibleScreen } from "@/motion";
 import { MATTE_GROW, GROW, useMatteMotion, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { useSound } from "@/motion/sound";
+import { COMMAND_HEAT } from "@/worlds/heat/command-menu";
 import { Button } from "./button";
-import { SearchIcon } from "./icons";
+import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from "./icons";
 import { GLIDE_ROW, useGlide, type GlideSource } from "./glide";
 import { MATTE_SHELL, MATTE_SCRIM, CommandPanelMatteBody } from "@/worlds/matte/command-menu";
 
@@ -66,6 +70,8 @@ export type CommandItem = {
   icon?: ReactNode;
   /** Mono hint on the right, for example ⌘N. It is a hint only: it does not bind the key. */
   shortcut?: string;
+  /** A grey word on the right, such as the other name that found the row ("dropdown" beside Menu). Shown on touch too, and read with the label. */
+  note?: string;
   /** Dims the row. It is never lit and Enter and clicks skip it. */
   disabled?: boolean;
 };
@@ -78,30 +84,38 @@ export type CommandGroup = {
   items: CommandItem[];
   /** "recent": shown only before you type. "fallback": shown only when nothing else matches, each row followed by the query ("Search the docs for teel"); onSelect then gets the query. Leave it out for a group the search filters. */
   kind?: "recent" | "fallback";
+  /** Keeps the heading for a screen reader only, for one flat list of results. */
+  hideHeading?: boolean;
 };
+
+/** What to search: the groups, or your own search, a function from the trimmed query ("" before typing) to the groups to show. */
+export type CommandGroups = CommandGroup[] | ((query: string) => CommandGroup[]);
 
 /** A shown row: the item, its index in the shown list, and whether it is a fallback that carries the query. */
 export type CommandRow = CommandItem & { index: number; fallback?: boolean };
-export type CommandSection = { id: string; heading: string; rows: CommandRow[] };
+export type CommandSection = { id: string; heading: string; rows: CommandRow[]; hideHeading?: boolean };
 
 /**
  * Keeps the original order. Matches the label, ignoring case. Recent groups show only with an empty query; fallback
- * groups only when a query matches nothing else. `nothing` says a query found no match of its own.
+ * groups only when a query matches nothing else. `nothing` says a query found no match of its own. Groups given as a
+ * function of the query are searched by their owner and shown as they come.
  */
-function filter(groups: CommandGroup[], query: string) {
+function filter(groups: CommandGroups, query: string) {
   const q = query.trim().toLowerCase();
   const flat: CommandItem[] = [];
   const sections: CommandSection[] = [];
   const add = (g: CommandGroup, items: CommandItem[], fallback?: boolean) => {
     const rows = items.map((item) => ({ ...item, index: flat.push(item) - 1, fallback }));
-    if (rows.length) sections.push({ id: g.id, heading: g.heading, rows });
+    if (rows.length) sections.push({ id: g.id, heading: g.heading, rows, hideHeading: g.hideHeading });
   };
-  for (const g of groups) {
+  const own = typeof groups === "function";
+  const list = own ? groups(query.trim()) : groups;
+  for (const g of list) {
     if (g.kind === "fallback" || (q && g.kind === "recent")) continue;
-    add(g, q ? g.items.filter((item) => item.label.toLowerCase().includes(q)) : g.items);
+    add(g, q && !own ? g.items.filter((item) => item.label.toLowerCase().includes(q)) : g.items);
   }
   const nothing = q !== "" && flat.length === 0;
-  if (nothing) for (const g of groups) if (g.kind === "fallback") add(g, g.items, true);
+  if (nothing) for (const g of list) if (g.kind === "fallback") add(g, g.items, true);
   return { sections, flat, nothing };
 }
 
@@ -133,8 +147,8 @@ const firstEnabled = (items: CommandItem[]) => items.findIndex((i) => !i.disable
 /* ----------------------------------------------------------------- panel */
 
 export type CommandPanelProps = {
-  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, disabled? }. */
-  groups: CommandGroup[];
+  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, note?, disabled? }. Give a function of the query for your own search: its groups are shown as they come, best first, in place of matching the labels. */
+  groups: CommandGroups;
   /** The text in the search field. You own it, so you can preset or clear it. */
   query: string;
   /** Called with the new text on each keystroke, and with "" when Esc clears the field. */
@@ -317,8 +331,9 @@ function CommandPanelDefaultBody({
           data-command-search=""
           className={
             isDevice
-              ? "flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-field px-3 shadow-(--field-shade) focus-within:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade)]"
+              ? "matter-edge flex h-11 shrink-0 items-center gap-2.5 rounded-control bg-field px-3 shadow-(--field-shade) focus-within:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade)]"
               : "flex h-13 shrink-0 items-center gap-3 border-b border-[var(--glass-border)] " +
+                (material === "flat" ? "matter-edge " : "") +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
                 " in-[[data-material=flat],[data-material=matte]]:m-1 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:bg-surface-3" +
                 " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
@@ -381,11 +396,12 @@ function CommandPanelDefaultBody({
           {...glide.props}
           onMouseDown={(e) => e.preventDefault()}
           className={
+            byWorld(material, { press: "", heat: COMMAND_HEAT.list + " " }) +
             "relative max-h-[var(--cmd-list-max,min(55dvh,22rem))] min-h-0 overflow-y-auto overscroll-contain p-1.5 " +
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
               : "in-[[data-material=flat],[data-material=matte]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
-                "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
+                "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:[&>[data-ring=true]]:shadow-[inset_0_0_0_2px_var(--focus)] in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
           {glide.highlight}
@@ -395,9 +411,11 @@ function CommandPanelDefaultBody({
                 id={`${uid}-g-${s.id}`}
                 className={
                   /* A fallback's row says what it is ("Search the docs for teel"), so its label is for screen readers only. */
-                  s.rows[0]?.fallback
+                  s.hideHeading || s.rows[0]?.fallback
                     ? "sr-only"
-                    : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
+                    : material === "press"
+                      ? "flex items-end justify-between gap-2 px-3 pt-3 pb-1 text-caption font-normal text-fg-subtle"
+                      : "flex h-control-sm items-center justify-between gap-2 px-3 text-caption text-fg-subtle " + (isDevice ? "font-title" : "matter-legend")
                 }
               >
                 <span className="truncate">{s.heading}</span>
@@ -421,7 +439,7 @@ function CommandPanelDefaultBody({
                     "group/opt relative flex h-control-md scroll-mt-8 scroll-mb-1 cursor-pointer items-center gap-3 px-3 text-small matter-press matter-press-wide aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText] " +
                     (isDevice
                       ? "rounded-surface in-[[data-material=device]]:rounded-key text-fg data-[active]:text-select-ink"
-                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] text-fg-muted data-[active]:text-fg")
+                      : "rounded-control font-field in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] data-[active]:text-fg in-[[data-material=plain]]:text-fg in-[[data-material=plain]]:data-[active]:font-title in-[[data-material=plain]]:aria-disabled:text-fg-disabled " + (material === "press" ? "text-fg" : "text-fg-muted"))
                   }
                 >
                   {r.icon !== undefined && (
@@ -429,20 +447,14 @@ function CommandPanelDefaultBody({
                       {r.icon}
                     </span>
                   )}
-                  <span className="min-w-0 truncate in-[[data-material=plain]]:overflow-visible">
-                    <span className="relative block max-w-full">
-                      <span
-                        aria-hidden="true"
-                        className={
-                          "hidden in-[[data-material=plain]]:group-data-[active]/opt:block " +
-                          "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat [background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] [background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] [background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]"
-                        }
-                      />
-                      <span className="block truncate in-[[data-material=plain]]:overflow-visible in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">
-                        <RowLabel row={r} query={query} />
-                      </span>
-                    </span>
+                  <span className="min-w-0 truncate">
+                    <RowLabel row={r} query={query} />
                   </span>
+                  {r.note && (
+                    <span className={"ml-auto shrink-0 pl-4 text-small font-normal " + (isDevice ? "text-fg-subtle group-data-[active]/opt:text-select-ink" : "text-fg-subtle group-data-[active]/opt:text-fg")}>
+                      {r.note}
+                    </span>
+                  )}
                   {r.shortcut && !coarse && (
                     isDevice ? (
                       <kbd className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1.5 font-sans text-caption font-title leading-none tabular-nums text-fg-muted shadow-(--plate-lift) group-data-[active]/opt:bg-block group-data-[active]/opt:text-fg forced-colors:border">
@@ -469,18 +481,14 @@ function CommandPanelDefaultBody({
         >
           <div className="flex items-center gap-1.5">
             <button type="button" tabIndex={-1} aria-label="Previous result" data-part="key" onClick={() => move(-1)} className={DEVICE_CAP_KEY + " w-7"}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
-              </svg>
+              <ArrowUpIcon size={14} />
             </button>
             <button type="button" tabIndex={-1} aria-label="Next result" data-part="key" onClick={() => move(1)} className={DEVICE_CAP_KEY + " w-7"}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" />
-              </svg>
+              <ArrowDownIcon size={14} />
             </button>
             <button type="button" tabIndex={-1} aria-label="Run selected command" data-part="key" onClick={runActive} className={DEVICE_CAP_KEY + " w-7"}>
-              <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:1.6]">
-                <path d="M12.5 3.5v5a1.5 1.5 0 0 1-1.5 1.5H3.5M6.5 7l-3 3 3 3" />
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.2]">
+                <path d="M20 4.5V12Q20 14.5 17.5 14.5H4.5M9.5 9.5L4.75 14.25Q4.5 14.5 4.75 14.75L9.5 19.5" />
               </svg>
             </button>
             <button
@@ -506,10 +514,7 @@ function CommandPanelDefaultBody({
               {status ? (
                 <span data-part="light" className="size-2 rounded-pill bg-signal" />
               ) : (
-                <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3 fill-none stroke-current [stroke-linecap:round] [stroke-width:1.8]">
-                  <circle cx="7" cy="7" r="4" />
-                  <path d="m10 10 3 3" />
-                </svg>
+                <SearchIcon size={12} />
               )}
             </span>
             <span className="min-w-0 truncate">
@@ -525,7 +530,7 @@ function CommandPanelDefaultBody({
 }
 
 /** Flat: the glass becomes a solid surface-1 card with the modal shadow and no hairline. */
-const FLAT_PANEL =
+export const FLAT_PANEL =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px] ";
 
@@ -536,8 +541,8 @@ export type CommandMenuProps = {
   open: boolean;
   /** Called with false when the menu asks to close: Esc on an empty field, a click on the backdrop, or a chosen row. It never asks to open, so your trigger and useCommandShortcut set that. */
   onOpenChange: (open: boolean) => void;
-  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, disabled? }. */
-  groups: CommandGroup[];
+  /** What to search, in order. A group is { id, heading, items } and an item is { id, label, icon?, shortcut?, note?, disabled? }. Give a function of the query for your own search: its groups are shown as they come, best first, in place of matching the labels. */
+  groups: CommandGroups;
   /** Called with the chosen item, and the query for a fallback row ("Search the docs for teel"); then the menu closes itself. */
   onSelect: (item: CommandItem, query: string) => void;
   /** The hint in the empty search field, which also names it for a screen reader. Defaults to "Search commands". */
@@ -562,7 +567,7 @@ function Body({
   placeholder,
   onClose,
 }: {
-  groups: CommandGroup[];
+  groups: CommandGroups;
   onSelect: (item: CommandItem, query: string) => void;
   placeholder?: string;
   onClose: () => void;
@@ -571,6 +576,7 @@ function Body({
   const matte = material === "matte";
   const scrimClass = byWorld(material, { press: "fixed inset-0 z-50 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)]", matte: MATTE_SCRIM });
   const shellClass = byWorld(material, { press: "", matte: MATTE_SHELL });
+  const heat = byWorld<{ body: string; panel: string; list: string; edge: ReactNode } | null>(material, { press: null, heat: COMMAND_HEAT });
   const calm = useMatteMotion();
   const springIn = useTransition("responsive");
   const springOut = useExit("responsive");
@@ -635,6 +641,7 @@ function Body({
             ref={grow.ref}
             data-depth-part="command-menu"
             data-depth-float="command-menu"
+            data-body={heat?.body}
             className={
               matte
                 ? shellClass + (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
@@ -643,6 +650,7 @@ function Body({
                   (compact ? "max-h-full [--cmd-list-max:none]" : "")
                 : "matter-glass pointer-events-auto w-full max-w-140 origin-top rounded-surface outline-none [--glass-shadow:var(--shadow-modal)] " +
                   FLAT_PANEL +
+                  (heat ? " " + heat.panel : "") +
                   (compact ? " flex max-h-full flex-col [--cmd-list-max:none]" : "")
             }
             initial={instant ? false : om.switches ? { opacity: 0 } : grow.grows ? { opacity: 0, scale: matte ? MATTE_GROW : GROW } : { opacity: 0, y: matte ? 0 : -travel / 2, scale: matte ? MATTE_GROW : 0.98 }}
@@ -650,6 +658,7 @@ function Body({
             exit={instant ? undefined : om.switches ? { opacity: 0, transition: om.switchOut } : { opacity: 0, scale: matte ? MATTE_GROW : grow.grows ? GROW : 0.98, transition: exit }}
           >
             <Dialog.Title className="sr-only">Command menu</Dialog.Title>
+            {heat?.edge}
             <CommandPanel
               groups={groups}
               query={query}

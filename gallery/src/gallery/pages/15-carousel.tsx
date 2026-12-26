@@ -2,10 +2,10 @@ import { useRef, useState } from "react";
 import { Card, CardBody, CardCover, CardDescription, CardLink, CardTitle } from "@/components/card";
 import { Carousel, CarouselContent, CarouselControls, CarouselItem } from "@/components/carousel";
 import { Lightbox } from "@/components/lightbox";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
 import { Media } from "@/components/media";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
-import { SERIES } from "../plates";
+import { SERIES, SERIES_PAGE } from "../plates";
+import { PROJECT_PICTURES } from "../screen-pictures";
 
 export const meta: PageMeta = {
   id: "carousel",
@@ -24,32 +24,22 @@ export const docs: PageDocs = {
   components: ["carousel"],
   exports: ["Carousel", "CarouselContent", "CarouselItem", "CarouselControls", "useCarousel"],
   usage: `import { Carousel, CarouselContent, CarouselControls, CarouselItem } from "@/components/carousel";
+import { Media } from "@/components/media";
 
-// One slide at a time, the next one peeking. The controls say "3 of 12" and move a page.
+const screens = ["dusk-tide", "open-water", "red-sun"];
+
+// One slide at a time, the next one peeking. The controls say "1 of 3" and move a page.
+// perView="three" shows three cards in a wide box.
 <Carousel label="Atlas portfolio, screens">
   <CarouselContent>
-    {screens.map((s) => (
-      <CarouselItem key={s.id} label={s.name}>
-        <Media src={s.src} alt={s.alt} ratio="16/9" caption={s.name} />
+    {screens.map((name) => (
+      <CarouselItem key={name} label={name}>
+        <Media src={\`https://matterui.dev/plates/\${name}-960.webp\`} alt={name.replace("-", " ")} ratio="16/9" caption={name} />
       </CarouselItem>
     ))}
   </CarouselContent>
   <CarouselControls />
-</Carousel>
-
-// Three cards in a wide box, two in a middling one, one and a peek on a phone.
-<Carousel label="Recent work" perView="three">…</Carousel>
-
-// Slides of their own width.
-<Carousel label="Filters" perView="auto">
-  <CarouselContent>
-    <CarouselItem className="w-64">…</CarouselItem>
-  </CarouselContent>
-</Carousel>
-
-// Scroll it from outside, as a Lightbox does when it closes on another image.
-const [slide, setSlide] = useState(0);
-<Carousel label="Screens" index={slide} onIndexChange={setSlide}>…</Carousel>`,
+</Carousel>`,
   use: [
     "A set of images of one thing that people look through in order: the screens of a project, the views of a product.",
     "A strip of related cards under a section, such as recent work, when the page should not grow by a grid.",
@@ -77,12 +67,16 @@ const [slide, setSlide] = useState(0);
   ],
 };
 
+/* The track runs to the panel's edges, by the panel's own padding, so the next slide goes out of sight there and not at
+   a hard cut short of it. At rest a slide, the range and the buttons share the group's two edges. */
+const TO_EDGE = "-mx-4 px-4 scroll-px-4 min-[24rem]:-mx-[min(2rem,8.5vw)] min-[24rem]:px-[min(2rem,8.5vw)] min-[24rem]:scroll-px-[min(2rem,8.5vw)] sm:-mx-12 sm:px-12 sm:scroll-px-12";
+
 function SeriesDemo() {
   return (
     <Carousel label="Field studies" className="w-full max-w-3xl">
-      <CarouselContent>
-        {SERIES.map((image) => (
-          <CarouselItem key={image.id} label={image.name}>
+      <CarouselContent className={TO_EDGE}>
+        {SERIES_PAGE.map((image) => (
+          <CarouselItem key={image.id} label={image.name} className="basis-full!">
             <Media src={image.src} srcSet={image.srcSet} sizes="(min-width: 48rem) 40rem, 90vw" alt={image.alt} ratio="16/9" caption={image.name} />
           </CarouselItem>
         ))}
@@ -92,24 +86,24 @@ function SeriesDemo() {
   );
 }
 
-const WORK: { id: string; name: string; note: string; cover: CoverName }[] = [
-  { id: "halo", name: "Halo site", note: "The studio site, on Framer with a custom CMS.", cover: "landing" },
-  { id: "northwind", name: "Northwind rebrand", note: "A new identity and the site that carries it.", cover: "identity" },
-  { id: "atlas", name: "Atlas portfolio", note: "A photographer's portfolio on a tight grid.", cover: "type" },
-  { id: "lumen", name: "Lumen docs", note: "Docs with search and versioned pages.", cover: "system" },
-  { id: "kassa", name: "Kassa", note: "Cash, invoices and runway on one screen.", cover: "dashboard" },
-  { id: "template", name: "Case study template", note: "A template for long case studies.", cover: "template" },
+const WORK: { id: string; name: string; note: string }[] = [
+  { id: "halo", name: "Halo site", note: "The studio site, on Framer with a custom CMS." },
+  { id: "northwind", name: "Northwind rebrand", note: "A new identity and the site that carries it." },
+  { id: "atlas", name: "Atlas portfolio", note: "A painter's portfolio on a tight grid." },
+  { id: "lumen", name: "Lumen docs", note: "Docs with search and versioned pages." },
+  { id: "kassa", name: "Kassa", note: "Cash, invoices and runway on one screen." },
+  { id: "template", name: "Case study template", note: "A template for long case studies." },
 ];
 
 function CardsDemo() {
   return (
     <Carousel label="Recent work" perView="three" className="w-full">
-      <CarouselContent>
+      <CarouselContent className={TO_EDGE}>
         {WORK.map((work) => (
-          <CarouselItem key={work.id} label={work.name}>
+          <CarouselItem key={work.id} label={work.name} className="basis-full! @min-[28rem]:basis-[calc((100%-1rem)/2)]! @min-[48rem]:basis-[calc((100%-2rem)/3)]!">
             <Card cover="inset" className="h-full">
               <CardCover>
-                <ProjectCover name={work.cover} />
+                <img {...PROJECT_PICTURES[work.id]!} sizes="20rem" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
               </CardCover>
               <CardBody>
                 <CardTitle>
@@ -133,9 +127,9 @@ function LightboxDemo() {
   return (
     <div ref={slides} className="w-full max-w-3xl">
       <Carousel label="Field studies, enlarge on click" perView="two" index={slide} onIndexChange={setSlide}>
-        <CarouselContent>
-          {SERIES.map((image, i) => (
-            <CarouselItem key={image.id} label={image.name}>
+        <CarouselContent className={TO_EDGE}>
+          {SERIES_PAGE.map((image, i) => (
+            <CarouselItem key={image.id} label={image.name} className="basis-full! @min-[36rem]:basis-[calc((100%-1rem)/2)]!">
               <Media src={image.src} srcSet={image.srcSet} sizes="(min-width: 48rem) 24rem, 90vw" alt={image.alt} ratio="4/3" onOpen={() => setOpen(i)} />
             </CarouselItem>
           ))}
@@ -144,7 +138,7 @@ function LightboxDemo() {
       </Carousel>
       <Lightbox
         label="Field studies"
-        items={SERIES.map((image) => ({ src: image.src, srcSet: image.srcSet, alt: image.alt, caption: image.name, width: image.width, height: image.height }))}
+        items={SERIES_PAGE.map((image) => ({ src: image.src, srcSet: image.srcSet, alt: image.alt, caption: image.name, width: image.width, height: image.height }))}
         index={open}
         onIndexChange={(i) => {
           setOpen(i);
@@ -187,9 +181,9 @@ const DAY_TAKES: { id: string; name: string; note: string; seed: number }[] = [
 function TakesStripDemo() {
   return (
     <Carousel label="Today's takes" perView="three" className="w-full">
-      <CarouselContent>
+      <CarouselContent className={TO_EDGE}>
         {DAY_TAKES.map((take) => (
-          <CarouselItem key={take.id} label={take.name}>
+          <CarouselItem key={take.id} label={take.name} className="basis-full! @min-[28rem]:basis-[calc((100%-1rem)/2)]! @min-[48rem]:basis-[calc((100%-2rem)/3)]!">
             <Card cover="inset" className="h-full">
               <CardCover>
                 <Waveform seed={take.seed} />
@@ -214,9 +208,9 @@ function TakesStripDemo() {
 function SpringSeriesDemo() {
   return (
     <Carousel label="Spring series, six pictures from the coast" className="w-full max-w-3xl">
-      <CarouselContent>
-        {SERIES.map((image) => (
-          <CarouselItem key={image.id} label={image.name}>
+      <CarouselContent className={TO_EDGE}>
+        {SERIES_PAGE.map((image) => (
+          <CarouselItem key={image.id} label={image.name} className="basis-full!">
             <Media src={image.src} srcSet={image.srcSet} sizes="(min-width: 48rem) 40rem, 90vw" alt={image.alt} ratio="16/9" caption={image.name} />
           </CarouselItem>
         ))}
@@ -229,20 +223,20 @@ function SpringSeriesDemo() {
 const POSTS: { id: string; name: string; note: string }[] = [
   { id: "open-water", name: "Open water", note: "The first of the spring series. 4 min read." },
   { id: "dusk-tide", name: "Dusk tide", note: "Twenty minutes after sunset, from the pier. 3 min read." },
-  { id: "silk", name: "Notes on a slow shutter", note: "How the water turns to silk. 6 min read." },
+  { id: "silk", name: "Notes on a slow brush", note: "How the water turns to silk. 6 min read." },
   { id: "red-sun", name: "A red sun in March", note: "One picture and a short letter. 2 min read." },
-  { id: "sprig", name: "What the garden did", note: "Buds, rust and a week of rain. 5 min read." },
+  { id: "sprig", name: "What the garden did", note: "Green, orange and a week of rain. 5 min read." },
   { id: "graphite", name: "Drawing the tide line", note: "Pencil studies before the series. 4 min read." },
 ];
 
 function PostStripDemo() {
   return (
     <Carousel label="Recent posts" perView="three" className="w-full">
-      <CarouselContent>
+      <CarouselContent className={TO_EDGE}>
         {POSTS.map((post, i) => {
           const plate = SERIES[i % SERIES.length]!;
           return (
-            <CarouselItem key={post.id} label={post.name}>
+            <CarouselItem key={post.id} label={post.name} className="basis-full! @min-[28rem]:basis-[calc((100%-1rem)/2)]! @min-[48rem]:basis-[calc((100%-2rem)/3)]!">
               <Card cover="inset" className="h-full">
                 <CardCover>
                   <img src={plate.src} srcSet={plate.srcSet} sizes="20rem" alt={plate.alt} className="absolute inset-0 size-full object-cover" />
@@ -269,10 +263,9 @@ export default function CarouselPage() {
       <Stage
         title="One at a time"
         size="lg"
-        align="start"
         code="SeriesDemo"
         byWorld={{ flat: { demo: <SpringSeriesDemo />, title: "A series, one at a time", code: "SpringSeriesDemo" } }}
-        caption="One slide fills the box and the next peeks at the end, which is how it says there is more. Swipe, scroll sideways with a trackpad, drag with a mouse, or press Next: each slide comes to rest at the start edge. The range under it is in words, and nothing moves until you move it."
+        caption="One slide fills the box and the next peeks past its end, which is how it says there is more. Swipe, scroll sideways with a trackpad, drag with a mouse, or press Next: each slide comes to rest at the start edge. The range under it is in words, and nothing moves until you move it."
       >
         <SeriesDemo />
       </Stage>
@@ -280,7 +273,6 @@ export default function CarouselPage() {
       <Stage
         title="A strip of cards"
         size="lg"
-        align="start"
         code="CardsDemo"
         byWorld={{ flat: { demo: <PostStripDemo />, title: "A strip of posts", code: "PostStripDemo" }, device: { demo: <TakesStripDemo />, title: "A strip of takes", code: "TakesStripDemo" } }}
         caption="Three cards in a wide box, two in a middling one, one and a peek on a phone; the box decides, not the screen. Next moves a whole page, so the first card not wholly in view comes to the start, and the range reads 4 to 6 of 6. At the end Next is disabled and hands its focus to Previous."
@@ -291,7 +283,6 @@ export default function CarouselPage() {
       <Stage
         title="Opens a lightbox"
         size="lg"
-        align="start"
         code="LightboxDemo"
         caption="Each slide is a Media that opens the Lightbox on its image. Move through the images there and the carousel follows behind, so closing lands on the slide you finished on, with focus on it."
       >

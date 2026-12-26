@@ -13,14 +13,24 @@ import type { ExportDoc, PropDoc } from "../docs-data";
 
 const WRAP = "[overflow-wrap:anywhere]"; // a long generic type must wrap, never push the page wide
 
+/* A description is a JSDoc comment, so what it puts in backticks is code, and \` is a backtick inside it. Generated
+   descriptions use Depth's original name: it is swapped in the prose only, never inside the code. */
+function Description({ text }: { text: string }) {
+  return text.split(/`((?:\\`|[^`])+)`/).map((part, i) =>
+    i % 2 ? (
+      <code key={i} className={"font-mono font-normal text-fg " + WRAP}>{part.replaceAll("\\`", "`")}</code>
+    ) : (
+      part.replace(/\bFlat\b/g, "Depth")
+    ),
+  );
+}
+
 function Default({ prop }: { prop: PropDoc }) {
   if (prop.default !== undefined) return <code className="font-mono text-caption font-normal text-fg-subtle">{prop.default}</code>;
   return <span data-required={prop.required || undefined} className="text-caption text-fg-subtle">{prop.required ? "Required" : "None"}</span>;
 }
 
 export function PropsTable({ doc }: { doc: ExportDoc }) {
-  // Generated descriptions use Depth's original name. Preserve types and code.
-  const description = (text: string) => text.replace(/\bFlat\b/g, "Depth");
   const noun = doc.kind === "hook" ? "Parameter" : "Prop";
   const label = `${doc.name} ${noun.toLowerCase()}s`;
 
@@ -28,7 +38,7 @@ export function PropsTable({ doc }: { doc: ExportDoc }) {
     <div className="docs-export grid gap-4">
       <div className="grid gap-1">
         <h3 className="font-mono text-body font-normal text-fg">{doc.name}</h3>
-        {doc.description && <p className="max-w-[65ch] text-small text-fg-subtle">{description(doc.description)}</p>}
+        {doc.description && <p className="max-w-[65ch] text-small text-fg-subtle"><Description text={doc.description} /></p>}
       </div>
 
       {doc.props.length === 0 ? (
@@ -53,7 +63,7 @@ export function PropsTable({ doc }: { doc: ExportDoc }) {
                   <th scope="row" className={"py-4 pr-6 text-left font-mono text-small font-normal text-fg " + WRAP}>{p.name}</th>
                   <td className={"py-4 pr-6 font-mono text-caption font-normal text-fg-subtle " + WRAP}>{p.type}</td>
                   <td className={"py-4 pr-6 " + WRAP}><Default prop={p} /></td>
-                  <td className="py-4 text-small text-fg-muted">{p.description && description(p.description)}</td>
+                  <td className="py-4 text-small text-fg-muted">{p.description && <Description text={p.description} />}</td>
                 </tr>
               ))}
             </tbody>
@@ -64,10 +74,10 @@ export function PropsTable({ doc }: { doc: ExportDoc }) {
               <li key={p.name} className="grid gap-2 py-4">
                 <p className={"font-mono text-small text-fg " + WRAP}>{p.name}</p>
                 <p className={"font-mono text-caption font-normal text-fg-subtle " + WRAP}>{p.type}</p>
-                <p className="flex flex-wrap items-baseline gap-x-2 text-caption text-fg-subtle">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-caption text-fg-subtle *:min-w-0">
                   {!p.required && "Default "}<span className={WRAP}><Default prop={p} /></span>
                 </p>
-                {p.description && <p className="text-small text-fg-muted">{description(p.description)}</p>}
+                {p.description && <p className="text-small text-fg-muted"><Description text={p.description} /></p>}
               </li>
             ))}
           </ul>

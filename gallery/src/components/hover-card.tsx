@@ -3,9 +3,10 @@
  * (components.md, "Hover card"). A person's card behind their name, a project's status behind its link, a commit
  * behind its hash. HoverCard, HoverCardTrigger and HoverCardContent, as shadcn names them.
  *
- * - It only previews. The trigger is a real link or button that leads to the same thing, so a touch screen, which has
- *   no hover, loses nothing: a tap follows the link and the card never opens. Never put the only way to do something
- *   in a hover card.
+ * - It only previews. The trigger is a real link or button that leads to the same thing, so a tap on a touch screen
+ *   follows it and the card stays shut. Never put the only way to do something in a hover card.
+ * - Touch has no hover: a press and hold of 500ms opens it (the tooltip's hold, as ContextMenu's), and the click the
+ *   release may leave behind is swallowed. Lifting early, drifting or scrolling cancels it; a touch outside closes it.
  * - Opens after the pointer rests 500ms on the trigger (`openDelay`), and at once when keyboard focus lands on it.
  *   Closes 200ms after the pointer leaves both the trigger and the card (`closeDelay`), so the pointer can cross the gap
  *   to a link inside it, and at once on blur or Esc. Focus never moves into it.
@@ -28,6 +29,7 @@ import {
   useState,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
   type ReactNode,
@@ -36,10 +38,15 @@ import {
 } from "react";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
+import { HOVER_CARD_HEAT } from "@/worlds/heat/hover-card";
 
 type Side = "top" | "right" | "bottom" | "left";
+
+const HOLD_DELAY = 500; // ms of press and hold before it opens on touch: the tooltip's hold (an interaction delay)
+const HOLD_SLOP = 10; // px a finger may drift during the hold before it counts as a scroll or a drag
+const CLICK_WINDOW = 500; // ms after a hold ends in which the click it may leave behind is swallowed
 
 type Ctx = {
   open: boolean;
@@ -106,11 +113,22 @@ export type HoverCardTriggerProps = {
   children: ReactElement;
 };
 
-/** Wraps the link the card previews. The pointer resting on it, or keyboard focus, opens the card; a touch never does. */
+/** Wraps the link the card previews. The pointer resting on it, or keyboard focus, opens the card. On touch a press and hold does; a tap follows the link. */
 export function HoverCardTrigger({ children }: HoverCardTriggerProps) {
   const ctx = useContext(HoverCardContext);
   if (!ctx) throw new Error("HoverCardTrigger must sit inside a HoverCard.");
   const { later, now, anchor } = ctx;
+  const { coarse } = useDevice();
+  /* `pending` is the hold's timer and where the finger went down. `held` is true from the moment the hold opens the
+     card until that press ends; `swallowUntil` then covers the click the release may cause. */
+  const pending = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const held = useRef(false);
+  const swallowUntil = useRef(0);
+  const cancelHold = () => {
+    if (pending.current) window.clearTimeout(pending.current.timer);
+    pending.current = null;
+  };
+  useEffect(() => cancelHold, []);
   return (
     <RadixPopover.Anchor
       asChild
@@ -120,6 +138,47 @@ export function HoverCardTrigger({ children }: HoverCardTriggerProps) {
       }}
       onPointerLeave={(e: ReactPointerEvent) => {
         if (e.pointerType !== "touch") later(false);
+      }}
+      className="pointer-coarse:select-none pointer-coarse:[-webkit-touch-callout:none]"
+      onPointerDown={(e: ReactPointerEvent) => {
+        cancelHold();
+        held.current = false;
+        swallowUntil.current = 0;
+        if ((e.pointerType !== "touch" && !coarse) || !e.isPrimary) return;
+        pending.current = {
+          x: e.clientX,
+          y: e.clientY,
+          timer: window.setTimeout(() => {
+            pending.current = null;
+            held.current = true;
+            now(true);
+          }, HOLD_DELAY),
+        };
+      }}
+      onPointerMove={(e: ReactPointerEvent) => {
+        const at = pending.current;
+        if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) > HOLD_SLOP) cancelHold();
+      }}
+      onPointerUp={() => {
+        cancelHold();
+        if (held.current) swallowUntil.current = performance.now() + CLICK_WINDOW;
+        held.current = false;
+      }}
+      onPointerCancel={() => {
+        cancelHold();
+        held.current = false;
+      }}
+      onContextMenu={(e: MouseEvent) => {
+        /* The long press must not also raise the browser's own menu. */
+        if (pending.current || held.current) e.preventDefault();
+      }}
+      onClickCapture={(e: MouseEvent) => {
+        /* Looking at the preview is not following the link. */
+        if (performance.now() < swallowUntil.current) {
+          swallowUntil.current = 0;
+          e.preventDefault();
+          e.stopPropagation();
+        }
       }}
       onFocus={(e: FocusEvent<HTMLElement>) => {
         /* Keyboard focus only: a tap focuses too, and must not open it. */
@@ -140,7 +199,7 @@ const WIDTH = { sm: "w-64", md: "w-80" } as const;
 const FLOATING = ".matter-glass, [data-popover-surface]";
 
 /** Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
-const FLAT_PANEL =
+export const FLAT_PANEL =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
 
@@ -198,6 +257,7 @@ function Surface({
   const travel = om.slides ? fullTravel : 0;
   const latest = useRef(enter);
   latest.current = enter;
+  const look = byWorld<{ body?: string; surface: string; edge?: ReactNode }>(useMaterial(), { press: { surface: "" }, heat: HOVER_CARD_HEAT });
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const el = useRef<HTMLDivElement | null>(null);
@@ -254,6 +314,7 @@ function Surface({
         ref={el}
         data-popover-surface=""
         data-depth-float="hover-card"
+        data-body={look.body}
         onPointerEnter={(e) => {
           if (e.pointerType !== "touch") ctx.hold();
         }}
@@ -264,13 +325,15 @@ function Surface({
           "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface outline-none " +
           "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
           WIDTH[size] +
-          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL)
+          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL) +
+          (look.surface && " " + look.surface)
         }
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
         exit={{ opacity: 0, scale: om.grow, x: out.x, y: out.y, transition: exit }}
         style={{ x, y }}
       >
+        {look.edge}
         {/* Scrolls inside the card when the screen is shorter than it. The padding sits inside the scroller, so a focus
             ring is never clipped, and the card's own glass keeps its shadow. */}
         <div className="max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-surface p-4">{children}</div>

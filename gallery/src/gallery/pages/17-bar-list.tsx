@@ -43,14 +43,6 @@ import { Kbd } from "@/components/kbd";
     { label: "matter-studio/matter-design", value: 214, delta: "Up 15%", tone: "good" },
     { label: "matter-studio/halden-gallery", value: 168, delta: "Down 27%", tone: "bad" },
   ]}
-/>
-
-// A row with an href is a link. With onSelect, the other rows are buttons.
-<BarList
-  label="Pages by visits"
-  unit={["visit", "visits"]}
-  items={[{ label: "/work", value: 9870, href: "/work" }]}
-  onSelect={(item, index) => track(item.label, index)}
 />`,
   use: [
     "A ranking is the point: top pages, most-used shortcuts, busiest repos, biggest clients. The bar shows each row's share, and the number gives the exact count.",
@@ -82,7 +74,7 @@ import { Kbd } from "@/components/kbd";
 function ShortcutsDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Most-used shortcuts"
       unit={["time", "times"]}
       hue="blue"
@@ -140,7 +132,7 @@ function ReposDemo() {
 function PagesDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Pages by visits"
       unit={["visit", "visits"]}
       items={[
@@ -168,7 +160,7 @@ function NarrowDemo() {
 
 const KINDS: BarListItem[] = [
   { label: "Video", value: 58, hue: "violet" },
-  { label: "Images", value: 24, hue: "teal" },
+  { label: "Images", value: 24, hue: "rose" },
   { label: "Documents", value: 9, hue: "blue" },
   { label: "Fonts", value: 3, hue: "amber" },
 ];
@@ -205,7 +197,7 @@ function BarListTile() {
 function RecorderKeysDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Most-used keys on the recorder"
       unit={["press", "presses"]}
       items={[
@@ -263,7 +255,7 @@ function ScenesDemo() {
 function TakePlaysDemo() {
   return (
     <BarList
-      className="max-w-xl"
+      className="w-full max-w-xl"
       label="Takes by plays in the library"
       unit={["play", "plays"]}
       items={[
@@ -333,7 +325,7 @@ const MOST_READ = [
 ];
 
 function MostReadDemo() {
-  return <BarList className="max-w-xl" label="Most-read posts this week" unit={["read", "reads"]} hue="blue" items={MOST_READ} />;
+  return <BarList className="w-full max-w-xl" label="Most-read posts this week" unit={["read", "reads"]} hue="blue" items={MOST_READ} />;
 }
 
 function MostReadTile() {
@@ -349,9 +341,18 @@ export default function BarListPage() {
     <Page meta={meta} docs={docs} tile={<BarListTile />} tileByWorld={{ device: <RecorderKeysTile />, flat: <MostReadTile /> }}>
       <Stage
         title="Most-used shortcuts"
-        align="start"
         code="ShortcutsDemo"
         byWorld={{
+          heat: {
+            demo: <ShortcutsDemo />,
+            caption:
+              "Each row is a key cap, a name, a square bar and a count. The bar is as wide as the row's share of the largest count, with no rail behind it. The leader is the strongest and the rest step back to grey. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts at the same place, and the counts line up on their right edge.",
+          },
+          rack: {
+            demo: <ShortcutsDemo />,
+            caption:
+              "Each row is a key cap, a name, a square rail and a count. The rail is the Meter's: gray up to the row's share of the largest count, with a short ink line where it ends. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+          },
           flat: {
             demo: <MostReadDemo />,
             title: "Most-read posts",
@@ -364,7 +365,7 @@ export default function BarListPage() {
             title: "Most-used keys",
             code: "RecorderKeysDemo",
             caption:
-              "Each row is a key cap, a name, a 4px rail and a count of presses this week. The rail is the Meter's: a quiet track with the fill in the ink, as wide as the row's share of the largest count. No hue, because on Device colour is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a key cap, a name, a 4px rail and a count of presses this week. The rail is the Meter's: a quiet track with the fill in the ink, as wide as the row's share of the largest count. No hue, because on Device color is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
           },
         }}
         caption="Each row is a key cap, a name, a 4px rail and a count. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count presses and nothing else. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge."
@@ -377,12 +378,17 @@ export default function BarListPage() {
         align="start"
         code="ReposDemo"
         byWorld={{
+          rack: {
+            demo: <ReposDemo />,
+            caption:
+              "A small repo icon leads each row. The change is a word and a number at the caption size. Its arrow is green for news that is good and red for news that is bad, whichever way the number went, and the words stay ink. A hidden good news or bad news says it for screen readers. One row has no news.",
+          },
           device: {
             demo: <ScenesDemo />,
             title: "Scenes by takes kept",
             code: "ScenesDemo",
             caption:
-              "The bars are the ink. A small slate leads each row. The change since last week is a word and a number at the caption size, and the word says whether it is good news, so it never rests on a colour. A hidden good news or bad news says it for screen readers. One row has no news.",
+              "The bars are the ink. A small slate leads each row. The change since last week is a word and a number at the caption size, and the word says whether it is good news, so it never rests on a color. A hidden good news or bad news says it for screen readers. One row has no news.",
           },
         }}
         caption="With no hue the bars are the foreground, the quiet default. A small repo icon leads each row. The change is a word and a number at the caption size. Green is for news that is good and red for news that is bad, whichever way the number went, so a fall in commits on a repo you care about is red. A hidden good news or bad news says it for screen readers. One row has no news and stays gray."
@@ -404,6 +410,11 @@ export default function BarListPage() {
         title="Kinds in their hues"
         code="KindsDemo"
         byWorld={{
+          rack: {
+            demo: <KindsDemo />,
+            caption:
+              "The rails are drawn against the whole plan, so the empty track is the free space. Every bar is the same gray, because the names already say which kind is which.",
+          },
           device: {
             demo: <CardKindsDemo />,
             title: "A card by kind",
@@ -412,7 +423,7 @@ export default function BarListPage() {
               "What fills Card A, kind by kind. On Device a kind takes no hue: the rails are the ink and the words name each kind. The rails are drawn against the whole 128 GB, so the empty track is the free space.",
           },
         }}
-        caption="When the rows are kinds rather than one measure, each row can keep its own hue, the one that kind has everywhere on the page: video in violet, images in teal. The rails are drawn against the whole plan, so the empty track is the free space. One hue per kind, and the words and the numbers stay neutral."
+        caption="When the rows are kinds rather than one measure, each row can keep its own hue, the one that kind has everywhere on the page: video in violet, images in rose. The rails are drawn against the whole plan, so the empty track is the free space. One hue per kind, and the words and the numbers stay neutral."
       >
         <KindsDemo />
       </Stage>

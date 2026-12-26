@@ -52,10 +52,10 @@ export function ConfirmDeviceBody({ label, confirmedLabel, done, disabled, size,
       data-no-drag=""
       className={"relative isolate flex w-full items-center overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) select-none forced-colors:border " + track}
     >
-      {/* The part the key has passed: a full-width band scaled from the left, so only a transform changes. */}
+      {/* The part the key has passed: a full-width band scaled from the start edge, so only a transform changes. */}
       <motion.span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0.5 left-0.5 -z-1 w-[calc(100%-0.25rem)] origin-left rounded-[calc(var(--radius-control)-2px)] bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]"
+        className="pointer-events-none absolute inset-y-0.5 left-0.5 -z-1 w-[calc(100%-0.25rem)] origin-left rtl:origin-right rounded-[calc(var(--radius-control)-2px)] bg-[color-mix(in_oklab,var(--fg)_6%,transparent)]"
         style={{ scaleX: band }}
       />
       <span
@@ -70,7 +70,7 @@ export function ConfirmDeviceBody({ label, confirmedLabel, done, disabled, size,
         </motion.span>
         <span
           className={
-            "absolute right-2 size-1.5 shrink-0 rounded-pill forced-colors:border " +
+            "absolute end-2 size-1.5 shrink-0 rounded-pill forced-colors:border " +
             (done ? "bg-field-ink shadow-[0_0_6px_var(--field-ink)] forced-colors:bg-[Highlight]" : "bg-field-line forced-colors:bg-transparent")
           }
         />

@@ -17,6 +17,8 @@
  * - Phones: the table never makes the page scroll sideways. It keeps the width its content needs and scrolls inside its
  *   own region. When there is something to scroll, the region becomes a focusable group named by the caption, so the
  *   arrow keys scroll it. When there is not, it adds no tab stop.
+ * - The first column stays in place while the rest scroll sideways, on the region's ground, with a hairline at its end
+ *   once cells have passed under it.
  * - Sticky header: it sticks inside the region, so give the Table a max height (max-h-96) and the rows scroll under it.
  * - Sorting is a small, accessible step, not a data layer: the header says which way it is sorted and reports the
  *   press; you sort your rows and pass them back.
@@ -36,6 +38,7 @@ import { byWorld, useMaterial } from "@/motion";
 import { tableDeviceDress } from "@/worlds/device/table";
 import { tableHeatDress } from "@/worlds/heat/table";
 import { tableRackDress } from "@/worlds/rack/table";
+import { tablePlainDress } from "@/worlds/plain/table";
 import { tableFlatDress } from "@/worlds/flat/table";
 
 /** What a world dresses: the class strings each part of the table takes. Tailwind only builds classes it can read, so
@@ -49,6 +52,8 @@ export type TableDress = {
   row: string;
   /** A body cell: its rule, and whatever draws the row in it. */
   cell: string;
+  /** The ground of the held first column once the table is scrolled sideways, so cells pass under it. */
+  pinned: string;
   /** The color and weight of the row's name, and of every other cell. */
   primary: string;
   secondary: string;
@@ -80,6 +85,7 @@ const pressDress: TableDress = {
   cell:
     SLAT +
     " group-hover/row:before:shadow-[var(--highlight),var(--block-lift)] pointer-coarse:group-active/row:before:shadow-[var(--highlight),var(--block-lift)]",
+  pinned: "in-data-aside:bg-tray",
   primary: "text-fg font-title",
   secondary: "text-fg-subtle",
 };
@@ -161,6 +167,8 @@ function nextSort(sort: TableSort | null, column: string): TableSort | null {
 }
 
 const HEAD = "sticky top-0 z-10 h-control-md whitespace-nowrap";
+/* The first column stays put while the others scroll, with a hairline at its end once they pass under it. */
+const PIN = "sticky! left-0 in-data-aside:after:absolute in-data-aside:after:inset-y-0 in-data-aside:after:right-0 in-data-aside:after:w-px in-data-aside:after:bg-line forced-colors:in-data-aside:after:bg-[CanvasText]";
 
 /** A table of rows and columns, in its own scroll region. */
 export function Table<R extends TableRowData = TableRowData>({
@@ -177,8 +185,10 @@ export function Table<R extends TableRowData = TableRowData>({
   const [scrolls, setScrolls] = useState<boolean>();
   /* Rows are under the header only while the region is scrolled down, so only then must a see-through header cover them. */
   const [scrolled, setScrolled] = useState(false);
+  /* Cells are under the first column only while the region is scrolled sideways. */
+  const [aside, setAside] = useState(false);
   const material = useMaterial();
-  const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress });
+  const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress, plain: tablePlainDress });
 
   /* The region scrolls, and takes focus, only while there is something to scroll: a column that lands on part of a pixel
      would otherwise let a finger nudge a table that fits. Until it has been measured it can scroll, so nothing is cut off
@@ -189,6 +199,7 @@ export function Table<R extends TableRowData = TableRowData>({
     if (!el) return;
     setScrolls(el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1);
     setScrolled(el.scrollTop > 0);
+    setAside(el.scrollLeft > 0);
   }, []);
   useLayoutEffect(measure);
   useLayoutEffect(() => {
@@ -212,7 +223,8 @@ export function Table<R extends TableRowData = TableRowData>({
       data-body={material}
       data-depth-part="table"
       data-scrolled={scrolled ? "" : undefined}
-      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+      data-aside={aside ? "" : undefined}
+      onScroll={measure}
       {...(scrolls ? { role: "group", "aria-labelledby": captionId, tabIndex: 0 } : {})}
       className={"relative w-full " + (scrolls === false ? "overflow-hidden " : "overflow-auto ") + dress.region + " focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + className}
     >
@@ -222,9 +234,11 @@ export function Table<R extends TableRowData = TableRowData>({
         </caption>
         <thead>
           <tr>
-            {columns.map((column) => {
+            {columns.map((column, index) => {
               const align = column.numeric ? "text-right" : "text-left";
               const sorted = sort?.column === column.id ? sort.direction : "none";
+              /* Above the other headers, which the first one holds still against. */
+              const pin = index === 0 ? [PIN, dress.pinned, "z-20!"].join(" ") : "";
               const withFilter = (inner: ReactNode) => (
                 <div className={"flex h-control-md items-center " + (column.numeric ? "flex-row-reverse pl-2" : "pr-2")}>
                   <div className="min-w-0 flex-1">{inner}</div>
@@ -234,7 +248,7 @@ export function Table<R extends TableRowData = TableRowData>({
               if (!column.sortable) {
                 const text = column.filter ? <span className={"block px-4 " + align}>{column.label}</span> : column.label;
                 return (
-                  <th key={column.id} scope="col" className={[HEAD, dress.head, align, column.filter ? "p-0 text-fg-subtle" : "px-4 py-3 text-fg-subtle"].join(" ")}>
+                  <th key={column.id} scope="col" className={[HEAD, dress.head, pin, align, column.filter ? "p-0 text-fg-subtle" : "px-4 py-3 text-fg-subtle"].join(" ")}>
                     {column.filter ? withFilter(text) : text}
                   </th>
                 );
@@ -246,7 +260,7 @@ export function Table<R extends TableRowData = TableRowData>({
                   className={[
                     "group/sort flex h-control-md w-full cursor-pointer matter-press items-center gap-1 px-4",
                     /* Device writes every column name alike, sorted or not. */
-                    material === "device" ? "font-title" : "text-caption matter-legend",
+                    material === "device" ? "font-title" : material === "plain" ? "text-caption font-title" : "text-caption matter-legend",
                     /* Numbers sit flush right, so the icon goes to the left of the label to keep the label above the figures. */
                     column.numeric ? "flex-row-reverse" : "",
                     "[-webkit-tap-highlight-color:transparent]",
@@ -257,11 +271,11 @@ export function Table<R extends TableRowData = TableRowData>({
                 >
                   <span>{column.label}</span>
                   {/* Depth shows an arrow only on the sorted column; an unsorted one appears under the hand. */}
-                  <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100" />
+                  <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100 in-[[data-material=plain]]:pointer-fine:opacity-0 in-[[data-material=plain]]:group-hover/sort:opacity-100 in-[[data-material=plain]]:group-focus-visible/sort:opacity-100" />
                 </button>
               );
               return (
-                <th key={column.id} scope="col" aria-sort={sorted} className={[HEAD, dress.head, align, "p-0"].join(" ")}>
+                <th key={column.id} scope="col" aria-sort={sorted} className={[HEAD, dress.head, pin, align, "p-0"].join(" ")}>
                   {column.filter ? withFilter(button) : button}
                 </th>
               );
@@ -284,7 +298,7 @@ export function Table<R extends TableRowData = TableRowData>({
                   "h-control-md px-4 py-3 align-middle font-normal whitespace-nowrap",
                   dress.cell,
                   column.numeric ? "text-right text-small font-normal tabular-nums" : "text-left text-small",
-                  name ? dress.primary : dress.secondary,
+                  name ? [dress.primary, PIN, dress.pinned, "z-1"].join(" ") : dress.secondary,
                 ].join(" ");
                 const inner =
                   name && onRowAction ? (
@@ -303,7 +317,7 @@ export function Table<R extends TableRowData = TableRowData>({
                     {inner}
                   </th>
                 ) : (
-                  <td key={column.id} className={cls}>
+                  <td key={column.id} data-sorted={sort?.column === column.id ? "" : undefined} className={cls}>
                     {inner}
                   </td>
                 );

@@ -14,9 +14,9 @@ export const meta: PageMeta = {
   group: "Agents",
   verbs: ["watch", "press"],
   summary:
-    "A crew of agents. What needs you goes first, on the paper itself: its question and its own Deny and Allow. Two or more asking stack, oldest first, and only the first Allow is the primary. Everyone else folds into one grey line (\"Three others working\") that opens to quiet rows, and with nothing asking the whole crew is one line (\"Four agents working\"). No times. The bar worlds also draw how far along each agent is.",
+    "A crew of agents. What needs you goes first, with no fill: its question and its own Deny and Allow. Two or more asking stack, oldest first, and only the first Allow is the primary. Everyone else folds into one grey line (\"Three others working\") that opens to quiet rows, and with nothing asking the whole crew is one line (\"Four agents working\"). No times, no bars and no figures.",
   tiers: ["instant", "responsive"],
-  mechanism: "Nothing moves at rest. The fold opens on the responsive tier, and the working mark moves only on an agent that is working. A press follows the world's press tokens on the instant tier.",
+  mechanism: "Nothing moves at rest. In Depth and Matte the fold opens on the responsive tier; elsewhere it opens at once. A press follows the world's press tokens on the instant tier.",
 };
 
 export const docs: PageDocs = {
@@ -26,7 +26,7 @@ export const docs: PageDocs = {
 
 <ParallelAgents
   agents={[
-    { name: "Tester", hue: "bubblegum", state: "waiting", question: "wants to run a migration" },
+    { name: "Tester", hue: "bubblegum", state: "waiting", question: "wants to run npm run db:migrate" },
     { name: "Builder", hue: "violet", state: "working", line: "Running tests" },
   ]}
   onAnswer={(agent, answer) => {}}
@@ -39,7 +39,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Each agent that asks is a group named for its question, and its buttons say whose they are (\"Allow Tester\").",
-    "The fold is a button with aria-expanded. Each state is an icon and also text for a screen reader, so colour never says it alone.",
+    "The fold is a button with aria-expanded. Each state is an icon and also text for a screen reader, so color never says it alone.",
     "A decision, and an agent that finishes or fails, is announced once in a polite status.",
   ],
 };
@@ -47,13 +47,13 @@ export const docs: PageDocs = {
 const START: CrewRow[] = [
   { ...SCOUT, state: "done", line: "Wrote the release notes" },
   { ...BUILDER, state: "working", line: "Running tests" },
-  { ...TESTER, state: "waiting", question: "wants to run a migration" },
+  { ...TESTER, state: "waiting", question: "wants to run npm run db:migrate", touches: "Checkout database, in production" },
   { ...DOCS, state: "queued", line: "Queued" },
 ];
 
 const TWO_ASK: CrewRow[] = [
-  { ...TESTER, state: "waiting", question: "wants to run a migration" },
-  { ...BUILDER, state: "waiting", question: "wants to push to main" },
+  { ...TESTER, state: "waiting", question: "wants to run npm run db:migrate", touches: "Checkout database, in production" },
+  { ...BUILDER, state: "waiting", question: "wants to push to main", touches: "Halo site, for everyone" },
   { ...SCOUT, state: "working", line: "Reading the Stripe docs" },
   { ...DOCS, state: "working", line: "Updating the README" },
 ];
@@ -106,7 +106,7 @@ function CrewDemo() {
 export default function ParallelAgentsPage() {
   return (
     <Page meta={meta} docs={docs} tile={<CrewDemo />}>
-      <Stage title="Needs you, then the rest" tier="instant" code="AnswerDemo" caption="Tester asks first, on the paper, with its own Deny and Allow. The other three fold into one grey line; open it to see them. Allow Tester and it joins them, and focus goes to that line.">
+      <Stage title="Needs you, then the rest" tier="instant" code="AnswerDemo" caption="Tester asks first, with its own Deny and Allow. The other three fold into one grey line; open it to see them. Allow Tester and it joins them, and focus goes to that line.">
         <AnswerDemo />
       </Stage>
 
@@ -118,7 +118,7 @@ export default function ParallelAgentsPage() {
         <RestDemo />
       </Stage>
 
-      <Stage title="One agent is one row" tier="instant" code="RowDemo" caption="A loader is the working state of a row: the mark moves while it works, and the words say what it is doing.">
+      <Stage title="One agent is one row" tier="instant" code="RowDemo" caption="A loader is the working state of a row: its mark says it is at work, and the words say what it is doing.">
         <RowDemo />
       </Stage>
 

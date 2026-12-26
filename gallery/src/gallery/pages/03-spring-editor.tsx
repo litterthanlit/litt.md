@@ -32,7 +32,6 @@ const [enter, setEnter] = useState<Spring>(dial.expressive);
   label="Toast entrance"
   value={enter}
   onValueChange={setEnter}
-  onValueCommit={(s) => saveSpring(s)}
   tier="expressive"
   defaultMark={dial.expressive}
 />
@@ -87,7 +86,7 @@ function ToastPreview({ spring, run }: { spring: Spring; run: number }) {
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? still : own}
-      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
+      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
     >
       <CheckCircleIcon className="shrink-0 text-success-mark" />
       <p className="text-small text-fg">Invoice sent to Atelier Nord.</p>
@@ -101,7 +100,7 @@ function ToastSpringDemo() {
   const [spring, setSpring] = useState<Spring>(BOUNCY);
   const [run, setRun] = useState(0);
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)] gap-6">
       <ToastPreview spring={spring} run={run} />
       <SpringEditor
         label="Toast entrance"
@@ -114,7 +113,7 @@ function ToastSpringDemo() {
         preview={false}
       />
       <div className="flex justify-start">
-        <Button size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
+        <Button className="h-auto min-h-control-sm max-w-full whitespace-normal py-1" size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
           Back to Matter UI's spring
         </Button>
       </div>
@@ -164,7 +163,7 @@ function ExportNoticePreview({ spring, run }: { spring: Spring; run: number }) {
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? still : own}
-      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
+      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
     >
       <CheckCircleIcon className="shrink-0 text-fg" />
       <p className="text-small text-fg">take_04.wav exported to card A.</p>
@@ -178,7 +177,7 @@ function ExportNoticeSpringDemo() {
   const [spring, setSpring] = useState<Spring>(BOUNCY);
   const [run, setRun] = useState(0);
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)] gap-6">
       <ExportNoticePreview spring={spring} run={run} />
       <SpringEditor
         label="Export notice"
@@ -191,7 +190,7 @@ function ExportNoticeSpringDemo() {
         preview={false}
       />
       <div className="flex justify-start">
-        <Button size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
+        <Button className="h-auto min-h-control-sm max-w-full whitespace-normal py-1" size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
           Back to Matter UI's spring
         </Button>
       </div>
@@ -239,7 +238,7 @@ function SentNotePreview({ spring, run }: { spring: Spring; run: number }) {
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? still : own}
-      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
+      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
     >
       <CheckCircleIcon className="shrink-0 text-success-mark" />
       <p className="text-small text-fg">Issue 14 went out to 412 subscribers.</p>
@@ -253,7 +252,7 @@ function SentNoteSpringDemo() {
   const [spring, setSpring] = useState<Spring>(BOUNCY);
   const [run, setRun] = useState(0);
   return (
-    <div className="grid w-full max-w-sm gap-6">
+    <div className="grid w-full max-w-sm grid-cols-[minmax(0,1fr)] gap-6">
       <SentNotePreview spring={spring} run={run} />
       <SpringEditor
         label="Sent note"
@@ -266,7 +265,7 @@ function SentNoteSpringDemo() {
         preview={false}
       />
       <div className="flex justify-start">
-        <Button size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
+        <Button className="h-auto min-h-control-sm max-w-full whitespace-normal py-1" size="sm" variant="secondary" disabled={spring.time === home.time && spring.bounce === home.bounce} onClick={() => { setSpring(home); setRun((r) => r + 1); }}>
           Back to Matter UI's spring
         </Button>
       </div>
@@ -332,7 +331,7 @@ export default function SpringEditorPage() {
         <DisabledDemo />
       </Stage>
 
-      <TryIt of="SpringEditor" component={SpringEditor} props={{ label: "Card entrance", defaultValue: CARD }} />
+      <TryIt lead={false} of="SpringEditor" component={SpringEditor} props={{ label: "Card entrance", defaultValue: CARD }} />
     </Page>
   );
 }

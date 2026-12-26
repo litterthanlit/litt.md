@@ -33,6 +33,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { routes } from "./routes.mjs";
+import { watchTabs } from "./watch-tabs.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -128,24 +129,16 @@ const CONTENT = 'pre, code, section[aria-labelledby="props"]';
  * Pages whose words are not yet the world's: the page, the words and why. Each prints; one that stops happening fails,
  * so take it out when the words are fixed. What is left waits on Nick or on another plan's step.
  */
-const NAME =
-  "the part is called Glass header, and its page says what glass does: whether a world without glass renames it, or says the bar is its own, is Nick's call";
 const TUNE = "the demo names Matter UI's radius scale, whose last step is the pill";
 const k = (page, words, why) => ({ page, words, why });
 const KNOWN = [
-  ...["rack", "heat", "plain"].flatMap((w) => [
-    k(`${w}/header`, ["glass"], NAME),
-    k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name" + (w === "rack" ? ", and the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)" : "")),
-  ]),
-  k("matte/header", ["glass"], NAME),
-  k("matte/components", ["glass"], NAME + "; the gallery view lists it by name"),
   ...["device", "rack", "heat"].map((w) => k(`${w}/tune`, ["pill"], TUNE)),
   /* Plain's words are Nick's (matter-principles.md, Plain: nothing changes without asking): each page below waits on its
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain
      page, or another world named on one the draft does not cover, fails. When a row lands, its entry goes. */
   ...Object.entries({
     "plain": ["cast", "sinks", "fades", "another world"],
-    "plain/about": ["slides", "cast"],
+    "plain/about": ["slides"],
     "plain/app-shell": ["rises", "expressive"],
     "plain/button": ["cast", "sinks", "fades", "another world"],
     "plain/carousel": ["slides"],
@@ -153,7 +146,6 @@ const KNOWN = [
     "plain/date-picker": ["slides"],
     "plain/dialog": ["fades", "expressive", "rises", "settles"],
     "plain/file-changes": ["settles", "fades"],
-    "plain/inspector": ["settles"],
     "plain/lightbox": ["rises", "settles", "expressive"],
     "plain/media": ["fades"],
     "plain/message": ["fades"],
@@ -229,7 +221,7 @@ function read(content) {
   return out;
 }
 
-const browser = await chromium.launch();
+const browser = watchTabs(await chromium.launch());
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: "dark", reducedMotion: "reduce" });
 /* What the self-test puts back: each world's list catches some of it (glass, raised, the tray, the cast, a readout for Flat, or another world named). */
 const INJECTED = "A glass dropdown whose raised block sinks into its tray and tightens its cast under a readout, as in Depth and in Device.";

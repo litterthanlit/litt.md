@@ -16,7 +16,7 @@ import type { CodeInputBodyProps } from "@/components/code-input";
 /** Rack, the cells: a light box in a line each, the current one outlined in the ink. */
 export function CodeInputRackBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div aria-hidden="true" data-body="rack" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="rack" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
@@ -32,8 +32,10 @@ export function CodeInputRackBody({ length, code, at, focused, disabled, error, 
         return (
           <span
             key={i}
+            data-current={current || undefined}
+            data-error-cell={error || undefined}
             className={
-              "grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control text-h1 font-label tabular-nums " +
+              "matter-edge grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control text-h1 font-label tabular-nums " +
               "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border " +
               (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
               " " +
@@ -47,7 +49,7 @@ export function CodeInputRackBody({ length, code, at, focused, disabled, error, 
                   "px-1 leading-7 " +
                   /* status-ok: the field's verified state */
                   (verified ? "text-success " : "") +
-                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
+                  (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
                 }
               >
                 {char}
