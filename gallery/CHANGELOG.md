@@ -6,6 +6,7 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `matter`, `flat-matter`, `depth-composer`, `depth-context`, `depth-handoff`, `depth-image-export`, `depth-parallel`, `depth-permission`, `depth-review`, `depth-rewind`, `depth-sequence`, `depth-thinking`: Depth's paper, ink, fields and light keep their night colors in an installed app.
 - **changed** `pad`: In Depth, the thumb is the slider's glass bead, and it squeezes while held.
 - **changed** `step-sequencer`, `flat-step-sequencer`: In Depth, set steps are blue glass; hover floats a step and a press shrinks it.
 - **fixed** `agent-mark`: In Depth, a working agent's mark no longer fades below two thirds strength.

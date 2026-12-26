@@ -88,7 +88,7 @@
 [data-material="flat"][data-material] {
   --surface-1: var(--flat-study-paper);
   --block: var(--surface-1);
-  --cut: light-dark(var(--flat-well-ground), var(--surface-1));
+  --cut: var(--flat-cut-paper);
   --slot: var(--cut);
-  --line-control: light-dark(var(--flat-line-control), color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%));
+  --line-control: var(--flat-line-paper);
 }

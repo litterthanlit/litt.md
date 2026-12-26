@@ -415,6 +415,27 @@
   --flat-ground: var(--flat-surface-1);
   --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-surface-1);
+  /* Depth's paper, ink and light, day and night. They are tokens, not light-dark(): an installed app sets no color-scheme. */
+  --flat-edge: rgb(0 0 0 / 6%); /* the hairline round a panel */
+  --flat-study-filters: #e5e6eb;
+  --flat-study-selected: white;
+  --flat-study-photo-edge: oklch(0 0 0 / .1);
+  --flat-study-ground: var(--flat-ground);
+  --flat-study-paper: #fff;
+  --flat-study-well: var(--flat-well-ground);
+  --flat-study-ink: #202024;
+  --flat-study-muted: #595a61;
+  --flat-study-progress: #1364db;
+  --flat-study-track: #d5d7de;
+  --flat-light-rim: rgb(40 108 240 / 62%); /* the light that follows the finger: by day a white light cannot be seen on white glass, so it is a cool one */
+  --flat-light-sheen: rgb(40 108 240 / 7%);
+  --flat-light-sheen-card: transparent; /* a card is a face of paper: by day any sheen across it reads as a patch of color behind its words */
+  --flat-cut: var(--flat-well-ground); /* what is cut into the page, into a raised card, and into the study paper */
+  --flat-cut-raised: var(--flat-well-ground);
+  --flat-cut-paper: var(--flat-well-ground);
+  --flat-line-paper: var(--flat-line-control); /* a control's outline on the study paper, a touch lighter by night to stay clear of it */
+  --flat-bead-ink: var(--flat-study-ink); /* a mark on the glass bead */
+  --flat-firm: var(--flat-study-ink); /* a step's firmer edge under a pointer; night needs none */
   /* Matte keeps its own ground and paper. */
   --matte-flat-ground: var(--flat-surface-2);
   --matte-flat-paper: var(--flat-surface-1);
@@ -1136,6 +1157,26 @@
   --flat-ground: var(--flat-surface-2);
   --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-canvas);
+  --flat-edge: rgb(255 255 255 / 8%);
+  --flat-study-filters: #28282e;
+  --flat-study-selected: #494950;
+  --flat-study-photo-edge: oklch(1 0 0 / .1);
+  --flat-study-ground: #121214;
+  --flat-study-paper: #202023;
+  --flat-study-well: #303035;
+  --flat-study-ink: #f8f8fa;
+  --flat-study-muted: #bcbcc4;
+  --flat-study-progress: #72aeff;
+  --flat-study-track: #505057;
+  --flat-light-rim: rgb(255 255 255 / 55%);
+  --flat-light-sheen: rgb(255 255 255 / 7%);
+  --flat-light-sheen-card: rgb(255 255 255 / 7%);
+  --flat-cut: var(--flat-paper);
+  --flat-cut-raised: var(--flat-surface-3);
+  --flat-cut-paper: var(--flat-study-paper);
+  --flat-line-paper: color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%);
+  --flat-bead-ink: var(--flat-paper);
+  --flat-firm: transparent;
   /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
   --matte-flat-ground: var(--flat-canvas);
   --matte-flat-paper: var(--flat-surface-2);
@@ -1766,6 +1807,26 @@
     --flat-ground: var(--flat-surface-2);
     --flat-well-ground: var(--flat-surface-2);
     --flat-paper: var(--flat-canvas);
+    --flat-edge: rgb(255 255 255 / 8%);
+    --flat-study-filters: #28282e;
+    --flat-study-selected: #494950;
+    --flat-study-photo-edge: oklch(1 0 0 / .1);
+    --flat-study-ground: #121214;
+    --flat-study-paper: #202023;
+    --flat-study-well: #303035;
+    --flat-study-ink: #f8f8fa;
+    --flat-study-muted: #bcbcc4;
+    --flat-study-progress: #72aeff;
+    --flat-study-track: #505057;
+    --flat-light-rim: rgb(255 255 255 / 55%);
+    --flat-light-sheen: rgb(255 255 255 / 7%);
+    --flat-light-sheen-card: rgb(255 255 255 / 7%);
+    --flat-cut: var(--flat-paper);
+    --flat-cut-raised: var(--flat-surface-3);
+    --flat-cut-paper: var(--flat-study-paper);
+    --flat-line-paper: color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%);
+    --flat-bead-ink: var(--flat-paper);
+    --flat-firm: transparent;
     /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
     --matte-flat-ground: var(--flat-canvas);
     --matte-flat-paper: var(--flat-surface-2);
@@ -2396,7 +2457,6 @@
   --flat-action-fg: #fff;
   --flat-decision-size: 1.3125rem;
   --flat-panel-radius: 16px;
-  --flat-edge: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
   --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
       0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
   --well: var(--flat-well-ground);
@@ -2461,7 +2521,7 @@
   /* No frame around a group (rule 2): a tray is the place, and only a control that is off keeps an edge. */
   --tray-shade: inset 0 0 0 0 transparent;
   /* Fields and tracks sit in wells. Blocks stay on paper. */
-  --cut: light-dark(var(--flat-well-ground), var(--surface-1));
+  --cut: var(--flat-cut);
   --field: var(--cut);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--surface-1);
@@ -4198,7 +4258,7 @@ textarea { border-radius: var(--radius-control); }
   [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
   :is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
     --block: var(--surface-3);
-    --cut: light-dark(var(--flat-well-ground), var(--surface-3));
+    --cut: var(--flat-cut-raised);
     --slot: var(--cut);
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
   }
@@ -4545,9 +4605,6 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
   --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
   --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
-  --flat-study-filters: light-dark(#e5e6eb,#28282e);
-  --flat-study-selected: light-dark(white,#494950);
-  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
   --flat-study-icon-shadow: rgb(0 0 0 / .13);
   --flat-study-folder-shadow: rgb(0 95 255 / .16);
   --flat-study-note-1: #ff6138;
@@ -4558,22 +4615,10 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-note-6: #248aff;
   --flat-study-note-7: #685eff;
   --flat-study-note-8: #af59ee;
-  --flat-study-ground: light-dark(var(--flat-ground), #121214);
-  --flat-study-paper: light-dark(#fff, #202023);
   --flat-frost: color-mix(in oklab, var(--flat-study-paper) 74%, transparent);
-  --flat-study-well: light-dark(var(--flat-well-ground), #303035);
-  --flat-study-ink: light-dark(#202024, #f8f8fa);
-  --flat-study-muted: light-dark(#595a61, #bcbcc4);
-  --flat-study-progress: light-dark(#1364db, #72aeff);
-  --flat-study-track: light-dark(#d5d7de, #505057);
   --flat-study-thumb: linear-gradient(white, #f2f3f6);
-  /* The light that follows the finger (below). By day a white light cannot be seen on white glass, so it is a cool
-     one; the blue glass takes white in both themes. */
-  --flat-light-rim: light-dark(rgb(40 108 240 / 62%), rgb(255 255 255 / 55%));
-  --flat-light-sheen: light-dark(rgb(40 108 240 / 7%), rgb(255 255 255 / 7%));
+  /* The light that follows the finger is white on the blue glass, day and night. */
   --flat-light-rim-on-blue: rgb(255 255 255 / 90%);
-  /* A card is a face of paper: by day any sheen across it reads as a patch of colour behind its words. */
-  --flat-light-sheen-card: light-dark(transparent, rgb(255 255 255 / 7%));
 }
 
 /* Depth's light that follows the finger (motion/light.tsx draws the layer and writes --lit-x, --lit-y and --lit-on).

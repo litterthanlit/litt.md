@@ -107,7 +107,7 @@
     [data-depth-bead] {
       background: var(--flat-bead);
       box-shadow: var(--flat-bead-lift);
-      color: light-dark(var(--flat-study-ink), var(--flat-paper));
+      color: var(--flat-bead-ink);
     }
 
     [data-depth-part="copy"] {
