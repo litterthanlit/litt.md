@@ -28,7 +28,7 @@ const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
 ];
 /* Narrower, Device's Select cuts its word, Heat's Segmented its second one and Depth's stacks. `zoom` draws a part at the
    headline's size on a wide screen. */
-const WORD = "flex w-32 items-center *:w-full lg:[zoom:1.25] xl:[zoom:1.35]";
+const WORD = "flex w-32 items-center *:w-full xl:[zoom:1.1]";
 const STEP_MS = 3200;
 
 function Merge() {
@@ -60,14 +60,14 @@ export function HomeHeadline({ world }: { world: Material }) {
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-4 sm:gap-y-8 sm:pt-10 sm:pb-2 lg:pt-12">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-4 pb-3 sm:gap-y-8 sm:pt-12 sm:pb-14 lg:pt-14 lg:pb-20">
       {/* Pause stands on the headline's line where there is room. On a phone it takes the room beside the part, and between
           the two it sits above the line's end, so it never takes a row of its own. */}
-      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-xl:[&>button]:absolute max-xl:[&>button]:right-0 max-sm:[&>button]:top-4 sm:max-xl:[&>button]:-top-8">
+      <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-lg:[&>button]:absolute max-lg:[&>button]:right-0 max-sm:[&>button]:top-4 sm:max-lg:[&>button]:-top-8">
         <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] gap-y-1.5 text-fg outline-none">
           <span className="flex items-center gap-x-[0.28em]">
             <span>Every</span>
-            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 items-center font-sans text-body tracking-normal xl:h-24">
+            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 items-center font-sans text-body tracking-normal xl:h-16">
               {Gone && (
                 <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute inset-0 flex items-center">
                   <span className={WORD}>
