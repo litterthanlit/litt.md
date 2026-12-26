@@ -43,6 +43,9 @@ Every page fits a phone with text at 200%, and forms work with a password manage
 - **fixed** `matter`, `rack-matter`: In Rack, BookingCalendar's Change time keeps its full 44px height.
 - **changed** `date-picker`, `matte-date-picker`: In Matte, BookingCalendar's time keys take Book's corner.
 - **changed** `memory-bank`, `device-memory-bank`: A muted rule is plain grey and is no longer crossed out.
+- **fixed** `file-changes`, `press-file-changes`, `plain-file-changes`, `rack-file-changes`, `heat-file-changes`: With large text, the counts and Keep all and Undo all wrap instead of running off the side.
+- **fixed** `rule-builder`, `press-rule-builder`, `flat-rule-builder`, `device-rule-builder`, `plain-rule-builder`, `rack-rule-builder`, `heat-rule-builder`, `matte-rule-builder`: With large text, Add condition and Add group wrap their words instead of running off the side.
+- **fixed** `matter`, `plain-matter`: In Plain, with large text on a phone, a rule's handle and cross stand on a line above its words, so the words no longer overlap.
 - **fixed** `context-meter`, `step-sequencer`, `dashboard`, `flat-dashboard`: In Depth, rows wrap with large text.
 
 ## 2027-03-19 · Matte in a new app

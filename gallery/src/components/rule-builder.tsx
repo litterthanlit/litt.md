@@ -951,7 +951,7 @@ function Item({ node, group, index, depth, reorder }: { node: RuleBuilderNode; g
 
 /** A group's join, its rows on the rail, and its Add buttons. */
 /* In large text a button that no longer fits its place wraps its words rather than pushing the page wide. */
-const LONG = "h-auto min-h-control-sm max-w-full whitespace-normal py-1 pointer-coarse:min-h-control-md";
+const LONG = "h-auto! min-h-control-sm max-w-full whitespace-normal! py-1 pointer-coarse:min-h-control-md";
 
 function GroupBody({ group, depth }: { group: RuleBuilderGroup; depth: number }) {
   const b = useBuilder();
