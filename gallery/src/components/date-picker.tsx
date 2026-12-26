@@ -1403,7 +1403,7 @@ export function BookingCalendar({
                           onClick={() => pickSlot(s)}
                           className={
                             "matter-target relative flex cursor-pointer items-center justify-center px-2 text-small font-label tabular-nums " +
-                            (press ? "h-control-md rounded-control " : "h-9 rounded-pill in-[[data-material=device]]:rounded-control in-[[data-material=heat]]:rounded-control ") +
+                            (press ? "h-control-md rounded-control " : "h-9 rounded-pill in-[[data-material=device]]:rounded-control in-[[data-material=heat]]:rounded-control in-[[data-material=matte]]:rounded-control ") +
                             "matter-press " +
                             "@md:px-4 focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                             (press

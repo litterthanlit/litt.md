@@ -172,7 +172,7 @@
     },
     "date-picker": {
       "version": "2027.03.20",
-      "hash": "e261f7f588ac587a"
+      "hash": "b071dbbf52f74553"
     },
     "deployment": {
       "version": "2027.03.19",
@@ -376,7 +376,7 @@
     },
     "device-date-picker": {
       "version": "2027.03.20",
-      "hash": "287d6e30ab59048a"
+      "hash": "c60bc2f613cb115c"
     },
     "device-deployment": {
       "version": "2027.03.19",
@@ -896,7 +896,7 @@
     },
     "flat-date-picker": {
       "version": "2027.03.20",
-      "hash": "287d6e30ab59048a"
+      "hash": "c60bc2f613cb115c"
     },
     "flat-deployment": {
       "version": "2027.03.19",
@@ -1404,7 +1404,7 @@
     },
     "heat-date-picker": {
       "version": "2027.03.20",
-      "hash": "f3a9e470df0f3aa3"
+      "hash": "aa2642d25d7bc7eb"
     },
     "heat-deployment": {
       "version": "2027.03.19",
@@ -1908,7 +1908,7 @@
     },
     "matte-date-picker": {
       "version": "2027.03.20",
-      "hash": "81a410d91df35d69"
+      "hash": "1d5b7941cd2ca229"
     },
     "matte-deployment": {
       "version": "2027.03.19",
@@ -2400,7 +2400,7 @@
     },
     "plain-date-picker": {
       "version": "2027.03.20",
-      "hash": "c9cbfe412ddee230"
+      "hash": "5c2c7ef3f4b976e5"
     },
     "plain-deployment": {
       "version": "2027.03.19",
@@ -2852,7 +2852,7 @@
     },
     "press-date-picker": {
       "version": "2027.03.20",
-      "hash": "287d6e30ab59048a"
+      "hash": "c60bc2f613cb115c"
     },
     "press-deployment": {
       "version": "2027.03.19",
@@ -3328,7 +3328,7 @@
     },
     "rack-date-picker": {
       "version": "2027.03.20",
-      "hash": "287d6e30ab59048a"
+      "hash": "c60bc2f613cb115c"
     },
     "rack-deployment": {
       "version": "2027.03.19",

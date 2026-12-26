@@ -32,6 +32,7 @@ Every page fits a phone with text at 200%, and forms work with a password manage
 - **fixed** `chart`, `range-chart`, `flat-range-chart`, `plan`, `rack-plan`, `date-picker`, `avatar`, `combobox`, `switch`, `press-avatar`, `press-range-chart`, `flat-avatar`, `device-avatar`, `device-range-chart`, `plain-avatar`, `plain-range-chart`, `rack-avatar`, `rack-range-chart`, `heat-avatar`, `heat-range-chart`, `matte-avatar`, `matte-range-chart`: With text at 200%, a chart, a calendar and long rows stay inside their column.
 - **fixed** `date-picker`, `heat-date-picker`: In Heat, BookingCalendar's day and time keys are square, like Book.
 - **fixed** `matter`, `rack-matter`: In Rack, BookingCalendar's Change time keeps its full 44px height.
+- **changed** `date-picker`, `matte-date-picker`: In Matte, BookingCalendar's time keys take Book's corner.
 - **changed** `memory-bank`, `device-memory-bank`: A muted rule is plain grey and is no longer crossed out.
 - **fixed** `context-meter`, `step-sequencer`, `dashboard`, `flat-dashboard`: In Depth, rows wrap with large text.
 
