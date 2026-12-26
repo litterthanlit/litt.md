@@ -194,8 +194,8 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
 
   return (
     <div ref={root} data-body="flat" data-depth-part="step-sequencer" role="group" aria-label={typeof title === "string" ? title : "Step sequencer"} className={"w-full max-w-xl min-w-0 " + className}>
-      <div className="matter-paper grid gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
-        <div className="flex items-center gap-2">
+      <div className="matter-paper grid grid-cols-[minmax(0,1fr)] gap-3 rounded-surface bg-surface-1 p-4 text-fg select-none forced-colors:border sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="slider"
             tabIndex={0}
@@ -271,7 +271,7 @@ export function StepSequencerFlatBody({ title = "Step sequencer", bpm: initialBp
         </div>
 
         {paged && (
-          <div className="flex items-center justify-end gap-1">
+          <div className="flex flex-wrap items-center justify-end gap-1">
             <span aria-hidden="true" className="me-auto text-small text-fg-muted tabular-nums">
               {playing ? `Bar ${Math.max(1, head.bar)}, beat ${(Math.max(0, lit) >> 2) + 1}` : "Stopped"}
             </span>

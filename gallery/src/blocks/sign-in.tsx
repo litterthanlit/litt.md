@@ -5,7 +5,8 @@
  * The wordmark at the top, then one left-aligned column: a title in two inks, email and password, Sign in, and a
  * second way in under a hairline. In Matte the form sits on one white sheet. From 1024 up a quiet column beside it says what is new. Every state is designed: an
  * empty or wrong field says so under itself and takes focus, an answer from the server shows in a callout above the
- * fields, and Sign in shows its loading state while it waits. Sign in is the one accent fill.
+ * fields, and Sign in shows its loading state while it waits. Sign in is the one accent fill. Once signed in, focus
+ * moves to the words that say so.
  *
  * Under Matte it is a page of its own (worlds/matte/sign-in.tsx): a greeting, the form on a white card and two quiet
  * ways out under it, with no news column. The checks, the call and where focus goes are the ones here.
@@ -81,7 +82,11 @@ export function useSignIn() {
   const [signedIn, setSignedIn] = useState(false);
   const alive = useRef(true);
 
-  useEffect(() => () => void (alive.current = false), []);
+  /* Set on the way in too: StrictMode runs the cleanup and then the effect again. */
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
   /* Two fields are too few for a summary. Once the errors have rendered, focus the first invalid field. */
   useEffect(() => {
     if (failed) focusFirstInvalid(form.current);
@@ -111,6 +116,19 @@ export function useSignIn() {
   return { form, fields, errors, refused, busy, signedIn, change, submit };
 }
 
+/** What takes the form's place. The form leaves with the focused control in it, so focus comes here, unless it has gone elsewhere. */
+export function SignedIn() {
+  const said = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) said.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div ref={said} tabIndex={-1} role="group" aria-label="Signed in" className="outline-none">
+      <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
+    </div>
+  );
+}
+
 /* ----------------------------------------------------------------- the screen */
 
 function SignInPage() {
@@ -134,13 +152,14 @@ function SignInPage() {
           </div>
 
           {signedIn ? (
-            <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
+            <SignedIn />
           ) : (
-            <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid grid-cols-[minmax(0,1fr)] gap-6">
+            <form ref={form} method="post" noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid grid-cols-[minmax(0,1fr)] gap-6">
               {refused && <Callout tone="danger" title="Could not sign in">{refused}</Callout>}
               <TextField
                 label="Email"
                 type="email"
+                name="email"
                 inputMode="email"
                 autoComplete="email"
                 value={fields.email}
@@ -151,6 +170,7 @@ function SignInPage() {
                 <TextField
                   label="Password"
                   type="password"
+                  name="password"
                   autoComplete="current-password"
                   value={fields.password}
                   error={errors.password}

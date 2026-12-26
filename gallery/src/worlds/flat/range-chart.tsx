@@ -22,7 +22,7 @@ export const rangeChartFlatDress: RangeChartDress = {
   },
   rail: "h-3.5 rounded-pill bg-(image:--flat-channel) shadow-(--flat-channel-well)",
   fill: "bg-(image:--flat-light) shadow-(--flat-light-edge)",
-  cap: { box: "size-7", face: BEAD + " transition-[scale] duration-(--dur-instant) ease-matter", held: BEAD + " scale-85 transition-[scale] duration-(--dur-instant) ease-matter" },
+  cap: { box: "size-[min(1.75rem,28px)]", face: BEAD + " transition-[scale] duration-(--dur-instant) ease-matter", held: BEAD + " scale-85 transition-[scale] duration-(--dur-instant) ease-matter" },
   grip: "bg-transparent",
   tip: "whitespace-nowrap rounded-pill bg-(--flat-float-tint-solid) shadow-[var(--flat-float-ring),var(--flat-float-cast)] forced-colors:border",
   guide: "hidden",

@@ -219,7 +219,7 @@ function PageBar({ children }: { children: ReactNode }) {
     <div
       ref={bar}
       data-under={under || undefined}
-      className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-3 rounded-none px-gutter in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:shadow-[0_var(--matte-ring-w)_0_var(--line)]!"
+      className="matter-glass sticky top-0 z-10 flex h-(--header-h) items-center gap-0 rounded-none px-gutter in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:shadow-[0_var(--matte-ring-w)_0_var(--line)]!"
     >
       {children}
     </div>
@@ -257,7 +257,7 @@ function GlassBarDemo() {
             size="sm"
             variant="ghost"
             aria-label="Share settings"
-            className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
+            className="pointer-coarse:-mr-2 pointer-coarse:h-control-md pointer-coarse:w-control-md"
            />
         </PageBar>
         <SettingsPage />
@@ -378,7 +378,7 @@ function TakeBarDemo() {
             size="sm"
             variant="ghost"
             aria-label="Share take"
-            className="pointer-coarse:h-control-md pointer-coarse:w-control-md"
+            className="pointer-coarse:-mr-2 pointer-coarse:h-control-md pointer-coarse:w-control-md"
            />
         </PageBar>
         <TakePage />

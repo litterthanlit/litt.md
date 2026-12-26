@@ -82,7 +82,7 @@ export function ParallelAgentsPlainBody({ roster, className = "" }: ParallelAgen
             </span>
           </div>
           {answerable && (
-            <div className="flex gap-7 ps-9">
+            <div className="flex flex-wrap gap-x-7 ps-9">
               <Button size="md" variant={i === 0 ? "primary" : "secondary"} type="button" icon={<CheckIcon />} aria-label={`Allow ${crewLabel(a)}`} onClick={() => answer(a, "allow")}>
                 Allow
               </Button>

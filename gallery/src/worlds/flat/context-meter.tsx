@@ -76,7 +76,7 @@ export function ContextMeterFlatBody({ title, sources, limit, share, nearly, onC
   let from = 0;
   return (
     <div role="group" aria-label={title} data-body="flat" data-depth-part="context-meter" className={"group flex w-full max-w-lg min-w-0 flex-wrap items-center justify-center gap-x-10 gap-y-4 text-fg " + className}>
-      <div className="relative grid size-60 shrink-0 place-items-center">
+      <div className="relative grid aspect-square w-60 max-w-full shrink-0 place-items-center">
         <svg data-hook="ring" aria-hidden="true" viewBox="0 0 240 240" className="absolute inset-0 size-full">
           {/* Turned in here, not on the svg, so its shadow still falls down. */}
           <g transform="rotate(-90 120 120)">

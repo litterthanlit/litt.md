@@ -19,7 +19,7 @@ import type { SliderBodyProps } from "@/components/slider";
 import { useSound } from "@/motion/sound";
 
 const rootLook =
-  "group relative block h-control-md w-full cursor-grab touch-pan-y select-none " +
+  "rtl:-scale-x-100 group relative block h-control-md w-full cursor-grab touch-pan-y select-none " +
   "[--sl-pad:17px] pl-(--sl-pad) data-held:cursor-grabbing data-disabled:cursor-not-allowed forced-colors:border";
 /* The well: 16px tall, 12px down, past the cap's travel by its half width and a 3px lip, at the control radius (a pill at most). */
 export const DEVICE_WELL =

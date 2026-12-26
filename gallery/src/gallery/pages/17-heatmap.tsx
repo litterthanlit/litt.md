@@ -416,7 +416,7 @@ function ReadsWeekDemo() {
 function NotesYearDemo() {
   return (
     <div data-part="paper" className="matter-paper grid w-full max-w-3xl min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="text-body font-label text-fg">Notes published</p>
         <p className="text-small text-fg-muted">Last 53 weeks</p>
       </div>
@@ -429,7 +429,7 @@ function NotesYearDemo() {
 function RepliesHueDemo() {
   return (
     <div data-part="paper" className="matter-paper grid w-full max-w-md min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border sm:p-5">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="text-body font-label text-fg">Replies by hour</p>
         <p className="flex items-baseline gap-1.5">
           <span className="text-figure tabular-nums text-fg">418</span>
@@ -485,7 +485,7 @@ function ReadsTile() {
       data-part="paper"
       className="matter-paper grid w-full max-w-sm min-w-0 gap-3 rounded-surface bg-surface-1 p-4 text-fg forced-colors:border"
     >
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <p className="truncate text-body font-label text-fg">Reads by hour</p>
         <p className="flex shrink-0 items-baseline gap-1.5">
           <span className="text-figure tabular-nums text-fg">1,204</span>
