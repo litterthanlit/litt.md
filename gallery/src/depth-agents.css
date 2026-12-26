@@ -81,11 +81,8 @@
 }
 
 @media (forced-colors: none) {
-  /* Needs you is yellow: the waiting ring, with the thin darker edge that keeps it at 3:1 on white. */
-  [data-material="flat"] [data-depth-part="agent-mark"] [data-agent-ring] {
-    border-color: var(--status-warning-mark);
-    box-shadow: 0 0 0 1px var(--status-warning-edge);
-  }
+  /* Needs you is yellow: the waiting ring. By day it is under 3:1 on white, so words beside it always say the state. */
+  [data-material="flat"] [data-depth-part="agent-mark"] [data-agent-ring] { border-color: var(--status-warning-mark); }
   [data-material="flat"] :is([data-depth-part="parallel-agents"], [data-depth-part="run"]) [data-agent-ring] { inset: -5px !important; }
 }
 

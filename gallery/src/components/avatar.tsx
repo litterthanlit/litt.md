@@ -1,9 +1,11 @@
 /**
- * Avatar: a face for a person, a client or a company, and AvatarGroup, a stack of them. Props are `name`, `src`, `size` and
- * `status` (skills/matter-ui/taste/anatomies.md, Avatar).
+ * Avatar: a face for a person, a client or a company, and AvatarGroup, a stack of them. Props are `name`, `src`, `size`,
+ * `status` and `company` (skills/matter-ui/taste/anatomies.md, Avatar).
  *
  * - The loud thing is the face: a picture when `src` is given (and loads), else the initials of `name` on a colour the
  *   name picks, the same one everywhere (one of the five data hues, by a hash). Nothing else is drawn at rest.
+ * - A company (`company`) is not given a person's colour: its mark sits on the paper's white inside a hairline, and one with
+ *   no mark is its initials in grey. A photo in `src` still comes first.
  * - Shape: a circle (rounded-pill, which is round in Depth and Matte and the world's own pill elsewhere). Three sizes: sm 24,
  *   md 32 (default) and lg 44. A photo gets an inset hairline so a white one keeps its edge.
  * - `status` ("online", "away", "busy" or "offline") draws a small dot at the lower right, and only then. The word is part of
@@ -164,6 +166,8 @@ export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   size?: Size;
   /** Whether they are there: a dot at the lower right, and the word in the avatar's name ("Ines Duarte, online"). Leave it out for no dot. */
   status?: AvatarStatus;
+  /** It is a company, not a person. Pass its mark (an svg), which is sized to half the face, or `true` when it has none, for quiet grey initials. */
+  company?: ReactNode;
 };
 
 /** A face: a photo, or the initials of the name on a colour the name picks. A status dot shows only when `status` is set. */
@@ -172,6 +176,7 @@ export function Avatar({
   src,
   size: own = "md",
   status,
+  company,
   className = "",
   ...rest
 }: AvatarProps) {
@@ -198,10 +203,15 @@ export function Avatar({
     };
   }, [src]);
 
+  const isCompany = company !== undefined && company !== null && company !== false;
+  /* A mark on its own white, or grey initials: neither takes a hue. */
+  const mark = isCompany && company !== true && !photo;
+  const fill = !isCompany ? (press ? PRESS_FILL : FILL)[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
+
   return (
     <span
       data-depth-part="avatar"
-      data-avatar-tone={tone}
+      data-avatar-tone={isCompany ? undefined : tone}
       data-avatar-size={size}
       data-avatar-media={photo ? "" : undefined}
       data-avatar-status={status}
@@ -214,7 +224,7 @@ export function Avatar({
       {/* The face clips its photo to the circle; the dot sits outside it, on the edge. */}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 grid place-items-center overflow-hidden ${face} ${(press ? PRESS_FILL : FILL)[tone]} ${status ? CUT_DOT[size] : ""}`}
+        className={`absolute inset-0 grid place-items-center overflow-hidden ${face} ${fill} ${status ? CUT_DOT[size] : ""}`}
       >
         {photo ? (
           <img
@@ -225,6 +235,8 @@ export function Avatar({
             className="absolute inset-0 size-full object-cover"
             onError={() => setFailed(src)}
           />
+        ) : mark ? (
+          <span className="grid size-1/2 place-items-center [&>svg]:size-full">{company}</span>
         ) : (
           <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}
@@ -232,7 +244,7 @@ export function Avatar({
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 ${face} in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : press ? "shadow-(--highlight)" : EDGE[tone]}`}
+          className={`pointer-events-none absolute inset-0 ${face} ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : press ? "shadow-(--highlight)" : EDGE[tone]}`}`}
         />
       </span>
       {status && (

@@ -315,7 +315,6 @@
   --flat-info: #266bbb;
   --flat-warning: #0f0f0f;
   --flat-status-warning-mark: #FFB224;
-  --flat-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white (3:1) */
   --flat-on-warning: #202024; /* words on the yellow count, ink day and night */
   --flat-bubble: #eff0f3; /* what a person wrote to an agent: a soft neutral bubble, ink words */
   --flat-status-warning-fill: #FFF1C2;
@@ -767,7 +766,6 @@
   --heat-status-info-fill: #CFE0EA;
   --heat-needs-fill: color-mix(in srgb, #f2b21f 36%, var(--heat-block)); /* the run that needs you turns yellow */
   --heat-needs-ink: var(--heat-fg);
-  --heat-needs-mark: #f2b21f;
   --heat-data-blue: #1170b8;
   --heat-data-blue-text: #005592;
   --heat-data-amber: #b23a1c;
@@ -816,7 +814,6 @@
   --matte-bad: #c81e2b;
   --matte-info: #0957fd;
   --matte-status-warning-mark: #FFB224;
-  --matte-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white and on the ground (3:1) */
   --matte-status-warning-fill: #FFF1C2;
   --matte-status-success-mark: #10A06C;
   --matte-status-success-fill: #E2F4EC;
@@ -908,7 +905,6 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: transparent;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #127d48;
   --status-done-mark: var(--status-success-mark);
@@ -1066,7 +1062,6 @@
   --flat-info: #74acfe;
   --flat-warning: #f8f8f8;
   --flat-status-warning-mark: #FFB224;
-  --flat-status-warning-edge: transparent;
   --flat-bubble: #2c2c31;
   --flat-status-warning-fill: #3A2E0C;
   --flat-status-success-mark: #3EC58F;
@@ -1481,7 +1476,6 @@
   --heat-status-info-fill: #0E2A40;
   --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
   --heat-needs-ink: #0d0c0a;
-  --heat-needs-mark: #f2b21f;
   --heat-data-blue: #3b94dd;
   --heat-data-blue-text: #6aaef0;
   --heat-data-amber: #e0533a;
@@ -1530,7 +1524,6 @@
   --matte-bad: #f2566b;
   --matte-info: #6b9bff;
   --matte-status-warning-mark: #FFB224;
-  --matte-status-warning-edge: transparent;
   --matte-status-warning-fill: #3A2E0C;
   --matte-status-success-mark: #3EC58F;
   --matte-status-success-fill: #0E2B21;
@@ -1609,7 +1602,6 @@
   --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #5aa8f4;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: transparent;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
   --status-done-mark: var(--status-success-mark);
@@ -1716,7 +1708,6 @@
     --flat-info: #74acfe;
     --flat-warning: #f8f8f8;
     --flat-status-warning-mark: #FFB224;
-    --flat-status-warning-edge: transparent;
     --flat-bubble: #2c2c31;
     --flat-status-warning-fill: #3A2E0C;
     --flat-status-success-mark: #3EC58F;
@@ -2131,7 +2122,6 @@
     --heat-status-info-fill: #0E2A40;
     --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
     --heat-needs-ink: #0d0c0a;
-    --heat-needs-mark: #f2b21f;
     --heat-data-blue: #3b94dd;
     --heat-data-blue-text: #6aaef0;
     --heat-data-amber: #e0533a;
@@ -2180,7 +2170,6 @@
     --matte-bad: #f2566b;
     --matte-info: #6b9bff;
     --matte-status-warning-mark: #FFB224;
-    --matte-status-warning-edge: transparent;
     --matte-status-warning-fill: #3A2E0C;
     --matte-status-success-mark: #3EC58F;
     --matte-status-success-fill: #0E2B21;
@@ -2259,7 +2248,6 @@
     --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
     --info: #5aa8f4;
     --status-warning-mark: #FFB224;
-    --status-warning-edge: transparent;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
     --status-done-mark: var(--status-success-mark);
@@ -2484,7 +2472,6 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: var(--flat-status-warning-edge);
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -2700,7 +2687,6 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
   --status-done-mark: var(--fg-muted);
@@ -2894,7 +2880,6 @@
   --danger: var(--matte-bad);
   --info: var(--matte-info);
   --status-warning-mark: var(--matte-status-warning-mark);
-  --status-warning-edge: var(--matte-status-warning-edge);
   --status-warning-fill: var(--matte-status-warning-fill);
   --status-success-mark: var(--matte-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3214,7 +3199,6 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
   --status-done-mark: var(--fg-muted);
@@ -3436,7 +3420,6 @@
   --warning: var(--plain-warning);
   --info: var(--plain-info);
   --status-warning-mark: var(--plain-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3638,7 +3621,6 @@
   --danger: var(--rack-danger);
   --info: var(--rack-info);
   --status-warning-mark: var(--rack-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3830,7 +3812,6 @@
   --danger: var(--heat-danger);
   --info: var(--heat-info);
   --status-warning-mark: var(--heat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3842,7 +3823,6 @@
   --status-info-fill: var(--heat-status-info-fill);
   --needs-fill: var(--heat-needs-fill);
   --needs-ink: var(--heat-needs-ink);
-  --needs-mark: var(--heat-needs-mark);
   --data-blue: var(--heat-data-blue);
   --data-blue-text: var(--heat-data-blue-text);
   --data-amber: var(--heat-data-amber);

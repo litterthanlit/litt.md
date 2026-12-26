@@ -57,6 +57,7 @@ import { Toaster, toast } from "@/components/toast";
     "The Toaster keeps a hidden live region inside the region labelled Notifications (F8), empty until a toast appears, and then writes the message into it: role=\"status\", polite. A region that arrives with its words already in it is often missed by VoiceOver and by NVDA with Firefox. The same toast twice is read twice.",
     "A toast does not take focus when it appears, so a keyboard user reaches it with F8. Never make a toast action the only way to do something, because the toast goes away.",
     "An error has no timer and stays until it is answered. A card that stays is named Error, and the live region says \"Error.\" before its message, in the same polite voice as every other toast: an assertive region talks over what the person is doing, and an error that stays does not need to, because it is still there when they reach it with F8. With no action it shows a Dismiss button, so a mouse can close it.",
+    "A toast with mark \"needs-you\" is named Needs you, and the live region says \"Needs you.\" before its message, unless the message says so itself.",
     "The timer pauses while the pointer is over the stack, while focus is inside it, and while the tab is hidden. A toast with an action waits longer, so there is time to reach it.",
     "Toasts beyond the third are inert, so Tab skips them and screen readers do not read them. They return as space frees up.",
     "Your action's label is its name, so make it a verb: View, Undo. Esc dismisses the focused toast.",
