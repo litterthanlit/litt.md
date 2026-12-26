@@ -4,9 +4,9 @@
  *
  * - The anatomy (taste/anatomies.md, Menu): the loud thing is the row under the pointer or the keys, on one soft fill;
  *   nothing else is filled. A shortcut (`keys`) is grey at the row's end. Icons show only when every row of the list
- *   has one, so a half-iconed list never drifts: the panel hides the icon cells itself. A group gets a grey MenuLabel,
- *   not a line; the one line (Depth and Matte draw it) comes before the destructive row, whose words are red
- *   (`danger`). A row's props are `icon`, `keys`, `danger`, `disabled` and `onSelect`.
+ *   has one, so a half-iconed list never drifts: the list hides the icon cells itself, and a submenu's list decides
+ *   for itself. A group gets a grey MenuLabel, not a line; the one line (Depth and Matte draw it) comes before the
+ *   destructive row, whose words are red (`danger`). A row's props are `icon`, `keys`, `danger`, `disabled` and `onSelect`.
  * - Menu opens under its trigger and keeps to the viewport. A button in the last third of its block (the nearest
  *   world body, header or main) is aligned to by its end, so the panel opens inward. ContextMenu is the same panel at the pointer (below).
  * - Bodies: the panel (its surface, corner, shadow and motion) and the look of its rows (height, tone, label, separator,
@@ -243,6 +243,10 @@ function Label({ children }: { children: ReactNode }) {
   return <span className="min-w-0 truncate">{children}</span>;
 }
 
+/* A list with an iconless row hides its icon cells. The row marks itself, because :has() cannot hold another :has(). */
+const ICONS_ON_ALL = "has-[[data-iconless]]:[&_[data-icon]]:hidden ";
+const hasIcon = (icon: ReactNode) => icon != null && icon !== false;
+
 /** The fixed 16px cell at the start of every row. */
 function Cell({ children, danger = false, icon = true }: { children?: ReactNode; danger?: boolean; icon?: boolean }) {
   const look = useLook();
@@ -259,7 +263,7 @@ function Shortcut({ children }: { children: ReactNode }) {
 }
 
 export type MenuItemProps = {
-  /** 16px icon in a fixed cell before the label. Show one on every row or on none: when a row of the list has no icon, the panel hides them all. */
+  /** 16px icon in a fixed cell before the label. Show one on every row or on none: when a MenuItem or MenuSub of the list has no icon, the list hides them all. */
   icon?: ReactNode;
   /** The row's key hint, in grey at the end, for example ⌘D. It is a hint only: it does not bind the key. */
   keys?: string;
@@ -282,6 +286,7 @@ export function MenuItem({ icon, keys, danger, disabled, onSelect, children }: M
   return (
     <P.Item
       {...glideRow}
+      data-iconless={!hasIcon(icon) || undefined}
       onMouseDown={onMouseDown}
       disabled={disabled || off}
       onSelect={onSelect}
@@ -289,7 +294,7 @@ export function MenuItem({ icon, keys, danger, disabled, onSelect, children }: M
       data-destructive={danger || undefined}
       className={rowOf(look, danger ? look.toneDanger : look.tone)}
     >
-      {icon !== undefined && <Cell danger={danger}>{icon}</Cell>}
+      {hasIcon(icon) && <Cell danger={danger}>{icon}</Cell>}
       <Label>{children}</Label>
       {keys && <Shortcut>{keys}</Shortcut>}
     </P.Item>
@@ -443,7 +448,8 @@ export function MenuRadioItem({
       onFocus={(e) => glide.focusRow(e.currentTarget)}
       className={rowOf(look, look.tone)}
     >
-      {icon !== undefined ? <Cell>{icon}</Cell> : check}
+      {/* A choice's logo is part of the choice, so an iconless row beside it does not hide it. */}
+      {icon !== undefined ? <Cell icon={false}>{icon}</Cell> : check}
       <Label>{children}</Label>
       {icon !== undefined && <span className="ml-auto shrink-0 pl-4">{check}</span>}
     </P.RadioItem>
@@ -489,8 +495,6 @@ export function MenuAdjustItem({
       }}
       className="group/adjust block outline-none"
     >
-      {/* Without an icon cell of its own this row would hide every other row's. */}
-      <span data-icon="" hidden />
       {children}
     </P.Item>
   );
@@ -593,12 +597,13 @@ function FlySub({ icon, label, value, children }: SubProps) {
     <P.Sub open={open} onOpenChange={change}>
       <P.SubTrigger
         {...glideRow}
+        data-iconless={!hasIcon(icon) || undefined}
         onMouseDown={onMouseDown}
         disabled={off}
         onFocus={(e) => parent.glide.focusRow(e.currentTarget)}
         className={rowOf(look, look.tone, "data-[state=open]:text-fg")}
       >
-        {icon !== undefined && <Cell>{icon}</Cell>}
+        {hasIcon(icon) && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
         <SubEnd value={value} />
       </P.SubTrigger>
@@ -633,6 +638,7 @@ function DrillSub({ drill, icon, label, value, children }: SubProps & { drill: D
       <P.Item
         ref={trigger}
         {...glideRow}
+        data-iconless={!hasIcon(icon) || undefined}
         onMouseDown={onMouseDown}
         disabled={off}
         aria-haspopup="menu"
@@ -649,7 +655,7 @@ function DrillSub({ drill, icon, label, value, children }: SubProps & { drill: D
         onFocus={(e) => glide.focusRow(e.currentTarget)}
         className={rowOf(look, look.tone)}
       >
-        {icon !== undefined && <Cell>{icon}</Cell>}
+        {hasIcon(icon) && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
         <SubEnd value={value} />
       </P.Item>
@@ -787,7 +793,7 @@ function DrillView({
         style={{ x, opacity }}
         inert={phase !== "current"}
         className={
-          "p-1 " + (phase === "hidden" ? "hidden" : phase === "leaving" ? "pointer-events-none absolute inset-x-0 top-0" : "")
+          "p-1 " + ICONS_ON_ALL + (phase === "hidden" ? "hidden" : phase === "leaving" ? "pointer-events-none absolute inset-x-0 top-0" : "")
         }
       >
         {children}
@@ -1011,9 +1017,8 @@ function MenuPanel({ parts: own, sub = false, label, edge = "start", children }:
     "relative z-50 min-w-[min(15rem,calc(100vw-2rem))] outline-none " +
     P.origin +
     " data-[state=closed]:pointer-events-none " +
-    /* Icons show only when every row has one. */
-    "has-[[role=menuitem]:not(:has([data-icon]))]:[&_[data-icon]]:hidden " +
-    (drilling ? "" : "p-1 ");
+    /* On a phone each list carries the inset and the icon rule itself. */
+    (drilling ? "" : "p-1 " + ICONS_ON_ALL);
 
   /* A glass surface cannot clip: its shadow lives on ::before. So on a phone an inner box clips the list that is
      leaving, and scrolls a list taller than the screen. The lists carry the 4px inset, so the panel has none. */
