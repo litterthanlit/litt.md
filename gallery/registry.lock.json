@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.22",
+  "latest": "2027.03.23",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -491,8 +491,8 @@
       "hash": "a996b9394b61022c"
     },
     "device-menu": {
-      "version": "2027.03.18",
-      "hash": "b8b57f2e021291fd"
+      "version": "2027.03.22",
+      "hash": "6dd6dc30083a5035"
     },
     "device-message": {
       "version": "2027.03.18",
@@ -591,7 +591,7 @@
       "hash": "672e991e09e9fa1c"
     },
     "device-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "eeb75f60cd95a9c4"
     },
     "device-settings": {
@@ -1015,8 +1015,8 @@
       "hash": "462d95db1a969489"
     },
     "flat-menu": {
-      "version": "2027.03.18",
-      "hash": "b8b57f2e021291fd"
+      "version": "2027.03.22",
+      "hash": "6dd6dc30083a5035"
     },
     "flat-message": {
       "version": "2027.03.18",
@@ -1111,7 +1111,7 @@
       "hash": "6a53cfdb9c70413d"
     },
     "flat-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "5bdee572d1be950a"
     },
     "flat-settings": {
@@ -1511,8 +1511,8 @@
       "hash": "462d95db1a969489"
     },
     "heat-menu": {
-      "version": "2027.03.18",
-      "hash": "b8b57f2e021291fd"
+      "version": "2027.03.22",
+      "hash": "6dd6dc30083a5035"
     },
     "heat-message": {
       "version": "2027.03.18",
@@ -1607,7 +1607,7 @@
       "hash": "018c526268833488"
     },
     "heat-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "74c5c79f97b46a8c"
     },
     "heat-settings": {
@@ -2011,8 +2011,8 @@
       "hash": "f11aa9ca4d10ecef"
     },
     "matte-menu": {
-      "version": "2027.03.19",
-      "hash": "41e65a32815a94e7"
+      "version": "2027.03.22",
+      "hash": "5bf0871c8960ece5"
     },
     "matte-message": {
       "version": "2027.03.19",
@@ -2103,7 +2103,7 @@
       "hash": "b093d7169104e1be"
     },
     "matte-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "d10ed82ffd9402bb"
     },
     "matte-settings": {
@@ -2227,8 +2227,8 @@
       "hash": "a996b9394b61022c"
     },
     "menu": {
-      "version": "2027.03.18",
-      "hash": "4b0332a115e696a2"
+      "version": "2027.03.22",
+      "hash": "9e396024b51a31a1"
     },
     "message": {
       "version": "2027.03.18",
@@ -2503,8 +2503,8 @@
       "hash": "462d95db1a969489"
     },
     "plain-menu": {
-      "version": "2027.03.18",
-      "hash": "b8b57f2e021291fd"
+      "version": "2027.03.22",
+      "hash": "6dd6dc30083a5035"
     },
     "plain-message": {
       "version": "2027.03.18",
@@ -2595,7 +2595,7 @@
       "hash": "36672be2d0ae9799"
     },
     "plain-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "deb3a416f2ab4039"
     },
     "plain-settings": {
@@ -2959,8 +2959,8 @@
       "hash": "462d95db1a969489"
     },
     "press-menu": {
-      "version": "2027.03.18",
-      "hash": "e26d2199442b6c3b"
+      "version": "2027.03.22",
+      "hash": "a03d074aad6a0282"
     },
     "press-message": {
       "version": "2027.03.18",
@@ -3051,7 +3051,7 @@
       "hash": "4276249d6db9894c"
     },
     "press-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "d1ffdc2cb5f837b3"
     },
     "press-settings": {
@@ -3435,8 +3435,8 @@
       "hash": "462d95db1a969489"
     },
     "rack-menu": {
-      "version": "2027.03.18",
-      "hash": "b8b57f2e021291fd"
+      "version": "2027.03.22",
+      "hash": "6dd6dc30083a5035"
     },
     "rack-message": {
       "version": "2027.03.18",
@@ -3527,7 +3527,7 @@
       "hash": "95496f4f9a76e34c"
     },
     "rack-select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "24d61817beab32a9"
     },
     "rack-settings": {
@@ -3675,7 +3675,7 @@
       "hash": "36e73cdce67b7ca7"
     },
     "select": {
-      "version": "2027.03.22",
+      "version": "2027.03.23",
       "hash": "13664202f500e124"
     },
     "settings": {

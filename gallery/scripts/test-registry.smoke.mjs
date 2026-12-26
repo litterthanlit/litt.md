@@ -111,7 +111,8 @@ const RECIPES = {
     jsx: `<Tabs label="Smoke tabs" className="w-full max-w-md" tabs={[{ value: "one", label: "One", panel: "Panel one" }, { value: "two", label: "Two", panel: "Panel two" }]} />`,
   },
   menu: {
-    needs: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuSeparator"],
+    needs: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuRadioGroup", "MenuRadioItem", "MenuSeparator"],
+    top: [`const menuIcon = <svg data-testid="menu-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="currentColor" /></svg>;`],
     state: [`const [ctxHidden, setCtxHidden] = useState(false);`, `const [ctxOpened, setCtxOpened] = useState(0);`],
     jsx: `<div className="grid gap-6"><Menu trigger={<@Btn type="button" data-testid="menu-trigger">Actions</@Btn>} aria-label="Project actions">
           <MenuItem>Duplicate</MenuItem>
@@ -126,7 +127,20 @@ const RECIPES = {
           <MenuCheckboxItem checked={ctxHidden} onCheckedChange={setCtxHidden}>Show hidden files</MenuCheckboxItem>
           <MenuSeparator />
           <MenuItem danger>Delete</MenuItem>
-        </ContextMenu></div>`,
+        </ContextMenu>
+        <Menu trigger={<@Btn type="button">Some icons</@Btn>} aria-label="Some icons">
+          <MenuItem icon={menuIcon}>Duplicate</MenuItem>
+          <MenuItem>Rename</MenuItem>
+          <MenuSub icon={menuIcon} label="Move to"><MenuItem icon={menuIcon}>Templates</MenuItem><MenuItem icon={menuIcon}>Archive 2025</MenuItem></MenuSub>
+          <MenuCheckboxItem checked onCheckedChange={() => {}}>Show hidden files</MenuCheckboxItem>
+          <MenuRadioGroup value="logo" onValueChange={() => {}}><MenuRadioItem value="logo" icon={menuIcon}>With a logo</MenuRadioItem></MenuRadioGroup>
+        </Menu>
+        <Menu trigger={<@Btn type="button">Every icon</@Btn>} aria-label="Every icon">
+          <MenuItem icon={menuIcon}>Duplicate</MenuItem>
+          <MenuSub icon={menuIcon} label="Move to"><MenuItem icon={menuIcon}>Templates</MenuItem><MenuItem>Archive 2025</MenuItem></MenuSub>
+          <MenuRadioGroup value="new" onValueChange={() => {}}><MenuRadioItem value="new">Newest first</MenuRadioItem></MenuRadioGroup>
+          <MenuItem icon={menuIcon} danger>Delete</MenuItem>
+        </Menu></div>`,
   },
   breadcrumb: {
     needs: ["Breadcrumb"],
@@ -3894,6 +3908,7 @@ export async function runSmoke({ browser, url, shotsDir, tag, rendered, matter, 
 
   if (matter && has("button")) await (look ? accentContract(browser, url, { accent, look, app }, record) : darkModeContract(browser, url, accent, record));
   if (matter && has("button") && look) await materialContract(browser, url, { accent }, record);
+  if (has("menu") && app === "vite") await menuIcons(browser, url, record);
   if (has("app-shell")) await shellOnAPhone(browser, url, record);
   return { checks, errors: allErrors };
 }
@@ -4106,6 +4121,75 @@ async function materialContract(browser, url, { accent }, record) {
         record(`material: ${c.name}`, false, String(e.message || e).split("\n")[0]);
       }
     }
+  } finally {
+    await context.close();
+  }
+}
+
+const WORLDS = ["press", "flat", "device", "plain", "rack", "heat", "matte"];
+
+/**
+ * A menu list with an icon on some rows shows none of them, and one with an icon on every row shows them all. A
+ * submenu decides for itself, beside its row at 1280px and in the same panel at 390px, and the marks of a checkbox, a
+ * radio, a submenu row and Back always show, and so does the logo of a radio row. Each row reads as what it draws, then its words.
+ *
+ * Every mounted part reads the motion tokens again when the world changes, which takes seconds on the `all` page. So
+ * the other parts leave the page, and each world is set once for both themes and both widths. It runs in the Vite host
+ * only: the rule is the same CSS in both, and the switches add about five minutes in Next.
+ */
+async function menuIcons(browser, url, record) {
+  const name = "menu icons show only in a list whose every row has one, in every world, light and dark, wide and on a phone";
+  const cases = [
+    { menu: "Some icons", rows: ["Duplicate", "Rename", "mark Move to", "mark Show hidden files", "icon mark With a logo"], sub: ["icon Templates", "icon Archive 2025"] },
+    { menu: "Every icon", rows: ["icon Duplicate", "icon mark Move to", "mark Newest first", "icon Delete"], sub: ["Templates", "Archive 2025"] },
+  ];
+  const wrong = [];
+  let lists = 0;
+  const { context, page } = await openPage(browser, url, "light", { reducedMotion: "reduce" });
+  const reads = async (where, menu, want) => {
+    const read = () =>
+      menu.evaluate((el) =>
+        [...el.querySelectorAll("[role^=menuitem]")]
+          .filter((row) => !row.closest("[inert]"))
+          .map((row) => {
+            const drawn = [...row.querySelectorAll("svg")].filter((svg) => svg.checkVisibility({ opacityProperty: true }));
+            return [...drawn.map((svg) => (svg.dataset.testid === "menu-icon" ? "icon" : "mark")), row.textContent.trim()].join(" ");
+          }),
+      );
+    const until = Date.now() + 1500;
+    let got = await read();
+    while (got.join() !== want.join() && Date.now() < until) {
+      await page.waitForTimeout(50);
+      got = await read();
+    }
+    lists += 1;
+    if (got.join() !== want.join()) wrong.push(`${where}: ${got.join(", ")}`);
+  };
+  try {
+    await page.evaluate(() => document.querySelectorAll("[data-item]:not([data-item=menu])").forEach((el) => el.remove()));
+    for (const world of WORLDS) {
+      await page.evaluate((w) => document.documentElement.setAttribute("data-material", w), world);
+      for (const theme of ["light", "dark"]) {
+        await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), theme === "dark");
+        for (const width of [1280, 390]) {
+          await page.setViewportSize({ width, height: 900 });
+          for (const c of cases) {
+            const where = `${world} ${theme} ${width}px "${c.menu}"`;
+            await itemOn(page, "menu").getByRole("button", { name: c.menu }).click();
+            const menu = page.getByRole("menu", { name: c.menu });
+            await reads(where, menu, c.rows);
+            await menu.getByRole("menuitem", { name: "Move to" }).click();
+            if (width === 390) await reads(`${where} submenu`, menu, ["mark Back", ...c.sub]);
+            else await reads(`${where} submenu`, page.getByRole("menu", { name: "Move to" }), c.sub);
+            await page.keyboard.press("Escape");
+            await page.waitForFunction(() => !document.querySelector("[role=menu]"));
+          }
+        }
+      }
+    }
+    record(name, !wrong.length, wrong.length ? `${wrong.length} of ${lists} lists wrong. ${wrong.join(" | ")}` : `${lists} lists`);
+  } catch (e) {
+    record(name, false, String(e.message || e).split("\n")[0]);
   } finally {
     await context.close();
   }
