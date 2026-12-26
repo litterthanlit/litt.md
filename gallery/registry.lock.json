@@ -24,7 +24,7 @@
     },
     "agent-mark": {
       "version": "2027.03.18",
-      "hash": "a27c81b656c57559"
+      "hash": "01ea475dac49a785"
     },
     "agent-throttle": {
       "version": "2027.03.18",
@@ -695,8 +695,8 @@
       "hash": "d7615151548b127e"
     },
     "flat-agent-mark": {
-      "version": "2027.01.26",
-      "hash": "651dc0e957ddd387"
+      "version": "2027.03.18",
+      "hash": "742091749481d4d7"
     },
     "flat-app-shell": {
       "version": "2027.03.18",
@@ -1159,8 +1159,8 @@
       "hash": "d7615151548b127e"
     },
     "heat-agent-mark": {
-      "version": "2027.01.27",
-      "hash": "651dc0e957ddd387"
+      "version": "2027.03.18",
+      "hash": "f16fd25ef98d2a8b"
     },
     "heat-agent-throttle": {
       "version": "2027.03.18",
@@ -1615,8 +1615,8 @@
       "hash": "d7615151548b127e"
     },
     "matte-agent-mark": {
-      "version": "2027.01.27",
-      "hash": "651dc0e957ddd387"
+      "version": "2027.03.18",
+      "hash": "742091749481d4d7"
     },
     "matte-app-shell": {
       "version": "2027.03.18",
@@ -2051,8 +2051,8 @@
       "hash": "d7615151548b127e"
     },
     "plain-agent-mark": {
-      "version": "2027.01.27",
-      "hash": "651dc0e957ddd387"
+      "version": "2027.03.18",
+      "hash": "742091749481d4d7"
     },
     "plain-app-shell": {
       "version": "2027.03.18",
@@ -2447,8 +2447,8 @@
       "hash": "d7615151548b127e"
     },
     "press-agent-mark": {
-      "version": "2027.01.27",
-      "hash": "651dc0e957ddd387"
+      "version": "2027.03.18",
+      "hash": "742091749481d4d7"
     },
     "press-app-shell": {
       "version": "2027.03.18",
@@ -2867,8 +2867,8 @@
       "hash": "d7615151548b127e"
     },
     "rack-agent-mark": {
-      "version": "2027.01.27",
-      "hash": "651dc0e957ddd387"
+      "version": "2027.03.18",
+      "hash": "742091749481d4d7"
     },
     "rack-app-shell": {
       "version": "2027.03.18",
