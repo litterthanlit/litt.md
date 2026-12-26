@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-23 · Enter closes a Select
+
+- **fixed** `select`, `press-select`, `flat-select`, `device-select`, `plain-select`, `rack-select`, `heat-select`, `matte-select`: Picking an option with Enter closes the list and returns focus to the trigger, in every world. The value used to change while the same press opened the list again. Nothing to change in your code.
+
 ## 2027-03-22 · Menu icons, all or none
 
 - **fixed** `menu`, `press-menu`, `flat-menu`, `device-menu`, `plain-menu`, `rack-menu`, `heat-menu`, `matte-menu`: A menu with an icon on only some of its rows shows none of them, as its docs always said. The rule was a selector browsers drop, so the stray icons stayed. A submenu decides for itself, beside its row or in the same panel on a phone. Checks, arrows and the logo on a radio row always show. An `icon` of `null` or `false` now counts as no icon. To see the icons, give one to every `MenuItem` and `MenuSub` in the list.
