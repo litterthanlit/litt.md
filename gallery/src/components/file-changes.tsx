@@ -424,7 +424,7 @@ function FileChangesPressBody({
       {onDecide &&
         (review.pending > 0 ? (
           /* Plain's keys are words with no box, so there the pair keeps further apart. */
-          <div className="flex shrink-0 items-center gap-2 in-[[data-material=plain]]:gap-5">
+          <div className="flex flex-wrap items-center gap-2 @md:shrink-0 in-[[data-material=plain]]:gap-x-5">
             <Button size={control} variant={quiet ? "secondary" : "primary"} onClick={(e) => press(pendingIds, "kept", true, e)}>
               {decidedCount ? "Keep the rest" : "Keep all"}
             </Button>
@@ -474,7 +474,7 @@ function FileChangesPressBody({
                 </span>
                 <span aria-hidden="true" className="flex min-w-0 flex-wrap items-baseline gap-x-2">
                   <Path path={change.path} tone={settled ? settled.name : "text-fg"} />
-                  <span className="flex min-w-0 items-center gap-2 @max-md:basis-full">
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 @max-md:basis-full">
                     {kind.shown && <span className="shrink-0 text-caption text-fg-muted">{kind.word}</span>}
                     <Counts added={row.added} removed={row.removed} />
                     {settled && (
