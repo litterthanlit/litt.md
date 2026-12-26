@@ -105,7 +105,7 @@ const VIEWS = [812, 640, 1204, 903, 771, 698, 540, 480, 960, 1120, 1010, 890, 12
 /* ----------------------------------------------------------------- demos */
 
 /** The last 14 days, oldest first, named. */
-const days = (values: number[]) => values.map((value, i) => ({ label: `${i + 3} Oct`, value }));
+const dayPoints = (values: number[]) => values.map((value, i) => ({ label: `${i + 3} Oct`, value }));
 
 /** Press's four numbers in one tray. Active projects has no daily figures: its two are what the change states, 12 now and two fewer a month ago. */
 function WeekSwitchDemo() {
@@ -114,9 +114,9 @@ function WeekSwitchDemo() {
       <StatSwitch
         label="This week"
         stats={[
-          { label: "Deploys this week", value: "38", change: "Up 12% on last week", period: "Last 14 days", points: days(DEPLOYS) },
-          { label: "Median build", value: "41s", change: "Down 6 s on last week", period: "Last 14 days", points: days(BUILD), format: seconds },
-          { label: "Uptime", value: "99.98%", period: "Last 14 days", points: days(UPTIME), format: percent },
+          { label: "Deploys this week", value: "38", change: "Up 12% on last week", period: "Last 14 days", points: dayPoints(DEPLOYS) },
+          { label: "Median build", value: "41s", change: "Down 6 s on last week", period: "Last 14 days", points: dayPoints(BUILD), format: seconds },
+          { label: "Uptime", value: "99.98%", period: "Last 14 days", points: dayPoints(UPTIME), format: percent },
           { label: "Active projects", value: "12", change: "Up 2 on last month", period: "Since last month", points: [{ label: "Last month", value: 10 }, { label: "Now", value: 12 }] },
         ]}
       />
