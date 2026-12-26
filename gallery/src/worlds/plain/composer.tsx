@@ -29,7 +29,7 @@ export function ComposerPlainBody({ className, disabled, big, coarse, chips, lab
   return (
     <div data-body="plain" className={["@container/composer min-w-0 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
       <div role="group" aria-label={label} data-disabled={disabled ? "" : undefined} {...drop} className={"group/box flex min-w-0 flex-col gap-1 " + drop.className}>
-        <ul role="list" aria-label="Attached files" className={"m-0 hidden min-w-0 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-x-6 gap-y-3" : "gap-x-6 gap-y-1")}>
+        <ul role="list" aria-label="Attached files" className={"@container/files m-0 hidden min-w-0 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-x-6 gap-y-3" : "gap-x-6 gap-y-1")}>
           <AnimatePresence initial={false}>{chips}</AnimatePresence>
         </ul>
         <div className={LINE}>
@@ -64,7 +64,7 @@ export function ComposerPlainBody({ className, disabled, big, coarse, chips, lab
             </Button>
           </div>
         ) : (
-          <div key="tools" className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1">
+          <div key="tools" className="@container/row flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1">
             {add && (
               <Button variant="ghost" size={size} type="button" icon={<PlusIcon />} disabled={disabled} onClick={add}>
                 Add files
@@ -105,7 +105,7 @@ export function FileChipPlainBody({ name, sizeText, uploading, percent, onRemove
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 tabular-nums text-fg-muted">{sizeText}</span>
+            <span className="shrink-0 tabular-nums text-fg-muted @max-[12rem]/files:sr-only">{sizeText}</span>
           </>
         )
       )}

@@ -19,7 +19,7 @@ const brackets =
 /** Heat, the cells: flat square dark boxes with four 8px amber corner brackets on the active cell. */
 export function CodeInputHeatBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div aria-hidden="true" data-body="heat" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="heat" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;

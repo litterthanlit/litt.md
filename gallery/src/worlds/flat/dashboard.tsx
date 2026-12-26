@@ -444,7 +444,7 @@ export function DashboardFlatBody({ label = "Studio", headingAs: Heading = "h2",
         }
       >
         <div data-body="flat" className="mx-auto grid w-full max-w-4xl min-w-0 content-start gap-8 pb-8">
-          <header className="flex min-h-control-sm items-center justify-between gap-4">
+          <header className="flex min-h-control-sm flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex min-w-0 items-center gap-1">
               {invoice && <Button variant="ghost" size="sm" icon={<ChevronLeftIcon />} aria-label="All invoices" onClick={() => turnTo(null)} className="-ml-2" />}
               <Heading ref={title} tabIndex={-1} className="truncate text-h4 text-fg outline-none">

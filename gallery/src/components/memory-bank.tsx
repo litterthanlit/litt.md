@@ -2,7 +2,7 @@
  * MemoryBank: what an agent keeps between sessions, as a plain list on the Device body. A head with the count and the
  * scope control, then one row per memory: the rule, its scope, and a hairline over it. A memory waiting for review
  * stands first, with a yellow warning mark and its Confirm and Forget keys; the other rows show their keys (Pin, Mute,
- * Forget) when pointed at or focused, or under the row once it is tapped. A muted rule is struck through. There are no empty slots: the count says how full
+ * Forget) when pointed at or focused, or under the row once it is tapped. A muted rule is grey. There are no empty slots: the count says how full
  * it is. Silent and still at rest (R4).
  */
 import { useEffect, useId, useRef, useState } from "react";
@@ -179,7 +179,7 @@ export function MemoryBank({
             >
               <div className="flex min-h-5 min-w-0 items-center gap-3">
                 {review && <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />}
-                <span className={"min-w-0 flex-1 wrap-anywhere " + (review ? "font-title" : muted ? "text-fg-muted line-through" : "")}>
+                <span className={"min-w-0 flex-1 wrap-anywhere " + (review ? "font-title" : muted ? "text-fg-muted" : "")}>
                   {review && <span className="sr-only">Waiting for review: </span>}
                   {muted && <span className="sr-only">Muted: </span>}
                   {pinned && <span className="sr-only">Pinned: </span>}

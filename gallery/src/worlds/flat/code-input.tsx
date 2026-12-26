@@ -17,7 +17,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
   }, []);
   const byKey = lastInput() === "keyboard";
   return (
-    <div aria-hidden="true" data-body="flat" data-depth-part="code-input" data-disabled={disabled || undefined} data-error={error || undefined} className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="flat" data-depth-part="code-input" data-disabled={disabled || undefined} data-error={error || undefined} className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;

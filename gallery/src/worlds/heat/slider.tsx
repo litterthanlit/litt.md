@@ -16,7 +16,7 @@ import type { SliderBodyProps } from "@/components/slider";
 const DASHES = 16;
 
 const rootLook =
-  "group relative block h-control-md min-w-0 cursor-ew-resize touch-pan-y select-none rounded-none bg-transparent " +
+  "rtl:-scale-x-100 group relative block h-control-md min-w-0 cursor-ew-resize touch-pan-y select-none rounded-none bg-transparent " +
   "[--sl-pad:2px] pl-(--sl-pad) data-disabled:cursor-not-allowed forced-colors:border";
 
 const channel =

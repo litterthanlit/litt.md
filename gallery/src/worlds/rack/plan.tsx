@@ -27,10 +27,10 @@ export function PlanRackBody({ label, steps, count, open, toggle, listId, labelI
         aria-expanded={open}
         aria-controls={listId}
         onClick={toggle}
-        className="mb-3 grid w-full cursor-pointer gap-2 rounded-control text-left text-small text-fg-subtle matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+        className="mb-3 grid w-full cursor-pointer grid-cols-[minmax(0,1fr)] gap-2 rounded-control text-left text-small text-fg-subtle matter-press focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         <span className="flex min-h-8 items-center">
-          <span className="min-w-0 truncate">
+          <span className="min-w-0">
             <span id={labelId}>{label}</span>
             <span className="sr-only">, {count}</span>
           </span>

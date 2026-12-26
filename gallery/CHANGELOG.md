@@ -4,6 +4,36 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-20 · Large text, phones and forms
+
+Every page fits a phone with text at 200%, and forms work with a password manager.
+
+- **fixed** `sign-in`, `press-sign-in`, `flat-sign-in`, `device-sign-in`, `plain-sign-in`, `rack-sign-in`, `heat-sign-in`, `matte-sign-in`: The fields have names and the form posts, so a password manager can use it. After signing in, focus goes to the words that say so, and in development the sign-in now finishes.
+- **fixed** `form`, `press-form`, `flat-form`, `device-form`, `plain-form`, `rack-form`, `heat-form`, `matte-form`: The list of problems goes once every field it names is fixed.
+- **fixed** `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`: The note about a limit waits until you pause typing.
+- **fixed** `slider`, `flat-slider`, `device-slider`, `rack-slider`, `heat-slider`, `plain-slider`, `matte-slider`, `press-slider`: In a right-to-left page the fill starts at the right and the arrow keys follow it.
+- **fixed** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: In a right-to-left page a held button fills from the right, and in Rack its words stay readable on the yellow.
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `matte-date-picker`: BookingCalendar's month keys, Book and Change time are each world's Button.
+- **fixed** `agent-workspace`, `press-agent-workspace`, `flat-agent-workspace`, `device-agent-workspace`: A comment describes Device's screen as it is.
+- **fixed** `composer`, `device-composer`, `rack-composer`, `heat-composer`, `matte-composer`, `plain-composer`, `flat-composer`, `press-composer`: At 200% text on a small phone the model shows as its logo, file chips give their name the room, and nothing overlaps.
+- **fixed** `run-list`, `press-run-list`, `flat-run-list`, `device-run-list`, `plain-run-list`, `rack-run-list`, `heat-run-list`, `matte-run-list`: On a phone a running row's title takes a second line.
+- **fixed** `date-picker`: The calendar sits in the middle of the phone's sheet.
+- **fixed** `heatmap`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`: A month's name is left out where the faded edge would cut its letters, and the key lines up with the grid.
+- **fixed** `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: A list that opens above its field no longer covers the label.
+- **fixed** `run-list`: Titles use the room a button or a percent is not showing.
+- **fixed** `approval`, `flat-approval`, `matte-approval`: "Always allow" lines up with the words above it in Depth and Matte.
+- **fixed** `chart`, `device-chart`, `press-chart`, `flat-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`: The title is the same size as Device's other titles.
+- **fixed** `chart`: A chart narrows with its column when text grows, so a screen around it does not scroll sideways.
+- **fixed** `agent-workspace`: Job names no longer break mid-word on a narrow screen with large text.
+- **fixed** `switch`, `press-switch`, `flat-switch`, `device-switch`, `plain-switch`, `rack-switch`, `heat-switch`, `matte-switch`: With text at 200% on a phone, the switch takes its own line instead of running off the side.
+- **fixed** `switch`, `press-switch`, `flat-switch`, `device-switch`: With larger text the knob still reaches the far side, so Press shows "On".
+- **fixed** `code-input`, `flat-code-input`, `device-code-input`, `plain-code-input`, `rack-code-input`, `heat-code-input`, `press-code-input`, `matte-code-input`: With large text, the cells wrap instead of running off the side.
+- **fixed** `activity`, `bar-list`, `collection`, `product`, `settings`, `distribution`, `env-switch`, `heatmap`, `inspector`, `log-view`, `price`, `pursuit-meter`, `run-list`, `schedule-deck`, `tune-menu`, `usage`, `funnel`, `heat-funnel`, `flat-context-meter`, `flat-step-sequencer`, `plain-number-field`, `parallel-agents`, `plain-parallel-agents`, `press-activity`, `press-bar-list`, `press-collection`, `press-distribution`, `press-env-switch`, `press-inspector`, `press-log-view`, `press-price`, `press-product`, `flat-activity`, `flat-bar-list`, `flat-collection`, `flat-distribution`, `flat-inspector`, `flat-log-view`, `flat-price`, `flat-product`, `flat-settings`, `device-activity`, `device-bar-list`, `device-collection`, `device-distribution`, `device-inspector`, `device-log-view`, `device-price`, `device-product`, `device-schedule-deck`, `plain-activity`, `plain-bar-list`, `plain-collection`, `plain-distribution`, `plain-inspector`, `plain-log-view`, `plain-price`, `plain-product`, `rack-activity`, `rack-bar-list`, `rack-collection`, `rack-distribution`, `rack-inspector`, `rack-log-view`, `rack-price`, `rack-product`, `rack-usage`, `heat-activity`, `heat-bar-list`, `heat-collection`, `heat-distribution`, `heat-inspector`, `heat-log-view`, `heat-price`, `heat-product`, `heat-pursuit-meter`, `heat-tune-menu`, `matte-bar-list`, `matte-distribution`, `matte-inspector`, `matte-log-view`, `matte-price`: With text at 200% on a phone, rows wrap and columns shrink instead of running off the side.
+- **fixed** `chart`, `range-chart`, `flat-range-chart`, `plan`, `rack-plan`, `date-picker`, `avatar`, `combobox`, `switch`, `press-avatar`, `press-range-chart`, `flat-avatar`, `device-avatar`, `device-range-chart`, `plain-avatar`, `plain-range-chart`, `rack-avatar`, `rack-range-chart`, `heat-avatar`, `heat-range-chart`, `matte-avatar`, `matte-range-chart`: With text at 200%, a chart, a calendar and long rows stay inside their column.
+- **fixed** `date-picker`, `heat-date-picker`: In Heat, BookingCalendar's day and time keys are square, like Book.
+- **changed** `memory-bank`, `device-memory-bank`: A muted rule is plain grey and is no longer crossed out.
+- **fixed** `context-meter`, `step-sequencer`, `dashboard`, `flat-dashboard`: In Depth, rows wrap with large text.
+
 ## 2027-03-19 · Matte in a new app
 
 A new shadcn app with Matte installed now looks like the gallery, and the screens install in the world you use.

@@ -459,16 +459,17 @@ export function Heatmap({
   /* Edges with more dots beyond them: the last whole column there is drawn fainter, and a half one not at all. */
   const [mask, setMask] = useState<string>();
   const [tick, setTick] = useState(0);
-  /* How far the grid is scrolled: a column's name cut by the edge is left out too, as its half dots are. */
-  const [scrolled, setScrolled] = useState(0);
+  /* The stretch of the grid at full strength. A column's name that reaches past it would lose a letter to the faded
+     edge ("ov" for "Nov"), so it is left out. */
+  const [clear, setClear] = useState<[number, number]>([0, Infinity]);
   const readEdges = (el: HTMLElement) => {
     const left = el.scrollLeft;
-    setScrolled(left);
     const start = left > 1;
     const end = left + el.clientWidth < el.scrollWidth - 1;
-    if (!start && !end) return setMask(undefined);
     const first = PAD + Math.ceil((left - PAD - 0.5) / pitch) * pitch - left;
     const last = PAD + Math.floor((left + el.clientWidth - PAD - cell + 0.5) / pitch) * pitch - left;
+    setClear([start ? left + first + cell : 0, end ? left + last : Infinity]);
+    if (!start && !end) return setMask(undefined);
     const head = start ? `transparent ${first}px, ${DIM} ${first}px ${first + cell}px, black ${first + cell}px` : "black 0";
     const tail = end ? `black ${last}px, ${DIM} ${last}px ${last + cell}px, transparent ${last + cell}px` : "black 100%";
     setMask(`linear-gradient(to right, ${head}, ${tail})`);
@@ -655,7 +656,7 @@ export function Heatmap({
               {columnTicks!.map((t) => (
                 <span
                   key={t.index}
-                  className={"absolute top-0 flex items-center" + (PAD + t.index * pitch < scrolled ? " invisible" : "")}
+                  className={"absolute top-0 flex items-center" + (PAD + t.index * pitch < clear[0] || PAD + t.index * pitch + t.label.length * FIGURE > clear[1] ? " invisible" : "")}
                   style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}
                 >
                   <span className="matter-trim">{t.label}</span>
@@ -789,7 +790,8 @@ function CountingTotal({ text }: { text: string }) {
 
 function Legend({ fills, empty, cell, shape }: { fills: readonly string[]; empty: string; cell: number; shape: string }) {
   return (
-    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 flex items-center gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
+    /* It ends 4px in, with the last column of dots, and may start in the 1rem gap beside the row labels. Only when that is too narrow does it wrap. */
+    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 mr-1 flex w-max max-w-[calc(100%+1rem)] flex-wrap items-center justify-end gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
       <span>Less</span>
       <span className="flex items-center" style={{ gap: GAP }}>
         {[empty, ...fills].map((fill, i) => (

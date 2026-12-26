@@ -9,7 +9,7 @@ import type { CodeInputBodyProps } from "@/components/code-input";
 /** Plain: the lines. */
 export function CodeInputPlainBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div aria-hidden="true" data-body="plain" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="plain" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;

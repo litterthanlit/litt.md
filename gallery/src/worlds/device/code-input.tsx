@@ -92,7 +92,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
   if (useFinish() === "screen") return <Digits length={length} code={code} at={at} focused={focused} disabled={disabled} error={error} selected={selected} verified={verified} />;
 
   return (
-    <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="device" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
@@ -129,7 +129,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
 /** The default finish: a well per digit, the figure as text, the next one ringed in the focus blue. */
 function Digits({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div aria-hidden="true" data-body="device" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="device" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const current = focused && !disabled && i === at;
         return (

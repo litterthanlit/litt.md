@@ -83,7 +83,7 @@ const MORE: [title: string, text: string][] = [
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={`ai-step-${n}`} className="grid content-start gap-4">
+    <section aria-labelledby={`ai-step-${n}`} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
       <div className="grid gap-1">
         <p className="tabular-nums text-caption font-normal text-fg-subtle">Step {n}</p>
         <h2 id={`ai-step-${n}`} className="text-h4 text-fg">
@@ -99,7 +99,7 @@ export default function AiToolsPage() {
   const [client, setClient] = useState<string>(CLIENTS[0].id);
   const current = CLIENTS.find((c) => c.id === client) ?? CLIENTS[0];
   return (
-    <article aria-labelledby="page-ai" className="grid gap-12 pb-24">
+    <article aria-labelledby="page-ai" className="grid grid-cols-[minmax(0,1fr)] gap-12 pb-24">
       <PageTitle id="page-ai" title={meta.title} lede={meta.lede} />
 
       <p className="max-w-[60ch] text-reading text-fg-muted">
@@ -138,13 +138,13 @@ export default function AiToolsPage() {
         </p>
       </Step>
 
-      <section aria-labelledby="ai-more" className="grid content-start gap-4">
+      <section aria-labelledby="ai-more" className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
         <h2 id="ai-more" className="text-h4 text-fg">
           Without the MCP
         </h2>
         <ul className="grid max-w-[75ch] divide-y divide-line border-y border-line">
           {MORE.map(([title, text]) => (
-            <li key={title} className="grid gap-1 py-3">
+            <li key={title} className="grid grid-cols-[minmax(0,1fr)] gap-1 py-3 [overflow-wrap:anywhere]">
               <span className="text-body text-fg">{title}</span>
               <span className="text-small text-fg-muted">{text}</span>
             </li>

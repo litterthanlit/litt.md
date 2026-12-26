@@ -96,7 +96,7 @@ export function EnvSwitch({
         aria-label={label}
         onKeyDown={onKeyDown}
         data-part="tray"
-        className="flex gap-1 rounded-control bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
+        className="flex flex-wrap gap-1 rounded-control bg-tray p-1 shadow-(--tray-shade) forced-colors:border"
       >
         {environments.map((env) => {
           const selected = env.id === current.id;
@@ -125,7 +125,7 @@ export function EnvSwitch({
       </div>
 
       {/* Quiet tabular host + region readout */}
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span id={headingId} data-part="lettering" className="truncate font-mono text-small text-fg">
           {current.host}
         </span>
