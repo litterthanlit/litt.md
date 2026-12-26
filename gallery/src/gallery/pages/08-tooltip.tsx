@@ -23,20 +23,13 @@ export const docs: PageDocs = {
 import { CopyIcon } from "@/components/icons";
 import { Tooltip, TooltipProvider } from "@/components/tooltip";
 
-// Once, near the root of the app, so a neighbouring tooltip opens at once:
+// Mount TooltipProvider once, near the root of the app, so a neighbouring tooltip opens at once.
 <TooltipProvider>
-  <App />
-</TooltipProvider>
-
-// Anywhere inside it. content is one line, keys is its shortcut, and the child is one focusable element:
-<Tooltip content="Copy link" keys="⇧⌘C">
-  <Button variant="ghost" aria-label="Copy link" icon={<CopyIcon />} />
-</Tooltip>
-
-// Text that is cut off with an ellipsis gets its full words:
-<Tooltip content="atelier-nord-case-study-spring-2027-final-v3.pdf">
-  <button type="button" className="truncate">atelier-nord-case-study-spring-2027-final-v3.pdf</button>
-</Tooltip>`,
+  {/* content is one line, keys is its shortcut, and the child is one focusable element. */}
+  <Tooltip content="Copy link" keys="⇧⌘C">
+    <Button variant="ghost" aria-label="Copy link" icon={<CopyIcon />} />
+  </Tooltip>
+</TooltipProvider>`,
   use: [
     "An icon-only button needs a name people can see, such as Copy link or Archive project. Also give the button an aria-label, because the tooltip describes it but does not name it.",
     "Text that is cut off with an ellipsis. The tooltip finishes it.",

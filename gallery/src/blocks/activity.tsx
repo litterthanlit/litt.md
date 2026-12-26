@@ -10,7 +10,7 @@
  * your app's shell (the dashboard block's AppShell, for one).
  *
  * Matte draws it another way from the same feed (worlds/matte/activity.tsx): Today as the heading, a quiet menu for the
- * filter, each day a white card of plain sentences, and the time on the row in hand.
+ * filter, plain sentences on a white page with lines between them, and the time on the row in hand.
  */
 import { useId, useState } from "react";
 import { Avatar } from "@/components/avatar";

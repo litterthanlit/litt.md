@@ -1,5 +1,6 @@
 /**
- * Activity, the Matte body: the day as the heading, then each day's news as plain sentences on one white card.
+ * Activity, the Matte body: the day as the heading, then each day's news as plain sentences on one white
+ * page, with lines between the rows and no card round them.
  *
  * - The newest day is the one large heading. A quiet "Everything" at its end opens the Menu to show only deploys,
  *   comments or people, and says which. A newest day with nothing of that kind says so under its own name.
@@ -77,7 +78,11 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
   };
 
   return (
-    <div ref={root} data-body="matte" onKeyDown={walk} className="@container grid w-full max-w-[46rem] min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
+    /* The screen's own white, as Projects and Team: on a grey page it is a window inset in the grey. */
+    <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
+    {/* A phone keeps the rows' width: the frame round the page is already a margin. */}
+    <div className="px-1 py-4 @min-[40rem]:p-8">
+    <div ref={root} onKeyDown={walk} className="@container mx-auto grid w-full max-w-[46rem] min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
       <p role="status" className="sr-only">
         {said}
       </p>
@@ -87,7 +92,7 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
         </Heading>
         <Menu
           trigger={
-            <Button variant="ghost" data-filter="" aria-label={`Show: ${chosen}`} className="-me-2 ms-auto @min-[36rem]:-me-4">
+            <Button variant="ghost" data-filter="" aria-label={`Show: ${chosen}`} className="-me-2 ms-auto @max-[14rem]:px-2 @min-[36rem]:-me-4">
               {chosen}
               <ChevronDownIcon />
             </Button>
@@ -110,7 +115,7 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
       </header>
 
       {first.events.length ? (
-        <Card day={first} stop={stop} onWalk={setWalked} />
+        <Rows day={first} stop={stop} onWalk={setWalked} />
       ) : (
         <p className="px-2 text-body text-fg-muted @min-[36rem]:px-8">{nothing ? `${NONE[kind]} in these days.` : none(kind, first.label)}</p>
       )}
@@ -122,12 +127,14 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
         </Button>
       )}
     </div>
+    </div>
+    </div>
   );
 }
 
 type Walk = { stop: string | undefined; onWalk: (id: string) => void };
 
-/** A day after the newest: its name, small, over its card. */
+/** A day after the newest: its name, small, over its rows. */
 function Day({ day, kind, ...walk }: { day: ActivityDay; kind: ActivityKind } & Walk) {
   const id = useId();
   return (
@@ -135,14 +142,14 @@ function Day({ day, kind, ...walk }: { day: ActivityDay; kind: ActivityKind } & 
       <Heading level={2} id={id} data-day={day.label} tabIndex={-1} className="mt-6 justify-self-start rounded-control px-2 text-h3 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-focus @min-[36rem]:px-8">
         {day.label}
       </Heading>
-      {day.events.length ? <Card day={day} {...walk} /> : <p className="px-2 text-body text-fg-muted @min-[36rem]:px-8">{none(kind, day.label)}</p>}
+      {day.events.length ? <Rows day={day} {...walk} /> : <p className="px-2 text-body text-fg-muted @min-[36rem]:px-8">{none(kind, day.label)}</p>}
     </section>
   );
 }
 
-function Card({ day, stop, onWalk }: { day: ActivityDay } & Walk) {
+function Rows({ day, stop, onWalk }: { day: ActivityDay } & Walk) {
   return (
-    <ul aria-label={day.label} className="matter-paper min-w-0 rounded-surface forced-colors:border">
+    <ul aria-label={day.label} className="min-w-0 divide-y divide-line">
       {day.events.map((e) => (
         <Row key={e.id} event={e} date={day.date} stop={e.id === stop} onWalk={onWalk} />
       ))}
@@ -160,7 +167,7 @@ function Row({ event, date, stop, onWalk }: { event: ActivityEvent; date: string
       tabIndex={stop ? 0 : -1}
       onFocus={() => onWalk(event.id)}
       className={
-        "group/row flex flex-wrap items-center gap-x-4 border-t border-line first:rounded-t-surface first:border-t-0 last:rounded-b-surface " +
+        "group/row flex flex-wrap items-center gap-x-4 " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
         (why ? "py-3 " : "py-5 ") +
         INSET
@@ -184,7 +191,8 @@ function Row({ event, date, stop, onWalk }: { event: ActivityEvent; date: string
       {why && (
         <>
           <Button
-            className="ms-auto"
+            /* Too narrow to stand beside the sentence, it lines up under it, so the two still read as one. */
+            className="ms-auto @min-[12rem]:@max-[20rem]:-mt-1 @min-[12rem]:@max-[20rem]:mb-2 @min-[12rem]:@max-[20rem]:ms-12"
             aria-expanded={open}
             aria-controls={open ? id : undefined}
             /* Each failed deploy has its own See why: the sentence says which. */

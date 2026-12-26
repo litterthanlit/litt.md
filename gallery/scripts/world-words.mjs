@@ -129,17 +129,9 @@ const CONTENT = 'pre, code, section[aria-labelledby="props"]';
  * Pages whose words are not yet the world's: the page, the words and why. Each prints; one that stops happening fails,
  * so take it out when the words are fixed. What is left waits on Nick or on another plan's step.
  */
-const NAME =
-  "the part is called Glass header, and its page says what glass does: whether a world without glass renames it, or says the bar is its own, is Nick's call";
 const TUNE = "the demo names Matter UI's radius scale, whose last step is the pill";
 const k = (page, words, why) => ({ page, words, why });
 const KNOWN = [
-  ...["rack", "heat", "plain"].flatMap((w) => [
-    k(`${w}/header`, ["glass"], NAME),
-    k(`${w}/components`, ["glass"], NAME + "; the gallery view lists it by name" + (w === "rack" ? ", and the clip launcher's preset Glass Pad is a name in Rack's demo (rack-fixes.md, step 8)" : "")),
-  ]),
-  k("matte/header", ["glass"], NAME),
-  k("matte/components", ["glass"], NAME + "; the gallery view lists it by name"),
   ...["device", "rack", "heat"].map((w) => k(`${w}/tune`, ["pill"], TUNE)),
   /* Plain's words are Nick's (matter-principles.md, Plain: nothing changes without asking): each page below waits on its
      row in the draft, plans/audits/plain-words.md, and names only the words that row replaces, so a new word on a Plain

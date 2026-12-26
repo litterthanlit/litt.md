@@ -18,9 +18,12 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["details"],
   exports: ["Details", "DetailsItem", "DetailsLink"],
-  usage: `import { Details, DetailsItem, DetailsLink } from "@/components/details";
+  usage: `import { Button } from "@/components/button";
+import { Details, DetailsItem, DetailsLink } from "@/components/details";
+import { Tag } from "@/components/tag";
 
 // Rows: the labels share one column, so the values line up. copy adds a button that copies that exact text.
+// layout="grid" puts each label above its value.
 <Details title="Deployment" action={<Button size="sm">Visit</Button>}>
   <DetailsItem label="Status"><Tag status="success">Ready</Tag></DetailsItem>
   <DetailsItem label="Domain" copy="halo.studio">
@@ -28,18 +31,7 @@ export const docs: PageDocs = {
   </DetailsItem>
   <DetailsItem label="Commit" mono copy="7be04d1">7be04d1</DetailsItem>
   <DetailsItem label="Region">fra1</DetailsItem>
-</Details>
-
-// Grid: each label above its value, up to four across once the card is wide.
-<Details title="Marlow Labs" layout="grid" columns={4}>
-  <DetailsItem label="Plan">Studio retainer</DetailsItem>
-  <DetailsItem label="Sites">3</DetailsItem>
-  <DetailsItem label="PO number" />                {/* says "Not set" */}
-  <DetailsItem label="Notes" wide>Launches move to Tuesdays from November.</DetailsItem>
-</Details>
-
-// While the facts load, the card keeps its height.
-<Details title="Invoice" loading>…</Details>`,
+</Details>`,
   use: [
     "One thing has a handful of facts people look up rather than compare: a deployment's domain and commit, an invoice's dates, a client's plan.",
     "Some values get pasted elsewhere, such as a commit, an ID or a domain. Give them `copy`, so nobody has to select text by hand.",

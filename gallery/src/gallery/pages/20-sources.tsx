@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { NextLogo, NpmLogo, VercelLogo } from "@/components/brand-logos";
 import { CodeBlock } from "@/components/code-block";
+import { FileIcon } from "@/components/icons";
 import { Message, MessageActions, MessageText } from "@/components/message";
 import { Citation, SourceList, Sources, citationId, unlinkCitations, type Source, type SourceListProps } from "@/components/sources";
 import { ToolCall } from "@/components/tool-call";
@@ -20,38 +22,27 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["sources"],
+  components: ["sources", "brand-logos"],
   exports: ["Sources", "Citation", "SourceList", "citationId", "unlinkCitations"],
   usage: `import { Message, MessageActions, MessageText } from "@/components/message";
-import { Citation, SourceList, Sources, citationId, unlinkCitations, type Source } from "@/components/sources";
-import { ToolCall } from "@/components/tool-call";
+import { NpmLogo } from "@/components/brand-logos";
+import { Citation, SourceList, Sources, type Source } from "@/components/sources";
 
-// One shape for the card, the list and a search's results. A source's number is its place in this list.
+// One shape for the card and the list. A source's number is its place in this list.
 const sources: Source[] = [
   { id: "fonts", title: "Font Optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "The next/font module automatically optimizes your fonts and removes external network requests." },
-  { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm" },
+  { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm", icon: <NpmLogo /> }, // icon is optional: with one, the list's rows go to one line
 ];
 
-// The model writes "claim [2](#cite-geist)". Where your markdown renderer meets a link, citationId reads the id.
-const components = {
-  a: ({ href, children, ...rest }) => {
-    const id = citationId(href);
-    return id ? <Citation source={id} /> : <a href={href} {...rest}>{children}</a>;
-  },
-};
-
-// Wrap the turn's parts in Sources. Copy gets the text with the links taken out, the numbers kept.
+// Wrap the turn's parts in Sources. In markdown, citationId reads "[2](#cite-geist)" and unlinkCitations cleans the copy.
 <Message>
   <Sources sources={sources}>
-    <ToolCall action="Searched" target='"geist next/font"' result="four sources">
-      <Sources sources={found}><SourceList label="Search results" /></Sources>
-    </ToolCall>
     <MessageText>
-      <Markdown components={components}>{answer}</Markdown>
+      <p>next/font serves your fonts from your own domain <Citation source="fonts" />, and Geist is on npm <Citation source="geist" />.</p>
     </MessageText>
     <SourceList />
   </Sources>
-  <MessageActions copyText={unlinkCitations(answer)} />
+  <MessageActions copyText="next/font serves your fonts from your own domain [1], and Geist is on npm [2]." />
 </Message>`,
   use: [
     "An agent answered from the web or from files, and the person should see where each claim came from without leaving the text. A small number after the claim and a row under the answer are the convention readers know.",
@@ -182,10 +173,20 @@ function Markdown({ children }: { children: string }) {
 
 /* ---------------------------------------------------------------- demos */
 
-function CitedDemo() {
+/** Each source with its site's mark, or a page for a file. */
+const withIcons = (sources: Source[]): Source[] =>
+  sources.map((s) => ({
+    ...s,
+    icon: s.url.includes("nextjs.org") ? <NextLogo size={18} /> : s.url.includes("npmjs.com") ? <NpmLogo size={18} /> : s.url.includes("vercel.com") ? <VercelLogo size={16} /> : <FileIcon size={18} />,
+  }));
+const MARKED = withIcons(SOURCES);
+const MARKED_FOUND = withIcons(FOUND);
+const MARKED_CITED = withIcons(CITED);
+
+function CitedDemo({ sources = SOURCES }: { sources?: Source[] }) {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <Sources sources={SOURCES}>
+      <Sources sources={sources}>
         <MessageText>
           <p>
             The Halo build fails on <code>@fontsource/inter</code>, which <code>src/app/layout.tsx</code> imports and <code>package.json</code> does
@@ -208,13 +209,13 @@ function CitedDemo() {
   );
 }
 
-function SearchDemo() {
+function SearchDemo({ sources = CITED, found = FOUND }: { sources?: Source[]; found?: Source[] }) {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
-      <Sources sources={CITED}>
+      <Sources sources={sources}>
         <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
-          <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
+          <Sources sources={found}><SourceList label="Search results" /></Sources>
         </ToolCall>
         <MessageText>
           <p>
@@ -229,11 +230,11 @@ function SearchDemo() {
   );
 }
 
-function MarkdownDemo() {
+function MarkdownDemo({ sources = SOURCES }: { sources?: Source[] }) {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-6">
       <Message>
-        <Sources sources={SOURCES}>
+        <Sources sources={sources}>
           <Markdown>{MARKDOWN}</Markdown>
           <SourceList />
         </Sources>
@@ -245,14 +246,14 @@ function MarkdownDemo() {
 }
 
 /** The same turn forced to the phone path, so a desktop can preview it. A real phone needs no wrapper. */
-function PhoneDemo() {
+function PhoneDemo({ sources = CITED, found = FOUND }: { sources?: Source[]; found?: Source[] }) {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full min-w-0 max-w-[22.375rem]">
         <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
-          <Sources sources={CITED}>
+          <Sources sources={sources}>
             <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
-              <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
+              <Sources sources={found}><SourceList label="Search results" /></Sources>
             </ToolCall>
             <MessageText>
               <p>
@@ -289,10 +290,10 @@ function TrySourceList(props: SourceListProps) {
 
 /* ---------- the overview's tile ---------- */
 
-function SourcesTile() {
+function SourcesTile({ sources = CITED }: { sources?: Source[] }) {
   return (
     <div className="grid w-full max-w-md gap-3">
-      <Sources sources={CITED}>
+      <Sources sources={sources}>
         <MessageText>
           <p>
             Next.js loads fonts through <code>next/font</code>
@@ -530,13 +531,18 @@ function LetterSourcesTile() {
 
 export default function SourcesPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<SourcesTile />} tileByWorld={{ device: <TakeSourcesTile />, flat: <LetterSourcesTile /> }}>
+    <Page meta={meta} docs={docs} tile={<SourcesTile />} tileByWorld={{ device: <TakeSourcesTile />, flat: <LetterSourcesTile />, matte: <SourcesTile sources={MARKED_CITED} /> }}>
       <Stage
         title="An answer and its sources"
         tier="instant"
         size="lg"
         code="CitedDemo"
         byWorld={{
+          matte: {
+            demo: <CitedDemo sources={MARKED} />,
+            caption:
+              "Each claim ends in a small grey number, and the same numbers lead the rows under the answer, then each site's mark, the title and the address. Rest on a number: its row lights, and so does the other number that cites the same page. Where the list is narrow the address goes under the title. The number is a link to the source, and so is the row.",
+          },
           flat: {
             demo: <LetterCitedDemo />,
             title: "Why the pictures look soft",
@@ -562,7 +568,7 @@ export default function SourcesPage() {
         size="lg"
         align="start"
         code="SearchDemo"
-        byWorld={{ device: { demo: <TakeSearchDemo />, code: "TakeSearchDemo" } }}
+        byWorld={{ device: { demo: <TakeSearchDemo />, code: "TakeSearchDemo" }, matte: { demo: <SearchDemo sources={MARKED_CITED} found={MARKED_FOUND} /> } }}
         caption="The search call says how many sources it found, and opens on demand to them as a list, with no paper around it. The answer cites two of the four, so those two rows wear their numbers, and the others have none and say Not cited for a screen reader. The call's Sources sits inside the turn's, so the numbers agree everywhere. Rest on a result and the number it feeds lights in the text below."
       >
         <SearchDemo />
@@ -574,7 +580,7 @@ export default function SourcesPage() {
         size="lg"
         align="start"
         code="MarkdownDemo"
-        byWorld={{ device: { demo: <TakeMarkdownDemo />, code: "TakeMarkdownDemo" } }}
+        byWorld={{ device: { demo: <TakeMarkdownDemo />, code: "TakeMarkdownDemo" }, matte: { demo: <MarkdownDemo sources={MARKED} /> } }}
         caption="The model writes a fragment link after each claim, and the page's small renderer turns every link whose id citationId reads into a Citation. An ordinary link stays a link. Copy puts the text on the clipboard with the citation links taken out and the numbers kept, through unlinkCitations, so no fragment leaves the page."
       >
         <MarkdownDemo />
@@ -585,7 +591,7 @@ export default function SourcesPage() {
         tier="instant"
         align="start"
         code="PhoneDemo"
-        byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" } }}
+        byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" }, matte: { demo: <PhoneDemo sources={MARKED_CITED} found={MARKED_FOUND} /> } }}
         caption="A finger never hovers, so the card never opens and the light never shows. The number pairs the citation with its row instead, and both are links to the source. A citation's hit area grows to 44px tall and 24px wide, the width two citations 4px apart allow, and the rows are 44px. A pressed row takes its hover fill at once."
       >
         <PhoneDemo />

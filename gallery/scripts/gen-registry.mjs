@@ -1073,6 +1073,11 @@ const COPY = {
     description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colors, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
     docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
   },
+  "brand-logos": {
+    title: "Brand logos",
+    description: "The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm, for a company's avatar, a source's icon or a sign-in button. Stripe's and npm's keep their colour and the rest are ink. The marks belong to their owners.",
+    docs: "Import GitHubLogo, StripeLogo, BrexLogo, VercelLogo, NextLogo and NpmLogo from components/matter/brand-logos and pass one as Avatar's company, a Source's icon or a Button's icon.",
+  },
   "list-cover": {
     title: "List cover",
     description: "The generated cover art used by project rows and cards.",
@@ -1134,8 +1139,8 @@ const COPY = {
     docs: "Import Popover from components/matter/popover. It takes trigger, children, title, open and onOpenChange. It turns solid when its trigger sits inside another floating surface.",
   },
   header: {
-    title: "Glass header",
-    description: "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls, and on a narrow bar the links fold behind a menu button instead of squeezing.",
+    title: "Header",
+    description: "A sticky bar with a wordmark, a nav and your actions. The page scrolls under it, and on a narrow bar the links fold behind a menu button instead of squeezing.",
     docs: "Import Header from components/matter/header. Pass a wordmark, links with a current flag and your actions. It needs no router and no provider; pass renderLink and onNavigate to use yours.",
   },
   card: {
@@ -1444,7 +1449,7 @@ const COPY = {
   },
   "log-view": {
     title: "Log view",
-    description: "A build's or a deploy's output as it arrives, on the code block's surface: numbered, timed lines, warnings and errors in their status color with a mark and a hidden word, following the newest line until you scroll up to read.",
+    description: "A build's or a deploy's output as it arrives, on the code block's surface: numbered, timed lines, warnings and errors with a mark in their status color and the word before the line, following the newest line until you scroll up to read.",
     docs: "Import LogView and LogLine from components/matter/log-view. Append lines ({ time, level, text }) as the run writes, and give it a height. Say how the run ended in your own status; lines are not read out one by one.",
   },
   details: {
@@ -1510,7 +1515,7 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the cards, or the rows, with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
     docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
@@ -1525,7 +1530,7 @@ const COPY = {
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, plain sentences on a white page with lines between the rows, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {

@@ -19,6 +19,14 @@ export const meta: PageMeta = {
   block: "product",
 };
 
+export const usage = `import { ProductPage } from "@/components/matter-blocks/product";
+import { Toaster } from "@/components/matter/toast";
+
+// Mount one Toaster near the root of your app: it says what was added, with View cart.
+<Toaster>
+  <ProductPage />
+</Toaster>`;
+
 /* The gallery's own pictures: the block ships drawn art, for an install. */
 function DesktopDemo() {
   return (
@@ -42,7 +50,7 @@ function PhoneDemo() {
 
 export default function ProductBlockPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="expressive"

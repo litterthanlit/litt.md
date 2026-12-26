@@ -33,30 +33,14 @@ export const docs: PageDocs = {
   usage: `import { Stat, StatGroup } from "@/components/stat";
 
 // A group has one large figure, its first tile; the others are row-sized values under it.
+// A figure that changes rolls to its new value, so pass a number and write it with format.
+// The change reads from before to now, with the direction in words. Never a bare +4.
 <StatGroup>
   <Stat label="Deploys this week" value={38} change="Up 12% on last week" />
   <Stat label="Active projects" value={12} />
   <Stat label="Median build" value={41} format={{ style: "unit", unit: "second", unitDisplay: "narrow" }} good="down" change="Down 6 s on last week" />
   <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last week" />
-</StatGroup>
-
-// The change reads from before to now, with the direction in words. Never a bare +4.
-<Stat label="Failed deploys" value={3} change="Up 2 since 9:00" />
-
-// A figure that changes rolls to its new value: only the digits that differ move. Pass a number, and write it with format.
-<Stat label="Deploys this week" value={deploys} />
-
-// The figure on its own, inside another part (a total, a percent, a price).
-<RollingNumber value={12480.5} format={{ style: "currency", currency: "EUR" }} />
-
-// A trend sits at the foot of the tile. Pass a React node, for example a summary of the last week.
-<Stat
-  label="Deploys this week"
-  value={38}
-  good="up"
-          change="Up 12% on last week"
-  trend="Last week: 34"
-/>`,
+</StatGroup>`,
   use: [
     "One number is the point of the tile: how many, how long, how much. Four to eight of them sit at the top of a dashboard.",
     "A change since last time is worth a line. Say it in words, such as \"Up 12% on last week\".",

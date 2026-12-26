@@ -11,11 +11,15 @@ export const meta: PageMeta = {
   summary:
     "The page someone meets before the app: the wordmark, one left-aligned column with the title in two inks, email and password, Sign in and a second way in, and from 1024 up a quiet column of what is new. An empty or wrong field says so under itself and takes focus, and a refusal from the server shows in a callout above the fields. Sign in is the one accent fill.",
   summaryByWorld: {
-    matte: "The page before the app, as just the form: a greeting, email and password on a white card with one Sign in, and under it the way in with GitHub and the forgotten password. An empty or wrong field says so under itself and takes focus, and a refusal shows above the fields.",
+    matte: "The page before the app, as just the form: a greeting, email and password on a white card with one Sign in and Continue with GitHub under it, and the forgotten password under the card. An empty or wrong field says so under itself and takes focus, and a refusal shows above the fields.",
   },
   tiers: ["instant"],
   block: "sign-in",
 };
+
+export const usage = `import { SignIn } from "@/components/matter-blocks/sign-in";
+
+<SignIn />`;
 
 function DesktopDemo() {
   return (
@@ -35,7 +39,7 @@ function PhoneDemo() {
 
 export default function SignInPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="instant"

@@ -47,7 +47,7 @@ const [card, setCard] = useState(DEFAULT);
   tokens={(v) => \`:root {\\n  --card-radius: \${v.radius}px;\\n  --card-padding: \${v.padding}px;\\n}\`}
 >
   <InspectorGroup title="Shape" summary={\`\${card.radius}px\`}>
-    <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} min={0} max={24} step={2} />
+    <Slider label="Corner radius" value={card.radius} onValueChange={(radius) => setCard({ ...card, radius })} range={{ min: 0, max: 24, step: 2 }} />
   </InspectorGroup>
 </Inspector>`,
   use: [

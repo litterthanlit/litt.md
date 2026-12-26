@@ -29,12 +29,15 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["confirm"],
   exports: ["Confirm"],
-  usage: `import { Confirm } from "@/components/confirm";
+  usage: `import { useState } from "react";
+import { Confirm } from "@/components/confirm";
 
-<Confirm label="Slide to publish Atelier Nord" onConfirm={() => publish("atelier-nord")} />
+const [published, setPublished] = useState(false);
 
-// Hold the button until it fills, on a desktop.
-<Confirm method="hold" label="Hold to cancel the Studio plan" onConfirm={…} />`,
+<Confirm label="Slide to publish Atelier Nord" onConfirm={() => setPublished(true)} />
+<p className="text-small text-fg-muted">{published ? "Published." : "Not published yet."}</p>
+
+// method="hold" is a button you hold until it fills, on a desktop.`,
   use: [
     "A weighty action, on a screen people use with a finger: publishing to a client's live domain, sending a letter, accepting a quote, cancelling a plan, updating firmware.",
     "A confirmation inside a sheet or a card, where a second dialog would stack one surface on another.",

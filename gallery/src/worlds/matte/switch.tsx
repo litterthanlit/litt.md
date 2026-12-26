@@ -25,7 +25,7 @@ export function SwitchMatteBody({ shown, dragging, x, motion, root, className }:
   return (
     <SwitchPrimitive.Root {...root} data-body="matte" className={track + " " + (shown ? on : off) + className}>
       <SwitchPrimitive.Thumb
-        className={thumb + (shown ? " bg-(--matte-on-ink) forced-colors:bg-[Canvas]" : " bg-[light-dark(var(--matte-on-ink),var(--matte-ink))] forced-colors:bg-[CanvasText]")}
+        className={thumb + (shown ? " bg-(--matte-on-ink) forced-colors:bg-[Canvas]" : " bg-(--matte-knob-off) forced-colors:bg-[CanvasText]")}
         /* Under a finger the thumb follows 1:1; otherwise the classes' 160ms ease carries it. */
         style={dragging ? { ...motion, translate: `${x} 0` } : { translate: `${x} 0` }}
       />

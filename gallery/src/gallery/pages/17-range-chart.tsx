@@ -21,27 +21,14 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["range-chart"],
   exports: ["RangeChart"],
-  usage: `import { RangeChart } from "@/components/range-chart";
+  usage: `import { useState } from "react";
+import { RangeChart } from "@/components/range-chart";
 
-const [range, setRange] = useState<[number, number]>([103, 130]);
+const days = Array.from({ length: 60 }, (_, i) => ({ label: \`Day \${i + 1}\`, value: 4000 + ((i * 37) % 23) * 100 }));
+const [range, setRange] = useState<[number, number]>([30, 59]);
 
-<RangeChart
-  label="Visitors"
-  unit="visitors"
-  bars={days}                               // { label: "14 Apr", value: 6240 }, oldest first
-  segments={[
-    { label: "Before the redesign", start: 0 },
-    { label: "Launch", start: 103 },
-    { label: "Since", start: 131 },
-  ]}
-  axis={months}                             // { at: 0, label: "Jan" }, one per month
-  value={range}
-  onValueChange={setRange}
-  onValueCommit={(r) => loadVisits(r)}      // once the edges have settled
-/>
-
-// Money: the total reads as one figure, $816
-<RangeChart label="Spend" bars={days} format={{ style: "currency", currency: "USD", maximumFractionDigits: 0 }} />`,
+// Drag the edges. segments and axis name parts of the baseline, and onValueCommit fires once they settle.
+<RangeChart label="Visitors" unit="visitors" bars={days} value={range} onValueChange={setRange} />`,
   use: [
     "A count over many days, hours or builds where the span is the question: how many visitors the launch brought, how many deploys went out during the incident, what a quarter earned.",
     "The series is dense, hundreds of bars, and the reader wants to brush a stretch by eye rather than type two dates.",

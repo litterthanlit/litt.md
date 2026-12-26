@@ -1,6 +1,6 @@
 /**
  * A block page's actions, without the docs data a component page loads: Copy install beside the title, the command under
- * Install, and its source on GitHub beside About.
+ * Install with a screen's usage after it, and its source on GitHub beside About.
  */
 import { ArrowUpRightIcon } from "@/components/icons";
 import { worldPageOf, type MaterialInfo } from "../look";
@@ -20,7 +20,7 @@ export function WorldSetting({ world }: { world: MaterialInfo }) {
   );
 }
 
-export default function BlockActions({ block, show }: { block: string; show: "copy" | "command" | "source" }) {
+export default function BlockActions({ block, show, usage }: { block: string; show: "copy" | "command" | "source"; usage?: string }) {
   if (show === "copy")
     return (
       <div className="doc-install-action">
@@ -44,6 +44,12 @@ export default function BlockActions({ block, show }: { block: string; show: "co
             </div>
           )}
         </section>
+        {usage && (
+          <section aria-labelledby="usage" className="grid content-start gap-4">
+            <h2 id="usage" className="scroll-mt-24">Usage</h2>
+            <CodeBlock code={usage} label="Usage code" className="doc-example" />
+          </section>
+        )}
       </div>
     );
   return (
