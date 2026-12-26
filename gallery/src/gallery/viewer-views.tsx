@@ -10,7 +10,7 @@ import type { PageDocs } from "./kit";
 import { componentDoc } from "./docs-data";
 import { CodeBlock } from "./docs/code-block";
 import { CopyButton } from "./docs/copy";
-import { installCommands, usageSnippet } from "./docs/copy-prompt";
+import { installCommands, setupCommand, usageSnippet } from "./docs/copy-prompt";
 import { DocsBoundary } from "./docs/page-docs";
 import { ControlRow, useTryItModel, type TryItProps } from "./docs/try-it";
 
@@ -84,9 +84,19 @@ function UsageCode({ docs }: { docs: PageDocs }) {
 /** The registry's install command, as the component's page shows it under Install. */
 export function Install({ docs, world }: { docs: PageDocs; world?: string }) {
   const command = useMemo(() => installCommands(docs.components.map(componentDoc), world, docs), [docs, world]);
+  const setup = setupCommand(world);
   return (
     <DocsBoundary>
       <Block>
+        {setup && (
+          <>
+            <p className="text-small text-fg-muted">First time in this app? Run this once. Then add the part.</p>
+            <CodeBlock code={setup} lang="shell" label="Setup command" copy={false} />
+            <div>
+              <CopyButton text={setup}>Copy setup</CopyButton>
+            </div>
+          </>
+        )}
         <CodeBlock code={command} lang="shell" label="Install command" copy={false} />
         <div>
           <CopyButton text={command}>Copy command</CopyButton>

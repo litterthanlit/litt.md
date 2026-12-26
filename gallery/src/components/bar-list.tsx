@@ -205,17 +205,20 @@ function Row({
   );
 }
 
+/* In Plain one series is the ink, and rows of different kinds take the strengths of ink in the order the kinds appear
+   (the first the strongest), past four the palest. Each row is named, so the strength is never the only cue. */
+function inkOf(items: BarListItem[], hue: BarListHue) {
+  const kinds = [...new Set(items.flatMap((item) => (item.hue ? [item.hue] : [])))];
+  return ["bg-fg", HUE.amber, HUE.teal, HUE.violet][Math.min(kinds.indexOf(hue), 3)]!;
+}
+
 /** A ranked list with a thin bar in each row. Rows can link or be pressed; the bars never animate. */
 export function BarList({ label, items, max, formatValue, unit, hue, onSelect, className = "" }: BarListProps) {
   const fmt = formatValue ?? groupDigits;
   const top = max ?? Math.max(0, ...items.map((item) => item.value));
-  /* In Plain one series is the ink, and rows of different kinds take the strengths of ink in the order the kinds
-     appear (the first the strongest), past four the palest. Each row is named, so the strength is never the only cue. */
   const material = useMaterial();
-  const kinds = [...new Set(items.flatMap((item) => (item.hue ? [item.hue] : [])))];
-  const strengths = ["bg-fg", HUE.amber, HUE.teal, HUE.violet];
   const fill = hue ? byWorld(material, { press: HUE[hue], plain: "bg-fg" }) : "bg-fg";
-  const own = (h: BarListHue) => byWorld(material, { press: HUE[h], plain: strengths[Math.min(kinds.indexOf(h), 3)]! });
+  const own = (h: BarListHue) => byWorld(material, { press: HUE[h], plain: inkOf(items, h) });
   const unitFor = (v: number) => (Array.isArray(unit) ? (v === 1 ? unit[0] : unit[1]) : unit);
 
   /* Fun mode: rows keep their identity by label (when labels are unique), and a row that changed place slides from

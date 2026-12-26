@@ -29,8 +29,11 @@
  *   <block>       registry:block  one per src/blocks/*.tsx: a screen or a block (src/gallery/sections.ts) built from the components, named after its page
  *   <stem>-demo   registry:example  the first demo on the component's page, as a working component (see EXAMPLES)
  *   <world>/...   each world's own install beside all of the above, which stays as it is: r/<world>/<part>.json (named
- *                 <world>-<part>) for every part in the world and every engine, its byWorld cut to that world's body,
- *                 and r/<world>/matter.json with :root and that world's tokens alone (see "one world's install")
+ *                 <world>-<part>) for every part, screen and block in the world and every engine, its byWorld cut to
+ *                 that world's body, and r/<world>/matter.json with :root and that world's tokens alone (see "one
+ *                 world's install"). Matte's files are also cleaned for a buyer (matte-install.mjs): no comment about
+ *                 another world's body or a file only this repo has, and no Device sound
+ *   matte/setup     registry:lib    CSS only, once per app: Geist, the pale ground and dark mode for a shadcn page
  *
  * WHY THE FILES ARE TRANSFORMED (nothing in src/, tokens.css or tailwind.css is edited)
  *   tokens.css declares --accent, --font-sans, --radius-control and friends globally, and its
@@ -52,7 +55,7 @@
  *   :root, nothing on html, body, headings or buttons. Those live only in base-styles. One exception: under
  *   data-material="matte" the tokens paint the page (MATTE_GROUND).
  *   Dark mode keeps Matter UI's model ([data-theme="dark"], [data-theme="light"], else the system
- *   preference) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
+ *   preference, which Matte leaves to the page: matteDarkWithPage) and also honours shadcn/next-themes: .dark acts like [data-theme="dark"],
  *   .light like [data-theme="light"].
  *
  * WHERE FILES LAND IN A HOST (shadcn puts a target without "~/" under src/ when the host has one)
@@ -114,6 +117,7 @@ import ts from "typescript";
 import { createHash } from "node:crypto";
 import { compareVersions, itemVersions, readChangelog } from "./changelog.mjs";
 import { depthItems } from "./depth-registry.mjs";
+import { buyerComment, matteDarkWithPage, matteSetupCss, pruneForeign, QUIET_SOUND, withMatteWeights } from "./matte-install.mjs";
 
 // Anything this script cannot resolve is a message and exit 1, not a stack trace.
 process.on("uncaughtException", (e) => {
@@ -631,7 +635,7 @@ function buildBaseStylesCss() {
   }
   return css;
 }
-const baseStylesCss = buildBaseStylesCss();
+const baseStylesCss = matteDarkWithPage(buildBaseStylesCss());
 
 /* Matte brings its own pale grey page, so its white cards keep their edge: the one element rule in the tokens items.
    It goes by the bridge (--canvas is the host's --background when it sets one), and :where() in @layer base leaves it
@@ -641,6 +645,30 @@ const baseStylesCss = buildBaseStylesCss();
 const MATTE_GROUND_SELECTOR = ':where(:root[data-material="matte"])';
 const MATTE_GROUND = { "background-color": "var(--matter-canvas)", color: "var(--foreground, oklch(from var(--matter-canvas) clamp(0.19, (0.62 - l) * 1000, 0.97) 0 0))" };
 const withMatteGround = (css) => ({ ...css, "@layer base": { [MATTE_GROUND_SELECTOR]: { ...MATTE_GROUND } } });
+
+/* ---- Matte's setup (matte-install.mjs), from tokens.css's own values */
+
+/** A Matte value in one theme, from the block tokens.css sets it in. */
+function matteValue(theme, name) {
+  const rule = tokensCss.find((n) => n.k === "rule" && n.selector.split(",").some((s) => s.trim() === `[data-theme="${theme}"]`) && n.nodes.some((d) => d.k === "decl" && d.prop === name));
+  const value = rule?.nodes.find((d) => d.k === "decl" && d.prop === name).value;
+  return /^#[0-9a-f]{6}$/i.test(value ?? "") ? value : fail(`tokens.css: ${name} is not a hex colour in the ${theme} theme, and Matte's setup is counted from it`);
+}
+const matteFonts = (() => {
+  const values = tokensCss.filter((n) => n.k === "rule" && n.selector.includes('[data-material="matte"]')).flatMap((n) => n.nodes.filter((d) => d.k === "decl" && d.prop === "--font-sans"));
+  return /^var\(--font-choice, (.+)\)$/s.exec(values.at(-1)?.value ?? "")?.[1] ?? fail("tokens.css: Matte's --font-sans is not var(--font-choice, <fonts>)");
+})();
+
+/* The weights Matte is drawn at: app.css's rule, since check.mjs holds tokens.css to one weight per role (R8). */
+const MATTE_WEIGHTS = (() => {
+  const isWeight = (d) => d.k === "decl" && /^--weight(?:-title|-label)?$/.test(d.prop);
+  const drawn = parseCss(read(path.join(srcDir, "app.css")), "app.css").find((n) => n.k === "rule" && n.selector.includes('[data-material="matte"]') && n.nodes.some(isWeight));
+  const root = tokensCss.find((n) => n.k === "rule" && n.selector === ":root" && n.nodes.some(isWeight));
+  if (!drawn || !root) fail("Matte's weights: app.css or tokens.css no longer sets --weight, --weight-title and --weight-label");
+  const [weights, defaults] = [drawn, root].map((r) => Object.fromEntries(r.nodes.filter(isWeight).map((d) => [renameVars(d.prop), renameVars(d.value)])));
+  return { weights, defaults };
+})();
+const matteSetup = matteSetupCss({ tokens: matteValue, fonts: matteFonts });
 
 /* ====================================================================== the sources */
 
@@ -1801,7 +1829,7 @@ function build(demos = []) {
     title: COPY.matter.title,
     description: COPY.matter.description,
     cssVars: { theme: themeVars },
-    css: withMatteGround(baseCssObject),
+    css: matteDarkWithPage(withMatteGround(withMatteWeights(baseCssObject, MATTE_WEIGHTS.weights, MATTE_WEIGHTS.defaults))),
     docs: COPY.matter.docs,
   }));
   items.push(base({
@@ -1827,7 +1855,7 @@ function build(demos = []) {
       targets,
       urlOfDep: urlOf,
       copy: COPY[name],
-      docs: block ? `${COPY[name].docs} See it live at ${PRODUCTION_ORIGIN}/#${name}.` : COPY[name].docs,
+      docs: block ? `${COPY[name].docs} See it live at ${PRODUCTION_ORIGIN}/${name}.` : COPY[name].docs,
     }));
   }
   // standalone Depth interactive studies (self-contained TSX + scoped CSS)
@@ -1880,8 +1908,8 @@ async function loadWorlds() {
   const tmp = path.join(dir, "look.mjs");
   fs.writeFileSync(tmp, js);
   try {
-    const { MATERIALS } = await import(pathToFileURL(tmp).href);
-    const worlds = MATERIALS.map((m) => ({ id: m.id, name: m.name, attribute: m.attribute }));
+    const { MATERIALS, publicRoute } = await import(pathToFileURL(tmp).href);
+    const worlds = MATERIALS.map((m) => ({ id: m.id, name: m.name, attribute: m.attribute, route: publicRoute(m.id) }));
     for (const w of worlds) if (w.id !== "press" && !BODY_WORLDS.includes(w.id)) fail(`look.ts has the world "${w.id}", which BODY_WORLDS in gen-registry.mjs does not know`);
     return worlds;
   } finally {
@@ -1908,18 +1936,21 @@ const stringsOf = (node, where) => {
   return node.elements.map((e) => e.text);
 };
 
-/** The parts each world holds: a part is in a world when a page that documents it is (meta.worlds absent, or naming it). */
+/** The parts and blocks each world holds: one is in a world when a page that documents it is (meta.worlds absent, or naming it). */
 function partsByWorld(worlds) {
   const out = new Map(worlds.map((w) => [w.id, new Set()]));
   for (const f of fs.readdirSync(pagesDir).filter((x) => x.endsWith(".tsx")).sort()) {
     const file = path.join(pagesDir, f);
     const sf = parseTsx(file, read(file));
+    const meta = pageObject(sf, "meta");
     const docsOf = pageObject(sf, "docs")?.get("components");
-    if (!docsOf) continue;
-    const metaWorlds = pageObject(sf, "meta")?.get("worlds");
+    const block = meta?.get("block");
+    if (!docsOf && !block) continue;
+    if (block && !(ts.isStringLiteral(block) && blockNames.includes(block.text))) fail(`${rel(file)}: meta.block is not the name of a file in src/blocks`);
+    const metaWorlds = meta?.get("worlds");
     const pageWorlds = metaWorlds ? stringsOf(metaWorlds, `${rel(file)} meta.worlds`) : worlds.map((w) => w.id);
-    for (const stem of stringsOf(docsOf, `${rel(file)} docs.components`)) {
-      if (!stems.includes(stem)) fail(`${rel(file)}: docs.components names "${stem}", which is not a component`);
+    for (const stem of [...(docsOf ? stringsOf(docsOf, `${rel(file)} docs.components`) : []), ...(block ? [block.text] : [])]) {
+      if (!stems.includes(stem) && !blockNames.includes(stem)) fail(`${rel(file)}: docs.components names "${stem}", which is not a component`);
       for (const w of pageWorlds) (out.get(w) ?? fail(`${rel(file)}: meta.worlds names "${w}", which look.ts does not have`)).add(stem);
     }
   }
@@ -1986,7 +2017,7 @@ function oneWorld(file, text, world) {
 /**
  * Drop what a rewrite left unused, as noUnusedLocals would flag it in a host: a top-level declaration (not exported)
  * or an imported name that `before` used and `after` no longer does. Repeats until nothing more goes, since a body
- * that goes can leave its own helpers unused.
+ * that goes can leave its own helpers unused. A component's own prop goes too, from where its parameter takes it apart.
  */
 function dropUnused(file, before, after) {
   const uses = (sf) => {
@@ -2005,7 +2036,8 @@ function dropUnused(file, before, after) {
     const p = node.parent;
     if (ts.isPropertyAccessExpression(p) || ts.isQualifiedName(p)) return (p.name ?? p.right) === node;
     if (ts.isPropertyAssignment(p) || ts.isPropertySignature(p) || ts.isPropertyDeclaration(p) || ts.isMethodDeclaration(p) || ts.isMethodSignature(p) || ts.isGetAccessor(p) || ts.isSetAccessor(p) || ts.isEnumMember(p) || ts.isJsxAttribute(p)) return p.name === node;
-    if (ts.isBindingElement(p) || ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
+    if (ts.isBindingElement(p)) return p.initializer !== node;
+    if (ts.isImportSpecifier(p) || ts.isExportSpecifier(p)) return p.propertyName === node;
     return false;
   };
   const wasUsed = uses(parseTsx(file, before));
@@ -2031,6 +2063,14 @@ function dropUnused(file, before, after) {
         edits.push([st.getFullStart(), st.getEnd(), ""]);
       } else fail(`${rel(file)}: "${st.getText(sf).slice(0, 60)}" declares several names and some went unused; dropUnused() removes whole statements only`);
     }
+    (function walk(node) {
+      if (ts.isParameter(node) && ts.isObjectBindingPattern(node.name) && !node.name.elements.some((e) => e.dotDotDotToken)) {
+        const { elements } = node.name;
+        const keep = elements.filter((e) => !(ts.isIdentifier(e.name) && gone(e.name)));
+        if (keep.length < elements.length) edits.push([node.name.getStart(sf), node.name.getEnd(), `{ ${keep.map((e) => e.getText(sf)).join(", ")} }`]);
+      }
+      ts.forEachChild(node, walk);
+    })(sf);
     if (!edits.length) return after;
     after = applyEdits(after, edits);
   }
@@ -2074,54 +2114,106 @@ function worldCss(world) {
   return toCssObject(prune(keep(sharedCss)), `tokens.css for ${world}`);
 }
 
+/** Said with a world's tokens, which come with every part, since a second world's part over the first would replace the file they share. */
+const ONE_WORLD = (w) => `An app has one world: to draw ${w.name} beside another, install every part from ${origin}/r/<part>.json instead.`;
+
 /**
- * Every world's items, named <world>-<part> (and <world>-matter), each with the files it ships. A world holds its parts
- * (partsByWorld) and any item they import, so its items only ever depend on its own.
+ * Where a source file lands in one world. Matte draws some of Depth's bodies (byWorld, motion/deal.ts), so in its install
+ * each is Matte's body, or the base of Matte's own where it has one.
  */
-function buildWorlds(worlds, { targets, transformed, itemFiles }) {
+function worldTargets(world, targets) {
+  if (world !== "matte") return targets;
+  const own = new Map(targets);
+  for (const f of targets.keys()) {
+    const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
+    if (body?.[1] !== "flat") continue;
+    const base = targets.has(path.join(worldsDir, "matte", `${body[2]}.tsx`));
+    own.set(f, `components/matter/bodies/${body[2]}${base ? "-base" : ""}.matte.tsx`);
+  }
+  return own;
+}
+
+/** What a Matte file calls the names of a Depth body it is, or imports: a base of Matte's own body, or Matte's body. */
+function borrowedNames(f, text) {
+  const files = [f, ...[...text.matchAll(/from "@\/worlds\/flat\/([\w-]+)"/g)].map((m) => path.join(worldsDir, "flat", `${m[1]}.tsx`))];
+  return files
+    .filter((file) => path.dirname(file) === path.join(worldsDir, "flat"))
+    .flatMap((file) => {
+      const as = fs.existsSync(path.join(worldsDir, "matte", path.basename(file))) ? "MatteBase" : "Matte";
+      return [...read(file).matchAll(/^export (?:function|const|class) (\w+)/gm)].map(([, name]) => [name, name.includes("Flat") ? name.replace("Flat", as) : `${as}${name}`]);
+    });
+}
+
+/** A source file as one world's install starts from it: for Matte, with nothing in it that belongs to this repo or another world. */
+function worldSource(world, f) {
+  const r = norm(path.relative(srcDir, f));
+  if (world === "matte" && r === "motion/sound.ts") return QUIET_SOUND;
+  let text = f.startsWith(motionDir + path.sep) ? read(f) : oneWorld(f, read(f), world);
+  if (world !== "matte") return text;
+  for (const [from, to] of borrowedNames(f, text)) text = text.replace(new RegExp(`\\b${from}\\b`, "g"), to);
+  const sf = parseTsx(f, text);
+  const edits = commentRanges(sf).map((c) => [c.pos, c.end, buyerComment(text.slice(c.pos, c.end))]);
+  return applyEdits(text, edits).replaceAll('data-body="flat"', 'data-body="matte"');
+}
+
+/**
+ * Every world's items, named <world>-<part> (and <world>-matter), each with the files it ships. A world holds its parts and
+ * blocks (partsByWorld) and any item they import, so its items only ever depend on its own.
+ */
+function buildWorlds(worlds, { targets: shared, transformed, itemFiles }) {
   const parts = partsByWorld(worlds);
   return worlds.map((w) => {
     const out = [];
+    const matte = w.id === "matte";
+    const targets = worldTargets(w.id, shared);
     const attr = w.attribute ? `data-material="${w.attribute}"` : null;
-    out.push({
+    const tokens = {
       $schema: SCHEMA_URL,
       name: `${w.id}-matter`,
       type: "registry:style",
       title: `Matter UI tokens, ${w.name}`,
       description: `${COPY.matter.description.replace(/ Every name starts with matter.*$/, "")} ${w.name}'s alone: the defaults (:root) and ${attr ? `${w.name}'s own tokens, under ${attr}` : "nothing for another world"}. Every name starts with matter, so none of it touches your own.`,
       cssVars: { theme: themeVars },
-      css: w.id === "matte" ? withMatteGround(worldCss(w.id)) : worldCss(w.id),
-      docs: `Added to your global CSS: --matter-* variables and Tailwind names such as bg-matter-surface-1, with ${w.name}'s tokens and no other world's. ${attr ? `Put ${attr} on <html> for ${w.name} to draw. ` : ""}${w.id === "matte" ? "The page then takes Matte's pale grey ground and ink; your --background and --foreground win where you set them (shadcn sets --background to white, so set it to #f2f2f2 for the grey). " : ""}Dark follows .dark, [data-theme="dark"] or the system setting. Install ${w.name}'s parts from ${origin}/r/${w.id}/<part>.json.`,
-    });
+      css: worldCss(w.id),
+      docs: `Added to your global CSS: --matter-* variables and Tailwind names such as bg-matter-surface-1, with ${w.name}'s tokens and no other world's. ${attr ? `Put ${attr} on <html> for ${w.name} to draw. ` : ""}${
+        matte
+          ? `Your --background, --foreground, --primary and --radius win where you set them. In a new app, run npx shadcn@latest add ${worldUrlOf(w.id, "setup")} once, for Geist, the pale grey page and dark mode. Dark follows .dark or [data-theme="dark"], as a shadcn page does; add data-theme="system" to <html> only if your own colors follow the computer's setting.`
+          : `Dark follows .dark, [data-theme="dark"] or the system setting.`
+      } Install ${w.name}'s parts from ${origin}/r/${w.id}/<part>.json. ${ONE_WORLD(w)}`,
+    };
+    out.push(tokens);
     const queue = [...parts.get(w.id)].sort();
     const done = new Set();
     while (queue.length) {
       const stem = queue.shift();
       if (done.has(stem)) continue;
       done.add(stem);
+      const block = blockNames.includes(stem);
       /* The files: the item's own (the contract, an engine's modules), each as this world draws it, and the bodies they
          still import. A body of another world left behind is a bug here. */
       const mine = itemFiles.get(stem);
       const local = new Map(transformed);
       const files = mine.filter((f) => !BODY_FILE.test(norm(path.relative(srcDir, f))));
-      /* The engine defines byWorld and draws no body: only a component is cut to one world. */
-      for (const f of files) if (f.startsWith(componentsDir + path.sep)) local.set(f, transformFile(f, targets, oneWorld(f, read(f), w.id)));
       for (let i = 0; i < files.length; i++) {
-        for (const imp of local.get(files[i]).imports) if (imp.file && mine.includes(imp.file) && !files.includes(imp.file)) files.push(imp.file);
+        const f = files[i];
+        /* The engine defines byWorld and draws no body: only a component or a block is cut to one world. */
+        if (matte || f.startsWith(componentsDir + path.sep) || f.startsWith(blocksDir + path.sep)) local.set(f, transformFile(f, targets, worldSource(w.id, f)));
+        for (const imp of local.get(f).imports) if (imp.file && mine.includes(imp.file) && !files.includes(imp.file)) files.push(imp.file);
       }
       for (const f of files) {
         const body = BODY_FILE.exec(norm(path.relative(srcDir, f)));
-        if (body && body[1] !== w.id && !(w.id === "matte" && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
+        if (body && body[1] !== w.id && !(matte && body[1] === "flat")) fail(`${w.id}-${stem}: ships ${rel(f)}, ${body[1]}'s body`);
       }
       const item = fileItem({
         name: `${w.id}-${stem}`,
-        type: ITEM_TYPE[stem] ?? "registry:ui",
+        type: ITEM_TYPE[stem] ?? (block ? "registry:block" : "registry:ui"),
+        block,
         files,
         transformed: local,
         targets,
         urlOfDep: (dep) => worldUrlOf(w.id, dep),
         copy: { title: `${COPY[stem].title}, ${w.name}`, description: `${COPY[stem].description} ${w.name}'s install: ${w.name}'s body alone.` },
-        docs: `${COPY[stem].docs}${attr && !COPY[stem].docs.includes(attr) ? ` Draws ${w.name}: put ${attr} on <html>.` : ""}`,
+        docs: `${matte ? COPY[stem].docs.replace(/ Under Device, useSound\(\)[^.]*\./, "") : COPY[stem].docs}${attr && !COPY[stem].docs.includes(attr) ? ` Draws ${w.name}: put ${attr} on <html>.` : ""}${block ? ` See it live at ${PRODUCTION_ORIGIN}/${w.route}/${stem}.` : ""}`,
       });
       out.push(item);
       for (const url of item.registryDependencies ?? []) {
@@ -2129,6 +2221,22 @@ function buildWorlds(worlds, { targets, transformed, itemFiles }) {
         if (!m) fail(`${w.id}-${stem}: depends on ${url}, outside ${w.id}`);
         if (m[1] !== "matter" && !done.has(m[1])) queue.push(m[1]);
       }
+    }
+    if (matte) {
+      if (done.has("setup")) fail('a part is named "setup", which is Matte\'s setup item (r/matte/setup.json)');
+      tokens.css = matteDarkWithPage(withMatteGround(pruneForeign(withMatteWeights(tokens.css, MATTE_WEIGHTS.weights), themeVars, out.flatMap((i) => (i.files ?? []).map((f) => f.content)))));
+      out.push({
+        $schema: SCHEMA_URL,
+        name: "matte-setup",
+        /* Not registry:style: that type makes the CLI warn that it overwrites components, and this has none. */
+        type: "registry:lib",
+        title: "Matte setup",
+        description: "Run once in a new app, so it looks like Matte's gallery: Geist, the pale grey page, the blue focus ring and dark mode. It reads the white and greys shadcn init wrote as Matte's, and keeps every other --background, --foreground, --primary, --radius and font you set.",
+        dependencies: ["@fontsource-variable/geist", "@fontsource/geist-mono"],
+        registryDependencies: [worldUrlOf(w.id, "matter")],
+        css: matteSetup,
+        docs: `Added to your global CSS. Put ${attr} on <html> (app/layout.tsx in Next.js). A plain white --background now reads as Matte's grey, as white is what shadcn init writes; for a white page, delete the --matter-canvas and --matter-well lines this added. The page is dark under .dark, so add dark mode the way shadcn's guide does (next-themes), and it can follow the computer.`,
+      });
     }
     return { world: w.id, items: out };
   });

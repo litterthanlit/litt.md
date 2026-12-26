@@ -20,7 +20,7 @@ import type { ComposerBodyProps, FileChipBodyProps, ThinkingRowProps } from "@/c
 import { MenuAdjustItem } from "@/components/menu";
 import { lastInput } from "@/motion";
 import { useSound } from "@/motion/sound";
-import { capBox, capFace, capLine, fillLook, fillTravel, well } from "@/worlds/device/slider";
+import { DEVICE_CAP, DEVICE_CAP_FACE, DEVICE_CAP_LINE, DEVICE_FILL, DEVICE_FILL_TRAVEL, DEVICE_WELL } from "@/worlds/device/slider";
 import { ArrowUpIcon, StopIcon, XIcon } from "@/components/icons";
 
 /* The detent: rings and colors switch in three steps on the instant tier. */
@@ -32,7 +32,7 @@ const steps: CSSProperties = {
 };
 
 /** A raised plate on the body, for what needs an answer and what you write on: the field's light tone by day, the body's top step at night. */
-export const plate = "rounded-surface bg-(--raised) shadow-(--block-lift) forced-colors:border";
+export const DEVICE_PLATE = "rounded-surface bg-(--raised) shadow-(--block-lift) forced-colors:border";
 
 const FIRM =
   "not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:shadow-(--block-lift) " +
@@ -40,7 +40,7 @@ const FIRM =
   "not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:outline-(--field-line) ";
 
 const BOX =
-  "group/box relative flex flex-col overflow-hidden text-fg " + plate + " " +
+  "group/box relative flex flex-col overflow-hidden text-fg " + DEVICE_PLATE + " " +
   "has-[textarea:focus-visible]:shadow-[var(--block-lift),var(--focus-ring)] " + FIRM +
   "data-[disabled]:bg-transparent data-[disabled]:shadow-[inset_0_0_0_1px_var(--line-strong)] " +
   "forced-colors:has-[textarea:focus-visible]:outline-2 forced-colors:has-[textarea:focus-visible]:outline-solid forced-colors:has-[textarea:focus-visible]:outline-offset-2";
@@ -188,9 +188,9 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
           onPointerCancel={() => setHeld(false)}
           className={"relative block h-control-md touch-none select-none forced-colors:border " + (held ? "cursor-grabbing" : "cursor-grab")}
         >
-          <span data-part="slot" className={well + " inset-x-0"}>
-            <span className={fillTravel + glide} style={travel}>
-              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + fillLook} />
+          <span data-part="slot" className={DEVICE_WELL + " inset-x-0"}>
+            <span className={DEVICE_FILL_TRAVEL + glide} style={travel}>
+              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + DEVICE_FILL} />
             </span>
           </span>
           {levels.map((l, i) => (
@@ -202,9 +202,9 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
             />
           ))}
           <span className={"pointer-events-none absolute inset-y-0" + glide} style={{ left: PAD, right: PAD, ...travel }}>
-            <span className={capBox} style={{ transform: `translateY(${held ? "var(--press-depth)" : "0px"})` }}>
-              <span data-part="cap" className={capFace(held) + " group-focus-visible/adjust:outline-(length:--focus-width) group-focus-visible/adjust:outline-offset-(--focus-gap) group-focus-visible/adjust:outline-focus"} />
-              <span className={capLine} />
+            <span className={DEVICE_CAP} style={{ transform: `translateY(${held ? "var(--press-depth)" : "0px"})` }}>
+              <span data-part="cap" className={DEVICE_CAP_FACE(held) + " group-focus-visible/adjust:outline-(length:--focus-width) group-focus-visible/adjust:outline-offset-(--focus-gap) group-focus-visible/adjust:outline-focus"} />
+              <span className={DEVICE_CAP_LINE} />
             </span>
           </span>
         </span>

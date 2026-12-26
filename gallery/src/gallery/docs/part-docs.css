@@ -65,6 +65,8 @@
   }
 
   .doc-setup {
+    display: grid;
+    gap: 8px;
     font-size: 15px;
     line-height: 1.5;
     color: var(--doc-muted);
@@ -208,6 +210,7 @@
   }
 }
 
+.doc-install-action { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 /* The header's Copy install. It outranks Depth's secondary paper fill (depth-actions.css), which left white on white. */
 [data-material="flat"] .doc-install-action > button[data-depth-part]:is([data-variant]):enabled:not([aria-disabled="true"]),
 [data-material="flat"] .doc-install-action > button {

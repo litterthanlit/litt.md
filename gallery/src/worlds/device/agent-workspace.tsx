@@ -15,7 +15,7 @@ import { Composer, ModelPicker } from "@/components/composer";
 import { ChevronRightIcon, StatusDot, type StatusTone } from "@/components/icons";
 import { ClaudeLogo, OpenAILogo } from "@/components/model-logos";
 import { inWords, sentence } from "@/motion/words";
-import { plate } from "@/worlds/device/composer";
+import { DEVICE_PLATE } from "@/worlds/device/composer";
 
 type JobState = "running" | "done" | "pending";
 type Job = { id: string; title: string; state: JobState; line: string; more: string };
@@ -64,7 +64,7 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
       <div className="mx-auto w-full max-w-[40rem] pt-5">
         <Heading className="m-0 text-figure font-title">{answer ? "Nothing needs you" : "One thing needs you"}</Heading>
 
-        <section data-part="plate" aria-labelledby={`${id}-ask`} className={"mt-6 p-5 " + plate}>
+        <section data-part="plate" aria-labelledby={`${id}-ask`} className={"mt-6 p-5 " + DEVICE_PLATE}>
           <p id={`${id}-ask`} className="m-0 text-h1 font-title wrap-anywhere">
             {answer === "live" ? "The new Halo checkout is live." : answer === "later" ? "The new Halo checkout is kept for later." : "Put the new Halo checkout live?"}
           </p>

@@ -20,7 +20,7 @@
  *   the chips and tags.
  */
 import { CheckIcon } from "@/components/icons";
-import { TRAY } from "@/worlds/matte/tag";
+import { TAG_TRAY } from "@/worlds/matte/tag";
 import { LIST_HEAT } from "@/worlds/heat/list";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -288,7 +288,7 @@ function ProjectPickBox({ name, checked, onCheckedChange }: ProjectPickProps) {
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
   /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
-  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
+  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TAG_TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
   const Pick = byWorld(useMaterial(), { press: ProjectPickBox, device: ProjectPickDeviceBody });
   /* A box that nothing listens to could not be ticked, so there is none. */
   const select = onSelectedChange && <Pick name={project.name} checked={selected} onCheckedChange={onSelectedChange} />;

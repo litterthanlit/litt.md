@@ -41,7 +41,8 @@ export function ComposerMatteBody({ className, disabled, big, chips, label, area
     document.getElementById(areaId)?.focus();
   };
   return (
-    <div data-body="matte" className={["@container/composer min-w-0 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
+    /* A container has no width of its own, so a parent that shrinks to what it holds would close to nothing: it asks for one. */
+    <div data-body="matte" className={["@container/composer min-w-0 [contain-intrinsic-inline-size:min(32rem,100vw-5rem)] max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
       <div role="group" aria-label={label} data-depth-part="composer" data-part="paper" data-disabled={disabled ? "" : undefined} onMouseDown={toField} {...drop} className={PAPER}>
         <ul role="list" aria-label="Attached files" className={"m-0 hidden min-w-0 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-3" : "gap-2")}>
           <AnimatePresence initial={false}>{chips}</AnimatePresence>

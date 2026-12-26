@@ -158,10 +158,12 @@ function pageMarkdown(page, cp, look) {
     `> ${meta.summary}`,
     `Part of Matter UI, Nick's design language, as a shadcn registry for React and Tailwind CSS v4. Version: ${versions}. Live demo: ${ORIGIN}/${meta.id}. Source: ${REPO}/blob/main/${componentDocs[first].file}. Changes: ${ORIGIN}/changelog.md.`,
     "## Install",
+    ...worldLead(meta, comps, docs, cp, look),
+    `For every world's body in one install, for an app that draws more than one world:`,
     "```bash\n" + cp.installCommands(comps, undefined, docs) + "\n```",
     ...(own ? [own.attribute ? `Needs \`data-material="${own.attribute}"\` on \`<html>\`.` : "Needs no data-material attribute: Press is the default."] : []),
     worldInstalls(meta, cp.installStems(comps, docs), look),
-    `Every token it brings is prefixed with matter (\`--matter-accent\`, \`bg-matter-surface-1\`), so nothing in the project changes. With ${code(cp.REGISTRIES_ENTRY)} in components.json the same install is \`${cp.shortInstallCommand(comps, docs)}\`. For Matter UI's fonts, heading weights and focus ring across the whole app, also add ${code(cp.registryUrl("base-styles"))}.`,
+    `Every token it brings is prefixed with matter (\`--matter-accent\`, \`bg-matter-surface-1\`), so nothing in the project changes. With ${code(cp.REGISTRIES_ENTRY)} in components.json the all-worlds install is \`${cp.shortInstallCommand(comps, docs)}\`, and one world's puts its name in front, as in \`@matter/matte/button\`. Outside Matte, for Matter UI's fonts, heading weights and focus ring across the whole app, also add ${code(cp.registryUrl("base-styles"))}.`,
     "## Usage",
     "```tsx\n" + cp.usageSnippet(docs, comps) + "\n```",
     "## Use it when",
@@ -182,6 +184,20 @@ function pageMarkdown(page, cp, look) {
   );
   if (meta.mechanism) parts.push("## How it moves", meta.mechanism);
   return parts.join("\n\n") + "\n";
+}
+
+/** Matte's install where the part is in Matte, since the gallery opens there, or the part's first world's: most apps have one world. */
+const firstWorld = (meta) => (!meta.worlds || meta.worlds.includes("matte") ? "matte" : meta.worlds[0]);
+
+function worldLead(meta, comps, docs, cp, look) {
+  const w = look.MATERIALS.find((m) => m.id === firstWorld(meta));
+  const setup = cp.setupCommand(w.id);
+  return [
+    `Needs a shadcn project (\`npx shadcn@latest init\`) with Tailwind CSS v4. For ${w.name}${w.attribute ? `, with \`data-material="${w.attribute}"\` on \`<html>\` (app/layout.tsx in Next.js)` : ""}:`,
+    "```bash\n" + (setup ? `# once per app\n${setup}\n# this part\n` : "") + cp.installCommands(comps, w.id, docs) + "\n```",
+    ...(setup ? [`The first command is Matte's setup. ${cp.SETUP_WORDS}`] : []),
+    cp.oneWorldWords(w.name),
+  ];
 }
 
 /** A part's install per world (gen-registry.mjs): r/<world>/<part>.json, with that world's body alone. */
@@ -249,13 +265,16 @@ function llmsTxt(pages, studies, cp, look, split, menu) {
     `Every page below is Markdown with the install command, a usage example, the props, the keyboard and what it guarantees for accessibility. The gallery itself is ${ORIGIN} (each page at /<page>), the registry index is ${ORIGIN}/r/registry.json, and the changes, release by release with migration steps, are at ${ORIGIN}/changelog.md.`,
     "## Install",
     [
-      "Install one component with the shadcn CLI. It brings its dependencies and Matter UI's tokens, every one prefixed with matter, so nothing in the project changes:",
-      "```bash\nnpx shadcn@latest add https://matterui.dev/r/button.json\n```",
-      'Or add `"registries": { "@matter": "https://matterui.dev/r/{name}.json" }` to components.json once, then `npx shadcn@latest add @matter/button`.',
+      `Pick one world first: a look for the whole app (Worlds, below). The gallery opens in Matte. In a shadcn project (\`npx shadcn@latest init\`) with Tailwind CSS v4, set Matte up once, put \`data-material="matte"\` on \`<html>\` (app/layout.tsx in Next.js), then add parts from r/matte/. Each brings its dependencies and Matte's tokens, every one prefixed with matter:`,
+      `\`\`\`bash\n# once per app\n${cp.setupCommand("matte")}\n# each part, screen or block\n${cp.installCommand("button", "matte")}\n\`\`\``,
+      `The setup is one step, and without it a new shadcn app shows its own white page and no font. ${cp.SETUP_WORDS}`,
+      cp.oneWorldWords("Matte"),
       bullets([
-        "Needs a shadcn project (a components.json) with Tailwind CSS v4.",
-        `One world only: every world has its own install, \`npx shadcn@latest add ${ORIGIN}/r/<world>/button.json\`, which brings that world's body alone and its tokens from \`${ORIGIN}/r/<world>/matter.json\` (worlds: ${look.MATERIALS.map((m) => m.id).join(", ")}; each has an index at r/<world>/registry.json). The items above bring every world's body.`,
-        "Optional: `npx shadcn@latest add https://matterui.dev/r/base-styles.json` for Matter UI's fonts, heading weights and focus ring across the whole app.",
+        `Another world: \`npx shadcn@latest add ${ORIGIN}/r/<world>/button.json\` brings that world's body alone, with its tokens from \`${ORIGIN}/r/<world>/matter.json\` (worlds: ${look.MATERIALS.map((m) => m.id).join(", ")}; each has an index at r/<world>/registry.json).`,
+        `Every world: \`${cp.installCommand("button")}\` brings every world's body. Use these items, and only these, in an app that draws more than one world.`,
+        'Short names: add `"registries": { "@matter": "https://matterui.dev/r/{name}.json" }` to components.json once, then `npx shadcn@latest add @matter/matte/button` for Matte, or `@matter/button` for every world.',
+        "Dark: in Matte, parts and page turn dark together under `.dark` or `data-theme=\"dark\"`, as a shadcn page does. The computer's setting alone changes nothing: add dark mode the way shadcn's guide does (next-themes), or put `data-theme=\"system\"` on `<html>` if your own colors already follow the computer. In the other worlds the computer's setting turns the parts dark.",
+        "Outside Matte, optional: `npx shadcn@latest add https://matterui.dev/r/base-styles.json` for Matter UI's fonts, heading weights and focus ring across the whole app.",
         `Every installed file names its release in its first lines (\`// @matter/button ${lock.latest}\`). To update, read the changelog since then and install again with \`--overwrite\`.`,
         "In an AI tool: with the @matter registry in components.json, shadcn's MCP server (`npx shadcn@latest mcp init --client claude`, or cursor, vscode, codex) can search Matter UI, read each item and its `<name>-demo` example (`npx shadcn@latest view @matter/button-demo`), and install it. Setup for each tool: " + `${ORIGIN}/ai.`,
         `For the whole design language (taste, tokens, build and critique workflows), install the Claude Code plugin: \`claude plugin marketplace add litterthanlit/matter-ui\`, then \`claude plugin install matter-ui@matter\`. Source: ${REPO}.`,
@@ -298,7 +317,7 @@ function llmsTxt(pages, studies, cp, look, split, menu) {
   const blocks = patterns.filter((p) => p.meta.block);
   const demos = patterns.filter((p) => !p.meta.block);
   if (blocks.length) {
-    const install = (p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`;
+    const install = (p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block, firstWorld(p.meta)))} (every world: ${code(cp.registryUrl(p.meta.block))})`;
     const kinds = [
       ["## Screens", split.SCREEN_RULE, "Start from a screen when a task asks for a page like one of these.", blocks.filter((p) => split.isScreen(p.meta.id))],
       ["## Blocks", split.BLOCK_RULE, "Reach for a block when a page you already have needs one of these.", blocks.filter((p) => !split.isScreen(p.meta.id))],

@@ -9,6 +9,7 @@ import type { PageDocs, PageMeta } from "../kit";
 import { useCustomize } from "../customize-state";
 import { componentDoc } from "../docs-data";
 import { lookStep, worldPageOf } from "../look";
+import { CopyInstall } from "./block-actions";
 import { CopyButton, ghostSm } from "./copy";
 import { useTunedCss } from "./knobs";
 import { buildPrompt, installCommands, installStems, markdownUrl, SITE, sourceUrl } from "./copy-prompt";
@@ -76,12 +77,8 @@ function Actions({ meta, docs }: { meta: Pick<PageMeta, "id" | "title" | "summar
 
 /** The header copies the same complete command as the Install section. */
 function InstallAction({ docs }: { docs: PageDocs }) {
-  const commands = installCommands(docs.components.map(componentDoc), worldPageOf(location.pathname, location.hash)?.id, docs);
-  return (
-    <div className="doc-install-action">
-      <CopyButton text={commands}>Copy install</CopyButton>
-    </div>
-  );
+  const world = worldPageOf(location.pathname, location.hash)?.id;
+  return <CopyInstall command={installCommands(docs.components.map(componentDoc), world, docs)} world={world} />;
 }
 
 export function DocsActions(props: { meta: Pick<PageMeta, "id" | "title" | "summary">; docs: PageDocs; primaryOnly?: boolean }) {

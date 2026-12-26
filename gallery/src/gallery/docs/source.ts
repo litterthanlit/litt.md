@@ -5,6 +5,7 @@
  * opens a Code tab. It is a different query from the registry's `?page-meta`, so the
  * two never meet. Nothing here runs at startup.
  */
+import { worldPageOf } from "../look";
 import { hostedPictures, installCommand, installedImports } from "./copy-prompt";
 import { extractDemo } from "./extract";
 
@@ -27,7 +28,7 @@ async function blocksIn(code: string): Promise<InstalledFile[]> {
       const load = blocks[`../../blocks/${name}.tsx`];
       if (!load) throw new Error(`The demo imports @/blocks/${name}, and src/blocks/${name}.tsx does not exist.`);
       const path = `components/matter-blocks/${name}.tsx`;
-      return { path, code: `// ${path}, which the install writes: ${installCommand(name)}\n\n${installedImports((await load()).trim())}` };
+      return { path, code: `// ${path}, which the install writes: ${installCommand(name, worldPageOf(location.pathname, location.hash)?.id)}\n\n${installedImports((await load()).trim())}` };
     }),
   );
 }

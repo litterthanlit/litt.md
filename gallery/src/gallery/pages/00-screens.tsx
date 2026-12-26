@@ -131,7 +131,7 @@ function ScreenRow({ page, world }: { page: PageEntry; world: Material }) {
               { value: "phone", label: "Phone" },
             ]}
           />
-          <CopyButton text={installCommand(page.block ?? page.id)} label={`Copy install for ${page.title}`}>
+          <CopyButton text={installCommand(page.block ?? page.id, world)} label={`Copy install for ${page.title}`}>
             Copy install
           </CopyButton>
         </div>

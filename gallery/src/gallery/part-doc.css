@@ -23,7 +23,7 @@
     > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     h1 { margin-inline-end: auto; }
   }
-  .doc-install-placeholder { width: 140px; height: var(--control-md); }
+  .doc-install-placeholder { width: 140px; height: var(--control-md); [data-material="matte"] & { width: 260px; } }
   .doc-lede { color: var(--doc-muted); line-height: 1.5; max-width: 62ch; font-size: 1rem; }
   [data-used-in] { margin-top: 4px; }
   [data-jump] {
@@ -76,6 +76,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      /* Fullscreen, Copy setup and Copy install share a line at 390. */
+      column-gap: 6px;
       > div { display: contents; }
       > div > * { order: 2; }
       > div > h1 { order: 0; flex-basis: 100%; }
