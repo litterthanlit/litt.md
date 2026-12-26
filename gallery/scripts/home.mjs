@@ -314,11 +314,12 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
     const places = new Set();
     for (let i = 0; i < 4; i++) {
       const part = await slot.locator("[data-body]").first().boundingBox(), after = await words.boundingBox();
-      places.add(`${await now()}: ${Math.round(after.x)}, ${Math.round(after.x - part.x - part.width)} after the part`);
+      const left = (await pg.locator("h1#page-systems").boundingBox()).x;
+      places.add(`${await now()}: ${Math.round(after.x)}, ${Math.round(after.y)}, ${Math.abs(after.x - left) < 1 && after.y >= part.y + part.height ? "at the left, under the part" : "not under the part"}`);
       await pg.getByRole("button", { name: "Next part" }).click();
     }
     const at = [...places].map((p) => p.split(": ")[1]);
-    check(places.size === 4 && new Set(at).size === 1, `the words after the headline's part stand still and close to it (${[...places].join("; ")})`);
+    check(places.size === 4 && new Set(at).size === 1 && at[0].endsWith("at the left, under the part"), `the headline's second line stands still under its first (${[...places].join("; ")})`);
   } else {
     const seen = new Set([first]);
     const tops = new Set([top]);
