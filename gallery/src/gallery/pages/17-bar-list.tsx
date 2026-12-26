@@ -343,6 +343,11 @@ export default function BarListPage() {
         title="Most-used shortcuts"
         code="ShortcutsDemo"
         byWorld={{
+          heat: {
+            demo: <ShortcutsDemo />,
+            caption:
+              "Each row is a key cap, a name, a square bar and a count. The bar is as wide as the row's share of the largest count, with no rail behind it. The leader is the strongest and the rest step back to grey. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts at the same place, and the counts line up on their right edge.",
+          },
           rack: {
             demo: <ShortcutsDemo />,
             caption:

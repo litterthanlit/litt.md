@@ -6,6 +6,31 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `chart`, `heat-chart`: Heat marks the day being read in a stacked or grouped chart with its corner brackets, today until the pointer moves.
+- **fixed** `range-chart`, `heat-range-chart`, `distribution`, `heat-distribution`: In Heat a bar outside the range and the lightest part of a whole reach 3:1.
+- **fixed** `dashboard`: In Heat the line over the chart says today is the amber bar.
+- **changed** `matter`, `heat-matter`, `chart`, `heat-chart`, `sparkline`, `heat-sparkline`, `range-chart`, `heat-range-chart`, `bar-list`, `heat-bar-list`, `breakdown`, `heat-breakdown`, `distribution`, `heat-distribution`, `legend`, `heat-legend`: Heat's charts have no blue: inside one the first data hue is the ink, one series is cream at night and ink by day, and only the reading in hand is amber.
+- **fixed** `list`, `heat-list`: The chosen filter wears Heat's corner brackets, not a grey fill.
+- **changed** `dialog`, `heat-dialog`, `popover`, `heat-popover`, `command-menu`, `heat-command-menu`, `combobox`, `heat-combobox`, `date-picker`, `heat-date-picker`, `toast`, `heat-toast`: Heat's overlays share one crisp frame with brackets on the chosen row and no soft shadow.
+- **changed** `composer`, `heat-composer`: Heat's "Pick a model" shows one dash for each thinking level the model has and works from the arrow keys.
+- **changed** `gauge`, `heat-gauge`: A new optional `redline` says where red starts, and Heat draws it.
+- **changed** `run-list`, `heat-run-list`: Heat fills the run that needs you, with Allow on the row through a new optional `onAllow`.
+- **changed** `stat`, `heat-stat`, `progress`, `heat-progress`, `funnel`, `heat-funnel`, `bar-list`, `heat-bar-list`: Heat has its own drawing of each.
+- **changed** `cohort-grid`, `heat-cohort-grid`, `heatmap`, `heat-heatmap`, `context-meter`, `heat-context-meter`: Heat draws these in neutral ink steps and square cells.
+- **breaking** `agent-throttle`: Cruise, the burn rate, the R key and the `ThrottleStatus` type are gone; remove any use of that type.
+- **changed** `lap-timer`, `pursuit-meter`, `tune-menu`, `heat-pursuit-meter`: Saira figures, no key hints on touch, and the lap timer pauses, takes splits from its clock and ends its lap.
+- **fixed** `agent-mark`, `heat-agent-mark`: In Heat, a small mark's plate and the ring that asks for you are square.
+- **changed** `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `matte-agent-mark`: These install a file that changed for Heat. Nothing else about them changed.
+- **fixed** `avatar`, `heat-avatar`, `icons`, `table`, `heat-table`: Heat's avatar and status dot are square, and its table stripes and cut line are right.
+- **fixed** `chart`, `app-shell`, `inspector`, `tune`: Heat's figures use its own font, its current item outline is whole and its corners are square.
+- **fixed** `matter`, `heat-matter`: Heat has its own status and needs-you colours, readable by day and by night.
+- **changed** `deployment`, `plan`, `tool-call`: They carry the updated shared pieces above, with no change outside Heat intended.
+- **fixed** `range-chart`: The total is one ink in every world.
+- **fixed** `lap-timer`, `agent-throttle`, `composer`, `heat-composer`, `heat-agent-throttle`, `heat-lap-timer`: Drawn sizes are back, and phones line up.
+- **fixed** `dialog`, `heat-dialog`, `heat-command-menu`, `hover-card`, `heat-hover-card`, `menu`, `heat-select`, `heat-stat`: One unbroken frame in Heat, no soft shadow.
+- **fixed** `app-shell`, `heat-app-shell`, `tree`, `heat-tree`, `tune-menu`, `heat-tune-menu`: The chosen row wears brackets in Heat.
+- **fixed** `agent`, `deployment`, `usage`, `distribution`: Heat's cards have an edge, Stop sits inside its field, legend marks are square.
+- **fixed** `time-scrubber`, `run-list`, `heat-run-list`: Heat draws the marks and the progress line square.
 - **added** `brand-logos`, `press-brand-logos`, `flat-brand-logos`, `device-brand-logos`, `plain-brand-logos`, `rack-brand-logos`, `heat-brand-logos`, `matte-brand-logos`: The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm.
 - **changed** `sign-in`: In Matte, Continue with GitHub is a secondary button with GitHub's mark under Sign in; Forgot password stays under the card.
 - **added** `composer`, `press-composer`, `flat-composer`, `device-composer`, `plain-composer`, `rack-composer`, `heat-composer`, `matte-composer`: `blocked`, for a message that cannot be sent yet. The words and every control stay, Send is off and described by the reason, and under the composer a warning mark, the reason and an optional button.
@@ -29,6 +54,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: It is called Header, and its page no longer says it is glass.
 - **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
 - **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
+- **fixed** `run-list`, `heat-run-list`: In Heat, a pointer moving down the runs is always on a run.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
 - **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
 - **changed** `usage`: Rack shows spend by model, this month against last, with a named key.

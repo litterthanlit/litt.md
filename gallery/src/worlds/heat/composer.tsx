@@ -6,14 +6,19 @@
  *   brackets rest in `--fg` and snap to `--accent-text` while the field is focused.
  * - Field: dark `--field` interior with a crisp `›` command chevron beside the growing textarea.
  * - Toolbar: flat `--surface-1` foot holding square Heat keys (the caller's tools, and Send / Stop). Disabled lies flat on `--surface-2` with `--line` and `--fg-disabled`.
- * - FileChipHeatBody: sharp square dark cell (`bg-block border border-line`) with a 2px amber left edge on removable
- *   files, tabular upload progress in `--accent-text`, and a square remove key.
+ * - FileChipHeatBody: sharp square dark cell (`bg-block border border-line`), stronger on a removable file, tabular
+ *   upload progress in `--accent-text`, and a square remove key.
  * - The contract (text area, keys, files, live regions) stays in composer.tsx.
  */
+import { cloneElement, useRef, useState, type KeyboardEvent } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence } from "motion/react";
 import { Button } from "@/components/button";
-import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
-import { ArrowUpIcon, FileIcon, StopIcon, XIcon } from "@/components/icons";
+import type { ComposerBodyProps, FileChipBodyProps, ModelPickerBodyProps } from "@/components/composer";
+import { ArrowUpIcon, CheckIcon, FileIcon, StopIcon, XIcon } from "@/components/icons";
+import { useOverlayRoot } from "@/motion";
+import { HEAT_BRACKETS, HEAT_FRAME, HeatEdge } from "@/worlds/heat/dialog";
+import { HeatDashes } from "@/worlds/heat/progress";
 
 const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surface-3)_0_6px,transparent_6px_12px)]";
 
@@ -47,7 +52,7 @@ const AREA =
 export function ComposerHeatBody({ className, disabled, big, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
   const grow = "pointer-coarse:h-control-md max-sm:h-control-md";
   return (
-    <div data-body="heat" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
+    <div data-body="heat" data-composer="" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
       <div data-disabled={disabled ? "" : undefined} {...drop} className={SLAB + drop.className}>
         <span aria-hidden="true" className={BRACKETS} />
@@ -115,7 +120,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
       {uploading ? (
         <>
           <span className="sr-only">, uploading {percent} percent</span>
-          <span aria-hidden="true" className="min-w-[4ch] shrink-0 text-right font-mono text-caption font-normal tabular-nums text-accent-text">
+          <span aria-hidden="true" className="min-w-[4ch] shrink-0 text-right text-caption font-normal tabular-nums text-accent-text">
             {percent}%
           </span>
         </>
@@ -123,7 +128,7 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 font-mono text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
           </>
         )
       )}
@@ -138,5 +143,163 @@ export function FileChipHeatBody({ name, sizeText, uploading, percent, onRemove,
         </button>
       )}
     </span>
+  );
+}
+
+const STEP =
+  "grid size-8 cursor-pointer place-items-center rounded-none bg-transparent text-[length:1.625rem]! leading-none font-title text-fg select-none pointer-coarse:size-11 " +
+  "hover:bg-block aria-disabled:cursor-default aria-disabled:text-fg-disabled aria-disabled:hover:bg-transparent " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
+
+/**
+ * Model picker, Heat's body: the models and how hard the chosen one thinks on one slab, the width of the composer it
+ * opens from. One dash per level the model really has ("Off" fills none). Up and Down move between models, Left and
+ * Right step the thinking, from wherever focus is. A narrow box stacks the two.
+ */
+export function ModelPickerHeat({ trigger, models, value, onPick, levels, level, onLevel }: ModelPickerBodyProps) {
+  const overlay = useOverlayRoot();
+  const [open, setOpen] = useState(false);
+  /* The button is wrapped, not made Radix's trigger: a trigger and a second anchor remount it, and the slab loses its place. */
+  const wrap = useRef<HTMLSpanElement>(null);
+  const button = () => wrap.current?.querySelector("button") ?? null;
+  const rows = useRef(new Map<string, HTMLButtonElement>());
+  /* The slab lines up with the composer, not with the small button in it. */
+  const anchor = useRef({
+    getBoundingClientRect: () => (wrap.current!.closest("[data-composer]") ?? button()!).getBoundingClientRect(),
+  });
+  const real = levels.filter((l) => l !== "Off");
+  const at = level === undefined ? -1 : levels.indexOf(level);
+  const step = (by: number) => {
+    const next = levels[Math.max(0, Math.min(levels.length - 1, at + by))];
+    if (next !== undefined && next !== level) onLevel(next);
+  };
+  const move = (to: number) => {
+    const next = models[(to + models.length) % models.length]!;
+    onPick(next.name);
+    rows.current.get(next.name)?.focus();
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    const i = models.findIndex((m) => m.name === value);
+    if (e.key === "ArrowDown") move(i + 1);
+    else if (e.key === "ArrowUp") move(i - 1);
+    else if (e.key === "Home") move(0);
+    else if (e.key === "End") move(models.length - 1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowRight") step(1);
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Anchor virtualRef={anchor} />
+      <span ref={wrap} className="contents">
+        {cloneElement(trigger, { "aria-haspopup": "dialog", "aria-expanded": open, onClick: () => setOpen(!open) })}
+      </span>
+      <PopoverPrimitive.Portal container={overlay ?? undefined}>
+        <PopoverPrimitive.Content
+          data-body="heat"
+          side="bottom"
+          align="start"
+          sideOffset={8}
+          collisionPadding={12}
+          aria-label="Model and thinking"
+          onKeyDown={onKeyDown}
+          /* A press on the button closes by its own click, and focus goes back to it. */
+          onInteractOutside={(e) => {
+            if (wrap.current?.contains(e.target as Node)) e.preventDefault();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            button()?.focus({ preventScroll: true });
+          }}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (rows.current.get(value) ?? rows.current.values().next().value)?.focus({ preventScroll: true });
+          }}
+          className={
+            "matter-glass @container z-50 max-h-(--radix-popover-content-available-height) w-[clamp(min(20rem,100vw-1.5rem),var(--radix-popover-trigger-width),35rem)] max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-none px-px pt-2 pb-px text-fg " +
+            HEAT_FRAME
+          }
+        >
+          <HeatEdge />
+          <div className={"grid grid-cols-1 " + (levels.length ? "@min-[30rem]:grid-cols-[15rem_minmax(0,1fr)]" : "")}>
+            <div role="radiogroup" aria-label="Model" className={"grid content-start p-2 " + (levels.length ? "border-line @max-[30rem]:border-b @min-[30rem]:border-r" : "")}>
+              {models.map((m) => {
+                const on = m.name === value;
+                return (
+                  <button
+                    key={m.name}
+                    ref={(el) => {
+                      if (el) rows.current.set(m.name, el);
+                      else rows.current.delete(m.name);
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    tabIndex={on ? 0 : -1}
+                    onClick={(e) => {
+                      onPick(m.name);
+                      /* Enter or Space on a model is done. A click stays, so the thinking can be set. */
+                      if (e.detail === 0) setOpen(false);
+                    }}
+                    className={
+                      "relative flex min-h-10 cursor-pointer items-center gap-3 px-3 text-left text-small font-title pointer-coarse:min-h-11 " +
+                      "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
+                      (on ? "bg-block text-fg forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] hover:text-fg")
+                    }
+                  >
+                    {on && <span aria-hidden="true" className={"pointer-events-none absolute inset-0 text-accent-text " + HEAT_BRACKETS} />}
+                    <span aria-hidden="true" className="flex w-4 shrink-0 justify-center">
+                      {m.logo}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">
+                      {m.name}
+                      {m.note && <span className="sr-only">, {m.note}</span>}
+                    </span>
+                    <span aria-hidden="true" className="flex w-4 shrink-0 justify-center">
+                      {on && <CheckIcon />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {levels.length > 0 && (
+              <div className="flex min-w-0 flex-col p-5 pb-4 @max-[30rem]:py-3">
+                <p className="text-small text-fg-muted">Thinking</p>
+                <div
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Thinking"
+                  aria-valuemin={0}
+                  aria-valuemax={levels.length - 1}
+                  aria-valuenow={Math.max(0, at)}
+                  aria-valuetext={level}
+                  className="mt-1 -ml-0.5 self-start text-figure-lg text-[length:min(2.75rem,14cqi)]! leading-[1.09]! font-title [font-stretch:112%] text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                >
+                  {level}
+                </div>
+                <div className="-mx-2 mt-auto grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-0.5 pt-4 @max-[30rem]:pt-1">
+                  <button type="button" tabIndex={-1} aria-label="Less thinking" aria-disabled={at <= 0} onClick={() => step(-1)} className={STEP}>
+                    ‹
+                  </button>
+                  <HeatDashes count={real.length} on={level === undefined ? 0 : real.indexOf(level) + 1} className="h-5 gap-1" />
+                  <button type="button" tabIndex={-1} aria-label="More thinking" aria-disabled={at >= levels.length - 1} onClick={() => step(1)} className={STEP}>
+                    ›
+                  </button>
+                  <div aria-hidden="true" className="col-start-2 flex justify-between pt-1 text-caption font-normal text-fg-muted">
+                    <span>{real[0]}</span>
+                    <span>{real[real.length - 1]}</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* A model row holds the focus while Left and Right change the level, so the change is said. */}
+          <p role="status" className="sr-only">
+            {level ? `Thinking ${level}` : ""}
+          </p>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 }

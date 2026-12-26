@@ -32,7 +32,7 @@ import { useId, useState, type AriaAttributes, type ReactNode } from "react";
 import { useMotionValueEvent } from "motion/react";
 import { limitOf, limitWords } from "@/components/icons";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
-import { GaugeFigureHeat } from "@/worlds/heat/gauge";
+import { GaugeFigureHeat, GaugeTicksHeat } from "@/worlds/heat/gauge";
 import { GaugeRackBody } from "@/worlds/rack/gauge";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
@@ -96,6 +96,8 @@ export type GaugeProps = {
   size?: number;
   /** How many ticks make up the arc. */
   ticks?: number;
+  /** Where the redline starts, in the value's units. Heat draws the stretch from there to `max` red, names it "Redline" and says so once the value is in it. Other worlds ignore it. */
+  redline?: number;
   /** Extra classes for the gauge, such as a margin. */
   className?: string;
 };
@@ -125,6 +127,41 @@ export type GaugeBodyProps = {
   className: string;
 };
 
+/** What a world's ticks get from the contract: the drawing's numbers, never its value rules. */
+export type GaugeTicksProps = {
+  count: number;
+  /** How many ticks the value fills. */
+  lit: number;
+  /** Half the width, which is also the arc's centre line. */
+  half: number;
+  inner: number;
+  outer: number;
+  /** One tick's path, between two radii. */
+  tick: (i: number, from: number, to: number) => string;
+  /** The ticks from `from` up to `to`, as one path. */
+  run: (from: number, to: number) => string;
+  tone: { mark: string; value: string };
+  steps: Ramp | null;
+  /** Where the redline starts, 0 to 1 along the arc. */
+  redline: number | undefined;
+};
+
+function GaugeTicksPress({ count, lit, inner, outer, tick, run, tone, steps }: GaugeTicksProps) {
+  return (
+    <g fill="none" strokeWidth={TICK} strokeLinecap="butt">
+      <path d={run(lit, count)} className={REST} />
+      {lit > 1 && !steps && <path d={run(0, lit - 1)} className={tone.mark} />}
+      {lit > 1 && steps && Array.from({ length: lit - 1 }, (_, i) => <path key={i} d={tick(i, inner, outer)} style={{ stroke: steps(i, count) }} />)}
+      {lit > 0 &&
+        (steps ? (
+          <path d={tick(lit - 1, inner, outer + REACH)} style={{ stroke: steps(lit - 1, count) }} />
+        ) : (
+          <path d={tick(lit - 1, inner, outer + REACH)} className={tone.value} />
+        ))}
+    </g>
+  );
+}
+
 function GaugeFigurePress({ shown }: GaugeFigureProps) {
   return <span className="text-h2 tabular-nums text-fg in-[[data-material=device]]:text-figure">{shown}</span>;
 }
@@ -132,7 +169,7 @@ function GaugeFigurePress({ shown }: GaugeFigureProps) {
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /** One semicircle of fine ticks with the figure in its opening. No entrance or sweep; only a world's widening figure eases to a new value. */
-export function Gauge({ label, value, min = 0, max = 100, valueText, figure, caption, hue, limit = false, ramp = false, size = 240, ticks = 48, className = "" }: GaugeProps) {
+export function Gauge({ label, value, min = 0, max = 100, valueText, figure, caption, hue, limit = false, ramp = false, size = 240, ticks = 48, redline, className = "" }: GaugeProps) {
   const captionId = useId();
   const count = Math.max(2, Math.round(ticks));
   const span = max - min;
@@ -176,6 +213,10 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const worldRamp = byWorld<Ramp | null>(material, { press: null, flat: RAMP });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
+  const Ticks = byWorld(material, { press: GaugeTicksPress, heat: GaugeTicksHeat });
+  /* Only Heat has a redline, so elsewhere the prop changes nothing, the spoken value included. */
+  const redShare = byWorld(material, { press: false, heat: true }) && redline !== undefined && span > 0 ? Math.max(0, Math.min(1, (redline - min) / span)) : undefined;
+  const spoken = redShare !== undefined && now >= redline! ? `${valueText}, in the redline` : valueText;
   /* A large figure with large text is taller than the arc. Only then does the text share the arc's grid cell, so the
      gauge grows with it and it stays clear of what sits above. */
   const grows = byWorld(material, { press: false, heat: figure !== undefined });
@@ -195,23 +236,13 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={now}
-      aria-valuetext={left ? `${valueText}, ${left}` : valueText}
+      aria-valuetext={left ? `${valueText}, ${left}` : spoken}
       aria-describedby={under ? captionId : undefined}
       className={(grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
       style={{ maxWidth: size }}
     >
-      <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full"}>
-        <g fill="none" strokeWidth={TICK} strokeLinecap="butt">
-          <path d={run(lit, count)} className={REST} />
-          {lit > 1 && !steps && <path d={run(0, lit - 1)} className={tone.mark} />}
-          {lit > 1 && steps && Array.from({ length: lit - 1 }, (_, i) => <path key={i} d={tick(i, inner, outer)} style={{ stroke: steps(i, count) }} />)}
-          {lit > 0 &&
-            (steps ? (
-              <path d={tick(lit - 1, inner, outer + REACH)} style={{ stroke: steps(lit - 1, count) }} />
-            ) : (
-              <path d={tick(lit - 1, inner, outer + REACH)} className={tone.value} />
-            ))}
-        </g>
+      <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={(grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full") + (redShare === undefined ? "" : " overflow-visible")}>
+        <Ticks count={count} lit={lit} half={half} inner={inner} outer={outer} tick={tick} run={run} tone={tone} steps={steps} redline={redShare} />
       </svg>
       <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center"} style={{ paddingInline: pad }}>
         <span className="text-caption text-fg-subtle matter-legend">{label}</span>

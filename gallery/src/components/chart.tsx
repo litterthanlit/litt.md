@@ -1085,7 +1085,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) + (left ? `, ${left}` : "") : reading;
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div data-plot="" className={"grid gap-2 " + className}>
       <div className="flex items-baseline justify-between gap-4">
         <span id={id} className="text-small text-fg">
           {label}
