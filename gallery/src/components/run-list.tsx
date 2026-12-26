@@ -170,7 +170,7 @@ const PERCENT_ON_REACH = " hidden group-hover/run:block group-focus-within/run:b
 
 /* The third column only where there is a percent: an empty one would still take its gap from the title. */
 const COLS = " grid-cols-[1rem_minmax(0,1fr)]";
-const COLS_PERCENT = " grid-cols-[1rem_minmax(0,1fr)_auto] @max-[13rem]/list:grid-cols-[1rem_minmax(0,1fr)]";
+const COLS_PERCENT = " grid-cols-[1rem_minmax(0,1fr)_auto]";
 
 /* Under a mouse the action and the percent show only on reach, so at rest the title runs on into their room. The title
    alone: the grey line keeps its width, so no row changes height under the pointer. */
@@ -182,11 +182,15 @@ const OVER_BOTH = " -mr-18" + AT_REST;
 /* On a finger the percent and the button both stand in the row, so the title takes a second line there. */
 const WRAP_ON_TOUCH = " pointer-coarse:line-clamp-2 pointer-coarse:whitespace-normal group-data-coarse/runs:line-clamp-2 group-data-coarse/runs:whitespace-normal";
 
-/* Too narrow for a column of words beside the controls, as on a phone at twice the text size: the words run on in full, and the
-   percent and Allow go under them. The list is measured in rem, so larger text reaches this sooner. */
-const FULL_WORDS = " @max-[13rem]/list:line-clamp-none! @max-[13rem]/list:whitespace-normal! @max-[13rem]/list:[overflow-wrap:anywhere]";
-const PERCENT_UNDER = " @max-[13rem]/list:col-start-2 @max-[13rem]/list:justify-self-start";
-const ALLOW_SLOT = "absolute top-1/2 right-3 z-2 -translate-y-1/2 @max-[13rem]/list:static @max-[13rem]/list:block @max-[13rem]/list:translate-none @max-[13rem]/list:ps-10 @max-[13rem]/list:pb-3";
+/* Too narrow for words between a mark and a button, as on a phone at twice the text size: the mark and the button share a
+   line of their own, the words run under them in full and across the whole row, and the percent and Allow come last. The
+   list is measured in rem, so larger text reaches this sooner. */
+const STACK = " @max-[13rem]/list:grid-cols-1! @max-[13rem]/list:gap-y-2 @max-[13rem]/list:px-4! @max-[13rem]/list:py-4";
+const STACK_ACTION = " @max-[13rem]/list:pt-3 @max-[13rem]/list:*:first:min-h-control-sm @max-[13rem]/list:pointer-coarse:*:first:min-h-control-md";
+const STACK_WORDS = " @max-[13rem]/list:gap-y-1.5";
+const FULL_WORDS = " @max-[13rem]/list:line-clamp-none! @max-[13rem]/list:whitespace-normal! @max-[13rem]/list:[overflow-wrap:break-word]!";
+const PERCENT_UNDER = " @max-[13rem]/list:justify-self-start";
+const ALLOW_SLOT = "absolute top-1/2 right-3 z-2 -translate-y-1/2 @max-[13rem]/list:static @max-[13rem]/list:block @max-[13rem]/list:translate-none @max-[13rem]/list:px-4 @max-[13rem]/list:pb-4";
 
 const ACTION_SLOT =
   "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
@@ -320,14 +324,14 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24 @max-[13rem]/list:pr-3" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : ""),
+            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : "") + STACK + (action ? STACK_ACTION : ""),
           };
           const content = (
             <>
               <span aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + lit + (needs ? " " + heat.needsMark : "")}>
                 {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
-              <span className="grid min-w-0">
+              <span className={"grid min-w-0" + STACK_WORDS}>
                 <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
                   {run.title}
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
@@ -388,7 +392,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   <span id={describedBy} className="sr-only">
                     {percent} percent
                   </span>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
                     <span data-hook="run-fill" className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
                   </span>
                 </>
@@ -411,7 +415,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 </span>
               )}
               {action && (
-                <span className={ACTION_SLOT + (retry ? " @max-[22rem]:top-7" : "")}>
+                <span className={ACTION_SLOT + " @max-[13rem]/list:top-3 @max-[13rem]/list:right-2 @max-[13rem]/list:translate-none" + (retry ? " @max-[22rem]:top-7" : "")}>
                   <Tooltip content={ACTION[action].word}>
                     <Button
                       icon={ACTION[action].icon}
