@@ -1496,6 +1496,21 @@ const COPY = {
     description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. Under Matte it is a quiet page: a card for what didn't go live, this week's deploys as one number over its seven days, and the latest builds. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
     docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's and Matte's sample data at the top of their own bodies: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
   },
+  "weight-board": {
+    title: "Board with weight",
+    description: "A Press task board where a card is as tall as the work in it and a column is as deep as the work it may hold. A card that does not fit does not go in, and the words over the column say why. Drag with a mouse, hold with a finger, or lift with Space.",
+    docs: "Needs data-material=\"press\" on <html>. Import WeightBoard from components/matter-blocks/weight-board and give it your cards (each with its days of work), your columns (holds is the most days one may hold, done marks the finished one) and order, the card ids in each column. onOrderChange hands back the new order once, when a card is put down: save it there. On a phone the board runs 16px past its box on each side, to the page's edges.",
+  },
+  "share-budget": {
+    title: "Share a budget",
+    description: "One amount shared between a few things on a Device desk of motor faders: the whole never changes, so pushing one up drives the others down by their size. A share can be locked, the split can be put back or shared evenly, and what it comes to is the one loud line.",
+    docs: "Needs data-material=\"device\" on <html>. Import ShareBudget from components/matter-blocks/share-budget, hold shares in state and pass onSharesChange. Give each share a note for the words under its amount, step for the smallest amount that moves, format for your currency, and the loud line as children.",
+  },
+  "split-bill": {
+    title: "Split the bill",
+    description: "A Matte receipt with a slip for each person along its foot: pick a person, press the lines they had, and when every line has someone the slips tear off and go out. The odd cent is placed, so the slips always add up to the bill.",
+    docs: "Needs data-material=\"matte\" on <html>. Import SplitBill from components/matter-blocks/split-bill. Prices are in the currency's smallest unit; put tax or a tip in as a line. Hold had, the person ids by line id, in state. onSend gets what each person owes by id: return your request's promise, and if it rejects the block says it didn't send and offers the same button again.",
+  },
   usage: {
     title: "Usage block",
     description: "What a plan has spent as one small object: the month's spend as the one loud figure, how it changed in grey words, one line chart of the month, and three quiet facts under a hairline. The file also exports Allowance, an agent's token quota as one small card. Under Matte the figure becomes the total by the day you point at, drag to or arrow to, the facts are gone, and Allowance says what is left of the limit that runs out first.",

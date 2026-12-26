@@ -618,11 +618,18 @@ const raised = /^--(?:device-|rack-|heat-)?(?:block-(?:lift|press)|key-lift|cap-
 /* The object's cast (plans/018; Nick, 2026-11-16): the one shadow allowed past R3's 3px, for a world's object alone. It
    still falls straight down from the light: never sideways, never inset. */
 const objectCast = /^--(?:device-)?object-cast$/;
+/* Two things stand taller than R3's 3px, as approved: a block of work on the board, in the hand only (--load-held), and a
+   motor fader's cap (--device-fader-*). Each is held to exactly these casts, [y, blur, spread], straight down. */
+const TALL = {
+  "--load-top": [], "--load-lift": [[1, 2, 0], [2, 4, 0]], "--load-held": [[10, 14, -4], [26, 34, -14]],
+  "--device-fader-lift": [[0, 0, 1], [3, 0, 0], [8, 12, -4]], "--device-fader-held": [[0, 0, 1], [1, 0, 0], [3, 5, -2]],
+};
 const lit = (layer) => /rgba?\(\s*255\s*,\s*255\s*,\s*255\b/.test(layer) || /\bwhite\b/i.test(layer);
 for (const f of assetFiles) {
   const text = strip(read(f));
-  for (const m of text.matchAll(/(box-shadow|--shadow-[\w-]+|--glow|--(?:device-|rack-|heat-)?(?:highlight|tray-shade|cut-shade|field-shade|slot(?:-fill)?-shade|block-(?:lift|press)|key-lift|cap-(?:lift|press)|plate-lift|dial-(?:lift|press|recess))|--(?:device-)?object-cast)\s*:\s*([^;}]+)/g)) {
+  for (const m of text.matchAll(/(box-shadow|--shadow-[\w-]+|--glow|--(?:device-|rack-|heat-)?(?:highlight|tray-shade|cut-shade|field-shade|slot(?:-fill)?-shade|block-(?:lift|press)|key-lift|cap-(?:lift|press)|plate-lift|dial-(?:lift|press|recess))|--(?:device-)?object-cast|--load-(?:top|lift|held)|--device-fader-(?:lift|held))\s*:\s*([^;}]+)/g)) {
     const isCut = cut.test(m[1]), isRaised = raised.test(m[1]), isPress = isCut || isRaised, isObject = objectCast.test(m[1]);
+    const tall = TALL[m[1]] && [...TALL[m[1]]];
     for (const layer of splitLayers(m[2])) {
       if (/^var\(/.test(layer) || layer === "none") continue;
       // Strip colors so only lengths remain, then read the first two lengths as x/y offsets.
@@ -631,7 +638,10 @@ for (const f of assetFiles) {
       const inset = lengths[0] === "inset";
       const nums = (inset ? lengths.slice(1) : lengths).map((n) => parseFloat(n));
       const [x = 0, y = 0, blur = 0, spread = 0] = nums;
-      if (isObject) {
+      if (tall && !inset) {
+        const want = tall.shift();
+        if (!want || x !== 0 || y !== want[0] || blur !== want[1] || spread !== want[2]) shadowFails.push(`${f}: "${layer}" in ${m[1]} is not its approved cast`);
+      } else if (isObject) {
         if (inset || x !== 0 || y < 0) shadowFails.push(`${f}: the object's cast "${layer}" in ${m[1]} (straight down only: never sideways, up or inset)`);
       } else if (isPress) {
         const bounded = x === 0 && (inset ? Math.abs(y) <= 1 && blur <= 2 : y >= 0 && y <= 3 && blur <= 6);

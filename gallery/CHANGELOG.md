@@ -4,6 +4,13 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-24 · Three blocks: a board, a budget and a bill
+
+- **added** `weight-board`, `press-weight-board`: A task board for Press. A card is as tall as the work in it, and a column is as deep as the work it may hold, so a card that does not fit does not go in.
+- **added** `share-budget`, `device-share-budget`: One amount shared between a few things, for Device. Push one fader up and the others drive themselves down. A share can be locked.
+- **added** `split-bill`, `matte-split-bill`: A receipt for Matte that tears into a slip for each person once every line has someone. If the slips don't send, it says so.
+- **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: New tokens for the board's cards (`--load-*`) and the motor faders (`--device-fader-*`, `--motor-*`). Nothing that was there changes.
+
 ## 2027-03-23 · Enter closes a Select
 
 - **fixed** `select`, `press-select`, `flat-select`, `device-select`, `plain-select`, `rack-select`, `heat-select`, `matte-select`: Picking an option with Enter closes the list and returns focus to the trigger, in every world. The value used to change while the same press opened the list again. Nothing to change in your code.
