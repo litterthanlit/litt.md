@@ -28,11 +28,8 @@ export const docs: PageDocs = {
   <span>Stripe</span>
 </div>
 
-// A photo, with the initials as the fallback if it fails to load.
-<Avatar name="Ines Duarte" src="/people/ines.jpg" size="lg" />
-
-// Presence: a dot, and the word in its name ("Ines Duarte, online").
-<Avatar name="Ines Duarte" status="online" />
+// Presence: a dot, and the word in its name ("Ines Duarte, online"). src takes a photo.
+<Avatar name="Ines Duarte" status="online" size="lg" />
 
 // A stack shows three and a count. Pass the first few and the total.
 <AvatarGroup total={26}>

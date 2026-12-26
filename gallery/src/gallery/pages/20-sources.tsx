@@ -26,35 +26,23 @@ export const docs: PageDocs = {
   exports: ["Sources", "Citation", "SourceList", "citationId", "unlinkCitations"],
   usage: `import { Message, MessageActions, MessageText } from "@/components/message";
 import { NpmLogo } from "@/components/brand-logos";
-import { Citation, SourceList, Sources, citationId, unlinkCitations, type Source } from "@/components/sources";
-import { ToolCall } from "@/components/tool-call";
+import { Citation, SourceList, Sources, type Source } from "@/components/sources";
 
-// One shape for the card, the list and a search's results. A source's number is its place in this list.
+// One shape for the card and the list. A source's number is its place in this list.
 const sources: Source[] = [
   { id: "fonts", title: "Font Optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "The next/font module automatically optimizes your fonts and removes external network requests." },
   { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm", icon: <NpmLogo /> }, // icon is optional: with one, the list's rows go to one line
 ];
 
-// The model writes "claim [2](#cite-geist)". Where your markdown renderer meets a link, citationId reads the id.
-const components = {
-  a: ({ href, children, ...rest }) => {
-    const id = citationId(href);
-    return id ? <Citation source={id} /> : <a href={href} {...rest}>{children}</a>;
-  },
-};
-
-// Wrap the turn's parts in Sources. Copy gets the text with the links taken out, the numbers kept.
+// Wrap the turn's parts in Sources. In markdown, citationId reads "[2](#cite-geist)" and unlinkCitations cleans the copy.
 <Message>
   <Sources sources={sources}>
-    <ToolCall action="Searched" target='"geist next/font"' result="four sources">
-      <Sources sources={found}><SourceList label="Search results" /></Sources>
-    </ToolCall>
     <MessageText>
-      <Markdown components={components}>{answer}</Markdown>
+      <p>next/font serves your fonts from your own domain <Citation source="fonts" />, and Geist is on npm <Citation source="geist" />.</p>
     </MessageText>
     <SourceList />
   </Sources>
-  <MessageActions copyText={unlinkCitations(answer)} />
+  <MessageActions copyText="next/font serves your fonts from your own domain [1], and Geist is on npm [2]." />
 </Message>`,
   use: [
     "An agent answered from the web or from files, and the person should see where each claim came from without leaving the text. A small number after the claim and a row under the answer are the convention readers know.",

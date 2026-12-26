@@ -24,8 +24,8 @@ export const docs: PageDocs = {
   usage: `import { Thinking } from "@/components/thinking";
 
 // While the agent thinks. The reasoning streams in as children, and the line reads "Thinking".
-<Thinking active={thinking}>
-  <p>{reasoning}</p>
+<Thinking active>
+  <p>The deploy log stops at the image step.</p>
 </Thinking>
 
 // A thought loaded from history: not active. It reads "Thought" and starts closed.
@@ -34,10 +34,7 @@ export const docs: PageDocs = {
   <p>One file still imports the old font.</p>
 </Thinking>
 
-// Your own control of the open state.
-<Thinking active={thinking} open={open} onOpenChange={setOpen}>
-  <p>{reasoning}</p>
-</Thinking>`,
+// open and onOpenChange make the open state yours.`,
   use: [
     "An agent reasons before it answers and you want to show it without letting it crowd the answer. The reasoning is there to read, and out of the way once it has been read.",
     "The reasoning streams in. Open while the agent works, it lets the reader watch, and when the answer starts it folds away by itself.",

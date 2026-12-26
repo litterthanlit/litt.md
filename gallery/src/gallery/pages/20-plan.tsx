@@ -25,19 +25,15 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { Plan, type PlanStep } from "@/components/plan";
 
-// Hold the steps in state and change a status in place as the agent works.
-const [steps, setSteps] = useState<PlanStep[]>([
+// Hold the steps in state and change a status in place as the agent works. A step can also be failed or skipped.
+// A detail is one grey line under a step, shown while it runs or fails.
+const [steps] = useState<PlanStep[]>([
   { label: "Read the layout of the Northwind site", status: "done" },
   { label: "Run the build", status: "running", detail: "Building 12 pages" },
   { label: "Publish a preview", status: "pending" },
 ]);
 
-<Plan label="Move the Northwind site to the new grid" steps={steps} />
-
-// A detail is one grey line under a step, shown while it runs or fails.
-{ label: "Run the build", status: "failed", detail: "Build failed: font file missing" }
-// A step the agent will not run is skipped.
-{ label: "Compress the case study videos", status: "skipped" }`,
+<Plan label="Move the Northwind site to the new grid" steps={steps} />`,
   use: [
     "An agent has a list of steps for a task and the person wants to see where it is. It sits on the page in the agent's turn, or in a panel you draw beside the chat.",
     "The plan changes while the agent works. Add a step to the array and it is there; nothing slides in.",

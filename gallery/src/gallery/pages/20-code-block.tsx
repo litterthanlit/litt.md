@@ -20,13 +20,10 @@ export const docs: PageDocs = {
   usage: `import { CodeBlock } from "@/components/code-block";
 
 // A file in an answer. The language picks the highlighting, and the filename is one grey line above the well.
-<CodeBlock lang="ts" filename="next.config.ts" code={source} />
+<CodeBlock lang="ts" filename="next.config.ts" code={"const config = { reactStrictMode: true };\\nexport default config;"} />
 
 // A diff: the first character of every line is its sign (+, - or a space).
-<CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font" code={patch} />
-
-// A terminal session, numbered. Long output scrolls inside the well.
-<CodeBlock lang="shell" lineNumbers label="Build output" code={log} />`,
+<CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font" code={"-import \\"./inter.css\\";\\n+import \\"./geist.css\\";"} />`,
   use: [
     "Code the agent wrote or ran: a file in an answer, the output of a command, or a patch it made.",
     "A change to show as a diff, so the person sees what moved and not the whole file. The sign carries the color, and the words are there for a screen reader.",

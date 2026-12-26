@@ -18,21 +18,21 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["callout"],
   exports: ["Callout"],
-  usage: `import { Callout } from "@/components/callout";
+  usage: `import { useState } from "react";
+import { Callout } from "@/components/callout";
 
-// Information: a mark and one sentence. It is a note and is not announced.
-<Callout title="Invoices now round after tax." />
+const [news, setNews] = useState(true);
 
 // A warning with one thing to do: a text button on the sentence's line.
-<Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: openBilling }} />
+<Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => console.log("billing") }} />
 
 // An error, with a grey second line that adds something. It is announced as it appears.
 <Callout tone="danger" title="The last deploy failed.">
   The build couldn't find the Geist font file.
 </Callout>
 
-// A quiet × at the end of the line. The callout does not hide itself.
-<Callout title="Preview links now last a month." onDismiss={() => setOpen(false)} />`,
+// Information, with a quiet × at the end of the line. The callout does not hide itself.
+{news && <Callout title="Preview links now last a month." onDismiss={() => setNews(false)} />}`,
   use: [
     "A note belongs in the page, next to the thing it is about, and the reader can carry on without it.",
     "There is one thing to do about it, and the sentence says why. Put it in action, as words.",

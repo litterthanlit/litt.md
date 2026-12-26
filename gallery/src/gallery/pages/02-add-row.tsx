@@ -18,7 +18,8 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["add-row", "list"],
   exports: ["AddRow"],
-  usage: `import { AddRow } from "@/components/add-row";
+  usage: `import { useState } from "react";
+import { AddRow } from "@/components/add-row";
 import { List } from "@/components/list";
 
 const [collections, setCollections] = useState<string[]>([]);

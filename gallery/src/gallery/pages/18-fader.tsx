@@ -23,7 +23,11 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["fader"],
   exports: ["Fader"],
-  usage: `import { Fader } from "@/components/fader";
+  usage: `import { useState } from "react";
+import { Fader } from "@/components/fader";
+
+const [voice, setVoice] = useState(75);
+const [held, setHeld] = useState(false);
 
 // 75 is 0 dB. onHoldChange says when a hand takes it, to hand a channel back to automation.
 <Fader label="Voice" value={voice} onValueChange={setVoice} onHoldChange={setHeld} owner={held ? "yours" : "auto"} />`,

@@ -19,6 +19,14 @@ export const meta: PageMeta = {
   block: "collection",
 };
 
+export const usage = `import { Collection } from "@/components/matter-blocks/collection";
+import { Toaster } from "@/components/matter/toast";
+
+// Mount one Toaster near the root of your app: it says when someone goes to check out.
+<Toaster>
+  <Collection />
+</Toaster>`;
+
 /* The gallery's own pictures: the block ships drawn art, for an install. */
 function DesktopDemo() {
   return (
@@ -42,7 +50,7 @@ function PhoneDemo() {
 
 export default function CollectionBlockPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="responsive"

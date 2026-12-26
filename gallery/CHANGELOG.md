@@ -19,6 +19,14 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `log-view`, `press-log-view`, `flat-log-view`, `device-log-view`, `plain-log-view`, `rack-log-view`, `heat-log-view`, `matte-log-view`: A warning or an error line starts with "Warning:" or "Error:" for everyone to read, not only screen readers. A line that already starts with the word does not get it twice. Copy still gives the run's own text. Long lines wrap on a phone unless you pass `wrap={false}`.
 - **changed** `deployment`: The build log says "Warning:" and "Error:" the same way.
 - **fixed** `toast`, `press-toast`, `flat-toast`, `device-toast`, `plain-toast`, `rack-toast`, `heat-toast`, `matte-toast`: A toast with `mark: "needs-you"` says "Needs you" to screen readers.
+- **changed** `activity`: In Matte it is a white page in the grey frame, with lines between the rows and no cards. On a narrow phone See why stands under its sentence.
+- **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away. The sample projects have shorter lines, so no card cuts one off.
+- **added** `chart`: Meter takes `goal`, for a bar where full is good news, so Matte gives no warning.
+- **fixed** `cart`: In Matte, reaching free shipping no longer turns the bar red or says Full.
+- **fixed** `cart`: Once shipping is free, the line under the subtotal says "Taxes at checkout." and no longer promises shipping. A `note` of your own stays as you wrote it.
+- **fixed** `settings`: In Matte, Delete Halo Studio is in the danger colour.
+- **fixed** `matter`, `matte-matter`, `media`, `press-media`, `flat-media`, `device-media`, `plain-media`, `rack-media`, `heat-media`, `matte-media`, `states`, `press-states`, `flat-states`, `device-states`, `plain-states`, `rack-states`, `heat-states`, `matte-states`, `switch`, `matte-switch`: In an app that sets no `color-scheme`, Matte's loading blocks and the knob of a switch that is off keep their colours, by day and by night.
+- **changed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: It is called Header, and its page no longer says it is glass.
 - **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
 - **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.

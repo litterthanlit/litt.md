@@ -20,40 +20,28 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["chart"],
   exports: ["Chart", "BarChart", "StackedBarChart", "Meter"],
-  usage: `import { Chart, BarChart, Meter } from "@/components/chart";
+  usage: `import { Chart, StackedBarChart, Meter } from "@/components/chart";
 
-const days = ["3 Oct", "4 Oct", "5 Oct", /* … */ "16 Oct"];
+const days = ["13 Oct", "14 Oct", "15 Oct", "16 Oct"];
 
-// A line. The latest value is written large above it and the line ends in a dot there.
-// The first and last label name the two ends of the baseline.
+// A line. The latest value is written large above it. A second series is grey, and a legend names both.
 <Chart
-  label="Median build time, last 14 days"
+  label="Visits, last 4 days"
   labels={days}
-  series={[{ name: "Build time", values: [44, 41, 46, 39, 41, 38, 40] }]}
-  format={(v) => \`\${v} s\`}
+  series={[
+    { name: "This week", values: [820, 940, 880, 1120] },
+    { name: "Last week", values: [760, 810, 900, 870] },
+  ]}
 />
-
-// A second series is grey, and a legend names both.
-<Chart label="Visits" labels={days} series={[
-  { name: "This week", values: [/* … */] },
-  { name: "Last week", values: [/* … */] },
-]} />
-
-// A line that lives far from zero: the baseline sits at 99.
-<Chart label="Uptime, last 14 days" labels={days} baseline={99} format={(v) => \`\${v}%\`} series={[{ name: "Uptime", values: [99.9, 99.95, 99.7, 99.98] }]} />
-
-// Bars, the latest the full-strength one.
-<BarChart label="Deploys per day, last 14 days" labels={days} series={[{ name: "Deploys", values: [5, 7, 4, 9, 6, 1, 0, 6, 8, 5, 9, 7, 2, 1] }]} />
 
 // The parts of each day as one thin stacked rail, a hue per series, the total written large.
 <StackedBarChart label="Storage added per day" labels={days} format={(v) => \`\${v} GB\`} series={[
-  { name: "Video", values: [/* … */] },
-  { name: "Images", values: [/* … */] },
+  { name: "Video", values: [12, 8, 15, 10] },
+  { name: "Images", values: [4, 6, 3, 5] },
 ]} />
 
-// A rail for one value against a limit. A hue when the color names the thing.
-<Meter label="Storage" value={42} valueText="42 of 100 GB" />
-<Meter label="Bandwidth" value={91} valueText="91 of 100 GB" target={80} targetText="budget 80 GB" />`,
+// A rail for one value against a limit.
+<Meter label="Storage" value={42} valueText="42 of 100 GB" />`,
   use: [
     "A person needs the shape of a few dozen numbers and, above all, where it is now: build time over two weeks, deploys per day, traffic by month.",
     "The chart sits on a card or a stage and must stay quiet. Its marks are never the accent, so the one accent on the view stays on the primary action.",

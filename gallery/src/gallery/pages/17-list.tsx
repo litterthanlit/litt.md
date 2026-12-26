@@ -27,54 +27,29 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["list", "list-cover"],
   exports: ["List", "projectItem", "ProjectGrid", "ProjectCard", "ProjectFilters", "ProjectsEmpty", "StatusTag", "ProjectCover", "matchesFilter"],
-  usage: `import { List } from "@/components/list";
+  usage: `import { useState } from "react";
+import { List, ProjectFilters, ProjectGrid, type Project, type ProjectFilter } from "@/components/list";
 
 // Each row has a title, and optionally a grey line, a grey value, a link and an action of its own.
 <List
   label="Recent projects"
   items={[
     { id: "matter-v3", title: "matterui.dev v3", line: "Matter Studio · Live", value: "10 Oct" },
-    {
-      id: "pitch",
-      title: "Pitch deck site",
-      line: "Kassa · Draft",
-      value: "09 Oct",
-      action: { label: "Archive", onClick: () => archive("pitch") },
-    },
+    { id: "pitch", title: "Pitch deck site", line: "Kassa · Draft", value: "09 Oct", action: { label: "Archive", onClick: () => console.log("archive") } },
   ]}
-  onOpen={(item) => openProject(item.id)}
+  onOpen={(item) => console.log(item.id)}
   empty="No projects yet."
 />
 
-// A row with an href is a link, and onOpen is not called for it.
-// The cards below take the Project shape from the same file:
-import { ProjectFilters, ProjectGrid, projectItem, type Project, type ProjectFilter } from "@/components/list";
-
+// The same work as cards. The grid applies its filter itself, so it can animate the change.
 const projects: Project[] = [
-  {
-    id: "matter-design-v3", // unique: the React key, and what selection tracks
-    name: "matterui.dev v3",
-    client: "Matter Studio",
-    deploy: "Deployed 2 days ago", // optional: last deploy, in words
-    status: "live", // "live" | "review" | "draft" | "idea"
-    updated: "2026-10-10", // an ISO date shows as "10 Oct"; any other label ("2024") shows as written
-    description: "The studio site on Matter UI.", // optional: one line on the card
-    tags: ["Framer", "Site"], // optional
-    image: { src: "/work/matterui.webp", alt: "" }, // optional: the card's picture, cropped to 8:5
-    // cover: "system", // or a drawn cover (see list-cover.tsx); with neither the card has no cover
-  },
+  { id: "matter-v3", name: "matterui.dev v3", client: "Matter Studio", status: "live", updated: "2026-10-10" },
+  { id: "pitch", name: "Pitch deck site", client: "Kassa", status: "draft", updated: "2026-10-09" },
 ];
-
-// projectItem(p) turns a Project into a row. The grid applies its filter itself, so it can animate the change.
-<List label="Projects" items={projects.map(projectItem)} onOpen={(item) => openProject(item.id)} />
 const [filter, setFilter] = useState<ProjectFilter>("all");
+
 <ProjectFilters value={filter} onChange={setFilter} />
-<ProjectGrid
-  projects={projects}
-  filter={filter}
-  onClearFilter={() => setFilter("all")}
-  onOpen={(p) => openProject(p.id)}
-/>`,
+<ProjectGrid projects={projects} filter={filter} onClearFilter={() => setFilter("all")} onOpen={(p) => console.log(p.id)} />`,
   use: [
     "A work list people scan and open: a name, one line under it and one value, such as a date or a count.",
     "Rows that each have one quiet action, such as Archive or Retry. It shows on hover or focus, and always on a touch screen.",
