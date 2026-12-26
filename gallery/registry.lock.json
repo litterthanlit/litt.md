@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.22",
+  "latest": "2027.03.23",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -591,8 +591,8 @@
       "hash": "672e991e09e9fa1c"
     },
     "device-select": {
-      "version": "2027.03.21",
-      "hash": "d5b20e325ddb30a2"
+      "version": "2027.03.23",
+      "hash": "eeb75f60cd95a9c4"
     },
     "device-settings": {
       "version": "2027.03.19",
@@ -1111,8 +1111,8 @@
       "hash": "6a53cfdb9c70413d"
     },
     "flat-select": {
-      "version": "2027.03.21",
-      "hash": "c12bce04f0dbc98e"
+      "version": "2027.03.23",
+      "hash": "5bdee572d1be950a"
     },
     "flat-settings": {
       "version": "2027.03.20",
@@ -1607,8 +1607,8 @@
       "hash": "018c526268833488"
     },
     "heat-select": {
-      "version": "2027.03.21",
-      "hash": "95fe6a823598f411"
+      "version": "2027.03.23",
+      "hash": "74c5c79f97b46a8c"
     },
     "heat-settings": {
       "version": "2027.03.19",
@@ -2103,8 +2103,8 @@
       "hash": "b093d7169104e1be"
     },
     "matte-select": {
-      "version": "2027.03.21",
-      "hash": "f20223e6da2b23e3"
+      "version": "2027.03.23",
+      "hash": "d10ed82ffd9402bb"
     },
     "matte-settings": {
       "version": "2027.03.19",
@@ -2595,8 +2595,8 @@
       "hash": "36672be2d0ae9799"
     },
     "plain-select": {
-      "version": "2027.03.21",
-      "hash": "52f260ed2e512bd0"
+      "version": "2027.03.23",
+      "hash": "deb3a416f2ab4039"
     },
     "plain-settings": {
       "version": "2027.03.19",
@@ -3051,8 +3051,8 @@
       "hash": "4276249d6db9894c"
     },
     "press-select": {
-      "version": "2027.03.21",
-      "hash": "18db276bf83403da"
+      "version": "2027.03.23",
+      "hash": "d1ffdc2cb5f837b3"
     },
     "press-settings": {
       "version": "2027.03.19",
@@ -3527,8 +3527,8 @@
       "hash": "95496f4f9a76e34c"
     },
     "rack-select": {
-      "version": "2027.03.21",
-      "hash": "2247ebb9e07fb443"
+      "version": "2027.03.23",
+      "hash": "24d61817beab32a9"
     },
     "rack-settings": {
       "version": "2027.03.19",
@@ -3675,8 +3675,8 @@
       "hash": "36e73cdce67b7ca7"
     },
     "select": {
-      "version": "2027.03.21",
-      "hash": "8a33498c596c5a03"
+      "version": "2027.03.23",
+      "hash": "13664202f500e124"
     },
     "settings": {
       "version": "2027.03.20",

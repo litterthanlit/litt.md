@@ -441,6 +441,11 @@ function Surface({ ref, options, open, leaving, flat, input, onExited, style, ..
       wake();
       gp.onKeyDownCapture(e);
     }),
+    /* Radix picks on Enter's keydown and focus is back on the trigger before the browser sends the click that ends the
+       press, so the click would open the list again. Cancelled here, after the row: Radix skips a cancelled pick. */
+    onKeyDown: compose(rest.onKeyDown, (e) => {
+      if (e.key === "Enter") e.preventDefault();
+    }),
   };
 
   return (

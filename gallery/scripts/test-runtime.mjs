@@ -1,4 +1,4 @@
-/** Browser regressions for prop changes and queued cart writes. Uses Playwright and a local fake store. */
+/** Browser regressions for prop changes, queued cart writes and the Select's keys. Uses Playwright and a local fake store. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -24,6 +24,7 @@ const bundle = await build({
       export { Dialog, DialogDrawer } from "@/components/dialog";
       export { Popover } from "@/components/popover";
       export { ParallelAgents } from "@/components/parallel-agents";
+      export { Select } from "@/components/select";
       export { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
       export { RollingNumber } from "@/components/stat";
     `,
@@ -232,6 +233,83 @@ async function addRow() {
     await page.close();
   }
 }
+
+/** Every way to pick from a Select, in a form, in one world: it picks, closes and gives focus back, and never submits.
+    Enter goes first: once a mouse has pressed the trigger, Radix ignores the click that a key makes on it. */
+async function selectKeys(material) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route("**/*", (route) => route.fulfill({ contentType: "text/html", body: `<html data-material="${material}"><body><div id="root"></div></body></html>` }));
+  await page.goto("http://localhost/");
+  await page.addStyleTag({ path: path.resolve(root, "../skills/matter-ui/assets/tokens.css") });
+  // No Tailwind here: only what keeps the gliding highlight from covering the row a mouse presses.
+  await page.addStyleTag({ content: ".relative { position: relative } .absolute { position: absolute } .pointer-events-none { pointer-events: none }" });
+  await page.addScriptTag({ content: bundle.outputFiles[0].text });
+  await page.evaluate(() => {
+    window.picks = [];
+    window.submits = 0;
+    const options = ["Designer", "Developer", "Manager", "Owner"].map((label) => ({ value: label.toLowerCase(), label }));
+    const select = parts.h(parts.Select, { label: "Role", name: "role", options, defaultValue: "designer", onValueChange: (v) => picks.push(v) });
+    const form = parts.h("form", { onSubmit: (e) => { e.preventDefault(); submits++; } }, select, parts.h("button", null, "Save"));
+    parts.createRoot(document.getElementById("root")).render(form);
+  });
+  const trigger = page.locator('button[role="combobox"]');
+  const list = page.getByRole("listbox");
+  const lit = (name) => page.locator('[role="option"][data-highlighted]', { hasText: name }).waitFor();
+  const open = async (key, current) => {
+    await trigger.press(key);
+    await lit(current);
+  };
+  const closed = async (how, value, picks) => {
+    const where = `Select in ${material}, ${how}`;
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false", `${where}: the list closes`);
+    await list.waitFor({ state: "detached" });
+    assert.equal(await trigger.evaluate((e) => e === document.activeElement), true, `${where}: focus is on the trigger`);
+    assert.equal(await page.evaluate(() => new FormData(document.querySelector("form")).get("role")), value, `${where}: the form's value`);
+    assert.deepEqual(await page.evaluate(() => picks.splice(0)), picks, `${where}: what onValueChange was given`);
+    assert.equal(await page.evaluate(() => submits), 0, `${where}: the form is not submitted`);
+  };
+
+  await open("ArrowDown", "Designer");
+  await page.keyboard.press("ArrowDown");
+  await lit("Developer");
+  await page.keyboard.press("Enter");
+  await closed("Enter", "developer", ["developer"]);
+
+  await open("Enter", "Developer");
+  await page.keyboard.press("Enter");
+  await closed("Enter on the current option", "developer", []);
+
+  await open("Enter", "Developer");
+  await page.keyboard.type("ow");
+  await lit("Owner");
+  await page.keyboard.press("Enter");
+  await closed("typing, then Enter", "owner", ["owner"]);
+
+  await open("Enter", "Owner");
+  await page.keyboard.press("ArrowUp");
+  await lit("Manager");
+  await page.keyboard.press("Space");
+  await closed("Space", "manager", ["manager"]);
+
+  await open("Enter", "Manager");
+  await page.keyboard.press("ArrowUp");
+  await lit("Developer");
+  await page.keyboard.press("Escape");
+  await closed("Escape", "manager", []);
+
+  await page.keyboard.press("o");
+  await closed("typing on the closed trigger", "owner", ["owner"]);
+
+  await trigger.click();
+  await page.getByRole("option", { name: "Designer" }).click();
+  await closed("the mouse", "designer", ["designer"]);
+
+  assert.deepEqual(errors, []);
+  await page.close();
+}
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -337,6 +415,8 @@ try {
   assert.deepEqual(errors, []);
   await addRow();
   await store();
+  const keys = await Promise.allSettled(["press", "flat", "device", "plain", "rack", "heat", "matte"].map(selectKeys));
+  assert.deepEqual(keys.filter((k) => k.status === "rejected").map((k) => k.reason.message), []);
 
   // Matte's corner is the host's --radius, and a stock shadcn app writes it in rem.
   for (const radius of ["0.625rem", "calc(0.5rem + 2px)", "10px"]) {
@@ -356,7 +436,7 @@ try {
     await host.close();
   }
   assert.deepEqual(errors, []);
-  console.log("Passed checkpoint rewind, merge cancellation, card progress words, cart queue, add row, store swap, lightbox focus and host radius checks.");
+  console.log("Passed checkpoint rewind, merge cancellation, card progress words, cart queue, add row, select keys, store swap, lightbox focus and host radius checks.");
 } finally {
   await browser.close();
 }
