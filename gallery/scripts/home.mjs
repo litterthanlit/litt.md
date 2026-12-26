@@ -314,7 +314,13 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
     const places = new Set();
     const every = pg.locator("h1#page-systems").getByText("Every", { exact: true });
     const drops = new Set();
-    for (let i = 0; i < 4; i++) {
+    const pairs = new Set();
+    const strays = [];
+    for (let i = 0; i < 28; i++) {
+      const world = await slot.getAttribute("data-headline-world");
+      pairs.add(`${await now()} in ${world}`);
+      const body = await slot.locator("[data-body]").first().getAttribute("data-body");
+      if (body !== world) strays.push(`${await now()} in ${world} is drawn by ${body}`);
       const part = await slot.locator("[data-body]").first().boundingBox(), after = await words.boundingBox();
       const cap = await every.boundingBox(); // cut to the capital's height
       drops.add(Math.round(part.y + part.height / 2 - cap.y - cap.height / 2));
@@ -322,19 +328,25 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
       places.add(`${await now()}: ${Math.round(after.x)}, ${Math.round(after.y)}, ${Math.abs(after.x - left) < 1 && after.y >= part.y + part.height ? "at the left, under the part" : "not under the part"}`);
       await pg.getByRole("button", { name: "Next part" }).click();
     }
+    check(pairs.size === 28 && !strays.length, `28 steps show each of the headline's four parts in each of the seven worlds, drawn by that world (${pairs.size} pairs${strays.length ? `; ${strays.join("; ")}` : ""})`);
     check(drops.size === 1 && drops.has(3), `each part in the headline centers 3px under the middle of its capital (${[...drops].join(", ")}px)`);
     const at = [...places].map((p) => p.split(": ")[1]);
-    check(places.size === 4 && new Set(at).size === 1 && at[0].endsWith("at the left, under the part"), `the headline's second line stands still under its first (${[...places].join("; ")})`);
+    check(new Set([...places].map((p) => p.split(": ")[0])).size === 4 && new Set(at).size === 1 && at[0].endsWith("at the left, under the part"), `the headline's second line stands still under its first (${[...places].join("; ")})`);
   } else {
+    const inWorld = () => slot.getAttribute("data-headline-world");
+    check(await inWorld() === kind, `${kind}: the headline's first part is in the page's world`);
     const seen = new Set([first]);
+    const worlds = new Set([kind]);
     const tops = new Set([top]);
-    for (let i = 0; i < 40 && seen.size < 4; i++) { await pg.waitForTimeout(400); seen.add(await now()); tops.add(await row()); }
-    check(seen.size === 4 && tops.size === 1, `${kind}: the headline goes through its four parts and moves nothing under it (${[...seen].join(", ")}; row at ${[...tops].join(", ")})`);
+    for (let i = 0; i < 40 && seen.size < 4; i++) { await pg.waitForTimeout(400); seen.add(await now()); worlds.add(await inWorld()); tops.add(await row()); }
+    check(seen.size === 4 && worlds.size === 4 && tops.size === 1, `${kind}: the headline goes through its four parts, each in another world, and moves nothing under it (${[...seen].join(", ")}; ${[...worlds].join(", ")}; row at ${[...tops].join(", ")})`);
     await pg.getByRole("button", { name: "Pause" }).click();
     await pg.mouse.move(0, 0);
     const held = await now();
     await pg.waitForTimeout(4000);
     check(await now() === held, `${kind}: Pause holds the headline's part`);
+    await pg.locator("[data-world-row]").getByRole("button", { name: "Rack" }).click();
+    check(await inWorld() === "rack" && await now() === held, `${kind}: picking a world puts the headline's part in it`);
   }
   await ctx.close();
 }));

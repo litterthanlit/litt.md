@@ -1,22 +1,27 @@
 /**
  * The home page's headline, on two lines: "Every [part]" over "has a world view.", with a real part standing in for the
- * word. The part changes for the next one every few seconds, always in the world the page is in, and leaves and arrives
- * in that world's own way. It waits under a pointer or focus, stops for good at the first press (the part you use is
+ * word. Every few seconds the next part takes its place in the next world, so the parts and the worlds mix, and each
+ * leaves and arrives in its own world's way. It starts in the world the page is in, and again when that changes. The words
+ * stay in the page's world. It waits under a pointer or focus, stops for good at the first press (the part you use is
  * yours) and at Pause, and never moves by itself under reduced motion, where Next part steps through instead.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useReducedMotion } from "motion/react";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
+import { MaterialProvider, OverlayRoot } from "@/motion";
 import { GROW, useDealMotion, type Timing } from "@/motion/deal";
 import { inWords } from "@/motion/words";
+import { useDark } from "./customize-state";
 import { CopyStatus, useCopy } from "./docs/copy";
 import { installCommand } from "./docs/copy-prompt";
 import { MATERIALS, type Material } from "./look";
 import { navigate } from "./route";
+import { worldScope } from "./specimen";
 
 /* The slot's lineup: parts that read as one word in a line of display type, at the height of its letters. Nothing follows
    the slot on its line, so the button is as wide as its word and the rest stand whole at WORD's width in every world. */
@@ -44,18 +49,43 @@ const QUIET =
   "select-none [-webkit-tap-highlight-color:transparent] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-export function HomeHeadline() {
-  const { ref, index, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(LINEUP.length, STEP_MS);
+/** One part in one world, whatever world the page is in. What it opens is drawn in that world too. */
+function InWorld({ world, children }: { world: Material; children: ReactNode }) {
+  const [overlays, setOverlays] = useState<HTMLElement | null>(null);
+  const { attributes, className } = worldScope(world, useDark());
+  return (
+    <MaterialProvider material={world}>
+      <OverlayRoot container={overlays}>
+        <span {...attributes} className={`${WORD} text-body ${className}`}>
+          {children}
+        </span>
+        {createPortal(<div ref={setOverlays} {...attributes} className={className} />, document.body)}
+      </OverlayRoot>
+    </MaterialProvider>
+  );
+}
+
+/** Four parts and seven worlds share no factor, so one step in each goes through all 28 pairs before one comes back. */
+const worldAt = (start: Material, steps: number) =>
+  MATERIALS[(MATERIALS.findIndex((m) => m.id === start) + steps) % MATERIALS.length]!.id;
+
+export function HomeHeadline({ world: page }: { world: Material }) {
+  const { ref, step, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(STEP_MS);
 
   /* The part that leaves stays drawn over the slot until its world has taken it away. The first one is simply there. */
-  const [leaving, setLeaving] = useState<{ at: number; key: number } | null>(null);
-  const [shown, setShown] = useState({ at: index, swaps: 0 });
-  if (shown.at !== index) {
-    setShown({ at: index, swaps: shown.swaps + 1 });
-    setLeaving(reduced ? null : { at: shown.at, key: shown.swaps + 1 });
+  const [leaving, setLeaving] = useState<{ part: number; world: Material; key: number } | null>(null);
+  const [from, setFrom] = useState({ page, step });
+  const [shown, setShown] = useState({ step, world: page });
+  const start = from.page === page ? from : { page, step };
+  if (start !== from) setFrom(start);
+  const world = worldAt(page, step - start.step);
+  const part = step % LINEUP.length;
+  if (shown.step !== step || shown.world !== world) {
+    setShown({ step, world });
+    setLeaving(reduced || shown.step === step ? null : { part: shown.step % LINEUP.length, world: shown.world, key: step });
   }
-  const Part = LINEUP[index]!.Render;
-  const Gone = leaving && LINEUP[leaving.at]!.Render;
+  const Part = LINEUP[part]!.Render;
+  const Gone = leaving && LINEUP[leaving.part]!.Render;
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
@@ -68,21 +98,21 @@ export function HomeHeadline() {
               The word is low letters and a tail after that, so by eye the middle is a little under the capital's. */}
           <span className="flex min-h-[1.15em] flex-wrap items-center gap-x-[0.28em]">
             <span className="[text-box:trim-both_cap_alphabetic]">Every</span>
-            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative top-0.5 inline-flex h-12 items-center lg:top-0.75 font-sans text-body tracking-normal">
+            <span ref={ref} data-headline-part={LINEUP[part]!.part} data-headline-world={world} {...hold} onPointerDown={() => setPaused(true)} className="relative top-0.5 inline-flex h-12 items-center lg:top-0.75 text-body tracking-normal">
               {Gone && (
                 <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute inset-0 flex items-center">
-                  <span className={WORD}>
+                  <InWorld world={leaving.world}>
                     <Arrive phase="out" onDone={() => setLeaving(null)}>
                       <Gone />
                     </Arrive>
-                  </span>
+                  </InWorld>
                 </span>
               )}
-              <span className={WORD}>
-                <Arrive key={`in-${shown.swaps}`} phase={reduced || shown.swaps === 0 ? "rest" : "in"}>
+              <InWorld key={step} world={world}>
+                <Arrive phase={reduced || step === 0 ? "rest" : "in"}>
                   <Part />
                 </Arrive>
-              </span>
+              </InWorld>
             </span>
           </span>
           <span>has a world view.</span>
@@ -134,14 +164,14 @@ export function HomeInstall({ world, className }: { world: Material; className: 
 }
 
 /**
- * A rotation through `length` steps, one every `stepMs`, over and over. It stops for any reason a person could have:
+ * A count that goes up by one every `stepMs`, for a rotation. It stops for any reason a person could have:
  * a hand or focus on the thing (spread `hold` on it), the Pause button (`paused`), the thing off screen or in a hidden
  * tab, and reduced motion, under which it never runs. `ref` goes on the element whose visibility counts.
  */
-function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
+function useCycle<E extends HTMLElement>(stepMs: number) {
   /* The visitor's own setting, not the world's: Plain moves nothing, but its parts still change, with a plain cut. */
   const reduced = useReducedMotion() ?? false;
-  const [index, setIndex] = useState(0);
+  const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
   const [away, setAway] = useState(false);
@@ -149,9 +179,9 @@ function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
 
   useEffect(() => {
     if (reduced || paused || held || away) return;
-    const id = window.setTimeout(() => setIndex((i) => (i + 1) % length), stepMs);
+    const id = window.setTimeout(() => setStep((n) => n + 1), stepMs);
     return () => window.clearTimeout(id);
-  }, [reduced, paused, held, away, index, length, stepMs]);
+  }, [reduced, paused, held, away, step, stepMs]);
 
   useEffect(() => {
     const el = ref.current;
@@ -170,7 +200,7 @@ function useCycle<E extends HTMLElement>(length: number, stepMs: number) {
     onFocus: () => setHeld(true),
     onBlur: (e: FocusEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false); },
   };
-  return { ref, index, next: () => setIndex((i) => (i + 1) % length), paused, setPaused, hold, reduced };
+  return { ref, step, next: () => setStep((n) => n + 1), paused, setPaused, hold, reduced };
 }
 
 type Phase = "in" | "out" | "rest";

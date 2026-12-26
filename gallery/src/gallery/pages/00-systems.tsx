@@ -1,6 +1,6 @@
 /**
  * The home page (/, and matterui.dev/systems/), in the world you were in last (Matte on a first visit): a headline whose
- * one word is a real part, changing for the next (home-headline.tsx); a row of worlds, in reach while you scroll; and a
+ * one word is a real part, changing for the next part in the next world (home-headline.tsx); a row of worlds, in reach while you scroll; and a
  * wall led by one large scene from the world, with small parts round it. The scene changes with the world. The small
  * parts keep their places, so what you see change is the world. Under the first view, every world at once on one shared
  * value (seven-worlds.tsx). Every part's name and a search end the page (parts-list.tsx).
@@ -94,7 +94,7 @@ export default function HomePage() {
     {/* No sound outside a world's own pages: Device's keys stay silent here. */}
     <SoundProvider muted>
     <article aria-labelledby="page-systems" className="grid w-full grid-cols-[minmax(0,1fr)] gap-4 pb-16 sm:gap-6">
-      <HomeHeadline />
+      <HomeHeadline world={material} />
       <HomeInstall world={material} className="flex flex-wrap lg:flex-nowrap xl:hidden" />
 
       {/* Stays in reach as the wall scrolls: under the header where it sticks, at the top on a phone. */}
