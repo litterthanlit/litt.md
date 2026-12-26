@@ -21,16 +21,17 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["action-bar"],
   exports: ["ActionBar"],
-  usage: `import { ActionBar } from "@/components/action-bar";
+  usage: `import { useState } from "react";
+import { ActionBar } from "@/components/action-bar";
+import { Button } from "@/components/button";
 
-const [selected, setSelected] = useState<string[]>([]);
+const [selected, setSelected] = useState(["open-water", "dusk-tide"]);
 
-// After the list, inside the same scrolling area. Render it always: it shows while something is selected.
-<PictureGrid selected={selected} onSelectedChange={setSelected} />
-// remove deletes at once, then offers it back: toast({ message, action: { label: "Undo", onClick: restore } }).
+// Your list adds ids to \`selected\`. Render the bar always: it shows while something is selected.
+<Button onClick={() => setSelected(["open-water", "dusk-tide"])}>Select two pictures</Button>
 <ActionBar count={selected.length} noun="pictures" onClear={() => setSelected([])}>
-  <Button variant="ghost" onClick={share}>Share</Button>
-  <Button variant="danger" onClick={remove}>Delete</Button>
+  <Button variant="ghost" onClick={() => console.log("share", selected)}>Share</Button>
+  <Button variant="danger" onClick={() => setSelected([])}>Delete</Button>
 </ActionBar>`,
   use: [
     "Pictures, rows or cards people select to act on together: share pictures, export invoices, move files.",

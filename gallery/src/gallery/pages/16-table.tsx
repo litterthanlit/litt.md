@@ -23,39 +23,33 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["table", "table-filter"],
   exports: ["Table", "TableFilter", "useUrlFilter", "useUrlParam"],
-  usage: `import { StatusDot } from "@/components/icons";
-import { Table, type TableSort } from "@/components/table";
+  usage: `import { useState } from "react";
+import { StatusDot } from "@/components/icons";
+import { Table, type TableRowData, type TableSort } from "@/components/table";
 
+type Deploy = TableRowData & { site: string; ok: boolean; seconds: number };
+const deploys: Deploy[] = [
+  { id: "1", site: "Halo", ok: true, seconds: 41 },
+  { id: "2", site: "Northwind", ok: false, seconds: 63 },
+];
 const [sort, setSort] = useState<TableSort | null>({ column: "seconds", direction: "descending" });
+// You sort the rows; the Table reports the press.
+const rows = [...deploys].sort((a, b) => (sort ? (a.seconds - b.seconds) * (sort.direction === "ascending" ? 1 : -1) : 0));
 
-// aria-label names the table. The first column is the row's name. You sort the rows; the Table reports the press.
-// max-h-96 gives the header something to stick against while the rows scroll.
+// aria-label names the table. The first column is the row's name. A column's filter takes a TableFilter.
 <Table
   aria-label="Deploy history"
-  className="max-h-96"
   columns={[
-    { id: "site", label: "Site", sortable: true },
+    { id: "site", label: "Site" },
     { id: "status", label: "Status", cell: (d) => (
       <span className="inline-flex items-center gap-2"><StatusDot tone={d.ok ? "success" : "danger"} />{d.ok ? "Ready" : "Failed"}</span>
     ) },
-    { id: "env", label: "Environment" },
     { id: "seconds", label: "Build time", numeric: true, sortable: true, cell: (d) => \`\${d.seconds} s\` },
   ]}
-  rows={sorted}
+  rows={rows}
   sort={sort}
   onSortChange={setSort}
-  onRowAction={(d) => open(d.id)}
-/>
-
-// A column filter sits in its header. Checkbox rows by default (none on is no filter), with counts.
-import { TableFilter } from "@/components/table-filter";
-{ id: "status", label: "Status", filter: <TableFilter column="Status" value={statuses} onValueChange={setStatuses}
-  options={[{ value: "ready", label: "Ready" }, { value: "failed", label: "Failed" }]} /> }
-
-// Filters in the page address: ?status=failed&q=main. A filtered view can be bookmarked, shared or reloaded.
-import { useUrlFilter, useUrlParam } from "@/components/table-filter";
-const [statuses, setStatuses] = useUrlFilter("status", { values: ["ready", "failed"] });
-const [search, setSearch] = useUrlParam("q");`,
+/>`,
   use: [
     "People compare rows across the same few fields: deploys, invoices, clients, builds. A table lines the values up so the eye can run down a column.",
     "The numbers and dates matter. They are set in tabular figures, right-aligned, so figures line up by place.",

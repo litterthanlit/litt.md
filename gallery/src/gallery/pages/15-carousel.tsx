@@ -24,32 +24,22 @@ export const docs: PageDocs = {
   components: ["carousel"],
   exports: ["Carousel", "CarouselContent", "CarouselItem", "CarouselControls", "useCarousel"],
   usage: `import { Carousel, CarouselContent, CarouselControls, CarouselItem } from "@/components/carousel";
+import { Media } from "@/components/media";
 
-// One slide at a time, the next one peeking. The controls say "3 of 12" and move a page.
+const screens = ["dusk-tide", "open-water", "red-sun"];
+
+// One slide at a time, the next one peeking. The controls say "1 of 3" and move a page.
+// perView="three" shows three cards in a wide box.
 <Carousel label="Atlas portfolio, screens">
   <CarouselContent>
-    {screens.map((s) => (
-      <CarouselItem key={s.id} label={s.name}>
-        <Media src={s.src} alt={s.alt} ratio="16/9" caption={s.name} />
+    {screens.map((name) => (
+      <CarouselItem key={name} label={name}>
+        <Media src={\`https://matterui.dev/plates/\${name}-960.webp\`} alt={name.replace("-", " ")} ratio="16/9" caption={name} />
       </CarouselItem>
     ))}
   </CarouselContent>
   <CarouselControls />
-</Carousel>
-
-// Three cards in a wide box, two in a middling one, one and a peek on a phone.
-<Carousel label="Recent work" perView="three">…</Carousel>
-
-// Slides of their own width.
-<Carousel label="Filters" perView="auto">
-  <CarouselContent>
-    <CarouselItem className="w-64">…</CarouselItem>
-  </CarouselContent>
-</Carousel>
-
-// Scroll it from outside, as a Lightbox does when it closes on another image.
-const [slide, setSlide] = useState(0);
-<Carousel label="Screens" index={slide} onIndexChange={setSlide}>…</Carousel>`,
+</Carousel>`,
   use: [
     "A set of images of one thing that people look through in order: the screens of a project, the views of a product.",
     "A strip of related cards under a section, such as recent work, when the page should not grow by a grid.",

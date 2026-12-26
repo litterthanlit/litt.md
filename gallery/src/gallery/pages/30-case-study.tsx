@@ -19,6 +19,10 @@ export const meta: PageMeta = {
   block: "case-study",
 };
 
+export const usage = `import { CaseStudy } from "@/components/matter-blocks/case-study";
+
+<CaseStudy />`;
+
 /* Matte's page keeps its own margin, so its picture can reach the frame. */
 function DesktopDemo() {
   return (
@@ -38,7 +42,7 @@ function PhoneDemo() {
 
 export default function CaseStudyPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="expressive"

@@ -20,7 +20,8 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["rule-builder"],
   exports: ["RuleBuilder", "newCondition", "newGroup", "isGroup"],
-  usage: `import { RuleBuilder, type RuleBuilderField, type RuleBuilderGroup } from "@/components/rule-builder";
+  usage: `import { useState } from "react";
+import { RuleBuilder, type RuleBuilderField, type RuleBuilderGroup } from "@/components/rule-builder";
 
 const fields: RuleBuilderField[] = [
   { id: "status", label: "Expense status", type: "choice", options: [{ value: "submitted", label: "Submitted" }, { value: "paid", label: "Paid" }] },

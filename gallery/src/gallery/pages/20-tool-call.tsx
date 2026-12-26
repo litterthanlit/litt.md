@@ -23,20 +23,12 @@ export const docs: PageDocs = {
 
 // A line per call. Give it children and it opens them on demand, in one grey well.
 <ToolCall status="done" action="Read" target="src/app/page.tsx" />
-<ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">{buildLog}</ToolCall>
+<ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">Module not found: ./theme.css</ToolCall>
 
-// A part with its own surface opens as it is, with no well around it. result says what the call found or changed.
-<ToolCall status="failed" action="Ran" target="npm run build" result="Exit 1">
-  <LogView label="npm run build" lines={lines} />
-</ToolCall>
-<ToolCall action="Edited" target="src/app/layout.tsx" result="+2 −2">
-  <CodeBlock lang="diff" code={diff} />
-</ToolCall>
-
-// A run folded under one line. Without a summary it says the count in words: "Four tool calls".
-<ToolCallGroup summary="Read two files and ran the build">
+// A run folded under one line. Without a summary it says the count in words: "Two tool calls".
+<ToolCallGroup summary="Read one file and ran the build">
   <ToolCall status="done" action="Read" target="package.json" />
-  <ToolCall status={busy ? "running" : "done"} action={busy ? "Running" : "Ran"} target="npm run build" />
+  <ToolCall status="done" action="Ran" target="npm run build" />
 </ToolCallGroup>
 
 // Asking before a call runs is the Approval part, not a tool call.`,

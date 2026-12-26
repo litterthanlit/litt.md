@@ -20,6 +20,14 @@ export const meta: PageMeta = {
   block: "team",
 };
 
+export const usage = `import { Team } from "@/components/matter-blocks/team";
+import { Toaster } from "@/components/matter/toast";
+
+// Mount one Toaster near the root of your app: removing someone is undone from it.
+<Toaster>
+  <Team />
+</Toaster>`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Team, desktop" window>
@@ -38,7 +46,7 @@ function PhoneDemo() {
 
 export default function TeamPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Toaster>
         <Stage
           title="Desktop"

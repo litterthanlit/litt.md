@@ -25,51 +25,29 @@ export const docs: PageDocs = {
   exports: ["Composer", "ModelPicker", "FileChip"],
   usage: `import { useState } from "react";
 import { Composer, ModelPicker, type ComposerFile } from "@/components/composer";
-import { ClaudeLogo, OpenAILogo } from "@/components/model-logos";
-import { useDevice, useVisibleScreen } from "@/motion";
 
-const [files, setFiles] = useState<ComposerFile[]>([
-  { id: "plans", name: "plans.ts", onRemove: () => setFiles((all) => all.filter((f) => f.id !== "plans")) },
-]);
+const [files, setFiles] = useState<ComposerFile[]>([]);
 const [streaming, setStreaming] = useState(false);
 const [model, setModel] = useState("Claude Opus 5.6");
-const [thinking, setThinking] = useState("Medium");
+const remove = (id: string) => setFiles((all) => all.filter((f) => f.id !== id));
 
 // Send turns into Stop while streaming. The field clears itself after onSend.
 <Composer
   placeholder="Message Matter"
   streaming={streaming}
-  onSend={(text) => {
-    setStreaming(true);
-    askMatter(text).finally(() => setStreaming(false));
-  }}
-  onStop={() => {
-    cancelAnswer();
-    setStreaming(false);
-  }}
+  onSend={() => setStreaming(true)} // ask your model here, and set it back to false when it answers
+  onStop={() => setStreaming(false)}
   files={files}
-  onFiles={(picked) => upload(picked)}
+  onFiles={(picked) => setFiles((all) => [...all, ...picked.map((f) => ({ id: f.name, name: f.name, onRemove: () => remove(f.name) }))])}
   suggest={{ "@": [{ name: "checkout.tsx", note: "src/pages" }], "/": [{ name: "review", note: "Read the changes" }] }}
   tools={
     <ModelPicker
-      models={[
-        { name: "Claude Opus 5.6", short: "Opus 5.6", note: "Hard work", logo: <ClaudeLogo />, thinking: ["Low", "Medium", "High", "Extra high", "Max"] },
-        { name: "GPT-6.3 Astra", logo: <OpenAILogo />, thinking: ["Low", "Medium", "High", "Extra high", "Max"] },
-      ]}
+      models={[{ name: "Claude Opus 5.6", short: "Opus 5.6", note: "Hard work" }, { name: "GPT-6.3 Astra" }]}
       value={model}
       onValueChange={setModel}
-      thinking={{ value: thinking, onValueChange: setThinking }}
     />
   }
-/>
-
-// A phone: its keyboard has no Shift, so Return adds a line and Send sends. Keep the composer
-// above the keyboard by sizing the chat to the visible screen.
-const { compact } = useDevice();
-const screen = useVisibleScreen(compact);
-<div className="flex flex-col" style={{ height: screen ? screen.height : "100dvh" }}>
-  <Composer onSend={askMatter} />
-</div>`,
+/>`,
   use: [
     "The place a person writes to an agent: a chat, the prompt box on an empty view, a reply box in an agent's side panel.",
     "Writing that grows. The field takes eight lines before it scrolls.",

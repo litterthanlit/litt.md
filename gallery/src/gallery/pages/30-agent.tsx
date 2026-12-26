@@ -16,6 +16,13 @@ export const meta: PageMeta = {
   block: "agent",
 };
 
+export const usage = `import { AgentChat } from "@/components/matter-blocks/agent";
+
+// AgentChat fills its box, so give that box a height; the conversation scrolls inside it.
+<div className="h-dvh">
+  <AgentChat />
+</div>`;
+
 /** A window onto the app: the page's own canvas with a hairline, so the person's bubble reads as it does in an app. In Matte the app is a white window on a grey mat. */
 function Frame({ label, phone = false, className = "", children }: { label: string; phone?: boolean; className?: string; children: ReactNode }) {
   return (
@@ -55,6 +62,7 @@ export default function AgentPage() {
   const [phone, replayPhone] = useReplay();
   return (
     <Page
+      usage={usage}
       meta={meta}
       tile={
         <Frame label="Halo build chat, waiting on you" className="h-180">

@@ -23,20 +23,19 @@ export const docs: PageDocs = {
 import { Lightbox } from "@/components/lightbox";
 import { Media } from "@/components/media";
 
+const pictures = [
+  { src: "https://matterui.dev/plates/dusk-tide-1920.webp", alt: "A dusk tide in warm colors", caption: "Dusk tide" },
+  { src: "https://matterui.dev/plates/open-water-1920.webp", alt: "Open water under a wide sky", caption: "Open water" },
+];
 const [open, setOpen] = useState<number | null>(null);
 
 // Each image opens the lightbox on itself.
 {pictures.map((p, i) => (
-  <Media key={p.src} src={p.thumb} alt={p.alt} ratio="1/1" onOpen={() => setOpen(i)} />
+  <Media key={p.src} src={p.src} alt={p.alt} ratio="1/1" onOpen={() => setOpen(i)} />
 ))}
 
-// width and height give each frame its shape before the image loads.
-<Lightbox
-  label="Atlas, landscapes"
-  items={pictures.map((p) => ({ src: p.src, alt: p.alt, caption: p.caption, width: p.width, height: p.height }))}
-  index={open}
-  onIndexChange={setOpen}
-/>`,
+// width and height, when you have them, give each frame its shape before the image loads.
+<Lightbox label="Atlas, landscapes" items={pictures} index={open} onIndexChange={setOpen} />`,
   use: [
     "Images people want to see larger than the page shows them: paintings in a portfolio, screenshots in a case study.",
     "A set to look through one by one, opened from a grid of thumbnails or a carousel.",

@@ -20,7 +20,10 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["approval"],
   exports: ["Approval"],
-  usage: `import { Approval } from "@/components/approval";
+  usage: `import { useState } from "react";
+import { Approval, type ApprovalAnswer } from "@/components/approval";
+
+const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
 
 <Approval
   request={{ command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" }}

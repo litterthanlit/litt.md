@@ -22,23 +22,16 @@ export const docs: PageDocs = {
   exports: ["ScrollArea"],
   usage: `import { ScrollArea } from "@/components/scroll-area";
 
+const lines = Array.from({ length: 40 }, (_, i) => \`Built page \${i + 1} of 40\`);
+
 // A height and a label. While it scrolls, the region is a Tab stop named "Build log".
 <ScrollArea label="Build log" className="h-64">
-  <ol className="pr-3 font-mono text-caption font-normal">…</ol>
+  <ol className="pr-3 font-mono text-caption font-normal">
+    {lines.map((line) => <li key={line}>{line}</li>)}
+  </ol>
 </ScrollArea>
 
-// Sideways: the content keeps its own width. Leave room under it for the thumb.
-<ScrollArea label="Recent work" orientation="horizontal">
-  <ul className="flex gap-4 pb-4">…</ul>
-</ScrollArea>
-
-// Start a log at its newest line with viewportRef, the element that scrolls.
-const viewport = useRef<HTMLDivElement>(null);
-useLayoutEffect(() => {
-  const el = viewport.current;
-  if (el) el.scrollTop = el.scrollHeight;
-}, []);
-<ScrollArea label="Deploy log" className="h-64" viewportRef={viewport}>…</ScrollArea>`,
+// Sideways, pass orientation="horizontal": the content keeps its own width. viewportRef is the element that scrolls.`,
   use: [
     "A list or a log that would make the page too long, in a box of fixed height: a deploy log, a feed in a card.",
     "A side panel whose list scrolls on its own while the page stays still, such as a long client list.",

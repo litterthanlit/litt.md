@@ -20,25 +20,15 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["option-picker", "product-card"],
   exports: ["OptionPicker", "optionsFor", "findVariant", "defaultPicks"],
-  usage: `import { OptionPicker } from "@/components/option-picker";
-import { defaultPicks, findVariant, optionsFor } from "@/components/product-card";
+  usage: `import { useState } from "react";
+import { OptionPicker } from "@/components/option-picker";
 
-const [picks, setPicks] = useState(() => defaultPicks(product));
-const variant = findVariant(product, picks);
+const [size, setSize] = useState("A2");
 
-// optionsFor marks each value sold out or not, given the other picks.
-{optionsFor(product, picks).map((option) => (
-  <OptionPicker
-    key={option.name}
-    name={option.name}
-    values={option.values}
-    value={picks[option.name]}
-    onValueChange={(value) => setPicks({ ...picks, [option.name]: value })}
-  />
-))}
+<OptionPicker name="Size" values={[{ value: "A3" }, { value: "A2" }, { value: "A1", available: false }]} value={size} onValueChange={setSize} />
 
 // When every value has a swatch, they show as circles. The color is the product's (Shopify's hex).
-<OptionPicker name="Color" values={colors.map((c) => ({ value: c.name, swatch: { color: c.hex } }))} />`,
+<OptionPicker name="Color" defaultValue="Ink" values={[{ value: "Ink", swatch: { color: "midnightblue" } }, { value: "Sand", swatch: { color: "tan" } }]} />`,
   use: [
     "A product's option: a size, a fit, a finish. Two to five short words are segments. More of them, or long ones such as 30W x 30L, open as a Select.",
     "A color or a material, where the swatch is the fastest way to tell values apart. Give every value a swatch.",

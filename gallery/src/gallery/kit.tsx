@@ -401,6 +401,7 @@ function FunHint({ text }: { text?: string }) {
 export function Page({
   meta,
   docs,
+  usage,
   study,
   tile,
   tileByWorld,
@@ -408,6 +409,8 @@ export function Page({
 }: {
   meta: PageMeta;
   docs?: PageDocs;
+  /** A screen's import and one line of use, under its install command. A part page has its own in `docs`. */
+  usage?: string;
   /** The study treatment (PageStudy): Anatomy, States, the mechanism, Replay, Source and Under each material, after the stages. */
   study?: PageStudy;
   /**
@@ -484,7 +487,7 @@ export function Page({
           <h2 className="sr-only">Examples</h2>
           {slotted}
           {docs && later(<DocsSections docs={docs} />, "min-h-[60svh]")}
-          {meta.block && later(<BlockActions block={meta.block} show="command" />, "min-h-32")}
+          {meta.block && later(<BlockActions block={meta.block} show="command" usage={usage} />, "min-h-32")}
           {study && later(<StudySections meta={meta} docs={docs} study={study} />, "min-h-[40svh]")}
           <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4">
             <h2 id={`about-${meta.id}`} className={QUIET_HEADING}>

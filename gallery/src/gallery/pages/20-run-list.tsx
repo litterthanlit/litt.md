@@ -34,9 +34,10 @@ const [runId, setRunId] = useState("world");
   runs={runs}
   selectedId={runId}
   onSelect={(run) => setRunId(run.id)}  // a row with an href is a link and calls this too
-  onAction={(run, action) =>
-    action === "archive" ? setRuns((all) => all.filter((r) => r.id !== run.id)) : action === "stop" ? agent.stop(run.id) : agent.retry(run.id)
-  }
+  onAction={(run, action) => {
+    if (action === "archive") setRuns((all) => all.filter((r) => r.id !== run.id));
+    else console.log(action, run.id); // stop or retry it
+  }}
 />`,
   use: [
     "An app runs agents in the background and the person needs to see them all: in a sidebar beside the chat, or as an inbox of their own.",
