@@ -23,6 +23,10 @@ export const meta: PageMeta = {
   block: "dashboard",
 };
 
+export const usage = `import { Dashboard } from "@/components/matter-blocks/dashboard";
+
+<Dashboard />`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Studio dashboard, desktop" bare className="[--gutter:var(--space-8)]">
@@ -86,14 +90,14 @@ export default function DashboardPage() {
     );
   }
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="responsive"
         size="lg"
         code="DesktopDemo"
         onReplay={replayDesktop}
-        caption={material === "matte" ? "One loud thing at a time. Press See why to read the line that failed, then Try again: its row builds, goes live, and the card leaves. Point at a day to read its count where the week's number was." : "Four parts and nothing else. The sidebar fills the window's height and its links stay put while the page scrolls. The tiles are quiet, the bars are the foreground at 55% with today in full, and the table's status is a tag whose text carries the color. The one entrance is the chart's, on the responsive tier. Scroll the frame, hover a bar, and press Next under the table."}
+        caption={material === "matte" ? "One loud thing at a time. Press See why to read the line that failed, then Try again: its row builds, goes live, and the card leaves. Point at a day to read its count where the week's number was." : "Four parts and nothing else. The sidebar fills the window's height and its links stay put while the page scrolls. The tiles are quiet, " + (material === "heat" ? "the bars are ink with today in amber" : "the bars are the foreground at 55% with today in full") + ", and the table's status is a tag whose text carries the color. The one entrance is the chart's, on the responsive tier. Scroll the frame, hover a bar, and press Next under the table."}
       >
         <DesktopDemo key={desktop} />
       </Stage>
@@ -135,7 +139,7 @@ export default function DashboardPage() {
         align="start"
         code="InsightsDemo"
         onReplay={replayInsights}
-        caption="Seven panels, one idea each. Color carries data and nothing else: blue is a reply within the goal, violet a press of a shortcut, amber the Finance label and teal the credits, in the gauge and in the heatmap alike. The deploy and the credit meters need no hue, so they stay in the quiet foreground. The panels are raised and flat, with no glass and no shadow, and Create rule is the one accent fill. The dot plot fades in once on the responsive tier; nothing else moves on its own."
+        caption={"Seven panels, one idea each. Color carries data and nothing else: " + (material === "heat" ? "ink" : "blue") + " is a reply within the goal, violet a press of a shortcut, amber the Finance label and teal the credits, in the gauge and in the heatmap alike. The deploy and the credit meters need no hue, so they stay in the quiet foreground. The panels are raised and flat, with no glass and no shadow, and Create rule is the one accent fill. The dot plot fades in once on the responsive tier; nothing else moves on its own."}
       >
         <InsightsDemo key={insights} />
       </Stage>

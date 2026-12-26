@@ -173,8 +173,8 @@ const VARIANTS = {
 for (const w of ["press", "flat", "device", "plain", "rack", "heat", "matte"]) CASES[`${w}/button`] = VARIANTS;
 /* Words on a Highlight fill. Left to forced-color-adjust: auto the browser lays a Canvas plate under them and keeps their
    HighlightText, so they are the plate's own color: every one needs the opt-out and HighlightText. */
-const WORDS = {
-  inspect: (pg) => pg.evaluate(() => {
+const NONE_LIT = "no words on a Highlight fill";
+const readWords = (pg) => pg.evaluate((none) => {
     const probe = document.body.appendChild(document.createElement("i"));
     probe.style.cssText = "forced-color-adjust:none;background:Highlight;color:HighlightText";
     const { backgroundColor: fill, color: ink } = getComputedStyle(probe);
@@ -189,8 +189,20 @@ const WORDS = {
       const c = getComputedStyle(el);
       if (c.forcedColorAdjust !== "none" || c.color !== ink) return `"${el.textContent.trim().slice(0, 30)}" cannot be read on its Highlight fill (${c.color}, forced-color-adjust: ${c.forcedColorAdjust})`;
     }
-    return lit ? "" : "no words on a Highlight fill";
-  }),
+    return lit ? "" : none;
+  }, NONE_LIT);
+/* The page's own buttons are bodies too and draw before the part, so the first body is no sign the part is there: it
+   reads again for up to 5s while nothing is lit. A part that never lights a word still fails. */
+const WORDS = {
+  inspect: async (pg) => {
+    const until = Date.now() + 5000;
+    let why = await readWords(pg);
+    while (why === NONE_LIT && Date.now() < until) {
+      await pg.waitForTimeout(100);
+      why = await readWords(pg);
+    }
+    return why;
+  },
 };
 for (const id of ["rack/tabs", "rack/switch", "rack/segmented", "heat/tabs", "heat/switch", "device/file-changes", "press/env-switch"]) CASES[id] = WORDS;
 /* The calm crew fills no row, so what forced colors must keep is the edge of each answer: Deny and Allow on every asking agent. */
@@ -251,6 +263,8 @@ for (const theme of ["light", "dark"]) {
       await pg.goto(`http://localhost:${port}/index.html#${id}`, { waitUntil: "domcontentloaded" });
       await pg.waitForSelector("main h1", { timeout: 15_000 });
       await pg.waitForLoadState("networkidle");
+      /* A slow machine shows the heading before the part under it. */
+      await pg.waitForSelector("main [data-body]", { timeout: 15_000 });
       if (selfTest) await pg.addStyleTag({ content: BROKEN });
       await pg.evaluate(() => document.fonts.ready);
       if (CASES[id].inspect) {

@@ -11,28 +11,28 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["press"],
   summary:
-    "A note in the page flow. The message leads: one sentence in ink, with a status mark on its left and no box around it. A grey second line only when it adds something, and at most one action, a text button on the sentence's line. Only the mark takes the status colour, and a warning or an error is announced once. Nothing about it moves.",
+    "A note in the page flow. The message leads: one sentence in ink, with a status mark on its left and no box around it. A grey second line only when it adds something, and at most one action, a text button on the sentence's line. Only the mark takes the status color, and a warning or an error is announced once. Nothing about it moves.",
   tiers: [],
 };
 
 export const docs: PageDocs = {
   components: ["callout"],
   exports: ["Callout"],
-  usage: `import { Callout } from "@/components/callout";
+  usage: `import { useState } from "react";
+import { Callout } from "@/components/callout";
 
-// Information: a mark and one sentence. It is a note and is not announced.
-<Callout title="Invoices now round after tax." />
+const [news, setNews] = useState(true);
 
 // A warning with one thing to do: a text button on the sentence's line.
-<Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: openBilling }} />
+<Callout tone="warning" title="Your card expires on 31 January." action={{ label: "Update card", onClick: () => console.log("billing") }} />
 
 // An error, with a grey second line that adds something. It is announced as it appears.
 <Callout tone="danger" title="The last deploy failed.">
   The build couldn't find the Geist font file.
 </Callout>
 
-// A quiet × at the end of the line. The callout does not hide itself.
-<Callout title="Preview links now last a month." onDismiss={() => setOpen(false)} />`,
+// Information, with a quiet × at the end of the line. The callout does not hide itself.
+{news && <Callout title="Preview links now last a month." onDismiss={() => setNews(false)} />}`,
   use: [
     "A note belongs in the page, next to the thing it is about, and the reader can carry on without it.",
     "There is one thing to do about it, and the sentence says why. Put it in action, as words.",
@@ -52,7 +52,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "Information is a note and is not announced. A success or a warning is a polite status and an error an alert, so a callout that appears after something the person did is said once as it arrives.",
-    "Colour is never the only signal. A tone adds a hidden \"Success: \", \"Warning: \" or \"Error: \" before the sentence, and the mark is hidden from assistive tech.",
+    "Color is never the only signal. A tone adds a hidden \"Success: \", \"Warning: \" or \"Error: \" before the sentence, and the mark is hidden from assistive tech.",
     "The status marks reach 3:1 as an icon on the page in light and dark, and the words are in fg and fg-subtle, which reach 4.5:1.",
     "The action is a real button, words alone until it is hovered or focused, 32px tall under a mouse and 44px on a touch screen as its own box.",
     "The × is named \"Dismiss\" and the sentence, so two of them on a page are told apart. It grows to 44px on a coarse pointer. Remove the callout in the handler, and if focus was on the ×, move it somewhere sensible.",
@@ -195,7 +195,7 @@ export default function CalloutPage() {
           flat: { demo: <SiteTonesDemo />, code: "SiteTonesDemo" },
           device: { demo: <RecorderTonesDemo />, code: "RecorderTonesDemo" },
         }}
-        caption="No box: a status mark on the left, then one sentence in ink. Only the mark takes the status colour. A grey second line shows only when it adds something, and the one action is a text button on the sentence's line."
+        caption="No box: a status mark on the left, then one sentence in ink. Only the mark takes the status color. A grey second line shows only when it adds something, and the one action is a text button on the sentence's line."
       >
         <TonesDemo />
       </Stage>

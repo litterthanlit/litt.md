@@ -68,7 +68,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Plain (documents, admin, forms, dense clarity)
 - **Material & aesthetic:** Only words. Near-white paper (`--canvas`), ink and one grey, square corners (never `rounded-*`). No boxes, no fills, no corner brackets, no shadow, glass or gradient. A line (`--line`, `--line-control`) goes only under a form field, between table rows and round an overlay.
-- **Choice and state:** What is chosen is ink and a heavier weight; the rest is grey. The main action stands over a heavier line. Done is a green mark and working a blue one, beside ink words. A data series that would be blue is grey.
+- **Choice and state:** What is chosen is ink and a heavier weight; the rest is grey. The main action stands over a heavier line. Done is a green mark and working a blue one, beside ink words. Data is four strengths of ink, each 3:1 on the page and named in words; a single series, and the first of several, is the ink. A person is grey initials with no disc; a photo and a swatch are square.
 - **Typography & accent:** Native system sans (`--font-sans`), understated document spacing. The accent is the ink: a link is ink over a thin grey underline. Tabular numbers for metrics, and clear `4.5:1` / `3:1` contrast in both light and dark themes.
 - **Motion:** Completely still (`0ms` transitions, zero CSS/JS animations). State updates take effect immediately on render. A press thickens the underline to 3px.
 - **Structure:** Semantic HTML first (`<dl>`/`<dt>`/`<dd>` for labeled stats, native controls where fitting, concise labels, zero clutter). Standalone and grouped layouts must read cleanly at 200% text zoom and down to 320px width.
@@ -84,7 +84,7 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Material & aesthetic:** Sharp `0px` square dark slabs (`--heat-*`), cream typography, corner bracket accents, diagonal stripe bands on headers, and amber for the main action and the open item (`--accent`, ink on amber by day, amber words and rings by night). Zero cast or glow; fast directional entrance and instant exit.
 - **Overlays:** One frame for all of them: the stripe, a 1px edge, no shadow. The chosen row is a lit cell in corner brackets. Key hints are left out on touch.
 - **State:** Marks are blue for working, green for done and red for failed, with the words in ink and a square status dot. The row that needs you is filled yellow and answered where it stands.
-- **Data:** Ramps are neutral ink and cells are square. Red on a gauge means the redline only.
+- **Data:** Charts have no blue. One series is the ink, cream at night, and only the reading in hand (today until the pointer moves) is amber in its brackets; a second series is grey or another hue, and a stacked day keeps its hues and wears the brackets alone. Ramps are neutral ink and cells are square. Red on a gauge means the redline only.
 - **Black by day:** Paper by day is the default. An app that wants black all day sets `data-theme="dark"` beside `data-material="heat"` on `<html>`.
 - **The figure climbs:** Figures are in Saira. It loads with its width axis (`wdth` 75 to 125). The one big figure of a part whose job is one number with a known range (Gauge's `figure`) is as wide as its value, with room for the widest kept (`.matter-climb`). A hand and reduced motion get the width at once; a value that changes by itself eases. Never in a Stat, a Slider, a table or a list.
 

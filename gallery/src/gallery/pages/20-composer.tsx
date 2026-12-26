@@ -25,51 +25,29 @@ export const docs: PageDocs = {
   exports: ["Composer", "ModelPicker", "FileChip"],
   usage: `import { useState } from "react";
 import { Composer, ModelPicker, type ComposerFile } from "@/components/composer";
-import { ClaudeLogo, OpenAILogo } from "@/components/model-logos";
-import { useDevice, useVisibleScreen } from "@/motion";
 
-const [files, setFiles] = useState<ComposerFile[]>([
-  { id: "plans", name: "plans.ts", onRemove: () => setFiles((all) => all.filter((f) => f.id !== "plans")) },
-]);
+const [files, setFiles] = useState<ComposerFile[]>([]);
 const [streaming, setStreaming] = useState(false);
 const [model, setModel] = useState("Claude Opus 5.6");
-const [thinking, setThinking] = useState("Medium");
+const remove = (id: string) => setFiles((all) => all.filter((f) => f.id !== id));
 
 // Send turns into Stop while streaming. The field clears itself after onSend.
 <Composer
   placeholder="Message Matter"
   streaming={streaming}
-  onSend={(text) => {
-    setStreaming(true);
-    askMatter(text).finally(() => setStreaming(false));
-  }}
-  onStop={() => {
-    cancelAnswer();
-    setStreaming(false);
-  }}
+  onSend={() => setStreaming(true)} // ask your model here, and set it back to false when it answers
+  onStop={() => setStreaming(false)}
   files={files}
-  onFiles={(picked) => upload(picked)}
+  onFiles={(picked) => setFiles((all) => [...all, ...picked.map((f) => ({ id: f.name, name: f.name, onRemove: () => remove(f.name) }))])}
   suggest={{ "@": [{ name: "checkout.tsx", note: "src/pages" }], "/": [{ name: "review", note: "Read the changes" }] }}
   tools={
     <ModelPicker
-      models={[
-        { name: "Claude Opus 5.6", short: "Opus 5.6", note: "Hard work", logo: <ClaudeLogo />, thinking: ["Low", "Medium", "High", "Extra high", "Max"] },
-        { name: "GPT-6.3 Astra", logo: <OpenAILogo />, thinking: ["Low", "Medium", "High", "Extra high", "Max"] },
-      ]}
+      models={[{ name: "Claude Opus 5.6", short: "Opus 5.6", note: "Hard work" }, { name: "GPT-6.3 Astra" }]}
       value={model}
       onValueChange={setModel}
-      thinking={{ value: thinking, onValueChange: setThinking }}
     />
   }
-/>
-
-// A phone: its keyboard has no Shift, so Return adds a line and Send sends. Keep the composer
-// above the keyboard by sizing the chat to the visible screen.
-const { compact } = useDevice();
-const screen = useVisibleScreen(compact);
-<div className="flex flex-col" style={{ height: screen ? screen.height : "100dvh" }}>
-  <Composer onSend={askMatter} />
-</div>`,
+/>`,
   use: [
     "The place a person writes to an agent: a chat, the prompt box on an empty view, a reply box in an agent's side panel.",
     "Writing that grows. The field takes eight lines before it scrolls.",
@@ -97,6 +75,7 @@ const screen = useVisibleScreen(compact);
     "The field is a real textarea with a visually hidden label (the aria-label prop, \"Message\" by default). The placeholder is never the name.",
     "Send and Stop are one button whose name changes, so focus stays on it when they swap. After Send or Stop is pressed from the keyboard or a mouse, focus goes back to the field; after a tap it is left alone, so the keyboard does not open. If the answer ends while Stop has focus, focus moves to the field instead of falling to the page.",
     "A disabled Send is out of the Tab order and says nothing about why, so say it next to the composer: an approval is waiting, the thread is archived.",
+    "Pass blocked when only sending is stopped. The field and every control stay on, Send is off, and the reason describes the field and Send. It is announced once when it appears and once when it goes.",
     "Enter never sends while an input method is composing (isComposing, or the keyCode 229 that Safari reports), so confirming a candidate in Japanese or Chinese does not send half a word.",
     "The chips are a list, and each remove button is named for its file (\"Remove brief.pdf\"). A polite message says \"Attached\" and \"Removed\". An upload's percent is read with the chip (\"uploading 64 percent\") and is not announced on every change.",
     "Text is 16px on coarse pointers so iOS does not zoom. Send, Stop and the tools are 44px on coarse pointers and on compact screens, and each chip's remove button has a 44px target on touch.",
@@ -276,6 +255,40 @@ function DisabledDemo() {
   );
 }
 
+/** The model picked has run out. The message stays, every control works, and one press moves to a model that has not. */
+function BlockedDemo() {
+  const { files, add, clear } = useFiles();
+  const [text, setText] = useState("The Halo build failed again. Can you look?");
+  const voice = useSampleVoice(text, setText);
+  const [model, setModel] = useState("Claude Opus 5.6");
+  const [level, setLevel] = useState("Medium");
+  const [note, setNote] = useState("");
+  const usedUp = model === "Claude Opus 5.6";
+
+  return (
+    <div className="w-full max-w-2xl">
+      <p role="status" className="sr-only">
+        {note}
+      </p>
+      <Composer
+        placeholder="Message Matter"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onSend={(sent) => {
+          setText("");
+          clear();
+          setNote(`Sent: “${sent}”`);
+        }}
+        files={files}
+        onFiles={add}
+        voice={voice}
+        tools={<ModelPicker models={MODELS} value={model} onValueChange={setModel} thinking={{ value: level, onValueChange: setLevel }} />}
+        blocked={usedUp ? { reason: "Opus 5.6 is used up until Monday", action: { label: "Use Sonnet 5.6", onPress: () => setModel("Claude Sonnet 5.6") } } : undefined}
+      />
+    </div>
+  );
+}
+
 function PhoneChat() {
   const [files, setFiles] = useState<ComposerFile[]>([
     { id: "log", name: "marlow-labs-brand-guidelines-v3-final.pdf", size: 48231, onRemove: () => setFiles([]) },
@@ -331,6 +344,15 @@ export default function ComposerPage() {
         tier="instant"
         size="lg"
         code="DisabledDemo"
+        byWorld={{
+          matte: {
+            demo: <BlockedDemo />,
+            title: "Why it cannot send",
+            code: "BlockedDemo",
+            caption:
+              "Opus 5.6 is used up, and only Send knows it. The message stays, and the plus, the model and the microphone all work. Under the composer the reason sits beside a warning mark, with a button that switches to Sonnet 5.6 and frees Send. Pick Opus again and the reason comes back.",
+          },
+        }}
         caption="A disabled composer lies flat and is skipped by Tab. Say why beside it."
       >
         <DisabledDemo />

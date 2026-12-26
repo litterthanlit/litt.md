@@ -31,9 +31,9 @@ export const docs: PageDocs = {
 <Tabs
   label="Atelier Nord"
   tabs={[
-    { value: "overview", label: "Overview", panel: <Overview /> },
-    { value: "activity", label: "Activity", panel: <Activity /> },
-    { value: "deploys", label: "Deploys", panel: <Deploys /> },
+    { value: "overview", label: "Overview", panel: <p>Four pages, live since Monday.</p> },
+    { value: "activity", label: "Activity", panel: <p>Ines changed the home page.</p> },
+    { value: "deploys", label: "Deploys", panel: <p>The last deploy took 41 seconds.</p> },
   ]}
 />`,
   use: [

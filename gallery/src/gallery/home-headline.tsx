@@ -10,7 +10,7 @@ import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Input } from "@/components/input";
 import { Segmented } from "@/components/segmented";
-import { Switch } from "@/components/switch";
+import { Select } from "@/components/select";
 import { GROW, useDealMotion, type Timing } from "@/motion/deal";
 import { inWords } from "@/motion/words";
 import { CopyStatus, useCopy } from "./docs/copy";
@@ -18,14 +18,17 @@ import { installCommand } from "./docs/copy-prompt";
 import { MATERIALS, type Material } from "./look";
 import { navigate } from "./route";
 
-/* The slot's lineup: parts small enough to read as one word in a line of display type. */
-/* `zoom` draws a part at the headline's size on a wide screen; the wider parts take less, so all four fit one slot. */
-const LINEUP: readonly { part: string; zoom: string; Render: () => ReactNode }[] = [
-  { part: "Button", zoom: "lg:[zoom:1.25] xl:[zoom:1.62]", Render: () => <Merge /> },
-  { part: "Switch", zoom: "lg:[zoom:1.25] xl:[zoom:1.62]", Render: () => <Switch className="w-max! [&>div]:gap-x-0" label={<span className="sr-only">Sample switch</span>} defaultChecked /> },
-  { part: "Input", zoom: "lg:[zoom:1.25] xl:[zoom:1.5]", Render: () => <Input aria-label="Sample field" defaultValue="page" className="w-28!" /> },
-  { part: "Segmented", zoom: "lg:[zoom:1.2] xl:[zoom:1.3]", Render: () => <Segmented label="Sample view" defaultValue="day" options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }]} /> },
+/* The slot's lineup: parts that read as one word in a line of display type and stand whole at one width, WORD's, in every
+   world. So as the parts change, the words round them stay where they are and no part leaves a gap. */
+const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
+  { part: "Button", Render: () => <Merge /> },
+  { part: "Select", Render: () => <Select aria-label="Sample choice" defaultValue="list" options={[{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]} /> },
+  { part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" /> },
+  { part: "Segmented", Render: () => <Segmented className="w-full" label="Sample half of the day" defaultValue="am" options={[{ value: "am", label: "AM" }, { value: "pm", label: "PM" }]} /> },
 ];
+/* Narrower, Device's Select cuts its word, Heat's Segmented its second one and Depth's stacks. `zoom` draws a part at the
+   headline's size on a wide screen. */
+const WORD = "flex w-32 items-center *:w-full lg:[zoom:1.25] xl:[zoom:1.35]";
 const STEP_MS = 3200;
 
 function Merge() {
@@ -53,7 +56,6 @@ export function HomeHeadline({ world }: { world: Material }) {
     setLeaving(reduced ? null : { at: shown.at, key: shown.swaps + 1 });
   }
   const Part = LINEUP[index]!.Render;
-  const zoom = LINEUP[index]!.zoom;
   const Gone = leaving && LINEUP[leaving.at]!.Render;
 
   return (
@@ -65,16 +67,17 @@ export function HomeHeadline({ world }: { world: Material }) {
         <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] gap-y-1.5 text-fg outline-none">
           <span className="flex items-center gap-x-[0.28em]">
             <span>Every</span>
-            {/* One size, wider than any part, so nothing round it moves as the parts change. */}
-            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 w-36 items-center justify-start sm:justify-center font-sans text-body tracking-normal sm:w-44 xl:h-24 xl:w-42">
+            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 items-center font-sans text-body tracking-normal xl:h-24">
               {Gone && (
-                <span key={`out-${leaving.key}`} aria-hidden="true" inert className={"absolute inset-0 flex items-center justify-start sm:justify-center " + LINEUP[leaving.at]!.zoom}>
-                  <Arrive phase="out" onDone={() => setLeaving(null)}>
-                    <Gone />
-                  </Arrive>
+                <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute inset-0 flex items-center">
+                  <span className={WORD}>
+                    <Arrive phase="out" onDone={() => setLeaving(null)}>
+                      <Gone />
+                    </Arrive>
+                  </span>
                 </span>
               )}
-              <span className={"flex " + zoom}>
+              <span className={WORD}>
                 <Arrive key={`in-${shown.swaps}`} phase={reduced || shown.swaps === 0 ? "rest" : "in"}>
                   <Part />
                 </Arrive>
@@ -209,7 +212,7 @@ function Arrive({ phase, onDone, children }: { phase: Phase; onDone?: () => void
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <span ref={el} className="inline-flex origin-left">
+    <span ref={el} className="inline-grid origin-left">
       {children}
     </span>
   );

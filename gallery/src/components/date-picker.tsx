@@ -51,6 +51,7 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
 import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
@@ -1040,11 +1041,11 @@ export function BookingCalendar({
 }: BookingCalendarProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
-  /* Press's keys are square-cornered and 44 high, its chosen ones carry a cobalt edge, and Book is its one blue key. The
-     other worlds that draw this body keep their rounds. */
+  /* Press's keys are square-cornered and 44 high, a chosen one is the ink, as the Calendar's picked day, and Book is its
+     one blue key. Today keeps the Calendar's 1px ring, in a grey that reads on a key by night too. The other worlds that draw this body keep their rounds. */
   const press = useMaterial() === "press";
   const nav = press ? BK_CIRCLE_NAV.replace("size-9", "size-control-md").replace("rounded-pill", "rounded-control") + " shadow-(--block-lift)" : BK_CIRCLE_NAV;
-  const picked = "border-2 border-accent bg-block text-fg shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+  const picked = "bg-fg text-canvas shadow-(--block-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
   const { reduced } = useMotionDial();
   const arrive = useTransition("expressive");
   const swap = useTransition("responsive");
@@ -1146,6 +1147,12 @@ export function BookingCalendar({
     [controlledSlot, onSlotChange, selectedDay],
   );
 
+  /* Focus moves before the next key is read: a frame later, a fast arrow would start from the old day. */
+  const focusOn = (day: string) => {
+    flushSync(() => setFocusDay(day));
+    cellRefs.current.get(day)?.focus({ preventScroll: true });
+  };
+
   const stepMonth = (by: number, moveFocus = false) => {
     const next = bkShiftMonth(view, by);
     setView(next);
@@ -1153,10 +1160,7 @@ export function BookingCalendar({
     if (moveFocus) {
       const nextWeeks = bkMonthWeeks(next).flat();
       const target = nextWeeks.find((d): d is string => d !== null && byDate.has(d)) ?? nextWeeks.find((d): d is string => d !== null);
-      if (target) {
-        setFocusDay(target);
-        requestAnimationFrame(() => cellRefs.current.get(target)?.focus({ preventScroll: true }));
-      }
+      if (target) focusOn(target);
     }
   };
 
@@ -1211,8 +1215,7 @@ export function BookingCalendar({
     if (!byDate.has(probe)) return;
     const p = bkParseIso(probe)!;
     if (p.year !== view.year || p.month !== view.month) setView({ year: p.year, month: p.month });
-    setFocusDay(probe);
-    requestAnimationFrame(() => cellRefs.current.get(probe)?.focus({ preventScroll: true }));
+    focusOn(probe);
   };
 
   /* Keyboard on the timeslot radiogroup: arrows wrap through open times. */
@@ -1352,17 +1355,17 @@ export function BookingCalendar({
                               onClick={() => open && pickDay(iso)}
                               className={
                                 "relative grid w-full place-items-center text-small tabular-nums matter-press " +
-                                (press ? "h-control-md max-w-11 rounded-control " : "aspect-square max-w-7 rounded-pill in-[[data-material=device]]:rounded-control @md:max-w-9 ") +
+                                (press ? "h-control-md max-w-11 rounded-control focus-visible:z-1 " : "aspect-square max-w-7 rounded-pill in-[[data-material=device]]:rounded-control @md:max-w-9 ") +
                                 "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border [-webkit-tap-highlight-color:transparent] " +
                                 (press && chosen
                                   ? "cursor-pointer font-label " + picked
                                   : press && open
-                                    ? "cursor-pointer bg-block text-fg shadow-(--block-lift) " + (isToday ? "font-label" : "")
+                                    ? "cursor-pointer bg-block text-fg hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label shadow-[var(--block-lift),inset_0_0_0_1px_var(--fg-muted)]" : "shadow-(--block-lift)")
                                     : chosen
                                   ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
                                     ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
-                                    : "cursor-default text-fg-disabled")
+                                    : "cursor-default text-fg-disabled" + (press && isToday ? " shadow-[inset_0_0_0_1px_var(--fg-muted)]" : ""))
                               }
                             >
                               {dayNum}
@@ -1419,7 +1422,7 @@ export function BookingCalendar({
                             (press
                               ? chosen
                                 ? picked
-                                : "bg-block text-fg shadow-(--block-lift)"
+                                : "bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]"
                               : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                               : "bg-block text-fg hover:bg-(--block-hover) in-[[data-material=device]]:shadow-(--key-lift)")

@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Gauge } from "@/components/gauge";
 import { Slider } from "@/components/slider";
-import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, TryIt, WorldContext, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "gauge",
@@ -39,8 +39,7 @@ export const docs: PageDocs = {
 // No hue is the quiet default: the ticks are the foreground.
 <Gauge label="Storage" value={42} max={100} valueText="42 of 100 GB" figure="42 GB" caption="of 100 GB" limit />
 
-// The width is \`size\`. The gauge scales down to fit a narrower box and never exceeds it.
-<Gauge label="Build minutes" value={1380} max={3000} valueText="1,380 of 3,000" size={160} />`,
+// size sets the width. The gauge scales down to fit a narrower box and never exceeds it.`,
   use: [
     "One number is the point and it sits against a limit or a range: credits left, storage used, a quota.",
     "The figure should be the largest thing in the view, with the arc as its frame.",
@@ -241,7 +240,11 @@ function NitrousReserveDemo() {
   );
 }
 
+/** Worlds whose gauge has one color of its own (Depth's blue, ink in the rest): a hue changes nothing there, so Try it does not offer one. */
+const INK_ONLY: readonly string[] = ["flat", "plain", "rack", "heat"];
+
 export default function GaugePage() {
+  const hued = !INK_ONLY.includes(useContext(WorldContext) ?? "");
   return (
     <Page
       meta={meta}
@@ -275,7 +278,7 @@ export default function GaugePage() {
             title: "Card left",
             code: "CardLeftDemo",
             caption:
-              "A storage quota, as the recorder says it: the card's time left at the format it records, in hours and minutes as the recorder's clock reads, not gigabytes. No hue, so the ticks are the ink; on Device colour is a signal, red for REC and orange for a hand on it, and a quantity is neither. The figure reads 3H 12M and a screen reader hears the sentence. Nothing glows and nothing moves.",
+              "A storage quota, as the recorder says it: the card's time left at the format it records, in hours and minutes as the recorder's clock reads, not gigabytes. No hue, so the ticks are the ink; on Device color is a signal, red for REC and orange for a hand on it, and a quantity is neither. The figure reads 3H 12M and a screen reader hears the sentence. Nothing glows and nothing moves.",
           },
           heat: {
             demo: <TachometerDemo />,
@@ -339,7 +342,7 @@ export default function GaugePage() {
         <SizesDemo />
       </Stage>
 
-      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62, caption: "of 100 this month", hue: "teal" }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used`, figure: String(v.value) })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, "hue", "label"]} />
+      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62, caption: "of 100 this month", ...(hued && { hue: "teal" }) }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used`, figure: String(v.value) })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, ...(hued ? ["hue"] : []), "label"]} />
     </Page>
   );
 }

@@ -160,20 +160,43 @@
   .matter-paper { gap: 16px; }
   [role="slider"] b { letter-spacing: -.04em; }
   [role="rowheader"] { font-weight: 500; }
+  /* A step's face is drawn by its own button, inside the 32px it answers to. */
   [role="gridcell"] button { height: 32px; border-radius: 9px; }
-  [role="gridcell"] i { inset: 1px; border-radius: 8px; }
+  [role="gridcell"] button::before { content: ""; position: absolute; inset: 1px; border-radius: 8px; }
+  [role="gridcell"] button[data-firing]::before { scale: 1.1; }
+  [role="gridcell"] button:not(:focus-visible)::before { transition: scale var(--dur-back) var(--ease-back); }
   @container (width < 340px) {
     .matter-paper { padding: 14px; }
     [role="row"] { gap: 2px; }
-    [role="gridcell"] i { border-radius: 6px; }
+    [role="gridcell"] button::before { border-radius: 6px; }
   }
   @media (forced-colors: none) {
-    --beat: var(--flat-study-progress);
-    [role="gridcell"] i { background: var(--flat-study-well); }
-    [role="gridcell"] [aria-pressed=true] i {
-      background: var(--beat);
-      box-shadow: inset 0 0 0 1px var(--flat-edge);
+    /* The steps are the buttons' own glass. Off lies flat and grey; lit stands up as blue glass; a pointer floats a
+       step 2px; a finger shrinks it and drops its lift. */
+    [role="gridcell"] button::before { background: var(--flat-study-well); }
+    [role="gridcell"] button[aria-pressed=true]::before {
+      background-color: var(--flat-glass-primary-base);
+      background-image: var(--flat-glass-primary);
+      box-shadow: var(--flat-glass-primary-lift);
     }
+    @media (hover: hover) and (pointer: fine) {
+      [role="gridcell"] button:hover::before {
+        translate: 0 -2px;
+        background-image: var(--flat-glass-hover);
+        /* A firmer edge than a button's: its neighbours are grey, so on white the plain lift is lost. */
+        box-shadow: var(--flat-glass-lift), 0 0 0 1px color-mix(in oklab, var(--flat-firm) 14%, transparent), 0 3px 6px -1px color-mix(in oklab, var(--flat-firm) 22%, transparent);
+      }
+      [role="gridcell"] button[aria-pressed=true]:hover::before {
+        background-image: var(--flat-glass-primary-hover);
+        box-shadow: var(--flat-glass-primary-lift), var(--flat-light-glow);
+      }
+    }
+    [role="gridcell"] button[aria-pressed]:active::before {
+      inset: 3px;
+      translate: 0 1px;
+      box-shadow: var(--flat-glass-press);
+    }
+    [role="gridcell"] button[aria-pressed=true]:active::before { box-shadow: var(--flat-glass-primary-press); }
     .matter-paper > div:first-child button {
       color: var(--flat-study-ink);
       background-color: var(--flat-study-paper);
@@ -196,7 +219,13 @@
       box-shadow: var(--flat-glass-press);
     }
   }
-  [role="gridcell"] [data-current-step] i { outline: 2px solid var(--fg); outline-offset: -2px; }
+  @media (forced-colors: active) {
+    [role="gridcell"] button::before { border: 1px solid ButtonText; }
+    [role="gridcell"] button[aria-pressed=true]::before { background: CanvasText; }
+  }
+  [role="gridcell"] button[data-current-step]::before { outline: 2px solid var(--fg); outline-offset: -2px; }
+  /* Nothing a key does is animated: the step under the keyboard changes at once. */
+  [role="gridcell"] button:focus-visible { transition: none; }
 }
 
 /* The scale is −30 to +3 dB. The amber band starts at −6, red at 0.

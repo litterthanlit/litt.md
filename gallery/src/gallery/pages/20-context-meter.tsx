@@ -15,8 +15,9 @@ export const meta: PageMeta = {
   summary:
     "How full the context window is, and what filled it. The percent is the one figure, and what fills the window is listed in grey words under it. Past 90% it says Nearly full beside an amber triangle. Compact shows on hover or focus when you pass onCompact.",
   summaryByWorld: {
+    rack: "How full the context window is, and what filled it. The percent is the one figure, over a row of clips with a colour for each part, and each name stands beside its colour's square. Past 90% it says Nearly full beside an amber triangle.",
     matte:
-      "How full the context window is, and what filled it. The percent is the one figure, over one low bar with a colour for each part. Point at a part and the figure becomes its share. Past 90% it says Nearly full beside an amber triangle.",
+      "How full the context window is, and what filled it. The percent is the one figure, over one low bar with a color for each part. Point at a part and the figure becomes its share. Past 90% it says Nearly full beside an amber triangle.",
   },
   tiers: ["instant"],
   mechanism:
@@ -26,8 +27,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["context-meter"],
   exports: ["ContextMeter"],
-  usage: `import { useState } from "react";
-import { ContextMeter } from "@/components/context-meter";
+  usage: `import { ContextMeter } from "@/components/context-meter";
 
 <ContextMeter
   limit={1000000}
@@ -35,7 +35,7 @@ import { ContextMeter } from "@/components/context-meter";
     { name: "Files", tokens: 380000 },
     { name: "Conversation", tokens: 200000 },
   ]}
-  onCompact={compact}
+  onCompact={() => console.log("compact")}
 />`,
   use: ["An agent or a crew sharing one context window, where what filled it explains what to drop."],
   skip: ["Monthly spend or a plan's quota. Use Allowance in the Usage block.", "Progress on a finite task. Use Progress."],
@@ -51,11 +51,11 @@ import { ContextMeter } from "@/components/context-meter";
   a11yByWorld: {
     matte: [
       "The names are a list with one Tab stop, and each is read with its share (\"Files, 34%\"). The bar says the same again, so it is hidden from screen readers.",
-      "Every colour stands beside its name. In forced colors the bar is drawn in the text colour, with a gap between the parts.",
+      "Every color stands beside its name. In forced colors the bar is drawn in the text color, with a gap between the parts.",
       "On a finger a name is 44px tall, and a part you touch stays up until you touch somewhere else.",
     ],
   },
-  a11y: ["The percent and its words are plain text, so a screen reader reads \"62% of context\" and then each part.", "The parts are a list with each name and share in words, so colour never says which is which."],
+  a11y: ["The percent and its words are plain text, so a screen reader reads \"62% of context\" and then each part.", "The parts are a list with each name and share in words, so color never says which is which."],
 };
 
 const SOURCES = [

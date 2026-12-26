@@ -9,7 +9,7 @@ export const meta: PageMeta = {
   order: 10.01, group: "Charts",
   verbs: ["hover"],
   summary:
-    "The latest value written large above a line that ends in a dot at it. There are no gridlines and no frame, only the baseline, and the axis names its two ends. One series is the data colour and a second is grey; hover or focus moves the large value to the category under the pointer. Bars, stacked rails and a meter share the same quiet drawing.",
+    "The latest value written large above a line that ends in a dot at it. There are no gridlines and no frame, only the baseline, and the axis names its two ends. One series is the data color and a second is grey; hover or focus moves the large value to the category under the pointer. Bars, stacked rails and a meter share the same quiet drawing.",
   summaryByWorld: {
     heat: "The latest reading written large above a square telemetry trace that ends in a square mark at it. No gridlines and no frame: only the baseline in mono figures, an amber crosshair on the active reading, and a tooltip on hover and focus.",
   },
@@ -20,48 +20,46 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["chart"],
   exports: ["Chart", "BarChart", "StackedBarChart", "Meter"],
-  usage: `import { Chart, BarChart, Meter } from "@/components/chart";
+  usage: `import { Chart, StackedBarChart, Meter } from "@/components/chart";
 
-const days = ["3 Oct", "4 Oct", "5 Oct", /* … */ "16 Oct"];
+const days = ["13 Oct", "14 Oct", "15 Oct", "16 Oct"];
 
-// A line. The latest value is written large above it and the line ends in a dot there.
-// The first and last label name the two ends of the baseline.
+// A line. The latest value is written large above it. A second series is grey, and a legend names both.
 <Chart
-  label="Median build time, last 14 days"
+  label="Visits, last 4 days"
   labels={days}
-  series={[{ name: "Build time", values: [44, 41, 46, 39, 41, 38, 40] }]}
-  format={(v) => \`\${v} s\`}
+  series={[
+    { name: "This week", values: [820, 940, 880, 1120] },
+    { name: "Last week", values: [760, 810, 900, 870] },
+  ]}
 />
-
-// A second series is grey, and a legend names both.
-<Chart label="Visits" labels={days} series={[
-  { name: "This week", values: [/* … */] },
-  { name: "Last week", values: [/* … */] },
-]} />
-
-// A line that lives far from zero: the baseline sits at 99.
-<Chart label="Uptime, last 14 days" labels={days} baseline={99} format={(v) => \`\${v}%\`} series={[{ name: "Uptime", values: [99.9, 99.95, 99.7, 99.98] }]} />
-
-// Bars, the latest the full-strength one.
-<BarChart label="Deploys per day, last 14 days" labels={days} series={[{ name: "Deploys", values: [5, 7, 4, 9, 6, 1, 0, 6, 8, 5, 9, 7, 2, 1] }]} />
 
 // The parts of each day as one thin stacked rail, a hue per series, the total written large.
 <StackedBarChart label="Storage added per day" labels={days} format={(v) => \`\${v} GB\`} series={[
-  { name: "Video", values: [/* … */] },
-  { name: "Images", values: [/* … */] },
+  { name: "Video", values: [12, 8, 15, 10] },
+  { name: "Images", values: [4, 6, 3, 5] },
 ]} />
 
-// A rail for one value against a limit. A hue when the color names the thing.
-<Meter label="Storage" value={42} valueText="42 of 100 GB" />
-<Meter label="Bandwidth" value={91} valueText="91 of 100 GB" target={80} targetText="budget 80 GB" />`,
+// A rail for one value against a limit.
+<Meter label="Storage" value={42} valueText="42 of 100 GB" />`,
   use: [
     "A person needs the shape of a few dozen numbers and, above all, where it is now: build time over two weeks, deploys per day, traffic by month.",
     "The chart sits on a card or a stage and must stay quiet. Its marks are never the accent, so the one accent on the view stays on the primary action.",
-    "You have one or two series to compare. The first is the data colour, the second grey.",
+    "You have one or two series to compare. The first is the data color, the second grey.",
     "A line that lives far from zero. Set baseline so the line uses the plot.",
     "The chart must work at any width. It measures its container, so it fits a tile, a column and a phone.",
     "A single value against a limit, such as storage used or a quota. Use a Meter.",
   ],
+  useByWorld: {
+    heat: [
+      "A person needs the shape of a few dozen numbers and, above all, where it is now: build time over two weeks, deploys per day, traffic by month.",
+      "The chart sits on a card or a stage and must stay quiet. Its marks are ink, and only the reading in hand is amber, so keep other amber on the view to the primary action.",
+      "You have one or two series to compare. The first is ink, the second grey.",
+      "A line that lives far from zero. Set baseline so the line uses the plot.",
+      "The chart must work at any width. It measures its container, so it fits a tile, a column and a phone.",
+      "A single value against a limit, such as storage used or a quota. Use a Meter.",
+    ],
+  },
   skip: [
     "The exact numbers are the point. Use a Table, which lines the values up so the eye can run down a column.",
     "One number and its change. Use a Stat.",
@@ -231,7 +229,7 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="TwoSeriesDemo"
-        caption="The first series is the data colour, or the ink in worlds that draw with it, and the second is grey, so the eye goes to this week. Each line ends in a dot at its latest value and a legend names both. The large value is the first series'."
+        caption="The first series is the data color, or the ink in worlds that draw with it, and the second is grey, so the eye goes to this week. Each line ends in a dot at its latest value and a legend names both. The large value is the first series'."
       >
         <TwoSeriesDemo />
       </Stage>
@@ -252,6 +250,11 @@ export default function ChartPage() {
         size="lg"
         code="DeploysDemo"
         byWorld={{
+          heat: {
+            demo: <DeploysDemo />,
+            caption:
+              "Bars stand on the same baseline, 60% of their slot at most 32px thick with square tops. They are ink, and only the day being read is amber, in corner brackets: today, until the pointer moves. The large value is its count.",
+          },
           matte: {
             demo: <DeploysDemo />,
             caption: "Bars stand on the same baseline, with soft corners, 60% of their slot and at most 32px thick. The latest bar is ink and the others rest in pale grey; the large value is its count, and it follows the pointer from bar to bar.",
@@ -267,6 +270,13 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="StackedDemo"
+        byWorld={{
+          heat: {
+            demo: <StackedDemo />,
+            caption:
+              "When each day is made of parts, the parts stack into one thin rail: at most 14px wide, the first part in ink and a data hue for each one after it, 2px of air between segments. The tallest day sets the scale. Corner brackets hold the day being read, today until you point at another, and the large value is its total. The tooltip lists each part.",
+          },
+        }}
         caption="When each day is made of parts, the parts stack into one thin rail: at most 8px wide, a data hue per series, 2px of air between segments. The tallest day sets the scale and the large value is the day's total, in the last day until you point at another. The tooltip lists each part."
       >
         <StackedDemo />
@@ -294,6 +304,11 @@ export default function ChartPage() {
         tier="instant"
         code="StorageDemo"
         byWorld={{
+          heat: {
+            demo: <StorageDemo />,
+            caption:
+              "A meter takes a hue when its color names the thing it measures, as in a storage breakdown where images, video and fonts keep their color across the page. The first data hue is ink, so images are ink here. The rail and the reading stay neutral. Nothing animates.",
+          },
           device: {
             demo: <LibraryKindsDemo />,
             code: "LibraryKindsDemo",

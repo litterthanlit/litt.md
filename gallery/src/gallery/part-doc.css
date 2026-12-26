@@ -118,6 +118,8 @@
 
 /* A block keeps its tray and its natural size: a window round it is only as tall as what it holds. */
 .part-doc[data-block] [data-screen-frame] { height: auto; max-height: 44rem; }
+/* Wide, Activity's two days and Show earlier under them fit without a scroll. */
+.part-doc[data-block] [data-screen-frame]:not([data-screen-frame="phone"]) { max-height: 50rem; }
 
 /* Depth's dress: its paper, ink and glass. Colour and face only. */
 [data-material="flat"] .part-doc {

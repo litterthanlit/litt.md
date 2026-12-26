@@ -26,7 +26,7 @@ export const docs: PageDocs = {
   usage: `import { VuMeter } from "@/components/vu-meter";
 
 // Feed it the input's level per channel, where 1 reads 0 dB, as often as you measure it.
-<VuMeter label="Mic check" levels={[left, right]} />`,
+<VuMeter label="Mic check" levels={[0.62, 0.48]} />`,
   use: [
     "A mic check before recording or a call: the person sees their level and reads in words whether it is right.",
     "An audio tool's input or output level, where a steady, honest reading matters more than every peak.",
@@ -39,7 +39,7 @@ export const docs: PageDocs = {
   a11y: [
     "The meter is a group named by its label, described by the figure and the word (\"−12 dB. Good level.\").",
     "Each new word is said once in a polite status, so the level can be followed without watching the bars.",
-    "Too loud is said in words as well as in the danger colour.",
+    "Too loud is said in words as well as in the danger color.",
     "Under reduced motion the bars show each level at once, with no ballistics.",
   ],
 };

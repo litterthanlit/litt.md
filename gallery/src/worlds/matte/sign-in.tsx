@@ -2,12 +2,13 @@
  * Sign in, the Matte body: just the form.
  *
  * - The loud thing is the greeting. The email, the password and Sign in, the one accent button, sit on one white card.
- * - The two other ways, GitHub and a forgotten password, are quiet words under the card. Access, terms and privacy are
- *   smaller still, at the foot of the page.
+ * - The other way in, Continue with GitHub, is a white key under Sign in. A forgotten password is quiet words under the
+ *   card. Access, terms and privacy are smaller still, at the foot of the page.
  *
  * The checks, the call, the refusal and where focus goes are the block's (blocks/sign-in.tsx).
  */
 import { LINKS, PRODUCT, useSignIn } from "@/blocks/sign-in";
+import { GitHubLogo } from "@/components/brand-logos";
 import { Button } from "@/components/button";
 import { Callout } from "@/components/callout";
 import { Heading, Main } from "@/components/framed";
@@ -52,15 +53,18 @@ export function SignInMatteBody() {
                   error={errors.password}
                   onChange={(e) => change("password", e.target.value)}
                 />
-                <Button className="w-full" size="lg" type="submit" variant="primary" pending={busy}>
-                  Sign in
-                </Button>
+                <div className="grid gap-3">
+                  <Button className="w-full" size="lg" type="submit" variant="primary" pending={busy}>
+                    Sign in
+                  </Button>
+                  {/* The longest label on the card: at twice the text size it takes a second line and the key grows. */}
+                  <Button className="h-auto! min-h-control-lg w-full whitespace-normal! py-2 text-center" size="lg" type="button" variant="secondary" disabled={busy} icon={<GitHubLogo />}>
+                    Continue with GitHub
+                  </Button>
+                </div>
               </form>
             </div>
-            <div className={"-my-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-body " + inset}>
-              <button type="button" disabled={busy} className={quiet + " matter-press cursor-pointer disabled:cursor-default"}>
-                Use GitHub
-              </button>
+            <div className={"-my-2.5 flex justify-center text-body " + inset}>
               <a href={LINKS.forgot} className={quiet}>
                 Forgot password?
               </a>

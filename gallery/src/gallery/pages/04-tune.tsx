@@ -22,24 +22,22 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["tune"],
   exports: ["useTune", "TuneRoot"],
-  usage: `// Once, around the app (Next.js app/layout.tsx, Vite main.tsx)
-import { TuneRoot } from "@/components/matter/tune";
-<TuneRoot>{children}</TuneRoot>
+  usage: `import { TuneRoot, useTune } from "@/components/matter/tune";
 
-// Any component: one call
-import { useTune } from "@/components/matter/tune";
-const card = useTune("Plan card", (t) => ({
-  radius: t.radius("surface"),            // a CSS length: Matter UI's surface radius token while it sits there, else "12px"
-  padding: t.space(24),                   // a CSS length: the spacing token while on the scale, else "20px"
-  size: t.choice(["sm", "md"], "sm"),     // "sm" | "md"
-  float: t.toggle(false),                 // boolean
-  enter: t.spring("expressive"),          // a Motion Transition, still under reduced motion
-  leave: t.easing("out"),                 // [x1, y1, x2, y2] for Motion's ease
-  blur: t.number(8, { min: 0, max: 40, unit: "px" }),
-  replay: t.action("Replay", () => setRun((r) => r + 1)), // a button; not in card
-}));
+// Any component: one call. Each value starts as written here and gets a control in the panel.
+function PlanCard() {
+  const card = useTune("Plan card", (t) => ({
+    radius: t.radius("surface"), // Matter UI's surface radius while it sits there
+    padding: t.space(24),
+    size: t.choice(["sm", "md"], "md"),
+  }));
+  return <div style={{ borderRadius: card.radius, padding: card.padding }}>Plan card, {card.size}</div>;
+}
 
-<div style={{ borderRadius: card.radius, padding: card.padding }}>…</div>`,
+// TuneRoot draws the panel, in development. Mount it once, around the app (Next.js app/layout.tsx, Vite main.tsx).
+<TuneRoot>
+  <PlanCard />
+</TuneRoot>`,
   use: [
     "You are building one component and want it to feel right by dragging, not by editing numbers and reloading. One call gives the values and the panel.",
     "The values must follow Matter UI. A corner, a space or a spring says Fits or Change as you drag, and once they fit, the component holds Matter UI's own tokens.",

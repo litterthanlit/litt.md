@@ -169,7 +169,7 @@ function PressBody({ label, confirmedLabel, done, disabled, className, box, prog
               "absolute inset-x-2 top-[7px] h-7 rounded-control forced-colors:border " +
               (disabled
                 ? "bg-surface-3"
-                : "bg-linear-to-r from-[light-dark(var(--tray),color-mix(in_oklab,var(--block)_45%,var(--slot)))] to-[light-dark(color-mix(in_oklab,var(--slot-fill),var(--slot)_8%),var(--slot))] rtl:bg-linear-to-l shadow-(--slot-shade)")
+                : "bg-linear-to-r from-(--slot-near) to-(--slot-far) rtl:bg-linear-to-l shadow-(--slot-shade)")
             }
           >
             <span className="absolute end-[5px] top-[5px] h-[18px] w-[3px] rounded-pill bg-block forced-colors:bg-[CanvasText]" />

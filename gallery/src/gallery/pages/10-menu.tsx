@@ -58,44 +58,22 @@ export const docs: PageDocs = {
   exports: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuRadioGroup", "MenuRadioItem", "MenuLabel", "MenuGroup", "MenuSeparator"],
   usage: `import { Button } from "@/components/button";
 import { CopyIcon, FolderIcon, MoreIcon, TrashIcon } from "@/components/icons";
-import {
-  ContextMenu,
-  Menu,
-  MenuCheckboxItem,
-  MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuSub,
-} from "@/components/menu";
+import { ContextMenu, Menu, MenuItem, MenuSeparator, MenuSub } from "@/components/menu";
 
-<Menu
-  aria-label="Project actions"
-  trigger={
-    <Button variant="ghost" aria-label="Project actions" icon={<MoreIcon />} />
-  }
->
-  <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={duplicate}>Duplicate</MenuItem>
+const run = (action: string) => console.log(action);
+
+<Menu aria-label="Project actions" trigger={<Button variant="ghost" aria-label="Project actions" icon={<MoreIcon />} />}>
+  <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={() => run("duplicate")}>Duplicate</MenuItem>
   <MenuSub icon={<FolderIcon />} label="Move to">
-    <MenuItem icon={<FolderIcon />} onSelect={() => move("Templates")}>Templates</MenuItem>
-    <MenuItem icon={<FolderIcon />} onSelect={() => move("Archive 2025")}>Archive 2025</MenuItem>
+    <MenuItem icon={<FolderIcon />} onSelect={() => run("templates")}>Templates</MenuItem>
   </MenuSub>
   <MenuSeparator />
-  <MenuItem icon={<TrashIcon />} danger onSelect={remove}>Delete</MenuItem>
+  <MenuItem icon={<TrashIcon />} danger onSelect={() => run("delete")}>Delete</MenuItem>
 </Menu>
 
-{/* Options go inside a Menu too. It stays open while they change. */}
-<MenuRadioGroup value={density} onValueChange={setDensity}>
-  <MenuRadioItem value="comfortable">Comfortable</MenuRadioItem>
-  <MenuRadioItem value="compact">Compact</MenuRadioItem>
-</MenuRadioGroup>
-<MenuCheckboxItem checked={thumbs} onCheckedChange={setThumbs}>Thumbnails</MenuCheckboxItem>
-
 // Where you clicked: the same rows, opened at the pointer from a target. Put the actions somewhere else too.
-<ContextMenu aria-label="Founder landing actions" trigger={<li><button type="button" onClick={open}>Founder landing</button></li>}>
-  <MenuItem icon={<FileIcon />} onSelect={open}>Open</MenuItem>
-  <MenuSeparator />
-  <MenuItem icon={<TrashIcon />} danger onSelect={remove}>Delete</MenuItem>
+<ContextMenu aria-label="Founder landing actions" trigger={<button type="button">Founder landing</button>}>
+  <MenuItem icon={<TrashIcon />} danger onSelect={() => run("delete")}>Delete</MenuItem>
 </ContextMenu>`,
   use: [
     "Several related actions behind one control, such as Open, Duplicate, Move and Delete on a project.",

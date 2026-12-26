@@ -32,7 +32,7 @@ const steps: CSSProperties = {
 };
 
 /** A raised plate on the body, for what needs an answer and what you write on: the field's light tone by day, the body's top step at night. */
-export const plate = "rounded-surface bg-[light-dark(var(--field),var(--surface-3))] shadow-(--block-lift) forced-colors:border";
+export const plate = "rounded-surface bg-(--raised) shadow-(--block-lift) forced-colors:border";
 
 const FIRM =
   "not-forced-colors:[[data-hand=pointer]_&]:has-[textarea:focus]:shadow-(--block-lift) " +

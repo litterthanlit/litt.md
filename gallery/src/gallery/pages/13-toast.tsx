@@ -19,33 +19,19 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["toast"],
   exports: ["Toaster", "toast", "useToast"],
-  usage: `import { Toaster, toast, useToast } from "@/components/toast";
+  usage: `import { Button } from "@/components/button";
+import { Toaster, toast } from "@/components/toast";
 
-// Mount one Toaster around the part of the app that fires toasts.
+// Mount one Toaster around the part of the app that fires toasts, then call toast() from anywhere.
 <Toaster>
-  <App />
+  <Button onClick={() => toast({ mark: "done", message: "Settings saved" })}>Save settings</Button>
+  {/* One small action, such as Undo. "keys" shows the key and presses the action from the keyboard. */}
+  <Button onClick={() => toast({ mark: "done", message: "Removed Open water", action: { label: "Undo", keys: "⌘Z", onClick: () => toast({ message: "Restored Open water" }) } })}>
+    Remove
+  </Button>
 </Toaster>
 
-// Then fire from anywhere. A bare toast() works outside React too.
-toast({ mark: "done", message: "Settings saved" });
-
-// One small action, such as Undo. "keys" shows the key and presses the action from the keyboard.
-toast({
-  mark: "done",
-  message: "Removed Open water",
-  action: { label: "Undo", keys: "⌘Z", onClick: restore },
-});
-
-// An error stays until you act on it or press Esc. Give it the action that puts it right.
-toast.error({
-  message: "Couldn't add Open water",
-  action: { label: "Try again", onClick: retry },
-});
-
-// Inside the Toaster, useToast gives the same toast (and toast.error), plus dismiss and dismissAll.
-const { dismiss } = useToast();
-const id = toast({ mark: "done", message: "Exporting 12 pages" });
-dismiss(id);`,
+// toast.error stays until you act on it or press Esc. Inside the Toaster, useToast adds dismiss and dismissAll.`,
   use: [
     "Something just happened and needs no answer: saved, copied, exported, deployed.",
     "A change the person can take back. Give it an Undo action with its key, ⌘Z.",
@@ -71,6 +57,7 @@ dismiss(id);`,
     "The Toaster keeps a hidden live region inside the region labelled Notifications (F8), empty until a toast appears, and then writes the message into it: role=\"status\", polite. A region that arrives with its words already in it is often missed by VoiceOver and by NVDA with Firefox. The same toast twice is read twice.",
     "A toast does not take focus when it appears, so a keyboard user reaches it with F8. Never make a toast action the only way to do something, because the toast goes away.",
     "An error has no timer and stays until it is answered. A card that stays is named Error, and the live region says \"Error.\" before its message, in the same polite voice as every other toast: an assertive region talks over what the person is doing, and an error that stays does not need to, because it is still there when they reach it with F8. With no action it shows a Dismiss button, so a mouse can close it.",
+    "A toast with mark \"needs-you\" is named Needs you, and the live region says \"Needs you.\" before its message, unless the message says so itself.",
     "The timer pauses while the pointer is over the stack, while focus is inside it, and while the tab is hidden. A toast with an action waits longer, so there is time to reach it.",
     "Toasts beyond the third are inert, so Tab skips them and screen readers do not read them. They return as space frees up.",
     "Your action's label is its name, so make it a verb: View, Undo. Esc dismisses the focused toast.",

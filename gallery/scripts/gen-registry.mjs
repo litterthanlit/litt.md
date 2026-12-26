@@ -985,8 +985,8 @@ const COPY = {
   },
   "agent-mark": {
     title: "Agent mark",
-    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese colour with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
-    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colours the glyph; Device draws a halftone dot matrix.",
+    description: "Depth's eight agent glyphs (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn, Equinox), each in its own traditional Japanese color with a three-stop gradient, top sheen from 24px up, 16% wash below 24px, and six states (idle, thinking, working, waiting, done, sorry), plus seven phases of work (searching, organizing, reasoning, planning, building, running, writing) as states of the same mark. Device draws the state as a halftone form on a small dot matrix.",
+    docs: "Pass agent, size (16 to 112), and state (a state or a phase); pass decorative when the agent's name already sits beside it. Depth colors the glyph; Device draws a halftone dot matrix.",
   },
   "spotlight-card": {
     title: "Spotlight card",
@@ -1070,8 +1070,13 @@ const COPY = {
   },
   "model-logos": {
     title: "Model logos",
-    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colours, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
+    description: "The marks of Claude, OpenAI, Gemini and Grok at 16px in their makers' own colors, for the composer's model picker and anywhere a model is named. The marks belong to their owners.",
     docs: "Import ClaudeLogo, OpenAILogo, GeminiLogo and GrokLogo from components/matter/model-logos and pass one as a model's logo in ModelPicker.",
+  },
+  "brand-logos": {
+    title: "Brand logos",
+    description: "The marks of GitHub, Stripe, Brex, Vercel, Next.js and npm, for a company's avatar, a source's icon or a sign-in button. Stripe's and npm's keep their colour and the rest are ink. The marks belong to their owners.",
+    docs: "Import GitHubLogo, StripeLogo, BrexLogo, VercelLogo, NextLogo and NpmLogo from components/matter/brand-logos and pass one as Avatar's company, a Source's icon or a Button's icon.",
   },
   "list-cover": {
     title: "List cover",
@@ -1125,7 +1130,7 @@ const COPY = {
   },
   tag: {
     title: "Tag",
-    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status colour beside the word, which says the status. A removable tag shows its × when reached for.",
+    description: "A small label that names a thing or says how it stands: grey words on a soft tint, no border. A status tag puts a mark in the status color beside the word, which says the status. A removable tag shows its × when reached for.",
     docs: "Import Tag from components/matter/tag. It takes children, status (success, warning, danger or neutral) and onRemove, which shows a × named \"Remove\" and the tag's word on hover or focus, and always on touch.",
   },
   popover: {
@@ -1134,8 +1139,8 @@ const COPY = {
     docs: "Import Popover from components/matter/popover. It takes trigger, children, title, open and onOpenChange. It turns solid when its trigger sits inside another floating surface.",
   },
   header: {
-    title: "Glass header",
-    description: "A sticky glass bar with a wordmark, a nav and your actions. The page blurs under it as it scrolls, and on a narrow bar the links fold behind a menu button instead of squeezing.",
+    title: "Header",
+    description: "A sticky bar with a wordmark, a nav and your actions. The page scrolls under it, and on a narrow bar the links fold behind a menu button instead of squeezing.",
     docs: "Import Header from components/matter/header. Pass a wordmark, links with a current flag and your actions. It needs no router and no provider; pass renderLink and onNavigate to use yours.",
   },
   card: {
@@ -1155,7 +1160,7 @@ const COPY = {
   },
   chart: {
     title: "Chart",
-    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data colour and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
+    description: "A line chart that writes its latest value large above it, ending in a dot there, plus bar and stacked charts and a meter, in plain SVG. No gridlines and no frame: only the baseline, with the first and last label at its two ends. One series is the data color and a second is grey; the marks are never the accent. A tooltip on hover and focus, and one entrance on the responsive tier.",
     docs: "Import Chart, BarChart, StackedBarChart and Meter from components/matter/chart. Pass a label, the category labels and series of { name, values }, and format((value) => string) to say a value in your unit. Chart takes baseline for a line that lives far from zero. The chart measures its container, so give it a width. Every chart ships a hidden table and a summary for screen readers.",
   },
 
@@ -1183,12 +1188,12 @@ const COPY = {
   },
   callout: {
     title: "Callout",
-    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status colour, and a warning or an error is announced once.",
+    description: "A note in the page flow with no box: a status mark on the left, then one sentence in ink. A grey second line only when it adds something, at most one action as a text button on the sentence's line, and a quiet × to dismiss. Only the mark takes the status color, and a warning or an error is announced once.",
     docs: "Import Callout from components/matter/callout. It takes tone (neutral, success, warning or danger), title (the sentence), children (a grey second line), action ({ label, onClick }) and onDismiss. Information is a note; success and warning are polite statuses and danger an alert.",
   },
   distribution: {
     title: "Distribution",
-    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data colour, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
+    description: "How a whole divides into its parts: the biggest share named large above one bar of shades of the data color, biggest first, at most four parts and Other, and a legend under it that writes every value. No donut and no hover-only numbers.",
     docs: "Import Distribution from components/matter/distribution. Pass a label and parts as { name, value }, in any order: the four biggest keep their own and the rest fold into Other. format((value, total) => string) says each value in your unit; the default is the share as a percent.",
   },
 
@@ -1444,7 +1449,7 @@ const COPY = {
   },
   "log-view": {
     title: "Log view",
-    description: "A build's or a deploy's output as it arrives, on the code block's surface: numbered, timed lines, warnings and errors in their status color with a mark and a hidden word, following the newest line until you scroll up to read.",
+    description: "A build's or a deploy's output as it arrives, on the code block's surface: numbered, timed lines, warnings and errors with a mark in their status color and the word before the line, following the newest line until you scroll up to read.",
     docs: "Import LogView and LogLine from components/matter/log-view. Append lines ({ time, level, text }) as the run writes, and give it a height. Say how the run ended in your own status; lines are not read out one by one.",
   },
   details: {
@@ -1510,7 +1515,7 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the rows or the cards with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the cards, or the rows, with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
     docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
@@ -1525,7 +1530,7 @@ const COPY = {
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, each day a white card of plain sentences, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, plain sentences on a white page with lines between the rows, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {
@@ -1545,7 +1550,7 @@ const COPY = {
   },
   "option-picker": {
     title: "Option picker",
-    description: "One option of a product (a size, a fit, a colour) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colours and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
+    description: "One option of a product (a size, a fit, a color) with the chosen value written after its name. A few words are the Segmented control, more or longer ones a Select, colors and images are round swatches ringed in ink. A sold-out value stays pickable, struck by one line.",
     docs: "Import OptionPicker from components/matter/option-picker. Pass the option's name and values; give every value a swatch ({ color } or { image }) to show circles. optionsFor from product-card marks which values are sold out among the other picks.",
   },
   "product-card": {
@@ -1570,7 +1575,7 @@ const COPY = {
   },
   product: {
     title: "Product block",
-    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colours and Add to cart.",
+    description: "One product's page for a store: the pictures beside the details (a carousel on a phone), the title, the price, the options with sold-out picks said in words, the quantity and Add to cart as the one accent fill, the rest in an accordion, and the cart as a sheet. Every picture opens a lightbox. Under Matte it is the framed print beside the name, the price, the sizes, the frame colors and Add to cart.",
     docs: "Import ProductPage from components/matter-blocks/product and render it as a page's content. The product sits at the top of the file: replace it with yours, or with one the shopify item's toProduct maps from your store. Or pass your own as product; under Matte its pictures are the art alone, since the page draws the frame. Mount the Toaster once near your root.",
   },
   collection: {
@@ -2246,6 +2251,19 @@ function validateItem(item) {
   return errs;
 }
 
+/** Every light-dark() an item would ship, by file or CSS rule. Nothing that ships may use it: it follows color-scheme, which an installed app does not set. */
+function lightDarkUses(item) {
+  const uses = (item.files ?? []).filter((f) => /light-dark\(/i.test(f.content ?? "")).map((f) => f.path);
+  const walk = (obj, trail) => {
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === "object") walk(v, [...trail, k]);
+      else if (/light-dark\(/i.test(`${k} ${v}`)) uses.push([...trail, k].join(" "));
+    }
+  };
+  walk({ cssVars: item.cssVars ?? {}, css: item.css ?? {} }, []);
+  return uses;
+}
+
 /** shadcn's own zod schema, when the package can be found (SHADCN_PKG, or `shadcn` next to the gallery). */
 async function loadShadcnSchema() {
   const candidates = [];
@@ -2600,6 +2618,15 @@ async function main() {
   const { items, targets, transformed } = built;
   const worlds = await loadWorlds();
   const worldItems = buildWorlds(worlds, built);
+  /* Before the versions, so this is what a person reads first: adding a changelog bullet would not help. */
+  const lightDark = [...items, ...worldItems.flatMap((w) => w.items)].flatMap((i) => lightDarkUses(i).map((use) => `${i.name}: ${use}`));
+  if (lightDark.length) {
+    console.error(`gen-registry: ${lightDark.length} shipped place${lightDark.length === 1 ? " uses" : "s use"} light-dark():`);
+    for (const e of lightDark) console.error(`  - ${e}`);
+    console.error("  light-dark() follows color-scheme, which an installed app does not set, so there the color stays on its day value or is lost at night.");
+    console.error("  Give the color a token in tokens.css, with its day value in :root and its night value in both dark blocks, and read the token.");
+    process.exit(1);
+  }
   const versioned = versionItems([...items, ...worldItems.flatMap((w) => w.items)]);
   if (versioned.errs.length) {
     console.error(`gen-registry: ${versioned.errs.length} version problem${versioned.errs.length === 1 ? "" : "s"}:`);

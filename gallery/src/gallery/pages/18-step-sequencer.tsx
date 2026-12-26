@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   summary:
     "An Ableton-style 8-step pattern grid, a lane per instrument in its own clip color: Kick in orange, Snare in green, Hi-hat in cyan and Bass in blue, across two beats of four steps. Click any step to toggle a hit on the frame, cycle House / Breakbeat / Minimal presets, or press Play to step the playhead across the bar. Starts stopped and never auto-runs on mount. It belongs to Rack.",
   summaryByWorld: {
-    flat: "A beat maker on one white paper: a row per lane of sixteen soft grey squares, filled blue where a step is set, and the tempo as the one large figure with − and + and an ink Play. While it plays, the step under the playhead pops a little in its lane's colour and its lane's name lights. On a narrow screen it shows eight steps at a time and follows the playhead. Starts stopped, and the beat is seen, not heard.",
+    flat: "A beat maker on one white paper: a row per lane of sixteen soft grey squares, blue glass where a step is set, and the tempo as the one large figure with −, + and Play in glass. While it plays, the playhead's column is ringed, a set step under it pops a little and its lane's name lights. On a narrow screen it shows eight steps at a time and follows the playhead. Starts stopped, and the beat is seen, not heard.",
   },
   tiers: ["instant"],
 };
@@ -33,7 +33,7 @@ export const docs: PageDocs = {
   useByWorld: {
     flat: [
       "A beat maker or a pattern of on and off steps in a creative tool, where seeing the groove is the point.",
-      "A small loop of a few lanes, where each lane's name and its set steps read at a glance in the ink.",
+      "A small loop of a few lanes, where each lane's name and its set steps read at a glance.",
     ],
   },
   skipByWorld: {
@@ -56,7 +56,7 @@ export const docs: PageDocs = {
     flat: [
       "Starts stopped so nothing moves or flashes on mount; Play and Stop say so once in a polite status.",
       "The steps are a grid, a row per lane with its name as the row header. It is one tab stop, and the arrows move in it.",
-      "Every step is a native button with aria-pressed and a label naming its lane and step, and a set step is filled while an empty one is grey, so the state never rests on a colour; a firing step takes its lane's colour only while it fires.",
+      "Every step is a native button with aria-pressed and a label naming its lane and step, and a set step stands up as blue glass while an empty one lies flat and grey, so the state never rests on a color; the column that is playing is ringed.",
       "The tempo is a slider named Tempo: the arrow keys change it a beat at a time, Page Up and Page Down by ten.",
       "Under reduced motion it still plays when asked, but nothing scales.",
     ],

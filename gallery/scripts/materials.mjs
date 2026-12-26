@@ -98,7 +98,7 @@ export const FLAT_KINDS = ["ground", "paper", "pill", "circle", "bubble", "ink",
 export const PRESS_KINDS = ["surface", "tray", "cut", "block", "plate", "slot", "fill", "cap", "notch", "mark", "glass", "lettering"];
 
 /** The state colours Nick approved for Device's small status marks (tokens.css, "The four state marks"). Red needs no entry: the rule has always let it be. */
-export const STATE_TOKENS = ["--status-info-mark", "--status-success-mark", "--status-warning-mark", "--status-warning-edge"];
+export const STATE_TOKENS = ["--status-info-mark", "--status-success-mark", "--status-warning-mark"];
 
 /** The two coloured marks Nick picked for Device by name (25 December 2026). Each is one hook, one colour and its largest size in px. */
 export const PICKED_MARKS = [

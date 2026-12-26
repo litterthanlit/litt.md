@@ -9,9 +9,9 @@ export const meta: PageMeta = {
   group: "Charts",
   verbs: ["watch"],
   summary:
-    "How a whole divides into its parts. The biggest share is named large above one bar; the rest are shades of one data colour, biggest first, at most four parts and Other. A legend under the bar names each part in grey with its value in ink, so nothing is learned only by pointing.",
+    "How a whole divides into its parts. The biggest share is named large above one bar; the rest are shades of one data color, biggest first, at most four parts and Other. A legend under the bar names each part in grey with its value in ink, so nothing is learned only by pointing.",
   summaryByWorld: {
-    matte: "How a whole divides into its parts. The biggest share is named large above one bar; each part has its own colour, biggest first, at most four parts and a grey Other. A legend under the bar names each part in grey with its value in ink, so nothing is learned only by pointing.",
+    matte: "How a whole divides into its parts. The biggest share is named large above one bar; each part has its own color, biggest first, at most four parts and a grey Other. A legend under the bar names each part in grey with its value in ink, so nothing is learned only by pointing.",
   },
   tiers: ["instant"],
 };
@@ -21,7 +21,8 @@ export const docs: PageDocs = {
   exports: ["Distribution"],
   usage: `import { Distribution } from "@/components/distribution";
 
-// The default says each part as a share of the whole.
+// Each part is said as a share of the whole; pass format to say it in your own unit.
+// More than four parts fold the smallest into Other.
 <Distribution
   label="Readers by browser"
   parts={[
@@ -30,13 +31,6 @@ export const docs: PageDocs = {
     { name: "Firefox", value: 640 },
     { name: "Edge", value: 410 },
   ]}
-/>
-
-// Say the values in your own unit. More than four parts fold the smallest into Other.
-<Distribution
-  label="Storage by project"
-  parts={projects.map((p) => ({ name: p.name, value: p.gigabytes }))}
-  format={(value) => \`\${value.toFixed(1)} GB\`}
 />`,
   use: [
     "A whole that divides into a few parts, where the biggest share is the answer: readers by browser, storage by project, spend by plan.",
@@ -51,7 +45,7 @@ export const docs: PageDocs = {
   a11y: [
     "The group is named by the label. The bar is hidden from screen readers, because the legend, a list, says every name and value.",
     "No value lives only in a hover or a tooltip: the biggest is written large and every one is in the legend.",
-    "Colour is never the only signal: the legend writes each part's value beside its swatch, and the parts are drawn biggest first, so the order tells them apart.",
+    "Color is never the only signal: the legend writes each part's value beside its swatch, and the parts are drawn biggest first, so the order tells them apart.",
     "In forced colors each part gets a border, so the parts stay apart.",
   ],
 };
@@ -106,10 +100,10 @@ export default function DistributionPage() {
         byWorld={{
           matte: {
             demo: <BrowsersDemo />,
-            caption: "The biggest share is named large above one bar. Each part has its own colour, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and grey. Every value is written under the bar, and pointing at a part or arrowing along the bar says it again.",
+            caption: "The biggest share is named large above one bar. Each part has its own color, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and grey. Every value is written under the bar, and pointing at a part or arrowing along the bar says it again.",
           },
         }}
-        caption="The biggest share is named large above one bar. The parts are shades of one data colour, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and the lightest. Every value is written under the bar, with nothing to hover."
+        caption="The biggest share is named large above one bar. The parts are shades of one data color, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and the lightest. Every value is written under the bar, with nothing to hover."
       >
         <BrowsersDemo />
       </Stage>

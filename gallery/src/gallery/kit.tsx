@@ -401,6 +401,7 @@ function FunHint({ text }: { text?: string }) {
 export function Page({
   meta,
   docs,
+  usage,
   study,
   tile,
   tileByWorld,
@@ -408,6 +409,8 @@ export function Page({
 }: {
   meta: PageMeta;
   docs?: PageDocs;
+  /** A screen's import and one line of use, under its install command. A part page has its own in `docs`. */
+  usage?: string;
   /** The study treatment (PageStudy): Anatomy, States, the mechanism, Replay, Source and Under each material, after the stages. */
   study?: PageStudy;
   /**
@@ -484,7 +487,7 @@ export function Page({
           <h2 className="sr-only">Examples</h2>
           {slotted}
           {docs && later(<DocsSections docs={docs} />, "min-h-[60svh]")}
-          {meta.block && later(<BlockActions block={meta.block} show="command" />, "min-h-32")}
+          {meta.block && later(<BlockActions block={meta.block} show="command" usage={usage} />, "min-h-32")}
           {study && later(<StudySections meta={meta} docs={docs} study={study} />, "min-h-[40svh]")}
           <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4">
             <h2 id={`about-${meta.id}`} className={QUIET_HEADING}>
@@ -536,7 +539,7 @@ export const MAT_WINDOW =
   "sm:in-[[data-material=matte]]:rounded-[calc(var(--radius-surface)-0.75rem)]"; // matter-allow: the mat's corner less its 12px gap, so the two share one centre
 
 /**
- * A window onto an app: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
+ * A window onto an app: the canvas with a hairline (in Plain the hairline alone, the page's own white by day, app.css; under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
  * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
  * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the

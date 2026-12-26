@@ -230,8 +230,7 @@ export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorati
             cx={px * 0.87}
             cy={px * 0.13}
             r={Math.max(2.5, px * 0.115)}
-            className="fill-warning-mark stroke-(--status-warning-edge) forced-colors:fill-[Highlight]"
-            strokeWidth={1}
+            className="fill-warning-mark forced-colors:fill-[Highlight]"
           />
         )}
       </svg>

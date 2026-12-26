@@ -23,7 +23,7 @@ export const meta: PageMeta = {
   summary:
     "An on or off setting you can feel. Click, tap or drag it, and it says On or Off in a word as well as by where it stands. The setting's name is the loud thing, and the switch sits at the end of its row.",
   summaryByWorld: {
-    flat: "An on or off setting in a list, its label saying what it does and its description what that means. The switch is a pill, an outline when off and the ink when on, with a circle you can tap, drag or flick over its centre: under a finger it lags toward the middle, snaps through and lands while you still hold it. Where the circle stands and whether the pill is filled say the state, never colour alone. The name is the loud thing, in ink, and the switch sits at the end of its row.",
+    flat: "An on or off setting in a list, its label saying what it does and its description what that means. The switch is a pill, an outline when off and the ink when on, with a circle you can tap, drag or flick over its centre: under a finger it lags toward the middle, snaps through and lands while you still hold it. Where the circle stands and whether the pill is filled say the state, never color alone. The name is the loud thing, in ink, and the switch sits at the end of its row.",
     heat: "An on or off setting as two flat square cells in a black slab, Off and On, the live one filled and framed by four corner brackets: ink brackets for Off, amber for On. Click, tap or drag it, and it cuts to the other side at once. The name is the loud thing, and the switch sits at the end of its row.",
     device: "An on or off setting you can feel: a toggle key in a well that flips with a detent, and its word on the body beside it, with a lamp that lights when on. Press it and the key sinks its 2px; click, tap or drag it across. The name is the loud thing, and the switch sits at the end of its row.",
     rack: "An on or off setting as a toggle key, its word on its face. Off is a key in the panel's grey; on, it lights yellow. Click or tap it, or drag across it and it flips by the side you end on. The key never moves or changes width. The name is the loud thing, and the switch sits at the end of its row.",
@@ -45,11 +45,12 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["switch"],
   exports: ["Switch"],
-  usage: `import { Switch } from "@/components/switch";
+  usage: `import { useState } from "react";
+import { Switch } from "@/components/switch";
 
-<Switch label="Email me when a build finishes" defaultChecked />
+const [previews, setPreviews] = useState(true);
 
-// One grey line, only when it changes what the switch means.
+// One grey line, only when it changes what the switch means. In a form, pass a name.
 <Switch
   label="Preview deploys for every branch"
   description="Each pushed branch gets its own link."
@@ -58,12 +59,7 @@ export const docs: PageDocs = {
 />
 
 // A disabled switch says why, in its description.
-<Switch disabled label="Password protection" description="Part of the Studio plan." />
-
-// In a form, name sends "on" while the switch is on and nothing while it is off.
-<form onSubmit={save}>
-  <Switch name="digest" label="Weekly digest" />
-</form>`,
+<Switch disabled label="Password protection" description="Part of the Studio plan." />`,
   use: [
     "A setting that is on or off and takes effect as a setting: an email when a build finishes, preview deploys, a weekly digest.",
     "A settings list. The name comes first and the switch sits at the end of the row, so the switches line up in one column.",

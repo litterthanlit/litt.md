@@ -128,7 +128,7 @@ export function FlatHand() {
     <div className="grid gap-6">
       <p className="max-w-(--measure) text-small text-fg-subtle">
         Flip the switch and press the slider's slot in each. The snappy side runs shorter times on everything CSS moves: the switch, the slider's cap,
-        every hover, press and colour fade. The segmented control's glide, the select's list and the menu are springs in script, read once from the page,
+        every hover, press and color fade. The segmented control's glide, the select's list and the menu are springs in script, read once from the page,
         so they move alike in both.
       </p>
       <div className="grid grid-cols-2 gap-8">

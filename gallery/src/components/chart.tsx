@@ -159,15 +159,20 @@ const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)
 /**
  * One paint per series. A pinned `hue` keeps its hue (and its dash, so color is never the only signal). Otherwise the
  * first series is the data colour (the ink in Rack, Plain and Matte) and every other one is grey. `ordered` (a stack) hands unpinned
- * series the next hue in the fixed order instead.
+ * series the next hue in the fixed order instead. `strengths` is Plain: its hues are strengths of ink, so an emphasised
+ * mark keeps its own (the -text tones are nearly one grey). The first is the ink itself, as a single series is, and rose,
+ * the fifth, takes the strength blue leaves free.
  */
-function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number): Paint[] {
+function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number, strengths: boolean): Paint[] {
   let next = 0;
   return series.map((s, j) => {
     const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !inked ? "blue" : undefined);
     if (hue) {
-      const [rest, strong, stroke, marker] = HUE_PAINT[hue];
-      return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
+      const dash = s.hue ? HUE_DASH[hue] : undefined;
+      if (strengths && hue === "blue") return { ...INK_FIRST, dash };
+      const [rest, strong, stroke, marker] = HUE_PAINT[strengths && hue === "rose" ? "blue" : hue];
+      if (strengths) return { rest, strong: rest, stroke, marker: stroke, edge: false, dash };
+      return { rest, strong, stroke, marker, edge: false, dash };
     }
     return j > 0 ? GREY : series.length > 1 ? INK_FIRST : INK;
   });
@@ -297,7 +302,7 @@ function ChartCore({
   const material = useMaterial();
   /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
   const slots = byWorld(material, { press: 5, flat: 8, matte: 5 });
-  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots), [series, material, stacked, slots]);
+  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots, material === "plain"), [series, material, stacked, slots]);
   /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
   const named = series.some((s) => s.hue);
   const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat", plain: "plain", matte: "matte" });
@@ -1019,6 +1024,8 @@ export type MeterProps = {
   targetText?: string;
   /** Splits the rail into this many equal steps with 2px of air between them, for a count of a few, such as 7 of 10 checks. Filled steps take the fill, the rest the track. */
   steps?: number;
+  /** Full is good news, as with free shipping or a goal met: Matte gives no close-to-limit or full warning. */
+  goal?: boolean;
   /** Extra classes for the row, such as a width. */
   className?: string;
 };
@@ -1040,12 +1047,12 @@ const TRACK = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-mate
 type MeterRail = { track: string; fill: string; end: string; cells: string; cell: string; full: string };
 
 /** A thin rail for one value against a limit, with an optional target tick or steps. Static, never the accent. */
-export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, className = "" }: MeterProps) {
+export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, goal = false, className = "" }: MeterProps) {
   const id = useId();
   const share = (v: number) => (max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0);
   const percent = share(value);
   /* Matte says when a limit is close. Steps are a count of things done, where the last one is good news. */
-  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !(steps && steps > 1);
+  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !goal && !(steps && steps > 1);
   const limit = warns ? limitOf(value, max) : null;
   const left = warns ? limitWords(value, max) : null;
   const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");
@@ -1086,7 +1093,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) + (left ? `, ${left}` : "") : reading;
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div data-plot="" className={"grid gap-2 " + className}>
       <div className="flex items-baseline justify-between gap-4">
         <span id={id} className="text-small text-fg">
           {label}

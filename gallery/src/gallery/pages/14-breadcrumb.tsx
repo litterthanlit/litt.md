@@ -31,8 +31,7 @@ export const docs: PageDocs = {
   ]}
 />
 
-// A long trail folds its middle behind "…". Give a second breadcrumb on the page its own label.
-<Breadcrumb items={docsTrail} label="Docs breadcrumb" />`,
+// A long trail folds its middle behind "…". Give a second breadcrumb on the page its own label.`,
   use: [
     "A page two or more levels deep, where people need to see where it sits and step back up: a project's settings, a docs article, a folder.",
     "The top of a page or an app's bar, beside the page's own actions.",

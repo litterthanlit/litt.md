@@ -315,7 +315,6 @@
   --flat-info: #266bbb;
   --flat-warning: #0f0f0f;
   --flat-status-warning-mark: #FFB224;
-  --flat-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white (3:1) */
   --flat-on-warning: #202024; /* words on the yellow count, ink day and night */
   --flat-bubble: #eff0f3; /* what a person wrote to an agent: a soft neutral bubble, ink words */
   --flat-status-warning-fill: #FFF1C2;
@@ -400,13 +399,14 @@
   --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   --flat-frost: color-mix(in oklab, #fff 74%, transparent);
   --flat-frost-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.3), 0 4px 10px -6px rgba(0, 0, 0, 0.3);
-  /* Depth's agent team: traditional Japanese colours, one per agent, never used on buttons or status. Beni is reserved for sorry. */
+  /* Depth's agent team: traditional Japanese colours, one per agent, never used on buttons or status. Beni is reserved for sorry.
+     Admiral, Crocus and Moss are deeper by day than at night, so they reach 3:1 on white. */
   --agent-vesper: oklch(0.56 0.19 258);
   --agent-oriel: oklch(0.56 0.19 300);
   --agent-rill: oklch(0.66 0.2 40);
-  --agent-admiral: oklch(0.66 0.15 160);
-  --agent-crocus: oklch(0.68 0.13 215);
-  --agent-moss: oklch(0.72 0.18 128);
+  --agent-admiral: oklch(0.645 0.155 160);
+  --agent-crocus: oklch(0.655 0.13 222);
+  --agent-moss: oklch(0.645 0.19 134);
   --agent-dawn: oklch(0.8 0.17 78);
   --agent-equinox: oklch(0.62 0.21 352);
   --agent-beni: oklch(0.58 0.2 22);
@@ -414,6 +414,27 @@
   --flat-ground: var(--flat-surface-1);
   --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-surface-1);
+  /* Depth's paper, ink and light, day and night. They are tokens, not light-dark(): an installed app sets no color-scheme. */
+  --flat-edge: rgb(0 0 0 / 6%); /* the hairline round a panel */
+  --flat-study-filters: #e5e6eb;
+  --flat-study-selected: white;
+  --flat-study-photo-edge: oklch(0 0 0 / .1);
+  --flat-study-ground: var(--flat-ground);
+  --flat-study-paper: #fff;
+  --flat-study-well: var(--flat-well-ground);
+  --flat-study-ink: #202024;
+  --flat-study-muted: #595a61;
+  --flat-study-progress: #1364db;
+  --flat-study-track: #d5d7de;
+  --flat-light-rim: rgb(40 108 240 / 62%); /* the light that follows the finger: by day a white light cannot be seen on white glass, so it is a cool one */
+  --flat-light-sheen: rgb(40 108 240 / 7%);
+  --flat-light-sheen-card: transparent; /* a card is a face of paper: by day any sheen across it reads as a patch of color behind its words */
+  --flat-cut: var(--flat-well-ground); /* what is cut into the page, into a raised card, and into the study paper */
+  --flat-cut-raised: var(--flat-well-ground);
+  --flat-cut-paper: var(--flat-well-ground);
+  --flat-line-paper: var(--flat-line-control); /* a control's outline on the study paper, a touch lighter by night to stay clear of it */
+  --flat-bead-ink: var(--flat-study-ink); /* a mark on the glass bead */
+  --flat-firm: var(--flat-study-ink); /* a step's firmer edge under a pointer; night needs none */
   /* Matte keeps its own ground and paper. */
   --matte-flat-ground: var(--flat-surface-2);
   --matte-flat-paper: var(--flat-surface-1);
@@ -483,6 +504,9 @@
   --device-cap: #ffffff;
   --device-cap-held: #f1f2f4;
   --device-field: #f3f4f6;
+  /* What needs an answer and what you write on stands on this: the field's light tone by day, the body's top step at night. */
+  --device-raised: var(--device-field);
+  --device-body-raised: var(--device-field);
   --device-field-ink: #15171a;
   --device-field-ink-subtle: #454a52;
   --device-field-line: #747881;
@@ -507,7 +531,6 @@
   /* The four state marks are the only colour a state gets (Nick, "all yes"): yellow waits on you, blue works, green is
      done, red failed. Yellow cannot hold 3:1 on the body by itself, so it carries a darker edge. */
   --device-status-warning-mark: #f5b400;
-  --device-status-warning-edge: #936a00;
   --device-status-warning-fill: #e4e5e8;
   --device-status-success-mark: #16834a;
   --device-status-success-fill: #ececef;
@@ -594,16 +617,19 @@
   --plain-status-danger-fill: #f4f4f4;
   --plain-status-info-mark: #2563eb;
   --plain-status-info-fill: #f4f4f4;
-  --plain-data-blue: #8a8a8a;
-  --plain-data-blue-text: #5f5f5f;
-  --plain-data-amber: #c47d04;
-  --plain-data-amber-text: #986002;
-  --plain-data-teal: #099d95;
-  --plain-data-teal-text: #027972;
-  --plain-data-violet: #9579ef;
-  --plain-data-violet-text: #7658ca;
-  --plain-data-rose: #e25f93;
-  --plain-data-rose-text: #bb3c72;
+  /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
+     is named by its words, never by colour. These stop short of the accent's full ink (R6). The parts draw
+     the first series in the ink itself, as they draw a single one, and give a fifth the strength blue leaves free. */
+  --plain-data-blue: #373737;
+  --plain-data-blue-text: #373737;
+  --plain-data-amber: #565656;
+  --plain-data-amber-text: #565656;
+  --plain-data-teal: #717171;
+  --plain-data-teal-text: #5f5f5f;
+  --plain-data-violet: #8d8d8d;
+  --plain-data-violet-text: #5f5f5f;
+  --plain-data-rose: #565656;
+  --plain-data-rose-text: #565656;
   /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
   --plain-accent: #171717;
   --plain-accent-hover: #000000;
@@ -745,7 +771,6 @@
   --heat-status-info-fill: #CFE0EA;
   --heat-needs-fill: color-mix(in srgb, #f2b21f 36%, var(--heat-block)); /* the run that needs you turns yellow */
   --heat-needs-ink: var(--heat-fg);
-  --heat-needs-mark: #f2b21f;
   --heat-data-blue: #1170b8;
   --heat-data-blue-text: #005592;
   --heat-data-amber: #b23a1c;
@@ -794,7 +819,6 @@
   --matte-bad: #c81e2b;
   --matte-info: #0957fd;
   --matte-status-warning-mark: #FFB224;
-  --matte-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white and on the ground (3:1) */
   --matte-status-warning-fill: #FFF1C2;
   --matte-status-success-mark: #10A06C;
   --matte-status-success-fill: #E2F4EC;
@@ -824,6 +848,10 @@
   /* The chosen segment's key: the white key by day; by night one flat grey that reads on its track. */
   --matte-chosen-a: var(--matte-key-white-a);
   --matte-chosen-b: var(--matte-key-white-b);
+  /* What a block is filled with while it waits: the track grey, since the well is all but the ground by day. */
+  --matte-wait: color-mix(in oklab, var(--fg) 8%, transparent);
+  /* The knob of a switch that is off: paper by day, ink by night. */
+  --matte-knob-off: var(--matte-on-ink);
   --matte-key-hi: 16%;
   --matte-key-lo: 0%;
   --matte-glow: rgba(255, 255, 255, 0.9);
@@ -882,7 +910,6 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: #9c6200; /* the yellow alone is 1.4:1 on the blue */
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #127d48;
   --status-done-mark: var(--status-success-mark);
@@ -947,6 +974,12 @@
   --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+  /* Slide to confirm's slot, shallow end to deep end. */
+  --slot-near: var(--tray);
+  --slot-far: color-mix(in oklab, var(--slot-fill), var(--slot) 8%);
+  /* A person's face: how much of the hue goes into white, and the letters on it. */
+  --face-mix: 38%;
+  --face-ink: var(--fg);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(13, 16, 20, 0.07), 0 1px 1px rgba(13, 16, 20, 0.08), 0 3px 6px -2px rgba(13, 16, 20, 0.15);
   --cap: #ffffff;
   --cap-held: #e8f0f5;
@@ -990,7 +1023,6 @@
   --device-status-danger-mark: #93191f;
   --device-status-success-mark: #11693b;
   --device-status-info-mark: #0958b8;
-  --device-status-warning-edge: #7a5800;
   --device-focus-blue: #0850ee;
   /* The darkest the grain paints the foot of the body, read off the screen: outlines are measured on this. */
   --device-plate-painted: #bcbdbf;
@@ -1037,7 +1069,6 @@
   --flat-info: #74acfe;
   --flat-warning: #f8f8f8;
   --flat-status-warning-mark: #FFB224;
-  --flat-status-warning-edge: transparent;
   --flat-bubble: #2c2c31;
   --flat-status-warning-fill: #3A2E0C;
   --flat-status-success-mark: #3EC58F;
@@ -1128,6 +1159,26 @@
   --flat-ground: var(--flat-surface-2);
   --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-canvas);
+  --flat-edge: rgb(255 255 255 / 8%);
+  --flat-study-filters: #28282e;
+  --flat-study-selected: #494950;
+  --flat-study-photo-edge: oklch(1 0 0 / .1);
+  --flat-study-ground: #121214;
+  --flat-study-paper: #202023;
+  --flat-study-well: #303035;
+  --flat-study-ink: #f8f8fa;
+  --flat-study-muted: #bcbcc4;
+  --flat-study-progress: #72aeff;
+  --flat-study-track: #505057;
+  --flat-light-rim: rgb(255 255 255 / 55%);
+  --flat-light-sheen: rgb(255 255 255 / 7%);
+  --flat-light-sheen-card: rgb(255 255 255 / 7%);
+  --flat-cut: var(--flat-paper);
+  --flat-cut-raised: var(--flat-surface-3);
+  --flat-cut-paper: var(--flat-study-paper);
+  --flat-line-paper: color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%);
+  --flat-bead-ink: var(--flat-paper);
+  --flat-firm: transparent;
   /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
   --matte-flat-ground: var(--flat-canvas);
   --matte-flat-paper: var(--flat-surface-2);
@@ -1188,6 +1239,8 @@
   --device-cap: #676a70;
   --device-cap-held: #74777e;
   --device-field: #121315;
+  --device-raised: var(--device-surface-3);
+  --device-body-raised: var(--device-body-surface-3);
   --device-field-ink: #f4f5f6;
   --device-field-ink-subtle: #c6cad0;
   --device-field-line: #888c95;
@@ -1209,7 +1262,6 @@
   --device-danger: #ff8a84;
   --device-info: #a3a7ae;
   --device-status-warning-mark: #f5b400;
-  --device-status-warning-edge: transparent;
   --device-status-warning-fill: #383b41;
   --device-status-success-mark: #3fc47e;
   --device-status-success-fill: #2e3136;
@@ -1294,16 +1346,16 @@
   --plain-status-danger-fill: #191919;
   --plain-status-info-mark: #5b95f5;
   --plain-status-info-fill: #191919;
-  --plain-data-blue: #8c8c8c;
-  --plain-data-blue-text: #a4a4a4;
-  --plain-data-amber: #c07b03;
-  --plain-data-amber-text: #d79540;
-  --plain-data-teal: #09a198;
-  --plain-data-teal-text: #42b4ab;
-  --plain-data-violet: #8f78df;
-  --plain-data-violet-text: #a896ef;
-  --plain-data-rose: #d55c8c;
-  --plain-data-rose-text: #eb81a7;
+  --plain-data-blue: #c4c4c4;
+  --plain-data-blue-text: #b0b0b0;
+  --plain-data-amber: #a4a4a4;
+  --plain-data-amber-text: #a8a8a8;
+  --plain-data-teal: #848484;
+  --plain-data-teal-text: #a4a4a4;
+  --plain-data-violet: #666666;
+  --plain-data-violet-text: #a4a4a4;
+  --plain-data-rose: #a4a4a4;
+  --plain-data-rose-text: #a8a8a8;
   --plain-accent: #ededed;
   --plain-accent-hover: #ffffff;
   --plain-accent-fg: #0e0e0e;
@@ -1354,13 +1406,14 @@
   --rack-status-danger-fill: #3A1618;
   --rack-status-info-mark: #009DED;
   --rack-status-info-fill: #0B2F44;
-  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
   --rack-data-blue: #009ded;
   --rack-data-blue-text: #43c4ff;
   --rack-data-blue-tint: #013c5a;
-  --rack-data-amber: #e06d00;
-  --rack-data-amber-text: #ff964b;
-  --rack-data-amber-tint: #562b0d;
+  --rack-data-amber: #ffa06c;
+  --rack-data-amber-text: #ffe084;
+  --rack-data-amber-tint: #a34700;
   --rack-data-teal: #00ab98;
   --rack-data-teal-text: #00d6bf;
   --rack-data-teal-tint: #00433b;
@@ -1432,7 +1485,6 @@
   --heat-status-info-fill: #0E2A40;
   --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
   --heat-needs-ink: #0d0c0a;
-  --heat-needs-mark: #f2b21f;
   --heat-data-blue: #3b94dd;
   --heat-data-blue-text: #6aaef0;
   --heat-data-amber: #e0533a;
@@ -1481,7 +1533,6 @@
   --matte-bad: #f2566b;
   --matte-info: #6b9bff;
   --matte-status-warning-mark: #FFB224;
-  --matte-status-warning-edge: transparent;
   --matte-status-warning-fill: #3A2E0C;
   --matte-status-success-mark: #3EC58F;
   --matte-status-success-fill: #0E2B21;
@@ -1510,6 +1561,8 @@
   --matte-key-white-b: #202020;
   --matte-chosen-a: #363636;
   --matte-chosen-b: #363636;
+  --matte-wait: var(--matte-well);
+  --matte-knob-off: var(--matte-ink);
   --matte-key-hi: 60%;
   --matte-key-lo: 10%;
   --matte-glow: rgba(255, 255, 255, 0.07);
@@ -1558,7 +1611,6 @@
   --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #5aa8f4;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: transparent;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
   --status-done-mark: var(--status-success-mark);
@@ -1608,6 +1660,10 @@
   --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+  --slot-near: color-mix(in oklab, var(--block) 45%, var(--slot));
+  --slot-far: var(--slot);
+  --face-mix: 60%;
+  --face-ink: var(--canvas);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
   --cap: #515964;
   --cap-held: #434b56;
@@ -1661,7 +1717,6 @@
     --flat-info: #74acfe;
     --flat-warning: #f8f8f8;
     --flat-status-warning-mark: #FFB224;
-    --flat-status-warning-edge: transparent;
     --flat-bubble: #2c2c31;
     --flat-status-warning-fill: #3A2E0C;
     --flat-status-success-mark: #3EC58F;
@@ -1752,6 +1807,26 @@
     --flat-ground: var(--flat-surface-2);
     --flat-well-ground: var(--flat-surface-2);
     --flat-paper: var(--flat-canvas);
+    --flat-edge: rgb(255 255 255 / 8%);
+    --flat-study-filters: #28282e;
+    --flat-study-selected: #494950;
+    --flat-study-photo-edge: oklch(1 0 0 / .1);
+    --flat-study-ground: #121214;
+    --flat-study-paper: #202023;
+    --flat-study-well: #303035;
+    --flat-study-ink: #f8f8fa;
+    --flat-study-muted: #bcbcc4;
+    --flat-study-progress: #72aeff;
+    --flat-study-track: #505057;
+    --flat-light-rim: rgb(255 255 255 / 55%);
+    --flat-light-sheen: rgb(255 255 255 / 7%);
+    --flat-light-sheen-card: rgb(255 255 255 / 7%);
+    --flat-cut: var(--flat-paper);
+    --flat-cut-raised: var(--flat-surface-3);
+    --flat-cut-paper: var(--flat-study-paper);
+    --flat-line-paper: color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%);
+    --flat-bead-ink: var(--flat-paper);
+    --flat-firm: transparent;
     /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
     --matte-flat-ground: var(--flat-canvas);
     --matte-flat-paper: var(--flat-surface-2);
@@ -1812,6 +1887,8 @@
     --device-cap: #676a70;
     --device-cap-held: #74777e;
     --device-field: #121315;
+    --device-raised: var(--device-surface-3);
+    --device-body-raised: var(--device-body-surface-3);
     --device-field-ink: #f4f5f6;
     --device-field-ink-subtle: #c6cad0;
     --device-field-line: #888c95;
@@ -1833,7 +1910,6 @@
     --device-danger: #ff8a84;
     --device-info: #a3a7ae;
     --device-status-warning-mark: #f5b400;
-    --device-status-warning-edge: transparent;
     --device-status-warning-fill: #383b41;
     --device-status-success-mark: #3fc47e;
     --device-status-success-fill: #2e3136;
@@ -1918,16 +1994,16 @@
     --plain-status-danger-fill: #191919;
     --plain-status-info-mark: #5b95f5;
     --plain-status-info-fill: #191919;
-    --plain-data-blue: #8c8c8c;
-    --plain-data-blue-text: #a4a4a4;
-    --plain-data-amber: #c07b03;
-    --plain-data-amber-text: #d79540;
-    --plain-data-teal: #09a198;
-    --plain-data-teal-text: #42b4ab;
-    --plain-data-violet: #8f78df;
-    --plain-data-violet-text: #a896ef;
-    --plain-data-rose: #d55c8c;
-    --plain-data-rose-text: #eb81a7;
+    --plain-data-blue: #c4c4c4;
+    --plain-data-blue-text: #b0b0b0;
+    --plain-data-amber: #a4a4a4;
+    --plain-data-amber-text: #a8a8a8;
+    --plain-data-teal: #848484;
+    --plain-data-teal-text: #a4a4a4;
+    --plain-data-violet: #666666;
+    --plain-data-violet-text: #a4a4a4;
+    --plain-data-rose: #a4a4a4;
+    --plain-data-rose-text: #a8a8a8;
     --plain-accent: #ededed;
     --plain-accent-hover: #ffffff;
     --plain-accent-fg: #0e0e0e;
@@ -1978,13 +2054,14 @@
     --rack-status-danger-fill: #3A1618;
     --rack-status-info-mark: #009DED;
     --rack-status-info-fill: #0B2F44;
-    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
     --rack-data-blue: #009ded;
     --rack-data-blue-text: #43c4ff;
     --rack-data-blue-tint: #013c5a;
-    --rack-data-amber: #e06d00;
-    --rack-data-amber-text: #ff964b;
-    --rack-data-amber-tint: #562b0d;
+    --rack-data-amber: #ffa06c;
+    --rack-data-amber-text: #ffe084;
+    --rack-data-amber-tint: #a34700;
     --rack-data-teal: #00ab98;
     --rack-data-teal-text: #00d6bf;
     --rack-data-teal-tint: #00433b;
@@ -2056,7 +2133,6 @@
     --heat-status-info-fill: #0E2A40;
     --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
     --heat-needs-ink: #0d0c0a;
-    --heat-needs-mark: #f2b21f;
     --heat-data-blue: #3b94dd;
     --heat-data-blue-text: #6aaef0;
     --heat-data-amber: #e0533a;
@@ -2105,7 +2181,6 @@
     --matte-bad: #f2566b;
     --matte-info: #6b9bff;
     --matte-status-warning-mark: #FFB224;
-    --matte-status-warning-edge: transparent;
     --matte-status-warning-fill: #3A2E0C;
     --matte-status-success-mark: #3EC58F;
     --matte-status-success-fill: #0E2B21;
@@ -2134,6 +2209,8 @@
     --matte-key-white-b: #202020;
     --matte-chosen-a: #363636;
     --matte-chosen-b: #363636;
+    --matte-wait: var(--matte-well);
+    --matte-knob-off: var(--matte-ink);
     --matte-key-hi: 60%;
     --matte-key-lo: 10%;
     --matte-glow: rgba(255, 255, 255, 0.07);
@@ -2182,7 +2259,6 @@
     --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
     --info: #5aa8f4;
     --status-warning-mark: #FFB224;
-    --status-warning-edge: transparent;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
     --status-done-mark: var(--status-success-mark);
@@ -2232,6 +2308,10 @@
     --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
     --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
     --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+    --slot-near: color-mix(in oklab, var(--block) 45%, var(--slot));
+    --slot-far: var(--slot);
+    --face-mix: 60%;
+    --face-ink: var(--canvas);
     --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
     --cap: #515964;
     --cap-held: #434b56;
@@ -2375,7 +2455,6 @@
   --flat-action-fg: #fff;
   --flat-decision-size: 1.3125rem;
   --flat-panel-radius: 16px;
-  --flat-edge: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
   --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
       0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
   --well: var(--flat-well-ground);
@@ -2403,7 +2482,6 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: var(--flat-status-warning-edge);
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -2431,6 +2509,7 @@
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
   --radius-control: 28px;
   --radius-surface: 16px;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
 
@@ -2439,7 +2518,7 @@
   /* No frame around a group (rule 2): a tray is the place, and only a control that is off keeps an edge. */
   --tray-shade: inset 0 0 0 0 transparent;
   /* Fields and tracks sit in wells. Blocks stay on paper. */
-  --cut: light-dark(var(--flat-well-ground), var(--surface-1));
+  --cut: var(--flat-cut);
   --field: var(--cut);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--surface-1);
@@ -2618,7 +2697,6 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
   --status-done-mark: var(--fg-muted);
@@ -2812,7 +2890,6 @@
   --danger: var(--matte-bad);
   --info: var(--matte-info);
   --status-warning-mark: var(--matte-status-warning-mark);
-  --status-warning-edge: var(--matte-status-warning-edge);
   --status-warning-fill: var(--matte-status-warning-fill);
   --status-success-mark: var(--matte-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -2872,6 +2949,7 @@
   /* Concentric corners, and the shadcn radius when the host has one: 22 paper, 18 popover, 10 control, 6 chip, 7 check. Inner = outer less the gap. A control sits 12px in from the 22px paper, a chip 16px, a well 8px. */
   --radius-control: var(--radius, 10px);
   --radius-surface: calc(var(--radius, 10px) + 12px);
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
   --matte-r-popover: 18px;
@@ -3131,7 +3209,6 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
-  --status-warning-edge: var(--device-status-warning-edge);
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3187,6 +3264,7 @@
   --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
 
   --field: var(--device-field);
+  --raised: var(--device-raised);
   --field-ink: var(--device-field-ink);
   --field-ink-subtle: var(--device-field-ink-subtle);
   --field-line: var(--device-field-line);
@@ -3233,6 +3311,7 @@
      size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. */
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-plate);
   --radius-key: 0.7em;
   --radius-chip: 0.4em;
@@ -3350,7 +3429,6 @@
   --warning: var(--plain-warning);
   --info: var(--plain-info);
   --status-warning-mark: var(--plain-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3388,6 +3466,7 @@
   /* Square, as a page is: the Customize shapes still override it. */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -3456,17 +3535,22 @@
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
   --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
   --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
-  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. No ramp is set (--data-seq-1
-     to 4 are Flat's alone), so a part mixes its one hue as it always has. */
+  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. */
   --data-sky: var(--data-teal);
   --data-sky-text: var(--data-teal-text);
   --data-sky-tint: var(--data-teal-tint);
-  --data-bubblegum: var(--data-rose);
-  --data-bubblegum-text: var(--data-rose-text);
-  --data-bubblegum-tint: var(--data-rose-tint);
+  /* A crew's four (sky, violet, bubblegum, amber) each take their own strength, so bubblegum is the full ink here. */
+  --data-bubblegum: var(--data-blue);
+  --data-bubblegum-text: var(--data-blue-text);
+  --data-bubblegum-tint: var(--data-blue-tint);
   --data-sun: var(--data-amber);
   --data-sun-text: var(--data-amber-text);
   --data-sun-tint: var(--data-amber-tint);
+  /* The sequential steps (a heatmap, a cohort grid): the same four strengths, palest first. */
+  --data-seq-1: var(--data-violet);
+  --data-seq-2: var(--data-teal);
+  --data-seq-3: var(--data-amber);
+  --data-seq-4: var(--data-blue);
 }
 
 /* Blue 4, pink and monochrome on a Plain element: restated after Plain, so on <html> with both attributes the accent
@@ -3546,7 +3630,6 @@
   --danger: var(--rack-danger);
   --info: var(--rack-info);
   --status-warning-mark: var(--rack-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3617,10 +3700,12 @@
   /* A dense grotesque, Inter, for a screen full of small values, unless a face is chosen. */
   --font-sans: var(--font-choice, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   /* Rack opens square: 2px controls in 6px panels (a Customize shape still overrides it). */
-  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. */
+  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. The other worlds
+     say 999px for themselves, so one drawn inside a Rack page keeps its rounds. */
   --radius-pill: 2px;
   /* Rack casts no soft shadow: what floats is held by a 1px line. */
   --shadow-float: 0 0 0 1px var(--line-strong);
+  --shadow-modal: 0 0 0 1px var(--line-strong);
   --shadow-tooltip: 0 0 0 1px var(--line-control);
   --radius-control: 2px;
   --radius-surface: 6px;
@@ -3736,7 +3821,6 @@
   --danger: var(--heat-danger);
   --info: var(--heat-info);
   --status-warning-mark: var(--heat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3748,7 +3832,6 @@
   --status-info-fill: var(--heat-status-info-fill);
   --needs-fill: var(--heat-needs-fill);
   --needs-ink: var(--heat-needs-ink);
-  --needs-mark: var(--heat-needs-mark);
   --data-blue: var(--heat-data-blue);
   --data-blue-text: var(--heat-data-blue-text);
   --data-amber: var(--heat-data-amber);
@@ -3815,6 +3898,7 @@
   /* Heat is square: every corner 0, as a cut sheet of metal (a Customize shape still overrides it). */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -4139,6 +4223,7 @@ textarea { border-radius: var(--radius-control); }
     --surface-1: var(--device-body-surface-1);
     --surface-2: var(--device-body-surface-2);
     --surface-3: var(--device-body-surface-3);
+    --raised: var(--device-body-raised);
     --line: var(--device-body-line);
     --line-strong: var(--device-body-line-strong);
   }
@@ -4163,7 +4248,7 @@ textarea { border-radius: var(--radius-control); }
   [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
   :is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
     --block: var(--surface-3);
-    --cut: light-dark(var(--flat-well-ground), var(--surface-3));
+    --cut: var(--flat-cut-raised);
     --slot: var(--cut);
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
   }
@@ -4378,6 +4463,13 @@ textarea { border-radius: var(--radius-control); }
   /* On a thing already filled with the amber the slab is cream. */
   :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
 
+  /* Heat's charts have no blue: inside one the first data hue is the ink, cream at night and ink by day. The token keeps
+     its hue for everything else, where ink by day would read as the accent's words (R6). */
+  :where([data-material="heat"] :is([data-chart], [data-plot]):not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    --data-blue: var(--fg);
+    --data-blue-text: var(--fg);
+  }
+
   /* Heat: the one big figure of a part is as wide as its value, from 75% of Saira's width at the start of the range to 125%
      at the end. --climb is that share, 0 to 1. The widest figure (data-widest) is laid out unseen in the same cell, so
      nothing beside it moves. --climb-em is the widest figure's width in ems: in an inline-size container the figure is set
@@ -4502,9 +4594,6 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
   --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
   --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
-  --flat-study-filters: light-dark(#e5e6eb,#28282e);
-  --flat-study-selected: light-dark(white,#494950);
-  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
   --flat-study-icon-shadow: rgb(0 0 0 / .13);
   --flat-study-folder-shadow: rgb(0 95 255 / .16);
   --flat-study-note-1: #ff6138;
@@ -4515,22 +4604,10 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-note-6: #248aff;
   --flat-study-note-7: #685eff;
   --flat-study-note-8: #af59ee;
-  --flat-study-ground: light-dark(var(--flat-ground), #121214);
-  --flat-study-paper: light-dark(#fff, #202023);
   --flat-frost: color-mix(in oklab, var(--flat-study-paper) 74%, transparent);
-  --flat-study-well: light-dark(var(--flat-well-ground), #303035);
-  --flat-study-ink: light-dark(#202024, #f8f8fa);
-  --flat-study-muted: light-dark(#595a61, #bcbcc4);
-  --flat-study-progress: light-dark(#1364db, #72aeff);
-  --flat-study-track: light-dark(#d5d7de, #505057);
   --flat-study-thumb: linear-gradient(white, #f2f3f6);
-  /* The light that follows the finger (below). By day a white light cannot be seen on white glass, so it is a cool
-     one; the blue glass takes white in both themes. */
-  --flat-light-rim: light-dark(rgb(40 108 240 / 62%), rgb(255 255 255 / 55%));
-  --flat-light-sheen: light-dark(rgb(40 108 240 / 7%), rgb(255 255 255 / 7%));
+  /* The light that follows the finger is white on the blue glass, day and night. */
   --flat-light-rim-on-blue: rgb(255 255 255 / 90%);
-  /* A card is a face of paper: by day any sheen across it reads as a patch of colour behind its words. */
-  --flat-light-sheen-card: light-dark(transparent, rgb(255 255 255 / 7%));
 }
 
 /* Depth's light that follows the finger (motion/light.tsx draws the layer and writes --lit-x, --lit-y and --lit-on).
@@ -4607,6 +4684,66 @@ textarea { border-radius: var(--radius-control); }
 }
 [data-material="plain"] [data-from] + [data-from="user"] {
   margin-top: -1rem;
+}
+/* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
+   initials side by side, one short space apart, so they read as one line of people. A presence mark stands at the foot of
+   its own letters; on a photo it keeps its corner, with the photo cut 2px round it. */
+[data-material="plain"] [data-depth-part="avatar"],
+[data-material="plain"] [data-depth-part="avatar"] > span,
+[data-material="plain"] [data-avatar-edge],
+[data-material="plain"] [data-avatar-group] > span {
+  border-radius: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"] > span:not([data-avatar-dot]) {
+  background: none;
+  color: var(--fg-muted);
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-more] {
+  background: none;
+  box-shadow: none;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) [data-avatar-edge] {
+  box-shadow: none;
+}
+[data-material="plain"] [data-avatar-media] [data-avatar-edge] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-material="plain"] [data-depth-part="avatar"] .matter-trim {
+  padding-right: 0;
+}
+[data-material="plain"] [data-avatar-group] {
+  gap: 0.5rem;
+}
+[data-material="plain"] [data-avatar-group] > span {
+  margin-left: 0;
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-group] :is([data-depth-part="avatar"]:not([data-avatar-media]), [data-avatar-more]) {
+  width: max-content;
+  min-width: 0;
+  padding-inline: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) {
+  min-width: max-content;
+  grid-auto-flow: column;
+  align-content: center;
+  justify-content: center;
+  column-gap: 2px;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) > span {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+}
+[data-material="plain"] [data-depth-part="avatar"] > [data-avatar-dot] {
+  align-self: end;
+}
+[data-material="plain"] [data-avatar-media][data-avatar-status] > span:not([data-avatar-dot]) {
+  --cut: max(10px, 27.3%);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - var(--cut)) 100% no-repeat;
 }
 /* A run's bar is the work going on, so it takes the working blue. */
 [data-material="plain"] [data-hook="run-fill"] {

@@ -27,24 +27,31 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["shopify", "shopify-cart"],
   exports: ["createStorefront", "getProduct", "getProducts", "getCollection", "toProduct", "ShopifyCart", "useShopifyCart"],
-  usage: `import { createStorefront, getProduct } from "@/components/shopify";
+  usage: `import { useState } from "react";
+import { AddToCart, Cart, CartButton } from "@/components/cart";
+import { createStorefront } from "@/components/shopify";
 import { ShopifyCart, useShopifyCart } from "@/components/shopify-cart";
 
 // One client per store, with its public Storefront token (made for the browser; never the Admin API).
 export const storefront = createStorefront({ domain: "your-store.myshopify.com", token: "public-storefront-token" });
 
-// Anywhere, a Next.js server component included: Matter UI's Product, ready for ProductCard and OptionPicker.
-const product = await getProduct(storefront, "red-sun");
+// The cart lives in Shopify, and Check out goes to Shopify's hosted checkout.
+function Shop() {
+  const cart = useShopifyCart();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <CartButton count={cart.count} onClick={() => setOpen(true)} />
+      {/* getProduct(storefront, handle) gives you the product and its variants; use a real variant id. */}
+      <AddToCart onAdd={() => cart.add({ variantId: "gid://shopify/ProductVariant/1", title: "Red sun", price: { amount: "90.0", currencyCode: "EUR" } })} />
+      <Cart open={open} onOpenChange={setOpen} cart={cart} />
+    </>
+  );
+}
 
-// The cart lives in Shopify. Wrap the app once…
 <ShopifyCart storefront={storefront}>
-  <App />
-</ShopifyCart>
-
-// …and use it where you used useCartState. Check out goes to Shopify's hosted checkout.
-const cart = useShopifyCart();
-<Cart open={open} onOpenChange={setOpen} cart={cart} />
-<AddToCart onAdd={() => cart.add({ variantId: variant.id, title: product.title, price: variant.price })} />`,
+  <Shop />
+</ShopifyCart>`,
   use: [
     "A store on Shopify, built with your own React (Vite, Next.js or anything else) and Matter UI's parts, without Hydrogen.",
     "Products and collections into ProductCard, OptionPicker and the product and collection blocks: what getProduct returns goes straight in.",

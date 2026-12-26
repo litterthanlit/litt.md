@@ -294,7 +294,7 @@ const CALLS: Record<PressCallId, Call> = {
     pick: "right",
   },
   2: {
-    why: "Green, amber and a blue tint make four colours mean status. Under Press only: success and warning go, danger stays, and the word always says it.",
+    why: "Green, amber and a blue tint make four colors mean status. Under Press only: success and warning go, danger stays, and the word always says it.",
     recommend: "Recommend: yes",
     left: today(() => <Statuses />),
     right: { label: "Proposal", call: "ink-status", render: () => <Statuses /> },
