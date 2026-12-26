@@ -60,7 +60,7 @@ export function HomeHeadline({ world }: { world: Material }) {
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-4 pb-3 sm:gap-y-8 sm:pt-12 sm:pb-14 lg:pt-14 lg:pb-20">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-4 pt-8 pb-16 sm:gap-y-8 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-32">
       {/* Pause stands on the headline's line where there is room. On a phone it takes the room beside the part, and between
           the two it sits above the line's end, so it never takes a row of its own. */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-lg:[&>button]:absolute max-lg:[&>button]:right-0 max-sm:[&>button]:top-4 sm:max-lg:[&>button]:-top-8">

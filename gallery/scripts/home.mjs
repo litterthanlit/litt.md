@@ -8,7 +8,7 @@
  * It fails when:
  * - the headline does not say every part has a world view, its part does not change, moves what is round it, or changes
  *   again after a press, under Pause or under reduced motion; the large tile does not show each world's own scene,
- * - the home page's first screen shows no part that can be pressed, a change
+ * - the home page's first screen shows no part that can be pressed, or none of the wall, a change
  *   of world moves the wall or the scroll, the names list does not filter as you type or open the first match with
  *   Enter, a tile far off screen still runs, or a phone scrolls sideways,
  * - a part on the wall is cut off or spills from its tile, in any world, at 100% or 200% text, the Button tile's buttons
@@ -243,9 +243,13 @@ for (const phone of [false, true]) {
   const row = pg.getByRole("group", { name: "World" });
   check(await row.getByRole("button").count() === WORLD_COUNT && await row.getByRole("button", { name: "Matte" }).getAttribute("aria-pressed") === "true",
     `${where}, a first visit is in Matte, with every world in the row`);
-  const button = pg.locator('[data-tile="scene"] button').last();
-  await button.waitFor();
-  check(await button.evaluate((el) => el.getBoundingClientRect().top < innerHeight), `${where}, the first screen holds a part to press`);
+  /* The hero stands in open space, so the large tile's buttons may start under the fold. The headline's part is there to
+     press on every screen; a desktop also shows the Button tile's whole, and a phone the top of the large tile. */
+  const whole = (el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; };
+  await pg.locator('[data-tile="scene"] button').last().waitFor();
+  check(await pg.locator("[data-headline-part] [data-body]").first().evaluate(whole), `${where}, the first screen holds the headline's part to press`);
+  if (phone) check(await pg.locator('[data-tile="scene"]').first().evaluate((el) => el.getBoundingClientRect().top < innerHeight * 0.75), `${where}, the large tile starts on the first screen`);
+  else check(await pg.locator('[data-tile="button"] button').first().evaluate(whole), `${where}, the first screen holds a part on the wall to press`);
   /* In a short window the last tile is far below. */
   const short = await open("systems", { phone });
   await short.pg.setViewportSize({ width: phone ? 390 : 1280, height: 400 });
