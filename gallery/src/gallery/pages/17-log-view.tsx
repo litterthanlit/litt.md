@@ -10,7 +10,7 @@ export const meta: PageMeta = {
   group: "Data",
   verbs: ["watch"],
   summary:
-    "The lines a build or a deploy writes as it runs, on the code block's quiet surface: numbered, timed, with warnings and errors marked in their status color and in words. It follows the newest line while you are at the bottom; scroll up to read and it stays put, with a button that says how many lines came since. Nothing moves on its own.",
+    "The lines a build or a deploy writes as it runs, on the code block's quiet surface: numbered, timed, with warnings and errors with a mark in their status color and the word before the line. It follows the newest line while you are at the bottom; scroll up to read and it stays put, with a button that says how many lines came since. Nothing moves on its own.",
   tiers: [],
 };
 
@@ -19,7 +19,7 @@ export const docs: PageDocs = {
   exports: ["LogView"],
   usage: `import { LogView } from "@/components/log-view";
 
-// Append to lines as the run writes. Warnings and errors take their color, an alert mark and a hidden word.
+// Append to lines as the run writes. Warnings and errors get a mark in their color and start with the word.
 <LogView
   label="Deploy log"
   wrap
@@ -45,7 +45,7 @@ export const docs: PageDocs = {
   ],
   a11y: [
     "The lines are a region named by the label and a Tab stop, so a keyboard can scroll them.",
-    "A warning or an error starts with a hidden \"Warning:\" or \"Error:\", and has an alert mark: color is never the only signal.",
+    "A warning or an error starts with \"Warning:\" or \"Error:\" and has an alert mark, so color is never the only signal. A line that already starts with the word does not get it twice, and Copy leaves it out.",
     "Line numbers are hidden from screen readers and are not copied or selected.",
     "New lines are not read out one by one. Say how the run ended in a status of your own, such as a Progress or a Toast.",
     "Under reduced motion the jump back to the newest line is instant.",
@@ -198,10 +198,10 @@ export default function LogViewPage() {
             title: "A card as it offloads",
             code: "OffloadDemo",
             caption:
-              "Press Replay and the lines arrive unevenly, as a real copy writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and a hidden word, and the last line says the card is safe to format in its own words.",
+              "Press Replay and the lines arrive unevenly, as a real copy writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and starts with the word, and the last line says the card is safe to format in its own words.",
           },
         }}
-        caption="Press Replay and the lines arrive unevenly, as a real build writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and a hidden word, and the last line says the build is live in its own words."
+        caption="Press Replay and the lines arrive unevenly, as a real build writes them, and the view follows the newest. Scroll up while it runs: it stays where you are, and a button says how many lines came since; press it to go back to the newest and follow again. The warning has an alert mark and starts with the word, and the last line says the build is live in its own words."
       >
         <BuildDemo key={run} live={run > 0} />
       </Stage>
@@ -215,10 +215,10 @@ export default function LogViewPage() {
             title: "A stopped export, wrapped",
             code: "StoppedDemo",
             caption:
-              "Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors start with a hidden “Error:” and an alert mark, so nothing rests on the ink alone. The view is as tall as its lines, so nothing scrolls.",
+              "Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors have an alert mark and start with “Error:”, so nothing rests on the mark alone. The view is as tall as its lines, so nothing scrolls.",
           },
         }}
-        caption="Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors have an alert mark and start with a hidden “Error:”, so a screen reader hears what the mark says. The view is as tall as its lines, so nothing scrolls."
+        caption="Long lines wrap instead of scrolling sideways, and the line numbers are off. Errors have an alert mark and start with “Error:”, so nothing rests on the mark alone. The view is as tall as its lines, so nothing scrolls."
       >
         <FailedDemo />
       </Stage>

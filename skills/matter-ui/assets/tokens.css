@@ -766,7 +766,6 @@
   --matte-bad: #c81e2b;
   --matte-info: #0957fd;
   --matte-status-warning-mark: #FFB224;
-  --matte-status-warning-edge: #B57A00; /* a thin darker edge, so the yellow shows on white and on the ground (3:1) */
   --matte-status-warning-fill: #FFF1C2;
   --matte-status-success-mark: #10A06C;
   --matte-status-success-fill: #E2F4EC;
@@ -858,7 +857,6 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: transparent;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #127d48;
   --status-done-mark: var(--status-success-mark);
@@ -1432,7 +1430,6 @@
   --matte-bad: #f2566b;
   --matte-info: #6b9bff;
   --matte-status-warning-mark: #FFB224;
-  --matte-status-warning-edge: transparent;
   --matte-status-warning-fill: #3A2E0C;
   --matte-status-success-mark: #3EC58F;
   --matte-status-success-fill: #0E2B21;
@@ -1511,7 +1508,6 @@
   --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #5aa8f4;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: transparent;
   --status-warning-fill: #3A2E0C;
   --status-success-mark: #3DD68C;
   --status-done-mark: var(--status-success-mark);
@@ -2034,7 +2030,6 @@
     --matte-bad: #f2566b;
     --matte-info: #6b9bff;
     --matte-status-warning-mark: #FFB224;
-    --matte-status-warning-edge: transparent;
     --matte-status-warning-fill: #3A2E0C;
     --matte-status-success-mark: #3EC58F;
     --matte-status-success-fill: #0E2B21;
@@ -2113,7 +2108,6 @@
     --danger-fg: #0a0908; /* words on the one danger fill, a destructive dialog's confirm (R7) */
     --info: #5aa8f4;
     --status-warning-mark: #FFB224;
-    --status-warning-edge: transparent;
     --status-warning-fill: #3A2E0C;
     --status-success-mark: #3DD68C;
     --status-done-mark: var(--status-success-mark);
@@ -2339,7 +2333,6 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
   --status-done-mark: var(--fg-muted);
@@ -2555,7 +2548,6 @@
   --warning: var(--flat-warning);
   --info: var(--flat-info);
   --status-warning-mark: var(--flat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
   --status-done-mark: var(--fg-muted);
@@ -2749,7 +2741,6 @@
   --danger: var(--matte-bad);
   --info: var(--matte-info);
   --status-warning-mark: var(--matte-status-warning-mark);
-  --status-warning-edge: var(--matte-status-warning-edge);
   --status-warning-fill: var(--matte-status-warning-fill);
   --status-success-mark: var(--matte-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3069,7 +3060,6 @@
   --danger: var(--device-danger);
   --info: var(--device-info);
   --status-warning-mark: var(--device-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--device-status-warning-fill);
   --status-success-mark: var(--device-status-success-mark);
   --status-done-mark: var(--fg-muted);
@@ -3291,7 +3281,6 @@
   --warning: var(--plain-warning);
   --info: var(--plain-info);
   --status-warning-mark: var(--plain-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--plain-status-warning-fill);
   --status-success-mark: var(--plain-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3493,7 +3482,6 @@
   --danger: var(--rack-danger);
   --info: var(--rack-info);
   --status-warning-mark: var(--rack-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--rack-status-warning-fill);
   --status-success-mark: var(--rack-status-success-mark);
   --status-done-mark: var(--status-success-mark);
@@ -3685,7 +3673,6 @@
   --danger: var(--heat-danger);
   --info: var(--heat-info);
   --status-warning-mark: var(--heat-status-warning-mark);
-  --status-warning-edge: transparent;
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
   --status-done-mark: var(--fg-muted);

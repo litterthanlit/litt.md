@@ -16,6 +16,7 @@ import type { DeploymentBodyProps } from "@/blocks/deployment";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
 import { StatusIcon, WarningIcon } from "@/components/icons";
+import { levelWord } from "@/components/log-view";
 import { BAR, IDLE, PIECE } from "./context-meter";
 import { Tray } from "./tag";
 
@@ -136,7 +137,7 @@ function Log({ lines }: Pick<DeploymentBodyProps, "lines">) {
                 {line.level === "error" ? <StatusIcon status="failed" size={12} aria-hidden="true" className="text-danger-mark" /> : line.level === "warn" ? <WarningIcon size={12} className="text-warning-mark" /> : null}
               </span>
               <span className="min-w-0">
-                {(line.level === "warn" || line.level === "error") && <span className="sr-only">{line.level === "warn" ? "Warning: " : "Error: "}</span>}
+                {levelWord(line)}
                 {line.text}
               </span>
             </li>
