@@ -3,7 +3,7 @@
  *
  * - Screen & hairlines: path breadcrumb along the top, file list with a gliding cobalt screen-blue selection bar
  *   (`bg-select text-select-ink`), and a footer of tactile 2px-skirt micro-keycaps (`↑`, `↓`, `space`) beside a
- *   quiet tabular readout and signal lamp. Nothing floats as a sheet: path, list, preview pane, and footer are
+ *   quiet tabular readout. Nothing here plays audio, so there is no play counter, lamp or playhead. Nothing floats as a sheet: path, list, preview pane, and footer are
  *   regions of one crisp screen parted only by 1px hairlines.
  * - Dual-layer highlight bar: the selection overlay renders a second copy of the rows in white on screen-blue,
  *   clipped to the selected row via `clip-path`, so text flips crisp white cleanly as the bar glides.
@@ -21,7 +21,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { useMotionDial } from "@/motion";
+import { lastInput, useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { ArrowDownIcon, ArrowUpIcon } from "./icons";
 
@@ -34,8 +34,6 @@ export type FileItem = {
   icon?: ReactNode;
   /** Quiet right-aligned detail (duration, diff stats, date). Fades cleanly when Quick Look opens on desktop. */
   meta?: string;
-  /** Optional playback length in seconds (for audio takes, shown beside the red lamp in the footer). */
-  lengthSec?: number;
 };
 
 /** Status override shown in the footer readout (e.g. `{ text: "Approved", detail: "button.tsx" }`). */
@@ -76,12 +74,6 @@ function hashSeed(n: number, salt: number) {
   return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Format seconds as `m:ss`. */
-function formatClock(seconds: number) {
-  const s = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
 /** Compact 5-bar waveform icon for audio takes, seeded from a numeric key. */
 export function WaveformGlyph({ seed }: { seed: number }) {
   const d = [2.5, 5.25, 8, 10.75, 13.5]
@@ -101,21 +93,17 @@ export function WaveformGlyph({ seed }: { seed: number }) {
   );
 }
 
-/** Monochrome waveform Quick Look preview with a thin signal-red playhead, matching Device's recorder study. */
+/** Monochrome waveform Quick Look preview, matching Device's recorder study. */
 export function WaveformPreview({
   seed,
   name,
   spec,
-  playhead = 0.14,
 }: {
   seed: number;
   name: string;
   spec: string;
-  /** Playhead position along the waveform (0 to 1). */
-  playhead?: number;
 }) {
   const bars = 42;
-  const clamped = Math.min(0.98, Math.max(0.02, playhead));
   return (
     <div className="grid min-w-0 content-center gap-3 p-5">
       <div className="relative h-14 w-full min-w-0">
@@ -124,7 +112,6 @@ export function WaveformPreview({
             const norm = i / (bars - 1);
             const env = Math.sin(norm * Math.PI) * 0.72 + 0.28;
             const amp = (3 + hashSeed(seed, i + 17) * 20) * env;
-            const past = norm <= clamped;
             return (
               <line
                 key={i}
@@ -135,16 +122,11 @@ export function WaveformPreview({
                 stroke="currentColor"
                 strokeWidth="1.6"
                 strokeLinecap="round"
-                className={past ? "text-fg" : "text-fg-subtle opacity-45"}
+                className="text-fg"
               />
             );
           })}
         </svg>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-signal"
-          style={{ left: `${clamped * 100}%` }}
-        />
       </div>
       <div className="grid min-w-0 gap-1">
         <span className="truncate text-small font-title text-fg">{name}</span>
@@ -337,7 +319,6 @@ export function FileBrowser<T extends FileItem>({
   };
 
   const countText = `${total} ${total === 1 ? noun : `${noun}s`}`;
-  const isPlayingTake = previewing && !!selected?.lengthSec;
 
   const content = (
     <div className="relative grid grid-cols-1 min-w-0 bg-transparent text-fg">
@@ -390,7 +371,7 @@ export function FileBrowser<T extends FileItem>({
                   aria-hidden="true"
                   className={
                     "pointer-events-none absolute inset-x-1 top-0 rounded-surface in-[[data-material=device]]:rounded-key bg-select shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] " +
-                    (reduced ? "" : "transition-[transform] duration-(--dur-responsive) ease-responsive")
+                    (reduced || lastInput() === "keyboard" ? "" : "transition-[transform] duration-(--dur-responsive) ease-responsive")
                   }
                   style={barStyle}
                 />
@@ -472,23 +453,10 @@ export function FileBrowser<T extends FileItem>({
         </div>
 
         <p aria-live="polite" className="flex min-w-0 items-center gap-2 text-caption tabular-nums text-fg-subtle">
-          <span
-            aria-hidden="true"
-            data-part="light"
-            className={
-              "inline-block size-2 shrink-0 rounded-pill forced-colors:border " +
-              (isPlayingTake || previewing ? "bg-signal shadow-[0_0_6px_var(--signal)]" : "bg-lamp-off shadow-(--lamp-recess)")
-            }
-          />
           {status ? (
             <span className="truncate">
               <span className="font-title text-fg">{status.text}</span>
               {status.detail && <span className="text-fg-subtle"> {status.detail}</span>}
-            </span>
-          ) : isPlayingTake ? (
-            <span className="whitespace-nowrap">
-              <span className="font-title text-fg">0:00</span>
-              <span className="text-fg-subtle"> / {formatClock(selected!.lengthSec!)}</span>
             </span>
           ) : (
             <span className="truncate">{previewing ? `Preview · ${selected?.name ?? ""}` : countText}</span>

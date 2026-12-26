@@ -152,7 +152,7 @@ export const MATERIALS: readonly MaterialInfo[] = [
     hero: "agent",
     foundations: {
       color: "Monochrome: a #fafafa page by day and #0a0a0a at night, one metal body on it (#eceef1 to #dadde2 by day, #36383d to #282a2e at night), 1px hairlines and ink primary keys. Three disciplined signals: cobalt blue for selection bars and focus rings; red for REC, playhead and danger; orange strictly for small hardware hold lamps, never a key's fill, a link or any text. No data hues: a chart is the ink at three levels.",
-      type: "All Geist across headings, copy, controls, shortcuts and hardware readouts, with Geist Mono reserved strictly for code blocks and diffs, in the three role weights. Engraved uppercase legends appear only under hardware wells.",
+      type: "All Geist across headings, copy, controls, shortcuts and hardware readouts, with Geist Mono reserved strictly for code blocks and diffs, in the three role weights. Legends are written in normal letters.",
       light: "One body of material, lit from the top: light by day and dark at night. Keys stand on 2px skirts and wells are cut into it. What floats is a plate of the same body with a lift. There is no inner screen.",
       shape: "Concentric radii: controls 4px, surfaces 8px, wells and plates nested cleanly so rims and keys stay aligned. Lamps, caps and the click-wheel dial are round.",
       motion: "Things are mechanisms. A set switches on in place in steps, as a display's segments light; an overlay switches on where it stands. Nothing fades or travels.",

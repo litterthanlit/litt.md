@@ -1495,7 +1495,7 @@ const COPY = {
   },
   "event-tape": {
     title: "Event tape",
-    description: "A frameless Device chronological command and agent event log parted by 1px hairlines, with inline kind filters, cobalt keyboard selection, expandable Geist Mono receipts with gate approval, micro-keycaps, and a status readout.",
+    description: "A Device event log on tape: frames with a status mark and word run past a red read head, and the one under it is said below with its Approve write or Output key. Device's own scope control and keys.",
     docs: "Needs data-material=\"device\" on <html>. Import EventTape from components/matter/event-tape.",
   },
   "context-meter": {
@@ -1510,7 +1510,7 @@ const COPY = {
   },
   "memory-bank": {
     title: "Memory bank",
-    description: "A frameless Device persistent agent memory and workspace rules cartridge list with scope filter tabs, cobalt keyboard selection, recessed review lamps, Confirm/Pin/Mute/Forget/Undo keys, and a slot count.",
+    description: "A Device list of the rules an agent keeps: a count in words, a scope control, and one row per memory with the one waiting for review on top and its Confirm and Forget keys. The other rows show Pin, Mute and Forget when pointed at or focused.",
     docs: "Needs data-material=\"device\" on <html>. Import MemoryBank from components/matter/memory-bank.",
   },
   projects: {
@@ -2251,6 +2251,19 @@ function validateItem(item) {
   return errs;
 }
 
+/** Every light-dark() an item would ship, by file or CSS rule. Nothing that ships may use it: it follows color-scheme, which an installed app does not set. */
+function lightDarkUses(item) {
+  const uses = (item.files ?? []).filter((f) => /light-dark\(/i.test(f.content ?? "")).map((f) => f.path);
+  const walk = (obj, trail) => {
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === "object") walk(v, [...trail, k]);
+      else if (/light-dark\(/i.test(`${k} ${v}`)) uses.push([...trail, k].join(" "));
+    }
+  };
+  walk({ cssVars: item.cssVars ?? {}, css: item.css ?? {} }, []);
+  return uses;
+}
+
 /** shadcn's own zod schema, when the package can be found (SHADCN_PKG, or `shadcn` next to the gallery). */
 async function loadShadcnSchema() {
   const candidates = [];
@@ -2605,6 +2618,15 @@ async function main() {
   const { items, targets, transformed } = built;
   const worlds = await loadWorlds();
   const worldItems = buildWorlds(worlds, built);
+  /* Before the versions, so this is what a person reads first: adding a changelog bullet would not help. */
+  const lightDark = [...items, ...worldItems.flatMap((w) => w.items)].flatMap((i) => lightDarkUses(i).map((use) => `${i.name}: ${use}`));
+  if (lightDark.length) {
+    console.error(`gen-registry: ${lightDark.length} shipped place${lightDark.length === 1 ? " uses" : "s use"} light-dark():`);
+    for (const e of lightDark) console.error(`  - ${e}`);
+    console.error("  light-dark() follows color-scheme, which an installed app does not set, so there the color stays on its day value or is lost at night.");
+    console.error("  Give the color a token in tokens.css, with its day value in :root and its night value in both dark blocks, and read the token.");
+    process.exit(1);
+  }
   const versioned = versionItems([...items, ...worldItems.flatMap((w) => w.items)]);
   if (versioned.errs.length) {
     console.error(`gen-registry: ${versioned.errs.length} version problem${versioned.errs.length === 1 ? "" : "s"}:`);

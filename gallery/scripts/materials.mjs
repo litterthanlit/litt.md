@@ -7,7 +7,7 @@
  *
  *   npm run build && npm run test:materials
  *   node scripts/materials.mjs --pages device/button,device/tag
- *   node scripts/materials.mjs --self-test     injects 14 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
+ *   node scripts/materials.mjs --self-test     injects 25 material breaks across Device, Flat, Heat, Rack and Press, fails if missed
  *
  * It fails when, anywhere on a Device page:
  * - an element carries a data-part kind that is not one of Device's (KINDS, after matter-principles.md, Device's materials,
@@ -24,7 +24,14 @@
  *   well's, outside keys, caps, buttons, lamps, tape, fields, the current item
  *   and Progress's tape window. A part that needs a ground takes one well,
  * - any other colour shows: a data hue, green or amber. The body's greys and the ink are fine; so are red (REC, the
- *   playhead, a fault) and the one blue on the screen (selection on glass, --select), within 0.03 in OKLab,
+ *   playhead, a fault) and the one blue on the screen (selection on glass, --select), within 0.03 in OKLab.
+ *   One more, by Nick's decision, kept in tokens.css beside the tokens: 'The four state marks are the only colour a state
+ *   gets (Nick, "all yes"): yellow waits on you, blue works, green is done, red failed. Yellow cannot hold 3:1 on the body
+ *   by itself, so it carries a darker edge.' So a status mark may show exactly those tokens (STATE_TOKENS): an element
+ *   in [data-status-mark], at most 24px each way, that holds no words. A word, a fill, a larger mark, a mark in any
+ *   other blue, green or yellow, and one of these colours on anything that is not a status mark still fail.
+ *   Two marks Nick picked by name are let through by their own hook (PICKED_MARKS): the presence dot on a face, green
+ *   online and yellow away, and the green check an agent's mark turns into when it is done, up to 48px,
  * - a stage's ground is not the plate: every component stage (section[data-arrive=stage] > its box), every study stage
  *   below them (Anatomy, States and Replay, [data-stage=study], plans/audits/device.md, finding 4) and every wall tile
  *   (data-tile) in #device/components is data-part="plate" and paints --plate-face.
@@ -90,6 +97,16 @@ export const FLAT_KINDS = ["ground", "paper", "pill", "circle", "bubble", "ink",
 /** Press's data-part kinds (plans/024, Press, phase 1). */
 export const PRESS_KINDS = ["surface", "tray", "cut", "block", "plate", "slot", "fill", "cap", "notch", "mark", "glass", "lettering"];
 
+/** The state colours Nick approved for Device's small status marks (tokens.css, "The four state marks"). Red needs no entry: the rule has always let it be. */
+export const STATE_TOKENS = ["--status-info-mark", "--status-success-mark", "--status-warning-mark"];
+
+/** The two coloured marks Nick picked for Device by name (25 December 2026). Each is one hook, one colour and its largest size in px. */
+export const PICKED_MARKS = [
+  { hook: '[data-avatar-dot="online"]', token: "--status-success-mark", most: 12 },
+  { hook: '[data-avatar-dot="away"]', token: "--status-warning-mark", most: 12 },
+  { hook: '[data-body="device"][data-agent][data-state="done"]', token: "--status-success-mark", most: 48 },
+];
+
 /** Breaks not fixed yet, as "page · theme · rule · what": printed, never failing, and failing once gone. */
 const KNOWN = [];
 
@@ -124,7 +141,7 @@ const server = http.createServer((req, res) => {
 const base = `http://localhost:${server.address().port}/index.html`;
 
 /** Runs in the page: every break of the rule, as [rule, what] pairs. */
-function read([KINDS, world, route, theme]) {
+function read([KINDS, world, route, theme, STATE_TOKENS, PICKED_MARKS]) {
   /* sRGB to OKLab/OKLCH, through a canvas so any CSS colour (oklch, color-mix results, named) parses. */
   const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const cache = new Map();
@@ -150,6 +167,18 @@ function read([KINDS, world, route, theme]) {
   const root = getComputedStyle(document.documentElement);
   const tok = (n) => root.getPropertyValue(n).trim();
   const select = tok("--select") ? lab(rgba(tok("--select"))) : null;
+  /* Nick's state colours, on a small status mark that holds no words. */
+  const states = STATE_TOKENS.map((n) => tok(n)).filter(Boolean).map((c) => rgba(c).join());
+  const stateMark = (el, what, c) => {
+    if (what === "text") return false;
+    const colour = rgba(c).join();
+    const holds = (mark, most) => {
+      if (!mark || mark.textContent.trim()) return false;
+      const r = mark.getBoundingClientRect();
+      return r.width <= most && r.height <= most;
+    };
+    return (states.includes(colour) && holds(el.closest("[data-status-mark]"), 24)) || PICKED_MARKS.some((p) => rgba(tok(p.token)).join() === colour && holds(el.closest(p.hook), p.most));
+  };
   const near = (a, b) => b && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.03;
   /** "grey", "red", "orange", "select" or "hue". */
   const kind = (c) => {
@@ -367,7 +396,7 @@ function read([KINDS, world, route, theme]) {
     for (const [what, c] of found) {
       const k = kind(c);
       if (k === "orange" && !lamp) add("orange", `the accent as ${what} (${c}) on ${name(el)}`);
-      if (k === "hue") add("hue", `a colour outside the rule as ${what} (${c}) on ${name(el)}`);
+      if (k === "hue" && !stateMark(el, what, c)) add("hue", `a colour outside the rule as ${what} (${c}) on ${name(el)}`);
     }
   }
 
@@ -417,7 +446,7 @@ async function check(route, theme, mutate) {
     await pg.waitForTimeout(150);
     if (mutate) await pg.evaluate(mutate);
     const w = worldOf(route);
-    const rules = [w === "flat" ? FLAT_KINDS : w === "press" ? PRESS_KINDS : KINDS, w, route, theme];
+    const rules = [w === "flat" ? FLAT_KINDS : w === "press" ? PRESS_KINDS : KINDS, w, route, theme, STATE_TOKENS, PICKED_MARKS];
     const found = (await pg.evaluate(read, rules)).map(([rule, what]) => `${route} · ${theme} · ${rule} · ${what}`);
     /* The player: Home, then every take on its screen, stepped with the tape's keys as a person would. */
     const slider = pg.locator("[data-play-object] [role=slider][aria-label=Take]");
@@ -440,9 +469,22 @@ async function check(route, theme, mutate) {
 }
 
 if (selfTest) {
-  /* Fourteen breaks: Device's 8 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
+  /* Twenty-five breaks: Device's 8 checks on #device/button (the ground twice: a lead stage and an Anatomy stage), its state colours outside a small mark (five) and outside the two picked marks (six), Flat's 2 checks on #flat, Heat's 2 checks (radius & shadow)
      on #heat, Rack's cast-shadow check on #rack, and Press's 2 checks (outline & kind) on #press. */
   const [DEVICE, FLAT, HEAT, RACK, PRESS] = PAGES;
+  /** Puts empty square marks on the page, each [px, colour token, attributes], painted by a rule as a component's class paints. */
+  const picked = (marks) => `(() => {
+    for (const [px, token, attrs] of ${JSON.stringify(marks)}) {
+      const style = document.createElement("style");
+      const cls = "materials-self-test-" + px + token;
+      style.textContent = "." + cls + " { display: block; width: " + px + "px; height: " + px + "px; background: var(" + token + "); }";
+      const el = document.createElement("span");
+      el.className = cls;
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      document.head.append(style);
+      document.querySelector("main").prepend(el);
+    }
+  })()`;
   const breaks = [
     ["an orange primary key", "orange", () => {
       const b = document.createElement("button");
@@ -460,6 +502,32 @@ if (selfTest) {
       g.className = "materials-self-test-teal";
       document.querySelector("main").prepend(g);
     }],
+    /* The state colours are for small status marks alone (STATE_TOKENS): each of these is one step outside that. */
+    ...[
+      ["a status mark with a word in the approved blue", "color: var(--status-info-mark)", true, "Running"],
+      ["a fill in the approved blue", "width: 120px; height: 40px; background: var(--status-info-mark)", false],
+      ["a status mark grown to a fill in the approved blue", "width: 120px; height: 40px; background: var(--status-info-mark)", true],
+      ["a status mark in an unapproved blue", "width: 8px; height: 8px; background: #3b82f6", true],
+      ["the approved blue on a dot that is no status mark", "width: 8px; height: 8px; background: var(--status-info-mark)", false],
+    ].map(([label, css, mark, words = ""]) => [label, "hue", `(() => {
+      const style = document.createElement("style");
+      style.textContent = ".materials-self-test-state { display: block; ${css} }";
+      const el = document.createElement("span");
+      el.className = "materials-self-test-state";
+      if (${mark}) el.setAttribute("data-status-mark", "");
+      el.textContent = "${words}";
+      document.head.append(style);
+      document.querySelector("main").prepend(el);
+    })()`]),
+    /* The two picked marks are let through as picked (PICKED_MARKS): each of these is one step outside that. */
+    ...[
+      ["a presence dot in the approved blue", 8, "--status-info-mark", { "data-avatar-dot": "online" }],
+      ["an online dot in the away yellow", 8, "--status-warning-mark", { "data-avatar-dot": "online" }],
+      ["a presence dot grown to a badge", 20, "--status-success-mark", { "data-avatar-dot": "online" }],
+      ["a green agent's mark that is still at work", 40, "--status-success-mark", { "data-body": "device", "data-agent": "oriel", "data-state": "working" }],
+      ["a done agent's mark in the approved blue", 40, "--status-info-mark", { "data-body": "device", "data-agent": "oriel", "data-state": "done" }],
+      ["a done agent's mark grown past 48px", 64, "--status-success-mark", { "data-body": "device", "data-agent": "oriel", "data-state": "done" }],
+    ].map(([label, px, token, attrs]) => [label, "hue", picked([[px, token, attrs]])]),
     ["a Press plate's kind", "kind", () => {
       const p = document.createElement("div");
       p.setAttribute("data-part", "raised-block");
@@ -536,6 +604,22 @@ if (selfTest) {
     if (clean.length) { console.error(`materials --self-test: ${page} is not clean to start with:\n  ${clean.join("\n  ")}`); process.exit(1); }
   }
   let missed = 0;
+  /* And the approved marks themselves are let through: a small dot in each state colour. */
+  const allowed = await check(DEVICE, "light", `for (const t of ${JSON.stringify(STATE_TOKENS)}) {
+    const el = document.createElement("span");
+    el.setAttribute("data-status-mark", "");
+    el.style.cssText = "display: block; width: 8px; height: 8px; background: var(" + t + ")";
+    document.querySelector("main").prepend(el);
+  }`);
+  if (allowed.length) missed++;
+  console.log(`${allowed.length ? "✗" : "✓"} self-test: a small status mark in Nick's state colours ${allowed.length ? `is stopped: ${allowed[0]}` : "is let through"}`);
+  const named = await check(DEVICE, "light", picked([
+    [8, "--status-success-mark", { "data-avatar-dot": "online" }],
+    [8, "--status-warning-mark", { "data-avatar-dot": "away" }],
+    [48, "--status-success-mark", { "data-body": "device", "data-agent": "oriel", "data-state": "done" }],
+  ]));
+  if (named.length) missed++;
+  console.log(`${named.length ? "✗" : "✓"} self-test: the presence dots and the agent's done check Nick picked ${named.length ? `are stopped: ${named[0]}` : "are let through"}`);
   for (const [label, rule, mutate, page] of breaks) {
     const found = await check(page, "light", mutate);
     const caught = found.some((f) => f.split(" · ")[2] === rule);
@@ -544,7 +628,7 @@ if (selfTest) {
   }
   await browser.close();
   server.close();
-  if (missed) { console.error(`\nmaterials --self-test: ${missed} injected break${missed === 1 ? "" : "s"} went unseen.`); process.exit(1); }
+  if (missed) { console.error(`\nmaterials --self-test: ${missed} injected break${missed === 1 ? "" : "s"} went unseen, or an approved mark was stopped.`); process.exit(1); }
   console.log(`\nmaterials --self-test: all ${breaks.length} injected breaks are caught.`);
   process.exit(0);
 }

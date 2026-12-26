@@ -1,39 +1,32 @@
 /**
- * Stat, the Device body (proposals/worlds.md, Bodies): the figure in seven segments on the body, the label engraved
- * above it.
+ * Stat, the Device body: a large plain figure straight on the body, its label over it and its change under it.
  *
- * - The tile is a panel, which in Device is the body itself. The label is engraved capitals (matter-legend) at the caption
- *   size. The figure is the Seven-segment part at the h1 size, which says its value in words to a screen reader; the unit
- *   is engraved beside it.
- * - Segments show the digits, a minus, a dot and a space. Any other value (a word, an element) is set as plain text, so
- *   the tile never shows a wrong number.
- * - A changed figure lights its new segments at once and the old ones fade like phosphor (Seven-segment's own motion);
- *   nothing moves on its own (R4).
+ * - No card and no engraving. The label is grey in sentence case, the figure large in the sans with tabular numbers, its
+ *   unit small and grey beside it. Grouped thousands, a sign and words all set the same way, so no value is cut in two.
+ *   Seven-segment digits are their own part, not a Stat.
+ * - A tile takes two rows of the group's grid (label, then the rest), so figures line up when one label runs to two
+ *   lines. A hairline parts a row of tiles from the one above (StatGroup's Device grid).
+ * - A changed figure is set at once; nothing moves on its own (R4).
  */
-import { SevenSegment } from "@/components/seven-segment";
 import type { StatBodyProps } from "@/components/stat";
 
-/** What seven segments can show. */
-const SEGMENTS = /^[0-9. -]+$/;
+/** A written value's number, and whatever unit follows it: "1,204", "−7" and "dBFS", "41" and "s". */
+const PARTS = /^([+−-]?\d(?:[\d.,]*\d)?)\s*(\D*)$/;
 
-/** Device: the figure on a panel. */
+/** Device: the figure on the body. */
 export function StatDeviceBody({ label, text, figure, change, mark, trend, className }: StatBodyProps) {
-  /* A formatted unit ("41s") splits into its digits for the segments and its suffix, engraved beside it. */
-  const [, digits = "", unit = ""] = /^([0-9. -]*[0-9.])\s*(.*)$/.exec(text) ?? [];
+  /* While fun mode counts, the figure is not yet the text: it is set as it comes. */
+  const [, number, unit] = (figure === text && PARTS.exec(text)) || [];
   return (
-    <div data-body="device" className={"matter-raised flex h-full min-w-0 flex-col gap-2 rounded-surface p-4 forced-colors:border @min-[48rem]:p-6 " + className}>
-      <dt className="matter-legend text-caption text-fg-subtle">{label}</dt>
-      <dd className="m-0 flex flex-1 flex-col gap-2">
-        <span className="flex items-end gap-2">
-          {digits && SEGMENTS.test(digits) ? (
-            <SevenSegment value={digits} className="[font-size:var(--type-h1-size)]" />
-          ) : (
-            <span className="font-mono text-h3 text-fg">{figure}</span>
-          )}
-          {unit && <span className="matter-legend text-caption text-fg-subtle">{unit}</span>}
+    <div data-body="device" className={"row-span-2 grid h-full min-w-0 grid-rows-subgrid gap-y-2 " + className}>
+      <dt className="text-body text-fg-muted">{label}</dt>
+      <dd className="m-0 flex min-w-0 flex-col gap-2">
+        <span className="min-w-0 text-figure-lg leading-10 tabular-nums wrap-anywhere text-fg [--type-figure-lg-size:2.25rem]">
+          {number ?? figure}
+          {unit && <span className={"text-h1 font-normal text-fg-muted " + (unit === "%" ? "ms-0.5" : "ms-1")}>{unit}</span>}
         </span>
         {change && (
-          <span className="inline-flex items-center gap-1.5 text-caption text-fg-subtle">
+          <span className="inline-flex items-center gap-2 text-small font-normal text-fg-muted">
             {mark}
             {change}
           </span>

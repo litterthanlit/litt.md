@@ -450,6 +450,52 @@ export function MenuRadioItem({
   );
 }
 
+/**
+ * A row that is set rather than chosen, for a control a body draws inside it: Left and Right (and the Page keys) step it,
+ * Home and End take it to its ends, and Up and Down leave it as they leave any row. Choosing it does nothing and the menu
+ * stays open. No wash lands on it, so the control shows its own focus (group-focus-visible/adjust).
+ */
+export function MenuAdjustItem({
+  label,
+  onStep,
+  children,
+}: {
+  /** The row's accessible name, with what it is set to: "Thinking, Medium". */
+  label: string;
+  /** Called with how far to move: -1 or 1, or -Infinity or Infinity for an end. */
+  onStep: (by: number) => void;
+  /** The control, drawn. */
+  children: ReactNode;
+}) {
+  const P = useParts();
+  const { glide } = usePanel();
+  const { off, glideRow, onMouseDown } = useRowView();
+  return (
+    <P.Item
+      {...glideRow}
+      onMouseDown={onMouseDown}
+      disabled={off}
+      aria-label={label}
+      aria-keyshortcuts="ArrowLeft ArrowRight Home End"
+      onSelect={(e) => e.preventDefault()}
+      onFocus={() => glide.hide()}
+      onKeyDown={(e) => {
+        const by = { ArrowLeft: -1, ArrowRight: 1, PageDown: -1, PageUp: 1, Home: -Infinity, End: Infinity }[e.key];
+        if (by === undefined) return;
+        /* Home, End and the Page keys would move the menu's own focus. */
+        e.preventDefault();
+        e.stopPropagation();
+        onStep(by);
+      }}
+      className="group/adjust block outline-none"
+    >
+      {/* Without an icon cell of its own this row would hide every other row's. */}
+      <span data-icon="" hidden />
+      {children}
+    </P.Item>
+  );
+}
+
 /** A group label: caption size, fg-subtle. It is not a row, so the arrow keys skip it. */
 export function MenuLabel({
   children,

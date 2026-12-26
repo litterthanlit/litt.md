@@ -1,6 +1,10 @@
 /**
- * Progress, the Device body (after the old tape progress): Progress said as two tape reels in one well cut into the
- * body (--field, --field-ink, --field-shade). The tape between the reels is Device's way of showing how far along the work is.
+ * Progress, the Device body. By default one thin tape: a slot cut into the body, the done part in the ink, and a red
+ * head standing at its leading edge. With no value yet the head waits, grey, at the start and the label says what is
+ * happening. The label and the reading stand over it in body text.
+ *
+ * `large` is the two tape reels in one well (--field, --field-ink, --field-shade), for the one piece of work a screen is
+ * about.
  *
  * - Anatomy: the label and the reading above, as Progress has them, then a well (200 by 110 in its own units, at
  *   most 440px wide): the supply reel on the left emptying, the take-up on the right filling, the tape between them over two
@@ -56,8 +60,55 @@ const tapePath = (p: number) => {
 
 const inkMix = (pct: number) => `color-mix(in oklab, var(--field-ink) ${pct}%, transparent)`;
 
-/** Device's progress: the reels in a window. */
-export function ProgressDeviceBody({ label, max, share, known, reading, done }: ProgressBodyProps) {
+/** The label and how far, over either tape. */
+function Head({ id, label, reading }: { id: string; label: ProgressBodyProps["label"]; reading: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 text-body">
+      <span id={id} className="min-w-0 truncate text-fg-muted">
+        {label}
+      </span>
+      {reading && <span className="shrink-0 font-title tabular-nums text-fg">{reading}</span>}
+    </div>
+  );
+}
+
+/** Device's progress: the thin tape, or the reels for the large one. */
+export function ProgressDeviceBody(props: ProgressBodyProps) {
+  return props.large ? <Reels {...props} /> : <Tape {...props} />;
+}
+
+/** The thin tape. Only transforms change, on the instant tier. */
+function Tape({ label, max, share, known, reading, done }: ProgressBodyProps) {
+  const labelId = useId();
+  const back = { transform: `translateX(${((share - 1) * 100).toFixed(3)}%)` };
+  const moves = " transition-transform duration-(--dur-instant) ease-matter";
+  return (
+    <div data-body="device" className="grid min-w-0 grid-cols-1 gap-3 pt-px pb-1">
+      <Head id={labelId} label={label} reading={reading} />
+      <div
+        role="progressbar"
+        aria-labelledby={labelId}
+        aria-valuemin={0}
+        aria-valuemax={max}
+        aria-valuenow={known ? Math.round(share * max) : undefined}
+        aria-valuetext={reading || undefined}
+        className="relative h-2"
+      >
+        <span data-part="slot" className="absolute inset-0 overflow-hidden rounded-pill bg-slot shadow-(--slot-shade) forced-colors:border">
+          <span data-progress-fill="" className={"absolute inset-0 bg-fg forced-colors:bg-[CanvasText]" + moves} style={back} />
+        </span>
+        <span aria-hidden="true" className={"pointer-events-none absolute inset-0" + moves} style={back}>
+          <span
+            data-part="tape"
+            className={"absolute top-1/2 -right-px h-4.5 w-0.5 -translate-y-1/2 rounded-pill forced-colors:bg-[Highlight] " + (known && !done ? "bg-signal" : "bg-fg-disabled")}
+          />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Reels({ label, max, share, known, reading, done }: ProgressBodyProps) {
   const labelId = useId();
   const { reduced } = useMotionDial();
   const recording = known && !done && share < 1;
@@ -142,12 +193,7 @@ export function ProgressDeviceBody({ label, max, share, known, reading, done }: 
 
   return (
     <div data-body="device" className="grid min-w-0 gap-2 pt-px pb-px">
-      <div className="flex items-baseline justify-between gap-4">
-        <span id={labelId} className="min-w-0 truncate text-small text-fg-subtle">
-          {label}
-        </span>
-        {reading && <span className="shrink-0 text-small font-title tabular-nums text-fg">{reading}</span>}
-      </div>
+      <Head id={labelId} label={label} reading={reading} />
       <div
         role="progressbar"
         aria-labelledby={labelId}

@@ -6,6 +6,41 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `matter`, `device-matter`, `composer`, `device-composer`, `agent-workspace`: Device's message box keeps its night color in an app that sets no `color-scheme`. Its plate reads the new `--matter-raised`.
+- **changed** `icons`, `device-icons`, `agent-mark`, `device-agent-mark`, `matter`, `device-matter`: Device's warning triangle and yellow dots are plain yellow, with no darker edge by day.
+- **changed** `agent-mark`, `device-agent-mark`: In Device, each agent prints its own shape in dots, moves while it works and shows waiting, done and failed with a coloured mark.
+- **changed** `parallel-agents`, `device-parallel-agents`: Device's status marks are in colour.
+- **changed** `run`, `device-run`: In Device, the run shows the step it is on.
+- **changed** `composer`, `device-composer`, `menu`, `slider`, `device-slider`: In Device, the thinking level is a slider in the model menu.
+- **changed** `stat`, `device-stat`, `chart`, `device-chart`: In Device, large plain figures with hairlines, no cards or seven-segment digits.
+- **changed** `pagination`, `device-pagination`: In Device, where you are reads as a sentence between two keys.
+- **changed** `progress`, `device-progress`: In Device, a thin tape, with reels for the `large` version.
+- **changed** `memory-bank`, `event-tape`, `device-memory-bank`: Plain lists with real keys and marks.
+- **changed** `switch`, `device-switch`: In Device, keys and switch caps stand up in dark.
+- **fixed** `segmented`, `device-segmented`: More than six options wrap into a grid.
+- **fixed** `gauge`: A small gauge keeps its figure inside the arc.
+- **fixed** `select`, `device-select`: In Device, the list matches its field and narrow rows keep their words.
+- **fixed** `button`, `device-button`: In Device, Copy is a white key.
+- **fixed** `tag`, `device-tag`: In Device, chips show their x.
+- **fixed** `click-wheel`: A drag from an arrow turns the wheel.
+- **breaking** `event-tape`: An entry no longer takes `duration` or `timecode`; remove them. A write can say its size with the new `diff`.
+- **breaking** `file-browser`: `lengthSec` on an item and `playhead` on `WaveformPreview` are gone, as nothing here plays; remove them.
+- **fixed** `file-browser`, `agent-workspace`: Nothing pretends to play.
+- **fixed** `confirm`, `date-picker`, `list`: Device draws its own keys and checkbox.
+- **fixed** `file-changes`, `device-file-changes`, `checkpoints`, `device-checkpoints`, `file-drop`, `device-file-drop`: Keep, Rewind, Redo and Retry no longer drop focus to the page.
+- **fixed** `file-drop`, `device-file-drop`: Retry keeps focus.
+- **fixed** `combobox`, `device-input`: Fields stay in line beside an error.
+- **fixed** `event-tape`, `file-browser`, `device-checkpoints`, `device-composer`: Key presses do not slide.
+- **changed** `chart`, `device-chart`, `list`, `device-list`: Device's parts ship only with Device.
+- **fixed** `device-segmented`: In Device, words fit a narrow box.
+- **fixed** `agent`: Stop stands inside the field.
+- **changed** `tag`, `device-tag`, `token-input`, `rule-builder`, `tabs`, `device-tabs`, `legend`, `device-legend`, `chart`, `device-chart`, `gauge`, `menu`, `combobox`, `table`, `device-table`, `cohort-grid`, `app-shell`, `matter`: Device writes its labels in normal letters, engraved, with no capitals or spacing.
+- **changed** `agent-workspace`: Device's workspace is the agent home: one question, plain rows with a light, and the message box.
+- **changed** `composer`, `device-composer`, `agent-workspace`: Device's message box is a raised plate with a white Send key, and the question's buttons are full size.
+- **changed** `stat`: Trend arrows are grey in Device.
+- **fixed** `icons`, `log-view`: State icons are marked as status marks.
+- **fixed** `chart`, `device-chart`, `progress`, `device-progress`: Parts carry Device's own part names.
+- **changed** `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`: These install a file that changed for Device. Nothing else about them changed.
 - **fixed** `matter`, `flat-matter`, `depth-composer`, `depth-context`, `depth-handoff`, `depth-image-export`, `depth-parallel`, `depth-permission`, `depth-review`, `depth-rewind`, `depth-sequence`, `depth-thinking`: Depth's paper, ink, fields and light keep their night colors in an installed app.
 - **changed** `pad`: In Depth, the thumb is the slider's glass bead, and it squeezes while held.
 - **changed** `step-sequencer`, `flat-step-sequencer`: In Depth, set steps are blue glass; hover floats a step and a press shrinks it.

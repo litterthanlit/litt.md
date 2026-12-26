@@ -48,7 +48,7 @@ const TEXT: Record<LogLevel, string> = {
   error: "text-fg",
 };
 const MARK: Partial<Record<LogLevel, ReactNode>> = {
-  success: <CheckIcon size={12} className="text-success-mark" />,
+  success: <CheckIcon data-status-mark="" size={12} className="text-success-mark" />,
   warn: <WarningIcon size={12} className="text-warning-mark" />,
   error: <AlertIcon size={12} className="text-danger-mark" />,
 };
