@@ -384,15 +384,16 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 /** A row that holds a value: the name in ink, the value in grey, and Change only when the row is reached for (hover, focus or touch). */
 function ValueRow({ name, value, onChange }: { name: string; value: string; onChange: () => void }) {
   return (
-    <div className="group/row flex min-h-11 items-center gap-3">
+    <div className="group/row relative flex min-h-11 items-center gap-3">
       <span className="min-w-0 flex-1 text-body text-fg">{name}</span>
-      <span className="min-w-0 truncate text-body text-fg-subtle">{value}</span>
+      {/* Change takes the value's own place, so the value ends where the switches do. A finger sees both. */}
+      <span className="min-w-0 truncate text-body text-fg-subtle pointer-fine:group-focus-within/row:opacity-0 pointer-fine:group-hover/row:opacity-0">{value}</span>
       <Button
         variant="ghost"
         size="sm"
         aria-label={`Change ${name.toLowerCase()}`}
         onClick={onChange}
-        className="opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        className="pointer-fine:absolute pointer-fine:end-0 pointer-fine:opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
       >
         Change
       </Button>

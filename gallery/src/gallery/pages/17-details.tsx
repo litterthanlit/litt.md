@@ -292,7 +292,8 @@ function PostDetailsDemo() {
       <DetailsItem label="Replies">
         <span className="inline-flex items-center gap-2">
           <Avatar name="Mara Lindqvist" size="sm" aria-hidden />
-          14, the latest from Mara
+          {/* The words, not the initials, set the line the label sits on. */}
+          <span className="self-baseline">14, the latest from Mara</span>
         </span>
       </DetailsItem>
     </Details>

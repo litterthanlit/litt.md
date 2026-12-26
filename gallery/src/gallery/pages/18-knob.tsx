@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   verbs: ["drag", "select"],
   worlds: ["flat"],
   summary:
-    "A detented control as a pill slider on white paper, for a value a preset recalls: its name and the value as a figure over a grey track with an ink fill and a paper thumb. Values keep their detents, a frequency keeps its log taper, and a gain fills out from the centre. A recalled value glides into place; the hand's lands at once. It belongs to Depth.",
+    "A detented control as a pill slider on white paper, for a value a preset recalls: its name and the value as a figure over the Slider's glass tube, lit blue up to a clear bead. Values keep their detents, a frequency keeps its log taper, and a gain fills out from the centre. A recalled value glides into place; the hand's lands at once. It belongs to Depth.",
   tiers: ["instant", "responsive"],
   mechanism:
     "A value set from outside, a preset recalled, glides there on the responsive spring, the thumb by a transform and the fill by a clip, and the knob says when it lands. The hand's value lands on the nearest detent at once. A press shrinks the thumb a little. Under reduced motion every value lands at once.",

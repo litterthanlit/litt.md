@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   lede: "A full-bleed agent workspace: a review of the day, inline diffs, a continuous chat and connectors.",
   ledeByWorld: {
     press: "One question that needs you, four quiet jobs and a message box.",
-    flat: "A full-bleed Depth agent interface: daily review drafts, inline diffs, continuous chat, and connectors.",
+    flat: "One white page where a small studio reads what its agents finished.",
     device: "A full-bleed hardware workstation: a file browser, a command menu, status lamps, a tape timeline and a click wheel.",
   },
   order: 30.6,
@@ -21,7 +21,7 @@ export const meta: PageMeta = {
   summary:
     "An agent workspace that asks for one thing at a time: what needs you as one question with its two keys, what is going on as a quiet list of plain rows that open one at a time, and one message box to ask for more. It belongs to Press.",
   summaryByWorld: {
-    flat: "A full-bleed Depth agent interface on pure white paper with a whisper-soft left sidebar, generous whitespace, a sticky daily review briefing paired with crisp bordered action cards (editable email reply, Linear triage update, editable Slack reply, inline monochrome code diff, and suggested automation), a continuous borderless Chat thread, and a unified Connectors & Usage settings sheet. It belongs to Depth.",
+    flat: "One white Depth page: a single header line, how many jobs are ready, and each job led by its agent's own mark. The open job says what changed and how it was checked over one glass button; Activity, Rules, Apps and a new job sit behind the header. It belongs to Depth.",
     device: "A full-bleed hardware agent workstation: one body with everything set into it: a frameless FileBrowser and Quick Look previews, the CommandMenu (⌘K) with cobalt selection, 3x2 AgentIndicator wells, the gate in words, a hairline tape timeline with a red playhead, and a circular click-wheel D-pad. It belongs to Device.",
   },
   tiers: ["instant", "responsive", "expressive"],

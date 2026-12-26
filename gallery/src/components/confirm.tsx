@@ -514,7 +514,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
     <div data-depth-part="confirm" className={"w-full " + className}>
       <button
         type="button"
-        data-part={depth ? "hold" : undefined}
+        data-part={depth ? "pill" : undefined}
         aria-describedby={hintId}
         aria-disabled={done || undefined}
         disabled={disabled}

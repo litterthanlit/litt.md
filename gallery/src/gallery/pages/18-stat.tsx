@@ -333,7 +333,7 @@ function LetterNewsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Time on a post" value={4} format={{ style: "unit", unit: "minute", unitDisplay: "short" }} change="Up 30 s on last week" />
+        <Stat label="Time on a post" value="4 min" change="Up 30 s on last week" />
         <Stat label="Unsubscribed" value={3} good="down" change="Up 2 on last week" />
         <Stat label="Replies this week" value={14} change="Same as last week" />
         <Stat label="Series" value={3} />

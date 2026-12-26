@@ -315,6 +315,8 @@
   --flat-info: #266bbb;
   --flat-warning: #0f0f0f;
   --flat-status-warning-mark: #FFB224;
+  --flat-on-warning: #202024; /* words on the yellow count, ink day and night */
+  --flat-bubble: #eff0f3; /* what a person wrote to an agent: a soft neutral bubble, ink words */
   --flat-status-warning-fill: #FFF1C2;
   --flat-status-success-mark: #0E9F6E;
   --flat-status-success-fill: #E0F5EC;
@@ -369,19 +371,42 @@
   --flat-tube-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.1));
   --flat-bead: radial-gradient(60% 45% at 50% 22%, #fff, rgba(255, 255, 255, 0) 70%), radial-gradient(100% 100% at 50% 30%, #fff, #e6e9ef);
   --flat-bead-lift: inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+  --flat-light: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(255, 255, 255, 0) 40%), radial-gradient(90% 80% at 50% 118%, rgba(130, 190, 255, 0.95), rgba(130, 190, 255, 0) 75%), linear-gradient(180deg, #2f72ee, #1a55d4 60%, #1549c2);
+  --flat-light-up: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0) 52%), radial-gradient(90% 60% at 100% 50%, rgba(130, 190, 255, 0.7), rgba(130, 190, 255, 0)), linear-gradient(180deg, #3f82f7, #1a55d4 40%, #1549c2);
+  --flat-light-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(8, 40, 120, 0.28);
+  --flat-light-glow: 0 14px 26px -12px rgba(22, 80, 204, 0.75);
+  --flat-lens: radial-gradient(55% 32% at 50% 14%, #fff, rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 108%, rgba(90, 165, 255, 0.95), rgba(170, 210, 255, 0.7) 48%, rgba(255, 255, 255, 0.8) 88%);
+  --flat-lens-lift: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(20, 60, 150, 0.28), 0 8px 14px -4px rgba(15, 50, 130, 0.5);
+  --flat-lens-lit: radial-gradient(60% 34% at 50% 12%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 120%, #8cc0ff, rgba(140, 192, 255, 0) 48%), linear-gradient(180deg, #3f82f7, #1b57d8 42%, #1549c2);
+  --flat-lens-lit-lift: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75), inset 0 -6px 12px rgba(150, 200, 255, 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(10, 40, 120, 0.35), 0 12px 22px -8px rgba(15, 60, 170, 0.65);
+  --flat-channel: linear-gradient(180deg, #dde5f2 0%, #edf2fa 45%, #fbfcff);
+  --flat-channel-well: inset 0 2px 5px rgba(40, 70, 130, 0.2), inset 0 0 0 1px rgba(40, 70, 130, 0.1), 0 1px 0 #fff;
+  --flat-ring-1: #2f7cf0;
+  --flat-ring-2: #a24df2;
+  --flat-ring-3: #0a9f70;
+  --flat-ring-4: #8590a8;
+  --flat-ring-free: #dde6f3;
+  --flat-ring-shine: rgba(255, 255, 255, 0.38);
+  --flat-ring-lift: 0 12px 14px rgba(30, 60, 140, 0.22);
+  --flat-arc-from: #1549c2;
+  --flat-arc-to: #3f86fa;
+  --flat-arc-glow: 0 8px 10px rgba(22, 80, 204, 0.35);
+  --flat-swatch-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0) 52%), radial-gradient(90% 90% at 50% 118%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%);
+  --flat-swatch-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75);
   /* Depth's glass sheet (CardToss): full-bleed photo sheets with a top glass sheen and frosted title strip. */
   --flat-sheet-lift: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.35);
   --flat-sheet-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 38%);
   --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
   --flat-frost: color-mix(in oklab, #fff 74%, transparent);
   --flat-frost-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.3), 0 4px 10px -6px rgba(0, 0, 0, 0.3);
-  /* Depth's agent team: traditional Japanese colours, one per agent, never used on buttons or status. Beni is reserved for sorry. */
+  /* Depth's agent team: traditional Japanese colours, one per agent, never used on buttons or status. Beni is reserved for sorry.
+     Admiral, Crocus and Moss are deeper by day than at night, so they reach 3:1 on white. */
   --agent-vesper: oklch(0.56 0.19 258);
   --agent-oriel: oklch(0.56 0.19 300);
   --agent-rill: oklch(0.66 0.2 40);
-  --agent-admiral: oklch(0.66 0.15 160);
-  --agent-crocus: oklch(0.68 0.13 215);
-  --agent-moss: oklch(0.72 0.18 128);
+  --agent-admiral: oklch(0.645 0.155 160);
+  --agent-crocus: oklch(0.655 0.13 222);
+  --agent-moss: oklch(0.645 0.19 134);
   --agent-dawn: oklch(0.8 0.17 78);
   --agent-equinox: oklch(0.62 0.21 352);
   --agent-beni: oklch(0.58 0.2 22);
@@ -389,6 +414,27 @@
   --flat-ground: var(--flat-surface-1);
   --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-surface-1);
+  /* Depth's paper, ink and light, day and night. They are tokens, not light-dark(): an installed app sets no color-scheme. */
+  --flat-edge: rgb(0 0 0 / 6%); /* the hairline round a panel */
+  --flat-study-filters: #e5e6eb;
+  --flat-study-selected: white;
+  --flat-study-photo-edge: oklch(0 0 0 / .1);
+  --flat-study-ground: var(--flat-ground);
+  --flat-study-paper: #fff;
+  --flat-study-well: var(--flat-well-ground);
+  --flat-study-ink: #202024;
+  --flat-study-muted: #595a61;
+  --flat-study-progress: #1364db;
+  --flat-study-track: #d5d7de;
+  --flat-light-rim: rgb(40 108 240 / 62%); /* the light that follows the finger: by day a white light cannot be seen on white glass, so it is a cool one */
+  --flat-light-sheen: rgb(40 108 240 / 7%);
+  --flat-light-sheen-card: transparent; /* a card is a face of paper: by day any sheen across it reads as a patch of color behind its words */
+  --flat-cut: var(--flat-well-ground); /* what is cut into the page, into a raised card, and into the study paper */
+  --flat-cut-raised: var(--flat-well-ground);
+  --flat-cut-paper: var(--flat-well-ground);
+  --flat-line-paper: var(--flat-line-control); /* a control's outline on the study paper, a touch lighter by night to stay clear of it */
+  --flat-bead-ink: var(--flat-study-ink); /* a mark on the glass bead */
+  --flat-firm: var(--flat-study-ink); /* a step's firmer edge under a pointer; night needs none */
   /* Matte keeps its own ground and paper. */
   --matte-flat-ground: var(--flat-surface-2);
   --matte-flat-paper: var(--flat-surface-1);
@@ -1016,6 +1062,7 @@
   --flat-info: #74acfe;
   --flat-warning: #f8f8f8;
   --flat-status-warning-mark: #FFB224;
+  --flat-bubble: #2c2c31;
   --flat-status-warning-fill: #3A2E0C;
   --flat-status-success-mark: #3EC58F;
   --flat-status-success-fill: #0C2B20;
@@ -1062,6 +1109,29 @@
   --flat-tube-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
   --flat-bead: radial-gradient(60% 45% at 50% 22%, #fff, rgba(255, 255, 255, 0) 70%), radial-gradient(100% 100% at 50% 30%, #fff, #e6e9ef);
   --flat-bead-lift: inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+  --flat-light: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(255, 255, 255, 0) 40%), radial-gradient(90% 80% at 50% 118%, rgba(130, 190, 255, 0.95), rgba(130, 190, 255, 0) 75%), linear-gradient(180deg, #2f72ee, #1a55d4 60%, #1549c2);
+  --flat-light-up: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0) 52%), radial-gradient(90% 60% at 100% 50%, rgba(130, 190, 255, 0.7), rgba(130, 190, 255, 0)), linear-gradient(180deg, #3f82f7, #1a55d4 40%, #1549c2);
+  --flat-light-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(8, 40, 120, 0.28);
+  --flat-light-glow: 0 14px 26px -12px rgba(22, 80, 204, 0.75);
+  --flat-lens: radial-gradient(55% 32% at 50% 14%, #fff, rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 108%, rgba(90, 165, 255, 0.95), rgba(170, 210, 255, 0.7) 48%, rgba(255, 255, 255, 0.8) 88%);
+  --flat-lens-lift: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(20, 60, 150, 0.28), 0 8px 14px -4px rgba(15, 50, 130, 0.5);
+  --flat-lens-lit: radial-gradient(60% 34% at 50% 12%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 120%, #8cc0ff, rgba(140, 192, 255, 0) 48%), linear-gradient(180deg, #3f82f7, #1b57d8 42%, #1549c2);
+  --flat-lens-lit-lift: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75), inset 0 -6px 12px rgba(150, 200, 255, 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(10, 40, 120, 0.35), 0 12px 22px -8px rgba(15, 60, 170, 0.65);
+  --flat-channel: linear-gradient(180deg, #141519, #25272f);
+  --flat-channel-well: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(150, 180, 255, 0.14), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --flat-ring-1: #4a90f5;
+  --flat-ring-2: #b066f5;
+  --flat-ring-3: #16b383;
+  --flat-ring-4: #8590a8;
+  --flat-ring-free: #33363f;
+  --flat-ring-shine: rgba(255, 255, 255, 0.18);
+  --flat-ring-lift: 0 12px 14px rgba(0, 0, 0, 0.5);
+  --flat-arc-from: #3f7ff0;
+  --flat-arc-to: #7fb1ff;
+  --flat-arc-glow: 0 8px 10px rgba(22, 80, 204, 0.5);
+  --flat-swatch-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0) 52%), radial-gradient(90% 90% at 50% 118%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%);
+  --flat-swatch-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --flat-on-warning: #202024;
   --flat-sheet-lift: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.35);
   --flat-sheet-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 38%);
   --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -1082,6 +1152,26 @@
   --flat-ground: var(--flat-surface-2);
   --flat-well-ground: var(--flat-surface-2);
   --flat-paper: var(--flat-canvas);
+  --flat-edge: rgb(255 255 255 / 8%);
+  --flat-study-filters: #28282e;
+  --flat-study-selected: #494950;
+  --flat-study-photo-edge: oklch(1 0 0 / .1);
+  --flat-study-ground: #121214;
+  --flat-study-paper: #202023;
+  --flat-study-well: #303035;
+  --flat-study-ink: #f8f8fa;
+  --flat-study-muted: #bcbcc4;
+  --flat-study-progress: #72aeff;
+  --flat-study-track: #505057;
+  --flat-light-rim: rgb(255 255 255 / 55%);
+  --flat-light-sheen: rgb(255 255 255 / 7%);
+  --flat-light-sheen-card: rgb(255 255 255 / 7%);
+  --flat-cut: var(--flat-paper);
+  --flat-cut-raised: var(--flat-surface-3);
+  --flat-cut-paper: var(--flat-study-paper);
+  --flat-line-paper: color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%);
+  --flat-bead-ink: var(--flat-paper);
+  --flat-firm: transparent;
   /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
   --matte-flat-ground: var(--flat-canvas);
   --matte-flat-paper: var(--flat-surface-2);
@@ -1618,6 +1708,7 @@
     --flat-info: #74acfe;
     --flat-warning: #f8f8f8;
     --flat-status-warning-mark: #FFB224;
+    --flat-bubble: #2c2c31;
     --flat-status-warning-fill: #3A2E0C;
     --flat-status-success-mark: #3EC58F;
     --flat-status-success-fill: #0C2B20;
@@ -1664,6 +1755,29 @@
     --flat-tube-shine: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
     --flat-bead: radial-gradient(60% 45% at 50% 22%, #fff, rgba(255, 255, 255, 0) 70%), radial-gradient(100% 100% at 50% 30%, #fff, #e6e9ef);
     --flat-bead-lift: inset 0 -2px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.25);
+    --flat-light: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 34%, rgba(255, 255, 255, 0) 40%), radial-gradient(90% 80% at 50% 118%, rgba(130, 190, 255, 0.95), rgba(130, 190, 255, 0) 75%), linear-gradient(180deg, #2f72ee, #1a55d4 60%, #1549c2);
+    --flat-light-up: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0) 52%), radial-gradient(90% 60% at 100% 50%, rgba(130, 190, 255, 0.7), rgba(130, 190, 255, 0)), linear-gradient(180deg, #3f82f7, #1a55d4 40%, #1549c2);
+    --flat-light-edge: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(8, 40, 120, 0.28);
+    --flat-light-glow: 0 14px 26px -12px rgba(22, 80, 204, 0.75);
+    --flat-lens: radial-gradient(55% 32% at 50% 14%, #fff, rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 108%, rgba(90, 165, 255, 0.95), rgba(170, 210, 255, 0.7) 48%, rgba(255, 255, 255, 0.8) 88%);
+    --flat-lens-lift: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(20, 60, 150, 0.28), 0 8px 14px -4px rgba(15, 50, 130, 0.5);
+    --flat-lens-lit: radial-gradient(60% 34% at 50% 12%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)), radial-gradient(circle at 50% 120%, #8cc0ff, rgba(140, 192, 255, 0) 48%), linear-gradient(180deg, #3f82f7, #1b57d8 42%, #1549c2);
+    --flat-lens-lit-lift: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75), inset 0 -6px 12px rgba(150, 200, 255, 0.7), inset 0 2px 6px rgba(255, 255, 255, 0.6), 0 0 0 1px rgba(10, 40, 120, 0.35), 0 12px 22px -8px rgba(15, 60, 170, 0.65);
+    --flat-channel: linear-gradient(180deg, #141519, #25272f);
+    --flat-channel-well: inset 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(150, 180, 255, 0.14), 0 1px 0 rgba(255, 255, 255, 0.06);
+    --flat-ring-1: #4a90f5;
+    --flat-ring-2: #b066f5;
+    --flat-ring-3: #16b383;
+    --flat-ring-4: #8590a8;
+    --flat-ring-free: #33363f;
+    --flat-ring-shine: rgba(255, 255, 255, 0.18);
+    --flat-ring-lift: 0 12px 14px rgba(0, 0, 0, 0.5);
+    --flat-arc-from: #3f7ff0;
+    --flat-arc-to: #7fb1ff;
+    --flat-arc-glow: 0 8px 10px rgba(22, 80, 204, 0.5);
+    --flat-swatch-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 46%, rgba(255, 255, 255, 0) 52%), radial-gradient(90% 90% at 50% 118%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%);
+    --flat-swatch-rim: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    --flat-on-warning: #202024;
     --flat-sheet-lift: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.08), 0 14px 28px -14px rgba(0, 0, 0, 0.35);
     --flat-sheet-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 38%);
     --flat-sheet-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -1684,6 +1798,26 @@
     --flat-ground: var(--flat-surface-2);
     --flat-well-ground: var(--flat-surface-2);
     --flat-paper: var(--flat-canvas);
+    --flat-edge: rgb(255 255 255 / 8%);
+    --flat-study-filters: #28282e;
+    --flat-study-selected: #494950;
+    --flat-study-photo-edge: oklch(1 0 0 / .1);
+    --flat-study-ground: #121214;
+    --flat-study-paper: #202023;
+    --flat-study-well: #303035;
+    --flat-study-ink: #f8f8fa;
+    --flat-study-muted: #bcbcc4;
+    --flat-study-progress: #72aeff;
+    --flat-study-track: #505057;
+    --flat-light-rim: rgb(255 255 255 / 55%);
+    --flat-light-sheen: rgb(255 255 255 / 7%);
+    --flat-light-sheen-card: rgb(255 255 255 / 7%);
+    --flat-cut: var(--flat-paper);
+    --flat-cut-raised: var(--flat-surface-3);
+    --flat-cut-paper: var(--flat-study-paper);
+    --flat-line-paper: color-mix(in oklab, var(--flat-line-control), var(--flat-fg) 4%);
+    --flat-bead-ink: var(--flat-paper);
+    --flat-firm: transparent;
     /* Matte's own pair in dark: the near black ground and the lifted grey paper. */
     --matte-flat-ground: var(--flat-canvas);
     --matte-flat-paper: var(--flat-surface-2);
@@ -2311,7 +2445,6 @@
   --flat-action-fg: #fff;
   --flat-decision-size: 1.3125rem;
   --flat-panel-radius: 16px;
-  --flat-edge: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 8%));
   --flat-panel-lift: 0 0 0 1px var(--flat-edge), 0 2px 4px -2px rgb(0 0 0 / 12%),
       0 12px 24px -14px rgb(24 30 55 / 16%), inset 0 1px rgb(255 255 255 / 9%);
   --well: var(--flat-well-ground);
@@ -2341,8 +2474,8 @@
   --status-warning-mark: var(--flat-status-warning-mark);
   --status-warning-fill: var(--flat-status-warning-fill);
   --status-success-mark: var(--flat-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--flat-status-success-fill);
   --status-danger-mark: var(--flat-status-danger-mark);
   --status-danger-fill: var(--flat-status-danger-fill);
@@ -2375,7 +2508,7 @@
   /* No frame around a group (rule 2): a tray is the place, and only a control that is off keeps an edge. */
   --tray-shade: inset 0 0 0 0 transparent;
   /* Fields and tracks sit in wells. Blocks stay on paper. */
-  --cut: light-dark(var(--flat-well-ground), var(--surface-1));
+  --cut: var(--flat-cut);
   --field: var(--cut);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--surface-1);
@@ -4105,7 +4238,7 @@ textarea { border-radius: var(--radius-control); }
   [data-material="flat"] :is(.matter-raised, .matter-glass, .matter-paper),
   :is(.matter-raised, .matter-glass, .matter-paper)[data-material="flat"] {
     --block: var(--surface-3);
-    --cut: light-dark(var(--flat-well-ground), var(--surface-3));
+    --cut: var(--flat-cut-raised);
     --slot: var(--cut);
     --block-hover: color-mix(in oklab, var(--surface-3), var(--fg) 2.5%);
   }
@@ -4452,9 +4585,6 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-mark-base: linear-gradient(130deg,#2886ff,#1244ce);
   --flat-study-mark-middle: linear-gradient(130deg,#76c6ff,#2983fc);
   --flat-study-mark-top: linear-gradient(130deg,#c1edff,#5eb3ff);
-  --flat-study-filters: light-dark(#e5e6eb,#28282e);
-  --flat-study-selected: light-dark(white,#494950);
-  --flat-study-photo-edge: light-dark(oklch(0 0 0 / .1),oklch(1 0 0 / .1));
   --flat-study-icon-shadow: rgb(0 0 0 / .13);
   --flat-study-folder-shadow: rgb(0 95 255 / .16);
   --flat-study-note-1: #ff6138;
@@ -4465,22 +4595,10 @@ textarea { border-radius: var(--radius-control); }
   --flat-study-note-6: #248aff;
   --flat-study-note-7: #685eff;
   --flat-study-note-8: #af59ee;
-  --flat-study-ground: light-dark(var(--flat-ground), #121214);
-  --flat-study-paper: light-dark(#fff, #202023);
   --flat-frost: color-mix(in oklab, var(--flat-study-paper) 74%, transparent);
-  --flat-study-well: light-dark(var(--flat-well-ground), #303035);
-  --flat-study-ink: light-dark(#202024, #f8f8fa);
-  --flat-study-muted: light-dark(#595a61, #bcbcc4);
-  --flat-study-progress: light-dark(#1364db, #72aeff);
-  --flat-study-track: light-dark(#d5d7de, #505057);
   --flat-study-thumb: linear-gradient(white, #f2f3f6);
-  /* The light that follows the finger (below). By day a white light cannot be seen on white glass, so it is a cool
-     one; the blue glass takes white in both themes. */
-  --flat-light-rim: light-dark(rgb(40 108 240 / 62%), rgb(255 255 255 / 55%));
-  --flat-light-sheen: light-dark(rgb(40 108 240 / 7%), rgb(255 255 255 / 7%));
+  /* The light that follows the finger is white on the blue glass, day and night. */
   --flat-light-rim-on-blue: rgb(255 255 255 / 90%);
-  /* A card is a face of paper: by day any sheen across it reads as a patch of colour behind its words. */
-  --flat-light-sheen-card: light-dark(transparent, rgb(255 255 255 / 7%));
 }
 
 /* Depth's light that follows the finger (motion/light.tsx draws the layer and writes --lit-x, --lit-y and --lit-on).

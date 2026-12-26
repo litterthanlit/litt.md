@@ -33,7 +33,7 @@
  *   --fg-subtle, because they are still read.
  * - Bodies (proposals/worlds.md, Bodies): this file is the contract (the props, the Radix root and thumbs, the label and
  *   value words, the hand, the keys, the range form) and the Press body, which is the default: a deep slot, and the value on a raised face that rides over the cap (a single slider with a value stands 68px tall for it). Flat
- *   (Depth: a thin recessed track, a blue glass fill, a glass bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
+ *   (Depth: a glass tube, blue light in it, a clear bead, the value loud at the end of the label row) lives in worlds/flat/slider.tsx and Device (a
  *   fader: a well, engraved ticks, a key for a cap, the value in words at the end of the label row) in worlds/device/slider.tsx, and Rack (a value bar in a box, a 2px ink line at the value) in worlds/rack/slider.tsx. Each takes
  *   SliderBodyProps and carries data-body on its root. Matte (worlds/matte/slider.tsx) is a white slab in a tray, the handle and the reading in one:
  *   no bead, line or end words (a screen reader still hears them), and the value at the end of the label row. The travel's inset is --sl-pad: the body's root sets it, and

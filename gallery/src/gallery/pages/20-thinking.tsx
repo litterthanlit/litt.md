@@ -144,7 +144,7 @@ function LiveTurn() {
           <p key={i}>{paragraph}</p>
         ))}
       </Thinking>
-      {!thinking && <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">{LIVE_ANSWER}</p>}
+      {!thinking && <p className="text-body text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-fg">{LIVE_ANSWER}</p>}
     </div>
   );
 }
@@ -159,7 +159,7 @@ function SettledTurn({ reasoning, answer }: { reasoning: string[]; answer: strin
           <p key={paragraph}>{paragraph}</p>
         ))}
       </Thinking>
-      <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">{answer}</p>
+      <p className="text-body text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-fg">{answer}</p>
     </div>
   );
 }
@@ -182,7 +182,7 @@ function HistoryDemo() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </Thinking>
-          <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">{turn.answer}</p>
+          <p className="text-body text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-fg">{turn.answer}</p>
         </div>
       ))}
     </div>
@@ -198,7 +198,7 @@ function LongDemo() {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </Thinking>
-      <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">
+      <p className="text-body text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-fg">
         Merge them into one Stories collection and keep each item's own slug. The old addresses keep working, and the redirect list stays short.
       </p>
       <div>
@@ -260,7 +260,7 @@ function ReplayTurn() {
           <p key={i}>{paragraph}</p>
         ))}
       </Thinking>
-      {!thinking && <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Point the layout at Geist and build again.</p>}
+      {!thinking && <p className="text-body text-fg-muted in-[[data-material=flat],[data-material=matte]]:text-fg">Point the layout at Geist and build again.</p>}
     </div>
   );
 }
@@ -344,7 +344,7 @@ function ExportTurn() {
           <p key={i}>{paragraph}</p>
         ))}
       </Thinking>
-      {!thinking && <p className="text-body text-fg-muted">{EXPORT_ANSWER}</p>}
+      {!thinking && <p className="text-body text-fg-muted in-[[data-material=flat]]:text-fg">{EXPORT_ANSWER}</p>}
     </div>
   );
 }
@@ -367,7 +367,7 @@ function TakeHistoryDemo() {
               <p key={paragraph}>{paragraph}</p>
             ))}
           </Thinking>
-          <p className="text-body text-fg-muted">{turn.answer}</p>
+          <p className="text-body text-fg-muted in-[[data-material=flat]]:text-fg">{turn.answer}</p>
         </div>
       ))}
     </div>
@@ -383,7 +383,7 @@ function SceneThoughtDemo() {
           <p key={paragraph}>{paragraph}</p>
         ))}
       </Thinking>
-      <p className="text-body text-fg-muted">
+      <p className="text-body text-fg-muted in-[[data-material=flat]]:text-fg">
         Merge them into one Scene 12 and keep each take's own name. The edit keeps finding them, and the relink list stays short.
       </p>
       <div>
@@ -436,7 +436,7 @@ function OpensTurn() {
           <p key={i}>{paragraph}</p>
         ))}
       </Thinking>
-      {!thinking && <p className="text-body text-fg-muted">{OPENS_ANSWER}</p>}
+      {!thinking && <p className="text-body text-fg-muted in-[[data-material=flat]]:text-fg">{OPENS_ANSWER}</p>}
     </div>
   );
 }

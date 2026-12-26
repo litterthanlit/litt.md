@@ -212,6 +212,7 @@ export function Avatar({
     <span
       data-depth-part="avatar"
       data-avatar-tone={isCompany ? undefined : tone}
+      data-avatar-size={size}
       data-avatar-media={photo ? "" : undefined}
       data-avatar-status={status}
       role="img"

@@ -6,6 +6,39 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-18 · Every part finished, in every world
 
+- **fixed** `matter`, `flat-matter`, `depth-composer`, `depth-context`, `depth-handoff`, `depth-image-export`, `depth-parallel`, `depth-permission`, `depth-review`, `depth-rewind`, `depth-sequence`, `depth-thinking`: Depth's paper, ink, fields and light keep their night colors in an installed app.
+- **changed** `pad`: In Depth, the thumb is the slider's glass bead, and it squeezes while held.
+- **changed** `step-sequencer`, `flat-step-sequencer`: In Depth, set steps are blue glass; hover floats a step and a press shrinks it.
+- **fixed** `agent-mark`: In Depth, a working agent's mark no longer fades below two thirds strength.
+- **changed** `agent-mark`, `press-agent-mark`, `flat-agent-mark`, `device-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `heat-agent-mark`, `matte-agent-mark`, `matter`: In Depth, Admiral, Crocus and Moss are deeper by day, 3:1 on white.
+- **breaking** `agent-mark`: `AGENTS` no longer carries `h`, `L` and `C`. Read the agent's colour from its token, such as `var(--agent-moss)`.
+- **fixed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: A fast arrow or Page key in the booking calendar is never lost.
+- **fixed** `step-sequencer`, `flat-step-sequencer`: In Depth, fast arrow keys are never lost, keyboard focus holds the page while it plays, an empty step's hover shows in light, and a phone shows all eight steps whole.
+- **changed** `parallel-agents`, `flat-parallel-agents`: Depth's crew shows each agent's own mark with its state in words.
+- **changed** `run`, `flat-run`: A Depth run says who is on what.
+- **changed** `agent-workspace`: One queue of jobs led by their agents, with one glass button.
+- **fixed** `agent-workspace`: Its title and count carry Depth's own part names.
+- **changed** `approval`, `flat-approval`: In Depth, the asking agent shows its own mark.
+- **changed** `message`, `flat-message`, `plan`: In Depth, what you write is a soft bubble.
+- **changed** `dialog`, `button`, `cart`, `tool-call`: Depth's final yes is the blue glass, danger words are red, and step marks are green and blue.
+- **changed** `cohort-grid`, `flat-cohort-grid`: Depth draws the grid in blue squares.
+- **changed** `slider`, `flat-slider`, `fader`, `flat-fader`, `confirm`, `flat-confirm`: In Depth, light in a glass tube, with one clear bead.
+- **changed** `context-meter`, `flat-context-meter`: In Depth, a glass ring with a list that adds up to its total.
+- **changed** `gauge`, `flat-gauge`: Depth draws one big number under a glass arc; other worlds keep their ticks.
+- **fixed** `vu-meter`, `flat-vu-meter`: In Depth, no black slab past the peak, and the level word matches the figure.
+- **fixed** `checkpoints`, `flat-checkpoints`: In Depth, the Now chip no longer covers the row above.
+- **fixed** `file-changes`, `flat-file-changes`: Focus stays on the file count after Keep all.
+- **fixed** `tag`, `flat-tag`, `token-input`, `combobox`, `rule-builder`, `avatar`, `command-menu`, `range-chart`, `settings`: In Depth, chips sit evenly, stacked faces have edges, the command panel has no hanging ring, narrow stretches keep their names, and values line up with the switches.
+- **fixed** `heatmap`, `header`, `select`, `stat`, `step-sequencer`: The words match what Depth draws.
+- **fixed** `inspector`, `log-view`, `message`: The page scrolls when the panel has nothing to scroll.
+- **fixed** `range-chart`, `flat-range-chart`: Shares add up to 100, and Depth's rail is a lit glass tube.
+- **fixed** `gauge`, `flat-gauge`: The figure stays clear of the arc.
+- **fixed** `knob`, `fader`, `slider`, `flat-knob`: Depth's knob is a lit tube, and fader keys land at once.
+- **fixed** `confirm`: Depth's hold button carries Depth's own part name.
+- **fixed** `flat-confirm`, `flat-context-meter`: In Depth, clearer words, and a shadow that falls down.
+- **fixed** `number-field`, `combobox`, `color-picker`, `token-input`, `avatar`: Depth's fields share one corner, and small initials fit.
+- **fixed** `agent-workspace`, `gauge`, `flat-gauge`, `context-meter`, `flat-context-meter`: Depth's workspace fits a 320px phone, and its large figures have room for larger text.
+- **fixed** `agent-workspace`: In Depth, a pointer moving down the jobs is always on a job.
 - **fixed** `chart`, `heat-chart`: Heat marks the day being read in a stacked or grouped chart with its corner brackets, today until the pointer moves.
 - **fixed** `range-chart`, `heat-range-chart`, `distribution`, `heat-distribution`: In Heat a bar outside the range and the lightest part of a whole reach 3:1.
 - **fixed** `dashboard`: In Heat the line over the chart says today is the amber bar.

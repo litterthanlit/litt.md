@@ -234,7 +234,7 @@ function depthStudyMarkdown(item, cp) {
     "## Notes",
     bullets([
       `Renders \`<${component} />\` with local React state and scoped CSS under \`.${item.name}\`, so multiple studies coexist without global token or Tailwind setup.`,
-      "Adapts to light and dark color schemes via CSS `light-dark()` and respects `prefers-reduced-motion`.",
+      "Follows the page's own theme (`.dark`, `.light` or `data-theme`), else the system's, and respects `prefers-reduced-motion`.",
     ]),
   ];
   return parts.join("\n\n") + "\n";

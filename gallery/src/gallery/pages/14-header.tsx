@@ -878,7 +878,7 @@ export default function HeaderPage() {
             title: "A small site",
             code: "SiteDesktopDemo",
             caption:
-              "A small site of pictures and a weekly letter, under a sticky top bar that stays anchored as you scroll. Hover a link and it takes a fill and brighter text on the instant tier. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Subscribe is the ink, the page's one fill.",
+              "A small site of pictures and a weekly letter, under a sticky top bar that stays anchored as you scroll. Hover a link and it takes a fill and brighter text on the instant tier. Four short links, so the nav shows from 640px wide (navFrom sm) and folds below that. Subscribe is the page's one filled button.",
           },
           device: {
             demo: <LibraryDesktopDemo />,
