@@ -18,8 +18,8 @@ import { installCommand } from "./docs/copy-prompt";
 import { MATERIALS, type Material } from "./look";
 import { navigate } from "./route";
 
-/* The slot's lineup: parts that read as one word in a line of display type and stand whole at one width, WORD's, in every
-   world. So as the parts change, the words round them stay where they are. */
+/* The slot's lineup: parts that read as one word in a line of display type, at the height of its letters. Nothing follows
+   the slot on its line, so the button is as wide as its word and the rest stand whole at WORD's width in every world. */
 const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
   { part: "Button", Render: () => <Merge /> },
   { part: "Select", Render: () => <Select aria-label="Sample choice" defaultValue="list" options={[{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]} /> },
@@ -33,7 +33,7 @@ const STEP_MS = 3200;
 function Merge() {
   const [done, setDone] = useState(false);
   return (
-    <Button size="lg" variant="primary" onClick={() => setDone((v) => !v)}>
+    <Button variant="primary" className="justify-self-start" onClick={() => setDone((v) => !v)}>
       {done ? "Merged" : "Merge"}
     </Button>
   );
@@ -66,7 +66,7 @@ export function HomeHeadline() {
         <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline grid gap-y-1.5 text-fg outline-none">
           <span className="flex flex-wrap items-center gap-x-[0.28em]">
             <span>Every</span>
-            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 items-center font-sans text-body tracking-normal">
+            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-12 items-center font-sans text-body tracking-normal">
               {Gone && (
                 <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute inset-0 flex items-center">
                   <span className={WORD}>
