@@ -260,7 +260,9 @@ export function Combobox<Multiple extends boolean = false>({
   const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
   /* Each world's Input draws its label its own way, and this one matches it. */
-  const labelTone = byWorld(useMaterial(), { press: ["font-title text-fg", "font-title text-fg-disabled"], flat: ["font-normal text-fg-muted", "text-fg-disabled"], plain: ["text-fg", "text-fg-disabled"], matte: ["font-title text-fg", "text-fg-disabled"] });
+  const material = useMaterial();
+  const plain = material === "plain";
+  const labelTone = byWorld(material, { press: ["font-title text-fg", "font-title text-fg-disabled"], flat: ["font-normal text-fg-muted", "text-fg-disabled"], plain: ["text-fg", "text-fg-disabled"], matte: ["font-title text-fg", "text-fg-disabled"] });
   const listId = `${uid}-list`;
   const optionId = (o: Entry) => `${uid}-option-${o.index}`;
   const invalid = ariaInvalid === true || ariaInvalid === "true";
@@ -540,7 +542,7 @@ export function Combobox<Multiple extends boolean = false>({
             data-combobox-field=""
             data-invalid={invalid ? "" : undefined}
             data-disabled={disabled ? "" : undefined}
-            className={FIELD + " " + (many ? MANY_FIELD : ONE_FIELD)}
+            className={FIELD + (plain ? " matter-rule " : " matter-edge ") + (many ? MANY_FIELD : ONE_FIELD)}
             onMouseDown={(e) => {
               /* A press on the field's own air focuses the text field and keeps focus from falling off it. */
               if (disabled || (e.target as HTMLElement).closest("button, input")) return;

@@ -46,7 +46,7 @@ import { NumberFieldHeatBody } from "@/worlds/heat/number-field";
 
 /* The Input's cut (floor, line, shade), on a wrapper that holds the text and the steppers. The ring follows the text only. */
 const FIELD =
-  "relative flex w-full min-w-0 items-center rounded-control bg-field font-field font-normal text-field-ink " +
+  "matter-edge relative flex w-full min-w-0 items-center rounded-control bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +

@@ -67,7 +67,7 @@ function Figure({ char }: { char: string }) {
 }
 
 const pane =
-  "relative grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control " +
+  "matter-edge relative grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border";
 
 /** Device, the segments: a well per digit, an unlit eight until its digit is typed. */
@@ -99,6 +99,8 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
         return (
           <span
             key={i}
+            data-current={current || undefined}
+            data-error-cell={error || undefined}
             className={
               pane +
               " " +
@@ -116,7 +118,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
             }
           >
             {/* status-ok: the field's verified state */}
-            <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 py-0.5 " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus)_40%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
+            <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 py-0.5 " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_40%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
               <Figure char={char} />
             </span>
           </span>
@@ -135,6 +137,8 @@ function Digits({ length, code, at, focused, disabled, error, selected, verified
         return (
           <span
             key={i}
+            data-current={current || undefined}
+            data-error-cell={error || undefined}
             className={
               pane +
               " " +
@@ -151,7 +155,7 @@ function Digits({ length, code, at, focused, disabled, error, selected, verified
           >
             {code[i] && (
               /* status-ok: the field's verified state */
-              <span data-selected={selected || undefined} className={"px-1 leading-7 font-field text-h1 font-label tabular-nums " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
+              <span data-selected={selected || undefined} className={"px-1 leading-7 font-field text-h1 font-label tabular-nums " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
                 {code[i]}
               </span>
             )}

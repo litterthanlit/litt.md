@@ -89,7 +89,7 @@ function inserted(before: string, after: string): string {
    data-depth-part. The ring follows the text input only, because the remove buttons draw their own. The corners never
    pass half the one-line height, so a field that wraps keeps the corners it had on one line. */
 const FIELD =
-  "matter-field relative flex min-h-control-md w-full min-w-0 cursor-text bg-field px-2.5 py-2 font-field font-normal text-body text-field-ink " +
+  "matter-field matter-edge relative flex min-h-control-md w-full min-w-0 cursor-text bg-field px-2.5 py-2 font-field font-normal text-body text-field-ink " +
   "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] in-[[data-material=flat]]:rounded-surface " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "transition-[box-shadow,background-color] duration-(--dur-instant) ease-matter " +

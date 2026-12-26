@@ -15,7 +15,7 @@
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const rackField =
-  "w-full min-w-0 rounded-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
+  "matter-edge w-full min-w-0 rounded-control bg-field font-normal text-field-ink placeholder:text-field-ink-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +

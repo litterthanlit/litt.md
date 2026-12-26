@@ -21,7 +21,7 @@ export function CodeInputPlainBody({ length, code, at, focused, disabled, error,
               ? "border-b-2 border-focus text-field-ink"
               : "border-b border-line-control text-field-ink";
         return (
-          <span key={i} className={"grid h-8 min-w-7 flex-1 basis-0 place-items-center pointer-coarse:h-control-md text-h3 font-title tabular-nums " + line}>
+          <span key={i} data-current={current || undefined} data-error-cell={error || undefined} className={"matter-rule grid h-8 min-w-7 flex-1 basis-0 place-items-center pointer-coarse:h-control-md text-h3 font-title tabular-nums " + line}>
             {char ? (
               <span
                 data-selected={selected || undefined}
@@ -29,7 +29,7 @@ export function CodeInputPlainBody({ length, code, at, focused, disabled, error,
                   "px-1 leading-7 " +
                   /* status-ok: the field's verified state */
                   (verified ? "text-success " : "") +
-                  (selected ? "bg-[color-mix(in_oklab,var(--focus)_20%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
+                  (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_20%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")
                 }
               >
                 {char}

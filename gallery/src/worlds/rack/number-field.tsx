@@ -15,7 +15,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 import type { NumberFieldBodyProps } from "@/components/number-field";
 
 const box =
-  "relative flex min-w-0 flex-1 items-center rounded-control bg-field font-field font-normal text-field-ink " +
+  "matter-edge relative flex min-w-0 flex-1 items-center rounded-control bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +

@@ -13,7 +13,7 @@ import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer
 import { ArrowUpIcon, CheckIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
 
 const LINE =
-  "flex min-w-0 items-end gap-3 bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat " +
+  "matter-rule flex min-w-0 items-end gap-3 bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat " +
   "[--plain-rule:var(--line-control)] [--plain-rule-w:1px] has-[textarea:focus-visible]:[--plain-rule:var(--focus)] has-[textarea:focus-visible]:[--plain-rule-w:2px] " +
   "group-data-[disabled]/box:[--plain-rule:var(--line)] forced-colors:border-b";
 

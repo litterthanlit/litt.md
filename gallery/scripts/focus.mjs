@@ -28,6 +28,9 @@
  *   letter, and the answer is said in a status. Someone who waits has focus moved to the answer.
  * - slider-hand: in every world, one thumb and two, a drag by mouse or by finger leaves focus on the thumb and draws
  *   no focus ring, during or after; the first arrow key then draws it (WCAG 2.4.7).
+ * - field-hand: in every world, a click into a text field, a select, a combobox, a tag field and the composer firms its
+ *   edge or its line and draws no focus ring; Tab away and back then draws it (WCAG 2.4.7). Plain's ring is its 2px line,
+ *   which a click firms too.
  * And on a 412 by 823 phone with the CPU slowed 4x:
  * - cls-button, cls-table: the layout shift score of #button and #table over their first 5s, shifts after input
  *   left out, is at most 0.1, Google's good.
@@ -35,7 +38,7 @@
  * The self-test breaks each one in the page, as it used to be or as a regression would: a blur after the route
  * focuses its h1, a submit that disables its button, a blur after Enter, a 300px block put on top of main
  * 800ms in, every cell of a grid put back in the tab order, a dialog that takes no clicks, and an answer
- * that always takes focus, and a slider that forgets a hand is on it. It fails if any scenario still passes.
+ * that always takes focus, a slider that forgets a hand is on it, and a page that takes every hand for the keyboard. It fails if any scenario still passes.
  *
  * Needs Playwright, found as a11y.mjs finds it (A11Y_TOOLS, then here, then the cloud container's global copy).
  */
@@ -230,6 +233,56 @@ const sliderHand = {
   broken: () => new MutationObserver((list) => {
     for (const { target } of list) if (target.hasAttribute("data-by-hand")) target.removeAttribute("data-by-hand");
   }).observe(document, { subtree: true, attributeFilter: ["data-by-hand"] }),
+};
+
+/* How a field and the boxes round it are drawn, and how many rings are on them: a visible outline, or an unblurred
+   shadow outside or inside, 2px or wider. */
+const fieldLook = (field) => field.evaluate((el) => {
+  const clear = (color) => /^transparent$|[,/] 0\)$/.test(color);
+  const look = [];
+  let rings = 0;
+  for (let i = 0; el && i < 6; i++, el = el.parentElement) {
+    const c = getComputedStyle(el);
+    const outline = c.outlineStyle === "none" || clear(c.outlineColor) ? 0 : parseFloat(c.outlineWidth);
+    if (outline >= 2) rings++;
+    for (const [, color, spread] of c.boxShadow.matchAll(/((?:rgba?|oklab|oklch|color)\([^)]*\)) 0px 0px 0px ([\d.]+)px/g)) if (parseFloat(spread) >= 2 && !clear(color)) rings++;
+    look.push(outline && `${outline} ${c.outlineColor}`, c.boxShadow, c.borderBottom, c.backgroundImage, c.backgroundSize);
+  }
+  return { look: look.join("|"), rings };
+});
+
+/* A click firms the edge and rings nothing; Tab away and back rings. */
+const fieldHand = {
+  context: DESKTOP,
+  async run(pg) {
+    for (const world of ["press", "flat", "device", "plain", "rack", "heat", "matte"]) {
+      for (const part of ["input", "select", "combobox", "token-input", "composer"]) {
+        const at = `#${world}/${part}`;
+        await open(pg, `${world}/${part}`);
+        const field = pg.locator('main :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, button[role="combobox"]):enabled').first();
+        await field.scrollIntoViewIfNeeded();
+        const rest = await fieldLook(field);
+        await field.click();
+        await pg.mouse.move(2, 2);
+        await pg.waitForTimeout(200);
+        const clicked = await fieldLook(field);
+        if (clicked.rings > rest.rings) return `${at}: a click draws a focus ring`;
+        /* Matte's composer has no edge to firm: its caret alone says where you are. */
+        if (clicked.look === rest.look && at !== "#matte/composer") return `${at}: a click leaves the field as it was at rest`;
+        await pg.keyboard.press("Escape");
+        await field.focus();
+        await pg.keyboard.press("Tab");
+        await pg.keyboard.press("Shift+Tab");
+        await pg.waitForTimeout(200);
+        const keyed = await fieldLook(field);
+        if (world === "plain" ? keyed.look === rest.look : keyed.rings <= rest.rings) return `${at}: Tab back to the field draws no focus ring`;
+      }
+    }
+    return "";
+  },
+  broken: () => new MutationObserver(() => {
+    if (document.documentElement.dataset.hand === "pointer") document.documentElement.dataset.hand = "keyboard";
+  }).observe(document, { subtree: true, attributeFilter: ["data-hand"] }),
 };
 
 /* Each scenario returns what went wrong, or "" when focus and layout held. broken runs in the page in the self-test. */
@@ -451,6 +504,7 @@ const SCENARIOS = {
   "grid-clip-launcher": grid("rack/clip-launcher"),
   "grid-step-sequencer": grid("rack/step-sequencer"),
   "slider-hand": sliderHand,
+  "field-hand": fieldHand,
   "cls-button": cls("button"),
   "cls-table": cls("table"),
 };

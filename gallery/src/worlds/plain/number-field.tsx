@@ -9,7 +9,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 import type { NumberFieldBodyProps } from "@/components/number-field";
 
 const box =
-  "flex min-w-0 flex-wrap items-center bg-transparent font-field font-normal text-field-ink " +
+  "matter-rule flex min-w-0 flex-wrap items-center bg-transparent font-field font-normal text-field-ink " +
   "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
   "has-[input:focus-visible]:[--plain-rule:var(--focus)] has-[input:focus-visible]:[--plain-rule-w:2px] " +
   "data-[invalid]:[--plain-rule:var(--danger)] data-[invalid]:[--plain-rule-w:2px] " +
