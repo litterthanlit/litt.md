@@ -23,6 +23,7 @@
  */
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ImageIcon } from "@/components/icons";
+import { useMaterial } from "@/motion";
 
 export type MediaRatio = "16/9" | "8/5" | "4/3" | "1/1" | "4/5" | "auto";
 
@@ -116,6 +117,7 @@ export function Media({
     };
   }, [src]); // once per address
 
+  const material = useMaterial();
   const auto = ratio === "auto";
   const shape = typeof ratio === "number" ? "" : auto ? "" : RATIO[ratio];
   const corners = RADIUS[radius];
@@ -126,7 +128,11 @@ export function Media({
       className={[
         "@container relative block overflow-hidden bg-surface-2",
         /* While it loads, Matte's surface-2 is all but its ground by day, so the frame takes the track grey there. */
-        status === "loading" && children === undefined ? "in-[[data-material=matte]]:bg-(--matte-wait)" : "",
+        status === "loading" && children === undefined
+          ? material === "press"
+            ? "bg-surface-3!"
+            : "in-[[data-material=matte]]:bg-(--matte-wait)"
+          : "",
         corners,
         shape,
         auto && status === "failed" ? "min-h-32" : "",

@@ -7,10 +7,10 @@
  *   a clip header bar, and rows are scenes (`Intro`, `Verse`, `Drop`, `Break`) launched together from the Master column.
  * - Clicking any clip launches it immediately on the frame (stopping any other clip in that track); clicking a playing
  *   clip stops it. Clicking a scene button launches the entire row across every track at once.
- * - Active clips cut cleanly to lit ink (`bg-fg text-canvas`) with their track hue stripe preserved on the left rail,
- *   while resting clips show their rich Rack clip tint (`bg-data-*-tint`), text tone, and seeded mini-waveform bars.
- * - A clip's name wraps to two lines in a narrow panel and the row grows to hold them; a name that needs a third ends
- *   in an ellipsis there, and its accessible name carries it whole.
+ * - Active clips cut cleanly to lit ink (`bg-fg text-canvas`), while resting clips show their rich Rack clip tint (`bg-data-*-tint`), text tone, and seeded mini-waveform bars.
+ * - A clip's name stays on one line. In a narrow panel the play marks and waveforms give way and each scene button
+ *   runs the width above its row, so every track is in view; a name still too long ends in an ellipsis and its
+ *   accessible name carries it whole.
  * - Keys (principle 5, one tab stop per composite): the session is a grid (role grid, a row of column headers for the
  *   tracks and Master, then a row per scene) and one Tab stop, on the cell focused last (the first clip to start
  *   with). ← → ↑ ↓ move a cell at a time without wrapping, Home and End go to the row's ends, Ctrl (or ⌘) with them to
@@ -19,7 +19,7 @@
  * - Zero `--accent` fills (R6) and zero auto-animation on mount (R2/R4). Every launch announces once in a polite live
  *   status region.
  */
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 
 export type ClipHue = "amber" | "blue" | "teal" | "violet" | "rose";
@@ -247,7 +247,7 @@ export function ClipLauncher({
       </div>
 
       {/* Scrollable session grid */}
-      <div className="overflow-x-auto p-2">
+      <div className="@container">
         <div
           role="grid"
           aria-labelledby={headingId}
@@ -256,8 +256,8 @@ export function ClipLauncher({
             const c = cellOf(e.target);
             if (c && (c.r !== stop.r || c.c !== stop.c)) setStop(c);
           }}
-          className="grid min-w-[26rem] gap-1"
-          style={{ gridTemplateColumns: `repeat(${tracks.length}, minmax(0, 1fr)) minmax(4.75rem, 6rem)` }}
+          className="grid grid-cols-[repeat(var(--tracks),minmax(0,1fr))] gap-0.5 p-0.5 @md:gap-1 @md:p-2 @md:grid-cols-[repeat(var(--tracks),minmax(0,1fr))_minmax(4.75rem,6rem)]"
+          style={{ "--tracks": tracks.length } as CSSProperties}
         >
           {/* Track color headers */}
           <div role="row" className="contents">
@@ -268,17 +268,17 @@ export function ClipLauncher({
                 <div
                   key={t.id}
                   role="columnheader"
-                  className={"flex items-center justify-between gap-1.5 rounded-control border px-2 py-1.5 " + tone.tint + " " + tone.border}
+                  className={"flex min-w-0 items-center justify-between gap-1.5 rounded-control border px-0.5 py-1.5 @md:px-2 " + tone.tint + " " + tone.border}
                 >
                   <span className={"truncate text-caption font-title " + tone.text}>{t.name}</span>
                   <span
                     aria-hidden="true"
-                    className={"size-1.5 shrink-0 rounded-pill " + (isTrackLive ? tone.bar : "bg-line-strong opacity-60")}
+                    className={"hidden size-1.5 shrink-0 rounded-pill @md:block " + (isTrackLive ? tone.bar : "bg-line-strong opacity-60")}
                   />
                 </div>
               );
             })}
-            <div role="columnheader" className="flex items-center justify-center rounded-well border border-line bg-surface-2 px-2 py-1.5 text-caption text-fg-muted">
+            <div role="columnheader" className="sr-only rounded-well border border-line bg-surface-2 py-1.5 text-caption text-fg-muted @md:not-sr-only @md:flex @md:items-center @md:justify-center @md:px-2">
               Master
             </div>
           </div>
@@ -317,19 +317,18 @@ export function ClipLauncher({
                         aria-label={`${track.name}, ${clip.name}, ${clip.bars} bars${isOn ? ", playing" : ""}`}
                         onClick={() => toggleClip(track, clip)}
                         className={
-                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border py-1 pr-2 pl-2 text-left matter-press pointer-coarse:min-h-control-md " +
+                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border px-0.5 py-1 text-left @md:px-2 matter-press pointer-coarse:min-h-control-md " +
                           "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                           (isOn
                             ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                             : `${tone.tint} ${tone.border} ${tone.text} focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:border-fg`)
                         }
                       >
-                        <span aria-hidden="true" className={"absolute inset-y-0 left-0 w-1 " + tone.bar} />
-                        <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 shrink-0 fill-current">
+                        <svg aria-hidden="true" viewBox="0 0 12 12" className="hidden size-2.5 shrink-0 fill-current @md:block">
                           {isOn ? <rect x="2.5" y="2.5" width="7" height="7" /> : <path d="M3 2v8l7-4z" />}
                         </svg>
-                        <span className="line-clamp-2 min-w-0 flex-1 text-caption font-title break-words">{clip.name}</span>
-                        <span aria-hidden="true" className="hidden h-3 shrink-0 items-end gap-px sm:inline-flex">
+                        <span className="min-w-0 flex-1 truncate text-caption font-title">{clip.name}</span>
+                        <span aria-hidden="true" className="hidden h-3 shrink-0 items-end gap-px @lg:inline-flex">
                           {wave.map((pct, k) => (
                             <span
                               key={k}
@@ -344,7 +343,7 @@ export function ClipLauncher({
                 })}
 
                 {/* Master scene launch button */}
-                <div role="gridcell" className="grid min-w-0">
+                <div role="gridcell" className="grid min-w-0 @max-md:col-span-full @max-md:row-start-(--row)" style={{ "--row": 2 + rowIdx * 2 } as CSSProperties}>
                   <button
                     {...cellProps(rowIdx, tracks.length)}
                     type="button"
@@ -352,7 +351,7 @@ export function ClipLauncher({
                     aria-label={`Launch scene ${scene}`}
                     onClick={() => launchScene(rowIdx)}
                     className={
-                      "flex min-h-control-sm min-w-0 cursor-pointer items-center justify-between gap-1 rounded-control border px-2 text-caption font-title matter-press pointer-coarse:min-h-control-md " +
+                      "flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1 rounded-control border px-2 text-caption @md:justify-between font-title matter-press pointer-coarse:min-h-control-md " +
                       "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                       (isSceneActive
                         ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"

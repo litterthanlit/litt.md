@@ -217,7 +217,9 @@ const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-0 py-2
 const CHEVRON =
   "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-0 text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled";
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
+  /* Rack: the square key Select has, in the same place. */
+  "in-[[data-material=rack]]:m-1 in-[[data-material=rack]]:size-9 in-[[data-material=rack]]:p-0 in-[[data-material=rack]]:enabled:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]";
 
 /* A Tag arrives with a fade and a 0.98 scale and leaves with a fade, on a press; a key's change is instant. The exit
    reads AnimatePresence's `custom`, so a Tag removed by a key goes at once even though it was drawn before the key. */
@@ -257,7 +259,7 @@ export function Combobox<Multiple extends boolean = false>({
   const inputId = idProp ?? `${uid}-input`;
   const labelId = `${uid}-label`;
   /* Each world's Input draws its label its own way, and this one matches it. */
-  const labelTone = byWorld(useMaterial(), { press: "font-title text-fg", flat: "font-normal text-fg-muted", plain: "text-fg", matte: "font-title text-fg" });
+  const labelTone = byWorld(useMaterial(), { press: ["font-title text-fg", "font-title text-fg-disabled"], flat: ["font-normal text-fg-muted", "text-fg-disabled"], plain: ["text-fg", "text-fg-disabled"], matte: ["font-title text-fg", "text-fg-disabled"] });
   const listId = `${uid}-list`;
   const optionId = (o: Entry) => `${uid}-option-${o.index}`;
   const invalid = ariaInvalid === true || ariaInvalid === "true";
@@ -516,11 +518,11 @@ export function Combobox<Multiple extends boolean = false>({
   const names = picked.map(labelOf);
 
   return (
-    <div className={"grid gap-2 in-[[data-material=plain]]:gap-1 " + className}>
+    <div className={"grid content-start gap-2 in-[[data-material=plain]]:gap-1 " + className}>
       <label
         id={labelId}
         htmlFor={inputId}
-        className={label === undefined ? "sr-only" : "text-small " + (disabled ? "text-fg-disabled" : labelTone)}
+        className={label === undefined ? "sr-only" : "text-small " + labelTone[disabled ? 1 : 0]}
       >
         {label ?? ariaLabel}
       </label>
@@ -611,7 +613,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0" : "")}
+              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0 in-[[data-material=rack]]:-my-1 in-[[data-material=rack]]:-mr-1.5" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();
@@ -699,6 +701,9 @@ const ROW =
   "text-fg-muted aria-selected:text-fg data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
   "in-[[data-material=device]]:in-[.matter-glass]:data-[active]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[active]:**:text-select-ink " +
   "forced-colors:data-[active]:[forced-color-adjust:none] forced-colors:data-[active]:text-[HighlightText] forced-colors:data-[active]:**:text-[HighlightText]";
+/* Press: every row is ink and the names line up; the chosen row stands up as a white key with its check at the end. */
+const PRESS_ROW =
+  " !text-fg aria-disabled:!text-fg-disabled aria-selected:bg-block aria-selected:shadow-[var(--row-skirt),var(--block-lift)] aria-selected:mb-0.5 forced-colors:aria-selected:border forced-colors:data-[active]:!text-[HighlightText]";
 const MATCH = "font-title text-fg group-aria-disabled/option:text-fg-disabled forced-colors:text-[inherit]";
 /** The group label row: the Menu's. */
 const LABEL_ROW = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
@@ -727,6 +732,7 @@ function Panel(props: PanelProps) {
   const latest = useRef(enter);
   latest.current = enter;
   const { compact } = useDevice();
+  const press = useMaterial() === "press";
   const screen = useVisibleScreen(compact);
   /* Inside an OverlayRoot the visible screen is the frame, measured from its own top edge. */
   const overlayRoot = useOverlayRoot();
@@ -850,9 +856,9 @@ function Panel(props: PanelProps) {
         data-active={at === current || undefined}
         {...GLIDE_ROW}
         onClick={() => onPick(o)}
-        className={"group/option " + ROW + (grouped ? " scroll-mt-9" : "")}
+        className={"group/option " + ROW + (press ? PRESS_ROW : "") + (grouped ? " scroll-mt-9" : "")}
       >
-        <span className="grid size-4 shrink-0 place-items-center text-fg">{isPicked && <CheckIcon />}</span>
+        <span className={"grid size-4 shrink-0 place-items-center text-fg in-[[data-material=rack]]:order-last in-[[data-material=rack]]:ms-auto" + (press ? " order-last ms-auto" : "")}>{isPicked && <CheckIcon />}</span>
         <span className="min-w-0 truncate">
           {parts ? (
             <>

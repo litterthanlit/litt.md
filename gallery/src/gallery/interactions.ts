@@ -38,6 +38,7 @@ export const INTERACTIONS_BY_PAGE: Readonly<Record<string, readonly Interaction[
   approval: [P],
   composer: [T, P],
   "env-switch": [P],
+  "stat-switch": [P, D],
   button: [P],
   segmented: [P],
   slider: [D],

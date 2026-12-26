@@ -24,6 +24,7 @@
  */
 import { useId } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { funnelRackRail } from "@/worlds/rack/funnel";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type FunnelHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -95,6 +96,7 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
   const between = formatStep ?? continued;
   /* One series is the ink in Plain. */
   const fill = byWorld(useMaterial(), { press: MARK[hue] ?? MARK.blue, plain: "bg-fg" });
+  const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: funnelRackRail });
 
   const rows = steps.map((s) => ({ label: s.label, value: clean(s.value) }));
   const first = rows.length ? rows[0].value : 0;
@@ -142,9 +144,10 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
                 aria-valuemax={measured ? first : 1}
                 aria-valuenow={measured ? Math.min(step.value, first) : 0}
                 aria-valuetext={text}
-                className={"h-1 overflow-hidden rounded-control " + TRACK}
+                data-body={rail ? "rack" : undefined}
+                className={rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK}
               >
-                <div className={"h-full rounded-control " + fill} style={{ width: `${Math.round(Math.min(1, share) * 1e5) / 1e3}%` }} />
+                <div className={rail ? rail.fill + (share > 0 ? rail.end : "") : "h-full rounded-control " + fill} style={{ width: `${Math.round(Math.min(1, share) * 1e5) / 1e3}%` }} />
               </div>
             </li>
           );

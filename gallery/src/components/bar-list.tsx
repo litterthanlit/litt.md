@@ -32,6 +32,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { animate, motion, useTransform } from "motion/react";
 import { byWorld, useFun, useFunValue, useMaterial } from "@/motion";
+import { barListRackRail } from "@/worlds/rack/bar-list";
 import { deltaMark } from "@/components/stat";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
@@ -138,6 +139,7 @@ function Row({
   const slide = useTransform(grow.value, (r) => `${r - 100}%`);
   const value = fun && grow.moving ? format(Math.round(grow.shown)) : shown;
   const press = () => onSelect?.(item, index);
+  const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: barListRackRail });
   const cells = (
     <>
       {item.lead != null && (
@@ -153,8 +155,13 @@ function Row({
         aria-hidden="true"
         className="col-start-[bar] row-start-1 px-4 @max-[28rem]:col-start-[label] @max-[28rem]:col-end-[end] @max-[28rem]:row-start-2 @max-[28rem]:px-0 @max-[28rem]:pt-1"
       >
-        <span className="block h-1 overflow-hidden rounded-control bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot">
-          {grow.moving ? (
+        <span
+          data-body={rail ? "rack" : undefined}
+          className={rail ? "block " + rail.track : "block h-1 overflow-hidden rounded-control bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot"}
+        >
+          {rail ? (
+            <span className={rail.fill + (share > 0 ? rail.end : "") + (item.hue ? " " + fill + "!" : "")} style={{ width: `${share}%` }} />
+          ) : grow.moving ? (
             <motion.span className={"block h-full w-full rounded-control " + fill} style={{ x: slide }} />
           ) : (
             <span className={"block h-full rounded-control " + fill} style={{ width: `${share}%` }} />

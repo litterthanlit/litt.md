@@ -1,3 +1,5 @@
+import { useMaterial } from "@/motion";
+import { Checkbox } from "@/components/checkbox";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { TextField } from "@/components/input";
@@ -265,14 +267,22 @@ const STATUSES = ["Live", "In review", "Draft"];
 const CLIENTS = ["Northwind", "Atlas", "Halo"];
 
 function FilterGroup({ legend, options, picked, onToggle }: { legend: string; options: string[]; picked: string[]; onToggle: (value: string) => void }) {
+  const press = useMaterial() === "press";
   return (
     <fieldset>
       <legend className="flex h-control-sm items-center px-3 text-caption text-fg-subtle">{legend}</legend>
-      {options.map((o) => (
-        <Choice key={o} type="checkbox" checked={picked.includes(o)} onChange={() => onToggle(o)}>
-          {o}
-        </Choice>
-      ))}
+      {options.map((o) =>
+        /* Press draws its own box; the browser's blue one belongs to no world of its. */
+        press ? (
+          <div key={o} className="px-3">
+            <Checkbox label={o} checked={picked.includes(o)} onCheckedChange={() => onToggle(o)} />
+          </div>
+        ) : (
+          <Choice key={o} type="checkbox" checked={picked.includes(o)} onChange={() => onToggle(o)}>
+            {o}
+          </Choice>
+        ),
+      )}
     </fieldset>
   );
 }

@@ -391,7 +391,7 @@ export default function TagPage() {
 
       <Stage
         title="Removable, with a field"
-        caption="Hover a tag, or Tab to it: its × shows, named for its tag (Remove Billing). On a touch screen the × always shows, at 44px. Type a label and press Enter to add it; press Backspace with nothing typed to remove the last one. Focus goes back to the field."
+        caption="Each tag has an × named for it (Remove Billing). On a touch screen it is 44px. Type a label and press Enter to add it; press Backspace with nothing typed to remove the last one. Focus goes back to the field."
         code="LabelsFieldDemo"
         byWorld={{ device: { demo: <TakeTagsDemo />, code: "TakeTagsDemo" } }}
       >

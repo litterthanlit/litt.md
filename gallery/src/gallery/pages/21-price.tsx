@@ -72,7 +72,7 @@ function PricesDemo() {
       <div className="flex items-baseline justify-between gap-4">
         <dt className="text-fg-muted">Print care kit</dt>
         <dd>
-          <Price price={eur(18)} unitPrice={{ price: eur(3.6), per: "100 ml" }} className="text-right" />
+          <Price price={eur(18)} unitPrice={{ price: eur(3.6), per: "100 ml" }} className="justify-items-end" />
         </dd>
       </div>
     </dl>
