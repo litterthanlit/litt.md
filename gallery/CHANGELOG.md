@@ -34,6 +34,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `range-chart`, `flat-range-chart`: Shares add up to 100, and Depth's rail is a lit glass tube.
 - **fixed** `gauge`, `flat-gauge`: The figure stays clear of the arc.
 - **fixed** `knob`, `fader`, `slider`, `flat-knob`: Depth's knob is a lit tube, and fader keys land at once.
+- **fixed** `confirm`: Depth's hold button carries Depth's own part name.
 - **fixed** `flat-confirm`, `flat-context-meter`: In Depth, clearer words, and a shadow that falls down.
 - **fixed** `number-field`, `combobox`, `color-picker`, `token-input`, `avatar`: Depth's fields share one corner, and small initials fit.
 - **fixed** `agent-workspace`, `gauge`, `flat-gauge`, `context-meter`, `flat-context-meter`: Depth's workspace fits a 320px phone, and its large figures have room for larger text.

@@ -156,7 +156,7 @@
     },
     "confirm": {
       "version": "2027.03.18",
-      "hash": "652b41847ea6280f"
+      "hash": "bbdcf3b7dc2638f0"
     },
     "context-meter": {
       "version": "2027.03.18",
@@ -340,7 +340,7 @@
     },
     "device-confirm": {
       "version": "2027.03.18",
-      "hash": "cf572b90b0d2925c"
+      "hash": "c805b09596f0951d"
     },
     "device-context-meter": {
       "version": "2027.03.18",
@@ -808,7 +808,7 @@
     },
     "flat-confirm": {
       "version": "2027.03.18",
-      "hash": "b0bb1aac031de8f6"
+      "hash": "5a7e37fa07999d5b"
     },
     "flat-context-meter": {
       "version": "2027.03.18",
@@ -1268,7 +1268,7 @@
     },
     "heat-confirm": {
       "version": "2027.03.18",
-      "hash": "aee2637ad85cda32"
+      "hash": "c25fc379bd098a0d"
     },
     "heat-context-meter": {
       "version": "2027.03.18",
@@ -1724,7 +1724,7 @@
     },
     "matte-confirm": {
       "version": "2027.03.18",
-      "hash": "686333f816864b0c"
+      "hash": "547afae4253f3ee5"
     },
     "matte-context-meter": {
       "version": "2027.03.18",
@@ -2164,7 +2164,7 @@
     },
     "plain-confirm": {
       "version": "2027.03.18",
-      "hash": "b6b294b7969251a7"
+      "hash": "f85aa4046162155f"
     },
     "plain-context-meter": {
       "version": "2027.03.18",
@@ -2564,7 +2564,7 @@
     },
     "press-confirm": {
       "version": "2027.03.18",
-      "hash": "2aab15843fddf504"
+      "hash": "7666ff06d9490914"
     },
     "press-context-meter": {
       "version": "2027.03.18",
@@ -2992,7 +2992,7 @@
     },
     "rack-confirm": {
       "version": "2027.03.18",
-      "hash": "e3e8615142fb3c8e"
+      "hash": "e82b36cf3b7d4da4"
     },
     "rack-context-meter": {
       "version": "2027.03.18",
