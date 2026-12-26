@@ -170,7 +170,7 @@ const PERCENT_ON_REACH = " hidden group-hover/run:block group-focus-within/run:b
 
 /* The third column only where there is a percent: an empty one would still take its gap from the title. */
 const COLS = " grid-cols-[1rem_minmax(0,1fr)]";
-const COLS_PERCENT = " grid-cols-[1rem_minmax(0,1fr)_auto]";
+const COLS_PERCENT = " grid-cols-[1rem_minmax(0,1fr)_auto] @max-[13rem]/list:grid-cols-[1rem_minmax(0,1fr)]";
 
 /* Under a mouse the action and the percent show only on reach, so at rest the title runs on into their room. The title
    alone: the grey line keeps its width, so no row changes height under the pointer. */
@@ -181,6 +181,12 @@ const OVER_BOTH = " -mr-18" + AT_REST;
 
 /* On a finger the percent and the button both stand in the row, so the title takes a second line there. */
 const WRAP_ON_TOUCH = " pointer-coarse:line-clamp-2 pointer-coarse:whitespace-normal group-data-coarse/runs:line-clamp-2 group-data-coarse/runs:whitespace-normal";
+
+/* Too narrow for a column of words beside the controls, as on a phone at twice the text size: the words run on in full, and the
+   percent and Allow go under them. The list is measured in rem, so larger text reaches this sooner. */
+const FULL_WORDS = " @max-[13rem]/list:line-clamp-none! @max-[13rem]/list:whitespace-normal! @max-[13rem]/list:[overflow-wrap:anywhere]";
+const PERCENT_UNDER = " @max-[13rem]/list:col-start-2 @max-[13rem]/list:justify-self-start";
+const ALLOW_SLOT = "absolute top-1/2 right-3 z-2 -translate-y-1/2 @max-[13rem]/list:static @max-[13rem]/list:block @max-[13rem]/list:translate-none @max-[13rem]/list:ps-10 @max-[13rem]/list:pb-3";
 
 const ACTION_SLOT =
   "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
@@ -290,7 +296,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
     );
   } else {
     body = (
-      <ul role="list" aria-labelledby={labelId} className="relative isolate m-0 grid list-none p-0">
+      <ul role="list" aria-labelledby={labelId} className="@container/list relative isolate m-0 grid list-none p-0">
         {order.map((run, at) => {
           const look = STATUS[run.status];
           const selected = run.id === selectedId;
@@ -314,7 +320,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : ""),
+            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24 @max-[13rem]/list:pr-3" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : ""),
           };
           const content = (
             <>
@@ -322,12 +328,12 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
               <span className="grid min-w-0">
-                <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
+                <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
                   {run.title}
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
                 </span>
                 {(look.word || run.detail) && (
-                  <span className={"relative line-clamp-2 min-w-0 text-caption font-normal text-fg-subtle [overflow-wrap:anywhere]" + lit}>
+                  <span className={"relative line-clamp-2 min-w-0 text-caption font-normal text-fg-subtle [overflow-wrap:anywhere]" + FULL_WORDS + lit}>
                     <Pause />
                     {look.word && <span className={look.needsYou ? "text-fg" : why ? "sr-only" : ""}>{look.word}</span>}
                     {look.word && run.detail && !why && <span aria-hidden="true"> · </span>}
@@ -337,7 +343,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 )}
               </span>
               {percent !== null && (
-                <span aria-hidden="true" className={"self-center text-right text-caption pointer-fine:w-8 font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + (material === "press" ? PERCENT_ON_REACH : "") + lit}>
+                <span aria-hidden="true" className={"self-center text-right text-caption pointer-fine:w-8 font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + (material === "press" ? PERCENT_ON_REACH : "") + PERCENT_UNDER + lit}>
                   {percent}%
                 </span>
               )}
@@ -388,7 +394,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 </>
               )}
               {allow && (
-                <span className="absolute top-1/2 right-3 z-2 -translate-y-1/2">
+                <span className={ALLOW_SLOT}>
                   <Button
                     ref={keep(actions.current, run.id)}
                     size="sm"

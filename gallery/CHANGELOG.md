@@ -20,7 +20,7 @@ Every page fits a phone with text at 200%, and forms work with a password manage
 - **fixed** `date-picker`: The calendar sits in the middle of the phone's sheet.
 - **fixed** `heatmap`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`: A month's name is left out where the faded edge would cut its letters, and the key lines up with the grid.
 - **fixed** `combobox`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: A list that opens above its field no longer covers the label.
-- **fixed** `run-list`: Titles use the room a button or a percent is not showing.
+- **fixed** `run-list`: Titles use the room a button or a percent is not showing. In a very narrow list, as with text at 200% on a phone, titles show in full and the percent and Allow go under them.
 - **fixed** `approval`, `flat-approval`, `matte-approval`: "Always allow" lines up with the words above it in Depth and Matte.
 - **fixed** `chart`, `device-chart`, `press-chart`, `flat-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`: The title is the same size as Device's other titles.
 - **fixed** `chart`: A chart narrows with its column when text grows, so a screen around it does not scroll sideways.
