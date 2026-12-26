@@ -5109,7 +5109,7 @@ textarea { border-radius: var(--radius-control); }
   font-weight: var(--weight-title);
   box-shadow: inset var(--block-lift);
 }
-[data-material="rack"] [data-depth-part="booking-calendar"] button:is([data-book], .px-5) {
+[data-material="rack"] [data-depth-part="booking-calendar"] button:is([data-book], [data-hook="booking-change"]) {
   height: var(--control-md);
 }
 [data-material="rack"] [data-depth-part="booking-calendar"] button[aria-label]:not([data-iso]) {
