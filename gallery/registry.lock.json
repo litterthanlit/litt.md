@@ -152,7 +152,7 @@
     },
     "composer": {
       "version": "2027.03.19",
-      "hash": "7d4f392543b2c814"
+      "hash": "bba881806f054824"
     },
     "confirm": {
       "version": "2027.03.18",
@@ -176,7 +176,7 @@
     },
     "deployment": {
       "version": "2027.03.19",
-      "hash": "62d436eb792df47b"
+      "hash": "0f184d736f1ac836"
     },
     "depth-composer": {
       "version": "2027.03.18",
@@ -1804,15 +1804,15 @@
     },
     "matte-avatar": {
       "version": "2027.03.19",
-      "hash": "1145f599106af95f"
+      "hash": "53b9dfd40134759a"
     },
     "matte-bar-list": {
       "version": "2027.03.19",
       "hash": "2f5cc2ff7fa8004c"
     },
     "matte-brand-logos": {
-      "version": "2027.03.18",
-      "hash": "10c766532c0b4fcd"
+      "version": "2027.03.19",
+      "hash": "388768c0a48a140a"
     },
     "matte-breadcrumb": {
       "version": "2027.03.19",
@@ -1888,7 +1888,7 @@
     },
     "matte-composer": {
       "version": "2027.03.19",
-      "hash": "9c94056ad8c6f358"
+      "hash": "f2a9715c8d5ea896"
     },
     "matte-confirm": {
       "version": "2027.03.19",
@@ -1912,7 +1912,7 @@
     },
     "matte-deployment": {
       "version": "2027.03.19",
-      "hash": "173cbd93a05da9b0"
+      "hash": "45e4e8709e0a5719"
     },
     "matte-details": {
       "version": "2027.03.19",
@@ -1968,7 +1968,7 @@
     },
     "matte-icons": {
       "version": "2027.03.19",
-      "hash": "638cec26c22aae0a"
+      "hash": "cf9c1b06570a1a54"
     },
     "matte-input": {
       "version": "2027.03.19",
@@ -2000,11 +2000,11 @@
     },
     "matte-log-view": {
       "version": "2027.03.19",
-      "hash": "20c89a31fe31c6b5"
+      "hash": "db94b6efe4d78229"
     },
     "matte-matter": {
       "version": "2027.03.19",
-      "hash": "66018067e25a79e5"
+      "hash": "28b8bbee6e282156"
     },
     "matte-media": {
       "version": "2027.03.19",
@@ -2016,7 +2016,7 @@
     },
     "matte-message": {
       "version": "2027.03.19",
-      "hash": "1d4c256262632c5b"
+      "hash": "5cbf43948aab508f"
     },
     "matte-model-logos": {
       "version": "2027.03.19",
@@ -2124,7 +2124,7 @@
     },
     "matte-sign-in": {
       "version": "2027.03.19",
-      "hash": "2cbc2233bfcbc658"
+      "hash": "be1a47049439d8dd"
     },
     "matte-slider": {
       "version": "2027.03.19",
@@ -2132,7 +2132,7 @@
     },
     "matte-sources": {
       "version": "2027.03.19",
-      "hash": "818a5b3e18fca0ea"
+      "hash": "2352f284787683ec"
     },
     "matte-sparkline": {
       "version": "2027.03.19",
@@ -2188,7 +2188,7 @@
     },
     "matte-toast": {
       "version": "2027.03.19",
-      "hash": "dff88f65a107411f"
+      "hash": "91ce4fb45ce1ecfd"
     },
     "matte-token-input": {
       "version": "2027.03.19",
@@ -2200,7 +2200,7 @@
     },
     "matte-tooltip": {
       "version": "2027.03.19",
-      "hash": "5bc25891368c6395"
+      "hash": "8658e35529f7485d"
     },
     "matte-tree": {
       "version": "2027.03.19",
@@ -2216,7 +2216,7 @@
     },
     "matter": {
       "version": "2027.03.19",
-      "hash": "d0cb44f9bee05acd"
+      "hash": "d1ca60a31e828cff"
     },
     "media": {
       "version": "2027.03.18",
