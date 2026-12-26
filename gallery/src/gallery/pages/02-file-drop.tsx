@@ -22,20 +22,23 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["file-drop"],
   exports: ["FileDrop", "FileList", "FileRow"],
-  usage: `import { FileDrop, FileList, FileRow } from "@/components/file-drop";
+  usage: `import { useState } from "react";
+import { FileDrop, FileList, FileRow } from "@/components/file-drop";
+
+const [files, setFiles] = useState<File[]>([]);
 
 // The sentence comes from accept, the grey line from maxSize.
 <FileDrop
   label="Supplier invoices"
   accept={[".pdf"]}
   maxSize={10 * 1024 * 1024}
-  onFiles={(files) => upload(files)}
+  onFiles={(added) => setFiles((all) => [...all, ...added])}
 />
 
-// Your app uploads. A row draws the progress and the error you give it.
+// Your app uploads. A row draws the progress, error and onRetry you give it.
 <FileList label="Invoices added">
-  {uploads.map((u) => (
-    <FileRow key={u.id} file={u.file} progress={u.progress} error={u.error} onRetry={() => retry(u)} onRemove={() => remove(u)} />
+  {files.map((file) => (
+    <FileRow key={file.name} file={file} onRemove={() => setFiles((all) => all.filter((f) => f !== file))} />
   ))}
 </FileList>`,
   use: [

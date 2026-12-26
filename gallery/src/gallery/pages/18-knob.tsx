@@ -23,7 +23,10 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["knob"],
   exports: ["Knob"],
-  usage: `import { Knob } from "@/components/knob";
+  usage: `import { useState } from "react";
+import { Knob } from "@/components/knob";
+
+const [tone, setTone] = useState(1200);
 
 <Knob label="Tone" min={200} max={8000} detents={24} taper="log" value={tone} onValueChange={setTone}
   format={(v) => (v >= 1000 ? (v / 1000).toFixed(1) + " kHz" : Math.round(v) + " Hz")} />`,

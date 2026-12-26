@@ -45,11 +45,12 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["switch"],
   exports: ["Switch"],
-  usage: `import { Switch } from "@/components/switch";
+  usage: `import { useState } from "react";
+import { Switch } from "@/components/switch";
 
-<Switch label="Email me when a build finishes" defaultChecked />
+const [previews, setPreviews] = useState(true);
 
-// One grey line, only when it changes what the switch means.
+// One grey line, only when it changes what the switch means. In a form, pass a name.
 <Switch
   label="Preview deploys for every branch"
   description="Each pushed branch gets its own link."
@@ -58,12 +59,7 @@ export const docs: PageDocs = {
 />
 
 // A disabled switch says why, in its description.
-<Switch disabled label="Password protection" description="Part of the Studio plan." />
-
-// In a form, name sends "on" while the switch is on and nothing while it is off.
-<form onSubmit={save}>
-  <Switch name="digest" label="Weekly digest" />
-</form>`,
+<Switch disabled label="Password protection" description="Part of the Studio plan." />`,
   use: [
     "A setting that is on or off and takes effect as a setting: an email when a build finishes, preview deploys, a weekly digest.",
     "A settings list. The name comes first and the switch sits at the end of the row, so the switches line up in one column.",

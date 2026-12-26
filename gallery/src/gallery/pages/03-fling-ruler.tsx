@@ -23,7 +23,7 @@ export const docs: PageDocs = {
   exports: ["FlingRuler"],
   usage: `import { FlingRuler } from "@/components/fling-ruler";
 
-<FlingRuler label="Weight" unit="kg" unitSpoken="kilograms" min={40} max={140} defaultValue={72} onCommit={save} />`,
+<FlingRuler label="Weight" unit="kg" unitSpoken="kilograms" min={40} max={140} defaultValue={72} onCommit={(value) => console.log(value)} />`,
   use: [
     "Picking one number in a known range where the exact value matters less than getting near it quickly: a weight, a height, a duration.",
     "A phone-first input under Flat, where a finger on a strip beats a text field and a stepper.",

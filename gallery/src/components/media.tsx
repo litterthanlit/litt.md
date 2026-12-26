@@ -131,7 +131,7 @@ export function Media({
         status === "loading" && children === undefined
           ? material === "press"
             ? "bg-surface-3!"
-            : "in-[[data-material=matte]]:bg-[light-dark(color-mix(in_oklab,var(--fg)_8%,transparent),var(--surface-2))]"
+            : "in-[[data-material=matte]]:bg-(--matte-wait)"
           : "",
         corners,
         shape,

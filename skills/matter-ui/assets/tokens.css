@@ -825,6 +825,10 @@
   /* The chosen segment's key: the white key by day; by night one flat grey that reads on its track. */
   --matte-chosen-a: var(--matte-key-white-a);
   --matte-chosen-b: var(--matte-key-white-b);
+  /* What a block is filled with while it waits: the track grey, since the well is all but the ground by day. */
+  --matte-wait: color-mix(in oklab, var(--fg) 8%, transparent);
+  /* The knob of a switch that is off: paper by day, ink by night. */
+  --matte-knob-off: var(--matte-on-ink);
   --matte-key-hi: 16%;
   --matte-key-lo: 0%;
   --matte-glow: rgba(255, 255, 255, 0.9);
@@ -1514,6 +1518,8 @@
   --matte-key-white-b: #202020;
   --matte-chosen-a: #363636;
   --matte-chosen-b: #363636;
+  --matte-wait: var(--matte-well);
+  --matte-knob-off: var(--matte-ink);
   --matte-key-hi: 60%;
   --matte-key-lo: 10%;
   --matte-glow: rgba(255, 255, 255, 0.07);
@@ -2142,6 +2148,8 @@
     --matte-key-white-b: #202020;
     --matte-chosen-a: #363636;
     --matte-chosen-b: #363636;
+    --matte-wait: var(--matte-well);
+    --matte-knob-off: var(--matte-ink);
     --matte-key-hi: 60%;
     --matte-key-lo: 10%;
     --matte-glow: rgba(255, 255, 255, 0.07);

@@ -23,12 +23,13 @@ export const docs: PageDocs = {
   exports: ["CodeInput"],
   usage: `import { CodeInput } from "@/components/code-input";
 
+const verify = async (code: string) => code === "123456"; // your server's check
+
 <CodeInput
   label="Enter the code we sent to ana@ink.studio"
   onComplete={async (code) => {
     try {
-      const { ok } = await verify(code);
-      return ok ? true : "That code didn't match. Type it again.";
+      return (await verify(code)) ? true : "That code didn't match. Type it again.";
     } catch {
       return "We couldn't check that. Paste or type it again.";
     }

@@ -25,26 +25,20 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["cart"],
   exports: ["Cart", "CartButton", "AddToCart", "CartLine", "CartSummary", "useCartState"],
-  usage: `import { AddToCart, Cart, CartButton, useCartState } from "@/components/cart";
-import { toast, Toaster } from "@/components/toast";
+  usage: `import { useState } from "react";
+import { AddToCart, Cart, CartButton, useCartState } from "@/components/cart";
 
 // A cart in memory. With Shopify, useShopifyCart() from the shopify item returns the same shape.
 const cart = useCartState();
 const [open, setOpen] = useState(false);
+const add = async () => {
+  await cart.add({ variantId: "red-sun-a2", title: "Red sun", variantTitle: "A2", price: { amount: "90.0", currencyCode: "EUR" } });
+  setOpen(true);
+};
 
-<Toaster>
-  <CartButton count={cart.count} onClick={() => setOpen(true)} />
-
-  <AddToCart
-    soldOut={!variant.available}
-    onAdd={async () => {
-      await cart.add({ variantId: variant.id, title: product.title, variantTitle: "A2 · Natural oak", price: variant.price, image });
-      toast({ mark: "done", message: \`Added \${product.title}\`, action: { label: "View cart", onClick: () => setOpen(true) } });
-    }}
-  />
-
-  <Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={{ amount: 250, currencyCode: "EUR" }} />
-</Toaster>`,
+<CartButton count={cart.count} onClick={() => setOpen(true)} />
+<AddToCart onAdd={add} />
+<Cart open={open} onOpenChange={setOpen} cart={cart} freeShippingAt={{ amount: 250, currencyCode: "EUR" }} />`,
   use: [
     "Any store: the cart sits one press away in the header and opens over the page, so browsing is never left.",
     "A product page's buy action. AddToCart is the page's one accent fill; the cart's Check out is the open sheet's.",

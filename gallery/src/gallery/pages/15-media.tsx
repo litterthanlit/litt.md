@@ -22,17 +22,9 @@ export const docs: PageDocs = {
   exports: ["Media"],
   usage: `import { Media } from "@/components/media";
 
-// A shape, a sentence of alt text, and a caption under it.
-<Media src="/work/atlas/dune.jpg" alt="Dunes at noon, a ridge of shadow across the middle" ratio="16/9" caption="Dunes at noon, 2025" />
-
-// The image the page opens on loads at once; every other one waits until it is near the screen.
-<Media src="/work/atlas/hero.jpg" alt="Fog over a valley at dawn" ratio="16/9" priority />
-
-// Its own shape: pass the width and height so the space is kept before it loads.
-<Media src="/work/atlas/tide.jpg" alt="The tide line at dusk" ratio="auto" width={1600} height={2000} />
-
-// A button that opens a larger view.
-<Media src="/work/atlas/moss.jpg" alt="Moss on a wall, close up" ratio="4/5" onOpen={() => setOpen(0)} />`,
+// A shape, a sentence of alt text, and a caption under it. The image waits until it is near the screen;
+// pass priority for the one the page opens on. onOpen makes it a button that opens a larger view.
+<Media src="https://matterui.dev/plates/dusk-tide-960.webp" alt="A dusk tide in warm colors" ratio="16/9" caption="Dusk tide" />`,
   use: [
     "Any image in the page flow: a screenshot in a case study, a painting in a portfolio, a poster in an article.",
     "A card's cover or a carousel's slide, where every frame should keep one shape however the images were cropped.",

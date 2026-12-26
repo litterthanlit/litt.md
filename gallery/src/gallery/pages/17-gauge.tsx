@@ -39,8 +39,7 @@ export const docs: PageDocs = {
 // No hue is the quiet default: the ticks are the foreground.
 <Gauge label="Storage" value={42} max={100} valueText="42 of 100 GB" figure="42 GB" caption="of 100 GB" limit />
 
-// The width is \`size\`. The gauge scales down to fit a narrower box and never exceeds it.
-<Gauge label="Build minutes" value={1380} max={3000} valueText="1,380 of 3,000" size={160} />`,
+// size sets the width. The gauge scales down to fit a narrower box and never exceeds it.`,
   use: [
     "One number is the point and it sits against a limit or a range: credits left, storage used, a quota.",
     "The figure should be the largest thing in the view, with the arc as its frame.",

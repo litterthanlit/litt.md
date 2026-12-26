@@ -62,6 +62,14 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `app-shell`, `heat-app-shell`, `tree`, `heat-tree`, `tune-menu`, `heat-tune-menu`: The chosen row wears brackets in Heat.
 - **fixed** `agent`, `deployment`, `usage`, `distribution`: Heat's cards have an edge, Stop sits inside its field, legend marks are square.
 - **fixed** `time-scrubber`, `run-list`, `heat-run-list`: Heat draws the marks and the progress line square.
+- **changed** `activity`: In Matte it is a white page in the grey frame, with lines between the rows and no cards. On a narrow phone See why stands under its sentence.
+- **changed** `projects`: Outside Matte it opens on the grid of pictures, with the list one press away. The sample projects have shorter lines, so no card cuts one off.
+- **added** `chart`: Meter takes `goal`, for a bar where full is good news, so Matte gives no warning.
+- **fixed** `cart`: In Matte, reaching free shipping no longer turns the bar red or says Full.
+- **fixed** `cart`: Once shipping is free, the line under the subtotal says "Taxes at checkout." and no longer promises shipping. A `note` of your own stays as you wrote it.
+- **fixed** `settings`: In Matte, Delete Halo Studio is in the danger colour.
+- **fixed** `matter`, `matte-matter`, `media`, `press-media`, `flat-media`, `device-media`, `plain-media`, `rack-media`, `heat-media`, `matte-media`, `states`, `press-states`, `flat-states`, `device-states`, `plain-states`, `rack-states`, `heat-states`, `matte-states`, `switch`, `matte-switch`: In an app that sets no `color-scheme`, Matte's loading blocks and the knob of a switch that is off keep their colours, by day and by night.
+- **changed** `header`, `press-header`, `flat-header`, `device-header`, `plain-header`, `rack-header`, `heat-header`, `matte-header`: It is called Header, and its page no longer says it is glass.
 - **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
 - **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
 - **fixed** `run-list`, `heat-run-list`: In Heat, a pointer moving down the runs is always on a run.

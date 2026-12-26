@@ -48,30 +48,20 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["slider"],
   exports: ["Slider", "RangeSlider"],
-  usage: `import { Slider, RangeSlider } from "@/components/slider";
+  usage: `import { useState } from "react";
+import { Slider, RangeSlider } from "@/components/slider";
+
+const [speed, setSpeed] = useState(1);
 
 <Slider
   label="Animation speed"
   range={{ min: 0.5, max: 2, step: 0.1, minLabel: "Slower", maxLabel: "Faster" }}
-  defaultValue={1}
+  value={speed}
+  onValueChange={setSpeed}
   format={(v) => \`\${v.toFixed(1)}x\`}
-  onValueChange={(v) => setSpeed(v)}
 />
 
-// In a form, pass a name. The number is sent as text, like a native field.
-<Slider name="quality" label="Image quality" range={{ min: 0, max: 100, step: 5 }} defaultValue={85} format={(v) => \`\${v}%\`} />
-
-// Two caps for a span, with the fill between them. The value is [from, to], and the ends never cross.
-// The span reads at the end of the label's line: "20s to 80s".
-<RangeSlider
-  label="Build time"
-  range={{ min: 0, max: 120, minLabel: "Faster", maxLabel: "Slower" }}
-  defaultValue={[20, 80]}
-  format={(v) => \`\${v}s\`}
-  onValueChange={([from, to]) => setWindow({ from, to })}
-/>
-
-// In a form, both values are sent under the one name: formData.getAll("price") is ["40", "160"].
+// Two caps for a span. The value is [from, to]; in a form both are sent under the one name.
 <RangeSlider name="price" label="Price" range={{ min: 0, max: 300, step: 10 }} defaultValue={[40, 160]} format={(v) => \`€\${v}\`} />`,
   use: [
     "A value on a range, where the position matters more than the exact number: animation speed, image quality, a volume. A span with two ends, such as the builds that took between 20s and 80s or a price window, is a RangeSlider.",

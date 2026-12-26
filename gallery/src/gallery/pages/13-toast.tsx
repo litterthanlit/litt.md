@@ -19,33 +19,19 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["toast"],
   exports: ["Toaster", "toast", "useToast"],
-  usage: `import { Toaster, toast, useToast } from "@/components/toast";
+  usage: `import { Button } from "@/components/button";
+import { Toaster, toast } from "@/components/toast";
 
-// Mount one Toaster around the part of the app that fires toasts.
+// Mount one Toaster around the part of the app that fires toasts, then call toast() from anywhere.
 <Toaster>
-  <App />
+  <Button onClick={() => toast({ mark: "done", message: "Settings saved" })}>Save settings</Button>
+  {/* One small action, such as Undo. "keys" shows the key and presses the action from the keyboard. */}
+  <Button onClick={() => toast({ mark: "done", message: "Removed Open water", action: { label: "Undo", keys: "⌘Z", onClick: () => toast({ message: "Restored Open water" }) } })}>
+    Remove
+  </Button>
 </Toaster>
 
-// Then fire from anywhere. A bare toast() works outside React too.
-toast({ mark: "done", message: "Settings saved" });
-
-// One small action, such as Undo. "keys" shows the key and presses the action from the keyboard.
-toast({
-  mark: "done",
-  message: "Removed Open water",
-  action: { label: "Undo", keys: "⌘Z", onClick: restore },
-});
-
-// An error stays until you act on it or press Esc. Give it the action that puts it right.
-toast.error({
-  message: "Couldn't add Open water",
-  action: { label: "Try again", onClick: retry },
-});
-
-// Inside the Toaster, useToast gives the same toast (and toast.error), plus dismiss and dismissAll.
-const { dismiss } = useToast();
-const id = toast({ mark: "done", message: "Exporting 12 pages" });
-dismiss(id);`,
+// toast.error stays until you act on it or press Esc. Inside the Toaster, useToast adds dismiss and dismissAll.`,
   use: [
     "Something just happened and needs no answer: saved, copied, exported, deployed.",
     "A change the person can take back. Give it an Undo action with its key, ⌘Z.",

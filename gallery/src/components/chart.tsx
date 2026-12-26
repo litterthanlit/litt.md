@@ -1016,6 +1016,8 @@ export type MeterProps = {
   targetText?: string;
   /** Splits the rail into this many equal steps with 2px of air between them, for a count of a few, such as 7 of 10 checks. Filled steps take the fill, the rest the track. */
   steps?: number;
+  /** Full is good news, as with free shipping or a goal met: Matte gives no close-to-limit or full warning. */
+  goal?: boolean;
   /** Extra classes for the row, such as a width. */
   className?: string;
 };
@@ -1037,12 +1039,12 @@ const TRACK = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-mate
 type MeterRail = { track: string; fill: string; end: string; cells: string; cell: string; full: string };
 
 /** A thin rail for one value against a limit, with an optional target tick or steps. Static, never the accent. */
-export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, className = "" }: MeterProps) {
+export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, goal = false, className = "" }: MeterProps) {
   const id = useId();
   const share = (v: number) => (max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0);
   const percent = share(value);
   /* Matte says when a limit is close. Steps are a count of things done, where the last one is good news. */
-  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !(steps && steps > 1);
+  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !goal && !(steps && steps > 1);
   const limit = warns ? limitOf(value, max) : null;
   const left = warns ? limitWords(value, max) : null;
   const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");

@@ -23,6 +23,10 @@ export const meta: PageMeta = {
   block: "dashboard",
 };
 
+export const usage = `import { Dashboard } from "@/components/matter-blocks/dashboard";
+
+<Dashboard />`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Studio dashboard, desktop" bare className="[--gutter:var(--space-8)]">
@@ -86,7 +90,7 @@ export default function DashboardPage() {
     );
   }
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="responsive"

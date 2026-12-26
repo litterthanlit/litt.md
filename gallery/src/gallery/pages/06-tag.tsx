@@ -16,20 +16,20 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["tag"],
   exports: ["Tag"],
-  usage: `import { Tag } from "@/components/tag";
+  usage: `import { useState } from "react";
+import { Tag } from "@/components/tag";
+
+const [billing, setBilling] = useState(true);
 
 // A plain label: the kind of thing, the client, the platform.
 <Tag>Framer</Tag>
 
 // A status: a mark in the status color beside the word. Info is under way; warning needs you.
 <Tag status="success">Ready</Tag>
-<Tag status="info">In review</Tag>
 <Tag status="warning">Needs you</Tag>
-<Tag status="danger">Failed</Tag>
-<Tag status="neutral">Draft</Tag>
 
 // A removable tag: the × shows on hover or focus, and always on touch. It is named "Remove Billing".
-<Tag onRemove={() => remove("Billing")}>Billing</Tag>`,
+{billing && <Tag onRemove={() => setBilling(false)}>Billing</Tag>}`,
   use: [
     "A short word names what something is: a kind (Framer, Landing), a client or a platform.",
     "A state is worth scanning for in a list: Ready, In review, Failed. Put the tag next to the thing it describes.",

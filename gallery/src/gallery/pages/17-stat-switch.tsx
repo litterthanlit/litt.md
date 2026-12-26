@@ -19,11 +19,22 @@ export const docs: PageDocs = {
   exports: ["StatSwitch"],
   usage: `import { StatSwitch } from "@/components/stat-switch";
 
+const visits = [
+  { label: "Mon", value: 1310 },
+  { label: "Tue", value: 1450 },
+  { label: "Wed", value: 1520 },
+];
+const enquiries = [
+  { label: "Mon", value: 2 },
+  { label: "Tue", value: 3 },
+  { label: "Wed", value: 2 },
+];
+
 <StatSwitch
   label="This week"
   stats={[
-    { label: "Visits", value: "9,480", change: "Up 8% on last week", period: "Last 7 days", points: visits },
-    { label: "Enquiries", value: "14", change: "Down 3 on last week", period: "Last 7 days", points: enquiries },
+    { label: "Visits", value: "4,280", change: "Up 8% on last week", period: "Last 3 days", points: visits },
+    { label: "Enquiries", value: "7", change: "Down 3 on last week", period: "Last 3 days", points: enquiries },
   ]}
 />`,
   use: [

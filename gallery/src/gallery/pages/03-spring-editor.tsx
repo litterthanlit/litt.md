@@ -32,7 +32,6 @@ const [enter, setEnter] = useState<Spring>(dial.expressive);
   label="Toast entrance"
   value={enter}
   onValueChange={setEnter}
-  onValueCommit={(s) => saveSpring(s)}
   tier="expressive"
   defaultMark={dial.expressive}
 />
