@@ -316,22 +316,29 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
     const drops = new Set();
     const pairs = new Set();
     const strays = [];
-    for (let i = 0; i < 28; i++) {
-      const world = await slot.getAttribute("data-headline-world");
-      pairs.add(`${await now()} in ${world}`);
-      const body = await slot.locator("[data-body]").first().getAttribute("data-body");
-      if (body !== world) strays.push(`${await now()} in ${world} is drawn by ${body}`);
-      const part = await slot.locator("[data-body]").first().boundingBox(), after = await words.boundingBox();
+    const perWorld = {};
+    let last = "";
+    for (let i = 0; i < 14; i++) {
+      const world = await slot.getAttribute("data-headline-world"), name = await now();
+      pairs.add(`${name} in ${world}`);
+      perWorld[world] = (perWorld[world] ?? 0) + 1;
+      if (name === last) strays.push(`${name} follows itself`);
+      last = name;
+      /* The innermost bodies are what is drawn: a field's label row round them is one frame for every world. A part with
+         one body for every world carries no data-body. */
+      for (const body of await slot.locator("[data-body]:not(:has([data-body]))").evaluateAll((els) => els.map((el) => el.dataset.body)))
+        if (body !== world) strays.push(`${name} in ${world} is drawn by ${body}`);
+      const part = await slot.locator("> :last-child > *").boundingBox(), after = await words.boundingBox();
       const cap = await every.boundingBox(); // cut to the capital's height
       drops.add(Math.round(part.y + part.height / 2 - cap.y - cap.height / 2));
       const left = (await pg.locator("h1#page-systems").boundingBox()).x;
       places.add(`${await now()}: ${Math.round(after.x)}, ${Math.round(after.y)}, ${Math.abs(after.x - left) < 1 && after.y >= part.y + part.height ? "at the left, under the part" : "not under the part"}`);
       await pg.getByRole("button", { name: "Next part" }).click();
     }
-    check(pairs.size === 28 && !strays.length, `28 steps show each of the headline's four parts in each of the seven worlds, drawn by that world (${pairs.size} pairs${strays.length ? `; ${strays.join("; ")}` : ""})`);
+    check(pairs.size === 14 && Object.values(perWorld).join() === "2,2,2,2,2,2,2" && !strays.length, `14 steps show two parts in each of the seven worlds, each drawn by its world and none like the one before (${[...pairs].join(", ")}${strays.length ? `; ${strays.join("; ")}` : ""})`);
     check(drops.size === 1 && drops.has(3), `each part in the headline centers 3px under the middle of its capital (${[...drops].join(", ")}px)`);
     const at = [...places].map((p) => p.split(": ")[1]);
-    check(new Set([...places].map((p) => p.split(": ")[0])).size === 4 && new Set(at).size === 1 && at[0].endsWith("at the left, under the part"), `the headline's second line stands still under its first (${[...places].join("; ")})`);
+    check( new Set(at).size === 1 && at[0].endsWith("at the left, under the part"), `the headline's second line stands still under its first (${[...places].join("; ")})`);
   } else {
     const inWorld = () => slot.getAttribute("data-headline-world");
     check(await inWorld() === kind, `${kind}: the headline's first part is in the page's world`);
@@ -339,14 +346,14 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
     const worlds = new Set([kind]);
     const tops = new Set([top]);
     for (let i = 0; i < 40 && seen.size < 4; i++) { await pg.waitForTimeout(400); seen.add(await now()); worlds.add(await inWorld()); tops.add(await row()); }
-    check(seen.size === 4 && worlds.size === 4 && tops.size === 1, `${kind}: the headline goes through its four parts, each in another world, and moves nothing under it (${[...seen].join(", ")}; ${[...worlds].join(", ")}; row at ${[...tops].join(", ")})`);
+    check(seen.size === 4 && worlds.size === 4 && tops.size === 1, `${kind}: the headline goes from part to part, each in another world, and moves nothing under it (${[...seen].join(", ")}; ${[...worlds].join(", ")}; row at ${[...tops].join(", ")})`);
     await pg.getByRole("button", { name: "Pause" }).click();
     await pg.mouse.move(0, 0);
     const held = await now();
     await pg.waitForTimeout(4000);
     check(await now() === held, `${kind}: Pause holds the headline's part`);
     await pg.locator("[data-world-row]").getByRole("button", { name: "Rack" }).click();
-    check(await inWorld() === "rack" && await now() === held, `${kind}: picking a world puts the headline's part in it`);
+    check(await inWorld() === "rack", `${kind}: picking a world puts one of its parts in the headline`);
   }
   await ctx.close();
 }));

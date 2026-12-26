@@ -1,18 +1,24 @@
 /**
  * The home page's headline, on two lines: "Every [part]" over "has a world view.", with a real part standing in for the
- * word. Every few seconds the next part takes its place in the next world, so the parts and the worlds mix, and each
- * leaves and arrives in its own world's way. It starts in the world the page is in, and again when that changes. The words
- * stay in the page's world. It waits under a pointer or focus, stops for good at the first press (the part you use is
+ * word. Every few seconds the next part takes its place in the next world, two parts to a world, and each leaves and
+ * arrives in its own world's way. It starts with the first part of the world the page is in, and again when that changes.
+ * The words stay in the page's world. It waits under a pointer or focus, stops for good at the first press (the part you use is
  * yours) and at Pause, and never moves by itself under reduced motion, where Next part steps through instead.
  */
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useReducedMotion } from "motion/react";
+import { Avatar, AvatarGroup } from "@/components/avatar";
 import { Button } from "@/components/button";
+import { Checkbox } from "@/components/checkbox";
+import { CodeInput } from "@/components/code-input";
 import { CheckIcon, CopyIcon } from "@/components/icons";
-import { Input } from "@/components/input";
+import { NumberField } from "@/components/number-field";
 import { Segmented } from "@/components/segmented";
-import { Select } from "@/components/select";
+import { SevenSegment } from "@/components/seven-segment";
+import { Slider } from "@/components/slider";
+import { Sparkline } from "@/components/sparkline";
+import { Switch } from "@/components/switch";
 import { MaterialProvider, OverlayRoot } from "@/motion";
 import { GROW, useDealMotion, type Timing } from "@/motion/deal";
 import { inWords } from "@/motion/words";
@@ -23,23 +29,40 @@ import { MATERIALS, type Material } from "./look";
 import { navigate } from "./route";
 import { worldScope } from "./specimen";
 
-/* The slot's lineup: parts that read as one word in a line of display type, at the height of its letters. Nothing follows
-   the slot on its line, so the button is as wide as its word and the rest stand whole at WORD's width in every world. */
-const LINEUP: readonly { part: string; Render: () => ReactNode }[] = [
-  { part: "Button", Render: () => <Merge /> },
-  { part: "Select", Render: () => <Select aria-label="Sample choice" defaultValue="list" options={[{ value: "list", label: "List" }, { value: "grid", label: "Grid" }]} /> },
-  { part: "Input", Render: () => <Input aria-label="Sample field" defaultValue="page" /> },
-  { part: "Segmented", Render: () => <Segmented className="w-full" label="Sample half of the day" defaultValue="am" options={[{ value: "am", label: "AM" }, { value: "pm", label: "PM" }]} /> },
+type Entry = { part: string; world: Material; Render: () => ReactNode };
+
+/* The slider's own label row is left to a screen reader: the line has room for the track alone. */
+const TRACK = "w-40 [&>div>div:first-child]:hidden";
+/* So is the code's label, and the empty line it keeps for an error is taken back, so its cells center. */
+const CODE = "-mb-6.5 w-40 [&_label]:sr-only";
+const TREND = [12, 18, 14, 22, 19, 28, 24, 31, 27, 38, 33, 42];
+
+/* The slot's lineup: the worlds in the row's order, twice, each time with a part that world draws like no other. Two
+   that follow each other differ in kind, shape and color. Each is at most 10rem wide, which a phone has room for. */
+const LINEUP: readonly Entry[] = [
+  { world: "matte", part: "Button", Render: () => <Press idle="Merge" done="Merged" /> },
+  { world: "press", part: "Switch", Render: () => <div className="w-max [&>div]:gap-x-0 [&_label]:sr-only"><Switch label="Sample switch" defaultChecked /></div> },
+  { world: "flat", part: "Slider", Render: () => <div className={TRACK}><Slider label="Sample level" defaultValue={64} /></div> },
+  { world: "device", part: "SevenSegment", Render: () => <SevenSegment value={64} digits={3} label="Sample reading" /> },
+  { world: "plain", part: "Checkbox", Render: () => <Checkbox label="Done" defaultChecked /> },
+  { world: "rack", part: "Button", Render: () => <Press idle="Play" done="Stop" /> },
+  { world: "heat", part: "Sparkline", Render: () => <div className="w-40"><Sparkline label="Sample trend" values={TREND} height={44} /></div> },
+  { world: "matte", part: "AvatarGroup", Render: () => <AvatarGroup size="lg"><Avatar name="Ana Ruiz" /><Avatar name="Tom Bell" /><Avatar name="Mia Koh" /></AvatarGroup> },
+  { world: "press", part: "Button", Render: () => <Press idle="Publish" done="Published" /> },
+  { world: "flat", part: "Segmented", Render: () => <Segmented className="w-max" label="Sample half of the day" defaultValue="am" options={[{ value: "am", label: "AM" }, { value: "pm", label: "PM" }]} /> },
+  { world: "device", part: "NumberField", Render: () => <NumberField aria-label="Sample count" defaultValue={12} className="w-36" /> },
+  { world: "plain", part: "Slider", Render: () => <div className={TRACK}><Slider label="Sample level" defaultValue={64} /></div> },
+  { world: "rack", part: "Sparkline", Render: () => <div className="w-36"><Sparkline label="Sample trend" values={TREND} height={44} /></div> },
+  { world: "heat", part: "CodeInput", Render: () => <CodeInput className={CODE} label="Sample code" length={4} defaultValue="424" /> },
 ];
-/* Narrower, Device's Select cuts its word, Heat's Segmented its second one and Depth's stacks. */
-const WORD = "flex w-32 items-center *:w-full";
 const STEP_MS = 3200;
 
-function Merge() {
-  const [done, setDone] = useState(false);
+/** A button that does what it says, and says so. */
+function Press({ idle, done }: { idle: string; done: string }) {
+  const [on, setOn] = useState(false);
   return (
-    <Button variant="primary" className="justify-self-start" onClick={() => setDone((v) => !v)}>
-      {done ? "Merged" : "Merge"}
+    <Button variant="primary" className="justify-self-start" onClick={() => setOn((v) => !v)}>
+      {on ? done : idle}
     </Button>
   );
 }
@@ -56,7 +79,7 @@ function InWorld({ world, children }: { world: Material; children: ReactNode }) 
   return (
     <MaterialProvider material={world}>
       <OverlayRoot container={overlays}>
-        <span {...attributes} className={`${WORD} text-body ${className}`}>
+        <span {...attributes} className={`flex items-center text-body ${className}`}>
           {children}
         </span>
         {createPortal(<div ref={setOverlays} {...attributes} className={className} />, document.body)}
@@ -65,27 +88,25 @@ function InWorld({ world, children }: { world: Material; children: ReactNode }) 
   );
 }
 
-/** Four parts and seven worlds share no factor, so one step in each goes through all 28 pairs before one comes back. */
-const worldAt = (start: Material, steps: number) =>
-  MATERIALS[(MATERIALS.findIndex((m) => m.id === start) + steps) % MATERIALS.length]!.id;
+/** Where the lineup stands after so many steps from a world's first part. */
+const entryAt = (start: Material, steps: number) => LINEUP[(LINEUP.findIndex((e) => e.world === start) + steps) % LINEUP.length]!;
 
 export function HomeHeadline({ world: page }: { world: Material }) {
   const { ref, step, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(STEP_MS);
 
   /* The part that leaves stays drawn over the slot until its world has taken it away. The first one is simply there. */
-  const [leaving, setLeaving] = useState<{ part: number; world: Material; key: number } | null>(null);
+  const [leaving, setLeaving] = useState<{ entry: Entry; key: number } | null>(null);
   const [from, setFrom] = useState({ page, step });
-  const [shown, setShown] = useState({ step, world: page });
+  const [shown, setShown] = useState({ step, entry: entryAt(page, 0) });
   const start = from.page === page ? from : { page, step };
   if (start !== from) setFrom(start);
-  const world = worldAt(page, step - start.step);
-  const part = step % LINEUP.length;
-  if (shown.step !== step || shown.world !== world) {
-    setShown({ step, world });
-    setLeaving(reduced || shown.step === step ? null : { part: shown.step % LINEUP.length, world: shown.world, key: step });
+  const entry = entryAt(page, step - start.step);
+  if (shown.step !== step || shown.entry !== entry) {
+    setShown({ step, entry });
+    setLeaving(reduced || shown.step === step ? null : { entry: shown.entry, key: step });
   }
-  const Part = LINEUP[part]!.Render;
-  const Gone = leaving && LINEUP[leaving.part]!.Render;
+  const { part, world, Render: Part } = entry;
+  const Gone = leaving?.entry.Render;
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
@@ -98,17 +119,17 @@ export function HomeHeadline({ world: page }: { world: Material }) {
               The word is low letters and a tail after that, so by eye the middle is a little under the capital's. */}
           <span className="flex min-h-[1.15em] flex-wrap items-center gap-x-[0.28em]">
             <span className="[text-box:trim-both_cap_alphabetic]">Every</span>
-            <span ref={ref} data-headline-part={LINEUP[part]!.part} data-headline-world={world} {...hold} onPointerDown={() => setPaused(true)} className="relative top-0.5 inline-flex h-12 items-center lg:top-0.75 text-body tracking-normal">
-              {Gone && (
+            <span ref={ref} data-headline-part={part} data-headline-world={world} {...hold} onPointerDown={() => setPaused(true)} className="relative top-0.5 inline-flex h-12 items-center lg:top-0.75 text-body tracking-normal">
+              {leaving && Gone && (
                 <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute inset-0 flex items-center">
-                  <InWorld world={leaving.world}>
+                  <InWorld world={leaving.entry.world}>
                     <Arrive phase="out" onDone={() => setLeaving(null)}>
                       <Gone />
                     </Arrive>
                   </InWorld>
                 </span>
               )}
-              <InWorld key={step} world={world}>
+              <InWorld key={`${step} ${LINEUP.indexOf(entry)}`} world={world}>
                 <Arrive phase={reduced || step === 0 ? "rest" : "in"}>
                   <Part />
                 </Arrive>
