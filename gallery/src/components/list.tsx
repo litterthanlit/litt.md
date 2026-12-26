@@ -22,6 +22,7 @@
 import { CheckIcon } from "@/components/icons";
 import { byWorld, useMaterial } from "@/motion";
 import { TAG_TRAY } from "@/worlds/matte/tag";
+import { LIST_HEAT } from "@/worlds/heat/list";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useExit, useTransition, useTravel } from "@/motion";
@@ -368,8 +369,10 @@ export function ProjectFilters({
   className?: string;
 }) {
   const chosen = byWorld(useMaterial(), { press: "", matte: "in-[[data-material=matte]]:bg-(--matte-chosen-a) in-[[data-material=matte]]:shadow-(--matte-key-shadow)" });
+  const heat = byWorld<{ body: string; chosen: string; marks: ReactNode } | null>(useMaterial(), { press: null, heat: LIST_HEAT });
   return (
     <div
+      data-body={heat?.body}
       data-depth-part="list"
       data-list-filters=""
       role="group"
@@ -389,10 +392,13 @@ export function ProjectFilters({
               "matter-press [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
               (on
-                ? "bg-surface-3 in-[[data-material=plain]]:bg-transparent text-fg " + chosen
+                ? heat
+                  ? heat.chosen
+                  : "bg-surface-3 in-[[data-material=plain]]:bg-transparent text-fg " + chosen
                 : "text-fg-subtle hover:text-fg hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " + PRESS_FILL + " pointer-coarse:active:text-fg in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent")
             }
           >
+            {on && heat?.marks}
             <span className="matter-trim">{f.label}</span>
           </button>
         );

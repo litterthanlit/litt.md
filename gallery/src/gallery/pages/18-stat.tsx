@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   title: "Stat",
   lede: "One figure, in a tile.",
   ledeByWorld: {
-    heat: "One figure in a cell, under a striped label band.",
+    heat: "One figure under its label, on a slab with a stripe along the top.",
     flat: "One figure on a paper card, that rolls to a new value.",
   },
   order: 9.03, group: "Data",
@@ -21,7 +21,7 @@ export const meta: PageMeta = {
   summaryByWorld: {
     matte: "A white paper card for one figure: a small grey label, the value large in ink on the first card or a card alone and row-sized on the rest, an optional change in words after an arrow that is green for good news and red for bad, and an optional trend at the foot. When the value changes, only the digits that differ roll; the first paint is still.",
     flat: "A paper card for one figure: a small label, the value standing up in the ink with tabular numbers (28px on the first card or a card alone, a row-sized value on the rest), an optional change in words after an arrow mark, and an optional trend at the foot. When the value changes, each digit rolls to its new figure on its own spring, the rightmost first; the first paint is still.",
-    heat: "A telemetry slab for one figure: the label on a striped band, the value in its own square cell with tabular numbers, an optional change in words and an optional trend at the foot. A group of tiles measures itself, and nothing about a tile moves.",
+    heat: "A telemetry slab for one figure: the label, the value in tabular numbers, an optional change in words and an optional trend at the foot. A group shares one slab, a line between the figures. A group of tiles measures itself, and nothing about a tile moves.",
   },
   fun: "The figure counts up with the same pen as the sparkline under it.",
   tiers: [],
@@ -365,7 +365,7 @@ function RaceStatsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Best lap" value="1:11.4" change="Down 0.25 s on session" />
+        <Stat label="Best lap" value="1:14.4" change="Down 0.25 s on session" />
         <Stat label="Top speed" value={318} format={{ style: "unit", unit: "kilometer-per-hour", unitDisplay: "short" }} change="Up 9 km/h on last run" />
         <Stat label="Bounty" value="142,500" change="Up 24,000 tonight" />
         <Stat label="Heat level" value="×3" />
@@ -378,7 +378,7 @@ function RaceNewsDemo() {
   return (
     <div className="w-full max-w-3xl">
       <StatGroup>
-        <Stat label="Best lap" value="1:11.4" change="Down 0.25 s on session" />
+        <Stat label="Best lap" value="1:14.4" change="Down 0.25 s on session" />
         <Stat label="Infractions" value={6} change="Up 2 in pursuit" />
         <Stat label="Clean laps" value={14} change="Same as last night" />
         <Stat label="Blacklist rank" value="#4" />

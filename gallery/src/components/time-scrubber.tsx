@@ -404,11 +404,11 @@ export function TimeScrubber({
               <span
                 key={`${m.at}-${m.label}`}
                 data-flag={flag ? "" : undefined}
-                className={"absolute w-0.5 -translate-x-1/2 rounded-pill forced-colors:bg-[CanvasText] " + (flag ? flag.mark : "top-2 h-5") + " " + TONE[tone]}
+                className={"absolute w-0.5 -translate-x-1/2 rounded-pill in-[[data-material=heat]]:rounded-none forced-colors:bg-[CanvasText] " + (flag ? flag.mark : "top-2 h-5") + " " + TONE[tone]}
                 style={{ left: (m.at - min) * perUnit }}
               >
                 {HEAD[tone] && (
-                  <span className={"absolute left-1/2 -translate-x-1/2 forced-colors:bg-[CanvasText] " + (flag ? flag.head : "-top-0.5 size-1.5") + " " + TONE[tone] + " " + HEAD[tone]} />
+                  <span className={"absolute left-1/2 -translate-x-1/2 in-[[data-material=heat]]:rounded-none forced-colors:bg-[CanvasText] " + (flag ? flag.head : "-top-0.5 size-1.5") + " " + TONE[tone] + " " + HEAD[tone]} />
                 )}
               </span>
             );

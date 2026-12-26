@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useTravel } from "@/motion";
+import { useMaterial, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { Tag } from "@/components/tag";
@@ -75,8 +75,9 @@ function useStageHold() {
 function PlanCard() {
   const travel = useTravel();
   const [run, setRun] = useState(0);
+  const square = useMaterial() === "heat";
   const card = useTune("Plan card", (t) => ({
-    radius: t.radius(12),
+    radius: t.radius(square ? "surface" : 12),
     padding: t.space(20),
     size: t.choice(["sm", "md"], "md"),
     badge: t.toggle(true, { label: "Most picked badge" }),
@@ -128,7 +129,8 @@ function PlanCardDemo() {
 /* ---------- the overview's tile ---------- */
 
 function NoteCard() {
-  const card = useTune("Note card", (t) => ({ radius: t.radius(12), padding: t.space(24) }));
+  const square = useMaterial() === "heat";
+  const card = useTune("Note card", (t) => ({ radius: t.radius(square ? "surface" : 12), padding: t.space(24) }));
   return (
     <div className="grid gap-1 bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" style={{ borderRadius: card.radius, padding: card.padding }}>
       <p className="text-body font-title text-fg">Atelier Nord</p>
@@ -152,8 +154,9 @@ function TuneTile() {
 function BackupPlanCard() {
   const travel = useTravel();
   const [run, setRun] = useState(0);
+  const square = useMaterial() === "heat";
   const card = useTune("Backup card", (t) => ({
-    radius: t.radius(12),
+    radius: t.radius(square ? "surface" : 12),
     padding: t.space(20),
     size: t.choice(["sm", "md"], "md"),
     badge: t.toggle(true, { label: "Most picked badge" }),
@@ -203,7 +206,8 @@ function BackupPlanDemo() {
 }
 
 function TakeCard() {
-  const card = useTune("Take summary", (t) => ({ radius: t.radius(12), padding: t.space(24) }));
+  const square = useMaterial() === "heat";
+  const card = useTune("Take summary", (t) => ({ radius: t.radius(square ? "surface" : 12), padding: t.space(24) }));
   return (
     <div className="grid gap-1 bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" style={{ borderRadius: card.radius, padding: card.padding }}>
       <p className="text-body font-title text-fg">take_04.wav</p>
@@ -227,8 +231,9 @@ function TakeCardTile() {
 function SupporterCard() {
   const travel = useTravel();
   const [run, setRun] = useState(0);
+  const square = useMaterial() === "heat";
   const card = useTune("Supporter card", (t) => ({
-    radius: t.radius(12),
+    radius: t.radius(square ? "surface" : 12),
     padding: t.space(20),
     size: t.choice(["sm", "md"], "md"),
     badge: t.toggle(true, { label: "Most picked badge" }),
@@ -278,7 +283,8 @@ function SupporterDemo() {
 }
 
 function IssueCard() {
-  const card = useTune("Issue card", (t) => ({ radius: t.radius(12), padding: t.space(24) }));
+  const square = useMaterial() === "heat";
+  const card = useTune("Issue card", (t) => ({ radius: t.radius(square ? "surface" : 12), padding: t.space(24) }));
   return (
     <div className="grid gap-1 bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" style={{ borderRadius: card.radius, padding: card.padding }}>
       <p className="text-body font-title text-fg">Issue 14</p>

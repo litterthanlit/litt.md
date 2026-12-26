@@ -86,7 +86,7 @@ function ToastPreview({ spring, run }: { spring: Spring; run: number }) {
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? still : own}
-      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
+      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
     >
       <CheckCircleIcon className="shrink-0 text-success-mark" />
       <p className="text-small text-fg">Invoice sent to Atelier Nord.</p>
@@ -163,7 +163,7 @@ function ExportNoticePreview({ spring, run }: { spring: Spring; run: number }) {
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? still : own}
-      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
+      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
     >
       <CheckCircleIcon className="shrink-0 text-fg" />
       <p className="text-small text-fg">take_04.wav exported to card A.</p>
@@ -238,7 +238,7 @@ function SentNotePreview({ spring, run }: { spring: Spring; run: number }) {
       initial={{ opacity: 0, y: travel }}
       animate={{ opacity: 1, y: 0 }}
       transition={reduced ? still : own}
-      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float"
+      className="flex items-center gap-3 rounded-surface bg-surface-1 p-4 shadow-float in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
     >
       <CheckCircleIcon className="shrink-0 text-success-mark" />
       <p className="text-small text-fg">Issue 14 went out to 412 subscribers.</p>

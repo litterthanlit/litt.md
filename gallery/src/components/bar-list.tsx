@@ -34,6 +34,7 @@ import { animate, motion, useTransform } from "motion/react";
 import { byWorld, useFun, useFunValue, useMaterial } from "@/motion";
 import { barListRackRail } from "@/worlds/rack/bar-list";
 import { deltaMark } from "@/components/stat";
+import { BAR_LIST_HEAT } from "@/worlds/heat/bar-list";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type BarListHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -121,6 +122,7 @@ function Row({
   said,
   onSelect,
   register,
+  leader,
 }: {
   item: BarListItem;
   index: number;
@@ -131,8 +133,13 @@ function Row({
   said: string;
   onSelect?: (item: BarListItem, index: number) => void;
   register?: (el: HTMLLIElement | null) => void;
+  /** The row holds the list's largest value. */
+  leader: boolean;
 }) {
   const tone = item.tone ?? "neutral";
+  const heat = byWorld<{ body: string; row: string; track: string; lead: string; rest: string; leadWords: string } | null>(useMaterial(), { press: null, heat: BAR_LIST_HEAT });
+  const bar = heat && !item.hue ? (leader ? heat.lead : heat.rest) : fill;
+  const weight = heat && leader ? " " + heat.leadWords : "";
   /* Fun mode: the bar grows in rank order and springs to new lengths, the value counting with it. */
   const fun = useFun();
   const grow = useFunValue(share, { count: item.value, delay: index * (fun?.wave ?? 0) * 5 });
@@ -147,7 +154,7 @@ function Row({
           <span className="flex max-w-12 items-center gap-1 in-[[data-material=plain]]:[&>kbd]:min-w-0 in-[[data-material=plain]]:[&>kbd]:px-0 in-[[data-material=plain]]:gap-2">{item.lead}</span>
         </span>
       )}
-      <span className="relative col-start-[label] row-start-1 block min-w-0 truncate text-small text-fg">
+      <span className={"relative col-start-[label] row-start-1 block min-w-0 truncate text-small text-fg" + weight}>
         {item.label}
         <span className="sr-only">, </span>
       </span>
@@ -156,19 +163,19 @@ function Row({
         className="col-start-[bar] row-start-1 px-4 @max-[28rem]:col-start-[label] @max-[28rem]:col-end-[end] @max-[28rem]:row-start-2 @max-[28rem]:px-0 @max-[28rem]:pt-1"
       >
         <span
-          data-body={rail ? "rack" : undefined}
-          className={rail ? "block " + rail.track : "block h-1 overflow-hidden rounded-control bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot"}
+          data-body={rail ? "rack" : heat?.body}
+          className={rail ? "block " + rail.track : heat ? heat.track : "block h-1 overflow-hidden rounded-control bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot"}
         >
           {rail ? (
             <span className={rail.fill + (share > 0 ? rail.end : "") + (item.hue ? " " + fill + "!" : "")} style={{ width: `${share}%` }} />
           ) : grow.moving ? (
-            <motion.span className={"block h-full w-full rounded-control " + fill} style={{ x: slide }} />
+            <motion.span className={"block h-full w-full rounded-control " + bar} style={{ x: slide }} />
           ) : (
-            <span className={"block h-full rounded-control " + fill} style={{ width: `${share}%` }} />
+            <span className={"block h-full rounded-control " + bar} style={{ width: `${share}%` }} />
           )}
         </span>
       </span>
-      <span className="col-start-[value] row-start-1 text-right @max-[28rem]:pl-3 text-small tabular-nums text-fg">
+      <span className={"col-start-[value] row-start-1 text-right @max-[28rem]:pl-3 text-small tabular-nums text-fg" + weight}>
         {value}
         {said && <span className="sr-only">{said}</span>}
       </span>
@@ -182,7 +189,7 @@ function Row({
     </>
   );
   return (
-    <li ref={register} className="col-span-full grid grid-cols-subgrid border-t border-line first:border-t-0 in-[[data-material=flat],[data-material=matte]]:border-transparent">
+    <li ref={register} data-body={heat?.body} className={"col-span-full grid grid-cols-subgrid border-t border-line first:border-t-0 in-[[data-material=flat],[data-material=matte]]:border-transparent " + (heat?.row ?? "")}>
       {item.href ? (
         <a href={item.href} onClick={press} className={ROW + " " + PRESS}>
           {cells}
@@ -233,7 +240,7 @@ export function BarList({ label, items, max, formatValue, unit, hue, onSelect, c
   });
 
   return (
-    <div className={"@container w-full " + className}>
+    <div data-plot="" className={"@container w-full " + className}>
       <ol role="list" aria-label={label} className={"m-0 grid list-none p-0 " + WIDE + " " + NARROW}>
         {items.map((item, i) => {
           const share = top > 0 ? Math.max(0, Math.min(100, (item.value / top) * 100)) : 0;
@@ -247,6 +254,7 @@ export function BarList({ label, items, max, formatValue, unit, hue, onSelect, c
               item={item}
               index={i}
               share={share}
+              leader={top > 0 && item.value === Math.max(...items.map((x) => x.value))}
               fill={item.hue ? own(item.hue) : fill}
               shown={fmt(item.value)}
               format={fmt}

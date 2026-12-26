@@ -33,11 +33,12 @@
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
 import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
 import { useFramed } from "@/components/framed";
 import { MenuIcon, XIcon } from "@/components/icons";
+import { SIDEBAR_HEAT } from "@/worlds/heat/app-shell";
 
 /* Whether a link is drawn in the phone sheet or on the page's ground, and how to close the sheet. */
 const ShellContext = createContext<{ sheet: boolean; ground: boolean; close: () => void }>({ sheet: false, ground: false, close: () => {} });
@@ -225,16 +226,18 @@ export type SidebarLinkProps = Omit<ComponentProps<"a">, "ref"> & {
 /** One link in the nav. In the phone sheet it is 44px tall, and picking it closes the sheet. */
 export function SidebarLink({ current = false, icon, as: Tag = "a", className = "", children, onClick, ...rest }: SidebarLinkProps) {
   const { sheet, ground, close } = useContext(ShellContext);
+  const heat = byWorld<{ body: string; current: string; marks: ReactNode } | null>(useMaterial(), { press: null, heat: SIDEBAR_HEAT });
   return (
     <li>
       <Tag
         aria-current={current ? "page" : undefined}
+        data-body={current ? heat?.body : undefined}
         className={
           [
             row,
             sheet ? "h-control-md text-body" : "h-9 text-small pointer-coarse:h-control-md",
             current
-              ? (ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:shadow-none") + " forced-colors:border"
+              ? (heat ? heat.current : ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:shadow-none") + " forced-colors:border"
               : "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
                 "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg",
             className,
@@ -246,6 +249,7 @@ export function SidebarLink({ current = false, icon, as: Tag = "a", className = 
         }}
         {...rest}
       >
+        {current && heat?.marks}
         {icon && <span className="grid shrink-0 place-items-center text-fg-subtle [&>svg]:size-4">{icon}</span>}
         <span className="matter-trim">{children}</span>
       </Tag>

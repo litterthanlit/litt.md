@@ -202,9 +202,9 @@ export const MARK_TEXT: Record<StatusTone, string> = {
   neutral: "text-fg-subtle",
 };
 
-/** A status dot: 8px, round, in the tone's mark colour. Decorative, so the words beside it say the status. */
+/** A status dot: 8px, round (square in Heat), in the tone's mark colour. Decorative, so the words beside it say the status. */
 export function StatusDot({ tone, className = "" }: { tone: StatusTone; className?: string }) {
-  return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill forced-colors:bg-[CanvasText] ${MARK_BG[tone]} ${className}`} />;
+  return <span aria-hidden="true" data-status-mark="" className={`inline-block size-2 shrink-0 rounded-pill in-[[data-material=heat]]:rounded-none forced-colors:bg-[CanvasText] ${MARK_BG[tone]} ${className}`} />;
 }
 
 /** How close a quantity is to the most it may reach: "near" in the last 10%, "full" at it. */

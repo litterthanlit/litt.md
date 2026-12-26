@@ -712,12 +712,14 @@
   --heat-info: #005592;
   --heat-status-warning-mark: #C05A00;
   --heat-status-warning-fill: #EAD6AD;
-  --heat-status-success-mark: #1E8E4E;
+  --heat-status-success-mark: #1B8347;
   --heat-status-success-fill: #CFE4D2;
   --heat-status-danger-mark: #D0342C;
   --heat-status-danger-fill: #EBCFC8;
   --heat-status-info-mark: #1170B8;
   --heat-status-info-fill: #CFE0EA;
+  --heat-needs-fill: color-mix(in srgb, #f2b21f 36%, var(--heat-block)); /* the run that needs you turns yellow */
+  --heat-needs-ink: var(--heat-fg);
   --heat-data-blue: #1170b8;
   --heat-data-blue-text: #005592;
   --heat-data-amber: #b23a1c;
@@ -1382,6 +1384,8 @@
   --heat-status-danger-fill: #3A1512;
   --heat-status-info-mark: #3B94DD;
   --heat-status-info-fill: #0E2A40;
+  --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
+  --heat-needs-ink: #0d0c0a;
   --heat-data-blue: #3b94dd;
   --heat-data-blue-text: #6aaef0;
   --heat-data-amber: #e0533a;
@@ -1982,6 +1986,8 @@
     --heat-status-danger-fill: #3A1512;
     --heat-status-info-mark: #3B94DD;
     --heat-status-info-fill: #0E2A40;
+    --heat-needs-fill: #f2b21f; /* at night the yellow is solid, a mix on black reads brown */
+    --heat-needs-ink: #0d0c0a;
     --heat-data-blue: #3b94dd;
     --heat-data-blue-text: #6aaef0;
     --heat-data-amber: #e0533a;
@@ -3675,13 +3681,15 @@
   --status-warning-mark: var(--heat-status-warning-mark);
   --status-warning-fill: var(--heat-status-warning-fill);
   --status-success-mark: var(--heat-status-success-mark);
-  --status-done-mark: var(--fg-muted);
-  --status-now-mark: var(--fg);
+  --status-done-mark: var(--status-success-mark);
+  --status-now-mark: var(--status-info-mark);
   --status-success-fill: var(--heat-status-success-fill);
   --status-danger-mark: var(--heat-status-danger-mark);
   --status-danger-fill: var(--heat-status-danger-fill);
   --status-info-mark: var(--heat-status-info-mark);
   --status-info-fill: var(--heat-status-info-fill);
+  --needs-fill: var(--heat-needs-fill);
+  --needs-ink: var(--heat-needs-ink);
   --data-blue: var(--heat-data-blue);
   --data-blue-text: var(--heat-data-blue-text);
   --data-amber: var(--heat-data-amber);
@@ -3719,6 +3727,9 @@
   --glass-bg: var(--heat-glass-bg);
   --glass-bg-solid: var(--heat-glass-bg-solid);
   --glass-border: var(--heat-glass-border);
+  --shadow-tooltip: 0 0 0 0 transparent;
+  --shadow-float: 0 0 0 0 transparent;
+  --shadow-modal: 0 0 0 0 transparent;
   /* Nothing sinks: a pressed key answers with its outline, its fill and a 0.98 scale, on the frame. */
   --press-depth: 0px;
   --dur-down: 70ms;
@@ -4308,6 +4319,13 @@ textarea { border-radius: var(--radius-control); }
 
   /* On a thing already filled with the amber the slab is cream. */
   :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
+
+  /* Heat's charts have no blue: inside one the first data hue is the ink, cream at night and ink by day. The token keeps
+     its hue for everything else, where ink by day would read as the accent's words (R6). */
+  :where([data-material="heat"] :is([data-chart], [data-plot]):not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    --data-blue: var(--fg);
+    --data-blue-text: var(--fg);
+  }
 
   /* Heat: the one big figure of a part is as wide as its value, from 75% of Saira's width at the start of the range to 125%
      at the end. --climb is that share, 0 to 1. The widest figure (data-widest) is laid out unseen in the same cell, so

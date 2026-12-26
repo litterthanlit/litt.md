@@ -64,7 +64,9 @@ const MAX_PARTS = 4;
 
 /** The data colour at each step, biggest first: 100%, then lighter. Other takes the last. Mixed into transparent so it sits on any surface. */
 const SHADES = [100, 72, 52, 36, 22];
-const shade = (base: string, step: number) => `color-mix(in oklab, ${base} ${SHADES[Math.min(step, SHADES.length - 1)]}%, transparent)`;
+/** Heat's are ink on paper or black, and the lightest still holds 3:1 there. */
+const HEAT_SHADES = [100, 80, 68, 58, 48];
+const shade = (base: string, shades: number[], step: number) => `color-mix(in oklab, ${base} ${shades[Math.min(step, shades.length - 1)]}%, transparent)`;
 
 /** Matte's parts take the data colours in order, not shades of one; Other stays grey. */
 const HUES = ["var(--data-sky)", "var(--data-violet)", "var(--data-bubblegum)", "var(--data-amber)"];
@@ -87,6 +89,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   const labelId = useId();
   const material = useMaterial();
   const base = "var(--data-blue)";
+  const shades = byWorld(material, { press: SHADES, heat: HEAT_SHADES });
   const Body = byWorld<((props: DistributionBodyProps) => ReactNode) | null>(material, { press: null, rack: DistributionRackBody });
   const shown = fold(parts);
   const total = shown.reduce((sum, p) => sum + p.value, 0);
@@ -94,7 +97,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
   const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
-  const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, p.name === OTHER ? SHADES.length - 1 : i));
+  const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, shades, p.name === OTHER ? shades.length - 1 : i));
   const bar = (
     <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
       {shown.map((p, i) => (
@@ -109,7 +112,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   if (Body) return <Body labelId={labelId} label={label} parts={shown} other={OTHER} format={fmt} className={className} />;
 
   return (
-    <div role="group" aria-labelledby={labelId} data-body={material} className={"grid min-w-0 gap-3 " + className}>
+    <div role="group" aria-labelledby={labelId} data-body={material} data-plot="" className={"grid min-w-0 gap-3 " + className}>
       <div className="grid gap-1">
         <span id={labelId} className="text-small text-fg-subtle">
           {label}
@@ -131,7 +134,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
       <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-small text-fg-subtle">
         {shown.map((p, i) => (
           <li key={p.name} className="flex min-w-0 items-center gap-2">
-            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill forced-colors:border" style={{ backgroundColor: paint(p, i) }} />
+            <span aria-hidden="true" className="size-2 shrink-0 rounded-pill in-[[data-material=heat]]:rounded-none forced-colors:border" style={{ backgroundColor: paint(p, i) }} />
             <span className="min-w-0 truncate">{p.name}</span>
             <span className="tabular-nums text-fg">{fmt(p.value)}</span>
           </li>

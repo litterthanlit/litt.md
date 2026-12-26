@@ -12,7 +12,8 @@ const STRIPES = "[background-image:repeating-linear-gradient(135deg,var(--surfac
 
 export const tableHeatDress: TableDress = {
   region: "rounded-none border border-line-strong bg-canvas",
-  head: "border-b border-line-strong bg-surface-1 text-caption text-fg " + STRIPES,
+  /* Fixed to the window, so the stripes run on from one header cell to the next. */
+  head: "border-b border-line-strong bg-surface-1 bg-fixed text-caption text-fg " + STRIPES,
   row: "group/row transition-[background-color,color] duration-(--dur-instant) ease-matter hover:bg-surface-1 [-webkit-tap-highlight-color:transparent]",
   cell: "border-b border-line",
   /* Body cells only: a header cell keeps the header's own ground. */

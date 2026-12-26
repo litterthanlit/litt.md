@@ -13,6 +13,9 @@ export const meta: PageMeta = {
   group: "Charts",
   summary:
     "A trend in one thin line, with no axes, gridlines or labels: a 2px line in the foreground or a data hue, a dot on the latest value and an optional dashed baseline. It sits beside a figure or in a table row. It is static, and it shows shape, not values.",
+  summaryByWorld: {
+    heat: "A trend in one row of thin square bars, with no axes, gridlines or labels: ink with the latest bar in amber, or a data hue, and an optional dashed baseline. It sits beside a figure or in a table row. It is static, and it shows shape, not values.",
+  },
   fun: "The line draws itself and its dot lands as the pen reaches it.",
   tiers: [],
 };
@@ -196,6 +199,22 @@ function QuietAndHueDemo() {
       <div className="grid gap-2">
         <p className="text-caption font-normal text-fg-subtle">In a hue</p>
         <Sparkline label="Page views per day, last 14 days" values={VIEWS} hue="blue" height={48} />
+      </div>
+    </div>
+  );
+}
+
+/* Heat draws the first data hue in ink, so its pair needs another to differ. */
+function ViewsInTealDemo() {
+  return (
+    <div className="grid w-full max-w-xl gap-x-12 gap-y-8 sm:grid-cols-2">
+      <div className="grid gap-2">
+        <p className="text-caption font-normal text-fg-subtle">Quiet, the default</p>
+        <Sparkline label="Page views per day, last 14 days" values={VIEWS} height={48} />
+      </div>
+      <div className="grid gap-2">
+        <p className="text-caption font-normal text-fg-subtle">In a hue</p>
+        <Sparkline label="Page views per day, last 14 days" values={VIEWS} hue="teal" height={48} />
       </div>
     </div>
   );
@@ -398,6 +417,11 @@ export default function SparklinePage() {
         title="Beside a figure"
         code="BesideAFigureDemo"
         byWorld={{
+          heat: {
+            demo: <BesideAFigureDemo />,
+            caption:
+              "Three of the four tiles carry a trend in the Stat's trend slot, one bar a day. It sits at the foot of the tile, so the bars stay level even though the uptime tile has no change. Deploys and the build time are in ink with the latest day in amber, and uptime is teal, because each color names one quantity. The build time has a dashed line at its 45 s goal. The figure above the bars is the exact reading. Nothing moves.",
+          },
           rack: {
             demo: <BesideAFigureDemo />,
             caption:
@@ -430,6 +454,11 @@ export default function SparklinePage() {
         title="In a table"
         code="InATableDemo"
         byWorld={{
+          heat: {
+            demo: <InATableDemo />,
+            caption:
+              "Visits per day for each Framer site, one sparkline per row, in ink with the latest day in amber. Every row shares one scale, from 0 to 2,400, so a quiet site reads as quiet. The total sits in its own column in tabular figures, for the exact figure.",
+          },
           rack: {
             demo: <InATableDemo />,
             caption:
@@ -451,6 +480,11 @@ export default function SparklinePage() {
         title="A goal line"
         code="GoalLineDemo"
         byWorld={{
+          heat: {
+            demo: <GoalLineDemo />,
+            caption:
+              "Reply time, one bar a day in ink, with a dashed line at the 4 h goal and the latest day in amber. The default scale includes the goal, so it never leaves the box. The reading and the goal are written beside it, because a sparkline shows shape, not values.",
+          },
           rack: {
             demo: <GoalLineDemo />,
             caption:
@@ -473,6 +507,12 @@ export default function SparklinePage() {
         title="Quiet and in a hue"
         code="QuietAndHueDemo"
         byWorld={{
+          heat: {
+            demo: <ViewsInTealDemo />,
+            code: "ViewsInTealDemo",
+            caption:
+              "The same page views twice. The quiet default is ink with the latest day in amber, and the first data hue, `blue`, is drawn the same way. Another hue is for when the color says which quantity this is elsewhere on the page. The shape is the same either way.",
+          },
           rack: {
             demo: <QuietAndHueDemo />,
             caption:
