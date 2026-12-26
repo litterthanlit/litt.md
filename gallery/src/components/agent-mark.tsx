@@ -186,6 +186,8 @@ function AgentMarkFlatBody({ agent, size = 36, state = "idle", decorative = fals
   const waiting = move === "waiting";
   const done = move === "done";
   const token = sorry ? "--agent-beni" : AGENT_TOKENS[info.id];
+  /* Heat has no round corners, so its plate and its ring are square. */
+  const corner = byWorld(useMaterial(), { press: "rounded-pill", heat: "rounded-none" });
   const palette = sorry ? BENI : info;
   const { top, bot } = stopsFor(palette.L, palette.C, palette.h);
 
@@ -240,7 +242,7 @@ function AgentMarkFlatBody({ agent, size = 36, state = "idle", decorative = fals
       style={rootStyle}
       className={
         "relative inline-grid shrink-0 place-items-center select-none " +
-        (small || waiting ? "rounded-pill " : "") +
+        (small || waiting ? corner + " " : "") +
         className
       }
     >
@@ -249,7 +251,7 @@ function AgentMarkFlatBody({ agent, size = 36, state = "idle", decorative = fals
           aria-hidden="true"
           data-agent-ring=""
           style={{ inset: small ? -2 : -3 }}
-          className="pointer-events-none absolute rounded-pill border-2 border-(--flat-blue) forced-colors:border-[Highlight]"
+          className={"pointer-events-none absolute border-2 border-(--flat-blue) forced-colors:border-[Highlight] " + corner}
         />
       )}
       <span data-agent-stage="" className="grid size-full place-items-center">

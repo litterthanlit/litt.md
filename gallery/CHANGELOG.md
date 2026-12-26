@@ -19,6 +19,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `cohort-grid`, `heat-cohort-grid`, `heatmap`, `heat-heatmap`, `context-meter`, `heat-context-meter`: Heat draws these in neutral ink steps and square cells.
 - **breaking** `agent-throttle`: Cruise, the burn rate, the R key and the `ThrottleStatus` type are gone; remove any use of that type.
 - **changed** `lap-timer`, `pursuit-meter`, `tune-menu`, `heat-pursuit-meter`: Saira figures, no key hints on touch, and the lap timer pauses, takes splits from its clock and ends its lap.
+- **fixed** `agent-mark`, `heat-agent-mark`: In Heat, a small mark's plate and the ring that asks for you are square.
 - **fixed** `avatar`, `heat-avatar`, `icons`, `table`, `heat-table`: Heat's avatar and status dot are square, and its table stripes and cut line are right.
 - **fixed** `chart`, `app-shell`, `inspector`, `tune`: Heat's figures use its own font, its current item outline is whole and its corners are square.
 - **fixed** `matter`, `heat-matter`: Heat has its own status and needs-you colours, readable by day and by night.
