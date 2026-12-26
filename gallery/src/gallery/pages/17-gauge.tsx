@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { Gauge } from "@/components/gauge";
 import { Slider } from "@/components/slider";
-import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
+import { Page, Stage, TryIt, WorldContext, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
   id: "gauge",
@@ -227,7 +227,11 @@ function NitrousReserveDemo() {
   );
 }
 
+/** Worlds whose gauge is always ink: a hue changes nothing there, so Try it does not offer one. */
+const INK_ONLY: readonly string[] = ["plain", "rack", "heat"];
+
 export default function GaugePage() {
+  const hued = !INK_ONLY.includes(useContext(WorldContext) ?? "");
   return (
     <Page
       meta={meta}
@@ -325,7 +329,7 @@ export default function GaugePage() {
         <SizesDemo />
       </Stage>
 
-      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62, caption: "of 100 this month", hue: "teal" }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used`, figure: String(v.value) })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, "hue", "label"]} />
+      <TryIt of="Gauge" component={Gauge} props={{ label: "Build minutes", value: 62, caption: "of 100 this month", ...(hued && { hue: "teal" }) }} derive={(v) => ({ valueText: `${v.value} of 100 minutes used`, figure: String(v.value) })} controls={[{ name: "value", type: "number", min: 0, max: 100, step: 1 }, ...(hued ? ["hue"] : []), "label"]} />
     </Page>
   );
 }
