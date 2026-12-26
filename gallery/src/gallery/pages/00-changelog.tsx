@@ -1,4 +1,6 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { Button } from "@/components/button";
 import { Tag } from "@/components/tag";
 import { useMaterial } from "@/motion";
 import { CodeBlock } from "../docs/code-block";
@@ -22,6 +24,9 @@ type Release = { version: string; date: string; title: string; intro: string[]; 
 
 const KIND_LABEL: Record<string, string> = { added: "Added", changed: "Changed", fixed: "Fixed", breaking: "Breaking", removed: "Removed" };
 const KIND_STATUS: Record<string, "danger" | "warning" | undefined> = { breaking: "danger", removed: "warning" };
+
+/* The whole history is far too long for one page; the rest waits behind a button, and the Markdown copy has all of it. */
+const RECENT = 10;
 
 const pageIds = new Set(pages.map((p) => p.id));
 
@@ -63,15 +68,17 @@ function Items({ names }: { names: string[] }): ReactNode {
   ));
 }
 
+const releaseId = (release: Release) => `release-${release.version.replaceAll(".", "-")}`;
+
 function ReleaseSection({ release }: { release: Release }) {
   /* In Matte yellow means something needs you. */
   const matte = useMaterial() === "matte";
-  const id = `release-${release.version.replaceAll(".", "-")}`;
+  const id = releaseId(release);
   const when = new Date(release.date + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   return (
     <section aria-labelledby={id} className="grid content-start gap-4">
       <header className="grid gap-1">
-        <h2 id={id} className="text-h3 text-fg text-balance">
+        <h2 id={id} tabIndex={-1} className="text-h3 text-fg text-balance outline-none">
           {release.title}
         </h2>
         <p className="tabular-nums text-caption font-normal text-fg-subtle">
@@ -109,6 +116,12 @@ function ReleaseSection({ release }: { release: Release }) {
 export default function ChangelogPage() {
   const releases = changelog.releases as Release[];
   const latest = releases[0];
+  const [all, setAll] = useState(false);
+  /* The button goes, so focus moves to the first release it brought. */
+  const showOlder = () => {
+    flushSync(() => setAll(true));
+    document.getElementById(releaseId(releases[RECENT]))?.focus({ preventScroll: true });
+  };
   return (
     <article aria-labelledby="page-changelog" className="grid gap-12 pb-24">
       <PageTitle id="page-changelog" title="Changelog" lede={meta.lede} />
@@ -127,9 +140,16 @@ export default function ChangelogPage() {
         />
       </section>
 
-      {releases.map((r) => (
+      {(all ? releases : releases.slice(0, RECENT)).map((r) => (
         <ReleaseSection key={r.version} release={r} />
       ))}
+      {!all && releases.length > RECENT && (
+        <div>
+          <Button variant="secondary" onClick={showOlder}>
+            Show older releases
+          </Button>
+        </div>
+      )}
     </article>
   );
 }

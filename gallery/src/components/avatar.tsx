@@ -14,6 +14,7 @@
  * - AvatarGroup shows the first three and then a "+N" circle. It is one image whose label has every name: "Ines Duarte,
  *   Tomas Berg, Ava Okafor and 23 more", so no member is read twice. `total` is how many there are when you pass only the
  *   first few. One face is cut out of the next by a 2px mask, not a ring, so a stack looks right on any surface.
+ * - Plain (tokens.css): grey initials with no disc, colour or edge, a square photo, and a stack that stands side by side.
  * - Static: no hover, no focus stop, no motion. Wrapping an avatar in a link or a button is the caller's job.
  */
 import {
@@ -46,11 +47,11 @@ const FILL: Record<Hue, string> = {
 
 /* Press: fuller faces with ink letters, so none reads as brown or washed out on the blue. */
 const PRESS_FILL: Record<Hue, string> = {
-  blue: "bg-[light-dark(color-mix(in_oklab,var(--data-blue)_38%,white),color-mix(in_oklab,var(--data-blue)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  amber: "bg-[light-dark(color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_38%,white),color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  teal: "bg-[light-dark(color-mix(in_oklab,var(--data-teal)_38%,white),color-mix(in_oklab,var(--data-teal)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  violet: "bg-[light-dark(color-mix(in_oklab,var(--data-violet)_38%,white),color-mix(in_oklab,var(--data-violet)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
-  rose: "bg-[light-dark(color-mix(in_oklab,var(--data-rose)_38%,white),color-mix(in_oklab,var(--data-rose)_60%,white))] text-[light-dark(var(--fg),var(--canvas))]",
+  blue: "bg-[color-mix(in_oklab,var(--data-blue)_var(--face-mix),white)] text-(--face-ink)",
+  amber: "bg-[color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_var(--face-mix),white)] text-(--face-ink)",
+  teal: "bg-[color-mix(in_oklab,var(--data-teal)_var(--face-mix),white)] text-(--face-ink)",
+  violet: "bg-[color-mix(in_oklab,var(--data-violet)_var(--face-mix),white)] text-(--face-ink)",
+  rose: "bg-[color-mix(in_oklab,var(--data-rose)_var(--face-mix),white)] text-(--face-ink)",
 };
 
 /* The edge sits on its own layer above the fill and any photo. */
@@ -305,6 +306,7 @@ export function AvatarGroup({
       <span
         role="img"
         aria-label={said}
+        data-avatar-group=""
         {...rest}
         className={`isolate inline-flex items-center ${square ? "gap-1" : ""} ${className}`}
       >

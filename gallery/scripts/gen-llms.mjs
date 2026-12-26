@@ -80,7 +80,7 @@ const lockFile = path.join(root, "registry.lock.json");
 if (!fs.existsSync(lockFile)) fail("registry.lock.json is missing. Run npm run gen:registry first.");
 const lock = JSON.parse(read(lockFile));
 
-/** copy-prompt.ts imports only types and look.ts imports nothing, so a plain transpile runs each under Node. */
+/** copy-prompt.ts imports only types and the rest import nothing, so a plain transpile runs each under Node. */
 async function loadModule(...file) {
   const src = read(path.join(root, "src", "gallery", ...file));
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
@@ -92,9 +92,6 @@ async function loadModule(...file) {
     fs.rmSync(path.dirname(tmp), { recursive: true, force: true });
   }
 }
-
-/** The parts' groups, in the order the site lists them, read from kit.tsx so the two never drift. */
-const GROUPS = JSON.parse(/export const PAGE_GROUPS = (\[[^\]]*\])/.exec(read(path.join(root, "src", "gallery", "kit.tsx")))?.[1] ?? fail("kit.tsx: PAGE_GROUPS not found"));
 
 function readPages() {
   const pages = [];
@@ -243,7 +240,7 @@ function depthStudyMarkdown(item, cp) {
   return parts.join("\n\n") + "\n";
 }
 
-function llmsTxt(pages, studies, cp, look, split) {
+function llmsTxt(pages, studies, cp, look, split, menu) {
   const withDocs = pages.filter((p) => p.docs);
   const patterns = pages.filter((p) => !p.docs && p.meta.group && !p.meta.world);
   const sections = [
@@ -278,11 +275,14 @@ function llmsTxt(pages, studies, cp, look, split) {
       "Only transform and opacity animate, through the tier tokens. " + REDUCED_MOTION,
     ]),
   ];
-  for (const g of GROUPS) {
-    const list = withDocs.filter((p) => p.meta.group === g);
-    if (!list.length) continue;
-    sections.push(`## ${g}`, list.map((p) => `- [${p.meta.title}](${ORIGIN}/docs/${p.meta.id}.md)${p.study ? " (a study)" : ""}${ownWorld(p.meta, look) ? ` (${ownWorld(p.meta, look).name} only)` : ""}: ${p.meta.summary}`).join("\n"));
-  }
+  /* The groups and their order are the menu's (groups.ts), and what the menu keeps under Instruments stays there. */
+  const line = (p) => `- [${p.meta.title}](${ORIGIN}/docs/${p.meta.id}.md)${p.study ? " (a study)" : ""}${ownWorld(p.meta, look) ? ` (${ownWorld(p.meta, look).name} only)` : ""}: ${p.meta.summary}`;
+  const parted = withDocs.filter((p) => p.meta.group && p.meta.group !== "Worlds" && !p.meta.world);
+  const groups = [
+    ...menu.COMPONENT_GROUPS.map((g) => [g, parted.filter((p) => menu.isCoreComponent(p.meta) && menu.componentGroup(p.meta) === g)]),
+    ["Instruments", parted.filter((p) => !menu.isCoreComponent(p.meta))],
+  ];
+  for (const [g, list] of groups) if (list.length) sections.push(`## ${g}`, list.map(line).join("\n"));
   if (studies.length) {
     sections.push(
       "## Depth interactive studies",
@@ -298,14 +298,14 @@ function llmsTxt(pages, studies, cp, look, split) {
   const blocks = patterns.filter((p) => p.meta.block);
   const demos = patterns.filter((p) => !p.meta.block);
   if (blocks.length) {
-    const line = (p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`;
+    const install = (p) => `- [${p.meta.title}](${ORIGIN}/${p.meta.id}): ${p.meta.summary} Install: ${code(cp.installCommand(p.meta.block))}`;
     const kinds = [
       ["## Screens", split.SCREEN_RULE, "Start from a screen when a task asks for a page like one of these.", blocks.filter((p) => split.isScreen(p.meta.id))],
       ["## Blocks", split.BLOCK_RULE, "Reach for a block when a page you already have needs one of these.", blocks.filter((p) => !split.isScreen(p.meta.id))],
     ];
     sections.push(
       "Screens and blocks are each one registry item (`registry:block`) that installs the components it uses into `components/matter/` and itself into `components/matter-blocks/<name>.tsx`. Unlike the components, that file is yours to change: replace the sample data at the top, keep the layout, and never reinstall it over your edits.",
-      ...kinds.flatMap(([heading, rule, when, list]) => (list.length ? [heading, `${rule} ${when}\n\n${list.map(line).join("\n")}`] : [])),
+      ...kinds.flatMap(([heading, rule, when, list]) => (list.length ? [heading, `${rule} ${when}\n\n${list.map(install).join("\n")}`] : [])),
     );
   }
   if (demos.length) {
@@ -325,13 +325,14 @@ async function main() {
   const cp = await loadModule("docs", "copy-prompt.ts");
   const look = await loadModule("look.ts");
   const split = await loadModule("sections.ts");
+  const menu = await loadModule("groups.ts");
   const pages = readPages();
   const studies = depthItems();
   const files = new Map();
   const docsPages = pages.filter((p) => p.docs);
   for (const p of docsPages) files.set(`docs/${p.meta.id}.md`, pageMarkdown(p, cp, look));
   for (const s of studies) files.set(`docs/${s.name}.md`, depthStudyMarkdown(s, cp));
-  const llms = llmsTxt(pages, studies, cp, look, split);
+  const llms = llmsTxt(pages, studies, cp, look, split, menu);
   files.set("llms.txt", llms);
   files.set(
     "llms-full.txt",

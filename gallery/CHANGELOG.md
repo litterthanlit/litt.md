@@ -37,6 +37,11 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `number-field`, `combobox`, `color-picker`, `token-input`, `avatar`: Depth's fields share one corner, and small initials fit.
 - **fixed** `agent-workspace`, `gauge`, `flat-gauge`, `context-meter`, `flat-context-meter`: Depth's workspace fits a 320px phone, and its large figures have room for larger text.
 - **fixed** `agent-workspace`: In Depth, a pointer moving down the jobs is always on a job.
+- **fixed** `chart`, `heat-chart`: Heat marks the day being read in a stacked or grouped chart with its corner brackets, today until the pointer moves.
+- **fixed** `range-chart`, `heat-range-chart`, `distribution`, `heat-distribution`: In Heat a bar outside the range and the lightest part of a whole reach 3:1.
+- **fixed** `dashboard`: In Heat the line over the chart says today is the amber bar.
+- **changed** `matter`, `heat-matter`, `chart`, `heat-chart`, `sparkline`, `heat-sparkline`, `range-chart`, `heat-range-chart`, `bar-list`, `heat-bar-list`, `breakdown`, `heat-breakdown`, `distribution`, `heat-distribution`, `legend`, `heat-legend`: Heat's charts have no blue: inside one the first data hue is the ink, one series is cream at night and ink by day, and only the reading in hand is amber.
+- **fixed** `list`, `heat-list`: The chosen filter wears Heat's corner brackets, not a grey fill.
 - **changed** `dialog`, `heat-dialog`, `popover`, `heat-popover`, `command-menu`, `heat-command-menu`, `combobox`, `heat-combobox`, `date-picker`, `heat-date-picker`, `toast`, `heat-toast`: Heat's overlays share one crisp frame with brackets on the chosen row and no soft shadow.
 - **changed** `composer`, `heat-composer`: Heat's "Pick a model" shows one dash for each thinking level the model has and works from the arrow keys.
 - **changed** `gauge`, `heat-gauge`: A new optional `redline` says where red starts, and Heat draws it.
@@ -45,6 +50,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **changed** `cohort-grid`, `heat-cohort-grid`, `heatmap`, `heat-heatmap`, `context-meter`, `heat-context-meter`: Heat draws these in neutral ink steps and square cells.
 - **breaking** `agent-throttle`: Cruise, the burn rate, the R key and the `ThrottleStatus` type are gone; remove any use of that type.
 - **changed** `lap-timer`, `pursuit-meter`, `tune-menu`, `heat-pursuit-meter`: Saira figures, no key hints on touch, and the lap timer pauses, takes splits from its clock and ends its lap.
+- **fixed** `agent-mark`, `heat-agent-mark`: In Heat, a small mark's plate and the ring that asks for you are square.
+- **changed** `press-agent-mark`, `flat-agent-mark`, `plain-agent-mark`, `rack-agent-mark`, `matte-agent-mark`: These install a file that changed for Heat. Nothing else about them changed.
 - **fixed** `avatar`, `heat-avatar`, `icons`, `table`, `heat-table`: Heat's avatar and status dot are square, and its table stripes and cut line are right.
 - **fixed** `chart`, `app-shell`, `inspector`, `tune`: Heat's figures use its own font, its current item outline is whole and its corners are square.
 - **fixed** `matter`, `heat-matter`: Heat has its own status and needs-you colours, readable by day and by night.
@@ -55,6 +62,8 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `app-shell`, `heat-app-shell`, `tree`, `heat-tree`, `tune-menu`, `heat-tune-menu`: The chosen row wears brackets in Heat.
 - **fixed** `agent`, `deployment`, `usage`, `distribution`: Heat's cards have an edge, Stop sits inside its field, legend marks are square.
 - **fixed** `time-scrubber`, `run-list`, `heat-run-list`: Heat draws the marks and the progress line square.
+- **changed** `matter`, `rack-matter`: Rack's amber data colour is a clear orange at night, with lighter words and marks on it, not a brown.
+- **fixed** `context-meter`, `rack-context-meter`: Rack draws what fills the context as the coloured cells of its Breakdown, with a colour square beside each name, in place of four greys.
 - **fixed** `run-list`, `heat-run-list`: In Heat, a pointer moving down the runs is always on a run.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
 - **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
@@ -73,11 +82,12 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `rack-heatmap`: In Rack, a sliding finger reads each day.
 - **changed** `usage`, `progress`, `rack-progress`, `chart`, `rack-chart`: In Rack, one square rail.
 - **fixed** `rack-button`, `rack-select`, `rack-tabs`, `rack-switch`, `rack-checkbox`, `rack-number-field`, `rack-pagination`, `rack-confirm`, `rack-composer`: In Rack, outlines sit inside.
-- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, green done and blue working.
+- **changed** `matter`, `rack-matter`: Rack has square pills, 1px lines in place of shadows, dialogs included, green done and blue working.
 - **changed** `date-picker`, `combobox`, `rack-tag`, `file-drop`: Rack's own keys, and remove marks always show.
 - **fixed** `message`, `clip-launcher`, `step-sequencer`, `deployment`, `dashboard`, `rack-clip-launcher`, `rack-step-sequencer`: In Rack, spacing, a double line and state words.
 - **fixed** `plan`, `rack-plan`: Rack's cells fit a narrow screen instead of running off it.
 - **changed** `press-funnel`, `press-progress`, `press-glide`, `flat-funnel`, `flat-progress`, `flat-glide`, `device-funnel`, `device-glide`, `plain-funnel`, `plain-progress`, `plain-glide`, `heat-funnel`, `heat-progress`, `heat-glide`, `matte-funnel`, `matte-progress`, `matte-glide`: These install a file that changed for Rack. Nothing else about them changed.
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: In Press a picked day is black everywhere: the booking calendar's chosen day and time take the ink, as the calendar's and the date picker's do, in place of the cobalt edge. Cobalt stays on Book. Open days and times answer the pointer, today has a thin ring by day and by night, and the focus ring stands over its neighbours.
 - **changed** `agent-workspace`: The screen is one question, a quiet list and a message box.
 - **changed** `plan`, `press-plan`, `parallel-agents`, `press-parallel-agents`: In Press, the running step is a white key, and marks are green and blue.
 - **changed** `chart`, `press-chart`, `sparkline`, `press-sparkline`: In Press, no well or frame around the marks.
@@ -95,6 +105,13 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `price`, `heatmap`, `combobox`, `press-price`, `flat-price`, `device-price`, `plain-price`, `rack-price`, `heat-price`, `matte-price`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `press-combobox`, `flat-combobox`, `device-combobox`, `plain-combobox`, `rack-combobox`, `heat-combobox`, `matte-combobox`: Amounts line up, cut months are left out, locked fields keep their height.
 - **changed** `matter`, `menu`, `command-menu`, `chart`, `tag`, `press-matter`, `press-menu`, `press-command-menu`, `press-chart`, `press-tag`: In Press, clearer orange, quieter group names, a clear peak label, a cross on every chip.
 - **fixed** `composer`: The model's name sits on its level's line again.
+- **changed** `agent-mark`, `model-logos`, `tag`, `chart`, `callout`, `distribution`, `option-picker`, `product`: The registry's descriptions spell color one way.
+- **fixed** `button`, `plain-button`: In Windows high contrast, Plain's buttons have an edge, so they read as buttons. The ghost stays a bare word.
+- **fixed** `chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `rack-chart`, `heat-chart`, `matte-chart`, `legend`, `plain-legend`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Plain, the first series is the full ink, as a single series is, a fifth is told from the other four, and a pointed column keeps its own strengths.
+- **fixed** `matter`, `plain-matter`: In Plain, a presence mark stands at the foot of its letters and covers none of them, and a stack of people stands one short space apart.
+- **fixed** `option-picker`, `press-option-picker`, `flat-option-picker`, `device-option-picker`, `plain-option-picker`, `rack-option-picker`, `heat-option-picker`, `matte-option-picker`: Plain's swatches are square.
+- **changed** `matter`, `plain-matter`, `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: In Plain a person is grey initials with no disc and no colour, a photo is square, and a stack stands side by side. Presence marks stay.
+- **changed** `matter`, `plain-matter`, `breakdown`, `press-breakdown`, `flat-breakdown`, `device-breakdown`, `plain-breakdown`, `rack-breakdown`, `heat-breakdown`, `matte-breakdown`, `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`, `funnel`, `press-funnel`, `flat-funnel`, `device-funnel`, `plain-funnel`, `rack-funnel`, `heat-funnel`, `matte-funnel`, `gauge`, `press-gauge`, `flat-gauge`, `device-gauge`, `plain-gauge`, `rack-gauge`, `heat-gauge`, `matte-gauge`, `heatmap`, `press-heatmap`, `flat-heatmap`, `device-heatmap`, `plain-heatmap`, `rack-heatmap`, `heat-heatmap`, `matte-heatmap`, `cohort-grid`, `press-cohort-grid`, `flat-cohort-grid`, `device-cohort-grid`, `plain-cohort-grid`, `rack-cohort-grid`, `heat-cohort-grid`, `matte-cohort-grid`, `sparkline`, `press-sparkline`, `flat-sparkline`, `device-sparkline`, `plain-sparkline`, `rack-sparkline`, `heat-sparkline`, `matte-sparkline`, `legend`, `press-legend`, `flat-legend`, `device-legend`, `plain-legend`, `rack-legend`, `heat-legend`, `matte-legend`: In Plain, charts are four strengths of ink in place of the data colours, by day and by night, and a single series is the ink. Breakdown and Bar list give the strengths by position. Status colours stay.
 - **changed** `button`, `plain-button`, `switch`, `plain-switch`, `tabs`, `plain-tabs`, `segmented`, `plain-segmented`, `select`, `plain-select`, `checkbox`, `plain-checkbox`, `tag`, `plain-tag`, `card`, `plain-card`: Plain is only words, with no boxes, brackets or blue.
 - **changed** `run`, `plain-run`, `parallel-agents`, `plain-parallel-agents`: In Plain, ink words and shared status marks, without rules.
 - **changed** `table`, `plain-table`, `pagination`, `plain-pagination`: In Plain, lines between rows and plain words for the pages.

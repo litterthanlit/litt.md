@@ -123,7 +123,7 @@ function PressDashboard({ label = "Studio", viewportHeight }: PressDashboardProp
           <Stat label="Uptime" value={99.98} format={{ style: "unit", unit: "percent", maximumFractionDigits: 2 }} change="Same as last month" />
         </StatGroup>
 
-        <PressSection title="Deploys per day" note="The last 14 days, oldest first. Today is the full-strength bar.">
+        <PressSection title="Deploys per day" note={"The last 14 days, oldest first. " + byWorld(useMaterial(), { press: "Today is the full-strength bar.", heat: "Today is the amber bar." })}>
           <div className="matter-raised rounded-surface p-4 @min-[36rem]:p-6">
             <BarChart
               label="Deploys per day, last 14 days"

@@ -17,7 +17,16 @@ const loaded = new Map<Material, Promise<SystemScenes>>();
 /** The world's scenes, one promise per world for the life of the page, so React's use() can read it. */
 export function scenesOf(material: Material): Promise<SystemScenes> {
   let p = loaded.get(material);
-  if (!p) loaded.set(material, (p = LOADERS[material]()));
+  if (!p) {
+    loaded.set(material, (p = LOADERS[material]()));
+    /* use() reads these two, so a scene that has landed before its tile renders is drawn in that same pass, with no
+       fallback for React to hold up. A failed load is left to use() to throw. */
+    const scenes = p;
+    scenes.then(
+      (value) => Object.assign(scenes, { status: "fulfilled", value }),
+      () => {},
+    );
+  }
   return p;
 }
 

@@ -108,7 +108,8 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
   const unitFor = (v: number) => (Array.isArray(unit) ? (v === 1 ? unit[0] : unit[1]) : unit);
   const withUnit = (v: number) => fmt(v) + (unit ? ` ${unitFor(v)}` : "");
   const between = formatStep ?? continued;
-  const fill = MARK[hue] ?? MARK.blue;
+  /* One series is the ink in Plain. */
+  const fill = byWorld(useMaterial(), { press: MARK[hue] ?? MARK.blue, plain: "bg-fg" });
   const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: funnelRackRail });
 
   const rows = steps.map((s) => ({ label: s.label, value: clean(s.value) }));

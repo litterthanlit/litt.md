@@ -592,16 +592,19 @@
   --plain-status-danger-fill: #f4f4f4;
   --plain-status-info-mark: #2563eb;
   --plain-status-info-fill: #f4f4f4;
-  --plain-data-blue: #8a8a8a;
-  --plain-data-blue-text: #5f5f5f;
-  --plain-data-amber: #c47d04;
-  --plain-data-amber-text: #986002;
-  --plain-data-teal: #099d95;
-  --plain-data-teal-text: #027972;
-  --plain-data-violet: #9579ef;
-  --plain-data-violet-text: #7658ca;
-  --plain-data-rose: #e25f93;
-  --plain-data-rose-text: #bb3c72;
+  /* Data is four strengths of ink, in the hues' fixed order, each 3:1 on the page and told from its neighbours: a series
+     is named by its words, never by colour. These stop short of the accent's full ink (R6). The parts draw
+     the first series in the ink itself, as they draw a single one, and give a fifth the strength blue leaves free. */
+  --plain-data-blue: #373737;
+  --plain-data-blue-text: #373737;
+  --plain-data-amber: #565656;
+  --plain-data-amber-text: #565656;
+  --plain-data-teal: #717171;
+  --plain-data-teal-text: #5f5f5f;
+  --plain-data-violet: #8d8d8d;
+  --plain-data-violet-text: #5f5f5f;
+  --plain-data-rose: #565656;
+  --plain-data-rose-text: #565656;
   /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
   --plain-accent: #171717;
   --plain-accent-hover: #000000;
@@ -880,7 +883,7 @@
   --danger-fg: #ffffff; /* words on the one danger fill, a destructive dialog's confirm (R7) */
   --info: #0069b9;
   --status-warning-mark: #FFB224;
-  --status-warning-edge: #9c6200; /* the yellow alone is 1.4:1 on the blue */
+  --status-warning-edge: transparent;
   --status-warning-fill: #FFF1C2;
   --status-success-mark: #127d48;
   --status-done-mark: var(--status-success-mark);
@@ -945,6 +948,12 @@
   --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+  /* Slide to confirm's slot, shallow end to deep end. */
+  --slot-near: var(--tray);
+  --slot-far: color-mix(in oklab, var(--slot-fill), var(--slot) 8%);
+  /* A person's face: how much of the hue goes into white, and the letters on it. */
+  --face-mix: 38%;
+  --face-ink: var(--fg);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(13, 16, 20, 0.07), 0 1px 1px rgba(13, 16, 20, 0.08), 0 3px 6px -2px rgba(13, 16, 20, 0.15);
   --cap: #ffffff;
   --cap-held: #e8f0f5;
@@ -1288,16 +1297,16 @@
   --plain-status-danger-fill: #191919;
   --plain-status-info-mark: #5b95f5;
   --plain-status-info-fill: #191919;
-  --plain-data-blue: #8c8c8c;
-  --plain-data-blue-text: #a4a4a4;
-  --plain-data-amber: #c07b03;
-  --plain-data-amber-text: #d79540;
-  --plain-data-teal: #09a198;
-  --plain-data-teal-text: #42b4ab;
-  --plain-data-violet: #8f78df;
-  --plain-data-violet-text: #a896ef;
-  --plain-data-rose: #d55c8c;
-  --plain-data-rose-text: #eb81a7;
+  --plain-data-blue: #c4c4c4;
+  --plain-data-blue-text: #b0b0b0;
+  --plain-data-amber: #a4a4a4;
+  --plain-data-amber-text: #a8a8a8;
+  --plain-data-teal: #848484;
+  --plain-data-teal-text: #a4a4a4;
+  --plain-data-violet: #666666;
+  --plain-data-violet-text: #a4a4a4;
+  --plain-data-rose: #a4a4a4;
+  --plain-data-rose-text: #a8a8a8;
   --plain-accent: #ededed;
   --plain-accent-hover: #ffffff;
   --plain-accent-fg: #0e0e0e;
@@ -1348,13 +1357,14 @@
   --rack-status-danger-fill: #3A1618;
   --rack-status-info-mark: #009DED;
   --rack-status-info-fill: #0B2F44;
-  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+  /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
   --rack-data-blue: #009ded;
   --rack-data-blue-text: #43c4ff;
   --rack-data-blue-tint: #013c5a;
-  --rack-data-amber: #e06d00;
-  --rack-data-amber-text: #ff964b;
-  --rack-data-amber-tint: #562b0d;
+  --rack-data-amber: #ffa06c;
+  --rack-data-amber-text: #ffe084;
+  --rack-data-amber-tint: #a34700;
   --rack-data-teal: #00ab98;
   --rack-data-teal-text: #00d6bf;
   --rack-data-teal-tint: #00433b;
@@ -1602,6 +1612,10 @@
   --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
   --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+  --slot-near: color-mix(in oklab, var(--block) 45%, var(--slot));
+  --slot-far: var(--slot);
+  --face-mix: 60%;
+  --face-ink: var(--canvas);
   --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
   --cap: #515964;
   --cap-held: #434b56;
@@ -1911,16 +1925,16 @@
     --plain-status-danger-fill: #191919;
     --plain-status-info-mark: #5b95f5;
     --plain-status-info-fill: #191919;
-    --plain-data-blue: #8c8c8c;
-    --plain-data-blue-text: #a4a4a4;
-    --plain-data-amber: #c07b03;
-    --plain-data-amber-text: #d79540;
-    --plain-data-teal: #09a198;
-    --plain-data-teal-text: #42b4ab;
-    --plain-data-violet: #8f78df;
-    --plain-data-violet-text: #a896ef;
-    --plain-data-rose: #d55c8c;
-    --plain-data-rose-text: #eb81a7;
+    --plain-data-blue: #c4c4c4;
+    --plain-data-blue-text: #b0b0b0;
+    --plain-data-amber: #a4a4a4;
+    --plain-data-amber-text: #a8a8a8;
+    --plain-data-teal: #848484;
+    --plain-data-teal-text: #a4a4a4;
+    --plain-data-violet: #666666;
+    --plain-data-violet-text: #a4a4a4;
+    --plain-data-rose: #a4a4a4;
+    --plain-data-rose-text: #a8a8a8;
     --plain-accent: #ededed;
     --plain-accent-hover: #ffffff;
     --plain-accent-fg: #0e0e0e;
@@ -1971,13 +1985,14 @@
     --rack-status-danger-fill: #3A1618;
     --rack-status-info-mark: #009DED;
     --rack-status-info-fill: #0B2F44;
-    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. */
+    /* The clips: a deep fill with a bright mark in it, a waveform lit on its own colour. amber's fill is a clear
+     orange, brighter than the rest, because a deep one is brown. */
     --rack-data-blue: #009ded;
     --rack-data-blue-text: #43c4ff;
     --rack-data-blue-tint: #013c5a;
-    --rack-data-amber: #e06d00;
-    --rack-data-amber-text: #ff964b;
-    --rack-data-amber-tint: #562b0d;
+    --rack-data-amber: #ffa06c;
+    --rack-data-amber-text: #ffe084;
+    --rack-data-amber-tint: #a34700;
     --rack-data-teal: #00ab98;
     --rack-data-teal-text: #00d6bf;
     --rack-data-teal-tint: #00433b;
@@ -2225,6 +2240,10 @@
     --row-skirt: 0 2px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
     --tray-skirt: 0 3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block));
     --tray-skirt-in: inset 0 -3px 0 color-mix(in oklab, var(--slot-fill) 60%, var(--block)); /* the same skirt inside the block\'s own box */
+    --slot-near: color-mix(in oklab, var(--block) 45%, var(--slot));
+    --slot-far: var(--slot);
+    --face-mix: 60%;
+    --face-ink: var(--canvas);
     --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 1px rgba(0, 0, 0, 0.6), 0 3px 6px -2px rgba(0, 0, 0, 0.7);
     --cap: #515964;
     --cap-held: #434b56;
@@ -2425,6 +2444,7 @@
   /* Flat opens at the Pill shape (proposals/flat-pill.md, rule 1); the Customize shapes still override it. */
   --radius-control: 28px;
   --radius-surface: 16px;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
 
@@ -2866,6 +2886,7 @@
   /* Concentric corners, and the shadcn radius when the host has one: 22 paper, 18 popover, 10 control, 6 chip, 7 check. Inner = outer less the gap. A control sits 12px in from the 22px paper, a chip 16px, a well 8px. */
   --radius-control: var(--radius, 10px);
   --radius-surface: calc(var(--radius, 10px) + 12px);
+  --radius-pill: 999px;
   --radius-panel: var(--radius-surface);
   --radius-well: calc(var(--radius-surface) - 8px);
   --matte-r-popover: 18px;
@@ -3229,6 +3250,7 @@
      size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. */
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
+  --radius-pill: 999px;
   --radius-panel: var(--radius-plate);
   --radius-key: 0.7em;
   --radius-chip: 0.4em;
@@ -3384,6 +3406,7 @@
   /* Square, as a page is: the Customize shapes still override it. */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -3452,17 +3475,22 @@
   --data-teal-tint: color-mix(in oklab, var(--data-teal) var(--tint-strength), var(--surface-1));
   --data-violet-tint: color-mix(in oklab, var(--data-violet) var(--tint-strength), var(--surface-1));
   --data-rose-tint: color-mix(in oklab, var(--data-rose) var(--tint-strength), var(--surface-1));
-  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. No ramp is set (--data-seq-1
-     to 4 are Flat's alone), so a part mixes its one hue as it always has. */
+  /* Slots six to eight (v1.18) are Flat's; here they are this world's own teal, rose and amber. */
   --data-sky: var(--data-teal);
   --data-sky-text: var(--data-teal-text);
   --data-sky-tint: var(--data-teal-tint);
-  --data-bubblegum: var(--data-rose);
-  --data-bubblegum-text: var(--data-rose-text);
-  --data-bubblegum-tint: var(--data-rose-tint);
+  /* A crew's four (sky, violet, bubblegum, amber) each take their own strength, so bubblegum is the full ink here. */
+  --data-bubblegum: var(--data-blue);
+  --data-bubblegum-text: var(--data-blue-text);
+  --data-bubblegum-tint: var(--data-blue-tint);
   --data-sun: var(--data-amber);
   --data-sun-text: var(--data-amber-text);
   --data-sun-tint: var(--data-amber-tint);
+  /* The sequential steps (a heatmap, a cohort grid): the same four strengths, palest first. */
+  --data-seq-1: var(--data-violet);
+  --data-seq-2: var(--data-teal);
+  --data-seq-3: var(--data-amber);
+  --data-seq-4: var(--data-blue);
 }
 
 /* Blue 4, pink and monochrome on a Plain element: restated after Plain, so on <html> with both attributes the accent
@@ -3613,10 +3641,12 @@
   /* A dense grotesque, Inter, for a screen full of small values, unless a face is chosen. */
   --font-sans: var(--font-choice, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
   /* Rack opens square: 2px controls in 6px panels (a Customize shape still overrides it). */
-  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. */
+  /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. The other worlds
+     say 999px for themselves, so one drawn inside a Rack page keeps its rounds. */
   --radius-pill: 2px;
   /* Rack casts no soft shadow: what floats is held by a 1px line. */
   --shadow-float: 0 0 0 1px var(--line-strong);
+  --shadow-modal: 0 0 0 1px var(--line-strong);
   --shadow-tooltip: 0 0 0 1px var(--line-control);
   --radius-control: 2px;
   --radius-surface: 6px;
@@ -3811,6 +3841,7 @@
   /* Heat is square: every corner 0, as a cut sheet of metal (a Customize shape still overrides it). */
   --radius-control: 0px;
   --radius-surface: 0px;
+  --radius-pill: 999px;
   --radius-panel: 0px;
   --radius-well: 0px;
 
@@ -4374,6 +4405,13 @@ textarea { border-radius: var(--radius-control); }
   /* On a thing already filled with the amber the slab is cream. */
   :where([data-material="heat"] :is(.bg-accent, [aria-selected="true"], [aria-checked="true"], [aria-pressed="true"])) { --heat-slab: var(--heat-slab-cream); }
 
+  /* Heat's charts have no blue: inside one the first data hue is the ink, cream at night and ink by day. The token keeps
+     its hue for everything else, where ink by day would read as the accent's words (R6). */
+  :where([data-material="heat"] :is([data-chart], [data-plot]):not([data-material="heat"] [data-material]:not([data-material="heat"]) *)) {
+    --data-blue: var(--fg);
+    --data-blue-text: var(--fg);
+  }
+
   /* Heat: the one big figure of a part is as wide as its value, from 75% of Saira's width at the start of the range to 125%
      at the end. --climb is that share, 0 to 1. The widest figure (data-widest) is laid out unseen in the same cell, so
      nothing beside it moves. --climb-em is the widest figure's width in ems: in an inline-size container the figure is set
@@ -4604,6 +4642,66 @@ textarea { border-radius: var(--radius-control); }
 }
 [data-material="plain"] [data-from] + [data-from="user"] {
   margin-top: -1rem;
+}
+/* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
+   initials side by side, one short space apart, so they read as one line of people. A presence mark stands at the foot of
+   its own letters; on a photo it keeps its corner, with the photo cut 2px round it. */
+[data-material="plain"] [data-depth-part="avatar"],
+[data-material="plain"] [data-depth-part="avatar"] > span,
+[data-material="plain"] [data-avatar-edge],
+[data-material="plain"] [data-avatar-group] > span {
+  border-radius: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"] > span:not([data-avatar-dot]) {
+  background: none;
+  color: var(--fg-muted);
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-more] {
+  background: none;
+  box-shadow: none;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) [data-avatar-edge] {
+  box-shadow: none;
+}
+[data-material="plain"] [data-avatar-media] [data-avatar-edge] {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+[data-material="plain"] [data-depth-part="avatar"] .matter-trim {
+  padding-right: 0;
+}
+[data-material="plain"] [data-avatar-group] {
+  gap: 0.5rem;
+}
+[data-material="plain"] [data-avatar-group] > span {
+  margin-left: 0;
+  mask-image: none;
+}
+[data-material="plain"] [data-avatar-group] :is([data-depth-part="avatar"]:not([data-avatar-media]), [data-avatar-more]) {
+  width: max-content;
+  min-width: 0;
+  padding-inline: 0;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) {
+  min-width: max-content;
+  grid-auto-flow: column;
+  align-content: center;
+  justify-content: center;
+  column-gap: 2px;
+}
+[data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) > span {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+}
+[data-material="plain"] [data-depth-part="avatar"] > [data-avatar-dot] {
+  align-self: end;
+}
+[data-material="plain"] [data-avatar-media][data-avatar-status] > span:not([data-avatar-dot]) {
+  --cut: max(10px, 27.3%);
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat,
+    linear-gradient(#000 0 0) left / calc(100% - var(--cut)) 100% no-repeat;
 }
 /* A run's bar is the work going on, so it takes the working blue. */
 [data-material="plain"] [data-hook="run-fill"] {

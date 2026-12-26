@@ -4,27 +4,28 @@
  * - No tray, no fill, no corner. A link's answer under the hand: the name takes an underline.
  * - A shown series is a filled 8px square and its word in --fg; a hidden one is the square as a 1px outline and the word in
  *   --fg-muted, so only color changes and the weight never does.
+ * - Blue, the first series, is the ink itself, as the chart draws it, and rose, the fifth, takes the strength blue leaves free.
  * - With `lines` the square is the 12px rail cut as the chart dashes the line (never color alone, WCAG 1.4.1).
  * - The last shown series cannot be hidden: aria-disabled and the hidden note. Focus is the house ring.
  */
 import type { LegendBodyProps, LegendHue } from "@/components/legend";
 
 const FILL: Record<LegendHue, string> = {
-  blue: "fill-data-blue",
+  blue: "fill-fg",
   amber: "fill-data-amber",
   teal: "fill-data-teal",
   violet: "fill-data-violet",
-  rose: "fill-data-rose",
+  rose: "fill-data-blue",
   sky: "fill-data-sky",
   bubblegum: "fill-data-bubblegum",
   sun: "fill-data-sun",
 };
 const LINE: Record<LegendHue, string> = {
-  blue: "stroke-data-blue",
+  blue: "stroke-fg",
   amber: "stroke-data-amber",
   teal: "stroke-data-teal",
   violet: "stroke-data-violet",
-  rose: "stroke-data-rose",
+  rose: "stroke-data-blue",
   sky: "stroke-data-sky",
   bubblegum: "stroke-data-bubblegum",
   sun: "stroke-data-sun",

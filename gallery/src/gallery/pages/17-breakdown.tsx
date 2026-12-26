@@ -219,6 +219,11 @@ export default function BreakdownPage() {
         title="Credits by feature"
         code="CreditsDemo"
         byWorld={{
+          heat: {
+            demo: <CreditsDemo />,
+            caption:
+              "No total is passed, so the whole is the sum and there is no free space. Parts without a hue take the next one in the fixed order: ink, amber, teal, violet, rose. Only five exist and none is cycled, so the sixth feature folds into Other, in the foreground at 55%. Sort the parts largest first, because the ones past the fifth are the ones that fold.",
+          },
           flat: {
             demo: <ReadersByPlaceDemo />,
             title: "Eight before Other",
@@ -243,6 +248,13 @@ export default function BreakdownPage() {
       <Stage
         title="Set hues"
         code="PinnedDemo"
+        byWorld={{
+          heat: {
+            demo: <PinnedDemo />,
+            caption:
+              "Pin a hue to a kind and it keeps its color wherever it shows up. Images keep one hue in both Breakdowns, even though the second has no video. Without the pins, images would be ink there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue.",
+          },
+        }}
         caption="Pin a hue to a kind and it keeps its color wherever it shows up. Images keep one hue in both Breakdowns, even though the second has no video. Without the pins, images would take blue there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue."
       >
         <PinnedDemo />
