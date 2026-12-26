@@ -6,6 +6,7 @@
   --fg-muted: var(--flat-study-muted);
   --fg-subtle: var(--fg-muted);
   --study-blue: var(--flat-study-progress);
+  --flat-cut-raised: var(--flat-study-well); /* a raised card in a part is cut to the part's own well */
   letter-spacing: -.012em;
   @media (forced-colors: none) {
     &:where(.matter-paper), :where(.matter-paper) {
