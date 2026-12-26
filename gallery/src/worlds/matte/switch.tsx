@@ -8,7 +8,7 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";
 
 const track =
-  "[--sw-travel:16px] peer relative z-1 inline-flex h-[26px] w-[42px] shrink-0 cursor-pointer touch-pan-y self-center rounded-pill " +
+  "[--sw-travel:16px] peer relative z-1 inline-flex h-[26px] w-[42px] shrink-0 cursor-pointer touch-pan-y mt-[3px] rounded-pill " +
   "[-webkit-tap-highlight-color:transparent] matter-press " +
   "disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
@@ -25,7 +25,7 @@ export function SwitchMatteBody({ shown, dragging, x, motion, root, className }:
   return (
     <SwitchPrimitive.Root {...root} data-body="matte" className={track + " " + (shown ? on : off) + className}>
       <SwitchPrimitive.Thumb
-        className={thumb + (shown ? " bg-(--matte-on-ink) forced-colors:bg-[Canvas]" : " bg-[light-dark(var(--matte-on-ink),var(--matte-ink))] forced-colors:bg-[CanvasText]")}
+        className={thumb + (shown ? " bg-(--matte-on-ink) forced-colors:bg-[Canvas]" : " bg-(--matte-knob-off) forced-colors:bg-[CanvasText]")}
         /* Under a finger the thumb follows 1:1; otherwise the classes' 160ms ease carries it. */
         style={dragging ? { ...motion, translate: `${x} 0` } : { translate: `${x} 0` }}
       />

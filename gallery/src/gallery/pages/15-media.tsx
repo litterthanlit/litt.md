@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["press"],
   summary:
-    "One picture in a frame with a fixed shape, so the page never jumps when it arrives. While it loads the frame is still surface-2, then the image fades in on the instant tier; if it fails, the frame keeps its size and says so. A hairline lies over every image, and with onOpen the frame becomes a button that opens a Lightbox.",
+    "One picture in a frame with a fixed shape, so the page never jumps when it arrives. While it loads the frame is a still grey fill, then the image fades in on the instant tier; if it fails, the frame keeps its size and says so. A hairline lies over every image, and with onOpen the frame becomes a button that opens a Lightbox.",
   tiers: ["instant"],
 };
 
@@ -22,19 +22,11 @@ export const docs: PageDocs = {
   exports: ["Media"],
   usage: `import { Media } from "@/components/media";
 
-// A shape, a sentence of alt text, and a caption under it.
-<Media src="/work/atlas/dune.jpg" alt="Dunes at noon, a ridge of shadow across the middle" ratio="16/9" caption="Dunes at noon, 2025" />
-
-// The image the page opens on loads at once; every other one waits until it is near the screen.
-<Media src="/work/atlas/hero.jpg" alt="Fog over a valley at dawn" ratio="16/9" priority />
-
-// Its own shape: pass the width and height so the space is kept before it loads.
-<Media src="/work/atlas/tide.jpg" alt="The tide line at dusk" ratio="auto" width={1600} height={2000} />
-
-// A button that opens a larger view.
-<Media src="/work/atlas/moss.jpg" alt="Moss on a wall, close up" ratio="4/5" onOpen={() => setOpen(0)} />`,
+// A shape, a sentence of alt text, and a caption under it. The image waits until it is near the screen;
+// pass priority for the one the page opens on. onOpen makes it a button that opens a larger view.
+<Media src="https://matterui.dev/plates/dusk-tide-960.webp" alt="A dusk tide in warm colors" ratio="16/9" caption="Dusk tide" />`,
   use: [
-    "Any image in the page flow: a screenshot in a case study, a photograph in a portfolio, a poster in an article.",
+    "Any image in the page flow: a screenshot in a case study, a painting in a portfolio, a poster in an article.",
     "A card's cover or a carousel's slide, where every frame should keep one shape however the images were cropped.",
     "An image someone should be able to see larger. Give it onOpen and a Lightbox.",
     "A video with its own controls, or drawn art, as children: the frame, the radius and the hairline stay.",
@@ -42,7 +34,7 @@ export const docs: PageDocs = {
   skip: [
     "A person or a company's mark. That is an Avatar, which falls back to initials.",
     "An icon. Icons are 16px strokes in the text color, not pictures.",
-    "A background behind text. Text over a photograph fails contrast somewhere in it; put the text beside or under the image.",
+    "A background behind text. Text over a picture fails contrast somewhere in it; put the text beside or under the image.",
     "A video that plays on its own. Nothing loops or plays without being asked: give the video controls.",
   ],
   keyboard: [
@@ -64,7 +56,7 @@ const BROKEN = "data:image/png;base64,AAAA";
 
 function FramesDemo() {
   return (
-    <div className="grid w-full max-w-3xl gap-6 sm:grid-cols-[2fr_1fr]">
+    <div className="grid w-full max-w-3xl gap-6 sm:grid-cols-[minmax(0,20fr)_minmax(0,9fr)]">
       <Media src={OPEN_WATER.src} srcSet={OPEN_WATER.srcSet} sizes="(min-width: 48rem) 32rem, 100vw" alt={OPEN_WATER.alt} ratio="16/9" caption="Open water, 2026" />
       <Media src={BUDS.src} srcSet={BUDS.srcSet} sizes="(min-width: 48rem) 16rem, 100vw" alt={BUDS.alt} ratio="4/5" caption="Two buds, 2026" />
     </div>
@@ -100,7 +92,7 @@ function OpenDemo() {
   const [open, setOpen] = useState<number | null>(null);
   return (
     <>
-      <ul aria-label="Photographs" className="grid w-full max-w-3xl grid-cols-3 gap-4">
+      <ul aria-label="Paintings" className="grid w-full max-w-3xl grid-cols-3 gap-4">
         {SET.map((image, i) => (
           <li key={image.alt}>
             <Media src={image.src} srcSet={image.srcSet} sizes="(min-width: 48rem) 16rem, 33vw" alt={image.alt} ratio="1/1" onOpen={() => setOpen(i)} />
@@ -116,7 +108,7 @@ function OpenDemo() {
 
 function PostPicturesDemo() {
   return (
-    <div className="grid w-full max-w-3xl gap-6 sm:grid-cols-[2fr_1fr]">
+    <div className="grid w-full max-w-3xl gap-6 sm:grid-cols-[minmax(0,20fr)_minmax(0,9fr)]">
       <Media src={OPEN_WATER.src} srcSet={OPEN_WATER.srcSet} sizes="(min-width: 48rem) 32rem, 100vw" alt={OPEN_WATER.alt} ratio="16/9" caption="Open water, the first of the spring series" />
       <Media src={BUDS.src} srcSet={BUDS.srcSet} sizes="(min-width: 48rem) 16rem, 100vw" alt={BUDS.alt} ratio="4/5" caption="Two buds, from Tuesday's post" />
     </div>
@@ -125,7 +117,7 @@ function PostPicturesDemo() {
 
 /* Try it shows an address of your own in its code; the stage shows a study from the gallery's set. */
 function TryMedia(props: MediaProps) {
-  return <Media {...props} src={GRAPHITE.src} srcSet={GRAPHITE.srcSet} sizes="28rem" />;
+  return <Media {...props} src={OPEN_WATER.src} srcSet={OPEN_WATER.srcSet} sizes="28rem" />;
 }
 
 export default function MediaPage() {
@@ -133,7 +125,6 @@ export default function MediaPage() {
     <Page meta={meta} docs={docs}>
       <Stage
         title="Pictures in frames"
-        align="start"
         code="FramesDemo"
         byWorld={{
           flat: {
@@ -144,7 +135,7 @@ export default function MediaPage() {
               "Each frame has its shape before the picture arrives, so nothing below it moves, and the post never jumps as a reader scrolls. The radius is the surface's. The caption sits 8px under the frame, in the grey, and says what the picture is in plain words. They load as a site loads pictures: lazily, at the size the frame needs.",
           },
         }}
-        caption="Each frame has its shape before the image arrives, so nothing below it moves. The radius is the surface's, and a hairline lies over the image so a pale sky keeps its edge on a pale page. The caption sits 8px under the frame, in the grey. These are renders from the Brand Playground, loaded as a site would load photographs: lazily, at the size the frame needs."
+        caption="Each frame has its shape before the image arrives, so nothing below it moves. The radius is the surface's, and a hairline lies over the image so a pale sky keeps its edge on a pale page. The caption sits 8px under the frame, in the grey. These are Nick's paintings, loaded as a site would load them: lazily, at the size the frame needs."
       >
         <FramesDemo />
       </Stage>
@@ -152,9 +143,8 @@ export default function MediaPage() {
       <Stage
         title="Loading and failing"
         tier="instant"
-        align="start"
         code="StatesDemo"
-        caption="Press Load again. Until the image arrives the frame is a still surface-2, the skeleton's look, with no pulse and no shimmer; then it fades in on the instant tier. The second image is broken, so its frame keeps its size and says so beside an image mark. Its alt text still names it for a screen reader."
+        caption="Press Load again. Until the image arrives the frame is a still grey fill, the skeleton's look, with no pulse and no shimmer; then it fades in on the instant tier. The second image is broken, so its frame keeps its size and says so beside an image mark. Its alt text still names it for a screen reader."
       >
         <StatesDemo />
       </Stage>
@@ -162,7 +152,6 @@ export default function MediaPage() {
       <Stage
         title="Opens a larger view"
         tier="instant"
-        align="start"
         code="OpenDemo"
         caption="With onOpen each frame is a button. Hover strengthens the hairline and the pointer becomes a zoom; nothing lifts. Tab to one and the focus ring wraps the frame. Press it and the Lightbox opens on that image."
       >
@@ -172,7 +161,7 @@ export default function MediaPage() {
       <TryIt
         of="Media"
         component={TryMedia}
-        props={{ src: "/work/studies/graphite.webp", alt: GRAPHITE.alt, caption: "Graphite, 2026", className: "w-full max-w-md" }}
+        props={{ src: OPEN_WATER.src, alt: OPEN_WATER.alt, caption: "Open water, 2026", className: "w-full max-w-md" }}
         controls={[{ name: "ratio", options: ["16/9", "8/5", "4/3", "1/1", "4/5", "auto"] }, "fit", "radius", "caption", "priority"]}
       />
     </Page>

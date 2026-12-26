@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/resizable";
 import { Tree, type TreeNode } from "@/components/tree";
+import { useDevice } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 
 export const meta: PageMeta = {
@@ -23,11 +24,11 @@ export const docs: PageDocs = {
 // Sizes are percents. autoSaveId keeps the layout someone chose in their browser.
 <ResizablePanelGroup direction="horizontal" autoSaveId="deploy-split" className="h-[32rem]">
   <ResizablePanel defaultSize={30} minSize={20} maxSize={50}>
-    <Tree label="Files" items={files} />
+    <p className="p-3">Files</p>
   </ResizablePanel>
   <ResizableHandle label="Resize the file tree" />
   <ResizablePanel minSize={40}>
-    <LogView label="Build log" lines={lines} />
+    <p className="p-3">Build log</p>
   </ResizablePanel>
 </ResizablePanelGroup>`,
   use: [
@@ -69,10 +70,12 @@ const SOURCE: Record<string, string[]> = {
 
 function SplitDemo() {
   const [file, setFile] = useState("app/layout.tsx");
+  /* Side by side, a phone cuts every file name to a letter, so there the files sit above. */
+  const { compact } = useDevice();
   return (
-    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
-      <ResizablePanelGroup direction="horizontal" className="h-full">
-        <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface max-sm:h-112">
+      <ResizablePanelGroup direction={compact ? "vertical" : "horizontal"} className="h-full">
+        <ResizablePanel defaultSize={compact ? 50 : 32} minSize={20} maxSize={compact ? 60 : 50} className="overflow-auto p-2">
           <Tree label="Files" items={FILES} defaultExpanded={["app"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
         </ResizablePanel>
         <ResizableHandle label="Resize the file tree" />
@@ -146,10 +149,12 @@ const METADATA: Record<string, string[]> = {
 
 function CardFilesDemo() {
   const [file, setFile] = useState("scene-12/take_04.wav");
+  /* Side by side, a phone cuts every file name to a letter, so there the files sit above. */
+  const { compact } = useDevice();
   return (
-    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
-      <ResizablePanelGroup direction="horizontal" className="h-full">
-        <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface max-sm:h-112">
+      <ResizablePanelGroup direction={compact ? "vertical" : "horizontal"} className="h-full">
+        <ResizablePanel defaultSize={compact ? 50 : 32} minSize={20} maxSize={compact ? 60 : 50} className="overflow-auto p-2">
           <Tree label="Card A" items={CARD_FILES} defaultExpanded={["scene-12"]} selected={file} onSelect={(id, node) => !node.children && setFile(id)} />
         </ResizablePanel>
         <ResizableHandle label="Resize the card's folders" />
@@ -235,16 +240,18 @@ const SITE_FILES: TreeNode[] = [
 const SITE_TEXT: Record<string, string[]> = {
   "posts/open-water": ["Open water", "", "The first of the spring series. I stood on the north pier for forty minutes before the light came.", "", "4 min read · 6 pictures"],
   "posts/dusk-tide": ["Dusk tide", "", "Twenty minutes after sunset, from the same pier, facing the other way.", "", "3 min read · 2 pictures"],
-  "letter/issue-14": ["Issue 14", "", "Hello again. This is the last of the spring series, and the one I nearly did not take.", "", "Goes out Friday at 9:00"],
-  about: ["About", "", "I walk the same mile of coast most mornings and photograph what the tide leaves."],
+  "letter/issue-14": ["Issue 14", "", "Hello again. This is the last of the spring series, and the one I nearly did not finish.", "", "Goes out Friday at 9:00"],
+  about: ["About", "", "I walk the same mile of coast most mornings and paint what the tide leaves."],
 };
 
 function PostSplitDemo() {
   const [page, setPage] = useState("posts/open-water");
+  /* Side by side, a phone cuts every file name to a letter, so there the files sit above. */
+  const { compact } = useDevice();
   return (
-    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface">
-      <ResizablePanelGroup direction="horizontal" className="h-full">
-        <ResizablePanel defaultSize={32} minSize={20} maxSize={50} className="p-2">
+    <div className="matter-raised h-80 w-full overflow-hidden rounded-surface max-sm:h-112">
+      <ResizablePanelGroup direction={compact ? "vertical" : "horizontal"} className="h-full">
+        <ResizablePanel defaultSize={compact ? 50 : 32} minSize={20} maxSize={compact ? 60 : 50} className="overflow-auto p-2">
           <Tree label="Your site" items={SITE_FILES} defaultExpanded={["posts"]} selected={page} onSelect={(id, node) => !node.children && setPage(id)} />
         </ResizablePanel>
         <ResizableHandle label="Resize the list of pages" />

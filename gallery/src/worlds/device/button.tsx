@@ -19,9 +19,10 @@
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { CopyButtonPressBody, type ButtonBodyProps, type ButtonVariant, type CopyButtonBodyProps } from "@/components/button";
+import { Button, CopyButtonPressBody, type ButtonBodyProps, type ButtonVariant, type CopyButtonBodyProps } from "@/components/button";
 import { useFinish } from "@/motion";
 import { useSound } from "@/motion/sound";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 
 const base =
   "matter-target group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none font-title " +
@@ -131,10 +132,9 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, ch
  *
  * - Silver (data-finish="silver" on <html>): the player's own, the contract's default body. A key beside the command in
  *   a well; a copy runs the glitch wave through it and the key's glyph turns to a check.
- * - The default finish: the command in plain words on the body after a quiet prompt, and one
- *   key in the selection blue (--select, its ink --select-ink) that reads Copy with its glyph. A copy turns the glyph to
- *   a check (opacity and scale on the responsive tier) and the word to Copied for the hold, then both go back by
- *   themselves. The key sinks its 2px onto its skirt when pressed.
+ * - The default finish: the command in plain words on the body after a quiet prompt, and Device's white key
+ *   (Button, secondary) that reads Copy with its glyph. A copy turns the glyph to a check (opacity and scale on the
+ *   responsive tier) and the word to Copied for the hold, then both go back by themselves.
  * - Nothing moves on its own (R4). A failed copy selects the command so it can be copied by hand, as the contract says.
 */
 
@@ -156,34 +156,18 @@ function PlainFace({ label, shown, state, onPress, className }: CopyButtonBodyPr
           {shown}
         </code>
       </span>
-      <button
-        type="button"
-        data-part="key"
-        aria-label={label}
-        onClick={onPress}
-        className={
-          "matter-target relative inline-flex h-11 min-w-28 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-select px-4 text-caption font-title text-select-ink select-none shadow-(--key-lift) forced-colors:border " +
-          "[text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] [-webkit-tap-highlight-color:transparent] " +
-          "matter-press active:shadow-(--block-press) active:translate-y-(--press-sink) " +
-          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-        }
-      >
+      <Button data-part="key" aria-label={label} onClick={onPress} className="min-w-28">
         <span aria-hidden="true" className="grid place-items-center">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinejoin="round" className={glyph + (done ? " scale-50 opacity-0" : " scale-100 opacity-100")}>
-            <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-            <path d="M10.5 3.5V3A1.5 1.5 0 0 0 9 1.5H3A1.5 1.5 0 0 0 1.5 3v6A1.5 1.5 0 0 0 3 10.5h.5" />
-          </svg>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={glyph + (done ? " scale-100 opacity-100" : " scale-50 opacity-0")}>
-            <path d="m3 8.5 3.2 3L13 4.5" />
-          </svg>
+          <CopyIcon className={glyph + (done ? " scale-50 opacity-0" : " scale-100 opacity-100")} />
+          <CheckIcon className={glyph + (done ? " scale-100 opacity-100" : " scale-50 opacity-0")} />
         </span>
         <span aria-hidden="true">{done ? "Copied" : "Copy"}</span>
-      </button>
+      </Button>
     </span>
   );
 }
 
-/** Device's copy button: the glitch wave in a well on Silver, plain words and a blue key otherwise. */
+/** Device's copy button: the glitch wave in a well on Silver, plain words and a white key otherwise. */
 export function CopyButtonDeviceBody(props: CopyButtonBodyProps) {
   return useFinish() === "silver" ? <CopyButtonPressBody {...props} /> : <PlainFace {...props} />;
 }

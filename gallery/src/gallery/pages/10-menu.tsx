@@ -17,6 +17,7 @@ import {
 } from "@/components/icons";
 import { StatusTag, type ProjectStatus } from "@/components/list";
 import { Tag, type TagStatus } from "@/components/tag";
+import { Toaster, useToast } from "@/components/toast";
 import { DeviceProvider } from "@/motion";
 import {
   ContextMenu,
@@ -53,48 +54,26 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["menu", "icons", "button"],
+  components: ["menu", "icons", "button", "toast"],
   exports: ["Menu", "ContextMenu", "MenuItem", "MenuSub", "MenuCheckboxItem", "MenuRadioGroup", "MenuRadioItem", "MenuLabel", "MenuGroup", "MenuSeparator"],
   usage: `import { Button } from "@/components/button";
 import { CopyIcon, FolderIcon, MoreIcon, TrashIcon } from "@/components/icons";
-import {
-  ContextMenu,
-  Menu,
-  MenuCheckboxItem,
-  MenuItem,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuSub,
-} from "@/components/menu";
+import { ContextMenu, Menu, MenuItem, MenuSeparator, MenuSub } from "@/components/menu";
 
-<Menu
-  aria-label="Project actions"
-  trigger={
-    <Button variant="ghost" aria-label="Project actions" icon={<MoreIcon />} />
-  }
->
-  <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={duplicate}>Duplicate</MenuItem>
+const run = (action: string) => console.log(action);
+
+<Menu aria-label="Project actions" trigger={<Button variant="ghost" aria-label="Project actions" icon={<MoreIcon />} />}>
+  <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={() => run("duplicate")}>Duplicate</MenuItem>
   <MenuSub icon={<FolderIcon />} label="Move to">
-    <MenuItem icon={<FolderIcon />} onSelect={() => move("Templates")}>Templates</MenuItem>
-    <MenuItem icon={<FolderIcon />} onSelect={() => move("Archive 2025")}>Archive 2025</MenuItem>
+    <MenuItem icon={<FolderIcon />} onSelect={() => run("templates")}>Templates</MenuItem>
   </MenuSub>
   <MenuSeparator />
-  <MenuItem icon={<TrashIcon />} danger onSelect={remove}>Delete</MenuItem>
+  <MenuItem icon={<TrashIcon />} danger onSelect={() => run("delete")}>Delete</MenuItem>
 </Menu>
 
-{/* Options go inside a Menu too. It stays open while they change. */}
-<MenuRadioGroup value={density} onValueChange={setDensity}>
-  <MenuRadioItem value="comfortable">Comfortable</MenuRadioItem>
-  <MenuRadioItem value="compact">Compact</MenuRadioItem>
-</MenuRadioGroup>
-<MenuCheckboxItem checked={thumbs} onCheckedChange={setThumbs}>Thumbnails</MenuCheckboxItem>
-
 // Where you clicked: the same rows, opened at the pointer from a target. Put the actions somewhere else too.
-<ContextMenu aria-label="Founder landing actions" trigger={<li><button type="button" onClick={open}>Founder landing</button></li>}>
-  <MenuItem icon={<FileIcon />} onSelect={open}>Open</MenuItem>
-  <MenuSeparator />
-  <MenuItem icon={<TrashIcon />} danger onSelect={remove}>Delete</MenuItem>
+<ContextMenu aria-label="Founder landing actions" trigger={<button type="button">Founder landing</button>}>
+  <MenuItem icon={<TrashIcon />} danger onSelect={() => run("delete")}>Delete</MenuItem>
 </ContextMenu>`,
   use: [
     "Several related actions behind one control, such as Open, Duplicate, Move and Delete on a project.",
@@ -145,7 +124,7 @@ import {
 const FOLDERS = ["Client work", "Templates", "Experiments", "Archive 2025"];
 
 function ProjectMenu() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   const pick = (what: string) => () => setLast(what);
   /* A whole project cannot go on one press: the row asks, and the dialog waits for the name. */
   const [asking, setAsking] = useState(false);
@@ -165,15 +144,14 @@ function ProjectMenu() {
   };
   return (
     <div className="grid w-full max-w-md gap-4">
-      <div ref={card} className="flex items-center justify-between gap-4 bg-surface-2 p-4 pl-6 shadow-[inset_0_0_0_1px_var(--line)] rounded-surface">
-        <div className="grid min-w-0 gap-1">
-          <span className="truncate text-body font-title text-fg">Northwind site</span>
-          <span className="truncate text-small text-fg-subtle">Framer · published 2 days ago</span>
-        </div>
+      <div ref={card} className="justify-self-center">
         <Menu
           aria-label="Project actions"
           trigger={
-            <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
+            <Button>
+              Project actions
+              <ChevronDownIcon />
+            </Button>
           }
         >
           <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Opened Northwind site")}>Open</MenuItem>
@@ -224,7 +202,7 @@ function ProjectMenu() {
           />
         </form>
       </Dialog>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      <p className="sr-only" role="status">{last}</p>
     </div>
   );
 }
@@ -292,36 +270,74 @@ function FlipMenu() {
 
 const TAKE_FOLDERS = ["Scene 12", "Room tone", "Foley", "Archive 2025"];
 
+/** A delete that happens at once, with Undo in a toast. `gone` holds what is deleted, so Undo puts a row back where it was. */
+function useDelete(say: (note: string) => void) {
+  const { toast } = useToast(); // needs a <Toaster> above it
+  const [gone, setGone] = useState<string[]>([]);
+  const root = useRef<HTMLDivElement>(null);
+  /* The menu's button goes with what it deleted, and Undo goes with its toast, so focus moves to the first thing here rather than to the top of the page. */
+  const land = () =>
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body || document.activeElement?.closest("[data-toast-id]")) root.current?.querySelector<HTMLElement>("button, [role=status]")?.focus({ preventScroll: true });
+    });
+  const remove = (name: string) => {
+    setGone((all) => [...all, name]);
+    land();
+    say("");
+    toast({
+      mark: "done",
+      message: `Deleted ${name}`,
+      action: {
+        label: "Undo",
+        keys: "⌘Z",
+        onClick: () => {
+          setGone((all) => all.filter((x) => x !== name));
+          say(`${name} is back.`);
+          land();
+        },
+      },
+    });
+  };
+  return { gone, remove, root };
+}
+
+/** Where the button was, once what it acted on is deleted. */
+const NOTHING = "text-center text-small text-fg-subtle";
+
 function TakeMenu() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   const pick = (what: string) => () => setLast(what);
+  const { gone, remove, root } = useDelete(setLast);
   return (
-    <div className="grid w-full max-w-md gap-4">
-      <div className="flex items-center justify-between gap-4 bg-surface-2 p-4 pl-6 shadow-[inset_0_0_0_1px_var(--line)] rounded-surface">
-        <div className="grid min-w-0 gap-1">
-          <span className="truncate text-body font-title text-fg">take_04.wav</span>
-          <span className="truncate text-small tabular-nums text-fg-subtle">48 kHz · 24 bit · 00M 14S 06F</span>
+    <div ref={root} className="grid w-full max-w-md gap-4">
+      {gone.length ? (
+        <div className={NOTHING}>No takes left</div>
+      ) : (
+        <div className="justify-self-center">
+          <Menu
+            aria-label="Take actions"
+            trigger={
+              <Button>
+                Take actions
+                <ChevronDownIcon />
+              </Button>
+            }
+          >
+            <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Playing take_04.wav")}>Play</MenuItem>
+            <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated take_04.wav")}>Duplicate</MenuItem>
+            <MenuItem icon={<ShareIcon />} keys="⌘E" onSelect={pick("Exported take_04.wav")}>Export</MenuItem>
+            <MenuSub icon={<FolderIcon />} label="Move to">
+              {TAKE_FOLDERS.map((f) => (
+                <MenuItem key={f} icon={<FolderIcon />} onSelect={pick(`Moved to ${f}`)}>{f}</MenuItem>
+              ))}
+            </MenuSub>
+            <MenuItem icon={<ArchiveIcon />} onSelect={pick("Archived take_04.wav")}>Archive</MenuItem>
+            <MenuSeparator />
+            <MenuItem icon={<TrashIcon />} danger onSelect={() => remove("take_04.wav")}>Delete take</MenuItem>
+          </Menu>
         </div>
-        <Menu
-          aria-label="Take actions"
-          trigger={
-            <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
-          }
-        >
-          <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Playing take_04.wav")}>Play</MenuItem>
-          <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated take_04.wav")}>Duplicate</MenuItem>
-          <MenuItem icon={<ShareIcon />} keys="⌘E" onSelect={pick("Exported take_04.wav")}>Export</MenuItem>
-          <MenuSub icon={<FolderIcon />} label="Move to">
-            {TAKE_FOLDERS.map((f) => (
-              <MenuItem key={f} icon={<FolderIcon />} onSelect={pick(`Moved to ${f}`)}>{f}</MenuItem>
-            ))}
-          </MenuSub>
-          <MenuItem icon={<ArchiveIcon />} onSelect={pick("Archived take_04.wav")}>Archive</MenuItem>
-          <MenuSeparator />
-          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Deleted take_04.wav")}>Delete take</MenuItem>
-        </Menu>
-      </div>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      )}
+      <p className="sr-only" tabIndex={-1} role="status">{last}</p>
     </div>
   );
 }
@@ -390,35 +406,39 @@ function ShareTakeMenu() {
 const SERIES_NAMES = ["Spring series", "The garden", "Pencil studies", "No series"];
 
 function PostMenu() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   const pick = (what: string) => () => setLast(what);
+  const { gone, remove, root } = useDelete(setLast);
   return (
-    <div className="grid w-full max-w-md gap-4">
-      <div className="flex items-center justify-between gap-4 bg-surface-2 p-4 pl-6 shadow-[inset_0_0_0_1px_var(--line)] rounded-surface">
-        <div className="grid min-w-0 gap-1">
-          <span className="truncate text-body font-title text-fg">Open water</span>
-          <span className="truncate text-small text-fg-subtle">Spring series · published 2 days ago</span>
+    <div ref={root} className="grid w-full max-w-md gap-4">
+      {gone.length ? (
+        <div className={NOTHING}>No posts left</div>
+      ) : (
+        <div className="justify-self-center">
+          <Menu
+            aria-label="Post actions"
+            trigger={
+              <Button>
+                Post actions
+                <ChevronDownIcon />
+              </Button>
+            }
+          >
+            <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Opened Open water")}>Open</MenuItem>
+            <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated Open water")}>Duplicate</MenuItem>
+            <MenuItem icon={<ShareIcon />} keys="⌘L" onSelect={pick("Copied the link to the post")}>Copy link</MenuItem>
+            <MenuSub icon={<FolderIcon />} label="Move to">
+              {SERIES_NAMES.map((s) => (
+                <MenuItem key={s} icon={<FolderIcon />} onSelect={pick(`Moved to ${s}`)}>{s}</MenuItem>
+              ))}
+            </MenuSub>
+            <MenuItem icon={<ArchiveIcon />} onSelect={pick("Hid Open water from the site")}>Hide from the site</MenuItem>
+            <MenuSeparator />
+            <MenuItem icon={<TrashIcon />} danger onSelect={() => remove("Open water")}>Delete post</MenuItem>
+          </Menu>
         </div>
-        <Menu
-          aria-label="Post actions"
-          trigger={
-            <Button icon={<MoreIcon />} variant="ghost" aria-label="More actions" />
-          }
-        >
-          <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Opened Open water")}>Open</MenuItem>
-          <MenuItem icon={<CopyIcon />} keys="⌘D" onSelect={pick("Duplicated Open water")}>Duplicate</MenuItem>
-          <MenuItem icon={<ShareIcon />} keys="⌘L" onSelect={pick("Copied the link to the post")}>Copy link</MenuItem>
-          <MenuSub icon={<FolderIcon />} label="Move to">
-            {SERIES_NAMES.map((s) => (
-              <MenuItem key={s} icon={<FolderIcon />} onSelect={pick(`Moved to ${s}`)}>{s}</MenuItem>
-            ))}
-          </MenuSub>
-          <MenuItem icon={<ArchiveIcon />} onSelect={pick("Hid Open water from the site")}>Hide from the site</MenuItem>
-          <MenuSeparator />
-          <MenuItem icon={<TrashIcon />} danger onSelect={pick("Deleted Open water")}>Delete post</MenuItem>
-        </Menu>
-      </div>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      )}
+      <p className="sr-only" tabIndex={-1} role="status">{last}</p>
     </div>
   );
 }
@@ -428,19 +448,18 @@ function PostMenu() {
 const GARAGE_BAYS = ["Street", "Track", "Pursuit", "Storage"];
 
 function GarageCarMenu() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   const pick = (what: string) => () => setLast(what);
   return (
     <div className="grid w-full max-w-md gap-4">
-      <div className="flex items-center justify-between gap-4 border border-line-strong bg-canvas p-4 pl-5">
-        <div className="grid min-w-0 gap-1">
-          <span className="truncate text-body font-title text-fg">Skyline GT-R · Blacklist #4</span>
-          <span className="truncate text-small text-fg-subtle">Rosewood Garage · tuned 14 min ago</span>
-        </div>
+      <div className="justify-self-center">
         <Menu
           aria-label="Vehicle actions"
           trigger={
-            <Button icon={<MoreIcon />} variant="ghost" aria-label="Vehicle actions" />
+            <Button>
+              Vehicle actions
+              <ChevronDownIcon />
+            </Button>
           }
         >
           <MenuItem icon={<FileIcon />} keys="↵" onSelect={pick("Selected Skyline GT-R for free roam")}>Drive</MenuItem>
@@ -456,7 +475,7 @@ function GarageCarMenu() {
           <MenuItem icon={<TrashIcon />} danger onSelect={pick("Sold Skyline GT-R")}>Sell vehicle</MenuItem>
         </Menu>
       </div>
-      <p className="text-caption font-normal text-fg-subtle" role="status">{last}</p>
+      <p className="sr-only" role="status">{last}</p>
     </div>
   );
 }
@@ -500,7 +519,7 @@ function HudOptionsMenu() {
 /* ---------- Press's own (plans/024, Press): deploy row actions ---------- */
 
 function DeployRowMenu() {
-  const [said, setSaid] = useState("harbor-web · main · 4f9c2e1");
+  const [said, setSaid] = useState("");
   return (
     <div className="flex flex-wrap items-center gap-4">
       <Menu
@@ -521,7 +540,7 @@ function DeployRowMenu() {
           Rollback release
         </MenuItem>
       </Menu>
-      <p role="status" className="font-mono text-caption text-fg-subtle">
+      <p role="status" className="sr-only">
         {said}
       </p>
     </div>
@@ -581,7 +600,7 @@ const rowButton =
 /* ----------------------------------------------------------------------- demos */
 
 function ProjectRowsDemo() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
   return (
     <div className="grid w-full max-w-xl gap-4">
       <ul aria-label="Projects" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
@@ -615,7 +634,7 @@ function ProjectRowsDemo() {
           </ContextMenu>
         ))}
       </ul>
-      <p role="status" className="text-caption font-normal text-fg-subtle">
+      <p role="status" className={last ? "text-caption font-normal text-fg-subtle" : "sr-only"}>
         {last}
       </p>
     </div>
@@ -692,7 +711,7 @@ function FileGridDemo() {
   const [hidden, setHidden] = useState(false);
   const [extensions, setExtensions] = useState(true);
   const [sort, setSort] = useState<Sort>("name");
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   const options = (
     <FolderOptions hidden={hidden} onHidden={setHidden} extensions={extensions} onExtensions={setExtensions} sort={sort} onSort={setSort} />
   );
@@ -752,7 +771,7 @@ function FileGridDemo() {
         {options}
       </ContextMenu>
       <p role="status" className="text-caption font-normal text-fg-subtle">
-        {last} · {hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
+        {last && `${last} · `}{hidden ? "showing hidden files" : "hidden files off"} · by {sort === "edited" ? "last edited" : sort}
       </p>
     </div>
   );
@@ -769,7 +788,7 @@ const TAKES: { id: string; name: string; scene: string; status: TagStatus; word:
 const SCENES = ["Scene A", "Scene B", "Scene C", "Archive 2026"];
 
 /** One set of rows for both ways in: the context menu and the row's ⋯ Menu. */
-function TakeActions({ name, pick }: { name: string; pick: (what: string) => void }) {
+function TakeActions({ name, pick, remove }: { name: string; pick: (what: string) => void; remove: (name: string) => void }) {
   return (
     <>
       <MenuItem icon={<PlayIcon />} keys="↵" onSelect={() => pick(`Playing ${name}`)}>
@@ -792,7 +811,7 @@ function TakeActions({ name, pick }: { name: string; pick: (what: string) => voi
         Archive
       </MenuItem>
       <MenuSeparator />
-      <MenuItem icon={<TrashIcon />} danger onSelect={() => pick(`Deleted ${name}`)}>
+      <MenuItem icon={<TrashIcon />} danger onSelect={() => remove(name)}>
         Delete take
       </MenuItem>
     </>
@@ -800,42 +819,46 @@ function TakeActions({ name, pick }: { name: string; pick: (what: string) => voi
 }
 
 function TakeRowsDemo() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
+  const { gone, remove, root } = useDelete(setLast);
+  const rows = TAKES.filter((t) => !gone.includes(t.name));
   return (
-    <div className="grid w-full max-w-xl gap-4">
-      <ul aria-label="Takes on card A" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
-        {TAKES.map((t) => (
-          <ContextMenu
-            key={t.id}
-            aria-label={`${t.name} actions`}
-            trigger={
-              <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
-                <div className={rowFill}>
-                  <button type="button" className={rowButton} onClick={() => setLast(`Playing ${t.name}`)}>
-                    <span className="grid min-w-0 flex-1 gap-1">
-                      <span className="truncate text-body font-title text-fg">{t.name}</span>
-                      <span className="truncate text-caption text-fg-subtle">{t.scene}</span>
-                    </span>
-                    <Tag status={t.status} className="shrink-0">{t.word}</Tag>
-                  </button>
-                  <Menu
-                    aria-label={`${t.name} actions`}
-                    trigger={
-                      <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${t.name}`} />
-                    }
-                  >
-                    <TakeActions name={t.name} pick={setLast} />
-                  </Menu>
-                </div>
-              </li>
-            }
-          >
-            <TakeActions name={t.name} pick={setLast} />
-          </ContextMenu>
-        ))}
-      </ul>
-      <p role="status" className="text-caption font-normal text-fg-subtle">
-        {last}
+    <div ref={root} className="grid w-full max-w-xl gap-4">
+      {rows.length > 0 && (
+        <ul aria-label="Takes on card A" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+          {rows.map((t) => (
+            <ContextMenu
+              key={t.id}
+              aria-label={`${t.name} actions`}
+              trigger={
+                <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
+                  <div className={rowFill}>
+                    <button type="button" className={rowButton} onClick={() => setLast(`Playing ${t.name}`)}>
+                      <span className="grid min-w-0 flex-1 gap-1">
+                        <span className="truncate text-body font-title text-fg">{t.name}</span>
+                        <span className="truncate text-caption text-fg-subtle">{t.scene}</span>
+                      </span>
+                      <Tag status={t.status} className="shrink-0">{t.word}</Tag>
+                    </button>
+                    <Menu
+                      aria-label={`${t.name} actions`}
+                      trigger={
+                        <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${t.name}`} />
+                      }
+                    >
+                      <TakeActions name={t.name} pick={setLast} remove={remove} />
+                    </Menu>
+                  </div>
+                </li>
+              }
+            >
+              <TakeActions name={t.name} pick={setLast} remove={remove} />
+            </ContextMenu>
+          ))}
+        </ul>
+      )}
+      <p tabIndex={-1} role="status" className={last || !rows.length ? "text-caption font-normal text-fg-subtle" : "sr-only"}>
+        {rows.length ? last : "No takes left"}
       </p>
     </div>
   );
@@ -866,7 +889,7 @@ function CardFolderDemo() {
   const [hidden, setHidden] = useState(false);
   const [extensions, setExtensions] = useState(true);
   const [sort, setSort] = useState<Sort>("name");
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   const options = (
     <FolderOptions hidden={hidden} onHidden={setHidden} extensions={extensions} onExtensions={setExtensions} sort={sort} onSort={setSort} />
   );
@@ -925,8 +948,8 @@ function CardFolderDemo() {
       >
         {options}
       </ContextMenu>
-      <p role="status" className="text-caption font-normal text-fg-subtle">
-        {last} · {hidden ? "hidden files shown" : "hidden files hidden"} · by {sort === "edited" ? "last edited" : sort}
+      <p role="status" className={last ? "text-caption font-normal text-fg-subtle" : "sr-only"}>
+        {last && `${last} · `}{hidden ? "showing hidden files" : "hidden files off"} · by {sort === "edited" ? "last edited" : sort}
       </p>
     </div>
   );
@@ -937,11 +960,11 @@ function CardFolderDemo() {
 const SITE_POSTS: { id: string; name: string; note: string; status: TagStatus; word: string }[] = [
   { id: "open-water", name: "Open water", note: "Spring series · 4 min read", status: "success", word: "Published" },
   { id: "dusk-tide", name: "Dusk tide", note: "Spring series · 3 min read", status: "warning", word: "Friday" },
-  { id: "silk", name: "Notes on a slow shutter", note: "No series yet · 6 min read", status: "neutral", word: "Draft" },
+  { id: "silk", name: "Notes on a slow brush", note: "No series yet · 6 min read", status: "neutral", word: "Draft" },
   { id: "garden", name: "What the garden did", note: "The garden · 5 min read", status: "success", word: "Published" },
 ];
 
-function PostActions({ name, pick }: { name: string; pick: (what: string) => void }) {
+function PostActions({ name, pick, remove }: { name: string; pick: (what: string) => void; remove: (name: string) => void }) {
   return (
     <>
       <MenuItem icon={<FileIcon />} keys="↵" onSelect={() => pick(`Opened ${name}`)}>
@@ -964,7 +987,7 @@ function PostActions({ name, pick }: { name: string; pick: (what: string) => voi
         Hide from the site
       </MenuItem>
       <MenuSeparator />
-      <MenuItem icon={<TrashIcon />} danger onSelect={() => pick(`Deleted ${name}`)}>
+      <MenuItem icon={<TrashIcon />} danger onSelect={() => remove(name)}>
         Delete post
       </MenuItem>
     </>
@@ -972,42 +995,46 @@ function PostActions({ name, pick }: { name: string; pick: (what: string) => voi
 }
 
 function PostRowsDemo() {
-  const [last, setLast] = useState("Nothing picked yet");
+  const [last, setLast] = useState("");
+  const { gone, remove, root } = useDelete(setLast);
+  const rows = SITE_POSTS.filter((p) => !gone.includes(p.name));
   return (
-    <div className="grid w-full max-w-xl gap-4">
-      <ul aria-label="Posts" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
-        {SITE_POSTS.map((p) => (
-          <ContextMenu
-            key={p.id}
-            aria-label={`${p.name} actions`}
-            trigger={
-              <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
-                <div className={rowFill}>
-                  <button type="button" className={rowButton} onClick={() => setLast(`Opened ${p.name}`)}>
-                    <span className="grid min-w-0 flex-1 gap-1">
-                      <span className="truncate text-body font-title text-fg">{p.name}</span>
-                      <span className="truncate text-caption text-fg-subtle">{p.note}</span>
-                    </span>
-                    <Tag status={p.status} className="shrink-0">{p.word}</Tag>
-                  </button>
-                  <Menu
-                    aria-label={`${p.name} actions`}
-                    trigger={
-                      <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${p.name}`} />
-                    }
-                  >
-                    <PostActions name={p.name} pick={setLast} />
-                  </Menu>
-                </div>
-              </li>
-            }
-          >
-            <PostActions name={p.name} pick={setLast} />
-          </ContextMenu>
-        ))}
-      </ul>
-      <p role="status" className="text-caption font-normal text-fg-subtle">
-        {last}
+    <div ref={root} className="grid w-full max-w-xl gap-4">
+      {rows.length > 0 && (
+        <ul aria-label="Posts" className="matter-paper w-full rounded-surface p-1 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+          {rows.map((p) => (
+            <ContextMenu
+              key={p.id}
+              aria-label={`${p.name} actions`}
+              trigger={
+                <li className="group h-16 border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent last:border-b-0">
+                  <div className={rowFill}>
+                    <button type="button" className={rowButton} onClick={() => setLast(`Opened ${p.name}`)}>
+                      <span className="grid min-w-0 flex-1 gap-1">
+                        <span className="truncate text-body font-title text-fg">{p.name}</span>
+                        <span className="truncate text-caption text-fg-subtle">{p.note}</span>
+                      </span>
+                      <Tag status={p.status} className="shrink-0">{p.word}</Tag>
+                    </button>
+                    <Menu
+                      aria-label={`${p.name} actions`}
+                      trigger={
+                        <Button icon={<MoreIcon />} variant="ghost" aria-label={`More actions for ${p.name}`} />
+                      }
+                    >
+                      <PostActions name={p.name} pick={setLast} remove={remove} />
+                    </Menu>
+                  </div>
+                </li>
+              }
+            >
+              <PostActions name={p.name} pick={setLast} remove={remove} />
+            </ContextMenu>
+          ))}
+        </ul>
+      )}
+      <p tabIndex={-1} role="status" className={last ? "text-caption font-normal text-fg-subtle" : "sr-only"}>
+        {rows.length ? last : "No posts left"}
       </p>
     </div>
   );
@@ -1016,11 +1043,10 @@ function PostRowsDemo() {
 export default function MenuPage() {
   return (
     <Page meta={meta} docs={docs}>
+      <Toaster>
       <Stage
         title="Project actions"
         tier="responsive"
-        size="lg"
-        align="start"
         code="ProjectMenu"
         byWorld={{
           press: {
@@ -1049,7 +1075,6 @@ export default function MenuPage() {
         title="On a phone"
         tier="responsive"
         size="lg"
-        align="start"
         code="ProjectMenu"
         caption="On a narrow screen the menu still opens beside its button, but a submenu does not fly out sideways, where it would land off the screen. Open Move to: the list is replaced inside the same panel, with a Back row first. The two lists cross-fade and slide the way Tabs panels do, and the panel snaps to the height of the new list. On a touch screen a row also fills while it is pressed and the shortcut hints go. This stage forces the phone behavior, so a mouse can try it."
         byWorld={{
@@ -1079,7 +1104,6 @@ export default function MenuPage() {
       <Stage
         title="Checkbox and radio"
         tier="responsive"
-        align="start"
         code="ViewMenu"
         byWorld={{
           device: { demo: <TakeListViewMenu />, code: "TakeListViewMenu" },
@@ -1106,7 +1130,6 @@ export default function MenuPage() {
         title="Right-click a project"
         tier="responsive"
         size="lg"
-        align="start"
         code="ProjectRowsDemo"
         caption="Right-click a row, or focus one and press Shift+F10. It is the Menu, opened at the pointer: the same glass and rows, and one highlight that glides between them. It grows from the pointer's corner and slides a quarter of the travel from the side it opens on. Move to opens a solid submenu. The row keeps its fill while its menu is open. Every action is also on the row's ⋯ button, because a context menu is a shortcut that touch and keyboard users may never find."
         byWorld={{
@@ -1133,7 +1156,6 @@ export default function MenuPage() {
         title="On a phone"
         tier="responsive"
         size="lg"
-        align="start"
         code="PhoneRowsDemo"
         caption="On a touch screen a press and hold opens it at the finger, the same hold that opens a tooltip, and the tap that follows does not also open the project. The browser's callout and text selection stay off on the row. The menu stays beside the finger, and Move to replaces the list in place with a Back row first. This stage forces the phone behavior, so a mouse press and hold stands in for the finger."
         byWorld={{
@@ -1152,7 +1174,6 @@ export default function MenuPage() {
         title="View options on a folder"
         tier="responsive"
         size="lg"
-        align="start"
         code="FileGridDemo"
         caption="Right-click anywhere in the folder. The checks sit in a fixed 16px cell, so a label never shifts, and the menu stays open while you change several options. The grid follows at once. The View button holds the same rows, so nothing lives only in the context menu."
         byWorld={{
@@ -1167,6 +1188,7 @@ export default function MenuPage() {
       >
         <FileGridDemo />
       </Stage>
+    </Toaster>
     </Page>
   );
 }

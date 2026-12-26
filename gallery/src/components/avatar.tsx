@@ -1,18 +1,22 @@
 /**
- * Avatar: a face for a person, a client or a company, and AvatarGroup, a stack of them. Props are `name`, `src`, `size` and
- * `status` (skills/matter-ui/taste/anatomies.md, Avatar).
+ * Avatar: a face for a person, a client or a company, and AvatarGroup, a stack of them. Props are `name`, `src`, `size`,
+ * `status` and `company` (skills/matter-ui/taste/anatomies.md, Avatar).
  *
  * - The loud thing is the face: a picture when `src` is given (and loads), else the initials of `name` on a colour the
  *   name picks, the same one everywhere (one of the five data hues, by a hash). Nothing else is drawn at rest.
+ * - A company (`company`) is not given a person's colour: its mark sits on the paper's white inside a hairline, and one with
+ *   no mark is its initials in grey. A photo in `src` still comes first.
  * - Shape: a circle (rounded-pill, which is round in Depth and Matte and the world's own pill elsewhere). Three sizes: sm 24,
  *   md 32 (default) and lg 44. A photo gets an inset hairline so a white one keeps its edge.
  * - `status` ("online", "away", "busy" or "offline") draws a small dot at the lower right, and only then. The word is part of
- *   the accessible name ("Ines Duarte, online"), and the dot is never colour alone: offline is hollow.
+ *   the accessible name ("Ines Duarte, online"), and the dot is never colour alone: online is a disc, away a crescent,
+ *   busy a disc with a bar through it and offline a ring.
  * - Semantics: the avatar is one image named by the name (plus the status). Where the name is written beside it, set
  *   `aria-hidden` on the avatar like on any other element; it passes through with the other HTML attributes.
  * - AvatarGroup shows the first three and then a "+N" circle. It is one image whose label has every name: "Ines Duarte,
  *   Tomas Berg, Ava Okafor and 23 more", so no member is read twice. `total` is how many there are when you pass only the
  *   first few. One face is cut out of the next by a 2px mask, not a ring, so a stack looks right on any surface.
+ * - Plain (tokens.css): grey initials with no disc, colour or edge, a square photo, and a stack that stands side by side.
  * - Static: no hover, no focus stop, no motion. Wrapping an avatar in a link or a button is the caller's job.
  */
 import {
@@ -26,6 +30,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { byWorld, useMaterial } from "@/motion";
 
 /** Whether someone is there. Leave it out for no dot. */
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
@@ -40,6 +45,15 @@ const FILL: Record<Hue, string> = {
   teal: "bg-data-teal-tint text-data-teal-text",
   violet: "bg-data-violet-tint text-data-violet-text",
   rose: "bg-data-rose-tint text-data-rose-text",
+};
+
+/* Press: fuller faces with ink letters, so none reads as brown or washed out on the blue. */
+const PRESS_FILL: Record<Hue, string> = {
+  blue: "bg-[color-mix(in_oklab,var(--data-blue)_var(--face-mix),white)] text-(--face-ink)",
+  amber: "bg-[color-mix(in_oklab,color-mix(in_oklab,var(--data-amber),var(--status-warning-mark))_var(--face-mix),white)] text-(--face-ink)",
+  teal: "bg-[color-mix(in_oklab,var(--data-teal)_var(--face-mix),white)] text-(--face-ink)",
+  violet: "bg-[color-mix(in_oklab,var(--data-violet)_var(--face-mix),white)] text-(--face-ink)",
+  rose: "bg-[color-mix(in_oklab,var(--data-rose)_var(--face-mix),white)] text-(--face-ink)",
 };
 
 /* The edge sits on its own layer above the fill and any photo. */
@@ -67,14 +81,16 @@ const TEXT: Record<Size, string> = {
   md: "text-small",
   lg: "text-body",
 };
-/* A quarter of the size: 6, 8 and 11px. The next avatar and its 2px ring cover that much of the left of this
-   one, so --cover says how much (8, 10 and 13px) and the initials are centered in what is left. */
+/* A quarter of the size: 6, 8 and 11px. */
 const LAP: Record<Size, string> = {
-  sm: "-ml-1.5 [--cover:8px]",
-  md: "-ml-2 [--cover:10px]",
-  lg: "-ml-[11px] [--cover:13px]",
+  sm: "-ml-1.5",
+  md: "-ml-2",
+  lg: "-ml-[11px]",
 };
-const UNCOVER = "pl-[var(--cover,0px)]";
+/* The next avatar and its 2px gap take that much of the right of a face (8, 10 and 13px), so --cover says how much and
+   the initials are centred in what is left. A face nothing covers has none. */
+const COVER: Record<Size, string> = { sm: "[--cover:8px]", md: "[--cover:10px]", lg: "[--cover:13px]" };
+const UNCOVER = "pr-[var(--cover,0px)]";
 /* The cut-outs are masks, so they work on any surface. A face behind the next one in a stack loses a circle 2px wider than
    the next face; centre and radius, in px, from this face's top left. The status dot cuts the same way from its own face. */
 const CUT_NEXT: Record<Size, string> = {
@@ -88,25 +104,28 @@ const CUT_DOT: Record<Size, string> = {
   lg: "[mask-image:radial-gradient(circle_at_39px_39px,transparent_6.5px,#000_7px)]",
 };
 
-/* The presence dot: 8, 8 and 10px, on the circle's edge with the surface's ring around it. Offline is hollow, so the
-   state is not colour alone. */
+/* The presence dot: 8, 8 and 10px, on the circle's edge with the surface's ring around it. Each state has its own
+   shape, so none is colour alone: online a disc, away a crescent, busy a disc cut by a bar, offline a ring. The cuts
+   are masks, so the surface shows through, in forced colors too. */
 const DOT: Record<Size, string> = {
   sm: "size-2",
   md: "size-2",
   lg: "size-2.5",
 };
 const DOT_FILL: Record<AvatarStatus, string> = {
-  online: "bg-[var(--status-success-mark)]",
-  away: "bg-[var(--status-warning-mark)]",
-  busy: "bg-[var(--status-danger-mark)]",
+  online: "bg-[var(--status-success-mark)] forced-colors:bg-[Highlight]",
+  away: "bg-[var(--status-warning-mark)] forced-colors:bg-[Highlight] [mask-image:radial-gradient(55%_55%_at_20%_20%,transparent_95%,#000_100%)]",
+  busy:
+    "bg-[var(--status-danger-mark)] forced-colors:bg-[Highlight] [mask-image:linear-gradient(#000,#000),linear-gradient(#000,#000)] " +
+    "[mask-size:calc(100%-3px)_2px,100%_100%] [mask-position:center] [mask-repeat:no-repeat] [mask-composite:exclude]",
   offline: "border-[1.5px] border-solid border-fg-subtle",
 };
 
 const MAX_SHOWN = 3;
 
 /** A 32-bit hash of a name: FNV-1a with a final mix. Case and outer spaces do not matter. */
-function hashOf(name: string): number {
-  let h = 2166136261;
+function hashOf(name: string, seed: number): number {
+  let h = (2166136261 ^ seed) >>> 0;
   for (const ch of name.trim().toLowerCase()) {
     h ^= ch.codePointAt(0) ?? 0;
     h = Math.imul(h, 16777619);
@@ -118,7 +137,7 @@ function hashOf(name: string): number {
 }
 
 /** A stable hue for a name, so the five hues come out about evenly. */
-const hueOf = (name: string): Hue => ORDER[hashOf(name) % ORDER.length];
+const hueOf = (name: string, seed: number): Hue => ORDER[hashOf(name, seed) % ORDER.length];
 
 /** The first letter of the first two words that have one. "@stripe.com" is S and "Ines Duarte" is ID. */
 function initialsOf(name: string): string {
@@ -147,6 +166,8 @@ export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   size?: Size;
   /** Whether they are there: a dot at the lower right, and the word in the avatar's name ("Ines Duarte, online"). Leave it out for no dot. */
   status?: AvatarStatus;
+  /** It is a company, not a person. Pass its mark (an svg), which is sized to half the face, or `true` when it has none, for quiet grey initials. */
+  company?: ReactNode;
 };
 
 /** A face: a photo, or the initials of the name on a colour the name picks. A status dot shows only when `status` is set. */
@@ -155,11 +176,17 @@ export function Avatar({
   src,
   size: own = "md",
   status,
+  company,
   className = "",
   ...rest
 }: AvatarProps) {
   const size = useContext(GroupContext)?.size ?? own;
-  const tone = hueOf(name);
+  /* Heat's faces are square, as everything of Heat's is. The presence dot stays a dot. */
+  const material = useMaterial();
+  const press = material === "press";
+  const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none" });
+  /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
+  const tone = hueOf(name, byWorld(material, { press: 0, matte: 28 }));
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const photo = src !== undefined && src !== "" && failed !== src;
@@ -176,21 +203,28 @@ export function Avatar({
     };
   }, [src]);
 
+  const isCompany = company !== undefined && company !== null && company !== false;
+  /* A mark on its own white, or grey initials: neither takes a hue. */
+  const mark = isCompany && company !== true && !photo;
+  const fill = !isCompany ? (press ? PRESS_FILL : FILL)[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
+
   return (
     <span
       data-depth-part="avatar"
-      data-avatar-tone={tone}
+      data-avatar-tone={isCompany ? undefined : tone}
+      data-avatar-size={size}
       data-avatar-media={photo ? "" : undefined}
       data-avatar-status={status}
       role="img"
       aria-label={nameOf(name, status)}
-      className={`relative inline-grid shrink-0 select-none place-items-center rounded-pill ${BOX[size]} ${className}`}
+      data-body={material === "heat" ? "heat" : undefined}
+      className={`relative inline-grid shrink-0 select-none place-items-center ${face} ${BOX[size]} ${className}`}
       {...rest}
     >
       {/* The face clips its photo to the circle; the dot sits outside it, on the edge. */}
       <span
         aria-hidden="true"
-        className={`absolute inset-0 grid place-items-center overflow-hidden rounded-pill ${FILL[tone]} ${status ? CUT_DOT[size] : ""}`}
+        className={`absolute inset-0 grid place-items-center overflow-hidden ${face} ${fill} ${status ? CUT_DOT[size] : ""}`}
       >
         {photo ? (
           <img
@@ -201,21 +235,23 @@ export function Avatar({
             className="absolute inset-0 size-full object-cover"
             onError={() => setFailed(src)}
           />
+        ) : mark ? (
+          <span className="grid size-1/2 place-items-center [&>svg]:size-full">{company}</span>
         ) : (
-          <span className={`matter-trim font-normal ${UNCOVER} ${TEXT[size]}`}>
+          <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}
           </span>
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 rounded-pill in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : EDGE[tone]}`}
+          className={`pointer-events-none absolute inset-0 ${face} ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : press ? "shadow-(--highlight)" : EDGE[tone]}`}`}
         />
       </span>
       {status && (
         <span
           aria-hidden="true"
           data-avatar-dot={status}
-          className={`absolute right-0 bottom-0 rounded-pill forced-colors:bg-[Highlight] ${DOT[size]} ${DOT_FILL[status]}`}
+          className={`absolute right-0 bottom-0 rounded-pill ${DOT[size]} ${DOT_FILL[status]}`}
         />
       )}
     </span>
@@ -270,7 +306,9 @@ export function AvatarGroup({
     label.length > 1
       ? `${label.slice(0, -1).join(", ")} and ${label[label.length - 1]}`
       : (label[0] ?? "No one");
-  const wrap = "relative inline-flex shrink-0 rounded-pill";
+  /* The round cuts and the overlap are for round faces. Heat's square ones stand side by side. */
+  const square = byWorld(useMaterial(), { press: false, heat: true });
+  const wrap = "relative inline-flex shrink-0 " + (square ? "rounded-none" : "rounded-pill");
   /* Every face but the last drawn is cut where the next one overlaps it. */
   const drawn = shown.length + (more > 0 ? 1 : 0);
   /* isolate keeps the stack's z-index inside the group, so it never rises above a sticky header. A role of img makes the
@@ -280,15 +318,16 @@ export function AvatarGroup({
       <span
         role="img"
         aria-label={said}
+        data-avatar-group=""
         {...rest}
-        className={`isolate inline-flex items-center ${className}`}
+        className={`isolate inline-flex flex-wrap items-center ${square ? "gap-1" : ""} ${className}`}
       >
         {shown.map((child, i) => (
           <span
             key={child.key ?? i}
             aria-hidden="true"
             style={{ zIndex: shown.length - i }}
-            className={`${wrap} ${i > 0 ? LAP[size] : ""} ${i < drawn - 1 ? CUT_NEXT[size] : ""}`}
+            className={`${wrap} ${!square && i > 0 ? LAP[size] : ""} ${!square && i < drawn - 1 ? `${CUT_NEXT[size]} ${COVER[size]}` : ""}`}
           >
             {child}
           </span>
@@ -296,12 +335,12 @@ export function AvatarGroup({
         {more > 0 && (
           <span
             aria-hidden="true"
-            className={`${wrap} ${shown.length > 0 ? LAP[size] : ""}`}
+            className={`${wrap} ${!square && shown.length > 0 ? LAP[size] : ""}`}
           >
             <span
               data-depth-part="avatar"
               data-avatar-more=""
-              className={`inline-grid select-none place-items-center rounded-pill bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
+              className={`inline-grid select-none place-items-center ${square ? "rounded-none" : "rounded-pill"} bg-surface-2 px-1 text-caption tabular-nums font-normal text-fg-muted shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=flat]]:bg-surface-3 in-[[data-material=matte]]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:shadow-none ${BOX_MIN[size]}`}
             >
               <span className={`matter-trim ${UNCOVER}`}>+{more}</span>
             </span>

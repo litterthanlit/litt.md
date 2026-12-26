@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
+import { NextLogo, NpmLogo, VercelLogo } from "@/components/brand-logos";
 import { CodeBlock } from "@/components/code-block";
+import { FileIcon } from "@/components/icons";
 import { Message, MessageActions, MessageText } from "@/components/message";
 import { Citation, SourceList, Sources, citationId, unlinkCitations, type Source, type SourceListProps } from "@/components/sources";
 import { ToolCall } from "@/components/tool-call";
@@ -20,38 +22,27 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["sources"],
+  components: ["sources", "brand-logos"],
   exports: ["Sources", "Citation", "SourceList", "citationId", "unlinkCitations"],
   usage: `import { Message, MessageActions, MessageText } from "@/components/message";
-import { Citation, SourceList, Sources, citationId, unlinkCitations, type Source } from "@/components/sources";
-import { ToolCall } from "@/components/tool-call";
+import { NpmLogo } from "@/components/brand-logos";
+import { Citation, SourceList, Sources, type Source } from "@/components/sources";
 
-// One shape for the card, the list and a search's results. A source's number is its place in this list.
+// One shape for the card and the list. A source's number is its place in this list.
 const sources: Source[] = [
-  { id: "fonts", title: "Font optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "next/font self-hosts any font file, so web fonts load with zero layout shift." },
-  { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm" },
+  { id: "fonts", title: "Font Optimization", url: "https://nextjs.org/docs/app/getting-started/fonts", passage: "The next/font module automatically optimizes your fonts and removes external network requests." },
+  { id: "geist", title: "geist", url: "https://www.npmjs.com/package/geist", site: "npm", icon: <NpmLogo /> }, // icon is optional: with one, the list's rows go to one line
 ];
 
-// The model writes "claim [2](#cite-geist)". Where your markdown renderer meets a link, citationId reads the id.
-const components = {
-  a: ({ href, children, ...rest }) => {
-    const id = citationId(href);
-    return id ? <Citation source={id} /> : <a href={href} {...rest}>{children}</a>;
-  },
-};
-
-// Wrap the turn's parts in Sources. Copy gets the text with the links taken out, the numbers kept.
+// Wrap the turn's parts in Sources. In markdown, citationId reads "[2](#cite-geist)" and unlinkCitations cleans the copy.
 <Message>
   <Sources sources={sources}>
-    <ToolCall action="Searched" target='"geist next/font"' result="four sources">
-      <Sources sources={found}><SourceList label="Search results" /></Sources>
-    </ToolCall>
     <MessageText>
-      <Markdown components={components}>{answer}</Markdown>
+      <p>next/font serves your fonts from your own domain <Citation source="fonts" />, and Geist is on npm <Citation source="geist" />.</p>
     </MessageText>
     <SourceList />
   </Sources>
-  <MessageActions copyText={unlinkCitations(answer)} />
+  <MessageActions copyText="next/font serves your fonts from your own domain [1], and Geist is on npm [2]." />
 </Message>`,
   use: [
     "An agent answered from the web or from files, and the person should see where each claim came from without leaving the text. A small number after the claim and a row under the answer are the convention readers know.",
@@ -82,34 +73,34 @@ const components = {
 
 /* ---------------------------------------------------------------- data
 
-   Matter is fixing the Halo build: src/styles/fonts.css imports a Fontsource package that is not installed, and the fix is
-   to load Geist through next/font instead. The sources are what Matter read on the way. */
+   Matter is fixing the Halo build: src/app/layout.tsx still imports a Fontsource package the studio removed, and the fix
+   is to load Geist through next/font instead. The sources are what Matter read on the way. */
 
-const FONTS_CSS: Source = {
-  id: "fonts-css",
-  title: "src/styles/fonts.css",
-  url: "https://github.com/matter-studio/halo-site/blob/main/src/styles/fonts.css",
+const LAYOUT_FILE: Source = {
+  id: "layout",
+  title: "src/app/layout.tsx",
+  url: "https://example.com/halo-site/src/app/layout.tsx",
   site: "halo-site",
-  passage: '@import "@fontsource/geist-sans/400.css";\n@import "@fontsource/geist-mono/400.css";',
+  passage: 'import "@fontsource/inter/400.css";\nimport "./globals.css";',
 };
 const NEXT_FONTS: Source = {
   id: "fonts",
-  title: "Font optimization in Next.js",
+  title: "Font Optimization",
   url: "https://nextjs.org/docs/app/getting-started/fonts",
-  passage: "next/font includes built-in automatic self-hosting for any font file. This means you can optimally load web fonts with zero layout shift.",
+  passage: "The next/font module automatically optimizes your fonts and removes external network requests for improved privacy and performance.",
 };
 const GEIST_NPM: Source = {
   id: "geist",
   title: "geist on npm",
   url: "https://www.npmjs.com/package/geist",
   site: "npmjs.com",
-  passage: "Geist Sans and Geist Mono are exported as next/font modules: import { GeistSans } from 'geist/font/sans' and import { GeistMono } from 'geist/font/mono'.",
+  passage: "GeistSans is exported from geist/font/sans and GeistMono from geist/font/mono.",
 };
-const VERCEL_GUIDE: Source = {
+const GEIST_PAGE: Source = {
   id: "vercel",
-  title: "Using Geist with the Next.js App Router",
-  url: "https://vercel.com/guides/using-geist-font-with-nextjs",
-  passage: "Add the font's variable class to the html element in app/layout.tsx, then reference the CSS variable in your global styles.",
+  title: "Geist Font",
+  url: "https://vercel.com/font",
+  passage: "Best for Next.js projects.",
 };
 const FONTSOURCE: Source = {
   id: "fontsource",
@@ -118,23 +109,23 @@ const FONTSOURCE: Source = {
   site: "npmjs.com",
   passage: "Self-host the Geist Sans font in a neatly bundled NPM package.",
 };
-const GEIST_BLOG: Source = {
-  id: "geist-blog",
-  title: "Introducing Geist",
-  url: "https://vercel.com/blog/introducing-geist",
-  passage: "Geist is a new font family created by Vercel in collaboration with Basement Studio.",
+const TYPOGRAPHY: Source = {
+  id: "typography",
+  title: "Typography",
+  url: "https://vercel.com/geist/typography",
+  passage: "Rules of typesetting throughout the system.",
 };
 
 /** The turn's sources, numbered in this order. */
-const SOURCES: Source[] = [FONTS_CSS, NEXT_FONTS, GEIST_NPM, VERCEL_GUIDE];
+const SOURCES: Source[] = [LAYOUT_FILE, NEXT_FONTS, GEIST_NPM, GEIST_PAGE];
 /** What the search call found. The answer cites two of them. */
-const FOUND: Source[] = [NEXT_FONTS, GEIST_NPM, GEIST_BLOG, FONTSOURCE];
+const FOUND: Source[] = [NEXT_FONTS, GEIST_NPM, TYPOGRAPHY, FONTSOURCE];
 const CITED: Source[] = [NEXT_FONTS, GEIST_NPM];
 
 /** The answer as the model wrote it: a #cite-<id> link after each claim, and one ordinary link. */
-const MARKDOWN = `The Halo build fails on \`@fontsource/geist-mono\`, which \`src/styles/fonts.css\` imports and \`package.json\` does not list [1](#cite-fonts-css). The site does not need it: Next.js loads fonts through \`next/font\`, which self-hosts the files and removes the layout shift [2](#cite-fonts).
+const MARKDOWN = `The Halo build fails on \`@fontsource/inter\`, which \`src/app/layout.tsx\` imports and \`package.json\` does not list [1](#cite-layout). The site does not need it: Next.js loads fonts through \`next/font\`, which self-hosts the files and removes the layout shift [2](#cite-fonts).
 
-The \`geist\` package ships both faces as \`next/font\` modules [3](#cite-geist), so one import in \`src/app/layout.tsx\` replaces the two \`@fontsource\` lines [3](#cite-geist). Vercel's guide wires the variable class the same way for the App Router [4](#cite-vercel), and the [font docs](https://nextjs.org/docs/app/api-reference/components/font) list the rest of the options.`;
+The \`geist\` package ships both faces as \`next/font\` modules [3](#cite-geist), so one import in \`src/app/layout.tsx\` replaces the \`@fontsource\` line [3](#cite-geist). Vercel recommends that package for Next.js projects [4](#cite-vercel), and the [font docs](https://nextjs.org/docs/app/api-reference/components/font) list the rest of the options.`;
 
 /* ---------------------------------------------------------------- a tiny renderer
 
@@ -182,24 +173,33 @@ function Markdown({ children }: { children: string }) {
 
 /* ---------------------------------------------------------------- demos */
 
-function CitedDemo() {
+/** Each source with its site's mark, or a page for a file. */
+const withIcons = (sources: Source[]): Source[] =>
+  sources.map((s) => ({
+    ...s,
+    icon: s.url.includes("nextjs.org") ? <NextLogo size={18} /> : s.url.includes("npmjs.com") ? <NpmLogo size={18} /> : s.url.includes("vercel.com") ? <VercelLogo size={16} /> : <FileIcon size={18} />,
+  }));
+const MARKED = withIcons(SOURCES);
+const MARKED_FOUND = withIcons(FOUND);
+const MARKED_CITED = withIcons(CITED);
+
+function CitedDemo({ sources = SOURCES }: { sources?: Source[] }) {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
-      <Sources sources={SOURCES}>
+      <Sources sources={sources}>
         <MessageText>
           <p>
-            The Halo build fails on <code>@fontsource/geist-mono</code>, which <code>src/styles/fonts.css</code> imports and <code>package.json</code> does
+            The Halo build fails on <code>@fontsource/inter</code>, which <code>src/app/layout.tsx</code> imports and <code>package.json</code> does
             not list
-            <Citation source="fonts-css" />. The site does not need it: Next.js loads fonts through <code>next/font</code>, which self-hosts the
+            <Citation source="layout" />. The site does not need it: Next.js loads fonts through <code>next/font</code>, which self-hosts the
             files and removes the layout shift
             <Citation source="fonts" />.
           </p>
           <p>
             The <code>geist</code> package ships both faces as <code>next/font</code> modules
-            <Citation source="geist" />, so one import in <code>src/app/layout.tsx</code> replaces the two <code>@fontsource</code> lines
-            <Citation source="geist" />. Vercel's guide wires the variable class the same way
-            for the App Router
+            <Citation source="geist" />, so one import in <code>src/app/layout.tsx</code> replaces the <code>@fontsource</code> line
+            <Citation source="geist" />. Vercel recommends that
+            package for Next.js projects
             <Citation source="vercel" />.
           </p>
         </MessageText>
@@ -209,19 +209,19 @@ function CitedDemo() {
   );
 }
 
-function SearchDemo() {
+function SearchDemo({ sources = CITED, found = FOUND }: { sources?: Source[]; found?: Source[] }) {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
       <p className="text-small text-fg-subtle">Matter is fixing the failing Halo build</p>
-      <Sources sources={CITED}>
+      <Sources sources={sources}>
         <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
-          <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
+          <Sources sources={found}><SourceList label="Search results" /></Sources>
         </ToolCall>
         <MessageText>
           <p>
             Next.js loads fonts through <code>next/font</code>, which self-hosts the files and removes the layout shift
             <Citation source="fonts" />. The <code>geist</code> package ships Geist Sans and Geist Mono as <code>next/font</code> modules
-            <Citation source="geist" />, so the Fontsource imports can go.
+            <Citation source="geist" />, so the Fontsource import can go.
           </p>
         </MessageText>
         <SourceList />
@@ -230,11 +230,11 @@ function SearchDemo() {
   );
 }
 
-function MarkdownDemo() {
+function MarkdownDemo({ sources = SOURCES }: { sources?: Source[] }) {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-6">
       <Message>
-        <Sources sources={SOURCES}>
+        <Sources sources={sources}>
           <Markdown>{MARKDOWN}</Markdown>
           <SourceList />
         </Sources>
@@ -246,20 +246,20 @@ function MarkdownDemo() {
 }
 
 /** The same turn forced to the phone path, so a desktop can preview it. A real phone needs no wrapper. */
-function PhoneDemo() {
+function PhoneDemo({ sources = CITED, found = FOUND }: { sources?: Source[]; found?: Source[] }) {
   return (
     <DeviceProvider mode="phone">
       <div className="w-full min-w-0 max-w-[22.375rem]">
-        <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
-          <Sources sources={CITED}>
+        <div role="region" aria-label="Matter on a phone" className="grid gap-3 rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
+          <Sources sources={sources}>
             <ToolCall action="Searched" target={'"geist next/font"'} result="four sources">
-              <Sources sources={FOUND}><SourceList label="Search results" /></Sources>
+              <Sources sources={found}><SourceList label="Search results" /></Sources>
             </ToolCall>
             <MessageText>
               <p>
                 Next.js loads fonts through <code>next/font</code>, which self-hosts the files and removes the layout shift
                 <Citation source="fonts" />. The <code>geist</code> package ships both faces as <code>next/font</code> modules
-                <Citation source="geist" />, so the Fontsource imports can go.
+                <Citation source="geist" />, so the Fontsource import can go.
               </p>
             </MessageText>
             <SourceList />
@@ -290,10 +290,10 @@ function TrySourceList(props: SourceListProps) {
 
 /* ---------- the overview's tile ---------- */
 
-function SourcesTile() {
+function SourcesTile({ sources = CITED }: { sources?: Source[] }) {
   return (
     <div className="grid w-full max-w-md gap-3">
-      <Sources sources={CITED}>
+      <Sources sources={sources}>
         <MessageText>
           <p>
             Next.js loads fonts through <code>next/font</code>
@@ -363,7 +363,6 @@ The take was recorded in 32-bit float [3](#cite-float), so the peak can be broug
 function TakeCitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_SOURCES}>
         <MessageText>
           <p>
@@ -388,7 +387,6 @@ function TakeCitedDemo() {
 function TakeSearchDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is looking into take_04</p>
       <Sources sources={TAKE_CITED}>
         <ToolCall action="Searched" target={'"limiter off clipping"'} result="four sources">
           <Sources sources={TAKE_FOUND}><SourceList label="Search results" /></Sources>
@@ -470,7 +468,7 @@ const ISSUE_13: Source = {
   title: "letter/issue-13.md",
   url: "https://example.com/letter/13",
   site: "example.com",
-  passage: "![A red sun, low over a white ground](/pictures/red-sun.jpg)\n![The same sun, ten minutes later](/pictures/red-sun-2.jpg)",
+  passage: "![A red sun sinking behind a band of pink](/pictures/red-sun.jpg)\n![The same sun, ten minutes later](/pictures/red-sun-2.jpg)",
 };
 
 const LETTER_PICTURES: Source = {
@@ -494,7 +492,6 @@ const LETTER_SOURCES: Source[] = [ISSUE_13, LETTER_PICTURES, FULL_SIZE];
 function LetterCitedDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-3">
-      <p className="text-small text-fg-subtle">Matter is looking at why issue 13's pictures look soft</p>
       <Sources sources={LETTER_SOURCES}>
         <MessageText>
           <p>
@@ -534,14 +531,18 @@ function LetterSourcesTile() {
 
 export default function SourcesPage() {
   return (
-    <Page meta={meta} docs={docs} tile={<SourcesTile />} tileByWorld={{ device: <TakeSourcesTile />, flat: <LetterSourcesTile /> }}>
+    <Page meta={meta} docs={docs} tile={<SourcesTile />} tileByWorld={{ device: <TakeSourcesTile />, flat: <LetterSourcesTile />, matte: <SourcesTile sources={MARKED_CITED} /> }}>
       <Stage
         title="An answer and its sources"
         tier="instant"
         size="lg"
-        align="start"
         code="CitedDemo"
         byWorld={{
+          matte: {
+            demo: <CitedDemo sources={MARKED} />,
+            caption:
+              "Each claim ends in a small grey number, and the same numbers lead the rows under the answer, then each site's mark, the title and the address. Rest on a number: its row lights, and so does the other number that cites the same page. Where the list is narrow the address goes under the title. The number is a link to the source, and so is the row.",
+          },
           flat: {
             demo: <LetterCitedDemo />,
             title: "Why the pictures look soft",
@@ -567,7 +568,7 @@ export default function SourcesPage() {
         size="lg"
         align="start"
         code="SearchDemo"
-        byWorld={{ device: { demo: <TakeSearchDemo />, code: "TakeSearchDemo" } }}
+        byWorld={{ device: { demo: <TakeSearchDemo />, code: "TakeSearchDemo" }, matte: { demo: <SearchDemo sources={MARKED_CITED} found={MARKED_FOUND} /> } }}
         caption="The search call says how many sources it found, and opens on demand to them as a list, with no paper around it. The answer cites two of the four, so those two rows wear their numbers, and the others have none and say Not cited for a screen reader. The call's Sources sits inside the turn's, so the numbers agree everywhere. Rest on a result and the number it feeds lights in the text below."
       >
         <SearchDemo />
@@ -579,7 +580,7 @@ export default function SourcesPage() {
         size="lg"
         align="start"
         code="MarkdownDemo"
-        byWorld={{ device: { demo: <TakeMarkdownDemo />, code: "TakeMarkdownDemo" } }}
+        byWorld={{ device: { demo: <TakeMarkdownDemo />, code: "TakeMarkdownDemo" }, matte: { demo: <MarkdownDemo sources={MARKED} /> } }}
         caption="The model writes a fragment link after each claim, and the page's small renderer turns every link whose id citationId reads into a Citation. An ordinary link stays a link. Copy puts the text on the clipboard with the citation links taken out and the numbers kept, through unlinkCitations, so no fragment leaves the page."
       >
         <MarkdownDemo />
@@ -590,13 +591,13 @@ export default function SourcesPage() {
         tier="instant"
         align="start"
         code="PhoneDemo"
-        byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" } }}
+        byWorld={{ device: { demo: <TakePhoneDemo />, code: "TakePhoneDemo" }, matte: { demo: <PhoneDemo sources={MARKED_CITED} found={MARKED_FOUND} /> } }}
         caption="A finger never hovers, so the card never opens and the light never shows. The number pairs the citation with its row instead, and both are links to the source. A citation's hit area grows to 44px tall and 24px wide, the width two citations 4px apart allow, and the rows are 44px. A pressed row takes its hover fill at once."
       >
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="SourceList" component={TrySourceList} props={{ label: "Sources" }} controls={["label"]} />
+      <TryIt lead={false} of="SourceList" component={TrySourceList} props={{ label: "Sources" }} controls={["label"]} />
     </Page>
   );
 }

@@ -8,13 +8,17 @@
  * Invite opens a dialog that takes several addresses at once. Removing someone is undone from the toast. Invite is the
  * one accent fill on the page, and Send invites the one in the dialog. Render it inside your app's shell (the dashboard
  * block's AppShell, for one), and mount the Toaster once near your root.
+ *
+ * Under Matte it is a page of its own (worlds/matte/team.tsx): the count of people in words over one card of rows that
+ * open in place, with the open invites under it. The data, the invite dialog and what removing does are the ones here.
  */
+import { FieldErrorWords } from "@/components/input";
 import { useId, useState, type FormEvent } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
 import { Dialog } from "@/components/dialog";
-import { MoreIcon, PlusIcon, XCircleIcon } from "@/components/icons";
+import { MoreIcon, PlusIcon } from "@/components/icons";
 import { Menu, MenuItem, MenuSeparator } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Select } from "@/components/select";
@@ -22,38 +26,40 @@ import { Table } from "@/components/table";
 import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
 import { Heading } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
+import { TeamMatteBody } from "@/worlds/matte/team";
 import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
 
-type Role = "owner" | "admin" | "editor" | "viewer";
-type Member = { id: string; name: string; email: string; role: Role; invited?: boolean; active: string };
+export type Role = "owner" | "admin" | "editor" | "viewer";
+export type Member = { id: string; name: string; email: string; role: Role; invited?: boolean; active: string };
 
 /** The studio's people. Load yours. The owner's role is fixed, so it shows as words, not a picker. */
 const MEMBERS: Member[] = [
   { id: "ines", name: "Ines Ortega", email: "ines@halo.studio", role: "owner", active: "Now" },
-  { id: "rui", name: "Rui Santos", email: "rui@halo.studio", role: "admin", active: "2 h ago" },
+  { id: "rui", name: "Rui Santos", email: "rui@halo.studio", role: "admin", active: "3 h ago" },
   { id: "maya", name: "Maya Lind", email: "maya@halo.studio", role: "editor", active: "Yesterday" },
-  { id: "tomas", name: "Tomás Vega", email: "tomas@northwind.co", role: "viewer", active: "6 days ago" },
-  { id: "ada", name: "ada@marlowlabs.com", email: "ada@marlowlabs.com", role: "editor", invited: true, active: "Invited 2 days ago" },
+  { id: "tomas", name: "Tomás Vega", email: "tomas@northwind.co", role: "viewer", active: "2 h ago" },
+  { id: "ada", name: "ada@marlowlabs.com", email: "ada@marlowlabs.com", role: "editor", invited: true, active: "Invited yesterday" },
 ];
 
-const SEATS = 8;
+export const SEATS = 8;
 
-const ROLES: { value: Exclude<Role, "owner">; label: string; can: string }[] = [
-  { value: "admin", label: "Admin", can: "Admins manage people, billing and every project." },
-  { value: "editor", label: "Editor", can: "Editors change pages and publish." },
-  { value: "viewer", label: "Viewer", can: "Viewers open projects and leave comments." },
+export const ROLES: { value: Exclude<Role, "owner">; label: string; may: string }[] = [
+  { value: "admin", label: "Admin", may: "manage people, billing and every project" },
+  { value: "editor", label: "Editor", may: "change pages and publish" },
+  { value: "viewer", label: "Viewer", may: "open projects and leave comments" },
 ];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const check = (v: string) => (EMAIL.test(v) ? true : `${v} is not a full address.`);
 /** "One person", "Four people": the number in words, and the noun that goes with it. */
-const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
+export const count = (n: number, one: string, many = `${one}s`) => `${sentence(inWords(n))} ${n === 1 ? one : many}`;
 
 /* ----------------------------------------------------------------- the invite dialog */
 
-function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (emails: string[], role: Role) => void }) {
+export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft: number; onInvite: (emails: string[], role: Role) => void; large?: boolean }) {
   /* The footer's Send invites submits the form by its id, so the id is this dialog's own. */
   const formId = useId();
   const errorId = `${formId}-error`;
@@ -83,7 +89,7 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
       };
   return (
     <>
-      <Button onClick={() => changeOpen(true)} variant="primary" size="sm" icon={<PlusIcon />}>
+      <Button onClick={() => changeOpen(true)} variant="primary" size={large ? "lg" : "sm"} icon={large ? undefined : <PlusIcon />}>
         Invite
       </Button>
       <Dialog
@@ -106,7 +112,8 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
               value={emails}
               onValueChange={(next) => {
                 setEmails(next);
-                if (error) setError(null);
+                /* Gone once the list is one that would send. */
+                if (error && next.length && next.length <= seatsLeft) setError(null);
               }}
               validate={check}
               aria-invalid={error ? true : undefined}
@@ -115,8 +122,7 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
             {error && (
               /* status-ok: a field's validation note */
               <p id={errorId} role="alert" className="flex items-center gap-2 text-small text-danger">
-                <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />
-                <span>{error}</span>
+                <FieldErrorWords mark>{error}</FieldErrorWords>
               </p>
             )}
           </div>
@@ -125,7 +131,7 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
               <span aria-hidden="true" className="text-small text-fg-muted">Role</span>
               <Segmented className="w-full" label="Role" name={`${formId}-role`} value={role} onValueChange={setRole} options={ROLES} />
             </div>
-            <p className="text-small text-fg-subtle">{ROLES.find((r) => r.value === role)!.can}</p>
+            <p className="text-small text-fg-subtle">{((r) => `${r.label}s ${r.may}.`)(ROLES.find((r) => r.value === role)!)}</p>
           </div>
         </form>
       </Dialog>
@@ -133,12 +139,11 @@ function InviteDialog({ seatsLeft, onInvite }: { seatsLeft: number; onInvite: (e
   );
 }
 
-/* ----------------------------------------------------------------- the screen */
+/* ----------------------------------------------------------------- the studio */
 
-export function Team() {
+/** The members and what can be done to them. Your requests go here. */
+export function useTeam() {
   const [members, setMembers] = useState(MEMBERS);
-  const people = members.filter((m) => !m.invited).length;
-  const invites = members.length - people;
 
   const setRole = (id: string, role: Role) => setMembers((all) => all.map((m) => (m.id === id ? { ...m, role } : m)));
 
@@ -146,8 +151,10 @@ export function Team() {
     const at = members.indexOf(member);
     setMembers((all) => all.filter((m) => m.id !== member.id));
     toast({
+      mark: "done",
       message: member.invited ? `Invite to ${member.email} cancelled` : `${member.name} removed`,
-      action: { label: "Undo", keys: "⌘Z", onClick: () => setMembers((all) => [...all.slice(0, at), member, ...all.slice(at)]) },
+      /* Someone invited again since is in the list already, so is not added twice. */
+      action: { label: "Undo", keys: "⌘Z", onClick: () => setMembers((all) => (all.some((m) => m.email === member.email) ? all : [...all.slice(0, at), member, ...all.slice(at)])) },
     });
   };
 
@@ -155,8 +162,18 @@ export function Team() {
     const known = new Set(members.map((m) => m.email));
     const fresh = emails.filter((e) => !known.has(e));
     setMembers((all) => [...all, ...fresh.map((email) => ({ id: email, name: email, email, role, invited: true, active: "Invited just now" }))]);
-    toast({ message: fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${count(fresh.length, "invite")} sent` });
+    toast({ mark: "done", message: fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${count(fresh.length, "invite")} sent` });
   };
+
+  return { members, setRole, remove, invite };
+}
+
+/* ----------------------------------------------------------------- the screen */
+
+function TeamTable() {
+  const { members, setRole, remove, invite } = useTeam();
+  const people = members.filter((m) => !m.invited).length;
+  const invites = members.length - people;
 
   return (
     <div className="@container grid w-full grid-cols-1 gap-8">
@@ -187,7 +204,8 @@ export function Team() {
       { id: "role", label: "Role", cell: (m) => m.role === "owner" ? (
                   <span className="text-small text-fg-muted">Owner</span>
                 ) : (
-                  <div className="w-28">
+                  /* Device keeps two step keys beside the word, so its picker is wider. */
+                  <div className="w-28 in-[[data-material=device]]:w-44">
                     <Select aria-label={`Role for ${m.name}`} value={m.role} onValueChange={(v) => setRole(m.id, v as Role)} options={ROLES} />
                   </div>
                 ) },
@@ -201,7 +219,7 @@ export function Team() {
                   >
                     {m.invited && (
                       <>
-                        <MenuItem onSelect={() => toast({ message: `Invite sent again to ${m.email}` })}>Resend invite</MenuItem>
+                        <MenuItem onSelect={() => toast({ mark: "done", message: `Invite sent again to ${m.email}` })}>Resend invite</MenuItem>
                         <MenuSeparator />
                       </>
                     )}
@@ -215,4 +233,10 @@ export function Team() {
   />
     </div>
   );
+}
+
+/** The studio's people: the table, or under Matte the rows. */
+export function Team() {
+  const Body = byWorld(useMaterial(), { press: TeamTable, matte: TeamMatteBody });
+  return <Body />;
 }

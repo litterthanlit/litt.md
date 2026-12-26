@@ -11,6 +11,7 @@ import type { TagBodyProps, TagStatus } from "@/components/tag";
 
 const STATUS: Record<TagStatus, { text: string; bar: string }> = {
   success: { text: "text-fg", bar: "bg-success-mark" },
+  info: { text: "text-fg", bar: "bg-info-mark" },
   warning: { text: "text-fg", bar: "bg-warning-mark" },
   danger: { text: "text-fg", bar: "bg-danger-mark" },
   neutral: { text: "text-fg-muted", bar: "bg-fg-subtle" },
@@ -29,7 +30,7 @@ export function TagHeatBody({ status, label, remove, rest, className }: TagBodyP
       {...rest}
     >
       {statusLook && <span aria-hidden="true" className={"size-1.5 shrink-0 forced-colors:bg-[CanvasText] " + statusLook.bar} />}
-      <span className="min-w-0">{label}</span>
+      {label}
       {remove}
     </span>
   );

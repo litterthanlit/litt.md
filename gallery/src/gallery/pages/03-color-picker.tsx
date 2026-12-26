@@ -1,4 +1,7 @@
+import { useMaterial } from "@/motion";
+import { XCircleIcon } from "@/components/icons";
 import { useState, type FormEvent } from "react";
+import { FieldErrorWords } from "@/components/input";
 import { Button } from "@/components/button";
 import { ColorPanel, ColorPicker, describeColor, getContrastInk, type ColorSwatch } from "@/components/color-picker";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
@@ -18,23 +21,16 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["color-picker"],
   exports: ["ColorPicker", "ColorPanel", "describeColor", "getContrastInk"],
-  usage: `import { ColorPicker, ColorPanel, getContrastInk } from "@/components/color-picker";
+  usage: `import { useState } from "react";
+import { ColorPicker, getContrastInk } from "@/components/color-picker";
 
 // A field in a form. A form gets the hex under name.
 const [brand, setBrand] = useState<string | null>(null);
-<ColorPicker
-  label="Brand color"
-  name="brand"
-  value={brand}
-  onValueChange={setBrand}
-  swatches={palette} // [{ label: "Atelier blue", value: hex }, …]
-/>
 
-// The panel on its own, in the page.
-<ColorPanel label="Cover color" value={cover} onValueChange={setCover} />
+<ColorPicker label="Brand color" name="brand" value={brand} onValueChange={setBrand} />
 
 // Text on the user's color: black or white, whichever reads.
-<div style={{ backgroundColor: brand, color: getContrastInk(brand) }}>Atelier Nord</div>`,
+{brand && <div style={{ backgroundColor: brand, color: getContrastInk(brand) }}>Atelier Nord</div>}`,
   use: [
     "A color that belongs to the person's content, not to the interface: a brand color, a project's cover, a label they made.",
     "People should feel their way to a color and also be able to paste one. The hex field takes three or six digits, with or without the hash.",
@@ -60,7 +56,7 @@ const [brand, setBrand] = useState<string | null>(null);
     "The square is two visually hidden range inputs, Saturation and Brightness. Saturation is in the tab order; Brightness is skipped by Tab and still reachable by a screen reader.",
     "Every input's aria-valuetext says the color in words and as hex, such as \"Saturation 64%, Dark blue, #1f3a8a\", so the color is heard, not only seen.",
     "The swatches are native radios named by their label and hex, so the arrow keys move between them and the chosen one is announced. It is ringed in ink.",
-    "The field is a button with aria-haspopup=\"dialog\", named by its label and the color in words, or \"No colour\". aria-invalid and aria-describedby go on it, for an error you write.",
+    "The field is a button with aria-haspopup=\"dialog\", named by its label and the color in words, or \"No color\". aria-invalid and aria-describedby go on it, for an error you write.",
     "A partly typed hex changes nothing, and leaving the field puts the last color back.",
     "A handle shows a focus ring when its input has keyboard focus. A press moves it without the ring.",
   ],
@@ -114,13 +110,13 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
   const [sent, setSent] = useState("");
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSent(`Sent colour=${new FormData(e.currentTarget).get("colour")}`);
+    setSent(`Saved ${String(new FormData(e.currentTarget).get("color")).toUpperCase()}.`);
   };
   return (
-    <form onSubmit={submit} className="grid w-full max-w-xs gap-6">
+    <form onSubmit={submit} className="grid w-full max-w-xs grid-cols-[minmax(0,1fr)] gap-6">
       <ColorPicker
         label={label}
-        name="colour"
+        name="color"
         value={colour}
         onValueChange={(hex) => {
           setColour(hex);
@@ -141,12 +137,31 @@ function ColorForm({ label, swatches, start, save, name, detail }: FieldDemoProp
   );
 }
 
+/** The field and the one thing it paints. */
+function ColorField({ label, swatches, start, name, detail }: Omit<FieldDemoProps, "save">) {
+  const [colour, setColour] = useState<string | null>(start);
+  return (
+    <div className="grid w-full max-w-xs grid-cols-[minmax(0,1fr)] gap-6">
+      <ColorPicker label={label} value={colour} onValueChange={setColour} swatches={swatches} />
+      {colour && <Strip colour={colour} name={name} detail={detail} />}
+    </div>
+  );
+}
+
 function BrandColorDemo() {
-  return <ColorForm label="Brand color" swatches={BRAND} start={BRAND[0]!.value} save="Save theme" name="Atelier Nord" detail="Work · Studio · Contact" />;
+  return <ColorField label="Brand color" swatches={BRAND} start={BRAND[0]!.value} name="Atelier Nord" detail="Work · Studio · Contact" />;
 }
 
 function TrackColourDemo() {
-  return <ColorForm label="Track colour" swatches={TRACKS} start={TRACKS[0]!.value} save="Save colour" name="CH 1 · Dialogue" detail="take_04" />;
+  return <ColorField label="Track color" swatches={TRACKS} start={TRACKS[0]!.value} name="CH 1 · Dialogue" detail="take_04" />;
+}
+
+function ThemeFormDemo() {
+  return <ColorForm label="Brand color" swatches={BRAND} start={BRAND[0]!.value} save="Save theme" name="Atelier Nord" detail="Work · Studio · Contact" />;
+}
+
+function TrackFormDemo() {
+  return <ColorForm label="Track color" swatches={TRACKS} start={TRACKS[0]!.value} save="Save color" name="CH 1 · Dialogue" detail="take_04" />;
 }
 
 /* ---------------------------------------------------------- the panel on its own */
@@ -156,7 +171,7 @@ function CoverDemo({ label, swatches, start, title, detail }: { label: string; s
   return (
     <div className="flex w-full max-w-xl flex-wrap items-start gap-8">
       <ColorPanel label={label} className="w-64" value={cover} onValueChange={setCover} swatches={swatches} />
-      <div className="grid min-w-48 flex-1 content-start gap-3">
+      <div className="grid min-w-[min(12rem,100%)] flex-1 content-start gap-3">
         <div
           role="img"
           aria-label={`${title} cover in ${describeColor(cover).toLowerCase()}`}
@@ -176,20 +191,22 @@ function ProjectCoverDemo() {
 }
 
 function ExportCoverDemo() {
-  return <CoverDemo label="Cover colour" swatches={TRACKS.slice(0, 5)} start={TRACKS[1]!.value} title="Valley, dawn chorus" detail="Field recordings, volume 2 · 14 takes" />;
+  return <CoverDemo label="Cover color" swatches={TRACKS.slice(0, 5)} start={TRACKS[1]!.value} title="Valley, dawn chorus" detail="Field recordings, volume 2 · 14 takes" />;
 }
 
 /* ---------------------------------------------------------- no colour, and disabled */
 
 function StatesDemo() {
   const [label, setLabel] = useState<string | null>(null);
+  const press = useMaterial() === "press";
   return (
     <div className="grid w-full max-w-xs gap-6">
       <div className="grid gap-2">
         <ColorPicker label="Label color" value={label} onValueChange={setLabel} swatches={BRAND.slice(0, 5)} aria-invalid={!label} aria-describedby="label-color-note" />
         {/* status-ok: field error */}
-        <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : "text-danger")}>
-          {label ? "Shown on every card for this client." : "Choose a color for the client's label."}
+        <p id="label-color-note" className={"text-small " + (label ? "text-fg-subtle" : press ? "flex items-center gap-2 text-danger" : "text-danger")}>
+          {press && !label && <XCircleIcon size={16} aria-hidden="true" className="shrink-0 text-danger-mark" />}
+          {label ? "Shown on every card for this client." : <FieldErrorWords>Choose a color for the client's label.</FieldErrorWords>}
         </p>
       </div>
       <div className="grid gap-2">
@@ -217,15 +234,14 @@ export default function ColorPickerPage() {
         title="A brand color for a site"
         tier="responsive"
         size="lg"
-        align="start"
         code="BrandColorDemo"
-        caption={"The field holds a chip of the color and its hex. Press it and the panel opens in a popover, a sheet on a phone. Drag the square or the hue line and the header under the field changes at once."}
+        caption={"The field holds a chip of the color and its hex. Press it and the panel opens in a popover, a sheet on a phone. Drag the square or the hue line and the strip under the field changes at once."}
         byWorld={{
           device: {
             demo: <TrackColourDemo />,
-            title: "A track's colour on the screen",
+            title: "A track's color on the screen",
             code: "TrackColourDemo",
-            caption: "A recorder colours each channel so you can tell them apart. Press the field, then drag the square or the hue line, and channel 1's strip changes at once. The swatches keep clear of red, orange and blue, the recorder's own signals.",
+            caption: "A recorder colors each channel so you can tell them apart. Press the field, then drag the square or the hue line, and channel 1's strip changes at once. The swatches keep clear of red, orange and blue, the recorder's own signals.",
           },
         }}
       >
@@ -233,9 +249,18 @@ export default function ColorPickerPage() {
       </Stage>
 
       <Stage
+        title="In a form"
+        tier="responsive"
+        code="ThemeFormDemo"
+        byWorld={{ device: { demo: <TrackFormDemo />, code: "TrackFormDemo" } }}
+        caption="Pass name and the form sends the color's hex."
+      >
+        <ThemeFormDemo />
+      </Stage>
+
+      <Stage
         title="The panel on its own"
         tier="responsive"
-        align="start"
         code="ProjectCoverDemo"
         byWorld={{ device: { demo: <ExportCoverDemo />, title: "An export's cover", code: "ExportCoverDemo" } }}
         caption={"Laid in the page beside what it colors. Tab to the square, then the arrows move the handle and Shift makes them ten steps. Type six digits and they apply at once."}
@@ -246,9 +271,8 @@ export default function ColorPickerPage() {
       <Stage
         title="Empty, and disabled"
         tier="responsive"
-        align="start"
         code="StatesDemo"
-        caption={"With no color the field says so in grey. An error is yours to write: set aria-invalid and link it with aria-describedby."}
+        caption={"With no color the field says so in grey. An error is yours to write under the field, and it is read with the field."}
       >
         <StatesDemo />
       </Stage>

@@ -9,7 +9,7 @@
  * - Sound and R4: silent and still at rest. Stepping through files (`notch`) and the keys (`key-down`) answer a real
  *   hand and say it once in a polite status.
  */
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useSound } from "@/motion/sound";
 import type { FileChangesBodyProps } from "@/components/file-changes";
 
@@ -23,12 +23,20 @@ const KEY =
 const WORD = { kept: "Kept", undone: "Undone", pending: "Waiting" } as const;
 
 /** Device: hairline rows with a cobalt selection, the selected diff in mono, each line marked by its sign, and keys with a readout. */
-export function FileChangesDeviceBody({ review, onDecide, className = "" }: FileChangesBodyProps) {
+export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" }: FileChangesBodyProps) {
   const uid = useId();
   const { play } = useSound();
   const { rows } = review;
   const [selectedId, setSelectedId] = useState(rows[0]?.change.id ?? "");
   const [live, setLive] = useState("");
+  /* A pressed Keep or Undo leaves once its change is decided, so the list takes the focus it had. */
+  const list = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  useLayoutEffect(() => {
+    if (!pressed.current || (document.activeElement && document.activeElement !== document.body)) return;
+    pressed.current = false;
+    list.current?.focus({ preventScroll: true });
+  });
   const activeIdx = Math.max(0, rows.findIndex((r) => r.change.id === selectedId));
   const active = rows[activeIdx];
   const pending = rows.filter((r) => r.state === "pending").map((r) => r.change.id);
@@ -45,6 +53,7 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
     if (!ids.length) return;
     play("key-down");
     setLive(said);
+    pressed.current = true;
     onDecide?.(ids, decision);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -73,6 +82,7 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
         <p className="text-small text-fg-subtle">No files changed.</p>
       ) : (
         <div
+          ref={list}
           role="listbox"
           tabIndex={0}
           aria-label="Files changed"
@@ -129,14 +139,16 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
 
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          {onDecide && active && active.state === "pending" && (
+          {onDecide && active && active.state !== "kept" && (
             <>
               <button type="button" data-part="key" onClick={() => decide([active.change.id], "kept", `Kept ${active.change.path}.`)} className={KEY}>
                 Keep file
               </button>
-              <button type="button" data-part="key" onClick={() => decide([active.change.id], "undone", `Undid ${active.change.path}.`)} className={KEY}>
-                Undo file
-              </button>
+              {active.state === "pending" && (
+                <button type="button" data-part="key" onClick={() => decide([active.change.id], "undone", `Undid ${active.change.path}.`)} className={KEY}>
+                  Undo file
+                </button>
+              )}
             </>
           )}
           {onDecide && pending.length > 0 && (
@@ -145,9 +157,9 @@ export function FileChangesDeviceBody({ review, onDecide, className = "" }: File
                 type="button"
                 data-part="key"
                 onClick={() => decide(pending, "kept", `Kept ${pending.length} ${pending.length === 1 ? "file" : "files"}.`)}
-                className="matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 matter-press active:shadow-(--block-press) active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"
+                className={quiet ? KEY : "matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 matter-press active:shadow-(--block-press) active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"}
               >
-                <span aria-hidden="true" data-part="light" className="inline-block size-1.5 shrink-0 rounded-pill bg-accent forced-colors:border" />
+                {!quiet && <span aria-hidden="true" data-part="light" className="inline-block size-1.5 shrink-0 rounded-pill bg-accent forced-colors:border" />}
                 <span>Keep all</span>
               </button>
               <button type="button" data-part="key" onClick={() => decide(pending, "undone", `Undid ${pending.length} ${pending.length === 1 ? "file" : "files"}.`)} className={KEY}>

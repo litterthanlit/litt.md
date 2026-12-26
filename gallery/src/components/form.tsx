@@ -8,7 +8,8 @@
  * - Problems: the danger mark, how many in words ("Three things to fix") and one link per problem. No panel, no edge,
  *   no box. Focus moves to the list, which is how it is read out, so it is not a live region. A link moves focus to its
  *   field and scrolls it into view, and never changes the address, so it is safe in an app that routes by hash.
- *   The list stays until the next submit: nothing changes while someone types.
+ *   The list goes once every field it names has lost its error (aria-invalid), and not one problem at a time, so the
+ *   page moves once. A problem on something that was never marked stays until the next submit.
  * - Worked: the words take the list's place with the success mark, and focus moves there.
  * - While onSubmit's promise is pending the form is aria-busy and a second submit does nothing.
  * - A late answer never takes the page from someone who has moved on. If they typed, moved focus or scrolled away while
@@ -27,8 +28,9 @@
  * - Nothing here validates. Your code decides what is wrong and returns it.
  */
 import { Children, Fragment, cloneElement, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from "react";
-import { CheckCircleIcon, XCircleIcon } from "@/components/icons";
-import { useMaterial } from "@/motion";
+import { CheckCircleIcon, StatusIcon, XCircleIcon } from "@/components/icons";
+import { FieldErrorWords } from "@/components/input";
+import { byWorld, useMaterial } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
 /* ------------------------------------------------------------------ focus helpers */
@@ -77,6 +79,9 @@ export type FormError = {
   message: ReactNode;
 };
 
+/* A field that says it is wrong. A Fieldset says it with data-invalid. */
+const WRONG = '[aria-invalid="true"], [data-invalid]';
+
 /** What a submit answers: the problems, the words that say it worked ("Address saved."), or nothing. */
 export type FormResult = FormError[] | string | void;
 
@@ -87,11 +92,18 @@ const link =
 const saidOf = (answer: FormError[] | string) =>
   typeof answer === "string" ? answer : `${sentence(inWords(answer.length))} ${answer.length === 1 ? "thing" : "things"} to fix`;
 
+/* Matte's are the filled marks its fields use for an error. */
+const MARKS = {
+  press: { worked: <CheckCircleIcon />, wrong: <XCircleIcon /> },
+  matte: { worked: <StatusIcon status="done" />, wrong: <StatusIcon status="failed" /> },
+};
+
 /* The list of problems, or the words that say it worked: a mark and words on the page, focusable so focus can read it out.
    No ring of its own: it is not a control, and a ring around it would draw the box the anatomy leaves out. */
 function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDivElement> }) {
   const id = useId();
   const worked = typeof answer === "string";
+  const mark = byWorld(useMaterial(), MARKS);
   return (
     <div
       ref={ref}
@@ -102,7 +114,7 @@ function Answer({ answer, ref }: { answer: FormError[] | string; ref: Ref<HTMLDi
     >
       {/* The mark takes the first line's height, so it centres on the words beside it. */}
       <span aria-hidden="true" className={"flex h-[1lh] shrink-0 items-center " + (worked ? "text-success-mark" : "text-danger-mark")}>
-        {worked ? <CheckCircleIcon /> : <XCircleIcon />}
+        {worked ? mark.worked : mark.wrong}
       </span>
       <div className="min-w-0 flex-1">
         <p id={id} className={worked ? "text-fg" : "font-title text-fg"}>
@@ -159,10 +171,34 @@ export function Form({ onSubmit, children, className = "", ...rest }: FormProps)
   const pending = useRef(false);
   const typed = useRef(false);
   const top = useRef<HTMLDivElement>(null);
+  const own = useRef<HTMLFormElement>(null);
 
   /* A new object on every submit, so the same problems twice still take focus twice. */
   useEffect(() => {
     if (answer && !answer.quiet && top.current) focusElement(top.current);
+  }, [answer]);
+
+  /* Your code owns the errors, so the form watches its fields for them to go. */
+  useEffect(() => {
+    const form = own.current;
+    if (!answer || typeof answer.said === "string" || !form) return;
+    const problems = answer.said;
+    const marked = new Set<string>();
+    const look = () => {
+      let left = 0;
+      for (const { id } of problems) {
+        const field = document.getElementById(id);
+        const wrong = !!field && (field.matches(WRONG) || !!field.querySelector(WRONG));
+        if (wrong) marked.add(id);
+        if (wrong || !marked.has(id)) left++;
+      }
+      /* Never from under someone who is in the list. */
+      if (!left && !top.current?.contains(document.activeElement)) setAnswer(null);
+    };
+    look();
+    const watch = new MutationObserver(look);
+    watch.observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-invalid", "data-invalid"] });
+    return () => watch.disconnect();
   }, [answer]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -194,6 +230,7 @@ export function Form({ onSubmit, children, className = "", ...rest }: FormProps)
   return (
     <form
       {...rest}
+      ref={own}
       noValidate
       aria-busy={busy || undefined}
       onSubmit={submit}
@@ -231,7 +268,7 @@ export function FormSection({ title, description, headingLevel = 2, children }: 
   const Heading = `h${headingLevel}` as const;
   return (
     /* A section after a section takes more air than the fields do, so the parting reads before the hairline. */
-    <section aria-labelledby={titleId} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 border-t border-line pt-4 [section+&]:mt-4">
+    <section aria-labelledby={titleId} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 border-t border-line in-[[data-material=plain]]:border-transparent pt-4 [section+&]:mt-4">
       <div className="grid gap-0.5">
         <Heading id={titleId} className="text-body font-title text-fg">
           {title}
@@ -270,7 +307,7 @@ export function Fieldset({ legend, description, error, rows = false, children, d
   const id = useId();
   const describedBy = [description ? `${id}-description` : undefined, error ? `${id}-error` : undefined].filter(Boolean).join(" ");
   return (
-    <fieldset disabled={disabled} aria-describedby={describedBy || undefined} className={"my-2 min-w-0 border-0 p-0 first:mt-0 last:mb-0 " + className}>
+    <fieldset disabled={disabled} data-invalid={error ? "" : undefined} aria-describedby={describedBy || undefined} className={"my-2 min-w-0 border-0 p-0 first:mt-0 last:mb-0 " + className}>
       <legend className={"p-0 text-small " + (description ? "mb-1 " : "mb-3 ") + (disabled ? "text-fg-disabled" : "text-fg-muted")}>{legend}</legend>
       {description && (
         <p id={`${id}-description`} className={"mb-3 text-small " + (disabled ? "text-fg-disabled" : "text-fg-subtle")}>
@@ -281,8 +318,7 @@ export function Fieldset({ legend, description, error, rows = false, children, d
       {error && (
         /* status-ok: field error */
         <p id={`${id}-error`} className="mt-2 flex items-center gap-2 text-small text-danger">
-          <XCircleIcon aria-hidden="true" className="shrink-0 text-danger-mark" />
-          <span>{error}</span>
+          <FieldErrorWords mark>{error}</FieldErrorWords>
         </p>
       )}
     </fieldset>

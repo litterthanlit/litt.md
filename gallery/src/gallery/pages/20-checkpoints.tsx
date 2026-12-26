@@ -35,9 +35,12 @@ export const docs: PageDocs = {
 
 <Checkpoints
   label="Fix checkout retry"
-  checkpoints={checkpoints}
-  onRewind={(turns) => restore(turns)}
-  onRedo={(turns) => reapply(turns)}
+  checkpoints={[
+    { id: "1", kind: "edit", target: "checkout/pay.tsx", added: 14, removed: 3 },
+    { id: "2", kind: "run", target: "pnpm test checkout", added: 0, removed: 0 },
+  ]}
+  onRewind={(turns) => console.log("restore", turns)}
+  onRedo={(turns) => console.log("reapply", turns)}
 />`,
   use: [
     "Undoing the last few turns of an agent's session, with what that undoes said in words before you commit to it.",
@@ -128,13 +131,13 @@ function RewindTake() {
 
   return (
     <div ref={ref} className="grid w-full justify-items-center">
-      <Checkpoints key={run} />
+      <RewindDemo key={run} />
     </div>
   );
 }
 
 function RewindDemo() {
-  return <RewindTake />;
+  return <Checkpoints />;
 }
 
 export default function CheckpointsPage() {
@@ -148,7 +151,7 @@ export default function CheckpointsPage() {
         code="RewindDemo"
         onReplay={() => setTake((n) => n + 1)}
       >
-        <RewindDemo key={take} />
+        <RewindTake key={take} />
       </Stage>
     </Page>
   );

@@ -23,8 +23,9 @@
     > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     h1 { margin-inline-end: auto; }
   }
-  .doc-install-placeholder { width: 140px; height: var(--control-md); }
-  .doc-lede { color: var(--doc-muted); line-height: 1.5; max-width: 62ch; font-size: 16px; }
+  .doc-install-placeholder { width: 140px; height: var(--control-md); [data-material="matte"] & { width: 260px; } }
+  .doc-lede { color: var(--doc-muted); line-height: 1.5; max-width: 62ch; font-size: 1rem; }
+  [data-used-in] { margin-top: 4px; }
   [data-jump] {
     margin: -20px 0 -18px;
     ul { margin: 0; gap: 6px; }
@@ -53,7 +54,7 @@
       gap: 6px;
       padding-inline: 8px;
       border-radius: var(--radius-control);
-      font-size: 14px;
+      font-size: 0.875rem;
       font-weight: var(--weight-title);
       color: var(--doc-ink);
       cursor: pointer;
@@ -61,29 +62,31 @@
       &:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-gap); }
       @media (hover: hover) { &:hover { color: var(--doc-accent); } }
     }
-    [data-try-toggle] svg { transition: rotate var(--dur-responsive) var(--ease-responsive); }
-    [data-try-toggle][aria-expanded=true] svg { rotate: 180deg; }
   }
 
-  > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"], [aria-labelledby="try-it"] {
+  > section[aria-labelledby^="about-"], > section[aria-labelledby^="study-"] {
     h2 { margin: 0; color: var(--doc-ink); font-size: var(--doc-head); font-weight: var(--doc-weight); line-height: 1.25; }
     p:not(.matter-raised *) { color: var(--doc-muted); font-size: 16px; line-height: 1.5; }
   }
 
   @media (width < 44rem) {
     > header {
-      grid-template-columns: auto 1fr;
-      /* Fullscreen is taller than Copy install under a finger, so their words line up by the middle. */
+      /* A wrapping row, not two columns: in large text the actions take a line each instead of pushing the page wide.
+         Fullscreen is taller than Copy install under a finger, so their words line up by the middle. */
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
+      /* Fullscreen, Copy setup and Copy install share a line at 390. */
+      column-gap: 6px;
       > div { display: contents; }
-      h1, .doc-lede, [data-fun-cue] { grid-column: 1 / -1; }
-      h1 { width: 100%; }
-      .doc-lede { grid-row: 2; }
-      a { justify-self: start; padding-inline: 12px; }
+      > div > * { order: 2; }
+      > div > h1 { order: 0; flex-basis: 100%; }
+      .doc-lede, [data-used-in], [data-fun-cue] { order: 1; flex-basis: 100%; }
+      div a { padding-inline: 12px; }
     }
     [data-jump] {
       ul { flex-wrap: wrap; gap: 0 4px; }
-      a { background: transparent; padding-inline: 6px; font-size: 14px; }
+      a { background: transparent; padding-inline: 6px; font-size: 0.875rem; }
       li:first-child a { padding-inline-start: 0; }
     }
     [data-demo-tools] { gap: 0; }
@@ -92,12 +95,35 @@
     [data-arrive="stage"]:has([data-demo-tools]) {
       row-gap: 8px;
       @media (width < 24rem) {
-        [data-demo-tools] { grid-column: 1 / -1; grid-row: 3; gap: 12px; }
-        > p { grid-row: 4; }
+        [data-demo-tools] { order: 3; flex-basis: 100%; gap: 12px; }
       }
     }
   }
 }
+
+/* A screen is a whole page, so its preview takes the page's full width, with the title's row over it, while the running text stays in its column. A window
+   (AppFrame, or a page's own marked data-screen-frame) is then the one frame: the stage's tray and padding go, it is
+   tall enough to read as a page, and a scroll that reaches its end, in it or in anything inside it, carries on to the
+   page. Device's plate is that frame itself, so it stays. */
+.part-doc[data-screen] {
+  max-width: none;
+  > :is([data-jump], section:not([data-arrive="stage"]), .part-doc-sections) { max-width: 64rem; }
+  [data-demo-box]:has([data-screen-frame]) { padding: 0; min-height: 0; }
+  [data-demo-box]:has([data-screen-frame]):not([data-part="plate"]) { background: none; box-shadow: none; border: 0; border-radius: 0; }
+  [data-demo-box] [data-stage-panel]:has([data-screen-frame]) { padding: 0; }
+  [data-screen-frame]:not([data-screen-frame="phone"]) { height: min(56rem, 85svh); }
+  [data-screen-frame], [data-screen-frame] * { overscroll-behavior-y: auto; }
+}
+
+/* Matte's ground is the screen's own, so a hairline alone barely shows the frame: it lifts as Matte's other blocks do. */
+[data-material="matte"] .part-doc[data-screen] [data-screen-frame] { box-shadow: var(--block-lift); outline-color: var(--line-strong); }
+
+/* A block keeps its tray and its natural size: a window round it is only as tall as what it holds. */
+.part-doc[data-block] [data-screen-frame] { height: auto; max-height: 44rem; }
+/* Wide, Activity's two days and Show earlier under them fit without a scroll. */
+.part-doc[data-block] [data-screen-frame]:not([data-screen-frame="phone"]) { max-height: 50rem; }
+/* Matte's mat is the tray's own grey there, so its edge would read as a second line round the white window. */
+[data-material="matte"] .part-doc[data-block] [data-screen-frame]:has(> [role="region"]) { outline-color: transparent; }
 
 /* Depth's dress: its paper, ink and glass. Colour and face only. */
 [data-material="flat"] .part-doc {
@@ -113,7 +139,7 @@
 
   h1 { letter-spacing: -.045em; }
   h2 { letter-spacing: -.03em; }
-  > header a {
+  > header > div a {
     height: 40px;
     padding-inline: 16px;
     margin: 0;
@@ -128,10 +154,9 @@
   }
   [data-jump] a, [data-demo-tools] > button { border-radius: 999px; }
   [data-demo-box] .matter-paper:not([data-depth-part]):not([data-depth-surface="paper"]) { box-shadow: var(--flat-panel-lift); }
-  [aria-labelledby="try-it"] .matter-raised { background: var(--doc-paper); box-shadow: var(--flat-panel-lift); }
 }
 
-/* Plain's press is a line under the words, 3px in tokens.css. Try it's Give (docs/knobs.tsx) changes it on its stage
+/* Plain's press is a line under the words, 3px in tokens.css. The Give knob (docs/knobs.tsx) changes it on its stage
    alone: an earlier layer is the one whose !important wins. */
 @layer base {
   [data-knob-line] :is(.matter-press, .matter-target):is(:active, [data-knob-active]) {
@@ -161,3 +186,8 @@
   }
 }
 
+
+/* On this page stands beside the part where there is room, so the jump row would say it twice. */
+@media (width >= 1240px) { [data-library] .part-doc [data-jump] { display: none; } }
+
+@media (width >= 1024px) { [data-library] .part-doc:not([data-screen]) { max-width: none; [data-arrive="stage"]:first-of-type [data-demo-box] { min-height: 27rem; } } }

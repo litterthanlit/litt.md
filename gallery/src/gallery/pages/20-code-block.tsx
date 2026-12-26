@@ -20,13 +20,10 @@ export const docs: PageDocs = {
   usage: `import { CodeBlock } from "@/components/code-block";
 
 // A file in an answer. The language picks the highlighting, and the filename is one grey line above the well.
-<CodeBlock lang="ts" filename="next.config.ts" code={source} />
+<CodeBlock lang="ts" filename="next.config.ts" code={"const config = { reactStrictMode: true };\\nexport default config;"} />
 
 // A diff: the first character of every line is its sign (+, - or a space).
-<CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font" code={patch} />
-
-// A terminal session, numbered. Long output scrolls inside the well.
-<CodeBlock lang="shell" lineNumbers label="Build output" code={log} />`,
+<CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font" code={"-import \\"./inter.css\\";\\n+import \\"./geist.css\\";"} />`,
   use: [
     "Code the agent wrote or ran: a file in an answer, the output of a command, or a patch it made.",
     "A change to show as a diff, so the person sees what moved and not the whole file. The sign carries the color, and the words are there for a screen reader.",
@@ -86,37 +83,38 @@ addPropertyControls(BuildBadge, {
   status: { type: ControlType.Enum, options: ["live", "building", "failed"], defaultValue: "live" },
 });`;
 
-/* The build that failed on the missing font file. */
+/* The build that failed on the old font import. */
 const BUILD_LOG = [
   "$ npm run build",
   "",
-  "> halo-site@0.4.2 build",
+  "> halo-site@1.4.0 build",
   "> next build",
   "",
-  "   Creating an optimized production build ...",
-  "Failed to compile.",
+  "▲ Next.js 16.5.3 (Turbopack)",
+  "  Creating an optimized production build ...",
   "",
-  "./app/layout.tsx",
-  "Module not found: Can't resolve './fonts/Geist.woff2'",
+  "> Build error occurred",
+  "Error: Turbopack build failed with 1 error:",
+  "./src/app/layout.tsx:1:1",
+  "Error: Module not found: Can't resolve '@fontsource/inter/400.css'",
   "",
-  "Import trace for requested module:",
-  "./app/layout.tsx",
-  "",
-  "> Build failed because of webpack errors",
+  "https://nextjs.org/docs/messages/module-not-found",
 ].join("\n");
 
 /* The fix Matter made. The first character of each line is its sign. */
 const FIX = [
   "@@ -1,9 +1,9 @@",
-  " import type { Metadata } from \"next\";",
-  "-import localFont from \"next/font/local\";",
-  "+import { Geist } from \"next/font/google\";",
+  "-import \"@fontsource/inter/400.css\";",
+  "+import { GeistSans } from \"geist/font/sans\";",
   " import \"./globals.css\";",
   " ",
-  "-const sans = localFont({ src: \"./fonts/Geist.woff2\" });",
-  "+const sans = Geist({ subsets: [\"latin\"], display: \"swap\" });",
-  " ",
-  " export const metadata: Metadata = { title: \"Halo\" };",
+  " export default function RootLayout({ children }: { children: React.ReactNode }) {",
+  "   return (",
+  "-    <html lang=\"en\" className=\"font-inter\">",
+  "+    <html lang=\"en\" className={GeistSans.className}>",
+  "       <body>{children}</body>",
+  "     </html>",
+  "   );",
 ].join("\n");
 
 /* next.config.ts of the Halo site. */
@@ -153,6 +151,58 @@ export default config;`;
 /* One line that is wider than any column. */
 const LONG_LINE = `const csp = "default-src 'self'; img-src 'self' framerusercontent.com data:; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; connect-src 'self' https://vitals.vercel-insights.com";`;
 
+/* The lead: one short file, whole, with no line wider than a phone. */
+const LIVE_BADGE = `function Badge({ site }) {
+  return (
+    <p>
+      {site.name}
+      {site.live && " is live"}
+    </p>
+  );
+}`;
+
+const SHORT_SIGN_UP = `function SignUp() {
+  return (
+    <form action="/join">
+      <input type="email" />
+      <button>Join</button>
+    </form>
+  );
+}`;
+
+const SHORT_SLATE = `import { onTake } from "./sdk";
+
+onTake((take) => {
+  // 1 dB under clipping
+  if (take.peak > -1) {
+    take.mark("Check the level");
+  }
+});`;
+
+function FileDemo() {
+  return (
+    <div className="w-full min-w-0 max-w-md">
+      <CodeBlock lang="tsx" filename="Badge.tsx" code={LIVE_BADGE} />
+    </div>
+  );
+}
+
+function SignUpFileDemo() {
+  return (
+    <div className="w-full min-w-0 max-w-md">
+      <CodeBlock lang="tsx" filename="SignUp.tsx" code={SHORT_SIGN_UP} />
+    </div>
+  );
+}
+
+function SlateFileDemo() {
+  return (
+    <div className="w-full min-w-0 max-w-md">
+      <CodeBlock lang="ts" filename="slate.ts" code={SHORT_SLATE} />
+    </div>
+  );
+}
+
 function FilesDemo() {
   return (
     <div className="grid w-full min-w-0 max-w-2xl gap-6">
@@ -165,7 +215,7 @@ function FilesDemo() {
 function DiffDemo() {
   return (
     <div className="w-full min-w-0 max-w-2xl">
-      <CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font in app/layout.tsx" code={FIX} />
+      <CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font in src/app/layout.tsx" code={FIX} />
     </div>
   );
 }
@@ -189,9 +239,9 @@ function LongDemo() {
 function PhoneDemo() {
   return (
     <DeviceProvider mode="phone">
-      <div className="mx-auto grid w-full min-w-0 max-w-sm gap-4 rounded-surface bg-canvas p-4 shadow-[inset_0_0_0_1px_var(--line-strong)]">
-        <p className="text-body text-fg-muted">Matter fixed the font import in app/layout.tsx. The build passes now.</p>
-        <CodeBlock lang="diff" filename="app/layout.tsx" label="Fix for the missing font on a phone" code={FIX} />
+      <div className="mx-auto grid w-full min-w-0 max-w-sm gap-4 rounded-surface bg-canvas p-4 in-[[data-material=matte]]:bg-surface-1 shadow-[inset_0_0_0_1px_var(--line-strong)]">
+        <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Matter fixed the font import in src/app/layout.tsx. The build passes now.</p>
+        <CodeBlock lang="diff" filename="src/app/layout.tsx" label="Fix for the missing font on a phone" code={FIX} />
         <CodeBlock lang="ts" filename="headers.ts" label="A long line from headers.ts on a phone" code={LONG_LINE} />
       </div>
     </DeviceProvider>
@@ -395,10 +445,30 @@ export default function CodeBlockPage() {
   return (
     <Page meta={meta} docs={docs} tile={<CodeBlockTile />} tileByWorld={{ device: <ExportCodeTile />, flat: <SignUpTile /> }}>
       <Stage
+        title="A file"
+        code="FileDemo"
+        byWorld={{
+          matte: {
+            demo: <FileDemo />,
+            caption: "One short file on white paper, its filename a grey line above it. The code is ink, its strings blue, its signs and comments grey. Copy appears in the corner on hover or focus, and swaps its icon at once.",
+          },
+          flat: { demo: <SignUpFileDemo />, code: "SignUpFileDemo" },
+          device: { demo: <SlateFileDemo />, code: "SlateFileDemo" },
+        }}
+        caption="One short file in a grey well, its filename a grey line above it. Keywords and signs step back to fg-muted, and strings take a hint of the accent text. Copy appears in the corner on hover or focus, and swaps its icon at once."
+      >
+        <FileDemo />
+      </Stage>
+
+      <Stage
         title="A file and a shell session"
-        align="start"
         code="FilesDemo"
         byWorld={{
+          matte: {
+            demo: <FilesDemo />,
+            caption:
+              "The Halo site's Framer component sits on white paper with its filename as a grey line above it. The code is ink, its strings blue, its signs and comments grey, so it stays calm. The build log is a shell session, so it shows plain. Copy appears in the corner on hover or focus, and swaps its icon at once.",
+          },
           flat: {
             demo: <SignUpFilesDemo />,
             title: "A sign-up box and a test send",
@@ -420,7 +490,6 @@ export default function CodeBlockPage() {
 
       <Stage
         title="The fix, as a diff"
-        align="start"
         code="DiffDemo"
         byWorld={{
           device: {
@@ -430,14 +499,13 @@ export default function CodeBlockPage() {
               "The export stopped because Card B was full, and the agent pointed exports at the library. The sign carries the status, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written.",
           },
         }}
-        caption="The build failed on a font file that was missing, and Matter swapped it for the Google font. The sign carries the status color, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written."
+        caption="The build failed on an import of a font package that was gone, and Matter moved the layout to Geist. The sign carries the status color, removed lines step back to fg-subtle, and both kinds sit on a faint band that runs the full width. A screen reader hears Added or Removed before each changed line. Copy gives the diff as it was written."
       >
         <DiffDemo />
       </Stage>
 
       <Stage
         title="Line numbers, height and long lines"
-        align="start"
         size="lg"
         code="LongDemo"
         byWorld={{ device: { demo: <RecorderConfigDemo />, code: "RecorderConfigDemo" } }}
@@ -448,7 +516,6 @@ export default function CodeBlockPage() {
 
       <Stage
         title="On a phone"
-        align="start"
         size="lg"
         code="PhoneDemo"
         byWorld={{ device: { demo: <RecorderPhoneDemo />, code: "RecorderPhoneDemo" } }}

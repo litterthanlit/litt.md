@@ -1,5 +1,5 @@
 /**
- * Case study: one project told as a page, for a studio's or a photographer's site. A block: a whole page built from
+ * Case study: one project told as a page, for a studio's or a painter's site. A block: a whole page built from
  * the Matter UI parts, to copy and make your own. Swap the project, the words and the images at the top for yours; the
  * layout stays.
  *
@@ -10,6 +10,9 @@
  * and the lightbox runs through them all in page order. The carousel follows it, so closing lands on the slide of the
  * image it closed on, with focus there. Nothing moves until someone moves it; opening the lightbox is the page's one
  * expressive moment.
+ *
+ * Under Matte it is a page of its own (worlds/matte/case-study.tsx): the first picture large, the title, then the rest
+ * on an uneven grid, and the story and facts after them. The words, the pictures and the lightbox are the ones here.
  */
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Breadcrumb } from "@/components/breadcrumb";
@@ -19,12 +22,14 @@ import { Lightbox, type LightboxItem } from "@/components/lightbox";
 import { ProjectCover } from "@/components/list-cover";
 import { Media } from "@/components/media";
 import { Heading } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
+import { CaseStudyMatteBody } from "@/worlds/matte/case-study";
 
 /* ----------------------------------------------------------------- data */
 
-/* Drawn stand-ins for photographs: a sky in two colors, light falling from the top, two ridges and a trace of grain.
+/* Drawn stand-ins for pictures: a sky in two colors, light falling from the top, two ridges and a trace of grain.
    An SVG, so the page fetches nothing; named colors, because these are pictures, not the interface. The scene is
-   cropped to the width and height asked for, as a photograph would be. Replace every src below with your images. */
+   cropped to the width and height asked for, as a picture would be. Replace every src below with your images. */
 function plate(sky: string, glow: string, far: string, near: string, width = 1600, height = 1000) {
   const svg =
     `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'>` +
@@ -39,9 +44,9 @@ function plate(sky: string, glow: string, far: string, near: string, width = 160
 }
 
 /** The project, and where the page sits. Point the links at your routes. */
-const PROJECT = {
+export const PROJECT = {
   name: "Atlas portfolio",
-  line: "A photographer's work, on a grid that stays out of the way.",
+  line: "A painter's work, on a grid that stays out of the way.",
   trail: [
     { label: "Work", href: "/work" },
     { label: "Atlas portfolio", href: "/work/atlas" },
@@ -55,7 +60,7 @@ const PROJECT = {
 };
 
 /** An image: what it shows (alt), the line under it, and its own size, so its frame has its shape before it loads. */
-type Photo = LightboxItem & { id: string; caption: string; width: number; height: number };
+export type Photo = LightboxItem & { id: string; caption: string; width: number; height: number };
 
 const HERO: Photo = { id: "dusk", src: plate("darkslateblue", "lightsalmon", "dimgray", "darkslategray"), alt: "A violet dusk going salmon at the horizon, over grey hills", caption: "Dusk, the series' first frame", width: 1600, height: 1000 };
 
@@ -76,11 +81,13 @@ const DETAILS: Photo[] = [
 ];
 
 /** The next project, at the end. */
-const NEXT = { name: "Halo site", note: "The studio site, on Framer with a custom CMS.", href: "/work/halo" };
+export const NEXT = { name: "Halo site", note: "The studio site, on Framer with a custom CMS.", href: "/work/halo" };
 
-/* Every image, in page order: the hero, the series, then the details. The lightbox runs through them all. */
-const ALL: Photo[] = [HERO, ...SERIES, ...DETAILS];
+/* The lightbox runs through every image in page order: the hero, the series, then the details. */
 const FIRST_IN_SERIES = 1;
+
+/* The same pictures as Matte's grid takes them, two to a row: the two valleys kept apart. */
+export const PAIRED: Photo[] = [HERO, ...SERIES, DETAILS[1]!, DETAILS[0]!, DETAILS[2]!];
 
 /* ----------------------------------------------------------------- the page */
 
@@ -97,7 +104,17 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function CaseStudy() {
+/** Pictures of your own, set as the page lays them out: the first large, the 16:9 ones in the series, the rest as details. */
+function laidOut(pictures?: Photo[]) {
+  if (!pictures?.length) return { hero: HERO, series: SERIES, details: DETAILS };
+  const [hero, ...rest] = pictures as [Photo, ...Photo[]];
+  const wide = (p: Photo) => Math.abs(p.width / p.height - 16 / 9) < 0.01;
+  return { hero, series: rest.filter(wide), details: rest.filter((p) => !wide(p)).sort((a, b) => Number(a.width > a.height) - Number(b.width > b.height)) };
+}
+
+function CaseStudyPage({ pictures, nextPicture }: CaseStudyProps) {
+  const { hero, series, details } = laidOut(pictures);
+  const all = [hero, ...series, ...details];
   const page = useRef<HTMLElement>(null);
   const seriesId = useId();
   const detailsId = useId();
@@ -108,18 +125,18 @@ export function CaseStudy() {
   const opener = (i: number) => page.current?.querySelectorAll<HTMLElement>("[aria-haspopup=dialog]")[i];
 
   return (
-    <article ref={page} className="@container mx-auto grid w-full max-w-5xl gap-12">
-      <header className="grid gap-6">
+    <article ref={page} className="@container mx-auto grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] gap-12">
+      <header className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <Breadcrumb label="Where this page is" items={PROJECT.trail} />
         {/* The title and its line as one sentence in two inks; the h1 stays the name alone. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-balance">
+        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]! text-balance">
           <Heading level={1} className="text-fg">{PROJECT.name}</Heading>
           <p className="font-normal text-fg-muted">{PROJECT.line}</p>
         </div>
       </header>
 
       {/* The image the page opens on loads at once; every other one waits until it is near the screen. */}
-      <Media src={HERO.src} alt={HERO.alt} ratio="16/9" priority onOpen={() => setOpen(0)} />
+      <Media src={hero.src} srcSet={hero.srcSet} sizes="(min-width: 64rem) 64rem, 100vw" alt={hero.alt} ratio="16/9" priority onOpen={() => setOpen(0)} />
 
       <dl className="grid grid-cols-2 gap-x-8 gap-y-6 border-y border-line py-6 @min-[48rem]:grid-cols-4">
         {PROJECT.facts.map((fact) => (
@@ -132,10 +149,10 @@ export function CaseStudy() {
 
       <Section title="The brief">
         <p>
-          Ines shoots long series of one place, often over a year. Her old site showed them as a wall of thumbnails, so
+          Ines paints long series of one place, often over a year. Her old site showed them as a wall of thumbnails, so
           nobody saw a series in order and nobody saw a frame at size.
         </p>
-        <p>She wanted the work first, in the order she made it, and a site she could update herself between shoots.</p>
+        <p>She wanted the work first, in the order she made it, and a site she could update herself between paintings.</p>
       </Section>
 
       <section aria-labelledby={seriesId} className="grid gap-6">
@@ -147,9 +164,9 @@ export function CaseStudy() {
         </div>
         <Carousel label="Series pictures" index={slide} onIndexChange={setSlide}>
           <CarouselContent>
-            {SERIES.map((image, i) => (
+            {series.map((image, i) => (
               <CarouselItem key={image.id} label={image.caption}>
-                <Media src={image.src} alt={image.alt} ratio="16/9" caption={image.caption} onOpen={() => setOpen(FIRST_IN_SERIES + i)} />
+                <Media src={image.src} srcSet={image.srcSet} sizes="(min-width: 64rem) 56rem, 90vw" alt={image.alt} ratio="16/9" caption={image.caption} onOpen={() => setOpen(FIRST_IN_SERIES + i)} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -169,14 +186,17 @@ export function CaseStudy() {
           Details
         </Heading>
         <ul className="grid gap-6 @min-[36rem]:grid-cols-2">
-          {DETAILS.map((image, i) => (
+          {details.map((image, i) => (
             <li key={image.id} className={image.width > image.height ? "@min-[36rem]:col-span-2" : ""}>
               <Media
                 src={image.src}
+                srcSet={image.srcSet}
+                sizes="(min-width: 36rem) 50vw, 100vw"
                 alt={image.alt}
-                ratio={image.width / image.height}
+                /* A square stands beside an upright one, so it takes that shape and the row stays level. */
+                ratio={image.width === image.height ? "4/5" : image.width / image.height}
                 caption={image.caption}
-                onOpen={() => setOpen(FIRST_IN_SERIES + SERIES.length + i)}
+                onOpen={() => setOpen(FIRST_IN_SERIES + series.length + i)}
               />
             </li>
           ))}
@@ -186,7 +206,11 @@ export function CaseStudy() {
       <Section title="Next">
         <Card cover="inset" className="max-w-sm">
           <CardCover>
-            <ProjectCover name="landing" />
+            {nextPicture ? (
+              <img {...nextPicture} sizes="24rem" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
+            ) : (
+              <ProjectCover name="landing" />
+            )}
           </CardCover>
           <CardBody>
             <CardTitle>
@@ -199,15 +223,28 @@ export function CaseStudy() {
 
       <Lightbox
         label={PROJECT.name}
-        items={ALL}
+        items={all}
         index={open}
         onIndexChange={(i) => {
           setOpen(i);
           /* The carousel follows the lightbox through the series, so it is on the right slide when it closes. */
-          if (i !== null && i >= FIRST_IN_SERIES && i < FIRST_IN_SERIES + SERIES.length) setSlide(i - FIRST_IN_SERIES);
+          if (i !== null && i >= FIRST_IN_SERIES && i < FIRST_IN_SERIES + series.length) setSlide(i - FIRST_IN_SERIES);
         }}
         returnFocus={opener}
       />
     </article>
   );
+}
+
+export type CaseStudyProps = {
+  /** Your pictures, the first one large, each with its width and height. 16:9 ones make the series; the rest are details. */
+  pictures?: Photo[];
+  /** The next project's picture, on its card at the end. Without one the card shows a drawn cover. Matte names the next project in words alone. */
+  nextPicture?: { src: string; srcSet?: string; alt: string };
+};
+
+/** One project told as a page. */
+export function CaseStudy({ pictures, nextPicture }: CaseStudyProps) {
+  const Body = byWorld(useMaterial(), { press: CaseStudyPage, matte: CaseStudyMatteBody });
+  return <Body pictures={pictures} nextPicture={nextPicture} />;
 }

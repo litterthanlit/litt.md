@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   worlds: ["device"],
   verbs: ["select", "press", "watch"],
   summary:
-    "Inspect a chronological stream of agent reads, edits, verification runs and approval gates. Each event is a frame on a strip of tape between sprocket holes, and the strip runs past a fixed red read head: the frame under the head is the selected one. Its command, output and any pending gate sit under the deck, where a waiting write is approved with one key. Built for Device.",
+    "Inspect a chronological stream of agent reads, edits, verification runs and approval gates. Each event is a frame on a strip of tape between sprocket holes, and the strip runs past a fixed red read head: the frame under the head is the selected one. What it is doing is said under the deck, where a waiting write is approved with one key and a finished event opens its output. Built for Device.",
   tiers: ["instant"],
   mechanism:
     "The tape is a single-tab-stop listbox using aria-activedescendant. A step slides the strip one frame under the head on the responsive curve, only for a hand and never under reduced motion. Verbs and statuses stay in All Geist while commands, paths and log lines render in Geist Mono.",
@@ -35,11 +35,11 @@ export const docs: PageDocs = {
   keyboard: [
     [["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], "Advances or rewinds the tape one frame under the read head."],
     [["Home", "End"], "Jumps to the first or last event in the filtered list."],
-    [["Enter", "Space"], "Toggles the inline monospace receipt pane for the selected event."],
+    [["Enter", "Space"], "Shows or hides the selected event's output."],
   ],
   a11y: [
     "Native listbox with aria-activedescendant keeps the entire stream to one Tab stop.",
-    "Every event state is printed in words alongside its tiny recessed hardware lamp—never color alone.",
+    "Every event state is a shaped mark and a word, never colour alone.",
     "Filter switches, row changes, and gate approvals announce politely in a live status region.",
   ],
 };
@@ -51,8 +51,6 @@ const BUILD_FEED: EventTapeEntry[] = [
     verb: "Ran",
     target: "node skills/matter-ui/scripts/check.mjs",
     status: "done",
-    duration: "1.1s",
-    timecode: "01M 02S 14F",
     output: ["414 dark declarations match", "1,770 contrast pairs pass"],
   },
   {
@@ -61,8 +59,6 @@ const BUILD_FEED: EventTapeEntry[] = [
     verb: "Edited",
     target: "gallery/src/components/audio-player.tsx",
     status: "done",
-    duration: "0.4s",
-    timecode: "01M 06S 21F",
     output: ["+ AudioPlayer with 1:1 pointer scrubbing", "+ timecode readout"],
   },
   {
@@ -71,8 +67,6 @@ const BUILD_FEED: EventTapeEntry[] = [
     verb: "Ran",
     target: "npm run build",
     status: "done",
-    duration: "19.8s",
-    timecode: "01M 26S 19F",
     output: ["1,598 modules transformed", "dist/ built with 0 warnings"],
   },
 ];
@@ -82,7 +76,7 @@ function LiveTapeDemo() {
 }
 
 function CompactTileDemo() {
-  return <EventTape title="Event tape" defaultSelectedId="e3" defaultExpanded={false} />;
+  return <EventTape title="Event tape" defaultSelectedId="e3" />;
 }
 
 function CleanBuildDemo() {
@@ -113,6 +107,7 @@ export default function EventTapePage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="EventTape"
         component={EventTape}
         props={{ title: "Event tape", defaultSelectedId: "e3", defaultExpanded: true }}

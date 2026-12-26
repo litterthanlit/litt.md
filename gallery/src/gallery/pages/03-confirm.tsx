@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { Button } from "@/components/button";
 import { Confirm } from "@/components/confirm";
 import { useMaterial, useMotionDial } from "@/motion";
-import { Page, Stage, TryIt, type PageDocs, type PageMeta, type PageStudy } from "../kit";
+import { Page, Stage, TryIt, useReplay, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
 export const meta: PageMeta = {
   id: "confirm",
@@ -29,12 +29,15 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["confirm"],
   exports: ["Confirm"],
-  usage: `import { Confirm } from "@/components/confirm";
+  usage: `import { useState } from "react";
+import { Confirm } from "@/components/confirm";
 
-<Confirm label="Slide to publish Atelier Nord" onConfirm={() => publish("atelier-nord")} />
+const [published, setPublished] = useState(false);
 
-// Hold the button until it fills, on a desktop.
-<Confirm method="hold" label="Hold to cancel the Studio plan" onConfirm={…} />`,
+<Confirm label="Slide to publish Atelier Nord" onConfirm={() => setPublished(true)} />
+<p className="text-small text-fg-muted">{published ? "Published." : "Not published yet."}</p>
+
+// method="hold" is a button you hold until it fills, on a desktop.`,
   use: [
     "A weighty action, on a screen people use with a finger: publishing to a client's live domain, sending a letter, accepting a quote, cancelling a plan, updating firmware.",
     "A confirmation inside a sheet or a card, where a second dialog would stack one surface on another.",
@@ -132,6 +135,12 @@ export const study: PageStudy = {
     ),
   },
   partsByWorld: {
+    press: [
+      { name: "The block", selector: "[data-no-drag]" },
+      { name: "The slot", selector: "[data-no-drag] > span:first-child > span:nth-child(3)" },
+      { name: "The words", selector: "[data-no-drag] > span:nth-child(2) > span" },
+      { name: "The key and its grip", selector: "[data-no-drag] > button > span > span:nth-child(2)" },
+    ],
     matte: [
       { name: "The tray", selector: "[data-no-drag]" },
       { name: "The words", selector: "[data-no-drag] > span:nth-child(2)" },
@@ -180,6 +189,35 @@ function Status({ children }: { children: string }) {
   );
 }
 
+/** The track alone. What it did is said to a screen reader; on screen the track says it. */
+function Alone({ label }: { label: ComponentProps<typeof Confirm>["label"] }) {
+  const [said, setSaid] = useState("");
+  return (
+    <div className="w-full max-w-sm">
+      <Confirm label={label} onConfirm={() => setSaid("Done.")} />
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+    </div>
+  );
+}
+
+function SlidePublishDemo() {
+  return <Alone label={["Slide to publish Kiln", "Kiln is live"]} />;
+}
+
+function SlideSiteDemo() {
+  return <Alone label="Slide to publish to marlowlabs.com" />;
+}
+
+function SlideLetterDemo() {
+  return <Alone label="Slide to send issue 14" />;
+}
+
+function SlideFirmwareDemo() {
+  return <Alone label="Slide to update to 2.4.1" />;
+}
+
 function PublishProjectDemo() {
   const [round, setRound] = useState(0);
   const [said, setSaid] = useState("");
@@ -191,8 +229,8 @@ function PublishProjectDemo() {
       </div>
       <Confirm
         key={round}
-        label="Slide to publish Atelier Nord"
-        onConfirm={() => setSaid("onConfirm ran: publishing atelier-nord")}
+        label={["Slide to publish Atelier Nord", "Atelier Nord is live"]}
+        onConfirm={() => setSaid("Publishing atelier-nord.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -236,8 +274,36 @@ function PublishSiteDemo({ method = "slide" }: { method?: "slide" | "hold" }) {
         key={round}
         method={method}
         label={method === "hold" ? "Hold to publish to marlowlabs.com" : PUBLISH}
-        onConfirm={() => setSaid("onConfirm ran: publishing marlowlabs.com")}
+        onConfirm={() => setSaid("Publishing marlowlabs.com.")}
       />
+      <div className="flex items-center justify-between gap-4">
+        <Status>{said}</Status>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!said}
+          onClick={() => {
+            setRound((r) => r + 1);
+            setSaid("");
+          }}
+        >
+          Reset
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function DeleteDemo() {
+  const [round, setRound] = useState(0);
+  const [said, setSaid] = useState("");
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <div className="grid gap-1">
+        <p className="text-body font-title text-fg">Delete the old Kiln site</p>
+        <p className="text-small text-fg-muted">Its 12 pages and their files go for good.</p>
+      </div>
+      <Confirm key={round} danger label="Slide to delete Kiln" onConfirm={() => setSaid("Kiln deleted.")} />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
         <Button
@@ -274,7 +340,7 @@ function FirmwareDemo() {
       <Confirm
         key={round}
         label="Slide to update the firmware to 2.4.1"
-        onConfirm={() => setSaid("onConfirm ran: updating to 2.4.1")}
+        onConfirm={() => setSaid("Updating to 2.4.1.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -317,7 +383,7 @@ function SendLetterDemo() {
       <Confirm
         key={round}
         label="Slide to send issue 14"
-        onConfirm={() => setSaid("onConfirm ran: sending issue-14")}
+        onConfirm={() => setSaid("Sending issue 14.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -350,7 +416,7 @@ function HoldDemo() {
         key={round}
         method="hold"
         label="Hold to accept the quote"
-        onConfirm={() => setSaid("onConfirm ran: accepting the quote")}
+        onConfirm={() => setSaid("Accepting the quote.")}
       />
       <div className="flex items-center justify-between gap-4">
         <Status>{said}</Status>
@@ -371,52 +437,85 @@ function HoldDemo() {
 }
 
 export default function ConfirmPage() {
-  const tried = useMaterial() === "matte" ? PUBLISH : "Slide to publish Atelier Nord";
+  const [round, reset] = useReplay();
+  const matte = useMaterial() === "matte";
+  const tried = matte ? PUBLISH : "Slide to publish Atelier Nord";
   return (
     <Page meta={meta} docs={docs} study={study}>
       <Stage
         title="Publish a site"
         tier="responsive"
-        align="start"
-        code="PublishProjectDemo"
+        code="SlidePublishDemo"
+        onReplay={reset}
+        replayLabel="Reset"
         caption="Drag the thumb. It follows the pointer one to one and the words fade as it goes; the part it has passed is not drawn, the thumb says it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the thumb stays there with a check, the track says Done, and onConfirm runs once. Tab to the thumb and press the right arrow or End to confirm by key; a mouse click alone does nothing."
         byWorld={{
-          matte: {
-            demo: <PublishSiteDemo />,
-            title: "Publish a site",
-            code: "PublishSiteDemo",
+          press: {
+            demo: <SlidePublishDemo key={round} />,
             caption:
-              "Drag the slab. It follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it rests there with a check, the words say Done, and onConfirm runs once. Tab to the slab and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
+              "Drag the key. It follows the pointer one to one and comes down as the slot gets deeper, and the words stay clear of it. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and the whole block is one key down that says what happened, and onConfirm runs once. Tab to the key and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
           },
-          flat: { demo: <SendLetterDemo />, title: "Send a letter", code: "SendLetterDemo" },
+          matte: {
+            demo: <SlideSiteDemo key={round} />,
+            title: "Publish a site",
+            code: "SlideSiteDemo",
+            caption:
+              "Drag the slab. It follows the pointer one to one and passes under the words, so you can read them the whole way. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it rests there with a check, the words say Done, and onConfirm runs once. Tab to the slab and press the right arrow or End to confirm by key; a mouse click alone does nothing.",
+          },
+          flat: { demo: <SlideLetterDemo key={round} />, title: "Send a letter", code: "SlideLetterDemo" },
           device: {
-            demo: <FirmwareDemo />,
+            demo: <SlideFirmwareDemo key={round} />,
             title: "Update the firmware",
-            code: "FirmwareDemo",
+            code: "SlideFirmwareDemo",
             caption:
               "Updating a recorder's firmware takes a slide, not a press. Drag the cap: it follows the pointer one to one and the words fade as it goes. Let go before the end and it springs back on the responsive tier, with no bounce. Reach the end and it stays there with a check, and onConfirm runs once. Tab to the cap and press Enter to confirm by key; a mouse click alone does nothing.",
           },
         }}
       >
-        <PublishProjectDemo />
+        <SlidePublishDemo key={round} />
       </Stage>
 
+      <Stage
+        title="With what it does"
+        tier="responsive"
+        code="PublishProjectDemo"
+        byWorld={{
+          matte: { demo: <PublishSiteDemo />, code: "PublishSiteDemo" },
+          flat: { demo: <SendLetterDemo />, code: "SendLetterDemo" },
+          device: { demo: <FirmwareDemo />, code: "FirmwareDemo" },
+        }}
+        caption="Where the track's words are not enough, say what follows above it."
+      >
+        <PublishProjectDemo />
+      </Stage>
 
       <Stage
         title="Disabled"
         tier="responsive"
-        align="start"
         code="PublishDemo"
         caption="It is 44 tall, and grows to 56 on a coarse pointer, because a finger does the sliding. Disabled is flat, skipped by Tab and ignores the pointer; its words stay readable, because they still say what it would do."
-        byWorld={{ device: { demo: <SendTakesDemo />, code: "SendTakesDemo" } }}
+        byWorld={{
+          press: { demo: <PublishDemo />, caption: "Disabled is flat, skipped by Tab and ignores the pointer. Its words stay readable, because they still say what it would do." },
+          device: { demo: <SendTakesDemo />, code: "SendTakesDemo" },
+        }}
       >
         <PublishDemo />
       </Stage>
 
+      {matte && (
+        <Stage
+          title="Delete"
+          tier="responsive"
+          code="DeleteDemo"
+          caption="A slide that deletes says so with danger: the slab is red and pulls the red across the track, and the words over it turn white, so they read the whole way. Every other slide stays as it was."
+        >
+          <DeleteDemo />
+        </Stage>
+      )}
+
       <Stage
         title="Hold to confirm"
         tier="responsive"
-        align="start"
         code="HoldDemo"
         byWorld={{ matte: { demo: <HoldPublishDemo />, code: "HoldPublishDemo" } }}
         caption="method=&quot;hold&quot; swaps the track for a button. Press and hold it, with a mouse, a finger, or Space or Enter: the ink fills it from the left, its words turning to paper as it passes. Let go early and the ink runs back, with nothing changed. Full, it confirms once and says Done. Under reduced motion a single press confirms."
@@ -424,7 +523,7 @@ export default function ConfirmPage() {
         <HoldDemo />
       </Stage>
 
-      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={["label", "method", "disabled"]} />
+      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={[{ name: "label", type: "text" }, "method", "disabled"]} />
     </Page>
   );
 }

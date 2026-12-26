@@ -10,12 +10,14 @@
  * - Semantics: a group named "Run". The fold is a button with `aria-expanded` controlling the steps list. The state
  *   is said in a polite status when it changes.
  */
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Button } from "@/components/button";
 import { ChevronRightIcon } from "@/components/icons";
 import type { CrewState } from "@/components/agent-crew";
+import type { AgentId } from "@/components/agent-mark";
 import { byWorld, useMaterial } from "@/motion";
 import { RunFlatBody } from "@/worlds/flat/run";
+import { RunMatteBody } from "@/worlds/matte/run";
 import { RunDeviceBody } from "@/worlds/device/run";
 import { RunPlainBody } from "@/worlds/plain/run";
 
@@ -42,12 +44,18 @@ export type RunProps = {
   elapsed?: number;
   /** Called by Stop and by Escape while it works. Leave it out and there is no Stop. */
   onStop?: () => void;
+  /** Called by Try again on a failed run. Matte shows it, beside why it failed: pass the why as `answer`. Leave it out and there is no Try again. */
+  onRetry?: () => void;
+  /** What the run is for, such as "Fix checkout retry". Press heads the card with it and keeps Stop on its line; without one it says "Run". */
+  title?: string;
+  /** Who is running it. Depth shows its own mark and name beside what it is doing; other worlds leave it out. */
+  agent?: AgentId;
   className?: string;
 };
 
 /** What a world's body gets: the props, and the run read once. */
 export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
-  Pick<RunProps, "answer" | "onStop" | "className"> & {
+  Pick<RunProps, "answer" | "onStop" | "onRetry" | "title" | "agent" | "className"> & {
     /** The state in a word: "Working", "Didn't finish". */
     word: string;
     /** "4 steps · 1m 12s". */
@@ -62,6 +70,8 @@ export type RunBodyProps = Required<Pick<RunProps, "steps" | "state">> &
     onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
     /** The polite status: what the state became. */
     said: string;
+    /** Put on the body's root, so focus has somewhere to go when Stop leaves. */
+    rootRef: RefObject<HTMLDivElement | null>;
   };
 
 const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", waiting: "Needs you", done: "Done", stopped: "Stopped", failed: "Didn't finish" };
@@ -69,13 +79,13 @@ const WORD: Record<RunState, string> = { queued: "Queued", working: "Working", w
 const took = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s)}s`);
 
 /** One agent's run: the answer, and its steps folded into one line. */
-export function Run({ steps, answer, state, elapsed, onStop, className = "" }: RunProps) {
+export function Run({ steps, answer, state, elapsed, onStop, onRetry, title, agent, className = "" }: RunProps) {
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState("");
   const last = useRef(state);
   const listId = useId();
   const working = state === "working";
-  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, device: RunDeviceBody, plain: RunPlainBody });
+  const Body = byWorld(useMaterial(), { press: RunPressBody, flat: RunFlatBody, matte: RunMatteBody, device: RunDeviceBody, plain: RunPlainBody });
 
   useEffect(() => {
     if (last.current === state) return;
@@ -84,19 +94,49 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
   }, [state]);
 
   const fold = `${steps.length} ${steps.length === 1 ? "step" : "steps"}${elapsed === undefined ? "" : ` · ${took(elapsed)}`}`;
+  /* Stop leaves with the work. If it, or the run, held focus, the steps line takes it, or the run itself: never the page. */
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stopped = useRef(false);
+  const stop =
+    onStop &&
+    (() => {
+      stopped.current = !!rootRef.current?.contains(document.activeElement);
+      onStop();
+    });
+  /* Try again leaves the same way, once the run is no longer failed. */
+  const retried = useRef(false);
+  const retry =
+    onRetry &&
+    (() => {
+      retried.current = !!rootRef.current?.contains(document.activeElement);
+      onRetry();
+    });
+  useEffect(() => {
+    const left = (stopped.current && !working) || (retried.current && state !== "failed");
+    if (!left) return;
+    stopped.current = retried.current = false;
+    const root = rootRef.current;
+    if (!root || (document.activeElement && document.activeElement !== document.body)) return;
+    const fold = root.querySelector<HTMLElement>("button[aria-expanded]");
+    if (!fold) root.tabIndex = -1;
+    (fold ?? root).focus({ preventScroll: true });
+  });
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== "Escape" || !working) return;
     e.preventDefault();
     e.stopPropagation();
-    onStop?.();
+    stop?.();
   };
 
   return (
     <Body
+      agent={agent}
       steps={steps}
       answer={answer}
       state={state}
-      onStop={working ? onStop : undefined}
+      onStop={working ? stop : undefined}
+      onRetry={state === "failed" ? retry : undefined}
+      title={title}
       className={className}
       word={WORD[state]}
       fold={fold}
@@ -105,21 +145,32 @@ export function Run({ steps, answer, state, elapsed, onStop, className = "" }: R
       listId={listId}
       onKeyDown={onKeyDown}
       said={said}
+      rootRef={rootRef}
     />
   );
 }
 
 /** Press: a raised card with its state, the steps folded under one line, and the answer. */
-function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
+function RunPressBody({ steps, answer, state, title, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
+  /* Rack, Heat and Matte share this card and keep "Run" with Stop beside the steps. */
+  const press = useMaterial() === "press";
+  const stopKey = onStop && (
+    <Button size="sm" variant="secondary" type="button" aria-keyshortcuts="Escape" onClick={onStop}>
+      Stop
+    </Button>
+  );
   return (
-    <div role="group" aria-label="Run" data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
-      <div className="flex min-w-0 items-baseline justify-between gap-3">
-        <p className="m-0 min-w-0 truncate text-body font-title">Run</p>
-        <p className="m-0 shrink-0 text-small text-fg-muted">{word}</p>
+    <div ref={rootRef} role="group" aria-label="Run" data-body="press" data-state={state} onKeyDown={onKeyDown} className={"matter-raised grid w-full max-w-md min-w-0 gap-3 p-4 text-fg " + className}>
+      <div className={"flex min-w-0 justify-between gap-3 " + (press ? "items-center" : "items-baseline")}>
+        <p className="m-0 min-w-0 truncate text-body font-title">{(press && title) || "Run"}</p>
+        <div className="flex shrink-0 items-center gap-3">
+          <p className="m-0 shrink-0 text-small text-fg-muted">{word}</p>
+          {press && stopKey}
+        </div>
       </div>
 
-      {(steps.length > 0 || onStop) && (
-        <div className="flex min-h-8 items-center justify-between gap-3">
+      {(steps.length > 0 || (!press && onStop)) && (
+        <div className={"flex items-center justify-between gap-3 " + (press ? "min-h-6" : "min-h-8")}>
           {steps.length > 0 ? (
             <button
               type="button"
@@ -134,11 +185,7 @@ function RunPressBody({ steps, answer, state, word, fold, open, toggle, listId, 
           ) : (
             <span />
           )}
-          {onStop && (
-            <Button size="sm" variant="secondary" type="button" aria-keyshortcuts="Escape" onClick={onStop}>
-              Stop
-            </Button>
-          )}
+          {!press && stopKey}
         </div>
       )}
 

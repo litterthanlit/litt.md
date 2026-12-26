@@ -17,8 +17,8 @@
  *   Progress is what is still going.
  * - Rest: nothing, until work starts.
  * - Forced colors drops the walls and the floor, so the slot gets a real border and the fill takes CanvasText.
- * - Device (worlds/device/progress.tsx): the same work as tape between two reels in a window. It takes the
- *   same props and leaves the same way.
+ * - Device (worlds/device/progress.tsx): the same work as one thin tape with a red head, or, `large`, as tape between
+ *   two reels in a window. It takes the same props and leaves the same way.
  * - Accessibility: role="progressbar", named by the label, with aria-valuenow while the value is known and the reading
  *   as aria-valuetext. The end is said once in a polite status ("Importing pages: done."), so a long wait need not be
  *   watched, and it stays mounted after the row has left.
@@ -27,6 +27,8 @@ import { Children, isValidElement, useEffect, useId, useState, type ReactNode } 
 import { AnimatePresence, motion } from "motion/react";
 import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { ProgressDeviceBody } from "@/worlds/device/progress";
+import { progressRackRail } from "@/worlds/rack/progress";
+import { ProgressHeatBody } from "@/worlds/heat/progress";
 
 export type ProgressProps = {
   /** What is in progress, in words that say what is happening: "Uploading brief.pdf", "Preparing export". It is also the bar's name. */
@@ -39,6 +41,8 @@ export type ProgressProps = {
   format?: (value: number, max: number) => string;
   /** Extra classes for the row, such as a width. */
   className?: string;
+  /** For the one piece of work a screen is about: Device draws its two tape reels instead of the thin tape. Other worlds draw the same bar. */
+  large?: boolean;
 };
 
 /** What a body draws: the contract resolves the value, the reading and the end once. */
@@ -53,6 +57,7 @@ export type ProgressBodyProps = {
   /** The reading in words or figures: the percent, the formatted value, or "Done". Empty while unknown. */
   reading: string;
   done: boolean;
+  large?: boolean;
 };
 
 /**
@@ -79,8 +84,8 @@ function textOf(node: ReactNode): string {
 const DONE_MS = 1400;
 
 /** How far along the work is: a thin bar that fills as the value grows or moves while it is not known, then Done in words and the row goes. */
-export function Progress({ label, value, max = 100, format, className = "" }: ProgressProps) {
-  const Body = byWorld(useMaterial(), { press: ProgressBarBody, device: ProgressDeviceBody });
+export function Progress({ label, value, max = 100, format, className = "", large }: ProgressProps) {
+  const Body = byWorld(useMaterial(), { press: ProgressBarBody, device: ProgressDeviceBody, heat: ProgressHeatBody });
   const exit = useTransition("responsive");
   const known = value !== undefined;
   const share = known && max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
@@ -108,7 +113,7 @@ export function Progress({ label, value, max = 100, format, className = "" }: Pr
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: exit }}
           >
-            <Body label={label} max={max} share={share} known={known} reading={reading} done={done} />
+            <Body label={label} max={max} share={share} known={known} reading={reading} done={done} large={large} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -126,9 +131,10 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
   const sweep = useTransition("responsive");
   const material = useMaterial();
   const isDepth = material === "flat";
+  const rail = byWorld<{ track: string; fill: string } | null>(material, { press: null, rack: progressRackRail });
   const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
-  /* One series is the data colour, and the ink in Rack, where yellow leads and blue would read as the accent (SKILL.md, Rack yellow). */
-  const fill = material === "rack" ? "bg-fg" : "bg-data-blue";
+  /* One series is the data colour, and grey in Rack, where yellow leads and blue would read as the accent (SKILL.md, Rack yellow). */
+  const fill = rail ? rail.fill : "bg-data-blue";
 
   return (
     <div data-body={material} className="grid min-w-0 grid-cols-1 gap-2 pt-px pb-px">
@@ -145,14 +151,15 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
         aria-valuemax={max}
         aria-valuenow={known ? Math.round(share * max) : undefined}
         aria-valuetext={reading || undefined}
-        className={"relative h-1.5 overflow-hidden rounded-control forced-colors:border " + slot}
+        className={"relative overflow-hidden forced-colors:border " + (rail ? rail.track : "h-1.5 rounded-control " + slot)}
       >
         {known ? (
           /* A full-width band scaled from the left: only a transform changes as the value grows. */
           <div
             data-progress-fill=""
             className={"h-full w-full origin-left transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
-            style={{ transform: `scaleX(${share})` }}
+            /* Rack slides the band in, so its end line keeps its 2px. */
+            style={{ transform: rail ? `translateX(${(share - 1) * 100}%)` : `scaleX(${share})` }}
           />
         ) : (
           /* Not known yet: a short band travels the floor. Standing at the start under reduced motion. */
@@ -164,7 +171,7 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
             transition={reduced ? sweep : { ...sweep, repeat: Infinity, repeatType: "reverse" }} /* matter-allow: anatomies.md, Progress: with no number the bar moves while the work runs, and it ends when value arrives */
           />
         )}
-        {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
+        {!isDepth && <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-control in-[[data-material=rack]]:rounded-none shadow-(--slot-shade) in-[[data-material=matte]]:shadow-none" />}
       </div>
     </div>
   );

@@ -13,7 +13,7 @@
  *   says what a move or a rewind did. Silent and still at rest (R4).
  */
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { useMotionDial } from "@/motion";
+import { lastInput, useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { CHECKPOINTS, VERB, turnsIn, type CheckpointsProps } from "@/components/checkpoints";
 
@@ -43,6 +43,8 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
   const undone = n - head;
   const at = (i: number) => checkpoints[i];
 
+  const list = useRef<HTMLDivElement>(null);
+
   const move = (to: number) => {
     const i = Math.min(n - 1, Math.max(0, to));
     setPick(i);
@@ -56,6 +58,8 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
     if (!undoing) return;
     play("key-down");
     setHead(pick + 1);
+    /* Rewind goes disabled under the hand, and Redo leaves: the turns take the focus. */
+    list.current?.focus({ preventScroll: true });
     setLive(`Rewound ${turnsIn(undoing)}.`);
     onRewind?.(undoing);
   };
@@ -64,6 +68,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
     if (!undone) return;
     play("key-down");
     setHead(n);
+    list.current?.focus({ preventScroll: true });
     setPick(n - 1);
     setLive(`Redid ${turnsIn(undone)}.`);
     onRedo?.(undone);
@@ -86,7 +91,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
   };
 
   const pct = (i: number) => (n <= 1 ? 50 : ((i + 0.5) / n) * 100);
-  const slide = reduced ? "none" : "transform var(--dur-instant) var(--ease-matter)";
+  const slide = reduced || lastInput() === "keyboard" ? "none" : "transform var(--dur-instant) var(--ease-matter)";
 
   return (
     <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
@@ -123,6 +128,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
       </div>
 
       <div
+        ref={list}
         role="listbox"
         tabIndex={0}
         aria-labelledby={`${uid}-title`}

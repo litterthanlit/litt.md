@@ -9,7 +9,8 @@
  *   inside the field, in the subtle ink, drawn aria-hidden and said in aria-valuetext.
  * - Out of range says the limit in words on the note line under the field ("Up to 64 GB", "At least 1 seat"), with
  *   the danger mark, and keeps what you typed until you leave the field; then the number is kept between min and max.
- *   The note is also said once in a polite status. A value that a parent holds out of range says the same.
+ *   The note is also said once in a polite status. A value that a parent holds out of range says the same. While you
+ *   type it waits for a pause, so "1" on the way to "12" is not told off.
  * - Typing is free: what is typed is read when the field is left or Enter is pressed, in the page's locale (group
  *   separators, a comma decimal). Then it is kept in range and put on the step. Text that is not a number goes back to
  *   the last value. Empty is allowed unless `required`, and gives null. A step with decimals shows them ("0.5" steps
@@ -31,11 +32,13 @@
  *   value and unit as aria-valuetext. The steppers are named "Decrease seats" and "Increase seats". The note is linked
  *   with aria-describedby and sets aria-invalid.
  */
-import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentProps,
+  type CSSProperties, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { animate } from "motion/react";
+import { NumberFieldPlainBody } from "@/worlds/plain/number-field";
 import { byWorld, useFun, useMaterial } from "@/motion";
-import { MinusIcon, PlusIcon } from "@/components/icons";
-import { FieldFrame } from "@/components/input";
+import { MinusIcon, PlusIcon, XCircleIcon } from "@/components/icons";
+import { FieldErrorWords, FieldFrame, selectOnEnter } from "@/components/input";
 import { NumberFieldDeviceBody } from "@/worlds/device/number-field";
 import { NumberFieldFlatBody } from "@/worlds/flat/number-field";
 import { NumberFieldRackBody } from "@/worlds/rack/number-field";
@@ -43,7 +46,7 @@ import { NumberFieldHeatBody } from "@/worlds/heat/number-field";
 
 /* The Input's cut (floor, line, shade), on a wrapper that holds the text and the steppers. The ring follows the text only. */
 const FIELD =
-  "relative flex w-full min-w-0 items-center rounded-control bg-field font-field font-normal text-field-ink " +
+  "matter-edge relative flex w-full min-w-0 items-center rounded-control bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)] " +
@@ -112,7 +115,7 @@ function PressBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, 
           ref={inputRef}
           {...input}
           className={
-            "h-full min-h-6 min-w-6 flex-1 bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
+            "h-full min-h-6 min-w-[calc(2ch+var(--control-pad-md))] max-w-full field-sizing-content not-supports-[field-sizing:content]:w-(--nf-w) bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
             "pointer-coarse:text-(length:--control-text-lg) " +
             sz.pad +
             " " +
@@ -139,6 +142,7 @@ function PressBody({ sz, invalid, disabled, unit, input, inputRef, minus, plus, 
 
 const HOLD_DELAY = 400; // ms before a held stepper starts repeating
 const HOLD_EVERY = 70; // ms between repeats
+const PAUSE = 900; // ms without a keystroke before a typed number hears its limit
 const KICK = 4; // fun mode: px a step starts the number from, the way it went
 
 /** The decimals a step has, so 0.1 + 0.2 lands on 0.3 and not 0.30000000000000004. */
@@ -264,12 +268,22 @@ export function NumberField({
   /* Out of range, said in words: what is being typed, else the value a parent holds. */
   const typed = draft !== null ? parse(draft) : value;
   const unitText = unit ? ` ${unit}` : "";
-  const note =
+  const limit =
     typeof typed === "number" && max !== undefined && typed > max
       ? `Up to ${show(max)}${unitText}`
       : typeof typed === "number" && min !== undefined && typed < min
         ? `At least ${show(min)}${unitText}`
         : null;
+
+  /* Only its first showing waits: once up, it follows the typing. */
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (draft === null || !limit) return setPaused(false);
+    if (paused) return;
+    const wait = window.setTimeout(() => setPaused(true), PAUSE);
+    return () => window.clearTimeout(wait);
+  }, [draft, limit, paused]);
+  const note = draft === null || paused ? limit : null;
 
   /* Fun mode: the number lands from the way it went. */
   const fun = useFun();
@@ -372,7 +386,8 @@ export function NumberField({
     };
   };
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody });
+  const material = useMaterial();
+  const Body = byWorld(material, { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody, plain: NumberFieldPlainBody });
   const valueText = value === null ? undefined : `${show(value)}${unitText}`;
   const invalid = !!note || !!ariaInvalid;
 
@@ -398,10 +413,16 @@ export function NumberField({
         "aria-invalid": invalid || undefined,
         "aria-describedby": [describedBy, note ? noteId : undefined].filter(Boolean).join(" ") || undefined,
         "aria-required": required || undefined,
+        /* The width for a body whose unit follows the number, where field-sizing is missing: tabular digits are 1ch. */
+        style: { "--nf-w": `calc(${Math.max(2, text.length)}ch + 2px + var(--control-pad-md))` } as CSSProperties,
         disabled,
         value: text,
         onChange: (e) => setDraft(e.target.value),
-        onBlur: commit,
+        ...selectOnEnter,
+        onBlur: (e) => {
+          selectOnEnter.onBlur(e);
+          commit();
+        },
         onKeyDown,
       }}
       minus={stepperProps(-1)}
@@ -424,8 +445,13 @@ export function NumberField({
         <div className="grid gap-2">
           {field}
           {note && (
-            <p id={noteId} className="text-small text-danger">
-              {note}
+            <p id={noteId} className={material === "press" ? "flex gap-2 text-small text-danger" : "text-small text-danger"}>
+              {material === "press" && (
+                <span aria-hidden="true" className="flex h-[1lh] shrink-0 items-center text-danger-mark">
+                  <XCircleIcon size={16} />
+                </span>
+              )}
+              <FieldErrorWords>{note}</FieldErrorWords>
             </p>
           )}
         </div>

@@ -24,26 +24,17 @@ export const docs: PageDocs = {
   exports: ["FileChanges"],
   usage: `import { useState } from "react";
 import { FileChanges, type FileChange, type FileDecision } from "@/components/file-changes";
-import { ToolCall } from "@/components/tool-call";
 
 // The decisions are yours: hold the changes in state and set each one's state in onDecide.
-const [changes, setChanges] = useState<FileChange[]>(turn.changes); // every state "pending" at first
-const decide = (ids: string[], decision: FileDecision) => {
+const [changes, setChanges] = useState<FileChange[]>([
+  { id: "layout", path: "src/app/layout.tsx", kind: "modified", added: 1, removed: 1, state: "pending", diff: "-import \\"./inter.css\\";\\n+import \\"./geist.css\\";" },
+  { id: "fonts", path: "src/app/geist.css", kind: "added", added: 12, removed: 0, state: "pending" },
+]);
+const decide = (ids: string[], decision: FileDecision) =>
   setChanges((all) => all.map((c) => (ids.includes(c.id) ? { ...c, state: decision } : c)));
-  decision === "kept" ? repo.keep(ids) : repo.revert(ids);
-};
 
 // The end of a turn: every file, Keep all and Undo all.
-<FileChanges changes={changes} onDecide={decide} />
-
-// An edit call: its one file as the call's children, no header (the call's row says the rest).
-<ToolCall action="Edited" target="src/styles/fonts.css" result="+2 −2">
-  <FileChanges changes={[fonts]} onDecide={decide} summary={false} />
-</ToolCall>
-
-// A review screen: diffs load when a row opens.
-<FileChanges changes={changes} onDecide={decide}
-  onOpenChange={(change, open) => open && !change.diff && loadDiff(change.id)} />`,
+<FileChanges changes={changes} onDecide={decide} />`,
   use: [
     "An agent changed files and the person should decide whether to keep them: a fix, a refactor, a migration. One row per file says what happened in words and figures, and Keep and Undo sit on the row.",
     "The end of a turn reviews every file. The header counts the files and the lines, says what is left to review, and offers Keep all and Undo all, which act on the files still pending only.",
@@ -63,9 +54,9 @@ const decide = (ids: string[], decision: FileDecision) => {
   ],
   a11y: [
     "The files are a list named by label (\"Files changed\"). Each row that opens is a button with aria-expanded, named in one run by the path, the kind, the lines and the decision: \"src/styles/type.css, renamed from src/styles/typography.css, 1 line added, 1 removed, kept\". While its diff is open it points to it with aria-controls.",
-    "Keep and Undo are named with the file (\"Keep src/styles/fonts.css\"), so a list of them reads apart. A row shows only the verbs that differ from its state, and each verb keeps its place.",
+    "Keep and Undo are named with the file (\"Keep src/app/layout.tsx\"), so a list of them reads apart. A row shows only the verbs that differ from its state, and each verb keeps its place.",
     "The signs are hidden from screen readers and the figures read as words. A decision is said in words, \"Kept\" or \"Undone\", never by color or a strikethrough.",
-    "One polite status says \"Kept src/styles/fonts.css\", \"Undid 3 files\" and \"All reviewed: 3 kept, 1 undone\" when the states change, whoever changed them. It never speaks on the first render.",
+    "One polite status says \"Kept src/app/layout.tsx\", \"Undid 3 files\" and \"All reviewed: 3 kept, 1 undone\" when the states change, whoever changed them. It never speaks on the first render.",
     "When the button you pressed had focus and goes, focus moves to the verb that replaces it, or to the header once Keep all and Undo all have gone, so a keyboard never falls back to the top of the page.",
     "Rows, verbs and the header's buttons are 44px on a finger. The diff fades in and travels a quarter of the travel token on the responsive tier, and appears at once under reduced motion.",
   ],
@@ -73,22 +64,23 @@ const decide = (ids: string[], decision: FileDecision) => {
 
 /* ---------------------------------------------------------------- data
 
-   Matter has fixed the Halo build, which failed on a font it could not resolve. Four files: the font imports, a test that
-   every font resolves, the old Inter styles gone, and the type styles renamed to point at the new imports. */
+   Matter has fixed the Halo build, which failed on a font it could not resolve. Four files: the layout's font import, a
+   test that every font resolves, the old Inter styles gone, and the type styles renamed and moved off Inter. */
 
-const FONTS_DIFF = `@@ -1,8 +1,8 @@
- @import "@fontsource/geist-sans/400.css";
- @import "@fontsource/geist-sans/500.css";
--@import "@fontsource/geist-mono/400.css";
-+@import "@fontsource-variable/geist-mono/index.css";
+const LAYOUT_DIFF = `@@ -1,9 +1,9 @@
+-import "@fontsource/inter/400.css";
++import { GeistSans } from "geist/font/sans";
+ import "./globals.css";
 
- :root {
-   --font-sans: "Geist", system-ui, sans-serif;
--  --font-mono: "Geist Mono", ui-monospace, monospace;
-+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
- }`;
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+-    <html lang="en" className="font-inter">
++    <html lang="en" className={GeistSans.className}>
+       <body>{children}</body>
+     </html>
+   );`;
 
-const TEST_DIFF = `@@ -0,0 +1,12 @@
+const TEST_DIFF = `@@ -0,0 +1,11 @@
 +import { createRequire } from "node:module";
 +import { describe, expect, it } from "vitest";
 +
@@ -96,34 +88,35 @@ const TEST_DIFF = `@@ -0,0 +1,12 @@
 +
 +describe("fonts", () => {
 +  it("resolves every font the site imports", () => {
-+    expect(() => require.resolve("@fontsource/geist-sans/400.css")).not.toThrow();
-+    expect(() => require.resolve("@fontsource/geist-sans/500.css")).not.toThrow();
-+    expect(() => require.resolve("@fontsource-variable/geist-mono/index.css")).not.toThrow();
++    expect(() => require.resolve("geist/font/sans")).not.toThrow();
++    expect(() => require.resolve("geist/font/mono")).not.toThrow();
 +  });
 +});`;
 
-const INTER_DIFF = `@@ -1,6 +0,0 @@
--@import "@fontsource/inter/400.css";
--@import "@fontsource/inter/600.css";
+const INTER_DIFF = `@@ -1,7 +0,0 @@
+-.font-inter {
+-  font-family: "Inter", system-ui, sans-serif;
+-}
 -
 -.legacy-copy {
 -  font-family: "Inter", system-ui, sans-serif;
 -}`;
 
-const TYPE_DIFF = `@@ -1,6 +1,6 @@
+const TYPE_DIFF = `@@ -1,7 +1,5 @@
 -@import "./inter.css";
-+@import "./fonts.css";
-
+-
  h1,
  h2,
  h3 {
-   font-family: var(--font-sans);`;
+-  font-family: "Inter", system-ui, sans-serif;
++  font-family: inherit;
+ }`;
 
-const FONTS: FileChange = { id: "fonts", path: "src/styles/fonts.css", kind: "modified", diff: FONTS_DIFF };
+const LAYOUT: FileChange = { id: "layout", path: "src/app/layout.tsx", kind: "modified", diff: LAYOUT_DIFF };
 
 const HALO: FileChange[] = [
-  FONTS,
-  { id: "test", path: "src/styles/fonts.test.ts", kind: "added", diff: TEST_DIFF },
+  LAYOUT,
+  { id: "test", path: "src/app/fonts.test.ts", kind: "added", diff: TEST_DIFF },
   { id: "inter", path: "src/styles/inter.css", kind: "deleted", diff: INTER_DIFF },
   { id: "type", path: "src/styles/type.css", kind: "renamed", from: "src/styles/typography.css", diff: TYPE_DIFF },
 ];
@@ -200,14 +193,23 @@ function useReview(start: FileChange[]) {
 
 /* ---------------------------------------------------------------- demos */
 
+function ChangesDemo() {
+  const [changes, decide] = useReview(HALO);
+  return (
+    <div className="w-full min-w-0 max-w-xl in-[[data-material=matte]]:grid in-[[data-material=matte]]:justify-items-center">
+      <FileChanges changes={changes} onDecide={decide} />
+    </div>
+  );
+}
+
 function TurnDemo() {
   const [changes, decide] = useReview(HALO);
   return (
     <div className="grid w-full min-w-0 max-w-xl gap-6">
       <div className="grid gap-3">
-        <p className="text-body text-fg-muted">
-          The build passes now. The mono font pointed at a package the site never installed, so I switched it to the variable one, added a test that every
-          font resolves, and folded the old Inter styles away.
+        <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">
+          The build passes now. The layout still imported Inter from a package the studio removed, so I moved it to Geist, added a test that every font
+          resolves, and cleared the old Inter styles away.
         </p>
         <FileChanges changes={changes} onDecide={decide} />
       </div>
@@ -217,11 +219,11 @@ function TurnDemo() {
 }
 
 function EditCallDemo() {
-  const [changes, decide] = useReview([FONTS]);
+  const [changes, decide] = useReview([LAYOUT]);
   return (
     <div className="grid w-full min-w-0 max-w-xl">
-      <ToolCall action="Read" target="src/styles/fonts.css" />
-      <ToolCall action="Edited" target="src/styles/fonts.css" result="+2 −2">
+      <ToolCall action="Read" target="src/app/layout.tsx" />
+      <ToolCall action="Edited" target="src/app/layout.tsx" result="+2 −2">
         <FileChanges changes={changes} onDecide={decide} summary={false} />
       </ToolCall>
       <ToolCall action="Ran" target="npm run build" result="Exit 0" />
@@ -284,12 +286,12 @@ function PhoneDemo() {
   const [changes, decide] = useReview(HALO);
   return (
     <div className="mx-auto w-full max-w-[22.375rem]">
-      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
+      <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=matte]]:bg-surface-1">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The Halo build is failing on a font. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=flat]]:shadow-none in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas in-[[data-material=matte]]:shadow-none">The Halo build is failing on a font. Can you fix it?</p>
             <div className="grid gap-3">
-              <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
+              <p className="text-body text-fg-muted in-[[data-material=matte]]:text-fg">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
             </div>
             <Composer placeholder="Message Matter" aria-label="Message Matter" className="w-full" />
@@ -429,6 +431,15 @@ const MIX_BUS: FileChange[] = [
   { id: "monitor", path: "presets/monitor.json", kind: "modified", added: 1, removed: 1 },
 ];
 
+function LavsChangesDemo() {
+  const [changes, decide] = useReview(LAVS);
+  return (
+    <div className="w-full min-w-0 max-w-xl">
+      <FileChanges changes={changes} onDecide={decide} />
+    </div>
+  );
+}
+
 function LavsTurnDemo() {
   const [changes, decide] = useReview(LAVS);
   return (
@@ -491,7 +502,7 @@ function LavsPhoneDemo() {
       <div className="rounded-surface bg-canvas p-4 outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0">
         <DeviceProvider mode="phone">
           <div className="grid gap-6">
-            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg">The lavs on card A keep clipping. Can you fix it?</p>
+            <p className="matter-raised ml-auto max-w-[85%] px-4 py-3 text-body text-fg in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=flat]]:shadow-none">The lavs on card A keep clipping. Can you fix it?</p>
             <div className="grid gap-3">
               <p className="text-body text-fg-muted">Fixed. Here is what I changed.</p>
               <FileChanges changes={changes} onDecide={decide} />
@@ -520,7 +531,7 @@ const OPEN_WATER_DIFF = `@@ -3,7 +3,7 @@
  for forty minutes before the light came.
 
 -![Open water](/photos/open-water.jpg)
-+![Deep blue water in long ripples](/pictures/open-water.jpg)
++![A teal sea with one cream wave across it](/pictures/open-water.jpg)
 
  Six pictures follow, one for each week of the series.`;
 
@@ -547,6 +558,15 @@ const SPRING: FileChange[] = [
   { id: "links", path: "old-links.txt", kind: "added", diff: LINKS_DIFF },
   { id: "soon", path: "posts/coming-soon.md", kind: "deleted", diff: OLD_DIFF },
 ];
+
+function PicturesChangesDemo() {
+  const [changes, decide] = useReview(SPRING);
+  return (
+    <div className="w-full min-w-0 max-w-xl">
+      <FileChanges changes={changes} onDecide={decide} />
+    </div>
+  );
+}
 
 function PicturesTurnDemo() {
   const [changes, decide] = useReview(SPRING);
@@ -580,31 +600,54 @@ export default function FileChangesPage() {
   return (
     <Page meta={meta} docs={docs} tile={<ReviewTile />} tileByWorld={{ device: <LavsReviewTile />, flat: <PicturesReviewTile />, matte: <PicturesReviewTile /> }}>
       <Stage
+        title="What changed"
+        tier="responsive"
+        size="lg"
+        code="ChangesDemo"
+        onReplay={resetTurn}
+        replayLabel="Reset"
+        byWorld={{
+          matte: {
+            demo: <ChangesDemo key={turnKey} />,
+            caption:
+              "Matter fixed the Halo build and lists what it changed: a row per file, its name in ink and its lines added and removed at the end. Point at a row to undo that file; press its name to read the diff. An undone file says so and offers Keep. Undo all and Keep all then say the rest, and act on the files still waiting only.",
+          },
+          flat: {
+            demo: <PicturesChangesDemo key={turnKey} />,
+            title: "Mended picture links",
+            code: "PicturesChangesDemo",
+            caption:
+              "Matter mended the spring series' pictures and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt.",
+          },
+          device: {
+            demo: <LavsChangesDemo key={turnKey} />,
+            code: "LavsChangesDemo",
+            caption:
+              "Matter stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Keep all is a key like the others.",
+          },
+        }}
+        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt."
+      >
+        <ChangesDemo key={turnKey} />
+      </Stage>
+
+      <Stage
         title="The end of a turn"
         tier="responsive"
         size="lg"
         align="start"
         code="TurnDemo"
-        onReplay={resetTurn}
-        replayLabel="Reset"
         byWorld={{
-          flat: {
-            demo: <PicturesTurnDemo key={turnKey} />,
-            title: "Mended picture links",
-            code: "PicturesTurnDemo",
-            caption:
-              "Matter mended the spring series' pictures and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt.",
-          },
+          flat: { demo: <PicturesTurnDemo />, code: "PicturesTurnDemo" },
           device: {
-            demo: <LavsTurnDemo key={turnKey} />,
+            demo: <LavsTurnDemo />,
             code: "LavsTurnDemo",
-            caption:
-              "Matter stopped the lavs clipping and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt. Send stays the view's primary key, so Keep all is a key like the others.",
+            caption: "In a turn the list sits under Matter's words and above the composer. Send stays the view's primary key, so Keep all is a key like the others.",
           },
         }}
-        caption="Matter fixed the Halo build and lists what it changed: one row per file with its kind and its lines added and removed. Press Keep or Undo on a row and it settles at once: the verbs give way to the word, the path steps back on the instant tier, and the count of what is left rolls down on the responsive tier. Keep all and Undo all then say the rest, and act on the files still pending only. When every file is decided the header becomes a receipt."
+        caption="In a turn the list sits under Matter's words and above the composer."
       >
-        <TurnDemo key={turnKey} />
+        <TurnDemo />
       </Stage>
 
       <Stage
@@ -639,6 +682,12 @@ export default function FileChangesPage() {
         size="lg"
         align="start"
         code="CrewSavedDemo"
+        byWorld={{
+          matte: {
+            demo: <CrewSavedDemo />,
+            caption: "Files a crew saved, before anyone keeps them. This host drops a file when it is undone and marks the rest kept, with a green check beside the word.",
+          },
+        }}
         caption="Files a crew saved, before anyone keeps them. This host drops a file when it is undone and marks the rest kept. In Depth the names stay in ink with Undo on hover; in Device the same files are rows to step through."
       >
         <CrewSavedDemo />
@@ -649,13 +698,19 @@ export default function FileChangesPage() {
         tier="instant"
         align="start"
         code="PhoneDemo"
-        byWorld={{ device: { demo: <LavsPhoneDemo />, code: "LavsPhoneDemo" } }}
+        byWorld={{
+          matte: {
+            demo: <PhoneDemo />,
+            caption: "In a phone-wide turn the folder is cut first and the file name never. On a finger Undo always shows, and the rows and the buttons are 44px.",
+          },
+          device: { demo: <LavsPhoneDemo />, code: "LavsPhoneDemo" },
+        }}
         caption="In a phone-wide turn the kind, the counts and the word drop to a second line under the path, and Keep all and Undo all sit under the header's words. The directory is cut first and the file name never. On a finger the rows, the verbs and the buttons are 44px, and a verb's tooltip opens on a press and hold."
       >
         <PhoneDemo />
       </Stage>
 
-      <TryIt of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
+      <TryIt lead={false} of="FileChanges" component={TryFileChanges} props={{ className: "w-full max-w-xl" }} controls={["summary"]} />
     </Page>
   );
 }

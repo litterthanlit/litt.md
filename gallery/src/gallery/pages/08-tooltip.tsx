@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { ArchiveIcon, CopyIcon, SettingsIcon, ShareIcon, TrashIcon } from "@/components/icons";
 import { Tooltip, TooltipProvider } from "@/components/tooltip";
@@ -23,20 +23,13 @@ export const docs: PageDocs = {
 import { CopyIcon } from "@/components/icons";
 import { Tooltip, TooltipProvider } from "@/components/tooltip";
 
-// Once, near the root of the app, so a neighbouring tooltip opens at once:
+// Mount TooltipProvider once, near the root of the app, so a neighbouring tooltip opens at once.
 <TooltipProvider>
-  <App />
-</TooltipProvider>
-
-// Anywhere inside it. content is one line, keys is its shortcut, and the child is one focusable element:
-<Tooltip content="Copy link" keys="⇧⌘C">
-  <Button variant="ghost" aria-label="Copy link" icon={<CopyIcon />} />
-</Tooltip>
-
-// Text that is cut off with an ellipsis gets its full words:
-<Tooltip content="atelier-nord-case-study-spring-2027-final-v3.pdf">
-  <button type="button" className="truncate">atelier-nord-case-study-spring-2027-final-v3.pdf</button>
-</Tooltip>`,
+  {/* content is one line, keys is its shortcut, and the child is one focusable element. */}
+  <Tooltip content="Copy link" keys="⇧⌘C">
+    <Button variant="ghost" aria-label="Copy link" icon={<CopyIcon />} />
+  </Tooltip>
+</TooltipProvider>`,
   use: [
     "An icon-only button needs a name people can see, such as Copy link or Archive project. Also give the button an aria-label, because the tooltip describes it but does not name it.",
     "Text that is cut off with an ellipsis. The tooltip finishes it.",
@@ -72,10 +65,31 @@ function Divider() {
   return <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />;
 }
 
+/* The demo toolbars' row: whatever is pressed says it ran underneath. */
+function Actions({ label, children }: { label: string; children: ReactNode }) {
+  const [last, setLast] = useState("");
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div
+        role="group"
+        aria-label={label}
+        className="flex flex-wrap items-center justify-center gap-1"
+        onClick={(e) => {
+          const name = (e.target as Element).closest("button")?.getAttribute("aria-label");
+          if (name) setLast(`${name} ran`);
+        }}
+      >
+        {children}
+      </div>
+      <p className="min-h-lh text-caption font-normal text-fg-subtle" role="status">{last}</p>
+    </div>
+  );
+}
+
 function Toolbar() {
   // Mount <TooltipProvider> once near the root, so the next tooltip opens at once while you sweep across.
   return (
-    <div role="group" aria-label="Project actions" className="flex flex-wrap items-center justify-center gap-1">
+    <Actions label="Project actions">
       <Tooltip content="Copy link" keys="⇧⌘C">
         <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy link" />
       </Tooltip>
@@ -93,7 +107,7 @@ function Toolbar() {
       <Tooltip content="Delete project" keys="⌫">
         <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete project" />
       </Tooltip>
-    </div>
+    </Actions>
   );
 }
 
@@ -128,7 +142,7 @@ function CutOff() {
     <div className="grid w-full max-w-60 grid-cols-[minmax(0,1fr)] gap-3">
       <Tooltip content={name}>
         <Button variant="ghost" className="min-w-0 max-w-full justify-start [&_span]:min-w-0">
-          <span className="block truncate">{name}</span>
+          <span className="-my-1 block truncate py-1">{name}</span>
         </Button>
       </Tooltip>
     </div>
@@ -139,7 +153,7 @@ function CutOff() {
 
 function TakeToolbar() {
   return (
-    <div role="group" aria-label="Take actions" className="flex flex-wrap items-center justify-center gap-1">
+    <Actions label="Take actions">
       <Tooltip content="Copy file name" keys="⇧⌘C">
         <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy file name" />
       </Tooltip>
@@ -157,7 +171,7 @@ function TakeToolbar() {
       <Tooltip content="Delete take" keys="⌫">
         <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete take" />
       </Tooltip>
-    </div>
+    </Actions>
   );
 }
 
@@ -167,7 +181,7 @@ function TakeCutOff() {
     <div className="grid w-full max-w-60 grid-cols-[minmax(0,1fr)] gap-3">
       <Tooltip content={name}>
         <Button variant="ghost" className="min-w-0 max-w-full justify-start [&_span]:min-w-0">
-          <span className="block truncate">{name}</span>
+          <span className="-my-1 block truncate py-1">{name}</span>
         </Button>
       </Tooltip>
     </div>
@@ -201,7 +215,7 @@ function TakePhoneDemo() {
 
 function PostToolbar() {
   return (
-    <div role="group" aria-label="Post actions" className="flex flex-wrap items-center justify-center gap-1">
+    <Actions label="Post actions">
       <Tooltip content="Copy link" keys="⇧⌘C">
         <Button icon={<CopyIcon />} variant="ghost" aria-label="Copy link" />
       </Tooltip>
@@ -219,7 +233,7 @@ function PostToolbar() {
       <Tooltip content="Delete post" keys="⌫">
         <Button icon={<TrashIcon />} variant="ghost" aria-label="Delete post" />
       </Tooltip>
-    </div>
+    </Actions>
   );
 }
 

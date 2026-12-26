@@ -29,11 +29,11 @@ import { Dialog } from "@/components/dialog";
 import { TextField } from "@/components/input";
 
 const [open, setOpen] = useState(false);
-
-// A delete that can't be undone asks for the thing's name. typed is state; empty it as the dialog opens.
+const [typed, setTyped] = useState("");
+// A delete that can't be undone asks for the thing's name.
 const ready = typed.trim().toLowerCase() === "checkout-service";
 
-<Button variant="danger" onClick={() => setOpen(true)}>Delete checkout-service</Button>
+<Button variant="danger" onClick={() => { setTyped(""); setOpen(true); }}>Delete checkout-service</Button>
 
 <Dialog
   open={open}
@@ -49,15 +49,9 @@ const ready = typed.trim().toLowerCase() === "checkout-service";
   }
 >
   This removes 3 deploys and their logs. You can't undo it.
-  <form id="delete-form" onSubmit={(e) => { e.preventDefault(); if (ready) { remove(); setOpen(false); } }}>
+  {/* The actions sit outside the form, so the submit names it with form="…". */}
+  <form id="delete-form" onSubmit={(e) => { e.preventDefault(); if (ready) setOpen(false); /* delete it here */ }}>
     <TextField id="delete-name" label="Type checkout-service to delete it" data-autofocus="" autoComplete="off" autoCapitalize="none" spellCheck={false} value={typed} onChange={(e) => setTyped(e.target.value)} />
-  </form>
-</Dialog>
-
-// A form is the body as it is. Link the submit to it with form="…", because the actions sit outside the form.
-<Dialog open={open} onOpenChange={setOpen} title="Rename project" actions={<Button variant="primary" type="submit" form="rename-form">Save name</Button>}>
-  <form id="rename-form" onSubmit={save}>
-    <TextField label="Project name" value={name} onChange={(e) => setName(e.target.value)} />
   </form>
 </Dialog>
 
@@ -104,9 +98,9 @@ const ready = typed.trim().toLowerCase() === "checkout-service";
 /** A trigger with a quiet status line under it, so each stage shows what the dialog did. */
 function Launcher({ children, status }: { children: ReactNode; status: string | null }) {
   return (
-    <div className="grid justify-items-center gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] justify-items-center gap-4">
       {children}
-      <p role="status" className="min-h-5 text-small text-fg-subtle">
+      <p role="status" className={status ? "text-small text-fg-subtle" : "sr-only"}>
         {status}
       </p>
     </div>
@@ -140,7 +134,7 @@ function PublishDemo() {
   const changeOpen = (o: boolean) => !busy && setOpen(o);
   return (
     <Launcher status={status}>
-      <Button onClick={() => changeOpen(true)}>Publish matterui.dev v3</Button>
+      <Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2" onClick={() => changeOpen(true)}>Publish matterui.dev v3</Button>
       <Dialog
         open={open}
         onOpenChange={changeOpen}
@@ -220,7 +214,7 @@ function InviteDemo() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
             error={error}
           />
@@ -383,7 +377,7 @@ function ClosedDialog({ disabled = false }: { disabled?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <Launcher status="Nothing published yet">
-      <Button disabled={disabled} onClick={() => setOpen(true)}>
+      <Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2" disabled={disabled} onClick={() => setOpen(true)}>
         Publish matterui.dev v3
       </Button>
       <Dialog
@@ -418,7 +412,7 @@ function ReplayDemo() {
   }, [reduced]);
   return (
     <Launcher status={null}>
-      <Button onClick={() => setOpen(true)}>Publish matterui.dev v3</Button>
+      <Button className="h-auto min-h-control-md max-w-full whitespace-normal py-2" onClick={() => setOpen(true)}>Publish matterui.dev v3</Button>
       <Dialog
         open={open}
         onOpenChange={setOpen}
@@ -559,7 +553,7 @@ function ShareTakeDemo() {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              if (error) setError(null);
+              if (error && EMAIL.test(e.target.value.trim())) setError(null);
             }}
             error={error}
           />

@@ -17,20 +17,18 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["token-input"],
   exports: ["TokenInput"],
-  usage: `import { TokenInput } from "@/components/token-input";
+  usage: `import { useState } from "react";
+import { TokenInput } from "@/components/token-input";
 
 // One check, used by the field and again when you send.
 const address = (v: string) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v) || \`\${v} is not a full address.\`;
 
 const [to, setTo] = useState(["ana@ink.studio"]);
-
-<TokenInput label="Send the report to" value={to} onValueChange={setTo} validate={address} />
-
 // A value that fails is still in \`to\`, so check before you send.
 const ready = to.length > 0 && to.every((v) => address(v) === true);
 
-// In a form, pass a name: one hidden input per value, so the form posts them all.
-<TokenInput name="tags" label="Project tags" defaultValue={["landing"]} max={5} />`,
+<TokenInput label="Send the report to" value={to} onValueChange={setTo} validate={address} />
+<p className="text-small text-fg-muted">{ready ? "Ready to send." : "Add a full address."}</p>`,
   use: [
     "A short list of short values someone types or pastes: recipients, tags, sender domains, allowed origins.",
     "Each value can be wrong on its own. Pass validate, and the one that fails is marked with what is wrong.",
@@ -64,10 +62,18 @@ const ready = to.length > 0 && to.every((v) => address(v) === true);
 const address = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || (v.endsWith("@") ? `${v} is missing a domain.` : `${v} is not a full address.`);
 
 function ReportDemo() {
-  const [to, setTo] = useState(["ana@ink.studio", "sam@ink.studio", "lee@north.co", "jo@north.co"]);
+  const [to, setTo] = useState(["ana@ink.studio", "sam@ink.studio"]);
   return (
     <div className="w-full max-w-sm">
       <TokenInput label="Send the report to" value={to} onValueChange={setTo} validate={address} />
+    </div>
+  );
+}
+
+function FoldedDemo() {
+  return (
+    <div className="w-full max-w-sm">
+      <TokenInput label="Copy in" defaultValue={["ana@ink.studio", "sam@ink.studio", "lee@north.co", "jo@north.co"]} validate={address} />
     </div>
   );
 }
@@ -96,24 +102,31 @@ export default function TokenInputPage() {
       <Stage
         title="Who the report goes to"
         tier="responsive"
-        align="start"
         code="ReportDemo"
-        caption="Four addresses, folded into words until you click in. Type an address and press Enter or a comma, or paste a list. Try ana@: it stays, marked, and the line says what is missing. Backspace in the empty field takes the last one back into the text."
+        caption="Type an address and press Enter or a comma, or paste a list. Try ana@: it stays, marked, and the line says what is missing. Backspace in the empty field takes the last one back into the text."
       >
         <ReportDemo />
       </Stage>
 
       <Stage
+        title="More than three"
+        tier="responsive"
+        code="FoldedDemo"
+        caption="Past three, the Tags fold into words while the field is left, with every value still read out. Click in and they come back."
+      >
+        <FoldedDemo />
+      </Stage>
+
+      <Stage
         title="Five at most"
         tier="responsive"
-        align="start"
         code="TagsDemo"
         caption="Tags for a project, in a form. At the fifth, adding stops and the line says so; removing one opens it again. Each tag posts under the same name."
       >
         <TagsDemo />
       </Stage>
 
-      <TryIt of="TokenInput" component={TokenInput} props={{ label: "Project tags", defaultValue: ["landing", "portfolio"] }} controls={["label", "max", "disabled"]} />
+      <TryIt of="TokenInput" component={TokenInput} props={{ label: "Project tags", defaultValue: ["landing", "portfolio"] }} controls={["label", "disabled"]} />
     </Page>
   );
 }

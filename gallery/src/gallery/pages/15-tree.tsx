@@ -29,10 +29,9 @@ const files: TreeNode[] = [
   { id: "package.json", label: "package.json" },
 ];
 
-<Tree label="Project files" items={files} defaultExpanded={["src", "src/components"]} onSelect={(id) => open(id)} />
+<Tree label="Project files" items={files} defaultExpanded={["src", "src/components"]} onSelect={(id) => console.log(id)} />
 
-// One kind of thing needs no icons.
-const pages: TreeNode[] = [{ id: "install", label: "Install", icon: null }];`,
+// One kind of thing needs no icons: give each item icon: null.`,
   use: [
     "A hierarchy people move through and open parts of: a project's files, a docs site's pages, nested folders of assets.",
     "A side panel that picks what the main area shows, such as the file a diff is about.",
@@ -115,7 +114,6 @@ export default function TreePage() {
       <Stage
         title="A project's files"
         tier="responsive"
-        align="start"
         code="FilesDemo"
         caption="Press a folder to open it, and a file to choose it. Tab in and try the arrows: right opens and goes in, left closes and goes out. Type a letter to jump to a name. A file's size shows when you reach for its row."
       >

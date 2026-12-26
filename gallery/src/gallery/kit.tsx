@@ -1,23 +1,26 @@
 /**
  * A part's page is one layout in every world: its name and one sentence, the live part, Install, when to use it and
- * when not, props, then the rest one link away (jump-row.tsx). Variants and Try it sit under the lead stage, closed.
+ * when not, props, then the rest one link away (jump-row.tsx). The lead stage holds the knobs where a page has a TryIt, or a Try it button that opens them (Button); Variants sit under it, closed.
  * A page's stage or tile can draw a different demo per world (`byWorld` on Stage, `tileByWorld` on Page): the same
  * component and contract props in the world's words; a world without one draws the shared demo.
  * Text spacing follows foundations.md (Type, Text spacing).
  */
-import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
-import { DeviceProvider, StillMotion, useFun, type Tier } from "@/motion";
+import { Children, cloneElement, createContext, Fragment, isValidElement, lazy, Suspense, useContext, useEffect, useId, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { DeviceProvider, StillMotion, useFun, useMaterial, useMotionDial, type Tier } from "@/motion";
 import { Button } from "@/components/button";
 import { Framed } from "@/components/framed";
 import { ChevronDownIcon, ExpandIcon, SparkleIcon, StatusDot } from "@/components/icons";
 import type { Material } from "./look";
-import { takeAddress } from "./route";
+import { routeHref, takeAddress } from "./route";
+import { UsedIn } from "./used-in";
+import { isScreen } from "./sections";
 import { Segmented } from "@/components/segmented";
 import "./part-doc.css";
 import { JumpRow } from "./jump-row";
 
 /** The names list's groups, in the order they appear. */
-/** Blocks come last: whole screens built from the components in the groups above them. */
+/** Blocks come last: the screens and blocks built from the components in the groups above them (sections.ts). */
 /** Worlds first: the materials as pages you arrive on (proposals/worlds.md). The nav and the menu draw that group as the way in, not as a group of components. */
 /* Finer groups, about four to eleven parts each, after design.how's systems (Nick, 2026-11-15): a person chooses a
    group, then a part, instead of passing ninety in a row. */
@@ -51,8 +54,6 @@ export type PageMeta = {
   order: number;
   /** The group in the names list. Overview and Playground have none. */
   group?: PageGroup;
-  /** Optional explicit catalog subcategory (e.g. "Foundations"), preferred over GROUP_TO_COMPONENT_CATEGORY in catalog.ts. */
-  category?: string;
   /** What a person does with the component, for the overview's filter. Leave it out for a static piece. */
   verbs?: Verb[];
   /** One sentence: what the component is and what its motion does. */
@@ -239,11 +240,9 @@ export const DEVICE_PLATE =
 
 /**
  * The ground a part is shown on, one for the home page's tiles and a part's own page, so the box you press at home is
- * the box that opens. Each world's fill is in app.css (.stage-ground). `paper` is for what is white paper itself in
- * Matte (a card, a form): it stands on the darker grey, because a white sheet would swallow it.
+ * the box that opens. Each world's fill is in app.css (.stage-ground).
  */
-export const stageGround = (world: Material | null, paper = false) =>
-  world === "device" ? DEVICE_PLATE : "rounded-surface " + (paper ? "stage-ground stage-ground-paper" : "stage-ground");
+export const stageGround = (world: Material | null) => (world === "device" ? DEVICE_PLATE : "rounded-surface stage-ground");
 
 /**
  * A stage's demo in one world (Stage's `byWorld`): the same component with the same contract props, in the world's own
@@ -339,37 +338,45 @@ const PageIdContext = createContext<string | null>(null);
 
 /**
  * Variants: whether it is open, the id each slot's region takes, and how many slots and
- * stages the page has. The lead stage (slot 0) draws the buttons; later stages start hidden. Try it opens on its own.
+ * stages the page has. The lead stage (slot 0) draws the button; later stages start hidden. `tryIt` is set on a page
+ * whose own demo leads with the knobs one press away (TryIt's `lead` is "button"): the lead draws its button, and its panel opens right under the lead.
  */
 type VariantsState = {
-  playground?: { id: string; expanded: boolean; toggle: () => void };
   open: boolean;
   toggle: () => void;
   idOf: (slot: number) => string;
   slots: number;
   stages: number;
+  tryIt?: { id: string; open: boolean; toggle: () => void; props: import("./docs/try-it").TryItProps };
 };
 const VariantsContext = createContext<VariantsState | null>(null);
 
-/** Internal: where a Stage or Try it sits on its page, set by Page (withSlots). 0 is the lead. */
+/** Internal: where a Stage sits on its page, set by Page (withSlots). 0 is the lead. */
 type Slotted = { slot?: number };
-type SlotCount = { slot: number; stages: number; trySlot?: number };
+type SlotCount = { slot: number; stages: number; knobs?: Inspected["tryIt"] };
 
 /**
- * The page's children with each Stage and Try it numbered in reading order (the first Stage is 0, the lead), through
- * fragments and wrappers (a Toaster) as firstDemo looks. The tree keeps its shape, so a wrapper still mounts once.
+ * The page's children with each Stage numbered in reading order (the first is 0, the lead), through fragments and
+ * wrappers (a Toaster) as firstDemo looks. The tree keeps its shape, so a wrapper still mounts once. With a TryIt
+ * on the page, the lead is its KnobStage, the first Stage's own demo follows as the first variant, and the TryIt
+ * itself leaves where it stood.
  */
 function withSlots(children: ReactNode, next: SlotCount): ReactNode {
   return Children.map(children, (child) => {
     if (!isValidElement<{ children?: ReactNode }>(child)) return child;
+    if (child.type === TryIt) return null;
     if (child.type === Stage) {
+      const lead =
+        next.stages === 0 && next.knobs ? (
+          <KnobStage title={(child.props as unknown as StageProps).title} knobs={next.knobs} />
+        ) : null;
+      if (lead) {
+        next.slot++;
+        next.stages++;
+      }
       next.stages++;
-      return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
-    }
-    /* A Try it before the first Stage stays in the open: the lead's disclosure could never reach it. */
-    if (child.type === TryIt && next.stages > 0) {
-      next.trySlot = next.slot;
-      return cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
+      const stage = cloneElement(child as ReactElement<Slotted>, { slot: next.slot++ });
+      return lead ? <>{lead}{stage}</> : stage;
     }
     if (child.props.children === undefined) return child;
     const inner = withSlots(child.props.children, next);
@@ -394,6 +401,7 @@ function FunHint({ text }: { text?: string }) {
 export function Page({
   meta,
   docs,
+  usage,
   study,
   tile,
   tileByWorld,
@@ -401,6 +409,8 @@ export function Page({
 }: {
   meta: PageMeta;
   docs?: PageDocs;
+  /** A screen's import and one line of use, under its install command. A part page has its own in `docs`. */
+  usage?: string;
   /** The study treatment (PageStudy): Anatomy, States, the mechanism, Replay, Source and Under each material, after the stages. */
   study?: PageStudy;
   /**
@@ -433,26 +443,26 @@ export function Page({
     if (tile !== undefined) return <>{tile}</>;
   }
   if (preview) return <>{firstDemo(children, world)}</>;
-  const count: SlotCount = { slot: 0, stages: 0 };
+  const knobs = findTryIt(children);
+  const count: SlotCount = { slot: 0, stages: 0, knobs: knobs?.lead === undefined || knobs.lead === true ? knobs : undefined };
   const slotted = withSlots(children, count);
   const idOf = (slot: number) => `${base}-slot-${slot}`;
   const variants: VariantsState = {
     open, toggle: () => setOpen(o => !o), idOf, slots: count.slot, stages: count.stages,
-    playground: count.trySlot !== undefined
-      ? { id: idOf(count.trySlot), expanded: trying, toggle: () => setTrying(t => !t) }
-      : undefined,
+    tryIt: knobs?.lead === "button" ? { id: `${base}-try`, open: trying, toggle: () => setTrying(o => !o), props: knobs } : undefined,
   };
   const later = (node: ReactNode, room = "h-control-sm") => <Suspense fallback={<div aria-hidden="true" className={room} />}>{node}</Suspense>;
   return (
     <PageIdContext.Provider value={meta.id}>
       <VariantsContext.Provider value={variants}>
-        <article aria-labelledby={`page-${meta.id}`} className="part-doc">
+        <article aria-labelledby={`page-${meta.id}`} className="part-doc" data-screen={isScreen(meta.id) || undefined} data-block={(meta.block && !isScreen(meta.id)) || undefined}>
           <header data-arrive="head">
             <div>
-              <h1 id={`page-${meta.id}`} tabIndex={-1} className="text-h1 text-balance text-fg outline-none">
-                {meta.title}
+              {/* A title that is one long compound can break at its joint: at 200% text "Checkpoints" is wider than a phone. Its name stays the plain word. */}
+              <h1 id={`page-${meta.id}`} tabIndex={-1} aria-label={meta.title === "Checkpoints" ? meta.title : undefined} className="text-h1 text-balance text-fg outline-none">
+                {meta.title === "Checkpoints" ? "Check\u00ADpoints" : meta.title}
               </h1>
-              {world && meta.group && meta.group !== "Worlds" && !meta.world && !meta.block && (
+              {world && meta.group && meta.group !== "Worlds" && !meta.world && (
                 <a
                   href={takeAddress(world, meta.id)}
                   className={
@@ -469,6 +479,7 @@ export function Page({
               {meta.block && later(<BlockActions block={meta.block} show="copy" />, "doc-install-placeholder")}
             </div>
             <p className="doc-lede">{lineIn(meta, "lede", world)}</p>
+            {world && <UsedIn material={world} id={meta.id} />}
             <FunHint text={meta.fun} />
           </header>
           {/* A jump to each docs section, so a phone is not fifteen screens with no way down (jump-row.tsx). */}
@@ -477,7 +488,7 @@ export function Page({
           <h2 className="sr-only">Examples</h2>
           {slotted}
           {docs && later(<DocsSections docs={docs} />, "min-h-[60svh]")}
-          {meta.block && later(<BlockActions block={meta.block} show="command" />, "min-h-32")}
+          {meta.block && later(<BlockActions block={meta.block} show="command" usage={usage} />, "min-h-32")}
           {study && later(<StudySections meta={meta} docs={docs} study={study} />, "min-h-[40svh]")}
           <section aria-labelledby={`about-${meta.id}`} className="grid content-start gap-4">
             <h2 id={`about-${meta.id}`} className={QUIET_HEADING}>
@@ -511,28 +522,57 @@ export function PageTitle({ id, title, lede, className = "" }: { id: string; tit
   );
 }
 
+/** Where a demo's own link goes: a real page of the current world, since a bare "#id" names nothing and opens nothing. */
+export function useDemoHref(id: string): string {
+  const world = useContext(WorldContext);
+  return routeHref(world ? `${world}/${id}` : id);
+}
+
 /** A block's links point at an app's routes. In the gallery they go nowhere, and must not move its own hash. */
 const stayPut = (e: MouseEvent) => {
   if (e.target instanceof Element && e.target.closest("a[href]")) e.preventDefault();
 };
 
+/* Matte sets an app as a white window on a grey mat: the mat, then the window on it, whose corner is the mat's less the gap. */
+export const MAT = "rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:p-2 sm:in-[[data-material=matte]]:p-3";
+export const MAT_WINDOW =
+  "in-[[data-material=matte]]:rounded-well in-[[data-material=matte]]:shadow-[0_0_0_1px_var(--line)] " +
+  "sm:in-[[data-material=matte]]:rounded-[calc(var(--radius-surface)-0.75rem)]"; // matter-allow: the mat's corner less its 12px gap, so the two share one centre
+
 /**
- * A window onto an app, for a block: the canvas with a hairline (under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
- * stage stays one size. `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
+ * A window onto an app: the canvas with a hairline (in Plain the hairline alone, the page's own white by day, app.css; under Device the screen sits straight on the plate), scrolling inside itself, at a fixed height so a
+ * stage stays one size. On a screen's page it is drawn large and is the preview's one frame, and on a block's page it
+ * is as tall as what it holds (part-doc.css, data-screen and data-block). `phone` makes it phone wide and tells the components inside they are on a phone. `bare`
  * drops the padding, for a block that brings its own (a full page, an app shell). The block inside is Framed, so the
- * page keeps its one main and h1.
+ * page keeps its one main and h1. `window` is for a screen that paints its own white: under Matte it sits on the
+ * mat instead.
  */
-export function AppFrame({ label, phone = false, bare = false, className = "", children }: { label: string; phone?: boolean; bare?: boolean; className?: string; children: ReactNode }) {
-  const frame = (
+export function AppFrame({ label, phone = false, bare = false, window = false, className = "", children }: { label: string; phone?: boolean; bare?: boolean; window?: boolean; className?: string; children: ReactNode }) {
+  const inset = useMaterial() === "matte" && window;
+  const frame = inset ? (
+    <div data-screen-frame={phone ? "phone" : ""} className={MAT + " flex h-176 w-full flex-col " + className}>
+      <div
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        onClickCapture={stayPut}
+        className={MAT_WINDOW + " min-h-0 w-full flex-1 overflow-y-auto overscroll-contain bg-surface-1 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"}
+      >
+        <Framed>{children}</Framed>
+      </div>
+    </div>
+  ) : (
     <div
       role="region"
       aria-label={label}
       tabIndex={0}
+      data-screen-frame={phone ? "phone" : ""}
       onClickCapture={stayPut}
       className={
-        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " +
+        "relative h-176 w-full overflow-y-auto overscroll-contain rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=matte]]:outline-offset-0 in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 in-[[data-material=plain]]:outline-transparent in-[[data-material=plain]]:border in-[[data-material=plain]]:border-line " +
         "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
-        (bare ? "" : phone ? "p-4 " : "p-8 ") +
+        "[&>*]:mx-auto " + // a column narrower than the window sits in its middle, as it would in an app
+        (bare ? "" : phone ? "p-4 " : "p-4 sm:p-8 ") +
         className
       }
     >
@@ -586,23 +626,32 @@ const LazyTryIt = lazy(() => import("./docs/try-it").then((m) => ({ default: m.T
 
 /**
  * The component beside controls for its props, and the JSX for what you set (docs/try-it.tsx). Put it after a
- * page's stages. The controls come from the prop types in the generated docs, so name the export (`of`), pass the
- * component, and pass the props it always needs (`props`), such as its children or a label.
+ * page's stages. Page moves it into the first stage's place and puts that stage's own demo under Variants. With
+ * `lead` "button" the page's own demo leads and Try it, under it, opens this; with `lead` false only the viewer shows it. The
+ * controls come from the prop types in the generated docs, so name the export (`of`), pass the component, and pass
+ * the props it always needs (`props`), such as its children or a label.
  */
-export function TryIt({ slot, ...props }: import("./docs/try-it").TryItProps & Slotted) {
-  const variants = useContext(VariantsContext);
-  const body = (
-    <Suspense fallback={<div aria-hidden="true" className="min-h-80" />}>
+export function TryIt(props: import("./docs/try-it").TryItProps) {
+  const world = useContext(WorldContext);
+  /* The stage's own ground at about its size, so the page under it does not jump as the knobs load. */
+  return (
+    <Suspense fallback={<div aria-hidden="true" data-demo-box="" data-part={world === "device" ? "plate" : undefined} className={stageGround(world) + " order-1 min-h-140 w-full sm:min-h-80"} />}>
       <LazyTryIt {...props} />
     </Suspense>
   );
-  /* Try it has its own button, so its controls open without every variant. */
-  if (!variants || slot === undefined) return body;
-  const expanded = variants.playground?.expanded ?? variants.open;
+}
+
+/** The lead stage of a part that has a TryIt: the part with its knobs, and Variants under it. */
+function KnobStage({ title, knobs }: { title: string; knobs: import("./docs/try-it").TryItProps }) {
+  const variants = useContext(VariantsContext)!;
   return (
-    <div id={variants.idOf(slot)} hidden={!expanded} className="grid">
-      {expanded && body}
-    </div>
+    <section data-arrive="stage" data-knobs="" aria-label={`${title}, example`} className={STAGE_ROWS}>
+      <TryIt {...knobs} />
+      <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center" data-demo-tools="">
+        <VariantsButton variants={variants} />
+      </div>
+      <div id={variants.idOf(0)} hidden={!variants.open} />
+    </section>
   );
 }
 
@@ -648,43 +697,86 @@ function MosaicPiece({ title, size, place, onReplay, replayLabel, children }: { 
   );
 }
 
+/** How much of what a button opened has to be on screen for the click to have visibly done something. */
+const ENOUGH = 240;
+
+/**
+ * Opens what a button shows and brings it into view, and moves nothing when enough of it already is. The button stays
+ * on screen under the header, so a second press closes it again. Instant under reduced motion.
+ *
+ * Opening and moving are one frame. An instant scroll a frame or two later lands while Chromium is still painting what
+ * opened, and now and then it then waits for that paint for good and the tab draws nothing more (4 tabs in 258 on a
+ * busy machine, none in 268 without the scroll).
+ */
+function useReveal() {
+  const { reduced } = useMotionDial();
+  return (from: HTMLElement, id: string, open: () => void) => {
+    flushSync(open);
+    const box = document.getElementById(id)?.getBoundingClientRect();
+    if (!box || box.top + Math.min(box.height, ENOUGH) <= innerHeight) return;
+    const by = Math.min(box.bottom - innerHeight + 16, from.getBoundingClientRect().top - 72);
+    if (by > 0) window.scrollBy({ top: by, behavior: reduced ? "instant" : "smooth" });
+  };
+}
+
+const DISCLOSE =
+  "group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md";
+const DISCLOSE_TURN = "transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180";
+
 /**
  * The quiet disclosure under the lead stage: one real button with aria-expanded, controlling the lead's caption and
- * every later Stage and Try it on the page. "Variants" when there are other stages, "Notes" when there is only the
+ * every later Stage on the page. "Variants" when there are other stages, "Notes" when there is only the
  * caption. The chevron turns half a turn on the responsive tier, as the Accordion's does; what it opens appears at once.
  */
 function VariantsButton({ variants }: { variants: VariantsState }) {
-  const controls = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k))
-    .filter(id => id !== variants.playground?.id)
-    .join(" ");
+  const ids = Array.from({ length: variants.slots }, (_, k) => variants.idOf(k));
+  const controls = ids.join(" ");
   const more = variants.stages - 1;
+  const reveal = useReveal();
   return (
     <button
       type="button"
       data-variants=""
       aria-expanded={variants.open}
       aria-controls={controls}
-      onClick={variants.toggle}
-      className="group/notes matter-target relative -mx-2 flex h-control-sm items-center gap-1 justify-self-start rounded-control px-2 text-small text-fg-subtle select-none [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus pointer-coarse:h-control-md"
+      onClick={(e) => {
+        /* The first variant, or with none the caption. */
+        if (variants.open) variants.toggle();
+        else reveal(e.currentTarget, ids[1] ?? ids[0]!, variants.toggle);
+      }}
+      className={DISCLOSE}
     >
       {more > 0 ? "Variants" : "Notes"}
-      <ChevronDownIcon className="transition-[rotate] duration-(--dur-responsive) ease-responsive group-aria-expanded/notes:rotate-180" />
+      <ChevronDownIcon className={DISCLOSE_TURN} />
     </button>
   );
 }
 
-/** Whether something card-sized in the box is painted --surface-1, the white a Matte sheet is. */
-function holdsPaper(box: HTMLElement) {
-  const probe = document.createElement("i");
-  probe.style.backgroundColor = "var(--surface-1)";
-  box.append(probe);
-  const white = getComputedStyle(probe).backgroundColor;
-  probe.remove();
-  return [...box.querySelectorAll("*")].some((el) => {
-    const { width, height } = el.getBoundingClientRect();
-    return width > 150 && height > 90 && getComputedStyle(el).backgroundColor === white;
-  });
+/** Try it beside Variants, on a page whose own demo leads. The two open on their own. */
+function TryItButton({ tryIt }: { tryIt: NonNullable<VariantsState["tryIt"]> }) {
+  const reveal = useReveal();
+  return (
+    <button
+      type="button"
+      data-try-toggle=""
+      aria-expanded={tryIt.open}
+      aria-controls={tryIt.id}
+      onClick={(e) => {
+        if (tryIt.open) tryIt.toggle();
+        else reveal(e.currentTarget, tryIt.id, tryIt.toggle);
+      }}
+      className={DISCLOSE}
+    >
+      Try it
+      <ChevronDownIcon className={DISCLOSE_TURN} />
+    </button>
+  );
 }
+
+/* A stage and what goes under it, a wrapping row: the demo, then its tools or words at the start and Preview, Code and
+   Replay at the end, which take a line of their own when large text leaves no room beside. */
+const STAGE_ROWS = "flex flex-wrap items-center gap-x-4 gap-y-3";
+const STAGE_FOOT = "order-3 ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2";
 
 export function Stage(props: StageProps) {
   const preview = useContext(PreviewContext);
@@ -693,17 +785,9 @@ export function Stage(props: StageProps) {
   const variants = useContext(VariantsContext);
   const [view, setView] = useState<View>("preview");
   const { title, caption, onReplay, replayLabel = "Replay", size = "md", align = "center", code, children, slot } = inWorldOf(props, world);
-  const place = align === "center" ? "place-items-center" : align === "start" ? "place-items-start" : "place-items-end";
+  const place = align === "center" ? "place-items-center" : align === "start" ? "items-start justify-items-center" : "place-items-end";
   const height = size === "lg" ? "min-h-112" : "min-h-80";
   if (preview === "mosaic") return <MosaicPiece title={title} size={size} place={place} onReplay={onReplay} replayLabel={replayLabel}>{children}</MosaicPiece>;
-
-  /* Whether the part is a white sheet itself is read from what is drawn, before the first paint, so no page has to say. */
-  const ground = useRef<HTMLDivElement>(null);
-  const [paper, setPaper] = useState(false);
-  const shown = variants?.open;
-  useLayoutEffect(() => {
-    if (world === "matte" && ground.current) setPaper(holdsPaper(ground.current));
-  }, [world, shown]);
 
   /* The lead (slot 0, or a Stage outside a Page) is the page's one stage: no title on screen, its name on the region.
      A later stage is a variant, inside the disclosure, with its title and caption in the open. */
@@ -726,13 +810,12 @@ export function Stage(props: StageProps) {
 
   const box = (body: ReactNode, padded: boolean) => (
     <div
-      ref={ground}
       data-demo-box=""
       data-part={world === "device" ? "plate" : undefined}
       className={
-        stageGround(world, paper) +
-        " relative col-span-2 row-start-1 grid overflow-visible text-fg " +
-        (padded ? "p-4 min-[24rem]:p-8 sm:p-12 " + place + " " : "") +
+        stageGround(world) +
+        " relative order-1 grid w-full min-w-0 overflow-visible text-fg " +
+        (padded ? "p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place + " " : "") +
         height
       }
     >
@@ -758,7 +841,7 @@ export function Stage(props: StageProps) {
   const panel =
     view === "preview" ? (
       /* The preview remounts when you come back to it, so a replay always starts clean. */
-      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-8 sm:p-12 " + place}>
+      <div key="preview" data-stage-panel role="group" aria-label={`${title}, preview`} className={"grid min-w-0 grid-cols-[minmax(0,1fr)] p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 " + place}>
         {children}
       </div>
     ) : (
@@ -782,11 +865,11 @@ export function Stage(props: StageProps) {
     code === undefined ? (
       <>
         {box(children, true)}
-        {replay && <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">{replay}</div>}
+        {replay && <div className={STAGE_FOOT}>{replay}</div>}
       </>
     ) : (
       <>
-        <div className="col-start-2 row-start-2 flex items-center justify-end gap-2">
+        <div className={STAGE_FOOT}>
           {views}
           {replay}
         </div>
@@ -796,35 +879,39 @@ export function Stage(props: StageProps) {
 
   if (lead) {
     return (
-      <section data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+      <section data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
         {stage}
         {variants && (
-          <div className="col-start-1 row-start-2 flex min-w-0 items-center" data-demo-tools="">
+          <div className="order-2 flex min-w-0 flex-[1_1_6rem] items-center gap-6" data-demo-tools="">
             <VariantsButton variants={variants} />
-            {variants.playground && (
-              <button type="button" className="matter-target relative" data-try-toggle=""
-                aria-expanded={variants.playground.expanded} aria-controls={variants.playground.id}
-                onClick={variants.playground.toggle}>
-                Try it <ChevronDownIcon />
-              </button>
-            )}
+            {variants.tryIt && <TryItButton tryIt={variants.tryIt} />}
           </div>
         )}
+        {/* The full row is the wrapper's, so the caption never stands beside the tools; its own measure is inside. */}
         {variants && id && (
-          <p id={id} hidden={!open} className="col-span-2 row-start-3 max-w-[65ch] text-small text-fg-subtle">
-            {caption}
-          </p>
+          <div id={id} hidden={!open} className="order-4 w-full">
+            <p className="max-w-[65ch] text-small text-fg-subtle">{caption}</p>
+          </div>
+        )}
+        {variants?.tryIt && (
+          <div id={variants.tryIt.id} hidden={!variants.tryIt.open} className="order-5 w-full">
+            {variants.tryIt.open && (
+              <div className={STAGE_ROWS + " pt-3"}>
+                <TryIt {...variants.tryIt.props} />
+              </div>
+            )}
+          </div>
         )}
       </section>
     );
   }
 
   return (
-    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-3">
+    <section id={id} hidden={!open} data-arrive="stage" aria-label={`${title}, example`} className={STAGE_ROWS}>
       {open && (
         <>
           {stage}
-          <div className="col-start-1 row-start-2 grid max-w-[65ch] content-start gap-1">
+          <div className="order-2 grid max-w-[65ch] flex-[1_1_8rem] content-start gap-1 max-sm:basis-full">
             <h2 className="text-small font-title text-fg">{title}</h2>
             <p className="text-small text-fg-subtle">{caption}</p>
           </div>

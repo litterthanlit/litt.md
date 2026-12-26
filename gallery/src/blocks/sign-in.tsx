@@ -5,7 +5,11 @@
  * The wordmark at the top, then one left-aligned column: a title in two inks, email and password, Sign in, and a
  * second way in under a hairline. In Matte the form sits on one white sheet. From 1024 up a quiet column beside it says what is new. Every state is designed: an
  * empty or wrong field says so under itself and takes focus, an answer from the server shows in a callout above the
- * fields, and Sign in shows its loading state while it waits. Sign in is the one accent fill.
+ * fields, and Sign in shows its loading state while it waits. Sign in is the one accent fill. Once signed in, focus
+ * moves to the words that say so.
+ *
+ * Under Matte it is a page of its own (worlds/matte/sign-in.tsx): a greeting, the form on a white card and two quiet
+ * ways out under it, with no news column. The checks, the call and where focus goes are the ones here.
  */
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/button";
@@ -13,14 +17,16 @@ import { Callout } from "@/components/callout";
 import { focusFirstInvalid } from "@/components/form";
 import { TextField } from "@/components/input";
 import { Heading, Main } from "@/components/framed";
+import { byWorld, useMaterial } from "@/motion";
+import { SignInMatteBody } from "@/worlds/matte/sign-in";
 
 /* ----------------------------------------------------------------- data */
 
-const PRODUCT = "matterui.dev";
+export const PRODUCT = "matterui.dev";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The links on the page. Point them at your own routes. */
-const LINKS = { home: "/", forgot: "/forgot-password", request: "/request-access", terms: "/terms", privacy: "/privacy" };
+export const LINKS = { home: "/", forgot: "/forgot-password", request: "/request-access", terms: "/terms", privacy: "/privacy" };
 
 /** What is new, beside the form on a wide screen. Three short lines, newest first. */
 const NEWS = [
@@ -52,7 +58,7 @@ function signIn(fields: Fields): Promise<{ ok: true } | { ok: false; message: st
   );
 }
 
-/* ----------------------------------------------------------------- the screen */
+/* ----------------------------------------------------------------- the form */
 
 const link =
   "inline-flex min-h-6 items-center rounded-control text-small text-accent-text underline-offset-4 transition-colors duration-(--dur-instant) ease-matter hover:underline not-in-data-material:[text-decoration-line:var(--link-line)] not-in-data-material:hover:underline " +
@@ -65,9 +71,9 @@ const quietLink =
   "inline-flex min-h-6 items-center rounded-control text-small text-fg-subtle transition-colors duration-(--dur-instant) ease-matter hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-export function SignIn() {
+/** The form's state: what is typed, what is wrong, and the call. */
+export function useSignIn() {
   const form = useRef<HTMLFormElement>(null);
-  const newsId = useId();
   const [fields, setFields] = useState<Fields>({ email: "", password: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [failed, setFailed] = useState(0);
@@ -76,7 +82,11 @@ export function SignIn() {
   const [signedIn, setSignedIn] = useState(false);
   const alive = useRef(true);
 
-  useEffect(() => () => void (alive.current = false), []);
+  /* Set on the way in too: StrictMode runs the cleanup and then the effect again. */
+  useEffect(() => {
+    alive.current = true;
+    return () => void (alive.current = false);
+  }, []);
   /* Two fields are too few for a summary. Once the errors have rendered, focus the first invalid field. */
   useEffect(() => {
     if (failed) focusFirstInvalid(form.current);
@@ -103,30 +113,53 @@ export function SignIn() {
     else setRefused(answer.message);
   };
 
+  return { form, fields, errors, refused, busy, signedIn, change, submit };
+}
+
+/** What takes the form's place. The form leaves with the focused control in it, so focus comes here, unless it has gone elsewhere. */
+export function SignedIn() {
+  const said = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) said.current?.focus({ preventScroll: true });
+  }, []);
   return (
-    <div className="grid min-h-full w-full grid-rows-[auto_1fr_auto] gap-12 px-6 py-8 @container sm:px-12">
+    <div ref={said} tabIndex={-1} role="group" aria-label="Signed in" className="outline-none">
+      <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
+    </div>
+  );
+}
+
+/* ----------------------------------------------------------------- the screen */
+
+function SignInPage() {
+  const { form, fields, errors, refused, busy, signedIn, change, submit } = useSignIn();
+  const newsId = useId();
+
+  return (
+    <div className="grid min-h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] gap-12 px-6 py-8 @container sm:px-12">
       <header>
         <a href={LINKS.home} className="inline-flex min-h-6 items-center rounded-control text-body font-title text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
           {PRODUCT}
         </a>
       </header>
 
-      <Main className="grid w-full max-w-5xl content-center gap-16 @min-[56rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @min-[56rem]:gap-24">
-        <div className="grid w-full max-w-100 content-start gap-8">
+      <Main className="grid w-full max-w-5xl grid-cols-[minmax(0,1fr)] content-center gap-16 @min-[56rem]:grid-cols-[minmax(0,25rem)_minmax(0,1fr)] @min-[56rem]:gap-24">
+        <div className="grid w-full max-w-100 grid-cols-[minmax(0,1fr)] content-start gap-8">
           {/* The title and its line as one sentence in two inks; the h1 stays the name alone. */}
-          <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-balance">
+          <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]! text-balance">
             <Heading level={1} className="text-fg">Sign in</Heading>
             <p className="font-normal text-fg-muted">to the studio, and pick up where you left off.</p>
           </div>
 
           {signedIn ? (
-            <Callout tone="success" title="Signed in">A real page would open the dashboard now.</Callout>
+            <SignedIn />
           ) : (
-            <form ref={form} noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid gap-6">
+            <form ref={form} method="post" noValidate aria-label="Sign in" onSubmit={submit} className="matter-sheet grid grid-cols-[minmax(0,1fr)] gap-6">
               {refused && <Callout tone="danger" title="Could not sign in">{refused}</Callout>}
               <TextField
                 label="Email"
                 type="email"
+                name="email"
                 inputMode="email"
                 autoComplete="email"
                 value={fields.email}
@@ -137,6 +170,7 @@ export function SignIn() {
                 <TextField
                   label="Password"
                   type="password"
+                  name="password"
                   autoComplete="current-password"
                   value={fields.password}
                   error={errors.password}
@@ -193,4 +227,10 @@ export function SignIn() {
       </footer>
     </div>
   );
+}
+
+/** The page before the app. */
+export function SignIn() {
+  const Body = byWorld(useMaterial(), { press: SignInPage, matte: SignInMatteBody });
+  return <Body />;
 }

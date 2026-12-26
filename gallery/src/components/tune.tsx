@@ -25,7 +25,7 @@
 import { createContext, Fragment, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Transition } from "motion/react";
-import { surfaceRadius, useDevice, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { useDevice, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { cornerRule, RADIUS_PILL, SPACE_SCALE, spaceRule, springRules, type RuleRow, type SpringTier } from "@/motion/rules";
 import { toCss, type Spring } from "@/motion/spring";
 import type { Material } from "@/motion/deal";
@@ -149,7 +149,8 @@ const field = <Out,>(s: Spec): TuneField<Out> => ({ spec: s });
 /** The builders, against the locked tokens and the world's own rules (Flat's expressive bounce cap, R4). */
 function makeKinds(locked: Locked, material: Material): TuneKinds {
   const control = locked.radius;
-  const surface = surfaceRadius(locked.radius);
+  const surface = locked.surface;
+  const corner = { control, surface };
   return {
     radius(initial = "surface", named) {
       const corners = { square: 0, control, surface, pill: RADIUS_PILL };
@@ -164,8 +165,8 @@ function makeKinds(locked: Locked, material: Material): TuneKinds {
           return {
             raw: r,
             read: () => css(r),
-            rules: (label) => [cornerRule(r, label)],
-            copy: ({ token }) => ({ css: [`${token}: ${css(r)};${cornerRule(r, "").ok ? "" : " /* off Matter UI's corners */"}`] }),
+            rules: (label) => [cornerRule(r, label, corner)],
+            copy: ({ token }) => ({ css: [`${token}: ${css(r)};${cornerRule(r, "", corner).ok ? "" : " /* off Matter UI's corners */"}`] }),
             control: (label, onChange) => (
               <Slider
                 label={label}
@@ -621,7 +622,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
       className={className}
     >
       {stacked.length > 0 && (
-        <div className="grid gap-5 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-3 pt-3 pb-4">
+        <div className="grid gap-5 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) pt-3 pb-4">
           {stacked.map((f) => (
             <Fragment key={f.key}>{bound(f).control(f.label, write(f))}</Fragment>
           ))}
@@ -633,7 +634,7 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
         </InspectorGroup>
       ))}
       {c.actions.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent p-3">
+        <div className="flex flex-wrap gap-2 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-transparent px-(--inspector-pad) py-3">
           {c.actions.map((a) => (
             <Button key={a.key} size="sm" onClick={() => store.run(name, a.key)}>
               {a.label}
@@ -646,10 +647,11 @@ function Panel({ store, name, startFolded, className }: { store: TuneStore; name
 }
 
 /* Above the page and its sticky headers, under Matter UI's toasts (z-60); a Select opened inside comes later in the body, so it paints above. */
-const FLOATING = "fixed top-4 right-4 z-50 w-80 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain";
+/* The column scrolls, so it is padded out to leave the panels' shadows room. */
+const FLOATING = "fixed top-0 right-0 z-50 w-88 p-4 max-h-dvh overflow-y-auto overscroll-contain";
 /* On a phone the column spans the gutters at the bottom, as toasts do, and every panel starts folded, so the component stays in view. */
 const FLOATING_COMPACT =
-  "fixed inset-x-gutter bottom-[calc(var(--space-4)+env(safe-area-inset-bottom,0px))] z-50 mx-auto max-w-[40rem] max-h-[50dvh] overflow-y-auto overscroll-contain";
+  "fixed inset-x-0 bottom-[env(safe-area-inset-bottom,0px)] z-50 mx-auto max-w-[calc(40rem+2*var(--gutter))] px-gutter py-4 max-h-[calc(50dvh+2rem)] overflow-y-auto overscroll-contain";
 
 /** Every panel of one root, in the order their components arrived: in place, or floating over the page. */
 function Dock({ store, floating, className }: { store: TuneStore; floating: boolean; className: string }) {
@@ -658,7 +660,7 @@ function Dock({ store, floating, className }: { store: TuneStore; floating: bool
   if (names.length === 0) return null;
   const place = !floating ? "w-full max-w-80" : compact ? FLOATING_COMPACT : FLOATING;
   return (
-    <div className={`grid content-start gap-3 ${place} ${className}`}>
+    <div data-floating={floating ? "" : undefined} className={`grid content-start gap-3 ${place} ${className}`}>
       {names.map((name) => (
         <Panel key={name} store={store} name={name} startFolded={floating && compact} className={floating && compact ? "max-w-none" : ""} />
       ))}

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { BrexLogo, StripeLogo, VercelLogo } from "@/components/brand-logos";
 import { Avatar, AvatarGroup, type AvatarStatus } from "@/components/avatar";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
 
@@ -13,7 +15,7 @@ export const meta: PageMeta = {
 };
 
 export const docs: PageDocs = {
-  components: ["avatar"],
+  components: ["avatar", "brand-logos"],
   exports: ["Avatar", "AvatarGroup"],
   usage: `import { Avatar, AvatarGroup } from "@/components/avatar";
 
@@ -26,11 +28,8 @@ export const docs: PageDocs = {
   <span>Stripe</span>
 </div>
 
-// A photo, with the initials as the fallback if it fails to load.
-<Avatar name="Ines Duarte" src="/people/ines.jpg" size="lg" />
-
-// Presence: a dot, and the word in its name ("Ines Duarte, online").
-<Avatar name="Ines Duarte" status="online" />
+// Presence: a dot, and the word in its name ("Ines Duarte, online"). src takes a photo.
+<Avatar name="Ines Duarte" status="online" size="lg" />
 
 // A stack shows three and a count. Pass the first few and the total.
 <AvatarGroup total={26}>
@@ -54,6 +53,7 @@ export const docs: PageDocs = {
   ],
   keyboard: [[["Tab"], "Skips it. An avatar is a mark, so it never takes focus and has no key of its own."]],
   a11y: [
+    "A company (`company`) reads the same, by its name. Its mark is decoration inside the image, and in forced colours it is drawn in the text colour.",
     "An avatar is one image named by the name, so a screen reader says \"Ines Duarte\". With a status it says \"Ines Duarte, online\": the word is part of the name, and the dot is never the only signal. Offline is a hollow dot.",
     "When the name is written beside the avatar, set aria-hidden on it, and the name is read once.",
     "A stack is one image whose label lists every name and the rest: \"Ines Duarte, Tomas Berg, Ava Okafor and 23 more\". Its faces are not read again.",
@@ -90,6 +90,25 @@ function InboxDemo() {
 const TEAM = ["Ines Duarte", "Tomas Berg", "Priya Nair", "Eli Brandt", "Ava Okafor", "Hana Ito"];
 
 const STATUSES: AvatarStatus[] = ["online", "away", "busy", "offline"];
+
+/** The same inbox where a sender is a company: its mark on white, or a grey initial when there is none. */
+function CompanyInboxDemo() {
+  const marks: Record<string, ReactNode> = { Stripe: <StripeLogo />, Brex: <BrexLogo />, Vercel: <VercelLogo /> };
+  return (
+    <ul aria-label="Inbox" className="w-full max-w-2xl">
+      {SENDERS.map((m) => (
+        <li key={m.name} className="flex items-center gap-4 border-b border-line py-3 last:border-b-0">
+          <Avatar name={m.name} company={marks[m.name] ?? true} aria-hidden />
+          <div className="grid min-w-0 flex-1 gap-1 sm:flex sm:items-center sm:gap-4">
+            <span className="truncate text-small font-title text-fg sm:w-28 sm:shrink-0">{m.name}</span>
+            <span className="truncate text-small text-fg-subtle sm:min-w-0 sm:flex-1">{m.subject}</span>
+          </div>
+          <span className="shrink-0 tabular-nums text-caption font-normal text-fg-subtle">{m.when}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function SizesAndStatusDemo() {
   return (
@@ -151,12 +170,12 @@ function PresenceDemo() {
 function TeamDemo() {
   return (
     <div className="grid w-full max-w-2xl gap-8">
-      <div className="matter-raised flex items-center justify-between gap-4 rounded-surface p-4">
-        <div className="grid min-w-0 gap-1">
+      <div className="matter-raised flex flex-wrap items-center justify-between gap-4 rounded-surface p-4">
+        <div className="grid min-w-0 grow basis-24 gap-1">
           <span className="truncate text-body font-title text-fg">Founder landing</span>
           <span className="truncate text-small text-fg-subtle">Marlow Labs, in review</span>
         </div>
-        <AvatarGroup total={26} className="shrink-0">
+        <AvatarGroup total={26} className="max-w-full shrink-0">
           {TEAM.map((name) => (
             <Avatar key={name} name={name} />
           ))}
@@ -249,7 +268,7 @@ const REPLIES = [
   { name: "Mara Lindqvist", said: "The dusk picture is going on my wall.", when: "9:41" },
   { name: "Tomas Berg", said: "Which pier was this? I want to walk there.", when: "9:12" },
   { name: "Ava Okafor", said: "Shared it with my dad, who fishes there.", when: "Yesterday" },
-  { name: "Rui Matos", said: "More of the slow shutter ones, please.", when: "Yesterday" },
+  { name: "Rui Matos", said: "More of the slow brush ones, please.", when: "Yesterday" },
   { name: "Lena Voss", said: "First letter I have read to the end in months.", when: "Mon" },
 ];
 
@@ -298,9 +317,14 @@ export default function AvatarPage() {
     <Page meta={meta} docs={docs} tile={<AvatarTile />}>
       <Stage
         title="Senders in an inbox"
-        align="start"
         code="InboxDemo"
         byWorld={{
+          matte: {
+            demo: <CompanyInboxDemo />,
+            code: "CompanyInboxDemo",
+            caption:
+              "Five senders, all companies. Stripe, Brex and Vercel show their own marks. Ramp and Sidebar Weekly have none here, so each is a quiet grey initial. The name is written beside each, so the avatar is hidden from screen readers.",
+          },
           flat: {
             demo: <RepliesDemo />,
             title: "Readers who wrote back",
@@ -357,7 +381,7 @@ export default function AvatarPage() {
         <PhotosDemo />
       </Stage>
 
-      <TryIt of="Avatar" component={Avatar} props={{ name: "Mira Halden" }} controls={["name", "size", { name: "status", options: ["online", "away", "busy", "offline"], optional: true }]} />
+      <TryIt of="Avatar" component={Avatar} props={{ name: "Mira Halden", size: "lg", status: "online" }} controls={["name", "size", { name: "status", options: ["online", "away", "busy", "offline"], optional: true }]} />
     </Page>
   );
 }

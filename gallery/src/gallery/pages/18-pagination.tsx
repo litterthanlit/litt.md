@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { StatusDot } from "@/components/icons";
+import { useMaterial } from "@/motion";
 import { Pagination } from "@/components/pagination";
 import { Table } from "@/components/table";
 import { Tag, type TagStatus } from "@/components/tag";
@@ -21,19 +23,13 @@ export const docs: PageDocs = {
   usage: `import { useState } from "react";
 import { Pagination } from "@/components/pagination";
 
+const deploys = Array.from({ length: 57 }, (_, i) => \`Deploy \${57 - i}\`);
 // You hold the page. Pagination shows the range and reports where to go next.
 const [page, setPage] = useState(1);
-const rows = deploys.slice((page - 1) * 20, page * 20);
+const rows = deploys.slice((page - 1) * 10, page * 10);
 
-<Table label="Deploys" animateChanges>{/* the rows */}</Table>
-<Pagination
-  className="mt-4"
-  label="deploys"
-  page={page}
-  pageSize={20}
-  total={deploys.length}
-  onPageChange={setPage}
-/>`,
+<ul>{rows.map((name) => <li key={name}>{name}</li>)}</ul>
+<Pagination className="mt-4" label="deploys" page={page} pageSize={10} total={deploys.length} onPageChange={setPage} />`,
   use: [
     "A table or list has more rows than fit: deploys, invoices, clients. Show one page and say how many there are in all.",
     "Rows come from a server and each page is a request. Pagination only reports the next page, so you fetch it.",
@@ -78,9 +74,12 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
   status: i === 1 ? "building" : i % 7 === 3 ? "failed" : "ready",
   at: ago(i),
 }));
+/** A state as people read it: "Ready". */
+const word = (state: string) => state[0]!.toUpperCase() + state.slice(1);
 const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
 
 function DeploysDemo() {
+  const plain = useMaterial() === "plain";
   const [page, setPage] = useState(1);
   const size = 5;
   const rows = DEPLOYS.slice((page - 1) * size, page * size);
@@ -89,8 +88,16 @@ function DeploysDemo() {
       <Table aria-label="Recent deploys"
     columns={[
       { id: "project", label: "Project", cell: (d) => d.site },
+      { id: "status", label: "Status", cell: (d) =>
+        plain ? (
+          <span className="inline-flex items-center gap-2">
+            <StatusDot tone={d.status === "building" ? "info" : TONE[d.status]} />
+            {word(d.status)}
+          </span>
+        ) : (
+          <Tag status={TONE[d.status]}>{word(d.status)}</Tag>
+        ) },
       { id: "branch", label: "Branch", cell: (d) => d.branch },
-      { id: "status", label: "Status", cell: (d) => <Tag status={TONE[d.status]}>{d.status}</Tag> },
       { id: "time", label: "Time", numeric: true, cell: (d) => d.at },
     ]}
     rows={rows.map((d) => ({ ...d, id: String(d.id) }))}
@@ -153,8 +160,8 @@ function TakesDemo() {
       <Table aria-label="Takes on Card A"
     columns={[
       { id: "take", label: "Take", cell: (t) => t.name },
+      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{word(t.status)}</Tag> },
       { id: "scene", label: "Scene", cell: (t) => t.scene },
-      { id: "status", label: "Status", cell: (t) => <Tag status={TAKE_TONE[t.status]}>{t.status}</Tag> },
       { id: "recorded", label: "Recorded", numeric: true, cell: (t) => t.at },
     ]}
     rows={rows.map((t) => ({ ...t, id: String(t.id) }))}
@@ -194,7 +201,7 @@ function TakesPagesTile() {
 
 /* ---------- Flat's own (plans/024, phase 3): every post on a small site ---------- */
 
-const POST_NAMES = ["Open water", "Dusk tide", "Notes on a slow shutter", "What the garden did", "Drawing the tide line", "A week of rain"];
+const POST_NAMES = ["Open water", "Dusk tide", "Notes on a slow brush", "What the garden did", "Drawing the tide line", "A week of rain"];
 const SERIES_OF = ["Spring series", "Spring series", "No series", "The garden", "Pencil studies", "The garden"];
 type Post = { id: number; name: string; series: string; status: "published" | "draft" | "hidden"; read: number };
 const POSTS: Post[] = Array.from({ length: 23 }, (_, i) => ({
@@ -216,8 +223,8 @@ function PostsDemo() {
       <Table aria-label="Every post"
     columns={[
       { id: "post", label: "Post", cell: (p) => p.name },
-      { id: "series", label: "Series", cell: (p) => p.series },
       { id: "status", label: "Status", cell: (p) => <Tag status={POST_TONE[p.status]}>{POST_WORD[p.status]}</Tag> },
+      { id: "series", label: "Series", cell: (p) => p.series },
       { id: "readers", label: "Readers", numeric: true, cell: (p) => p.status === "draft" ? "Not yet" : `${p.read} readers` },
     ]}
     rows={rows.map((p) => ({ ...p, id: String(p.id) }))}
@@ -260,7 +267,7 @@ export default function PaginationPage() {
             demo: <TakesDemo key={key} />,
             code: "TakesDemo",
             caption:
-              "Five takes to a page. Where you are is said in seven segments and, for a screen reader, in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
+              "Five takes to a page. Where you are is one sentence, with Previous and Next as Device keys, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped.",
           },
         }}
         caption="Five rows to a page. Where you are is said in words, and Previous is disabled on the first page, where it stands. Press Next to the end and Next is disabled while focus moves to Previous, so a keyboard user is never dropped."

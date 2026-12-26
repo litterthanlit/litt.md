@@ -9,6 +9,7 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useExit, useMotionDial, useTransition } from "@/motion";
 import { Light } from "@/motion/light";
+import { CopyIcon } from "@/components/icons";
 import type { ButtonBodyProps, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
 
 const base =
@@ -146,12 +147,9 @@ export function CopyButtonFlatBody({ label, shown, state, onPress, className }: 
         }
       >
         <span aria-hidden="true" className="grid place-items-center">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" className={GLYPH + (done ? " scale-80 opacity-0" : " scale-100 opacity-100")}>
-            <rect x="5.5" y="5.5" width="8" height="8" rx="2" />
-            <path d="M10.5 3.5v-.25A1.75 1.75 0 0 0 8.75 1.5h-5.5A1.75 1.75 0 0 0 1.5 3.25v5.5c0 .97.78 1.75 1.75 1.75h.25" />
-          </svg>
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={GLYPH + (done ? " scale-100 opacity-100" : " scale-80 opacity-0")}>
-            <path ref={check} d="m3 8.5 3.2 3L13 4.5" pathLength={1} strokeDasharray={1} strokeDashoffset={1} />
+          <CopyIcon className={GLYPH + (done ? " scale-80 opacity-0" : " scale-100 opacity-100")} />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" className={GLYPH + (done ? " scale-100 opacity-100" : " scale-80 opacity-0")}>
+            <path ref={check} d="M4 12.5L8.98 17.48Q9.5 18 9.99 17.46L20 6.5" pathLength={1} strokeDasharray={1} strokeDashoffset={1} />
           </svg>
         </span>
       </button>

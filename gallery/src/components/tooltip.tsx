@@ -185,6 +185,10 @@ export function Tooltip({ content, keys, children }: TooltipProps) {
           cancelHold();
           held.current = false;
         }}
+        onFocus={(e) => {
+          /* Focus handed back after a mouse press is not someone arriving by keyboard: no label, or it would stay up. */
+          if (!e.currentTarget.matches(":focus-visible")) e.preventDefault();
+        }}
         onContextMenu={(e) => {
           /* The long press must not also raise the browser's own menu. */
           if (pending.current || held.current) e.preventDefault();
@@ -299,3 +303,6 @@ function TooltipSurface({ content, keys, instant }: Pick<TooltipProps, "content"
     </TooltipPrimitive.Content>
   );
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const TOOLTIP_SURFACE = { Body: TooltipDefaultBody };

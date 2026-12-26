@@ -5,12 +5,12 @@
  *
  * - Bodies (proposals/worlds.md): this file measures the box, scales the values and writes the summary once, resolves
  *   them into SparklineBodyProps and renders the body the material picks (byWorld). The box is the caller's height in
- *   every world, so a row of tiles lines up whatever the material. Press, here, is a line in a groove: a sunken well
- *   (--tray, --tray-shade) with the line along its floor, 4px in from the edge (8px at the two ends, where a round well
- *   curves in), and the latest value a raised bead
- *   (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
+ *   every world, so a row of tiles lines up whatever the material. Press, here, is the line on the surface itself over one
+ *   hairline base, with no box, and the latest value a raised bead (--block, --block-lift) on it. Flat (worlds/flat/sparkline.tsx) is the line as it has always been, on the page.
  *   Device (worlds/device/sparkline.tsx) is a row of lit dots in a well, the latest column the strongest. Rack
- *   (worlds/rack/sparkline.tsx) is a clip: a block in the hue's own tint with the values as a mirrored waveform in it.
+ *   (worlds/rack/sparkline.tsx) is a column for each value, the latest one solid, or blocks for a week that can be counted. Matte
+ *   (worlds/matte/sparkline.tsx) is an ink line with a small dot on the paper. Plain (worlds/plain/sparkline.tsx) is a
+ *   1.5px ink line with a square on the latest value.
  * - Marks (Flat): a 2px line with round joins and caps, and a dot on the latest point so today is the strongest mark, as
  *   in the Chart. The dot is 4px in radius (8px across) on a 2px ring in the surface color, so it reads on a busy row and
  *   the line does not run into it. No area fill, no gradient, no glow (R2). Press keeps the line and swaps the dot for
@@ -31,7 +31,8 @@
  *   box and adds nothing to its size, so a box in a table cell or a flex row can still shrink: give that box a width (a
  *   `w-32` wrapper), because a cell sizes itself from its content and an empty box has none.
  * - Accessibility: the SVG is `role="img"` named by a summary ("Median build time, last 14 days: from 44 s to 41 s,
- *   low 37 s, high 46 s", from `formatValue`), the same in every world. It is not interactive: no tab stop, no tooltip.
+ *   low 37 s, high 46 s", from `formatValue`), the same in every world. It is not interactive: no tab stop, no tooltip, except in
+ *   Matte, where pointing, dragging or arrowing says each value (worlds/matte/tooltip.tsx).
  *   Because it shows shape and not values, the exact figure belongs beside it, in a Stat or a table cell.
  * - Motion: none. New data redraws at once. In fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on) the
  *   line draws itself on arrival at a steady hand and the dot (Press: the bead) lands as the pen reaches it; each then
@@ -45,6 +46,8 @@ import { SparklineFlatBody } from "@/worlds/flat/sparkline";
 import { SparklineDeviceBody } from "@/worlds/device/sparkline";
 import { SparklineRackBody } from "@/worlds/rack/sparkline";
 import { SparklineHeatBody } from "@/worlds/heat/sparkline";
+import { SparklinePlainBody } from "@/worlds/plain/sparkline";
+import { SparklineMatteBody } from "@/worlds/matte/sparkline";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). */
 export type SparklineHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -60,25 +63,25 @@ export type SparklineTone = {
   dot: string;
   /** The same tone as a background, for Press's bead core. */
   core: string;
-  /** The fill of Device's lit dots, and of Rack's waveform bars. */
+  /** The fill of Device's lit dots, and of Rack's column for the latest value. */
   lit: string;
-  /** Rack's clip: the hue's own tint as a background, or a grey clip. */
+  /** Rack's column: the hue's own tint, or grey. */
   clip: string;
 };
 
 /* Literal class names, so Tailwind sees them: the line in the mark tone, the dot in the stronger -text tone. */
 const HUE: Record<SparklineHue, SparklineTone> = {
-  blue: { line: "stroke-data-blue", dot: "fill-data-blue-text", core: "bg-data-blue-text", lit: "fill-data-blue", clip: "bg-data-blue-tint" },
-  amber: { line: "stroke-data-amber", dot: "fill-data-amber-text", core: "bg-data-amber-text", lit: "fill-data-amber", clip: "bg-data-amber-tint" },
-  teal: { line: "stroke-data-teal", dot: "fill-data-teal-text", core: "bg-data-teal-text", lit: "fill-data-teal", clip: "bg-data-teal-tint" },
-  violet: { line: "stroke-data-violet", dot: "fill-data-violet-text", core: "bg-data-violet-text", lit: "fill-data-violet", clip: "bg-data-violet-tint" },
-  rose: { line: "stroke-data-rose", dot: "fill-data-rose-text", core: "bg-data-rose-text", lit: "fill-data-rose", clip: "bg-data-rose-tint" },
-  sky: { line: "stroke-data-sky", dot: "fill-data-sky-text", core: "bg-data-sky-text", lit: "fill-data-sky", clip: "bg-data-sky-tint" },
-  bubblegum: { line: "stroke-data-bubblegum", dot: "fill-data-bubblegum-text", core: "bg-data-bubblegum-text", lit: "fill-data-bubblegum", clip: "bg-data-bubblegum-tint" },
-  sun: { line: "stroke-data-sun", dot: "fill-data-sun-text", core: "bg-data-sun-text", lit: "fill-data-sun", clip: "bg-data-sun-tint" },
+  blue: { line: "stroke-data-blue", dot: "fill-data-blue-text", core: "bg-data-blue-text", lit: "fill-data-blue", clip: "fill-data-blue-tint" },
+  amber: { line: "stroke-data-amber", dot: "fill-data-amber-text", core: "bg-data-amber-text", lit: "fill-data-amber", clip: "fill-data-amber-tint" },
+  teal: { line: "stroke-data-teal", dot: "fill-data-teal-text", core: "bg-data-teal-text", lit: "fill-data-teal", clip: "fill-data-teal-tint" },
+  violet: { line: "stroke-data-violet", dot: "fill-data-violet-text", core: "bg-data-violet-text", lit: "fill-data-violet", clip: "fill-data-violet-tint" },
+  rose: { line: "stroke-data-rose", dot: "fill-data-rose-text", core: "bg-data-rose-text", lit: "fill-data-rose", clip: "fill-data-rose-tint" },
+  sky: { line: "stroke-data-sky", dot: "fill-data-sky-text", core: "bg-data-sky-text", lit: "fill-data-sky", clip: "fill-data-sky-tint" },
+  bubblegum: { line: "stroke-data-bubblegum", dot: "fill-data-bubblegum-text", core: "bg-data-bubblegum-text", lit: "fill-data-bubblegum", clip: "fill-data-bubblegum-tint" },
+  sun: { line: "stroke-data-sun", dot: "fill-data-sun-text", core: "bg-data-sun-text", lit: "fill-data-sun", clip: "fill-data-sun-tint" },
 };
 /* The quiet default: the line at fg 55% and the dot at full fg, as the single-series Chart does. */
-const QUIET: SparklineTone = { line: "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]", dot: "fill-fg", core: "bg-fg", lit: "fill-field-ink", clip: "bg-surface-3" };
+const QUIET: SparklineTone = { line: "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]", dot: "fill-fg", core: "bg-fg", lit: "fill-field-ink", clip: "fill-slot-fill" };
 const RING: Record<Surface, string> = { canvas: "fill-canvas", "surface-1": "fill-surface-1", "surface-2": "fill-surface-2" };
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
@@ -119,6 +122,10 @@ export type SparklineProps = {
   min?: number;
   /** The value at the top of the box. Fix it, with `min`, so sparklines in a column compare. Default: the highest value. */
   max?: number;
+  /** A name or day for each value, in the same order: "Mon 6". Matte's label says it with the number when a value is pointed at. */
+  labels?: string[];
+  /** The names of the last days in `values`, such as seven weekdays. With twice as many whole numbers as names, Rack draws the last ones as one block for each unit and marks the blocks above the same day before. Other worlds draw the line as ever. */
+  days?: string[];
   /** Replaces the generated summary that names the image, such as "Median build time, last 14 days: from 44 s to 41 s, low 37 s, high 46 s". */
   summary?: string;
   /** The surface the sparkline sits on, which the ring behind the dot matches. Cards, tiles and table rows are surface-1. */
@@ -135,8 +142,12 @@ export type SparklineBodyProps = {
   width: number;
   /** The caller's height, which every body's box keeps. */
   height: number;
+  /** What it shows. */
+  label: string;
   /** The summary that names the image. */
   text: string;
+  /** Each value's name (empty without `labels`) and written number, for a body that answers a pointer. */
+  points: { name: string; value: string }[];
   /** The finite values, oldest first; the last is the latest. */
   data: number[];
   /** Where a value sits between 0 at the bottom of the box and 1 at the top, held at the edge outside a fixed scale. */
@@ -148,29 +159,26 @@ export type SparklineBodyProps = {
   tone: SparklineTone;
   /** The fill that matches the surface, for the ring behind the dot. */
   ring: string;
+  /** The names of the last days, when the caller gave them. */
+  days?: string[];
   className: string;
 };
 
 const STROKE = 2; // the line's width
 const BEAD = 10; // the bead's width, and its core is 6px
-const WALL = 4; // the line's inset from the well's edge, all round
-const END = 4; // more, at the two ends, where a round well curves in
-const AIR = 3; // between the line's edge and the floor's edge, above and below, so the bead stays on the floor
+const AIR = 4; // above and below the line, so the bead stays inside the box, over the base line
 const DASH = "4 3";
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Press: a line in a groove. A sunken well the size of the box, the line along its floor and a raised bead on the latest value. */
+/** Press: the line on the surface itself over one hairline base, with a raised bead on the latest value. No box. */
 function PressBody({ boxRef, width, height, text, data, at, goal, tone, className }: SparklineBodyProps) {
   const n = data.length;
-  const innerW = Math.max(0, width - 2 * WALL);
-  const innerH = Math.max(0, height - 2 * WALL);
   const top = AIR + STROKE / 2;
-  const plotH = Math.max(0, innerH - 2 * top);
+  const plotH = Math.max(0, height - 2 * top);
   const y = (v: number) => round(top + (1 - at(v)) * plotH);
-  /* The line starts and ends a little in from the floor's ends, which the well's round corners curve away from, and
-     its last point is the bead's centre, so the bead stays on the floor. */
-  const left = STROKE / 2 + END;
-  const right = Math.max(left, innerW - BEAD / 2 - END);
+  /* The last point is the bead's centre, so the bead stays inside the box. */
+  const left = STROKE / 2;
+  const right = Math.max(left, width - BEAD / 2);
   const x = (i: number) => round(n > 1 ? left + (i * (right - left)) / (n - 1) : right);
 
   /* Fun mode: the line draws itself and the bead lands as the pen reaches it; each hands over to the plain mark. */
@@ -185,12 +193,12 @@ function PressBody({ boxRef, width, height, text, data, at, goal, tone, classNam
 
   return (
     <div ref={boxRef} data-body="press" className={"relative w-full min-w-0 " + className} style={{ height }}>
-      <div aria-hidden="true" data-well="" className="absolute inset-0 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade) forced-colors:border" />
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-line-strong" />
       {width > 0 && (
-        <div className="absolute" style={{ left: WALL, top: WALL, width: innerW, height: innerH }}>
-          <svg width={innerW} height={innerH} role="img" aria-label={text} className="absolute top-0 left-0 block overflow-visible">
+        <div className="absolute inset-0">
+          <svg width={width} height={height} role="img" aria-label={text} className="absolute top-0 left-0 block overflow-visible">
             {goal !== null && (
-              <line x1={0} x2={innerW} y1={goalY} y2={goalY} strokeWidth={1} strokeDasharray={DASH} shapeRendering="crispEdges" className="stroke-line-strong" />
+              <line x1={0} x2={width} y1={goalY} y2={goalY} strokeWidth={1} strokeDasharray={DASH} shapeRendering="crispEdges" className="stroke-line-strong" />
             )}
             {n > 1 &&
               (fun && drawing ? (
@@ -244,8 +252,10 @@ export function Sparkline({
   baseline,
   min,
   max,
+  labels,
   summary,
   surface = "surface-1",
+  days,
   className = "",
 }: SparklineProps) {
   const [boxRef, width] = useWidth();
@@ -269,7 +279,7 @@ export function Sparkline({
         : `${label}: from ${fmt(data[0]!)} to ${fmt(data[n - 1]!)}, low ${fmt(Math.min(...data))}, high ${fmt(Math.max(...data))}` +
           (goal === undefined ? "" : `, baseline ${fmt(goal)}`));
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: SparklineFlatBody, device: SparklineDeviceBody, rack: SparklineRackBody, heat: SparklineHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: SparklineFlatBody, device: SparklineDeviceBody, rack: SparklineRackBody, heat: SparklineHeatBody, plain: SparklinePlainBody, matte: SparklineMatteBody });
 
   return (
     <Body
@@ -278,11 +288,14 @@ export function Sparkline({
       height={height}
       text={text}
       data={data}
+      points={values.flatMap((v, i) => (Number.isFinite(v) ? [{ name: labels?.[i] ?? "", value: fmt(v) }] : []))}
+      label={label}
       at={at}
       goal={goal === undefined ? null : at(goal)}
       hued={hue !== undefined}
       tone={hue ? HUE[hue] : QUIET}
       ring={RING[surface]}
+      days={days}
       className={className}
     />
   );

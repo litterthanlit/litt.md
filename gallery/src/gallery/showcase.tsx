@@ -38,6 +38,7 @@ import { MuteKey } from "./mute";
 import { inWorld, type PageEntry } from "./registry";
 import { shelvesOf } from "./play-object/takes";
 import { navigate, routeHref, takeAddress } from "./route";
+import { isScreen } from "./sections";
 import { SelfRunProvider } from "./self-run";
 import { ThemeToggle } from "./world-switcher";
 
@@ -423,13 +424,14 @@ export function ShowcaseView({
       </div>
     );
   } else {
-    /* Free: calm full-viewport stage at 1:1 product scale (philpitus.com/try style). */
+    /* Free: calm full-viewport stage at 1:1 product scale (philpitus.com/try style). A screen takes the window's width. */
     stageBody = (
       <div
         data-showcase-capture=""
         data-part={device ? "plate" : undefined}
         className={
-          "@container grid w-full max-w-4xl min-w-0 place-items-center " +
+          "@container grid w-full min-w-0 place-items-center " +
+          (isScreen(page.id) ? "" : "max-w-4xl ") +
           (device ? DEVICE_PLATE + " p-8 sm:p-12" : "p-4 sm:p-8")
         }
       >

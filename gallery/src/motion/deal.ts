@@ -488,8 +488,49 @@ listen();
    so a keyboard action appears at once and only a press moves (SKILL.md: never animate keyboard actions). */
 let hand: "keyboard" | "pointer" = "keyboard";
 if (typeof window !== "undefined") {
-  window.addEventListener("keydown", () => (hand = "keyboard"), true);
-  window.addEventListener("pointerdown", () => (hand = "pointer"), true);
+  /* The same, for the stylesheet, as data-hand on <html>. A click into a text field matches :focus-visible, and so does
+     focus a script moves after a click, so a world can keep its ring for the keyboard (Matte does, tokens.css). Writing in
+     a field is not finding your way by keys: there Tab counts, an arrow through a list of choices, and any key that takes
+     focus somewhere else. */
+  const mark = (by: "keyboard" | "pointer") => {
+    if (document.documentElement.dataset.hand !== by) document.documentElement.dataset.hand = by;
+  };
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      hand = "keyboard";
+      const el = e.target as HTMLElement | null;
+      const choosing = e.key.startsWith("Arrow") && el?.matches?.("[role=combobox], [aria-activedescendant]");
+      const writing = !choosing && (el?.isContentEditable || el?.matches?.("textarea, input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit])"));
+      if (e.key === "Tab" || !(writing || e.metaKey || e.ctrlKey || e.altKey || e.key === "Shift")) mark("keyboard");
+    },
+    true,
+  );
+  window.addEventListener(
+    "pointerdown",
+    () => {
+      hand = "pointer";
+      away = false;
+      mark("pointer");
+    },
+    true,
+  );
+  /* Coming back to the window gives focus back to where it was, which is no news. Anywhere else, with no press here, is
+     Tab from the browser's own bar or from a frame. */
+  let away = false;
+  let left: Element | null = null;
+  window.addEventListener("blur", () => {
+    away = true;
+    left = document.activeElement;
+  });
+  window.addEventListener(
+    "focusin",
+    (e) => {
+      if (away ? e.target !== left : hand === "keyboard") mark("keyboard");
+      away = false;
+    },
+    true,
+  );
 }
 
 /** Which hand made the last action on the page: "keyboard" or "pointer". Keyboard actions never animate. */

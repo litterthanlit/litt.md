@@ -18,7 +18,7 @@
  * - useVisibleScreen: the part of the screen a person can see, which shrinks when the on-screen keyboard opens.
  *   The command menu and the bottom sheet size themselves to it, so the keyboard never covers a row or a footer.
  *   Inside an OverlayRoot (defined here, so useVisibleScreen can read it; deal.ts re-exports it) it is the frame.
- * - useSheetOpen and useSheetPresence: whether a bottom sheet is open, so a toast can move to the top edge
+ * - useSheetOpen and useSheetPresence: whether a sheet is open, so a toast can move off its buttons
  *   instead of covering the sheet's buttons.
  */
 import { createContext, createElement, useContext, useEffect, useLayoutEffect, useState, useSyncExternalStore, type ReactElement, type ReactNode } from "react";
@@ -130,7 +130,7 @@ export function useVisibleScreen(enabled: boolean): VisibleScreen | null {
   return enabled ? screen : null;
 }
 
-/* How many bottom sheets are open on the page. One page shares it, like the media queries. */
+/* How many sheets are open on the page. One page shares it, like the media queries. */
 let sheets = 0;
 const sheetListeners = new Set<() => void>();
 const sheetChanged = (by: number) => {
@@ -139,7 +139,7 @@ const sheetChanged = (by: number) => {
 };
 
 /**
- * Counts a bottom sheet as open while `open` is true. The sheet calls it with its open state (not its exit), so a
+ * Counts a sheet (a bottom sheet, or the right-hand one) as open while `open` is true. The sheet calls it with its open state (not its exit), so a
  * toast fired as the sheet closes goes to the usual edge.
  *
  * @param open - Whether the sheet is open.
@@ -152,7 +152,7 @@ export function useSheetPresence(open: boolean): void {
   }, [open]);
 }
 
-/** Whether a bottom sheet is open anywhere on the page. False on the server and while hydrating. */
+/** Whether a sheet is open anywhere on the page. False on the server and while hydrating. */
 export function useSheetOpen(): boolean {
   return useSyncExternalStore(
     (onChange) => {

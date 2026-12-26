@@ -104,7 +104,8 @@ export function Price({ price, compareAt, from = false, saving = false, unitPric
   if (!unitPrice) return <span className={"inline-block " + className}>{line}</span>;
   return (
     <span className={"inline-grid gap-1 " + className}>
-      {line}
+      {/* A block of its own, so the caller's text-right moves the amount with the unit price under it. */}
+      <span className="block">{line}</span>
       <span className="text-caption font-normal text-fg-subtle tabular-nums">
         {formatMoney(unitPrice.price, locale)} / {unitPrice.per}
       </span>
@@ -236,21 +237,21 @@ export function PlanCard({
         </div>
 
         <div className="grid gap-1">
-          <p className="flex items-baseline gap-1.5 text-fg">
+          <p className="flex flex-wrap items-baseline gap-x-1.5 text-fg">
             <span data-plan-price="" className="inline-flex items-center text-figure-lg leading-none tabular-nums">
               <span>{currency}</span>
               <RollingNumber value={price} />
             </span>
             <span className="text-small text-fg-muted">{periodLabel}</span>
           </p>
-          <div className="relative grid h-5 items-center overflow-hidden">
+          <div className="relative grid min-h-5 grid-cols-[minmax(0,1fr)] items-center overflow-hidden">
             <AnimatePresence initial={false}>
               <motion.p
                 key={billing}
                 initial={reduced ? false : { y: 6, opacity: 0 }}
                 animate={{ y: 0, opacity: 1, transition: arrive }}
                 exit={{ y: reduced ? 0 : -6, opacity: 0, transition: leave }}
-                className="col-start-1 row-start-1 truncate text-small text-fg-muted"
+                className="col-start-1 row-start-1 text-small text-fg-muted"
               >
                 {note}
               </motion.p>
@@ -262,7 +263,7 @@ export function PlanCard({
           {features.map((item) => (
             <li key={item} className="flex items-center gap-2.5">
               <CheckIcon size={14} className="shrink-0 text-fg-muted" />
-              <span className="min-w-0 truncate">{item}</span>
+              <span className="min-w-0">{item}</span>
             </li>
           ))}
         </ul>

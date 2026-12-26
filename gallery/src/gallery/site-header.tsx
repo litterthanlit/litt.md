@@ -2,10 +2,10 @@
  * Unified sticky top navigation header shared by Shell (app.tsx) and WorldSite (world-site.tsx).
  *
  * - >= 1024px: single-line bar with Logo / World picker ▾ · Components · Blocks · Screens · Showcase · All parts ·
- *   Search ⌘K · Theme.
+ *   Search ⌘K · Theme. Where the names list stands beside the page, All parts and Search are in it and not here.
  * - < 1024px: collapses to Logo / World picker ▾ · Search · Menu.
- * - All parts and Menu open one sheet: every part's name with its search (parts-list.tsx), and below 1024px the primary
- *   links and the theme too.
+ * - All parts and Menu open one sheet: every part's name with its search (parts-list.tsx), open at the part you are on,
+ *   and below 1024px the primary links and the theme too.
  * - The home page has no world picker here (noWorlds): its own row is the picker.
  * - Picking a name closes the sheet and moves focus to the page h1; closing it any other way returns focus to whichever
  *   control opened it.
@@ -27,11 +27,12 @@ import { ThemeToggle, WorldSwitcher, type WorldHere } from "./world-switcher";
 
 type NavKey = "components" | "blocks" | "screens" | "showcase";
 
-const PRIMARY_NAV: readonly { key: NavKey; label: string; route: string }[] = [
-  { key: "components", label: "Components", route: "matte/components" },
-  { key: "blocks", label: "Blocks", route: "blocks" },
-  { key: "screens", label: "Screens", route: "screens" },
-  { key: "showcase", label: "Showcase", route: "showcase" },
+/** The sections in the header. All but Showcase are pages of the world you are in. */
+const PRIMARY_NAV: readonly { key: NavKey; label: string }[] = [
+  { key: "components", label: "Components" },
+  { key: "blocks", label: "Blocks" },
+  { key: "screens", label: "Screens" },
+  { key: "showcase", label: "Showcase" },
 ];
 
 const ALL_PARTS = "matter:all-parts";
@@ -79,8 +80,8 @@ const FLAT_SHEET =
 
 function resolveActiveKey(activeRoute?: string, here?: WorldHere): NavKey | null {
   const clean = (activeRoute ?? "").replace(/^#/, "").replace(/^\/+/, "").replace(/\/+$/, "");
-  if (clean === "blocks") return "blocks";
-  if (clean === "screens") return "screens";
+  if (clean.endsWith("/blocks")) return "blocks";
+  if (clean.endsWith("/screens")) return "screens";
   if (clean === "showcase") return "showcase";
   if (clean === "components" || clean.endsWith("/components") || here === "components") return "components";
 
@@ -128,6 +129,7 @@ export function SiteHeader({
   muted = false,
   onToggleMute,
   showMute = false,
+  listed = false,
 }: {
   material?: Material;
   here?: WorldHere;
@@ -141,6 +143,8 @@ export function SiteHeader({
   muted?: boolean;
   onToggleMute?: () => void;
   showMute?: boolean;
+  /** The page has the names list beside it from 1024px, whose box opens search, so the header offers it only below that. */
+  listed?: boolean;
 }): ReactElement {
   const [menuOpen, setMenuOpen] = useState(false);
   /* Where focus goes when the sheet closes: the control that opened it, or nowhere once a pick has moved on. */
@@ -168,20 +172,21 @@ export function SiteHeader({
   /* A part's own page is under Components or a sibling section, so the link to that section is where you are, not the page. */
   const exact = (route: string) => (activeRoute ?? "") === route;
   const navRoute = (item: (typeof PRIMARY_NAV)[number]) =>
-    item.key === "components" ? `${material ?? "matte"}/components` : item.route;
+    item.key === "showcase" ? item.key : `${effectiveMaterial}/${item.key}`;
 
   return (
     <header
       className={
-        "relative z-30 h-14 w-full border-b border-line min-[760px]:sticky min-[760px]:top-0 " +
+        "relative z-30 flex min-h-14 w-full border-b border-line min-[760px]:sticky min-[760px]:top-0 " +
         "bg-canvas " +
         "in-[[data-material=flat]]:border-b-0 in-[[data-material=flat]]:bg-(--flat-study-ground) " +
         "in-[[data-material=matte]]:border-b-0"
       }
     >
-      <div className="mx-auto flex h-full w-full max-w-wide flex-nowrap items-center justify-between gap-2 px-gutter">
+      <div className="mx-auto flex w-full max-w-[90rem] flex-nowrap items-center justify-between gap-2 px-gutter">
         {/* Left: Logo / World picker */}
-        <div className="flex min-w-0 shrink-0 items-center gap-1">
+        {/* It wraps when large text leaves no room for both, so the header never pushes the page sideways. */}
+        <div className="flex min-w-0 flex-wrap items-center gap-1">
           <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
             <span className="matter-wordmark">Matter UI</span>
           </a>
@@ -224,11 +229,13 @@ export function SiteHeader({
         <div className="flex shrink-0 flex-nowrap items-center gap-1 in-[[data-material=plain]]:gap-5">
           <div className="hidden items-center lg:flex">
             {/* An icon on a small laptop, where the words would run into the section links. */}
-            <Button size="sm" variant="ghost" aria-haspopup="dialog" icon={<ListIcon aria-hidden="true" />} aria-label="All parts" title="All parts" onClick={(e) => open(e.currentTarget)}>
+            <Button size="sm" variant="ghost" aria-haspopup="dialog" icon={<ListIcon aria-hidden="true" />} aria-label="All parts" title="All parts" className={material ? "lg:hidden" : ""} onClick={(e) => open(e.currentTarget)}>
               <span className="max-xl:sr-only">All parts</span>
             </Button>
           </div>
-          <SearchButton place="header" />
+          <div data-header-search="" className={"items-center " + (listed ? "flex min-[1024px]:hidden" : "flex")}>
+            <SearchButton place="header" />
+          </div>
           {showMute && material === "device" && (
             <div className="hidden items-center lg:flex">
               <FinishKey />
@@ -269,8 +276,10 @@ export function SiteHeader({
                   <Button icon={<XIcon />} size="sm" variant="ghost" aria-label="Close" />
                 </RadixDialog.Close>
               </div>
-              <div style={{ gridArea: "body" }} className="grid content-start gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-4">
-                <nav aria-label="Sections" className="flex flex-wrap gap-1 lg:hidden">
+              {/* The section links and the search stay put and the names scroll under them. Where large text or a short
+                  screen leaves the names no room, the whole body scrolls instead. */}
+              <div style={{ gridArea: "body" }} className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pt-1">
+                <nav aria-label="Sections" className="flex shrink-0 flex-wrap gap-1 lg:hidden">
                   {PRIMARY_NAV.map((item) => {
                     const active = activeKey === item.key;
                     return (
@@ -286,8 +295,8 @@ export function SiteHeader({
                     );
                   })}
                 </nav>
-                <nav aria-label="All parts">
-                  <PartsList material={effectiveMaterial} currentId={currentId} onPick={pickFromSheet} />
+                <nav aria-label="All parts" className="flex min-h-0 flex-1 flex-col">
+                  <PartsList material={effectiveMaterial} currentId={currentId} onPick={pickFromSheet} layout="sheet" />
                 </nav>
               </div>
               <div

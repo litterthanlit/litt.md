@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useTravel } from "@/motion";
+import { useMaterial, useTravel } from "@/motion";
 import { Button } from "@/components/button";
 import { Switch } from "@/components/switch";
 import { Tag } from "@/components/tag";
@@ -22,24 +22,22 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["tune"],
   exports: ["useTune", "TuneRoot"],
-  usage: `// Once, around the app (Next.js app/layout.tsx, Vite main.tsx)
-import { TuneRoot } from "@/components/matter/tune";
-<TuneRoot>{children}</TuneRoot>
+  usage: `import { TuneRoot, useTune } from "@/components/matter/tune";
 
-// Any component: one call
-import { useTune } from "@/components/matter/tune";
-const card = useTune("Plan card", (t) => ({
-  radius: t.radius("surface"),            // a CSS length: Matter UI's surface radius token while it sits there, else "12px"
-  padding: t.space(24),                   // a CSS length: the spacing token while on the scale, else "20px"
-  size: t.choice(["sm", "md"], "sm"),     // "sm" | "md"
-  float: t.toggle(false),                 // boolean
-  enter: t.spring("expressive"),          // a Motion Transition, still under reduced motion
-  leave: t.easing("out"),                 // [x1, y1, x2, y2] for Motion's ease
-  blur: t.number(8, { min: 0, max: 40, unit: "px" }),
-  replay: t.action("Replay", () => setRun((r) => r + 1)), // a button; not in card
-}));
+// Any component: one call. Each value starts as written here and gets a control in the panel.
+function PlanCard() {
+  const card = useTune("Plan card", (t) => ({
+    radius: t.radius("surface"), // Matter UI's surface radius while it sits there
+    padding: t.space(24),
+    size: t.choice(["sm", "md"], "md"),
+  }));
+  return <div style={{ borderRadius: card.radius, padding: card.padding }}>Plan card, {card.size}</div>;
+}
 
-<div style={{ borderRadius: card.radius, padding: card.padding }}>…</div>`,
+// TuneRoot draws the panel, in development. Mount it once, around the app (Next.js app/layout.tsx, Vite main.tsx).
+<TuneRoot>
+  <PlanCard />
+</TuneRoot>`,
   use: [
     "You are building one component and want it to feel right by dragging, not by editing numbers and reloading. One call gives the values and the panel.",
     "The values must follow Matter UI. A corner, a space or a spring says Fits or Change as you drag, and once they fit, the component holds Matter UI's own tokens.",
@@ -77,8 +75,9 @@ function useStageHold() {
 function PlanCard() {
   const travel = useTravel();
   const [run, setRun] = useState(0);
+  const square = useMaterial() === "heat";
   const card = useTune("Plan card", (t) => ({
-    radius: t.radius(12),
+    radius: t.radius(square ? "surface" : 12),
     padding: t.space(20),
     size: t.choice(["sm", "md"], "md"),
     badge: t.toggle(true, { label: "Most picked badge" }),
@@ -94,7 +93,7 @@ function PlanCard() {
       style={{ borderRadius: card.radius, padding: card.padding }}
     >
       <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-body font-title text-fg">Studio</p>
           {card.badge && <Tag>Most picked</Tag>}
         </div>
@@ -119,7 +118,7 @@ function PlanCardDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <PlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -130,7 +129,8 @@ function PlanCardDemo() {
 /* ---------- the overview's tile ---------- */
 
 function NoteCard() {
-  const card = useTune("Note card", (t) => ({ radius: t.radius(12), padding: t.space(24) }));
+  const square = useMaterial() === "heat";
+  const card = useTune("Note card", (t) => ({ radius: t.radius(square ? "surface" : 12), padding: t.space(24) }));
   return (
     <div className="grid gap-1 bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" style={{ borderRadius: card.radius, padding: card.padding }}>
       <p className="text-body font-title text-fg">Atelier Nord</p>
@@ -154,8 +154,9 @@ function TuneTile() {
 function BackupPlanCard() {
   const travel = useTravel();
   const [run, setRun] = useState(0);
+  const square = useMaterial() === "heat";
   const card = useTune("Backup card", (t) => ({
-    radius: t.radius(12),
+    radius: t.radius(square ? "surface" : 12),
     padding: t.space(20),
     size: t.choice(["sm", "md"], "md"),
     badge: t.toggle(true, { label: "Most picked badge" }),
@@ -171,7 +172,7 @@ function BackupPlanCard() {
       style={{ borderRadius: card.radius, padding: card.padding }}
     >
       <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-body font-title text-fg">Backup, 200 GB</p>
           {card.badge && <Tag>Most picked</Tag>}
         </div>
@@ -196,7 +197,7 @@ function BackupPlanDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <BackupPlanCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -205,7 +206,8 @@ function BackupPlanDemo() {
 }
 
 function TakeCard() {
-  const card = useTune("Take summary", (t) => ({ radius: t.radius(12), padding: t.space(24) }));
+  const square = useMaterial() === "heat";
+  const card = useTune("Take summary", (t) => ({ radius: t.radius(square ? "surface" : 12), padding: t.space(24) }));
   return (
     <div className="grid gap-1 bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" style={{ borderRadius: card.radius, padding: card.padding }}>
       <p className="text-body font-title text-fg">take_04.wav</p>
@@ -229,8 +231,9 @@ function TakeCardTile() {
 function SupporterCard() {
   const travel = useTravel();
   const [run, setRun] = useState(0);
+  const square = useMaterial() === "heat";
   const card = useTune("Supporter card", (t) => ({
-    radius: t.radius(12),
+    radius: t.radius(square ? "surface" : 12),
     padding: t.space(20),
     size: t.choice(["sm", "md"], "md"),
     badge: t.toggle(true, { label: "Most picked badge" }),
@@ -246,7 +249,7 @@ function SupporterCard() {
       style={{ borderRadius: card.radius, padding: card.padding }}
     >
       <div className="grid gap-1">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-body font-title text-fg">Supporter</p>
           {card.badge && <Tag>Most picked</Tag>}
         </div>
@@ -255,7 +258,7 @@ function SupporterCard() {
       <p className="text-small text-fg-muted">
         <span className="text-h4 text-fg">$5</span> a month
       </p>
-      <Button className="w-full" size={card.size}>
+      <Button className="w-full h-auto! min-h-control-md py-2 text-center whitespace-normal!" size={card.size}>
         Become a supporter
       </Button>
     </motion.div>
@@ -271,7 +274,7 @@ function SupporterDemo() {
         <TuneRoot inline={!float} enabled className={float ? "" : "justify-self-center"}>
           <div className="grid w-full justify-items-center gap-8 pt-4">
             <SupporterCard />
-            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-xs" />
+            <Switch label="Float it" description="Moves the panel over the page, where it sits in your app." checked={float} onCheckedChange={(v) => { stage.hold(); setFloat(v); }} className="w-full max-w-64 justify-self-start" />
           </div>
         </TuneRoot>
       </div>
@@ -280,7 +283,8 @@ function SupporterDemo() {
 }
 
 function IssueCard() {
-  const card = useTune("Issue card", (t) => ({ radius: t.radius(12), padding: t.space(24) }));
+  const square = useMaterial() === "heat";
+  const card = useTune("Issue card", (t) => ({ radius: t.radius(square ? "surface" : 12), padding: t.space(24) }));
   return (
     <div className="grid gap-1 bg-surface-1 shadow-[inset_0_0_0_1px_var(--line),var(--highlight)]" style={{ borderRadius: card.radius, padding: card.padding }}>
       <p className="text-body font-title text-fg">Issue 14</p>
@@ -313,16 +317,16 @@ export default function TunePage() {
             demo: <SupporterDemo />,
             code: "SupporterDemo",
             caption:
-              "The supporter card on a small site's letter page. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
+              "The supporter card on a small site's letter page. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to the surface corner Rules names and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
           },
           device: {
             demo: <BackupPlanDemo />,
             code: "BackupPlanDemo",
             caption:
-              "A recorder's backup plan, as its app sells it. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
+              "A recorder's backup plan, as its app sells it. One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to the surface corner Rules names and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app.",
           },
         }}
-        caption="One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to 8px and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app: top right, or across the bottom on a phone, folded."
+        caption="One useTune call gives the card its corner, its padding, its button size, its badge and its entrance, and builds the panel beside it. The corner starts at 12px and the padding at 20px, so Rules says 2 to change: drag the radius to the surface corner Rules names and the padding to 24px and every row fits, and the card now holds Matter UI's own surface radius and spacing tokens. The size is a Segmented choice typed as the Button's size, the badge a Switch, and the entrance a Spring editor on the expressive tier; Replay runs it. Copy tokens writes it all with Matter UI's names, and Save keeps a version. Float it moves the panel where TuneRoot puts it in your app: top right, or across the bottom on a phone, folded."
       >
         <PlanCardDemo />
       </Stage>

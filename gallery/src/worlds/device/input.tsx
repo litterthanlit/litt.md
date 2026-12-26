@@ -15,7 +15,7 @@ import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/compon
 
 /* The well carries focus and error through :has. */
 const well =
-  "min-w-0 rounded-control bg-field shadow-(--field-shade) " +
+  "matter-edge min-w-0 rounded-control bg-field shadow-(--field-shade) " +
   "hover:shadow-[inset_0_0_0_1px_var(--fg-muted),var(--field-shade)] " +
   "has-focus-visible:shadow-[var(--field-shade),var(--focus-ring)] " +
   "has-[[aria-invalid=true]]:shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)] " +
@@ -57,7 +57,7 @@ export function TextareaDeviceBody({ className, control }: TextareaBodyProps) {
 /** Device, the label above the well and the hint or error under it. */
 export function FieldDeviceBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
-    <div data-body="device" className="grid gap-1.5">
+    <div data-body="device" className="grid content-start gap-1.5">
       <label id={labelId} htmlFor={id} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>

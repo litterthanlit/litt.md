@@ -39,14 +39,17 @@
  *   the hand a block sinks the --press-depth. The tray's floor is darker than the page, so the words on it keep
  *   --fg and --fg-muted, never --fg-subtle. Flat is words with a hue dot; Device is a bank of latching keys, each
  *   lamp in its series' hue (bodies/). Rack is a row of track names, each beside a small clip swatch (the hue's tint in its
- *   mark edge); a hidden series is an empty outline (worlds/rack/legend.tsx).
+ *   mark edge); a hidden series is an empty outline (worlds/rack/legend.tsx). Matte is words with a round dot on the
+ *   paper (worlds/matte/legend.tsx), Plain words with a square swatch (worlds/plain/legend.tsx).
  */
-import { useId, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { LegendFlatBody } from "@/worlds/flat/legend";
 import { LegendDeviceBody } from "@/worlds/device/legend";
 import { LegendRackBody } from "@/worlds/rack/legend";
 import { LegendHeatBody } from "@/worlds/heat/legend";
+import { LegendPlainBody } from "@/worlds/plain/legend";
+import { LegendMatteBody } from "@/worlds/matte/legend";
 
 /** The data hues, in their fixed order (R7): the five, then slots six to eight, Flat's own (elsewhere its teal, rose and amber). The same names as the Chart's and the Breakdown's. */
 export type LegendHue = "blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun";
@@ -152,12 +155,35 @@ const handle =
 
 /** Press, blocks in a tray: a shown series is a block with its hue chip, a hidden one sinks flush and says Hidden. */
 function PressBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
+  /* One row where every name fits, else two columns, else one: a series is never off the edge. The attribute is set on the
+     element, so each try is measured before anything is painted. */
+  const tray = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = tray.current;
+    const room = el?.parentElement;
+    if (!el || !room) return;
+    const fit = () => {
+      for (const columns of ["", "2", "1"]) {
+        el.dataset.columns = columns;
+        if (el.scrollWidth <= el.clientWidth) break;
+      }
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(room);
+    return () => watch.disconnect();
+  }, [items]);
   return (
     <div
+      ref={tray}
       data-body="press"
       role="group"
       aria-label={label}
-      className={"flex w-fit max-w-full flex-wrap gap-0.5 overflow-hidden rounded-control bg-tray p-0.5 shadow-(--tray-shade) forced-colors:border " + className}
+      className={
+        "flex w-fit max-w-full gap-0.5 overflow-hidden rounded-control bg-tray p-0.5 pb-1 shadow-(--tray-shade) forced-colors:border " +
+        "data-[columns=1]:grid data-[columns=2]:grid data-[columns=2]:grid-cols-[auto_auto] data-[columns=2]:[&>button:nth-of-type(odd):last-of-type]:col-span-2 " +
+        className
+      }
     >
       {items.map((item) => {
         const { shown, hue, last } = item;
@@ -170,7 +196,7 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
             aria-describedby={last ? noteId : undefined}
             aria-keyshortcuts="Alt+Enter"
             className={
-              "matter-target relative inline-flex h-control-sm grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 " +
+              "matter-target relative inline-flex h-control-sm shrink-0 grow items-center gap-2 rounded-[calc(var(--radius-control)-2px)] px-2.5 in-data-[columns=2]:gap-1.5 in-data-[columns=2]:px-2 " +
               "whitespace-nowrap select-none text-small [-webkit-tap-highlight-color:transparent] pointer-coarse:h-control-md forced-colors:border " +
               "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
               (shown ? standing : flush + " forced-colors:border-dashed") +
@@ -199,8 +225,8 @@ function PressBody({ label, items, lines, className, noteId, note, press, keyDow
             )}
             <span className="matter-trim font-title">{item.name}</span>
             {/* The reading and the word Hidden share one slot, sized to the wider, so a press never moves the block. */}
-            <span className="grid text-caption font-normal">
-              <span aria-hidden="true" className={"col-start-1 row-start-1 text-fg-muted" + (shown ? " invisible" : "")}>
+            <span className="ms-auto grid text-caption font-normal">
+              <span aria-hidden="true" className={"col-start-1 row-start-1 justify-self-end text-fg-muted" + (shown ? " invisible" : "")}>
                 <span className="matter-trim">Hidden</span>
               </span>
               {item.value !== undefined && (
@@ -226,7 +252,7 @@ export function Legend({ label, items, hidden: hiddenProp, defaultHidden = [], o
   const hidden = hiddenProp ?? inner;
   const material = useMaterial();
   /* Five hues before the order starts again, and Flat's eight (v1.18), as the Chart counts. */
-  const hues = legendHues(items, byWorld(material, { press: 5, flat: 8 }));
+  const hues = legendHues(items, byWorld(material, { press: 5, flat: 8, matte: 5 }));
   const isShown = (name: string) => !hidden.includes(name);
   const shownCount = items.filter((item) => isShown(item.name)).length;
 
@@ -249,7 +275,7 @@ export function Legend({ label, items, hidden: hiddenProp, defaultHidden = [], o
     commit([...others, ...items.map((item) => item.name).filter((n) => n !== name)]);
   };
 
-  const Body = byWorld(material, { press: PressBody, flat: LegendFlatBody, device: LegendDeviceBody, rack: LegendRackBody, heat: LegendHeatBody });
+  const Body = byWorld(material, { press: PressBody, flat: LegendFlatBody, device: LegendDeviceBody, rack: LegendRackBody, heat: LegendHeatBody, plain: LegendPlainBody, matte: LegendMatteBody });
 
   return (
     <Body

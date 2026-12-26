@@ -4,7 +4,7 @@
  *
  * - Trigger: flat square cell (`bg-block border border-line text-fg`) with a flush chevron cell on the right; hover,
  *   open or keyboard focus snaps four 6px amber corner brackets onto the trigger.
- * - List: flat square slab (`bg-canvas border border-line-strong`) with hazard-stripe bands along its top and bottom.
+ * - List: flat square slab (`bg-canvas border border-fg`) with hazard-stripe bands along its top and bottom.
  * - Row: flat square cell; highlighted or checked rows frame themselves in four 8px amber corner brackets
  *   (`text-accent-text`), with a check icon on the selected value.
  * - The contract (props, roles, keys, highlight focus, exit) is select.tsx's.
@@ -33,7 +33,7 @@ const rowBrackets =
   "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
 
 const field =
-  "group/trigger relative flex w-full min-w-0 cursor-pointer items-center gap-control rounded-none border border-line bg-block text-left font-title text-fg " +
+  "matter-edge group/trigger relative flex w-full min-w-0 cursor-pointer items-center gap-control rounded-none border border-line bg-block text-left font-title text-fg " +
   "data-placeholder:font-normal data-placeholder:text-fg-subtle " +
   "pointer-coarse:text-(length:--control-text-lg) " +
   "[-webkit-tap-highlight-color:transparent] " +
@@ -74,7 +74,7 @@ export function SelectHeatList({ root, glide, children }: SelectListBodyProps) {
       data-body="heat"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-none border border-line-strong bg-canvas outline-none forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-none border border-fg bg-canvas outline-none forced-colors:border"
       }
     >
       <div aria-hidden="true" className={"h-2 border-b border-line bg-surface-1 " + stripes} />

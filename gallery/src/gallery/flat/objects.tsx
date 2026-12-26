@@ -141,19 +141,19 @@ export function Parallel() {
 
 export function ContextMeter() {
   const [compact, change] = useState(false);
-  const used = compact ? 40 : 104;
+  const used = compact ? 312 : 812;
   return (
     <Panel type="context">
-      <div className="study-line"><h3>Context</h3><small>{used}k / 128k</small></div>
+      <div className="study-line"><h3>Context</h3><small>{used}k / 1M</small></div>
       <div className="gauge">
         <svg viewBox="0 0 220 145" aria-hidden="true">
           {Array.from({ length: 51 }, (_, i) => (
             <path key={i} transform={`rotate(${-108 + i * 4.32} 110 109)`} d="M110 10v17" strokeLinecap="round" strokeWidth="4.3"
               style={{ "--tick-delay": (compact ? 50-i : i) * 10 + "ms" } as CSSProperties}
-              stroke={i >= used * 51 / 128 ? "var(--flat-study-track)" : i >= 36 ? "var(--data-amber)" : "var(--study-blue)"} />
+              stroke={i >= used * 51 / 1000 ? "var(--flat-study-track)" : i >= 36 ? "var(--data-amber)" : "var(--study-blue)"} />
           ))}
         </svg>
-        <div aria-live="polite"><strong>{Math.round(used / 128 * 100)}%</strong><small>{128-used}k tokens free</small></div>
+        <div aria-live="polite"><strong>{Math.round(used / 10)}%</strong><small>{1000-used}k tokens free</small></div>
       </div>
       <div className="study-actions"><button onClick={() => change(!compact)}>{compact ? "Undo compaction" : "Compact context"}</button></div>
     </Panel>
@@ -251,7 +251,7 @@ export function Review() {
 
 export function Composer() {
   const [prompt, write] = useState("Find out why checkout times out and suggest a fix.");
-  const [model, pick] = useState("Sonnet 4");
+  const [model, pick] = useState("Sonnet 5.6");
   const [policy, select] = useState("Ask first");
   const [state, set] = useState<"Draft" | "Working" | "Preview">("Draft");
   useEffect(() => {
@@ -268,7 +268,7 @@ export function Composer() {
         onKeyDown={e => { if (draft && prompt.trim() && e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); set("Working"); } }} />
       <div className="study-actions">
         <select aria-label="Model" value={model} disabled={!draft} onChange={e => pick(e.target.value)}>
-          <option>Sonnet 4</option><option>Opus 4</option><option>GPT-5</option>
+          <option>Sonnet 5.6</option><option>Opus 5.6</option><option>GPT-6.3 Astra</option>
         </select>
         <select aria-label="Autonomy" value={policy} disabled={!draft} onChange={e => select(e.target.value)}>
           <option>Ask first</option><option>Plan only</option><option>Auto edit</option>

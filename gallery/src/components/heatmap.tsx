@@ -18,10 +18,11 @@
  *   every second row shows its label and its total, counted from the first, like the chart's every nth axis
  *   label; every row keeps its name and its total for a screen reader.
  * - Fit: dots keep their size. The label and total columns stay put and the dots between them scroll sideways
- *   inside their own box, starting at the end so the latest column shows, and staying at the end when the box
- *   is resized. The page itself never scrolls sideways. Padding inside the scroll box keeps the focus ring
- *   from being clipped, and an 8px fade on an edge with more dots beyond it (a mask, static) says which way
- *   to scroll, so a clipped dot is not left half drawn.
+ *   inside their own box, starting at the end so the latest column shows, and staying there when the box is
+ *   resized. Where a row stops before the first column that view would show (this month, not over yet), it
+ *   starts further back, so every row opens with dots in it. The page itself never scrolls sideways. Padding
+ *   inside the scroll box keeps the focus ring from being clipped. An edge with more dots beyond it shows whole
+ *   columns only: the last one is drawn fainter and anything half in view is left out (a mask, static).
  * - Interaction: one pointer layer covers the dots, as in the chart, because a 12px dot is far smaller than a
  *   finger. The dot under a mouse is ringed with a 1px fg outline and shows the Tooltip's look above it (solid
  *   surface-3, shadow-tooltip): the name in fg-muted and the value in tabular figures, kept inside the heatmap and
@@ -48,9 +49,12 @@
  *     dots it reaches, and lets go of each one as it leaves. The ring and the tooltip work as they always do.
  *   At rest it is the static Heatmap exactly. Reduced motion turns all of it off.
  */
+import { CHIP } from "@/worlds/matte/tooltip";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, spring, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
+import { HEATMAP_HEAT } from "@/worlds/heat/heatmap";
 import { byWorld, countText, FUN_SPRINGS, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
+import { HeatmapRackBody } from "@/worlds/rack/heatmap";
 
 /* ----------------------------------------------------------------- types */
 
@@ -94,12 +98,29 @@ export type HeatmapProps = {
 
 /* ----------------------------------------------------------------- tokens and helpers */
 
+/** What a world's own heatmap gets: the rows, the scale as a step for each value, and the words for each cell. */
+export type HeatmapBodyProps = {
+  label: string;
+  rows: HeatmapRow[];
+  cols: number;
+  cell: number;
+  columnTicks?: { index: number; label: string }[];
+  hue?: HeatmapHue;
+  /** 0 for nothing, then 1 to 4. */
+  level: (value: number) => number;
+  cellName: (row: number, column: number) => string;
+  valueText: (row: number, column: number) => string;
+  summary: string;
+  className: string;
+};
+
 const GAP = 4; // air between dots
 const LABEL_H = 16; // a row label needs this much height
 const TICK_H = 16; // the row of column ticks
 const TICK_GAP = 8; // between the ticks and the first row
 const FIGURE = 7.2; // advance of a 12px tabular figure in Geist (letters run narrower)
-const FADE = 8; // the soft edge where more dots lie beyond the scroll box
+const PAD = 4; // the scroll box's own padding (px-1), so a focus ring is not clipped
+const DIM = "color-mix(in srgb, black 35%, transparent)"; // the mask over the last whole column where more dots lie beyond
 
 /* Fun mode's lens: how far it reaches, in dots, how much the centre swells and how far neighbours step aside, in px. */
 const LENS_REACH = 2.6;
@@ -169,7 +190,7 @@ const HUE: Record<HeatmapHue, readonly [string, string, string, string]> = {
   ],
 };
 
-/** With no hue, under Flat: its sequential ramp (v1.20), the sunset. Every other world has none and draws blue's four steps. */
+/** With no hue, under Flat: its sequential ramp, pale blue to indigo. Every other world has none and draws blue's four steps. */
 const RAMP = ["bg-[color:var(--data-seq-1)]", "bg-[color:var(--data-seq-2)]", "bg-[color:var(--data-seq-3)]", "bg-[color:var(--data-seq-4)]"] as const;
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
@@ -220,14 +241,19 @@ export function Heatmap({
   className = "",
 }: HeatmapProps) {
   const fmt = formatValue ?? groupDigits;
-  /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else blue's as before. */
+  /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's and Plain's), else blue's as before. */
   const material = useMaterial();
-  const ramp = byWorld(material, { press: HUE.blue, flat: RAMP });
-  const fills = hue ? HUE[hue] : ramp;
+  const ramp = byWorld(material, { press: HUE.blue, flat: RAMP, plain: RAMP });
+  /* Plain's steps are its four strengths of ink whatever hue is asked for: one grey mixed four ways falls under 3:1. */
+  const hued = hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : ramp;
+  /* Heat is ink whatever the hue. */
+  const heat = byWorld<{ empty: string; fills: readonly string[] } | null>(material, { press: null, heat: HEATMAP_HEAT });
+  const fills = heat ? heat.fills : hued;
+  const empty = heat ? heat.empty : EMPTY;
   const cell = Math.max(4, Math.round(cellProp));
   /* Under Flat a cell is a rounded square, never a dot (taste v1.22): 4px round from 12px up, square below. */
   const flat = material === "flat";
-  const shape = flat ? (cell >= 12 ? FLAT_CELL : FLAT_CELL_SMALL) : "rounded-pill";
+  const shape = heat ? "rounded-none" : flat ? (cell >= 12 ? FLAT_CELL : FLAT_CELL_SMALL) : "rounded-pill";
   const pitch = cell + GAP;
   /* Labels are 16px tall, so rows closer than that name every nth row, counted from the first. */
   const labelEvery = Math.max(1, Math.ceil(LABEL_H / pitch));
@@ -334,7 +360,7 @@ export function Heatmap({
     const probe = probeRef.current;
     if (!fun || !el || !ctx || !probe) return setArriving(false);
     /* The tokens, resolved by the browser: the empty dot and the four steps, in the current theme. */
-    const colors = [EMPTY, ...fills].map((cls) => {
+    const colors = [empty, ...fills].map((cls) => {
       probe.className = cls + " hidden";
       return getComputedStyle(probe).backgroundColor;
     });
@@ -350,7 +376,7 @@ export function Heatmap({
     const half = cell / 2;
     const levels = rows.map((row) => row.values.map((v) => (v === null ? -1 : levelOf(v, scale))));
     /* A dot, or under Flat a rounded square as the cells are drawn. */
-    const corner = flat ? (cell >= 12 ? 4 : 0.01) : 0;
+    const corner = flat ? (cell >= 12 ? 4 : 0.01) : heat ? 0.01 : 0;
     const mark = (x: number, y: number, r: number) => {
       ctx.beginPath();
       if (corner) ctx.roundRect(x - r, y - r, 2 * r, 2 * r, (corner * r) / half);
@@ -424,22 +450,41 @@ export function Heatmap({
     return { r: 0, c: Math.max(0, c) };
   }, [rows, tab]);
 
-  /* Sideways scroll: start at the end, and stay there on resize until the person scrolls away. */
+  /* Sideways scroll: open on the latest dots, and stay there on resize until the person scrolls away. */
   const stick = useRef(true);
+  const opened = useRef(0);
   const [overflowing, setOverflowing] = useState(false);
-  /* Which edges have more dots beyond them: those edges fade, so a half-clipped dot reads as "more this way". */
-  const [edges, setEdges] = useState({ start: false, end: false });
+  /* The column that the shortest row's data ends on: it has to be in view as the grid opens. */
+  const latest = Math.min(...rows.map((r) => r.values.reduce<number>((last, v, c) => (v === null ? last : c), -1)).filter((c) => c >= 0));
+  /* Edges with more dots beyond them: the last whole column there is drawn fainter, and a half one not at all. */
+  const [mask, setMask] = useState<string>();
   const [tick, setTick] = useState(0);
+  /* The stretch of the grid at full strength. A column's name that reaches past it would lose a letter to the faded
+     edge ("ov" for "Nov"), so it is left out. */
+  const [clear, setClear] = useState<[number, number]>([0, Infinity]);
   const readEdges = (el: HTMLElement) => {
-    const start = el.scrollLeft > 1;
-    const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-    setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    const left = el.scrollLeft;
+    const start = left > 1;
+    const end = left + el.clientWidth < el.scrollWidth - 1;
+    const first = PAD + Math.ceil((left - PAD - 0.5) / pitch) * pitch - left;
+    const last = PAD + Math.floor((left + el.clientWidth - PAD - cell + 0.5) / pitch) * pitch - left;
+    setClear([start ? left + first + cell : 0, end ? left + last : Infinity]);
+    if (!start && !end) return setMask(undefined);
+    const head = start ? `transparent ${first}px, ${DIM} ${first}px ${first + cell}px, black ${first + cell}px` : "black 0";
+    const tail = end ? `black ${last}px, ${DIM} ${last}px ${last + cell}px, transparent ${last + cell}px` : "black 100%";
+    setMask(`linear-gradient(to right, ${head}, ${tail})`);
   };
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const sync = () => {
-      if (stick.current) el.scrollLeft = el.scrollWidth;
+      if (stick.current) {
+        const end = el.scrollWidth - el.clientWidth;
+        const half = Math.floor(el.clientWidth / pitch / 2);
+        const back = PAD + (latest + half) * pitch + cell + PAD - el.clientWidth;
+        el.scrollLeft = PAD + latest * pitch < end ? Math.max(0, Math.min(end, back)) : end;
+        opened.current = el.scrollLeft;
+      }
       setOverflowing(el.scrollWidth > el.clientWidth + 1);
       readEdges(el);
       setTick((t) => t + 1);
@@ -450,11 +495,11 @@ export function Heatmap({
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
     return () => ro.disconnect();
-  }, [gridW]);
+  }, [gridW, latest]);
   const onScroll = () => {
     const el = scrollRef.current;
     if (!el) return;
-    stick.current = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    stick.current = Math.abs(el.scrollLeft - opened.current) < 2;
     readEdges(el);
     if (active) setTick((t) => t + 1);
   };
@@ -566,7 +611,10 @@ export function Heatmap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, label, rows, columns, fmt]);
 
+  const Body = byWorld<((props: HeatmapBodyProps) => ReactNode) | null>(material, { press: null, rack: HeatmapRackBody });
+
   if (rows.length === 0 || cols === 0) return null;
+  if (Body) return <Body label={label} rows={rows} cols={cols} cell={cell} columnTicks={columnTicks} hue={hue} level={(v) => levelOf(v, scale)} cellName={cellName} valueText={valueText} summary={text} className={className} />;
 
   const tickLeft = (index: number, text: string) => {
     const x = index * pitch;
@@ -577,6 +625,7 @@ export function Heatmap({
     <div
       ref={rootRef}
       data-depth-part="heatmap"
+      data-body={heat ? "heat" : undefined}
       className={"relative grid w-fit max-w-full grid-cols-[auto_minmax(0,max-content)_auto] " + className}
     >
       {/* Row labels: their own column, so they stay put while the dots scroll. The same words sit in each row as a hidden header. */}
@@ -595,13 +644,7 @@ export function Heatmap({
         ref={scrollRef}
         onScroll={onScroll}
         className="min-w-0 scroll-px-3 overflow-x-auto overflow-y-hidden px-1 py-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin]"
-        style={
-          edges.start || edges.end
-            ? {
-                maskImage: `linear-gradient(to right, ${edges.start ? "transparent" : "black"} 0, black ${FADE}px, black calc(100% - ${FADE}px), ${edges.end ? "transparent" : "black"} 100%)`,
-              }
-            : undefined
-        }
+        style={mask ? { maskImage: mask } : undefined}
       >
         <div className="relative" style={{ width: gridW }}>
           {hasTicks && (
@@ -611,7 +654,11 @@ export function Heatmap({
               style={{ height: TICK_H, marginBottom: TICK_GAP }}
             >
               {columnTicks!.map((t) => (
-                <span key={t.index} className="absolute top-0 flex items-center" style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}>
+                <span
+                  key={t.index}
+                  className={"absolute top-0 flex items-center" + (PAD + t.index * pitch < clear[0] || PAD + t.index * pitch + t.label.length * FIGURE > clear[1] ? " invisible" : "")}
+                  style={{ height: TICK_H, ...tickLeft(t.index, t.label) }}
+                >
                   <span className="matter-trim">{t.label}</span>
                 </span>
               ))}
@@ -653,7 +700,7 @@ export function Heatmap({
                         "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
                         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
                         (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=flat],[data-material=matte]]:motion-safe:scale-110 " : "") +
-                        (level < 0 ? "" : level === 0 ? EMPTY : fills[level - 1])
+                        (level < 0 ? "" : level === 0 ? empty : fills[level - 1])
                       }
                     />
                   );
@@ -706,7 +753,7 @@ export function Heatmap({
         </div>
       )}
 
-      <Legend fills={fills} cell={cell} shape={shape} />
+      <Legend fills={fills} empty={empty} cell={cell} shape={shape} />
 
       <AnimatePresence>
         {active && tip && (
@@ -741,12 +788,13 @@ function CountingTotal({ text }: { text: string }) {
 
 /* ----------------------------------------------------------------- legend */
 
-function Legend({ fills, cell, shape }: { fills: readonly string[]; cell: number; shape: string }) {
+function Legend({ fills, empty, cell, shape }: { fills: readonly string[]; empty: string; cell: number; shape: string }) {
   return (
-    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 flex items-center gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
+    /* It ends 4px in, with the last column of dots, and may start in the 1rem gap beside the row labels. Only when that is too narrow does it wrap. */
+    <div aria-hidden="true" className="col-start-2 col-end-3 mt-3 mr-1 flex w-max max-w-[calc(100%+1rem)] flex-wrap items-center justify-end gap-2 justify-self-end text-caption font-normal whitespace-nowrap text-fg-subtle">
       <span>Less</span>
       <span className="flex items-center" style={{ gap: GAP }}>
-        {[EMPTY, ...fills].map((fill, i) => (
+        {[empty, ...fills].map((fill, i) => (
           <span key={i} className={shape + " " + fill} style={{ width: cell, height: cell }} />
         ))}
       </span>
@@ -757,8 +805,11 @@ function Legend({ fills, cell, shape }: { fills: readonly string[]; cell: number
 
 /* ----------------------------------------------------------------- tooltip */
 
+const TIP = "rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:px-3 in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-float in-[[data-material=flat],[data-material=matte]]:inset-shadow-none";
+
 /** The chart's tooltip look: solid surface-3, shadow-tooltip, above the dot and kept inside the heatmap. */
 function Tip({ cx, markTop, width, children }: { cx: number; markTop: number; width: number; children: ReactNode }) {
+  const look = byWorld(useMaterial(), { press: TIP, matte: CHIP });
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
@@ -772,7 +823,7 @@ function Tip({ cx, markTop, width, children }: { cx: number; markTop: number; wi
     <div aria-hidden="true" className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full" style={{ left, top: markTop - 8 }}>
       <motion.div
         ref={ref}
-        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight in-[[data-material=flat],[data-material=matte]]:rounded-pill in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:px-3 in-[[data-material=flat],[data-material=matte]]:text-canvas in-[[data-material=flat],[data-material=matte]]:shadow-float in-[[data-material=flat],[data-material=matte]]:inset-shadow-none"
+        className={"origin-bottom " + look}
         initial={{ opacity: 0, scale: 0.98, y: travel / 4 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: enter }}
         exit={{ opacity: 0, scale: 0.98, transition: exit }}

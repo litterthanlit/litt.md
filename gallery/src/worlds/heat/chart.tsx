@@ -4,11 +4,14 @@
  *
  * - No slab, no border and no corner brackets round the plot, and no value axis: the baseline in --line-strong with the
  *   first and last label at its two ends in mono figures.
- * - BarChart: sharp square telemetry bars (`crispEdges`) in their series' own tone, and 6px amber corner brackets
- *   snapping around the active column.
+ * - One series is Heat's ink (cream at night), with only the one being read, today until the pointer moves, in amber.
+ *   Several keep their hues. Inside a chart Heat's first data hue is the ink (tokens.css), so none of them opens on blue.
+ * - BarChart: sharp square telemetry bars (`crispEdges`) in their series' own tone, and 6px corner brackets in
+ *   `--accent-text` snapping around the active column.
  * - Chart (the line): 2px miter-joined telemetry traces with square hollow points on a single series, a vertical dashed
  *   amber crosshair and a solid square reticle on the emphasised point, which is the latest value until the pointer moves.
- * - StackedBarChart: sharp square telemetry columns (2px segment gaps) with a vertical crosshair on the active column.
+ * - StackedBarChart: sharp square telemetry columns (2px segment gaps) that keep their hues, with the same crosshair and
+ *   brackets on the one being read.
  * - All SVG coordinates are rounded to two decimals for deterministic SSR hydration.
  * - The contract (the large value, pointer layer, roving keyboard buttons, tooltip, hidden data table) stays in chart.tsx.
  */
@@ -18,6 +21,9 @@ const MAX_COL = 14;
 const PART_GAP = 2;
 const EDGE = "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]";
 const COLOUR = "transition-colors duration-(--dur-instant) ease-matter";
+
+/* The reading in hand, on a single series: amber, edged in the accent's text colour so it holds 3:1 by day. */
+const NOW = "fill-accent stroke-accent-text forced-colors:fill-[Highlight]";
 
 const round = (n: number) => Math.round(n * 100) / 100;
 const crisp = (y: number) => Math.round(y) + 0.5;
@@ -42,10 +48,15 @@ function CornerBrackets({ x, y, width, height }: { x: number; y: number; width: 
 export function ChartHeatBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, band, emphasis, active }: ChartBodyProps) {
   const n = labels.length;
   const single = traces.length === 1;
-  const activeIdx = active ?? emphasis;
+  /* The column being read is marked in every chart, so the large value always has its place: today until the pointer moves. */
+  const activeIdx = active ?? emphasis ?? n - 1;
+  /* A series pinned to another hue keeps it; only the ink one, Heat's first data hue, turns amber where it is read. */
+  const barsNow = kind === "bar" && new Set(bars.map((b) => b.index)).size === bars.length && bars.every((b) => b.fill.includes("data-blue"));
+  const stackNow = kind === "stack" && columns.every((c) => c.parts.length <= 1 && c.parts.every((p) => p.fill.includes("data-blue")));
+  const traceNow = single && traces[0]!.stroke === "var(--data-blue)";
 
   const crosshair =
-    activeIdx !== null && activeIdx >= 0 && activeIdx < n ? (
+    activeIdx >= 0 && activeIdx < n ? (
       <line
         x1={crisp(g.cx(activeIdx))}
         x2={crisp(g.cx(activeIdx))}
@@ -60,7 +71,7 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
 
   let marks;
   if (kind === "bar") {
-    const activeBars = activeIdx !== null ? bars.filter((b) => b.index === activeIdx) : [];
+    const activeBars = bars.filter((b) => b.index === activeIdx);
     const bracketBox =
       activeBars.length > 0
         ? {
@@ -80,7 +91,7 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
               width={round(b.width)}
               height={round(b.height)}
               strokeWidth={1}
-              className={COLOUR + " " + b.fill + (b.edge ? " " + EDGE : " stroke-transparent")}
+              className={COLOUR + " " + (barsNow && b.index === activeIdx ? NOW : b.fill + (b.edge ? " " + EDGE : " stroke-transparent"))}
             />
           </g>
         ))}
@@ -94,23 +105,26 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
         {columns.map((c) => {
           const x = Math.round(c.x - bw / 2);
           let y = g.y(0);
+          const parts = c.parts.map((p, k, all) => {
+            const h = Math.max(2, p.height - (k < all.length - 1 ? PART_GAP : 0));
+            const top = y - h;
+            y = top - PART_GAP;
+            return { ...p, h, top };
+          });
+          const last = parts.at(-1);
           return (
             <g key={c.index} shapeRendering="crispEdges">
-              {c.parts.map((p, k, all) => {
-                const h = Math.max(2, p.height - (k < all.length - 1 ? PART_GAP : 0));
-                const top = y - h;
-                y = top - PART_GAP;
-                return (
-                  <rect
-                    key={p.key}
-                    x={x}
-                    y={round(top)}
-                    width={bw}
-                    height={round(h)}
-                    className={COLOUR + " " + p.fill}
-                  />
-                );
-              })}
+              {parts.map((p) => (
+                <rect
+                  key={p.key}
+                  x={x}
+                  y={round(p.top)}
+                  width={bw}
+                  height={round(p.h)}
+                  className={COLOUR + " " + (stackNow && c.index === activeIdx ? NOW : p.fill)}
+                />
+              ))}
+              {last && c.index === activeIdx && <CornerBrackets x={x - 2} y={last.top - 2} width={bw + 4} height={g.y(0) - last.top + 4} />}
             </g>
           );
         })}
@@ -121,7 +135,7 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
       <g aria-hidden="true">
         {traces.map((t) => {
           const d = t.points.map((p, i) => `${i === 0 ? "M" : "L"}${round(p.x)} ${round(p.y)}`).join(" ");
-          const at = activeIdx !== null ? t.points[activeIdx] : null;
+          const at = t.points[activeIdx];
           return (
             <g key={t.key}>
               <path
@@ -155,8 +169,9 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
                     y={round(at.y - 3.5)}
                     width={7}
                     height={7}
-                    fill={t.marker}
-                    className="forced-colors:fill-[Highlight]"
+                    fill={traceNow ? undefined : t.marker}
+                    strokeWidth={1.5}
+                    className={traceNow ? NOW : "forced-colors:fill-[Highlight]"}
                   />
                   <CornerBrackets x={at.x - 7} y={at.y - 7} width={14} height={14} />
                 </g>
@@ -170,7 +185,7 @@ export function ChartHeatBody({ kind, width, height, text, g, labels, bars, trac
 
   return (
     <svg data-body="heat" width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-      <ChartAxis g={g} labels={labels} font="font-mono" />
+      <ChartAxis g={g} labels={labels} font="font-sans" />
       {crosshair}
       {band && <rect x={round(band.x)} y={round(band.y)} width={round(band.width)} height={round(band.height)} className="fill-surface-1 opacity-75" />}
       {marks}

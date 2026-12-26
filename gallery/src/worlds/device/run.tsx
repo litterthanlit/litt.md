@@ -1,72 +1,75 @@
 /**
- * Run, the Device body: one agent's run as an instrument. The steps are rows on the body, the answer is printed under
- * them, and one line beside a key keeps the state, the steps' count and Stop.
+ * Run, the Device body: the steps as rows on the body, the one it is on in full ink.
  *
- * - A row per step with its check, its words and, quiet, its detail, which drops under the words when they need the line. While the run works the last row wears the selection
- *   (--select, its ink --select-ink). Once there is an answer the rows fold away behind the key that says how many steps
- *   there were.
- * - The state is a chip (`data-part="chip"`) with the fold's words beside it. The key (`data-part="key"`) reads Stop while
- *   the run works, and Escape presses it.
- * - Still at rest (R4): nothing moves but the real state.
+ * - A head with "Run", the steps' count in grey and one key: Stop while the run works (Escape presses it), Steps once
+ *   there is an answer to fold them behind. A hairline, then the answer and the rows.
+ * - A finished step goes quiet behind a green check. The last row says where the run is: a blue half disc at work, a
+ *   yellow triangle when it needs you, a red cross, a dashed or an empty ring. A state with no mark of its own to say it
+ *   (needs you, didn't finish, stopped, queued) is also a word in the head.
+ * - No clock: the head counts steps and never time. Still at rest (R4): nothing moves but the real state.
  */
 import type { RunBodyProps } from "@/components/run";
+import { Button } from "@/components/button";
+import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
 
-const KEY =
-  "matter-target relative shrink-0 cursor-pointer rounded-control bg-block px-4 py-2 text-caption font-title text-fg shadow-(--key-lift) select-none [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)] matter-press hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) disabled:cursor-default disabled:text-fg-disabled focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border";
+const LAST: Record<Exclude<RunBodyProps["state"], "waiting">, { mark: StepStatus; tone: string }> = {
+  queued: { mark: "pending", tone: "text-fg-subtle" },
+  working: { mark: "running", tone: "text-now-mark" },
+  done: { mark: "done", tone: "text-done-mark" },
+  stopped: { mark: "skipped", tone: "text-fg-subtle" },
+  failed: { mark: "failed", tone: "text-danger-mark" },
+};
 
-function Check() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0 fill-none stroke-current" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3.5 8.5l3 3 6-7" />
-    </svg>
-  );
-}
-
-/** Device: steps and the answer on the body, then the state and a Stop key. */
-export function RunDeviceBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, className = "" }: RunBodyProps) {
-  const working = state === "working";
+/** Device: the run's head and its one key, then the answer and the steps on the body. */
+export function RunDeviceBody({ steps, answer, state, word, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
   const shown = open || !answer;
+  const count = `${steps.length} ${steps.length === 1 ? "step" : "steps"}`;
+  const quietState = state === "working" || state === "done";
   return (
-    <div role="group" aria-label="Run" data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
-      <p className="m-0 text-small font-title text-fg [text-transform:var(--label-case)] [letter-spacing:var(--label-tracking)]">Run</p>
-      <div className="relative min-w-0">
+    <div ref={rootRef} role="group" aria-label="Run" data-body="device" data-state={state} onKeyDown={onKeyDown} className={"grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
+      <div className="flex min-h-8 min-w-0 items-center justify-between gap-3">
+        <p className="m-0 min-w-0 text-body">
+          <span className="font-title">Run</span>
+          {steps.length > 0 && <span className="ms-2 tabular-nums text-fg-muted">{count}</span>}
+          {!quietState && <span className="ms-2 text-fg-muted">{word}</span>}
+        </p>
+        {steps.length > 0 && answer && (
+          <Button size="sm" variant="secondary" type="button" aria-expanded={open} aria-controls={listId} onClick={toggle}>
+            {open ? "Hide steps" : "Steps"}
+          </Button>
+        )}
+        {onStop && (
+          <Button size="sm" variant="secondary" type="button" aria-keyshortcuts="Escape" onClick={onStop}>
+            Stop
+          </Button>
+        )}
+      </div>
+      <div className="grid min-w-0 gap-2 border-t border-line-strong pt-2">
+        {answer ? <p className="m-0 py-1 text-body wrap-anywhere">{answer}</p> : steps.length === 0 ? <p className="m-0 py-1 text-body text-fg-muted">{word}</p> : null}
         {shown && steps.length > 0 && (
           <ol id={listId} aria-label="Steps" className="m-0 grid list-none p-0">
             {steps.map((s, i) => {
-              const running = working && i === steps.length - 1;
+              const last = i === steps.length - 1;
+              const at = last && state !== "done";
+              const look = last && state !== "waiting" ? LAST[state] : LAST.done;
               return (
-                <li
-                  key={s.id}
-                  className={"flex min-h-9 min-w-0 items-center gap-2.5 rounded-control px-2.5 text-small " + (running ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg")}
-                >
-                  <Check />
-                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 py-1.5">
-                    <span className="min-w-0 grow wrap-anywhere">{s.text}</span>
-                    {s.detail && <span className={"min-w-0 font-mono text-caption tabular-nums wrap-anywhere " + (running ? "text-select-ink" : "text-fg-subtle")}>{s.detail}</span>}
+                <li key={s.id} aria-current={at ? "step" : undefined} className={"flex min-h-10 min-w-0 items-center gap-3 text-body " + (at ? "font-title text-fg" : "text-fg-muted")}>
+                  {last && state === "waiting" ? (
+                    <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+                  ) : (
+                    <StatusIcon status={look.mark} className={"shrink-0 forced-colors:text-[CanvasText] " + look.tone} />
+                  )}
+                  <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-4 py-1.5">
+                    <span className="min-w-0 wrap-anywhere">
+                      <span className="sr-only">{last && state !== "done" ? `${word}: ` : "Done: "}</span>
+                      {s.text}
+                    </span>
+                    {s.detail && <span className="ms-auto min-w-0 font-normal tabular-nums text-fg-muted wrap-anywhere">{s.detail}</span>}
                   </span>
                 </li>
               );
             })}
           </ol>
-        )}
-        {answer ? <p className="m-0 px-2.5 py-2 font-mono text-small text-fg">{answer}</p> : steps.length === 0 ? <p className="m-0 px-2.5 py-2 text-small text-fg-muted">{word}</p> : null}
-      </div>
-      <div className="flex min-w-0 flex-wrap items-stretch justify-end gap-2">
-        <div className="flex min-w-0 flex-auto items-center gap-2.5 px-2.5 py-2 text-small text-fg">
-          <span data-part="chip" className="shrink-0 rounded-control bg-chip px-1.5 py-0.5 font-sans text-caption font-title text-chip-ink [text-transform:var(--label-case)]">
-            {word}
-          </span>
-          <span className="min-w-0 truncate tabular-nums">{fold}</span>
-        </div>
-        {steps.length > 0 && answer && (
-          <button type="button" data-part="key" aria-expanded={open} aria-controls={listId} onClick={toggle} className={KEY}>
-            {open ? "Hide steps" : "Steps"}
-          </button>
-        )}
-        {onStop && (
-          <button type="button" data-part="key" aria-keyshortcuts="Escape" onClick={onStop} className={KEY}>
-            Stop
-          </button>
         )}
       </div>
       <span role="status" aria-live="polite" className="sr-only">

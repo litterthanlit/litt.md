@@ -27,53 +27,29 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["list", "list-cover"],
   exports: ["List", "projectItem", "ProjectGrid", "ProjectCard", "ProjectFilters", "ProjectsEmpty", "StatusTag", "ProjectCover", "matchesFilter"],
-  usage: `import { List } from "@/components/list";
+  usage: `import { useState } from "react";
+import { List, ProjectFilters, ProjectGrid, type Project, type ProjectFilter } from "@/components/list";
 
 // Each row has a title, and optionally a grey line, a grey value, a link and an action of its own.
 <List
   label="Recent projects"
   items={[
     { id: "matter-v3", title: "matterui.dev v3", line: "Matter Studio · Live", value: "10 Oct" },
-    {
-      id: "pitch",
-      title: "Pitch deck site",
-      line: "Kassa · Draft",
-      value: "09 Oct",
-      action: { label: "Archive", onClick: () => archive("pitch") },
-    },
+    { id: "pitch", title: "Pitch deck site", line: "Kassa · Draft", value: "09 Oct", action: { label: "Archive", onClick: () => console.log("archive") } },
   ]}
-  onOpen={(item) => openProject(item.id)}
+  onOpen={(item) => console.log(item.id)}
   empty="No projects yet."
 />
 
-// A row with an href is a link, and onOpen is not called for it.
-// The cards below take the Project shape from the same file:
-import { ProjectFilters, ProjectGrid, projectItem, type Project, type ProjectFilter } from "@/components/list";
-
+// The same work as cards. The grid applies its filter itself, so it can animate the change.
 const projects: Project[] = [
-  {
-    id: "matter-design-v3", // unique: the React key, and what selection tracks
-    name: "matterui.dev v3",
-    client: "Matter Studio",
-    deploy: "Deployed 2 days ago", // optional: last deploy, in words
-    status: "live", // "live" | "review" | "draft" | "idea"
-    updated: "2026-10-10", // an ISO date shows as "10 Oct"; any other label ("2024") shows as written
-    description: "The studio site on Matter UI.", // optional: one line on the card
-    tags: ["Framer", "Site"], // optional
-    cover: "system", // optional: a CoverName (see list-cover.tsx); without one the card has no cover
-  },
+  { id: "matter-v3", name: "matterui.dev v3", client: "Matter Studio", status: "live", updated: "2026-10-10" },
+  { id: "pitch", name: "Pitch deck site", client: "Kassa", status: "draft", updated: "2026-10-09" },
 ];
-
-// projectItem(p) turns a Project into a row. The grid applies its filter itself, so it can animate the change.
-<List label="Projects" items={projects.map(projectItem)} onOpen={(item) => openProject(item.id)} />
 const [filter, setFilter] = useState<ProjectFilter>("all");
+
 <ProjectFilters value={filter} onChange={setFilter} />
-<ProjectGrid
-  projects={projects}
-  filter={filter}
-  onClearFilter={() => setFilter("all")}
-  onOpen={(p) => openProject(p.id)}
-/>`,
+<ProjectGrid projects={projects} filter={filter} onClearFilter={() => setFilter("all")} onOpen={(p) => console.log(p.id)} />`,
   use: [
     "A work list people scan and open: a name, one line under it and one value, such as a date or a count.",
     "Rows that each have one quiet action, such as Archive or Retry. It shows on hover or focus, and always on a touch screen.",
@@ -108,23 +84,23 @@ const [filter, setFilter] = useState<ProjectFilter>("all");
 
 /** What "New project" inserts, in turn. */
 const FRESH: Pick<Project, "name" | "client" | "description" | "tags">[] = [
-  { name: "Portfolio rebuild", client: "Ines Ortega", description: "A quieter case-study layout.", tags: ["Framer", "Site"] },
-  { name: "Pitch deck site", client: "Kassa", description: "The seed deck as one page.", tags: ["Landing"] },
-  { name: "Docs site", client: "Marlow Labs", description: "Guides and a changelog.", tags: ["Docs", "Site"] },
-  { name: "Case study template", client: "Matter Templates", description: "One long page, six blocks.", tags: ["Template"] },
+  { name: "Exhibition site", client: "Halden Gallery", description: "One show at a time.", tags: ["Site"] },
+  { name: "Launch page", client: "Marlow Labs", description: "One page for a dev tool.", tags: ["Landing"] },
+  { name: "Newsletter site", client: "Sidebar Weekly", description: "Every issue, easy to find.", tags: ["Site"] },
+  { name: "Type specimens", client: "Grotta Type", description: "A page for each typeface.", tags: ["Type"] },
 ];
 
 function RowsDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   const [archived, setArchived] = useState<string[]>([]);
-  const items = PROJECTS.filter((p) => !archived.includes(p.id)).map((p) => ({
+  const items = PROJECTS.slice(0, 5).filter((p) => !archived.includes(p.id)).map((p) => ({
     ...projectItem(p),
     action: { label: "Archive", onClick: () => { setArchived((a) => [...a, p.id]); setLast(`Archived ${p.name}`); } },
   }));
   return (
-    <div className="grid w-full max-w-3xl gap-4">
+    <div className="relative w-full max-w-xl">
       <List label="Projects" items={items} onOpen={(item) => setLast(`Opened ${item.title}`)} empty="Everything is archived." />
-      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+      <p role="status" className="absolute inset-x-0 top-full mt-3 px-4 text-caption font-normal text-fg-subtle">{last}</p>
     </div>
   );
 }
@@ -181,7 +157,7 @@ function CardsDemo() {
   );
 }
 
-/** Three live projects and no reviews or drafts: Review and Draft are empty. */
+/** The three live projects, so Review and Draft are empty. */
 const LIVE_ONLY = PROJECTS.filter((p) => p.status === "live");
 
 function EmptyDemo() {
@@ -222,11 +198,11 @@ const FRESH_RECORDINGS: Pick<Project, "name" | "client" | "description" | "tags"
 ];
 
 function RecordingsRowsDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   return (
-    <div className="grid w-full max-w-3xl gap-4">
-      <List label="Recordings" items={RECORDINGS.map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
-      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    <div className="relative w-full max-w-xl">
+      <List label="Recordings" items={RECORDINGS.slice(0, 5).map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
+      <p role="status" className="absolute inset-x-0 top-full mt-3 px-4 text-caption font-normal text-fg-subtle">{last}</p>
     </div>
   );
 }
@@ -303,8 +279,8 @@ function RecordingsEmptyDemo() {
 /* ---------- Flat's own (plans/024, phase 3): the posts of a small site ---------- */
 
 const POSTS: Project[] = [
-  { id: "open-water", name: "Open water", client: "Spring series", deploy: "Published 2 days ago", status: "live", updated: "2026-11-16", description: "The first of the spring series. 4 min read.", tags: ["Coast", "Long exposure"] },
-  { id: "silk", name: "Notes on a slow shutter", client: "No series yet", deploy: "Not published", status: "draft", updated: "2026-11-17", description: "How the water turns to silk. 6 min read.", tags: ["Notes"] },
+  { id: "open-water", name: "Open water", client: "Spring series", deploy: "Published 2 days ago", status: "live", updated: "2026-11-16", description: "The first of the spring series. 4 min read.", tags: ["Coast", "Water"] },
+  { id: "silk", name: "Notes on a slow brush", client: "No series yet", deploy: "Not published", status: "draft", updated: "2026-11-17", description: "How the water turns to silk. 6 min read.", tags: ["Notes"] },
   { id: "dusk-tide", name: "Dusk tide", client: "Spring series", deploy: "Published last week", status: "live", updated: "2026-11-09", description: "Twenty minutes after sunset. 3 min read.", tags: ["Coast"] },
   { id: "garden", name: "What the garden did", client: "The garden", deploy: "Published in October", status: "live", updated: "2026-10-18", description: "Buds, rust and rain. 5 min read.", tags: ["Garden"] },
   { id: "red-sun", name: "A red sun in March", client: "Spring series", deploy: "Not published", status: "draft", updated: "2026-11-12", description: "One picture and a short letter.", tags: ["Coast"] },
@@ -314,11 +290,11 @@ const POSTS: Project[] = [
 ];
 
 function PostsRowsDemo() {
-  const [last, setLast] = useState("Nothing opened yet");
+  const [last, setLast] = useState("");
   return (
-    <div className="grid w-full max-w-3xl gap-4">
-      <List label="Posts" items={POSTS.map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
-      <p role="status" className="px-4 text-caption font-normal text-fg-subtle">{last}</p>
+    <div className="relative w-full max-w-xl">
+      <List label="Posts" items={POSTS.slice(0, 5).map(projectItem)} onOpen={(item) => setLast(`Opened ${item.title}`)} />
+      <p role="status" className="absolute inset-x-0 top-full mt-3 px-4 text-caption font-normal text-fg-subtle">{last}</p>
     </div>
   );
 }
@@ -332,7 +308,6 @@ export default function ListPage() {
       <Stage
         title="Rows"
         tier="instant"
-        align="start"
         code="RowsDemo"
         byWorld={{ flat: { demo: <PostsRowsDemo key={listKey} />, title: "Posts", code: "PostsRowsDemo" }, device: { demo: <RecordingsRowsDemo key={listKey} />, title: "Recordings", code: "RecordingsRowsDemo" } }}
         onReplay={replayList}
@@ -358,7 +333,7 @@ export default function ListPage() {
         }}
         onReplay={resetCards}
         replayLabel="Reset"
-        caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, on the same tier as the filter. Hover steps the hairline and the cover fill. The checkbox only turns the ring to the focus color."
+        caption="Pick a filter and the grid re-flows. Cards that stay slide to their new place on the responsive tier, as position only so text never stretches. Cards that leave fade and shrink to 0.98 with no travel. New project adds a card at the start on the same tier, on the same tier as the filter. Hover firms the hairline. The checkbox only turns the ring to the focus color."
       >
         <CardsDemo key={cardsKey} />
       </Stage>

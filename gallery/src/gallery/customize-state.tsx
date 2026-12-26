@@ -72,13 +72,16 @@ const atHome = () => /^\/(systems\/?)?(index\.html)?$/.test(location.pathname) &
 /** The world the address is in; on the home page the last one a visit was in. */
 function worldNow(): Material {
   if (atHome()) {
-    const last = MATERIALS.find((m) => m.id === stored(WORLD_KEY));
-    if (last) return last.id;
+    const last = lastWorld();
+    if (last) return last;
   }
   return worldOfPath(location.pathname, location.hash);
 }
 
 const remember = (world: Material) => store(WORLD_KEY, world);
+
+/** The last world a visit was in, so a page of the gallery's own keeps pointing there; null before the first. */
+export const lastWorld = (): Material | null => MATERIALS.find((m) => m.id === stored(WORLD_KEY))?.id ?? null;
 
 type Ctx = {
   /** Light, dark or the system's, on <html> as data-theme. */

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/button";
 import { LogView, type LogLine } from "@/components/log-view";
 import { TimeScrubber, type TimeScrubberMark } from "@/components/time-scrubber";
 import { Page, Stage, TryIt, type PageDocs, type PageMeta } from "../kit";
@@ -19,7 +20,8 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["time-scrubber"],
   exports: ["TimeScrubber"],
-  usage: `import { TimeScrubber } from "@/components/time-scrubber";
+  usage: `import { useState } from "react";
+import { TimeScrubber } from "@/components/time-scrubber";
 
 const [at, setAt] = useState(48);
 
@@ -31,7 +33,7 @@ const [at, setAt] = useState(48);
   formatValue={(s) => \`+\${s}s\`}
   marks={[
     { at: 12.1, label: "Image is 2.4 MB", tone: "warning" },
-    { at: 31, label: "Module not found", tone: "danger" },
+    { at: 31, label: "Upload failed", tone: "danger" },
   ]}
 />`,
   use: [
@@ -51,14 +53,14 @@ const [at, setAt] = useState(48);
     [["Home", "End"], "Goes to the start or the end of the run."],
   ],
   a11y: [
-    "The ruler is a slider named by the label. Its value is the time, and aria-valuetext says it in words with the event the needle is on: \"+31s, Module not found\".",
+    "The ruler is a slider named by the label. Its value is the time, and aria-valuetext says it in words with the event the needle is on: \"+31s, Upload failed\".",
     "A hint says how to move between events, so the marks are reachable without seeing them.",
     "Events are marked in their status color, and the label beside the reading says what each one is, so color is never alone.",
     "Under reduced motion the ruler jumps to where it settles.",
   ],
   a11yByWorld: {
     flat: [
-      "The ruler is a slider named by the label. Its value is the time, and aria-valuetext says it in words with the event the marker is on: \"+31s, Module not found\".",
+      "The ruler is a slider named by the label. Its value is the time, and aria-valuetext says it in words with the event the marker is on: \"+31s, Upload failed\".",
       "A hint says how to move between events, so the marks are reachable without seeing them.",
       "Events are marked in their status color, and the label beside the reading says what each one is, so color is never alone.",
       "Under reduced motion the ruler jumps to where it settles.",
@@ -68,33 +70,62 @@ const [at, setAt] = useState(48);
 
 /* A build that failed, then a retry that went live: what replaying it shows. */
 const RUN: (LogLine & { at: number })[] = [
-  { at: 0, time: "+0.0s", text: "Cloning github.com/halo-studio/site (main, 4f2c1a9)" },
+  { at: 0, time: "+0.0s", text: "Cloning github.com/halo-studio/site (main, 7be04d1)" },
   { at: 1.8, time: "+1.8s", text: "Restored build cache from the previous deploy" },
   { at: 2.4, time: "+2.4s", text: "Running npm ci" },
   { at: 9.6, time: "+9.6s", text: "added 412 packages in 7s" },
   { at: 10.2, time: "+10.2s", text: "Running npm run build" },
   { at: 12.1, time: "+12.1s", level: "warn", text: "Image is 2.4 MB; it will be served as is." },
-  { at: 18.7, time: "+18.7s", text: "Compiled 38 pages" },
-  { at: 31, time: "+31.0s", level: "error", text: "Module not found: Can't resolve '@fontsource/inter/400.css'" },
-  { at: 31.2, time: "+31.2s", text: "Retrying with the lockfile's fonts" },
-  { at: 39.5, time: "+39.5s", text: "Compiled 38 pages" },
+  { at: 18.7, time: "+18.7s", text: "✓ Compiled successfully in 6.4s" },
+  { at: 31, time: "+31.0s", level: "error", text: "Upload failed: the connection was reset" },
+  { at: 31.2, time: "+31.2s", text: "Retrying the upload" },
+  { at: 39.5, time: "+39.5s", text: "Uploaded 38 files" },
   { at: 44.8, time: "+44.8s", level: "success", text: "Build completed" },
   { at: 47.3, time: "+47.3s", level: "success", text: "Deployed to halo.studio" },
 ];
 
 const RUN_MARKS: TimeScrubberMark[] = [
   { at: 12.1, label: "Image is 2.4 MB", tone: "warning" },
-  { at: 31, label: "Module not found", tone: "danger" },
+  { at: 31, label: "Upload failed", tone: "danger" },
   { at: 44.8, label: "Build completed", tone: "success" },
   { at: 47.3, label: "Deployed", tone: "success" },
 ];
+
+/* Plays a finished run again, four seconds to the second, until it ends or a hand takes the ruler. */
+function Replay({ label, at, setAt, marks, format = (s) => `+${s}s` }: { label: string; at: number; setAt: (at: number) => void; marks: TimeScrubberMark[]; format?: (s: number) => string }) {
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    if (at >= 48) return setPlaying(false);
+    const timer = window.setTimeout(() => setAt(Math.min(48, Math.floor(at) + 1)), 250);
+    return () => window.clearTimeout(timer);
+  }, [playing, at, setAt]);
+  const stop = () => setPlaying(false);
+  return (
+    <div className="grid gap-2">
+      <div onPointerDownCapture={stop} onKeyDownCapture={stop}>
+        <TimeScrubber label={label} max={48} value={at} onValueChange={setAt} formatValue={format} marks={marks} />
+      </div>
+      <Button
+        size="sm"
+        className="justify-self-start"
+        onClick={() => {
+          if (!playing && at >= 48) setAt(0);
+          setPlaying(!playing);
+        }}
+      >
+        {playing ? "Pause" : "Play"}
+      </Button>
+    </div>
+  );
+}
 
 function ReplayDemo() {
   const [at, setAt] = useState(48);
   const lines = useMemo(() => RUN.filter((l) => l.at <= at), [at]);
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <TimeScrubber label="Replay" max={48} value={at} onValueChange={setAt} formatValue={(s) => `+${s}s`} marks={RUN_MARKS} />
+      <Replay label="Replay" at={at} setAt={setAt} marks={RUN_MARKS} />
       <LogView label="Build log, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
@@ -152,7 +183,7 @@ function TakeLogDemo() {
   const lines = useMemo(() => TAKE.filter((l) => l.at <= at), [at]);
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <TimeScrubber label="take_04" max={48} value={at} onValueChange={setAt} formatValue={seconds} marks={TAKE_MARKS} />
+      <Replay label="take_04" at={at} setAt={setAt} marks={TAKE_MARKS} format={seconds} />
       <LogView label="take_04's log, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
@@ -203,7 +234,7 @@ function SendingLogDemo() {
   const lines = useMemo(() => SENDING.filter((l) => l.at <= at), [at]);
   return (
     <div className="grid w-full max-w-xl gap-4">
-      <TimeScrubber label="Issue 14" max={48} value={at} onValueChange={setAt} formatValue={(s) => `+${s}s`} marks={SENDING_MARKS} />
+      <Replay label="Issue 14" at={at} setAt={setAt} marks={SENDING_MARKS} />
       <LogView label="Sending issue 14, replayed" wrap height="14rem" lines={lines} />
     </div>
   );
@@ -256,7 +287,6 @@ export default function TimeScrubberPage() {
       <Stage
         title="Replay a build"
         tier="responsive"
-        align="start"
         code="ReplayDemo"
         caption="Drag the ruler and the log shows the run up to the needle. It follows the pointer one to one; let go and it settles on the nearest second, or on an event let go within half a step of it, on the responsive tier. Press the ruler to go to the time under the pointer. Tab to it, then Page Up and Page Down go from the warning to the failure to the deploy."
         byWorld={{
@@ -298,7 +328,7 @@ export default function TimeScrubberPage() {
             title: "A day of takes, and disabled",
             code: "TakesTodayDemo",
             caption:
-              "Any units: here hours, in quarter-hour steps with a labelled tick every hour, formatted as a clock. A take is marked in the ink, and the one that clipped in red, as a fault; the needle is the slider's cap, never a colour, and a take it lands on slides under it while the label row names it. Disabled lies flat, the well and the cap alike, is skipped by Tab and ignores the pointer.",
+              "Any units: here hours, in quarter-hour steps with a labelled tick every hour, formatted as a clock. A take is marked in the ink, and the one that clipped in red, as a fault; the needle is the slider's cap, never a color, and a take it lands on slides under it while the label row names it. Disabled lies flat, the well and the cap alike, is skipped by Tab and ignores the pointer.",
           },
         }}
       >
@@ -306,6 +336,7 @@ export default function TimeScrubberPage() {
       </Stage>
 
       <TryIt
+        lead={false}
         of="TimeScrubber"
         component={TimeScrubber}
         props={{ label: "Replay", max: 48, defaultValue: 24, marks: RUN_MARKS, formatValue: (s: number) => `+${s}s`, className: "w-full max-w-xl" }}

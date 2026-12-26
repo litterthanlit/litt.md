@@ -2,8 +2,8 @@
  * Legend, the Flat body (proposals/worlds.md, Bodies): series are words with a hue dot, ink on paper.
  *
  * - No tray, no block, no fill at rest. Each series is its name in ink at the title weight, a 10px dot before it in the
- *   series' hue (R7, where the color carries the data), set in a pill whose hit area touches its neighbours', so space
- *   does the dividing and a pointer never lands between two. Under the hand the pill takes a grey bubble (fg 6%).
+ *   series' hue (R7, where the color carries the data), set in a pill 6px from its neighbours, so space
+ *   does the dividing and two pills never read as one. Under the hand the pill takes a grey bubble (fg 6%).
  * - Ink means on, an outline means off: a shown series is a filled dot and its word in --fg; a hidden one is the dot as
  *   an outline in --fg-subtle (the same 10px, a 2px border either way) and its word in --fg-subtle, so only color
  *   changes, on the instant tier, and the weight never does. The reading after the name is --fg-subtle caption.
@@ -39,7 +39,7 @@ const DASH: Partial<Record<LegendHue, string>> = { teal: "5 2", violet: "2 2", r
 /** Flat: words with a hue dot, a hidden one grey with an outline dot. */
 export function LegendFlatBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
   return (
-    <div data-body="flat" data-depth-part="legend" role="group" aria-label={label} className={"flex flex-wrap " + className}>
+    <div data-body="flat" data-depth-part="legend" role="group" aria-label={label} className={"flex flex-wrap gap-1.5 " + className}>
       {items.map((item) => {
         const { shown, hue, last } = item;
         return (

@@ -1,6 +1,7 @@
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { CopyStatus, useCopy } from "./docs/copy";
+import { SETUP_WORDS, setupCommand } from "./docs/copy-prompt";
 import { materialOf, type Material } from "./look";
 import { routeHref } from "./route";
 
@@ -46,6 +47,7 @@ export function Step({ n, title, text, paste, label }: { n: number; title: strin
 export function Start({ material }: { material?: Material }) {
   const attribute = material ? materialOf(material).attribute : null;
   const first = attribute ? 1 : 0;
+  const setup = setupCommand(material);
   return (
     <section aria-labelledby="start-title" className="grid gap-6">
       {/* Focusable from code only, for the hero's Get started. */}
@@ -72,8 +74,9 @@ export function Start({ material }: { material?: Material }) {
           paste={"claude plugin marketplace add litterthanlit/matter-ui\nclaude plugin install matter-ui@matter"}
           label="Install the plugin"
         />
+        {setup && <Step n={2 + first} title="Set the app up, once" text={SETUP_WORDS} paste={setup} label="Set the app up" />}
         <Step
-          n={2 + first}
+          n={2 + first + (setup ? 1 : 0)}
           title="Add any part"
           text={
             material
@@ -84,7 +87,7 @@ export function Start({ material }: { material?: Material }) {
           label="Add a component"
         />
         <Step
-          n={3 + first}
+          n={3 + first + (setup ? 1 : 0)}
           title="Score your app"
           text="Ask Claude, and it measures your code against Matter UI out of 100, with every fix."
           paste="How closely does this app follow Matter UI?"

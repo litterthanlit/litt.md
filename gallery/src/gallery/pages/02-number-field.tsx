@@ -24,16 +24,16 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["number-field"],
   exports: ["NumberField"],
-  usage: `import { NumberField } from "@/components/number-field";
+  usage: `import { useState } from "react";
+import { NumberField } from "@/components/number-field";
 
 const [seats, setSeats] = useState<number | null>(8);
 
 // Bounds and a step go in range. The unit sits after the number.
 <NumberField label="Seats" unit="seats" range={{ min: 1, max: 50 }} value={seats} onValueChange={setSeats} />
 
-// A step with decimals shows them. Leave the label out only where the row says what it is, and pass aria-label.
-<NumberField label="Temperature" range={{ min: 0, max: 1, step: 0.1 }} defaultValue={0.2} />
-<NumberField aria-label="Quantity of Linen shirt" range={{ min: 1, max: 10 }} defaultValue={1} />`,
+// A step with decimals shows them.
+<NumberField label="Temperature" range={{ min: 0, max: 1, step: 0.1 }} defaultValue={0.2} />`,
   use: [
     "A count or an amount someone adjusts by small steps: seats, a quantity, a limit, a retry count.",
     "A number with bounds that matter, where the field should say the limit and keep it inside them.",
@@ -55,7 +55,7 @@ const [seats, setSeats] = useState<number | null>(8);
   a11y: [
     "The input is a spinbutton named by the label, with aria-valuenow, aria-valuemin and aria-valuemax, and the value with its unit as aria-valuetext (\"8 seats\").",
     "The steppers are named for what they do (\"Increase seats\") and point at the field. They are not Tab stops, because the arrow keys do the same, and pressing one leaves focus where it was. Where they show only when reached for, a touch screen and forced colors always show them.",
-    "Out of range says the limit in words under the field (\"Up to 100 GB\"), linked with aria-describedby, sets aria-invalid, and is said once in a polite status.",
+    "Out of range says the limit in words under the field (\"Up to 100 GB\"), linked with aria-describedby, sets aria-invalid, and is said once in a polite status. While you type, it waits for a pause.",
     "Text that is not a number goes back to the last value instead of being lost into an empty field.",
     "On a touch screen the text is 16px, so the page never zooms, and each stepper is 44px.",
   ],
@@ -64,7 +64,7 @@ const [seats, setSeats] = useState<number | null>(8);
 /** A line under a field that the field points at, for what the demo works out from the number. */
 function Line({ id, children }: { id: string; children: string }) {
   return (
-    <p id={id} className="min-h-5 px-1 text-small text-fg-subtle">
+    <p id={id} className="min-h-5 px-1 text-small in-[[data-material=heat]]:px-0 text-fg-subtle in-[[data-material=plain]]:px-0">
       {children}
     </p>
   );
@@ -162,7 +162,6 @@ export default function NumberFieldPage() {
       <Stage
         title="Seats on a plan"
         tier="instant"
-        align="start"
         code="SeatsDemo"
         byWorld={{
           flat: {
@@ -195,7 +194,6 @@ export default function NumberFieldPage() {
       <Stage
         title="Units and states"
         tier="instant"
-        align="start"
         code="UnitsDemo"
         byWorld={{
           device: {

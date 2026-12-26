@@ -22,19 +22,26 @@
  * Esc, a tap on the scrim. Picking a link closes it. The sheet never uses up the view's expressive moment.
  * Before the page has hydrated a phone shows the top bar and no sidebar, by CSS (max-sm), so there is no flash.
  *
- * Motion: none of its own. The sheet's is the Dialog's.
+ * - Matte: the current row is a grey well, since its white block would not show on white paper; the phone's bar has no
+ *   shadow, only a hairline once the page runs under it.
  * - Flat: no sidebar or footer rule; the current row is a grey bubble and other rows take one on hover.
+ * - `ground`: the nav lies on the page's own ground. The sidebar is 208px with no panel or rule, the current page is ink
+ *   at the title weight with no raised row, and the phone's top bar is the ground too, with no glass or shadow. The
+ *   sheet is the same.
+ *
+ * Motion: none of its own. The sheet's is the Dialog's.
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
 import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
 import { useFramed } from "@/components/framed";
 import { MenuIcon, XIcon } from "@/components/icons";
+import { SIDEBAR_HEAT } from "@/worlds/heat/app-shell";
 
-/* Whether a link is drawn in the phone sheet, and how to close it. */
-const ShellContext = createContext<{ sheet: boolean; close: () => void }>({ sheet: false, close: () => {} });
+/* Whether a link is drawn in the phone sheet or on the page's ground, and how to close the sheet. */
+const ShellContext = createContext<{ sheet: boolean; ground: boolean; close: () => void }>({ sheet: false, ground: false, close: () => {} });
 
 export type AppShellProps = {
   /** The brand: usually a link home around the studio's name or a logo (a logo needs an aria-label). It shows in the sidebar and in the phone's top bar, so do not give it an id. */
@@ -55,6 +62,8 @@ export type AppShellProps = {
    * by default inside a Framed, and true otherwise.
    */
   mainLandmark?: boolean;
+  /** Lays the nav on the page's ground: no sidebar panel or rules, no raised current row, and a plain top bar on a phone. */
+  ground?: boolean;
   /** Extra classes for the shell, such as a background. */
   className?: string;
   /** The page. It goes in the main landmark, which sets the gutter and the vertical space. */
@@ -70,6 +79,7 @@ export function AppShell({
   sheetTitle = "Navigation",
   viewportHeight = "100svh",
   mainLandmark,
+  ground = false,
   className = "",
   children,
 }: AppShellProps) {
@@ -81,7 +91,9 @@ export function AppShell({
   useEffect(() => {
     if (!compact) setOpen(false);
   }, [compact]);
-  const inSheet = useMemo(() => ({ sheet: true, close: () => setOpen(false) }), []);
+  const inSheet = useMemo(() => ({ sheet: true, ground: false, close: () => setOpen(false) }), []);
+  const inBar = useMemo(() => ({ sheet: false, ground, close: () => {} }), [ground]);
+  const [bar, under] = useUnderBar();
 
   return (
     <RadixDialog.Root open={open} onOpenChange={setOpen}>
@@ -90,18 +102,21 @@ export function AppShell({
         style={{ "--shell-height": viewportHeight } as CSSProperties}
       >
         {!compact && (
-          <div className="w-60 shrink-0 border-r border-line bg-surface-1 in-[[data-material=flat],[data-material=matte]]:border-r-0 max-sm:hidden">
+          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r border-line bg-surface-1 in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-r-0")}>
             <div className="sticky top-0 flex h-(--shell-height) flex-col">
-              <div className={wordmarkRow + " px-6"}>{wordmark}</div>
-              <div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto px-3 pb-6">{nav}</div>
-              {footer && <div className="shrink-0 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 p-3">{footer}</div>}
+              <div className={wordmarkRow + (ground ? " mt-2 px-8" : " px-6")}>{wordmark}</div>
+              <div className={"grid min-h-0 flex-1 content-start gap-6 overflow-y-auto pb-6 in-[[data-material=rack]]:pt-px " + (ground ? "px-5" : "px-3")}>
+                <ShellContext value={inBar}>{nav}</ShellContext>
+              </div>
+              {footer && <div className={"shrink-0 " + (ground ? "px-5 py-3" : "border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 p-3")}>{footer}</div>}
             </div>
           </div>
         )}
 
         {/* The top bar: shown on compact screens, and hidden from 640 up until the page knows which one it is. */}
-        <div className={compact ? "" : "sm:hidden"}>
-          <header className="matter-glass sticky top-[env(safe-area-inset-top,0px)] z-30 rounded-none">
+        {/* The wrapper is what sticks: a header can only stick as far as its parent is tall. */}
+        <div ref={bar} className={"sticky top-[env(safe-area-inset-top,0px)] z-30 " + (compact ? "" : "sm:hidden")}>
+          <header data-under={under || undefined} className={(ground ? "bg-canvas" : "matter-glass " + BAR_EDGE) + " relative rounded-none"}>
             <div className="flex h-(--header-h) items-center justify-between gap-4 px-gutter">
               <div className={wordmarkRow}>{wordmark}</div>
               <RadixDialog.Trigger asChild>
@@ -111,7 +126,7 @@ export function AppShell({
           </header>
         </div>
 
-        <PageArea className="min-w-0 flex-1 px-gutter py-8">{children}</PageArea>
+        <PageArea className={"min-w-0 flex-1 px-gutter py-8 " + (ground ? (compact ? "pt-2!" : "max-sm:pt-2!") : "")}>{children}</PageArea>
       </div>
 
       {compact && (
@@ -132,13 +147,34 @@ export function AppShell({
           <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pt-6 pb-(--sheet-foot)" style={{ gridArea: "body" }}>
             <ShellContext value={inSheet}>
               <div className="grid content-start gap-6">{nav}</div>
-              {footer && <div className="mt-6 border-t border-line in-[[data-material=flat],[data-material=matte]]:border-t-0 pt-3">{footer}</div>}
+              {footer && <div className="mt-6 border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 pt-3">{footer}</div>}
             </ShellContext>
           </div>
         </DialogSheet>
       )}
     </RadixDialog.Root>
   );
+}
+
+/** Matte's top bar casts nothing: one hairline, and only while the page runs under it. Plain's has the hairline under it and no box. */
+const BAR_EDGE =
+  "in-[[data-material=matte]]:before:shadow-none! in-[[data-material=matte]]:data-under:before:border-b in-[[data-material=matte]]:data-under:before:border-line " +
+  "in-[[data-material=plain]]:before:shadow-none! in-[[data-material=plain]]:before:border-b in-[[data-material=plain]]:before:border-line";
+
+/** Whether the page has scrolled under a sticky bar: the bar then sits below the top of the box that holds it. */
+function useUnderBar() {
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  const [under, setUnder] = useState(false);
+  useEffect(() => {
+    const box = bar?.parentElement;
+    if (!bar || !box) return;
+    const check = () => setUnder(bar.getBoundingClientRect().top - box.getBoundingClientRect().top > 0.5);
+    check();
+    /* Captured, so a scroller around the shell counts as well as the window. */
+    window.addEventListener("scroll", check, { capture: true, passive: true });
+    return () => window.removeEventListener("scroll", check, { capture: true });
+  }, [bar]);
+  return [setBar, under] as const;
 }
 
 const wordmarkRow =
@@ -189,17 +225,19 @@ export type SidebarLinkProps = Omit<ComponentProps<"a">, "ref"> & {
 
 /** One link in the nav. In the phone sheet it is 44px tall, and picking it closes the sheet. */
 export function SidebarLink({ current = false, icon, as: Tag = "a", className = "", children, onClick, ...rest }: SidebarLinkProps) {
-  const { sheet, close } = useContext(ShellContext);
+  const { sheet, ground, close } = useContext(ShellContext);
+  const heat = byWorld<{ body: string; current: string; marks: ReactNode } | null>(useMaterial(), { press: null, heat: SIDEBAR_HEAT });
   return (
     <li>
       <Tag
         aria-current={current ? "page" : undefined}
+        data-body={current ? heat?.body : undefined}
         className={
           [
             row,
             sheet ? "h-control-md text-body" : "h-9 text-small pointer-coarse:h-control-md",
             current
-              ? "bg-block text-fg shadow-(--block-lift) forced-colors:border"
+              ? (heat ? heat.current : ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:shadow-none") + " forced-colors:border"
               : "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
                 "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg",
             className,
@@ -211,6 +249,7 @@ export function SidebarLink({ current = false, icon, as: Tag = "a", className = 
         }}
         {...rest}
       >
+        {current && heat?.marks}
         {icon && <span className="grid shrink-0 place-items-center text-fg-subtle [&>svg]:size-4">{icon}</span>}
         <span className="matter-trim">{children}</span>
       </Tag>

@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["type"],
   summary:
-    "How the fields make a page: one column with one accent, the submit. After a submit, a short list at the top says what to fix and takes focus, or words there say it worked. Nothing changes while someone types, and nothing animates.",
+    "How the fields make a page: one column with one accent, the submit. After a submit, a short list at the top says what to fix and takes focus, or words there say it worked. The list goes once everything on it is fixed, and nothing animates.",
   summaryByWorld: {
     matte: "How the fields make a page. A form with something to save sits on one white sheet, with its buttons in a quiet footer under a hairline: Cancel, then the one ink key. A page with nothing to save stays on the plain ground. After a submit, a short list at the top says what to fix and takes focus, or words there say it worked.",
   },
@@ -29,31 +29,27 @@ import { Button } from "@/components/button";
 import { Form, FormSection, type FormError } from "@/components/form";
 import { TextField } from "@/components/input";
 
-function ShippingAddress() {
-  const [errors, setErrors] = useState<FormError[]>([]);
-  const error = (id: string) => errors.find((e) => e.id === id)?.message;
+const [errors, setErrors] = useState<FormError[]>([]);
+const error = (id: string) => errors.find((e) => e.id === id)?.message;
 
-  return (
-    <Form
-      aria-label="Shipping address"
-      onSubmit={async (data) => {
-        const found: FormError[] = [];
-        if (!data.get("name")) found.push({ id: "name", message: "Add your full name" });
-        if (!data.get("street")) found.push({ id: "street", message: "Add a street" });
-        setErrors(found); // the same list the form shows, so each field says its own
-        if (found.length) return found;
-        await saveAddress(data);
-        return "Address saved.";
-      }}
-    >
-      <FormSection title="Shipping address" description="Where the first box goes.">
-        <TextField id="name" name="name" label="Full name" error={error("name")} />
-        <TextField id="street" name="street" label="Street" error={error("street")} />
-      </FormSection>
-      <Button type="submit" variant="primary">Save address</Button>
-    </Form>
-  );
-}`,
+<Form
+  aria-label="Shipping address"
+  onSubmit={async (data) => {
+    const found: FormError[] = [];
+    if (!data.get("name")) found.push({ id: "name", message: "Add your full name" });
+    if (!data.get("street")) found.push({ id: "street", message: "Add a street" });
+    setErrors(found); // the same list the form shows, so each field says its own
+    if (found.length) return found;
+    // save data here
+    return "Address saved.";
+  }}
+>
+  <FormSection title="Shipping address" description="Where the first box goes.">
+    <TextField id="name" name="name" label="Full name" error={error("name")} />
+    <TextField id="street" name="street" label="Street" error={error("street")} />
+  </FormSection>
+  <Button type="submit" variant="primary">Save address</Button>
+</Form>`,
   use: [
     "Any page of fields with one submit. Return the problems from onSubmit and the form names them at the top, or return the words that say it worked.",
     "A settings page with several groups of fields. Give each group a FormSection: a heading under a hairline, then its fields.",
@@ -73,7 +69,7 @@ function ShippingAddress() {
   ],
   a11y: [
     "A real form with noValidate, so the browser's own bubbles do not compete. Name it with aria-label or aria-labelledby.",
-    "After a submit, focus moves to the list of problems, or to the words that say it worked, which is how it is read out. It is not a live region, so nothing is said again while someone types.",
+    "After a submit, focus moves to the list of problems, or to the words that say it worked, which is how it is read out. It is not a live region, so nothing is said again while someone types. It goes once every field on it is fixed.",
     "Each problem is a link to its field. It moves focus by hand and never changes location.hash, and the page scrolls only when the field is near an edge.",
     "Each field still shows its own error with aria-invalid and aria-describedby. Pass it the same words as the link.",
     "While onSubmit's promise is pending the form is aria-busy and a second submit does nothing. Give the submit pending too, so it says so on screen.",
@@ -95,6 +91,8 @@ const ADDRESS = [
   { key: "name", label: "Full name", message: "Add your full name", autoComplete: "name", className: "" },
   { key: "street", label: "Street", message: "Add a street", autoComplete: "address-line1", className: "" },
   { key: "postcode", label: "Postcode", message: "Add a postcode", autoComplete: "postal-code", className: "max-w-40" },
+  { key: "city", label: "City", message: "Add a city", autoComplete: "address-level2", className: "" },
+  { key: "country", label: "Country", message: "Add a country", autoComplete: "country-name", className: "" },
 ];
 
 function ShippingDemo() {
@@ -129,6 +127,7 @@ function ShippingDemo() {
             autoComplete={f.autoComplete}
             className={f.className}
             error={errors.find((e) => e.id === `${uid}-${f.key}`)?.message}
+            onValueChange={(value) => value.trim() && setErrors((list) => list.filter((e) => e.id !== `${uid}-${f.key}`))}
           />
         ))}
       </FormSection>
@@ -147,7 +146,13 @@ function StudioDemo() {
   const uid = useId();
   const [errors, setErrors] = useState<FormError[]>([]);
   const [saving, setSaving] = useState(false);
-  const field = (key: string) => ({ id: `${uid}-${key}`, name: key, error: errors.find((e) => e.id === `${uid}-${key}`)?.message });
+  const field = (key: "studio" | "billing") => ({
+    id: `${uid}-${key}`,
+    name: key,
+    error: errors.find((e) => e.id === `${uid}-${key}`)?.message,
+    /* The error goes the moment the value is right. */
+    onValueChange: (value: string) => (key === "studio" ? value.trim() : EMAIL.test(value.trim())) && setErrors((list) => list.filter((e) => e.id !== `${uid}-${key}`)),
+  });
 
   return (
     <Form
@@ -237,7 +242,7 @@ export default function FormPage() {
       <Stage
         title="Shipping address"
         code="ShippingDemo"
-        caption="Press Save address with the fields empty: the list at the top says three things to fix and takes focus, and each link goes to its field. Each field says its own error too. Nothing changes while you type. Fill them in and save, and the words take the list's place."
+        caption="Press Save address with the fields empty: the list at the top says five things to fix and takes focus, and each link goes to its field. Each field says its own error too, and the list goes once all are fixed. Fill them in and save, and the words take the list's place."
       >
         <ShippingDemo />
       </Stage>

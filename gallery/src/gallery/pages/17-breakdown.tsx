@@ -47,7 +47,7 @@ export const docs: PageDocs = {
 <Breakdown
   layout="legend"
   label="Storage"
-  items={[{ label: "Images", value: 24, hue: "teal" }, { label: "Fonts", value: 3, hue: "amber" }]}
+  items={[{ label: "Images", value: 24, hue: "rose" }, { label: "Fonts", value: 3, hue: "amber" }]}
 />`,
   use: [
     "One whole is the point, and its parts add up to it: storage by file type, credits by feature, time by project, spend by client.",
@@ -84,7 +84,7 @@ function StorageDemo() {
       formatValue={gb}
       items={[
         { label: "Video", value: 58, hue: "violet" },
-        { label: "Images", value: 24, hue: "teal" },
+        { label: "Images", value: 24, hue: "rose" },
         { label: "Documents", value: 6, hue: "blue" },
         { label: "Fonts", value: 3, hue: "amber" },
       ]}
@@ -115,7 +115,7 @@ function TileDemo() {
   return (
     <div className="flex w-full min-w-0 max-w-3xl flex-wrap items-stretch justify-center gap-4">
       <div className="grid w-48">
-        <Stat label="Sites live" value={14} change="Up 2 on last month" />
+        <Stat label="Sites live" value={14} good="up" change="Up 2 on last month" />
       </div>
       <div className="matter-raised w-80 min-w-0 max-w-full rounded-surface p-4">
         <Breakdown
@@ -126,7 +126,7 @@ function TileDemo() {
           formatValue={gb}
           items={[
             { label: "Video", value: 58, hue: "violet" },
-            { label: "Images", value: 24, hue: "teal" },
+            { label: "Images", value: 24, hue: "rose" },
             { label: "Documents", value: 6, hue: "blue" },
             { label: "Fonts", value: 3, hue: "amber" },
           ]}
@@ -137,7 +137,7 @@ function TileDemo() {
 }
 
 /** Each kind of file has one hue on this page, wherever it shows up. */
-const KIND_HUE: Record<string, BreakdownHue> = { Video: "violet", Images: "teal", Documents: "blue", Fonts: "amber" };
+const KIND_HUE: Record<string, BreakdownHue> = { Video: "violet", Images: "rose", Documents: "blue", Fonts: "amber" };
 const kind = (label: string, value: number): BreakdownItem => ({ label, value, hue: KIND_HUE[label] });
 
 function PinnedDemo() {
@@ -172,7 +172,7 @@ function SiteStorageDemo() {
       formatValue={gb}
       items={[
         { label: "Pictures", value: 5.1, hue: "violet" },
-        { label: "Smaller copies for the letter", value: 1.4, hue: "teal" },
+        { label: "Smaller copies for the letter", value: 1.4, hue: "rose" },
         { label: "Drafts", value: 0.4, hue: "blue" },
         { label: "Past letters", value: 0.3, hue: "amber" },
       ]}
@@ -219,6 +219,11 @@ export default function BreakdownPage() {
         title="Credits by feature"
         code="CreditsDemo"
         byWorld={{
+          heat: {
+            demo: <CreditsDemo />,
+            caption:
+              "No total is passed, so the whole is the sum and there is no free space. Parts without a hue take the next one in the fixed order: ink, amber, teal, violet, rose. Only five exist and none is cycled, so the sixth feature folds into Other, in the foreground at 55%. Sort the parts largest first, because the ones past the fifth are the ones that fold.",
+          },
           flat: {
             demo: <ReadersByPlaceDemo />,
             title: "Eight before Other",
@@ -243,7 +248,14 @@ export default function BreakdownPage() {
       <Stage
         title="Set hues"
         code="PinnedDemo"
-        caption="Pin a hue to a kind and it keeps its color wherever it shows up. Images are teal in both Breakdowns, even though the second has no video. Without the pins, images would take blue there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue."
+        byWorld={{
+          heat: {
+            demo: <PinnedDemo />,
+            caption:
+              "Pin a hue to a kind and it keeps its color wherever it shows up. Images keep one hue in both Breakdowns, even though the second has no video. Without the pins, images would be ink there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue.",
+          },
+        }}
+        caption="Pin a hue to a kind and it keeps its color wherever it shows up. Images keep one hue in both Breakdowns, even though the second has no video. Without the pins, images would take blue there and amber above, and the same kind would change color from one panel to the next. A hue is never reused for another part in the same Breakdown: setting it twice logs an error in development, and the second part takes the next free hue."
       >
         <PinnedDemo />
       </Stage>

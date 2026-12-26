@@ -9,6 +9,10 @@
  *   1. the import lines the code uses (unused names dropped, "../kit" dropped),
  *   2. the page file's own top-level helpers and constants the demo reaches for,
  *   3. the demo function itself.
+ *
+ * A reader has no gallery, so its frame (AppFrame) is taken off, and whatever the demo imports from another of the
+ * gallery's own files (its sample data) is written out above it, from the source the caller passes in `local`. A demo
+ * that plays itself on the gallery's walls (useSelfRun) comes out as the reader would use it, without the playing.
  */
 
 /** The page-authoring kit is gallery plumbing, not something a reader copies. */
@@ -71,6 +75,15 @@ function scan(src: string, from: number, visit: (ch: string, i: number) => boole
       i = end + 1;
       continue;
     }
+    /* A regex literal, told from a division or a closing tag by what stands before it: its backticks and braces are text. */
+    if (ch === "/" && /(?:^|[=(,:[!&|?;])\s*$/.test(src.slice(Math.max(0, i - 80), i))) {
+      const re = /\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\//y;
+      re.lastIndex = i;
+      if (re.test(src)) {
+        i = re.lastIndex - 1;
+        continue;
+      }
+    }
     if (ch === "{") depth++;
     else if (ch === "}") {
       depth--;
@@ -88,12 +101,16 @@ function scan(src: string, from: number, visit: (ch: string, i: number) => boole
 /** Index of the `}` that closes the first `{` at paren depth 0, starting at `from`. -1 when the body never closes. */
 function bodyEnd(src: string, from: number): number {
   let paren = 0;
+  let type = 0;
   let depth = 0;
   let started = false;
-  return scan(src, from, (ch) => {
+  return scan(src, from, (ch, i) => {
     if (!started) {
       if (ch === "(") paren++;
       else if (ch === ")") paren--;
+      /* A brace in a return type or a type argument is not the body's. */
+      else if (ch === "{" && paren === 0 && (type || /[:<|&]\s*$/.test(src.slice(Math.max(from, i - 80), i)))) type++;
+      else if (ch === "}" && paren === 0) type--;
       else if (ch === "{" && paren === 0) {
         started = true;
         depth = 1;
@@ -151,7 +168,7 @@ function topLevel(src: string): Decl[] {
     const close = braced ? bodyEnd(src, at) : -1;
     const end = braced ? (close < 0 ? -1 : close + 1) : statementEnd(src, at);
     if (end < 0) break;
-    if (!exported && !PAGE_EXPORTS.has(name)) out.push({ name, start: at, end, text: src.slice(at, end) });
+    if (!exported?.includes("default") && !PAGE_EXPORTS.has(name)) out.push({ name, start: at, end, text: src.slice(at, end).replace(/^export\s+/, "") });
     from = end;
   }
   return out;
@@ -228,10 +245,64 @@ function trimImport(imp: Import, code: string): string | null {
   return `import ${imp.type ? "type " : ""}${parts.join(", ")} from "${imp.module}";`;
 }
 
-/** Throws a message an author can act on when `name` is not a top-level function in `src`. */
-export function extractDemo(src: string, name: string, where = "the page file"): string {
-  const decls = topLevel(src);
-  const demo = decls.find((d) => d.name === name && d.text.trimStart().startsWith("function"));
+/** The named declarations of `decls` and all they name in turn, in file order. */
+function closure(decls: Decl[], from: string): Decl[] {
+  const wanted = new Set<Decl>();
+  let code = from;
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const d of decls) {
+      if (wanted.has(d) || !uses(code, d.name)) continue;
+      wanted.add(d);
+      code += "\n" + d.text;
+      grew = true;
+    }
+  }
+  return decls.filter((d) => wanted.has(d));
+}
+
+/** Takes the gallery's window off a demo, leaving what it frames. */
+function unframe(code: string): string {
+  return code.replace(/^([ \t]*)<AppFrame\b.*>\n([\s\S]*?)\n\1<\/AppFrame>/gm, (_, indent: string, inner: string) => {
+    const body = inner.replace(/^ {2}/gm, "");
+    const roots = body.split("\n").filter((l) => l.startsWith(indent + "<") && !l.startsWith(indent + "</"));
+    return roots.length === 1 ? body : `${indent}<>\n${inner}\n${indent}</>`;
+  });
+}
+
+/** Takes the gallery's self-running off a demo: the call with the comment over it, its ref, and what it does while it runs. */
+function atRest(code: string): string {
+  const call = /(?:^[ \t]*\/\/.*\n)*^[ \t]*const (\w+) = useSelfRun\(/m.exec(code);
+  if (!call) return code;
+  const run = call[1]!;
+  const end = statementEnd(code, call.index);
+  if (end < 0) return code;
+  return (code.slice(0, call.index) + code.slice(end).replace(/^\n/, ""))
+    .replaceAll(` ref={${run}.ref}`, "")
+    .replace(new RegExp(`\\{${run}\\.running \\? [^:{}]+ : ("[^"]*")\\}`, "g"), "$1");
+}
+
+/** Two imports of one module, as one line. */
+function mergeImports(imports: Import[]): string[] {
+  const byModule = new Map<string, Import[]>();
+  for (const imp of imports) byModule.set(imp.module, [...(byModule.get(imp.module) ?? []), imp]);
+  return [...byModule].flatMap(([module, list]) => {
+    /* A namespace import cannot share a line with names, so these stay as they are. */
+    if (list.length === 1 || list.some((i) => i.ns)) return list.map((i) => i.text.replace(/\s+$/, ""));
+    const named = new Map(list.flatMap((i) => i.named.map((s) => [s.local, { ...s, type: s.type || i.type }] as const)));
+    const names = [...named.values()].map((s) => (s.type ? "type " : "") + (s.imported === s.local ? s.local : `${s.imported} as ${s.local}`));
+    const def = list.find((i) => i.def)?.def;
+    return `import ${[def, names.length ? `{ ${names.join(", ")} }` : undefined].filter(Boolean).join(", ")} from "${module}";`;
+  });
+}
+
+/**
+ * Throws a message an author can act on when `name` is not a top-level function in `src`. `local` holds the gallery's
+ * own modules a page may import, by the path it imports them under.
+ */
+export function extractDemo(src: string, name: string, where = "the page file", local: Readonly<Record<string, string>> = {}): string {
+  const decls = topLevel(src).map((d) => ({ ...d, text: atRest(d.text) }));
+  const demo = decls.find((d) => d.name === name && d.text.startsWith("function"));
   if (!demo) {
     const known = decls.filter((d) => d.text.startsWith("function")).map((d) => d.name);
     throw new Error(
@@ -242,27 +313,49 @@ export function extractDemo(src: string, name: string, where = "the page file"):
 
   /* The demo's own helpers and constants: any other top-level declaration it names, and
      what those name in turn. Kept in file order so a constant lands above its use. */
-  const wanted = new Set([demo.name]);
-  let code = demo.text;
-  for (let grew = true; grew; ) {
-    grew = false;
-    for (const d of decls) {
-      if (wanted.has(d.name) || !uses(code, d.name)) continue;
-      wanted.add(d.name);
-      code += "\n" + d.text;
-      grew = true;
-    }
-  }
-  const body = decls
-    .filter((d) => wanted.has(d.name) && d.name !== demo.name)
+  const helpers = closure(
+    decls.filter((d) => d !== demo),
+    demo.text,
+  );
+  const body = helpers
     .concat(demo)
     .sort((a, b) => a.start - b.start)
-    .map((d) => d.text)
-    .join("\n\n");
+    /* The demo is exported, so its file renders something as soon as it is imported. */
+    .map((d) => (d === demo ? "export " : "") + unframe(d.text));
 
-  const lines = parseImports(src)
-    .filter((imp) => !DROPPED_MODULES.has(imp.module))
-    .map((imp) => trimImport(imp, code))
-    .filter((l): l is string => l !== null);
-  return (lines.length ? lines.join("\n") + "\n\n" : "") + body;
+  /* Walk into the gallery's own modules for what the code takes from them, and theirs in turn. */
+  const lines: Import[] = [];
+  const inlined = new Map<string, Set<Decl>>();
+  const parsed = new Map<string, Decl[]>();
+  const order: string[] = [];
+  /* A page names these files from its own folder ("../plates") or from the root ("@/gallery/plates"). */
+  const ownPath = (module: string) => [module, module.replace(/^\.\//, "../"), module.replace(/^@\/gallery\//, "../")].find((path) => local[path] !== undefined);
+  const take = (source: string, code: string) => {
+    for (const imp of parseImports(source)) {
+      if (DROPPED_MODULES.has(imp.module)) continue;
+      const trimmed = trimImport(imp, code);
+      if (trimmed === null) continue;
+      const module = ownPath(imp.module);
+      if (!module) {
+        lines.push(parseImports(trimmed)[0]!);
+        continue;
+      }
+      if (!parsed.has(module)) parsed.set(module, topLevel(local[module]!));
+      const names = imp.named.filter((s) => uses(code, s.local)).map((s) => s.imported);
+      const found = closure(parsed.get(module)!, names.join("\n"));
+      const seen = inlined.get(module) ?? new Set<Decl>();
+      const fresh = found.filter((d) => !seen.has(d));
+      if (!fresh.length) continue;
+      inlined.set(module, new Set([...seen, ...fresh]));
+      take(local[module]!, fresh.map((d) => d.text).join("\n"));
+      if (!order.includes(module)) order.push(module);
+    }
+  };
+  take(src, body.join("\n"));
+
+  const sample = order.flatMap((m) => parsed.get(m)!.filter((d) => inlined.get(m)!.has(d)).map((d) => d.text));
+  const imports = mergeImports(lines);
+  const all = [...sample, ...body].join("\n\n");
+  if (uses(all, "useSelfRun")) throw new Error(`"${name}" in ${where} still plays itself in its code. Give its code prop a demo that does not call useSelfRun.`);
+  return (imports.length ? imports.join("\n") + "\n\n" : "") + all;
 }

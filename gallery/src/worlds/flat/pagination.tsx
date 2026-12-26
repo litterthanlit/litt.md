@@ -21,7 +21,7 @@ export function PaginationFlatBody({ label, className, at, of, previous, next }:
         {at && <span className="font-label text-fg">{at}</span>}
         {at ? ` ${of}` : of}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button ref={previous.ref} variant="secondary" size="sm" icon={<ChevronLeftIcon />} disabled={previous.disabled} onClick={previous.onClick} className={END}>
           Previous
         </Button>

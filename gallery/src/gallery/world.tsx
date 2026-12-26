@@ -20,11 +20,13 @@ import { Framed } from "@/components/framed";
 import { Segmented } from "@/components/segmented";
 import { DeviceProvider, useMaterial } from "@/motion";
 import { useCustomize } from "./customize-state";
-import { AppFrame } from "./kit";
+import { AppFrame, stageGround } from "./kit";
 import { lookSetup, materialOf, type Material } from "./look";
 import { onlyIn } from "./registry";
 import { CopyButton } from "./docs/copy";
 import { routeHref } from "./route";
+import { HALO_PICTURE } from "./halo-picture";
+import { CASE_PICTURES, PROJECT_PICTURES } from "./screen-pictures";
 import { ORIGIN, Start, toStart } from "./steps";
 import { scenesOf, type Scene } from "./systems";
 
@@ -37,7 +39,7 @@ const Settings = lazy(() => import("@/blocks/settings").then((m) => ({ default: 
 /** A window onto the app, as the Agent page draws it: the page's canvas with a hairline. */
 function AgentFrame({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}>
+    <div role="group" aria-label={label} data-app-window="" className={"flex w-full min-w-0 flex-col overflow-hidden rounded-surface bg-canvas outline-1 -outline-offset-1 outline-line in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:outline-0 " + className}>
       {children}
     </div>
   );
@@ -55,11 +57,15 @@ const HEROES: Record<string, ComponentType<{ phone: boolean; world: string }>> =
         <Dashboard label="Desktop" viewportHeight="44rem" />
       </AppFrame>
     ),
-  "case-study": ({ phone, world }) => (
-    <AppFrame label={`${world} in use: a case study, ${phone ? "phone" : "desktop"}`} phone={phone}>
-      <CaseStudy />
-    </AppFrame>
-  ),
+  "case-study": function CaseStudyHero({ phone, world }) {
+    /* Matte's page keeps its own margin. */
+    const bare = useMaterial() === "matte";
+    return (
+      <AppFrame label={`${world} in use: a case study, ${phone ? "phone" : "desktop"}`} phone={phone} bare={bare}>
+        <CaseStudy pictures={CASE_PICTURES} nextPicture={PROJECT_PICTURES.halo} />
+      </AppFrame>
+    );
+  },
   usage: ({ phone, world }) => (
     <AppFrame label={`${world} in use: a plan's usage, ${phone ? "phone" : "desktop"}`} phone={phone}>
       <Usage />
@@ -75,13 +81,13 @@ const HEROES: Record<string, ComponentType<{ phone: boolean; world: string }>> =
       <div className="mx-auto w-full min-w-0 max-w-[24.375rem]">
         <DeviceProvider mode="phone">
           <AgentFrame label={`${world} in use: the Halo build chat, phone`} className="h-176">
-            <AgentChat finished label="Conversation with Matter on a phone" />
+            <AgentChat finished label="Conversation with Matter on a phone" picture={HALO_PICTURE} />
           </AgentFrame>
         </DeviceProvider>
       </div>
     ) : (
       <AgentFrame label={`${world} in use: the Halo build chat`} className="h-180">
-        <AgentChat />
+        <AgentChat picture={HALO_PICTURE} />
       </AgentFrame>
     ),
 };
@@ -135,7 +141,7 @@ function promptFor(material: Material, blackByDay: boolean) {
 
 const RAIL_HEAD = "text-small font-title text-fg";
 
-/** The world-about actions placed below the shared PageToc in the right rail (>= 1180px): agent prompt and maker link. */
+/** The world-about actions placed below the shared PageToc in the right rail (>= 1240px): agent prompt and maker link. */
 export function WorldAboutRailExtra({ material }: { material: Material }) {
   const { heatDay } = useCustomize();
   const prompt = useMemo(() => promptFor(material, heatDay === "black"), [material, heatDay]);
@@ -185,7 +191,7 @@ function OnlyHere({ material }: { material: Material }) {
         ))}
       </ul>
       {parts.length > 0 && (
-        <ul data-only-here-parts aria-label={`Parts of ${world.name}`} className="-mx-3 flex flex-wrap gap-1">
+        <ul data-only-here-parts aria-label={`Parts of ${world.name}`} className="-mx-[min(0.75rem,16px)] flex flex-wrap gap-1">
           {parts.map((p) => (
             <li key={p.id}>
               <a href={routeHref(`${material}/${p.id}`)} className={LINK}>
@@ -237,20 +243,19 @@ function SectionHead({ id, title, line }: { id: string; title: string; line?: st
 }
 
 /**
- * One scene on its stage: the page's ground with a hairline, the scene centred in it at most 28rem wide. The stage is
- * a labelled group, so a screen reader hears which scene it is in. Under Flat, which draws no lines between things, the
- * stage is the sheet a wall tile is (.flat-sheet in app.css), held by its fill alone (plans/audits/flat.md, finding 9).
- * Under Device the page is never metal, so the stage is a plate of the body standing on it.
+ * One scene on its stage: the box a part is shown in (stageGround), in the world's own colour as on part pages, the
+ * scene centred in it at most 28rem wide. The stage is a labelled group, so a screen reader hears which scene it is in.
+ * Under Device the box is a plate of the body standing on the page.
  */
 export function SceneStage({ world, scene }: { world: string; scene: Scene }) {
   const { Render } = scene;
-  const device = useMaterial() === "device";
+  const material = useMaterial();
   return (
     <div
       role="group"
-      data-part={device ? "plate" : undefined}
+      data-part={material === "device" ? "plate" : undefined}
       aria-label={`${world} in use: ${scene.title}`}
-      className="flat-sheet grid min-w-0 justify-items-center rounded-surface bg-canvas px-4 py-10 outline-1 -outline-offset-1 outline-line in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=device]]:rounded-plate in-[[data-material=device]]:[background:var(--plate-face)] in-[[data-material=device]]:shadow-(--plate-edge) in-[[data-material=device]]:outline-0 sm:px-10 sm:py-14"
+      className={stageGround(material) + " grid min-w-0 justify-items-center px-4 py-10 text-fg sm:px-10 sm:py-14"}
     >
       <div className="grid w-full max-w-md min-w-0">
         <Render />

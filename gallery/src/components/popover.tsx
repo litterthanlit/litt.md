@@ -56,9 +56,10 @@ import {
 import * as RadixDialog from "@radix-ui/react-dialog";
 import * as RadixPopover from "@radix-ui/react-popover";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { useDevice, useExit, byWorld, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useOverlayMotion } from "@/motion/deal";
 import { DialogSheet } from "@/components/dialog";
+import { POPOVER_HEAT } from "@/worlds/heat/popover";
 
 type Side = "top" | "right" | "bottom" | "left";
 
@@ -76,6 +77,8 @@ export type PopoverProps = {
   open?: boolean;
   /** Called with the next state when Esc, a click outside or the trigger asks to change it. Ignore a false to keep the popover open, for example while a save runs. */
   onOpenChange?: (open: boolean) => void;
+  /** Which edge of the trigger the panel lines up with. "end" is for a trigger at the end of its row. A phone sheet ignores it. */
+  align?: "start" | "end";
 };
 
 /** What a popover must not be glass over: any glass surface, and any popover. */
@@ -97,7 +100,7 @@ function nameOf(el: Element | null): string {
 }
 
 /** A floating panel for one small task, opened from its trigger. On a phone it is a bottom sheet, the same as a dialog. */
-export function Popover({ trigger, children, title, open: openProp, onOpenChange }: PopoverProps) {
+export function Popover({ trigger, children, title, open: openProp, onOpenChange, align = "start" }: PopoverProps) {
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const change = useCallback(
@@ -121,7 +124,7 @@ export function Popover({ trigger, children, title, open: openProp, onOpenChange
           <Trigger asChild ref={triggerRef as RefObject<HTMLButtonElement>}>
             {trigger}
           </Trigger>
-          <Content title={title}>{children}</Content>
+          <Content title={title} align={align}>{children}</Content>
         </RadixDialog.Root>
       </RadixPopover.Root>
     </PopoverState>
@@ -131,7 +134,7 @@ export function Popover({ trigger, children, title, open: openProp, onOpenChange
 const SIDE: Side = "bottom";
 
 /** The panel. On a phone (narrower than 640px) it is a bottom sheet with `title` as its heading, and the same children. */
-function Content({ title, children }: { title?: string; children: ReactNode }) {
+function Content({ title, align, children }: { title?: string; align: "start" | "end"; children: ReactNode }) {
   const { open } = useContext(PopoverState);
   const { compact } = useDevice();
   const overlayRoot = useOverlayRoot();
@@ -146,7 +149,7 @@ function Content({ title, children }: { title?: string; children: ReactNode }) {
     <RadixPopover.Portal container={overlayRoot} forceMount>
       <AnimatePresence>
         {open && (
-          <Surface key="popover" title={title}>
+          <Surface key="popover" title={title} align={align}>
             {children}
           </Surface>
         )}
@@ -156,7 +159,7 @@ function Content({ title, children }: { title?: string; children: ReactNode }) {
 }
 
 /* Flat: the glass becomes a solid surface-1 card with the float shadow and no hairline. */
-const FLAT_PANEL =
+export const FLAT_PANEL =
   "in-[[data-material=flat],[data-material=matte]]:[--glass-bg:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--glass-border:transparent] " +
   "in-[[data-material=flat],[data-material=matte]]:[--highlight:0_0_0_0_transparent] in-[[data-material=flat],[data-material=matte]]:[--glass-blur:0px]";
 
@@ -219,7 +222,7 @@ function SheetParts({ title, onFloating, children }: { title?: string; onFloatin
 }
 
 /** The animated surface. */
-function Surface({ title, children }: { title?: string; children: ReactNode }) {
+function Surface({ title, align, children }: { title?: string; align: "start" | "end"; children: ReactNode }) {
   const { trigger: triggerRef } = useContext(PopoverState);
   const side = SIDE;
   const titleId = useId();
@@ -234,6 +237,7 @@ function Surface({ title, children }: { title?: string; children: ReactNode }) {
   const travel = om.slides ? fullTravel : 0;
   const latest = useRef(enter);
   latest.current = enter;
+  const look = byWorld<{ body?: string; surface: string; edge?: ReactNode }>(useMaterial(), { press: { surface: "" }, heat: POPOVER_HEAT });
 
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -291,7 +295,7 @@ function Surface({ title, children }: { title?: string; children: ReactNode }) {
       asChild
       {...(title ? { "aria-labelledby": titleId } : { "aria-label": named || "Popover" })}
       side={side}
-      align="start"
+      align={align}
       sideOffset={8}
       collisionPadding={8}
       onOpenAutoFocus={(e) => {
@@ -310,13 +314,15 @@ function Surface({ title, children }: { title?: string; children: ReactNode }) {
       <motion.div
         ref={el}
         data-popover-surface=""
+        data-body={look.body}
         data-depth-part="popover"
-        className={surface}
+        className={surface + " " + look.surface}
         initial={{ opacity: 0, scale: om.grow }}
         animate={{ opacity: placed ? 1 : 0, scale: placed ? 1 : om.grow, transition: enter }}
         exit={{ opacity: 0, scale: om.grow, x: out.x, y: out.y, transition: exit }}
         style={{ x, y }}
       >
+        {look.edge}
         <div
           className={
             "max-h-[calc(var(--radix-popover-content-available-height)-0.5rem)] overflow-y-auto overscroll-contain rounded-control p-3 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)]"

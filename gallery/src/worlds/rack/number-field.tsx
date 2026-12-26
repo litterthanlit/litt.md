@@ -15,7 +15,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 import type { NumberFieldBodyProps } from "@/components/number-field";
 
 const box =
-  "relative flex min-w-0 flex-1 items-center rounded-control bg-field font-field font-normal text-field-ink " +
+  "matter-edge relative flex min-w-0 flex-1 items-center rounded-control bg-field font-field font-normal text-field-ink " +
   "shadow-[inset_0_0_0_1px_var(--field-line)] " +
   "transition-[box-shadow] duration-(--dur-instant) ease-matter " +
   "has-[input:focus-visible]:shadow-[inset_0_0_0_1px_var(--focus),var(--focus-ring)] " +
@@ -28,8 +28,8 @@ const boxInvalid =
 const key =
   "matter-target relative grid h-full w-7 pointer-coarse:w-auto pointer-coarse:aspect-square shrink-0 place-items-center select-none rounded-control [-webkit-tap-highlight-color:transparent] " +
   "matter-press " +
-  "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-(--block-lift) enabled:forced-colors:border " +
-  "enabled:hover:bg-(--block-hover) enabled:active:shadow-(--block-press) " +
+  "enabled:cursor-pointer enabled:bg-block enabled:text-fg enabled:shadow-[inset_var(--block-lift)] enabled:forced-colors:border " +
+  "enabled:hover:bg-(--block-hover) enabled:active:shadow-[inset_var(--block-press)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] forced-colors:border";
 
 /** Rack, the value box with − and + as small keys beside it. */
@@ -41,7 +41,7 @@ export function NumberFieldRackBody({ sz, invalid, disabled, unit, input, inputR
           ref={inputRef}
           {...input}
           className={
-            "h-full min-h-6 min-w-6 flex-1 bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
+            "h-full min-h-6 min-w-[calc(2ch+var(--control-pad-md))] max-w-full field-sizing-content not-supports-[field-sizing:content]:w-(--nf-w) bg-transparent tabular-nums outline-none placeholder:text-field-ink-subtle disabled:cursor-not-allowed " +
             "pointer-coarse:text-(length:--control-text-lg) " +
             sz.pad +
             " " +

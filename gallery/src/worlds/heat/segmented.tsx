@@ -10,7 +10,13 @@
  */
 import type { SegmentedBodyProps } from "@/components/segmented";
 
-const look = { track: "h-control-md", cell: "px-control-pad-md text-small" };
+const look = {
+  /* Where the words do not fit on one line (a phone), the cells wrap, each row under its own rule. */
+  /* Equal cells, except where the chosen one's chevrons need more than its share: a cell is never cut. */
+  track: "h-control-md auto-cols-[minmax(max-content,1fr)] max-sm:flex max-sm:h-auto max-sm:flex-wrap",
+  cell: "px-control-pad-md text-small max-sm:px-1.5",
+  bay: "max-sm:-mt-px max-sm:min-h-control-md max-sm:min-w-min max-sm:grow max-sm:border-t",
+};
 
 /* Four 8px corner marks on the chosen cell, in amber (--accent-text). */
 const brackets =
@@ -26,7 +32,7 @@ export function SegmentedHeatBody({ label, name, value, options, disabled, class
       <legend className="sr-only">{label}</legend>
       <div
         className={
-          "relative grid-flow-col auto-cols-fr items-stretch rounded-none border border-line bg-canvas forced-colors:border " +
+          "relative grid-flow-col items-stretch rounded-none border border-line bg-canvas forced-colors:border " +
           "grid w-full " +
           look.track
         }
@@ -40,6 +46,7 @@ export function SegmentedHeatBody({ label, name, value, options, disabled, class
               data-chosen={selected ? "" : undefined}
               className={
                 "matter-target relative grid select-none border-l border-line first:border-l-0 [-webkit-tap-highlight-color:transparent] " +
+                look.bay + " " +
                 (off ? "cursor-not-allowed" : "cursor-pointer")
               }
             >

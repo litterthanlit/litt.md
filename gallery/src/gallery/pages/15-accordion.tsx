@@ -25,6 +25,7 @@ import { Accordion } from "@/components/accordion";
 
 // One section open at a time. Pressing the open one closes it again.
 const [open, setOpen] = useState("start");
+
 <Accordion
   value={open}
   onValueChange={setOpen}
@@ -34,12 +35,7 @@ const [open, setOpen] = useState("start");
   ]}
 />
 
-// Several open at once: the value is a list.
-const [groups, setGroups] = useState<string[]>(["domain"]);
-<Accordion multiple value={groups} onValueChange={setGroups} items={settings} />
-
-// Under a card's h3 title, the titles sit in h4 headings. The size does not change.
-<Accordion headingLevel={4} items={checklist} />`,
+// Several open at once: pass multiple, and the value is a list.`,
   use: [
     "Questions and answers, where people scan the questions and open the one they have.",
     "Groups of settings most people never open, such as redirects or password protection for a site.",
@@ -565,7 +561,6 @@ export default function AccordionPage() {
         title="Studio questions"
         tier="responsive"
         size="lg"
-        align="start"
         code="StudioQuestionsDemo"
         byWorld={{ flat: { demo: <ReaderQuestionsDemo />, title: "Reader questions", code: "ReaderQuestionsDemo" }, device: { demo: <RecorderQuestionsDemo />, title: "Recorder questions", code: "RecorderQuestionsDemo" } }}
         caption="Press a question. Its title takes the weight, its chevron turns to point down, and its answer appears under it, pushing the questions below down. Opening another closes this one. The answer that starts open is simply there: nothing animates on first paint."

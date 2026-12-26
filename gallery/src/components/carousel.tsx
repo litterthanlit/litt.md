@@ -270,7 +270,7 @@ export function Carousel({ label, perView = "one", index, onIndexChange, childre
 
   return (
     <CarouselContext value={{ label, perView, trackId, track, view, goTo, next, previous, measure, stop }}>
-      <section aria-roledescription="carousel" aria-label={label} className={"@container grid min-w-0 gap-4 " + className}>
+      <section aria-roledescription="carousel" aria-label={label} className={"@container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 " + className}>
         {children}
         <p role="status" className="sr-only">
           {status}
@@ -577,8 +577,9 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
             pressed.current = "previous";
             previous();
           }}
-          onBlur={() => {
-            pressed.current = null;
+          onBlur={(e) => {
+            /* The blur that disabling it causes is not the person leaving. */
+            if (!e.currentTarget.disabled) pressed.current = null;
           }}
           className={ROUND}
          />
@@ -592,8 +593,9 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
             pressed.current = "next";
             next();
           }}
-          onBlur={() => {
-            pressed.current = null;
+          onBlur={(e) => {
+            /* The blur that disabling it causes is not the person leaving. */
+            if (!e.currentTarget.disabled) pressed.current = null;
           }}
           className={ROUND}
          />

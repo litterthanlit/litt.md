@@ -6,22 +6,32 @@ export const meta: PageMeta = {
   id: "settings",
   title: "Settings",
   lede: "An account's settings, as one page.",
-  ledeByWorld: { flat: "Each setting's name, on rows with switches.", matte: "An account's settings, as one page." },
+  ledeByWorld: { flat: "Each setting's name, on rows with switches.", matte: "Settings that save as you make them." },
   order: 30.7,
   group: "Blocks",
   verbs: ["type", "select", "drag", "press"],
   summary:
     "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one accent fill.",
   summaryByWorld: {
+    plain: "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one word with a check.",
     flat: "An account's settings as rows, with no title and no boxes: grey section labels over rows whose names are the loud thing, switches at the row's end, and Change and Delete that wait for the pointer or focus. Change opens a dialog with one field; Delete says what it removes and asks for the studio's name.",
+    matte: "An account's settings as rows on a white screen, with no form and no Save: each change is saved as it is made. Name and Email turn into their field where they are, the two email switches and the theme stand in their own groups, and deleting the studio is a quiet line in red under them, behind a dialog that asks for its name.",
   },
   tiers: ["instant", "expressive"],
   block: "settings",
 };
 
+export const usage = `import { Settings } from "@/components/matter-blocks/settings";
+import { Toaster } from "@/components/matter/toast";
+
+// Mount one Toaster near the root of your app: it says when the studio is deleted.
+<Toaster>
+  <Settings />
+</Toaster>`;
+
 function DesktopDemo() {
   return (
-    <AppFrame label="Settings, desktop">
+    <AppFrame label="Settings, desktop" window>
       <Settings />
     </AppFrame>
   );
@@ -29,7 +39,7 @@ function DesktopDemo() {
 
 function PhoneDemo() {
   return (
-    <AppFrame label="Settings, phone" phone>
+    <AppFrame label="Settings, phone" phone window>
       <Settings />
     </AppFrame>
   );
@@ -42,7 +52,7 @@ const PHONE_CAPTION =
 
 export default function SettingsPage() {
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Toaster>
         <Stage
           title="Desktop"
@@ -53,13 +63,16 @@ export default function SettingsPage() {
           caption={DESKTOP_CAPTION}
           byWorld={{
             flat: {
-              demo: <Settings />,
+              demo: <DesktopDemo />,
               title: "Rows",
-              code: "Settings",
               caption:
                 "The name of each setting is the loud thing; sections are grey labels and nothing is boxed. A switch takes effect at once. Rest the pointer on Name or Email, or tab to it, and Change appears; it opens a dialog with one field, and Esc cancels. Delete says what goes and waits for the studio's name, because it cannot be undone.",
             },
-            matte: { demo: <DesktopDemo />, caption: DESKTOP_CAPTION },
+            matte: {
+              demo: <DesktopDemo />,
+              caption:
+                "Press Name or Email and that row becomes its field. Enter or Done saves, Escape puts the old value back, and leaving the field saves it if it is valid; an address that is not one stays, and says why. The role, the switches and the theme save at once. Delete Halo Studio opens the dialog, and the red key waits for the studio's name.",
+            },
           }}
         >
           <DesktopDemo />
@@ -77,7 +90,7 @@ export default function SettingsPage() {
               demo: <PhoneDemo />,
               caption: "One column. Change and Delete stay visible, because a finger has no hover, and the rows keep their 44px height.",
             },
-            matte: { demo: <PhoneDemo />, caption: PHONE_CAPTION },
+            matte: { demo: <PhoneDemo />, caption: "The same three groups. A tap on Name or Email opens its field with Done beside it, and every row keeps a 44px target." },
           }}
         >
           <PhoneDemo />

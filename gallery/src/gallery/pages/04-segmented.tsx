@@ -28,7 +28,7 @@ export const meta: PageMeta = {
 export const docs: PageDocs = {
   components: ["segmented"],
   exports: ["Segmented"],
-  usage: `import { Button } from "@/components/button";
+  usage: `import { useState } from "react";
 import { Segmented } from "@/components/segmented";
 
 const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
@@ -44,9 +44,7 @@ const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   ]}
 />
 
-// In a form, put your own text above it and let it fill the width.
-<span aria-hidden="true" className="text-small text-fg-muted">Visibility</span>
-<Segmented label="Visibility" className="w-full" value={v} onValueChange={setV} options={options} />`,
+// In a form, put your own text above it and pass className="w-full".`,
   use: [
     "One choice from two to five short options, such as Viewer or Editor, or System, Light and Dark.",
     "A setting in a header or toolbar. The label is never drawn, and the options name the control.",
@@ -553,7 +551,7 @@ type Billing = "monthly" | "yearly" | "lifetime";
 
 const PLANS: Record<Billing, { label: string; amount: string; per: string; note: string }> = {
   monthly: { label: "Monthly", amount: "$9", per: "a month", note: "Billed every month. Stop any time." },
-  yearly: { label: "Yearly", amount: "$84", per: "a year", note: "Two months free, billed once a year." },
+  yearly: { label: "Yearly", amount: "$90", per: "a year", note: "Two months free, billed once a year." },
   lifetime: { label: "Lifetime", amount: "$249", per: "once", note: "Yours for good, every future issue." },
 };
 
@@ -575,14 +573,14 @@ function SupporterPlanDemo() {
       />
       <div className="matter-paper grid w-full gap-1 rounded-surface bg-surface-1 p-6">
         <p className="text-body font-title text-fg">Supporter</p>
-        <p className="mt-1 flex items-baseline gap-2">
+        <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
           <span className="text-figure-lg tabular-nums text-fg">{plan.amount}</span>
           <span className="text-body text-fg-subtle">{plan.per}</span>
         </p>
         <p role={run.running ? undefined : "status"} className="min-h-5 text-small text-fg-subtle">
           {plan.note}
         </p>
-        <Button variant="secondary" className="mt-3 w-full">
+        <Button variant="secondary" className="mt-3 w-full h-auto! min-h-control-md py-2 text-center whitespace-normal!">
           Become a supporter
         </Button>
       </div>

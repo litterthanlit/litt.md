@@ -4,16 +4,17 @@
  *
  * - Paper on the grey ground; no header, since the footer already says "3 files". A row per file: the folder in grey, the
  *   name in ink, and the code's own counts (R11's exception: "+12" in success, "−3" in danger).
- * - Undo, a ghost button for that file, shows on hover or focus (always on touch), so the row is quiet at rest. It stays in
- *   the tab order, and focus moves to a neighbouring row (or Keep) when its file goes. A file that was decided says so in
- *   grey ("Kept", "Undone") and offers no Undo.
+ * - Undo, a ghost button for that file, shows on hover or focus (always on touch), so the row is quiet at rest. A file that
+ *   was decided says so in grey ("Kept", "Undone"). On an undone one the same button reads Keep, the way back, so focus
+ *   stays on it. If the file goes from the list, focus moves to a neighbouring row (or the group).
  * - A file with a diff is a disclosure: its name opens the diff under the row.
- * - The footer, over a hairline: "3 files" in grey, Undo all as a ghost, Keep as the one primary. With `summary` off (an
+ * - The footer, over a hairline: "3 files" in grey, Undo all as a ghost, Keep all as the one primary (both say "the rest"
+ *   once some files are decided). With `summary` off (an
  *   edit call's details) there is no footer. A new row rises in on the responsive spring.
  * - Semantics: a group named "Files changed"; the files are a list, each row's counts read as "12 added, 3 removed". A polite
  *   status says what was undone or kept.
  */
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/button";
 import { CodeBlock } from "@/components/code-block";
@@ -26,31 +27,37 @@ const split = (path: string) => {
 };
 
 /** Depth: names in ink, folders grey, Undo on hover, and Undo all and Keep below. */
-export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenChange, className = "" }: FileChangesBodyProps) {
+export function FileChangesFlatBody({ review, onDecide, summary = true, quiet = false, onOpenChange, className = "", keptMark, "data-body": as }: FileChangesBodyProps & { keptMark?: ReactNode; "data-body"?: "matte" }) {
   const { reduced } = useMotionDial();
   const rise = useTransition("responsive");
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
-  const focusAfter = useRef<string | null>(null);
+  const focusAfter = useRef<string[] | null>(null);
   const [said, setSaid] = useState("");
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const { rows } = review;
   const [startOpen] = useState(rows.length === 1 || !summary);
   const pending = rows.filter((r) => r.state === "pending").map((r) => r.change.id);
+  /* Keep all and Undo all act on what is still pending, and say so once some are decided. */
+  const rest = pending.length < rows.length;
   const count = `${rows.length} file${rows.length === 1 ? "" : "s"}`;
 
-  /* The row that held focus is gone or decided; focus goes to a neighbour, or the group, so it never drops to the body. */
+  /* The button that held focus is gone; focus goes to the first of these still there, or the group, so it never drops to the body. */
   useEffect(() => {
     const want = focusAfter.current;
     if (want === null) return;
     focusAfter.current = null;
-    const el = want ? root.current?.querySelector<HTMLElement>(`[data-undo="${CSS.escape(want)}"]`) : null;
-    (el ?? root.current)?.focus();
+    /* A disabled button still counts as focused here, and drops its focus a moment later. */
+    const on = document.activeElement;
+    if (on && on !== document.body && !on.matches(":disabled")) return;
+    const el = want.map((id) => root.current?.querySelector<HTMLElement>(`[data-verb="${CSS.escape(id)}"]`)).find(Boolean);
+    /* Keep all and Undo all leave the count, which says what they acted on. */
+    (el ?? root.current?.querySelector<HTMLElement>("[data-count]") ?? root.current)?.focus();
   });
 
   return (
-    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 gap-1 rounded-surface bg-surface-1 p-2 text-fg outline-none forced-colors:border " + className}>
-      <ul className="m-0 grid min-h-10 list-none content-start p-0">
+    <div ref={root} role="group" aria-label="Files changed" tabIndex={-1} data-body="flat" {...(as && { "data-body": as })} data-depth-part="file-changes" data-part="paper" className={"matter-paper grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-1 rounded-surface bg-surface-1 p-2 text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " + className}>
+      <ul className="m-0 grid min-h-10 grid-cols-[minmax(0,1fr)] list-none content-start p-0">
         <AnimatePresence initial={false}>
           {rows.map((row, i) => {
             const { change, state } = row;
@@ -60,7 +67,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
             const body = `${uid}-${change.id}`;
             const next = (rows[i + 1] ?? rows[i - 1])?.change.id;
             const path = (
-              <span title={change.path} className="flex min-w-0 flex-1 text-body">
+              <span title={change.path} className="flex min-w-0 flex-[1_1_6rem] text-body">
                 {dir && <span className="min-w-0 truncate text-fg-muted">{dir}</span>}
                 <span className={"max-w-full shrink-0 truncate " + (state === "pending" ? "text-fg" : "text-fg-muted")}>{name}</span>
               </span>
@@ -73,7 +80,7 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
                 transition={rise}
                 className="group/file min-w-0"
               >
-                <div className="flex min-h-10 min-w-0 items-center gap-2 px-3">
+                <div className="flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 px-3">
                   {opens ? (
                     <button
                       type="button"
@@ -83,36 +90,41 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
                         setOpened((all) => ({ ...all, [change.id]: !open }));
                         onOpenChange?.(change, !open);
                       }}
-                      className="flex min-h-10 min-w-0 flex-1 cursor-pointer matter-press matter-press-wide items-center rounded-control text-left focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+                      className="flex min-h-10 min-w-0 flex-[1_1_6rem] cursor-pointer matter-press matter-press-wide items-center rounded-control text-left focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                     >
                       {path}
                     </button>
                   ) : (
                     path
                   )}
-                  {state !== "pending" && <span className="text-small text-fg-subtle">{state === "kept" ? "Kept" : "Undone"}</span>}
-                  {onDecide && state === "pending" && (
+                  {state !== "pending" && (
+                    <span className="inline-flex items-center gap-1.5 text-small text-fg-subtle">
+                      {state === "kept" && keptMark}
+                      {state === "kept" ? "Kept" : "Undone"}
+                    </span>
+                  )}
+                  {onDecide && state !== "kept" && (
                     <Button
                       size="sm"
                       variant="ghost"
                       type="button"
-                      data-undo={change.id}
-                      aria-label={`Undo ${change.path}`}
+                      data-verb={change.id}
+                      aria-label={`${state === "undone" ? "Keep" : "Undo"} ${change.path}`}
                       onClick={() => {
-                        focusAfter.current = next ?? "";
-                        setSaid(`Undid ${change.path}`);
-                        onDecide([change.id], "undone");
+                        focusAfter.current = next ? [change.id, next] : [change.id];
+                        setSaid(`${state === "undone" ? "Kept" : "Undid"} ${change.path}`);
+                        onDecide([change.id], state === "undone" ? "kept" : "undone");
                       }}
                       className="[@media(hover:hover)_and_(pointer:fine)]:not-group-hover/file:not-group-focus-within/file:opacity-0"
                     >
-                      Undo
+                      {state === "undone" ? "Keep" : "Undo"}
                     </Button>
                   )}
                   <span aria-hidden="true" className="font-mono text-small whitespace-nowrap tabular-nums">
                     {/* status-ok: diff count */}
-                    <span className="text-success">+{row.added}</span>
+                    {(row.added > 0 || row.removed === 0) && <span className="text-success">+{row.added}</span>}
                     {/* status-ok: diff count */}
-                    {row.removed > 0 && <span className="text-danger"> −{row.removed}</span>}
+                    {row.removed > 0 && <span className="text-danger">{row.added > 0 && " "}−{row.removed}</span>}
                   </span>
                   <span className="sr-only">{`${row.added} added${row.removed ? `, ${row.removed} removed` : ""}${state === "pending" ? "" : `, ${state}`}`}</span>
                 </div>
@@ -133,8 +145,8 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
       </ul>
 
       {summary && (
-        <div className="mx-1 flex min-h-12 items-center gap-2 border-t border-line px-2 pt-1">
-          <span className="min-w-0 flex-1 text-small tabular-nums text-fg-muted">{rows.length ? count : "No files"}</span>
+        <div className="mx-1 flex min-h-12 flex-wrap items-center gap-2 border-t border-line px-2 pt-1">
+          <span data-count="" tabIndex={-1} className="min-w-0 flex-1 rounded-control text-small tabular-nums text-fg-muted focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">{rows.length ? count : "No files"}</span>
           {onDecide && (
             <>
               <Button
@@ -143,25 +155,25 @@ export function FileChangesFlatBody({ review, onDecide, summary = true, onOpenCh
                 type="button"
                 disabled={!pending.length}
                 onClick={() => {
-                  focusAfter.current = "";
-                  setSaid("Undid all changes");
+                  focusAfter.current = [];
+                  setSaid(rest ? "Undid the rest" : "Undid all changes");
                   onDecide(pending, "undone");
                 }}
               >
-                Undo all
+                {rest && pending.length ? "Undo the rest" : "Undo all"}
               </Button>
               <Button
                 size="sm"
-                variant="primary"
+                variant={quiet ? "secondary" : "primary"}
                 type="button"
                 disabled={!pending.length}
                 onClick={() => {
-                  focusAfter.current = "";
+                  focusAfter.current = [];
                   setSaid(`Kept ${pending.length} file${pending.length === 1 ? "" : "s"}`);
                   onDecide(pending, "kept");
                 }}
               >
-                Keep
+                {rest && pending.length ? "Keep the rest" : "Keep all"}
               </Button>
             </>
           )}

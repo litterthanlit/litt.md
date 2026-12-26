@@ -5,7 +5,7 @@
  *
  * - Header: the label in grey and a Segmented filter, All or Needs you. No count in the header and none in the filter. The
  *   filter is the list's own state: it is not controlled.
- * - Rows: the status mark, the title in ink, and one grey line under it (the run's `detail`). The status word starts that
+ * - Rows: the status mark (amber for a run that needs you), the title in ink (two lines on a finger where the percent and the button both show), and one grey line under it (the run's `detail`, two lines at most). The status word starts that
  *   line only for a run that needs you ("Needs you · Approve npm run deploy") or one that failed ("Failed · Font file
  *   missing"); a running, done or stopped run says it with its mark and a hidden word. Nothing reads a clock: there are no times.
  * - The runs that need you come first, then the rest, each in the caller's order. `lift` is the one place the rule lives.
@@ -14,6 +14,10 @@
  * - Actions: Stop on a running row and Archive on a finished one (done, failed, stopped) are ghost icon buttons in a
  *   Tooltip, named with the row ("Stop Fix the Halo build"), at the row's end. They show on hover or focus, and always on a
  *   coarse pointer at 44px. A run that needs you has none: you answer it in the run. Without `onAction` there are none.
+ * - A world may add to this (RunListLook, from the body): Matte tints the first run that needs you, draws the progress line
+ *   in the working mark's blue, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
+ *   at the row's end or under its words where the list is narrow. Right moves to it before Archive.
+ * - Heat fills the row that needs you and, with `onAllow`, puts an Allow button on it: Right reaches it, and so does Tab.
  * - Selected is lifted: the raised block (--block, --block-lift) behind the row, with aria-current. Hover is a faint fill.
  *   A row is a link (`href`) or a button.
  * - Keys: the rows take one Tab stop with a roving focus (the run last focused, else the selected, else the first). Up and Down
@@ -27,18 +31,20 @@
  * - Touch: actions always show and grow to 44px; a pressed row takes the hover fill.
  * - Forced colors: the lifted row keeps a border and takes Highlight, and its words and mark HighlightText.
  */
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { ArchiveIcon, StatusIcon, StopIcon, type StepStatus } from "@/components/icons";
+import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
 import { Tooltip } from "@/components/tooltip";
-import { useDevice } from "@/motion";
+import { byWorld, useDevice, useMaterial } from "@/motion";
+import { RUN_LIST_HEAT } from "@/worlds/heat/run-list";
+import { RUN_LIST_MATTE } from "@/worlds/matte/run-list";
 
 /** Where an agent's run stands. "needs-you" is a run waiting on the person: an approval, a question. */
 export type RunStatus = "running" | "needs-you" | "done" | "failed" | "stopped";
 
 /** What a row's action does to its run. */
-export type RunAction = "stop" | "archive";
+export type RunAction = "stop" | "archive" | "retry";
 
 /** One of an agent's runs, as a row. */
 export type AgentRun = {
@@ -52,6 +58,8 @@ export type AgentRun = {
   detail?: string;
   /** How far a running run has got, from 0 to 1: a thin line under its row, and its percent on hover or focus. Ignored in any other status. */
   progress?: number;
+  /** Shows Try again on a failed run in Matte, which calls `onAction` with "retry". Answer it by running the run again. */
+  retryable?: boolean;
   /** Makes the row a link to the run, such as its conversation. Without it the row is a button. */
   href?: string;
 };
@@ -63,13 +71,29 @@ export type RunListProps = {
   selectedId?: string;
   /** Called with the run whose row was pressed, for a link too. Set `selectedId` from it, or from your route. */
   onSelect?: (run: AgentRun) => void;
-  /** Shows Stop on running rows and Archive on finished ones (done, failed, stopped), and is called with the run and which one was pressed. Without it there are no actions. */
+  /** Shows Stop on running rows and Archive on finished ones (done, failed, stopped), and Matte's Try again on a `retryable` failed one. It is called with the run and which one was pressed. Without it there are no actions. */
   onAction?: (run: AgentRun, action: RunAction) => void;
+  /** Heat shows an Allow button on each row that needs you, and calls this with its run. Other worlds do not. */
+  onAllow?: (run: AgentRun) => void;
   /** The list's name, shown in grey in its header and read out for the list. */
   label?: string;
   /** Extra classes for the list, such as a width. It fills its container and does not scroll itself. */
   className?: string;
 };
+
+/** What a world may add to the list. Every field is off where a world has not set it. */
+export type RunListLook = {
+  /** The list's own element. */
+  Root: (props: ComponentProps<"div">) => ReactNode;
+  /** A fill behind the first run that needs you. */
+  tint?: string;
+  /** A failed run with a `detail` says only that, and a `retryable` one offers Try again. */
+  failedSaysWhy?: boolean;
+  /** The fill of a running run's thin line. */
+  progress?: string;
+};
+
+const PLAIN_LOOK: RunListLook = { Root: (props) => <div {...props} /> };
 
 /* ----------------------------------------------------------------- the one table */
 
@@ -83,30 +107,30 @@ type Look = {
   titleTone: string;
   /** Lifted above the rest. */
   needsYou: boolean;
-  action: RunAction | null;
+  action: Exclude<RunAction, "retry"> | null;
   /** What the live region says when a run changes into this status. */
   voice: ((title: string) => string) | null;
 };
 
 /** Everything a status decides. A new status is one row here; nothing else branches on it. */
 const STATUS: Record<RunStatus, Look> = {
-  running: { word: null, hidden: "Running", mark: "running", markTone: "text-fg", titleTone: "text-fg", needsYou: false, action: "stop", voice: null },
+  running: { word: null, hidden: "Running", mark: "running", markTone: "text-now-mark", titleTone: "text-fg", needsYou: false, action: "stop", voice: null },
   "needs-you": {
     word: "Needs you",
     hidden: null,
     mark: "pending",
-    markTone: "text-fg",
+    markTone: "text-warning-mark",
     titleTone: "text-fg font-title",
     needsYou: true,
     action: null,
     voice: (title) => `${title} needs you`,
   },
-  done: { word: null, hidden: "Done", mark: "done", markTone: "text-fg-muted", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} is done` },
+  done: { word: null, hidden: "Done", mark: "done", markTone: "text-done-mark", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} is done` },
   failed: { word: "Failed", hidden: null, mark: "failed", markTone: "text-danger-mark", titleTone: "text-fg", needsYou: false, action: "archive", voice: (title) => `${title} failed` },
   stopped: { word: null, hidden: "Stopped", mark: "skipped", markTone: "text-fg-subtle", titleTone: "text-fg", needsYou: false, action: "archive", voice: null },
 };
 
-const ACTION: Record<RunAction, { word: string; icon: ReactNode }> = {
+const ACTION: Record<Exclude<RunAction, "retry">, { word: string; icon: ReactNode }> = {
   stop: { word: "Stop", icon: <StopIcon /> },
   archive: { word: "Archive", icon: <ArchiveIcon /> },
 };
@@ -129,7 +153,7 @@ const Pause = () => <span className="sr-only">, </span>;
 
 /* Flat and quiet: the lifted block says selected, the faint fill says hover. */
 const ROW =
-  "relative z-1 grid min-h-14 w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)_auto] content-center items-start gap-x-3 rounded-control px-3 py-2 " +
+  "relative z-1 grid min-h-14 w-full cursor-pointer content-center items-start gap-x-3 rounded-control px-3 py-2 " +
   "text-left no-underline select-none [-webkit-tap-highlight-color:transparent] " +
   "matter-press pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "group-data-coarse/runs:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
@@ -137,6 +161,36 @@ const ROW =
 
 /** The action's column. Every row keeps it while the list has actions, so nothing shifts when one shows. */
 const ROOM = "pr-10 pointer-coarse:pr-13 group-data-coarse/runs:pr-13";
+
+/* Press keeps the column for the title until the action is reached for. */
+const ROOM_ON_REACH = "group-hover/run:pr-10 group-focus-within/run:pr-10 pointer-coarse:pr-13 group-data-coarse/runs:pr-13";
+
+/* And the percent keeps no column until then. */
+const PERCENT_ON_REACH = " hidden group-hover/run:block group-focus-within/run:block pointer-coarse:block group-data-coarse/runs:block";
+
+/* The third column only where there is a percent: an empty one would still take its gap from the title. */
+const COLS = " grid-cols-[1rem_minmax(0,1fr)]";
+const COLS_PERCENT = " grid-cols-[1rem_minmax(0,1fr)_auto]";
+
+/* Under a mouse the action and the percent show only on reach, so at rest the title runs on into their room. The title
+   alone: the grey line keeps its width, so no row changes height under the pointer. */
+const AT_REST = " group-hover/run:mr-0 group-focus-within/run:mr-0 pointer-coarse:mr-0 group-data-coarse/runs:mr-0";
+const OVER_ACTION = " -mr-7" + AT_REST;
+const OVER_PERCENT = " -mr-11" + AT_REST;
+const OVER_BOTH = " -mr-18" + AT_REST;
+
+/* On a finger the percent and the button both stand in the row, so the title takes a second line there. */
+const WRAP_ON_TOUCH = " pointer-coarse:line-clamp-2 pointer-coarse:whitespace-normal group-data-coarse/runs:line-clamp-2 group-data-coarse/runs:whitespace-normal";
+
+/* Too narrow for words between a mark and a button, as on a phone at twice the text size: the mark and the button share a
+   line of their own, the words run under them in full and across the whole row, and the percent and Allow come last. The
+   list is measured in rem, so larger text reaches this sooner. */
+const STACK = " @max-[13rem]/list:grid-cols-1! @max-[13rem]/list:gap-y-2 @max-[13rem]/list:px-4! @max-[13rem]/list:py-4";
+const STACK_ACTION = " @max-[13rem]/list:pt-3 @max-[13rem]/list:*:first:min-h-control-sm @max-[13rem]/list:pointer-coarse:*:first:min-h-control-md";
+const STACK_WORDS = " @max-[13rem]/list:gap-y-1.5";
+const FULL_WORDS = " @max-[13rem]/list:line-clamp-none! @max-[13rem]/list:whitespace-normal! @max-[13rem]/list:[overflow-wrap:break-word]!";
+const PERCENT_UNDER = " @max-[13rem]/list:justify-self-start";
+const ALLOW_SLOT = "absolute top-1/2 right-3 z-2 -translate-y-1/2 @max-[13rem]/list:static @max-[13rem]/list:block @max-[13rem]/list:translate-none @max-[13rem]/list:px-4 @max-[13rem]/list:pb-4";
 
 const ACTION_SLOT =
   "absolute top-1/2 right-1 z-2 -translate-y-1/2 opacity-0 transition-opacity duration-(--dur-instant) ease-matter " +
@@ -148,22 +202,26 @@ const ACTION_SLOT =
  * An agent's runs as a list: a filter, then a row per run with its mark, title and one grey line. The runs that need you
  * come first, the open run is the lifted row, and Stop or Archive sits on the row when it is reached for.
  */
-export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", className = "" }: RunListProps) {
+export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label = "Runs", className = "" }: RunListProps) {
   const id = useId();
   const labelId = `${id}-label`;
   const { coarse } = useDevice();
+  const material = useMaterial();
+  const world = byWorld(material, { press: PLAIN_LOOK, matte: RUN_LIST_MATTE });
+  const heat = byWorld<{ body: string; selected: string; selectedNeeds: string; needsItem: string; needsRow: string; needsMark: string } | null>(material, { press: null, heat: RUN_LIST_HEAT });
   const [filter, setFilter] = useState<Filter>("all");
 
   const seen = new Set<string>();
   const unique = runs.filter((r) => !seen.has(r.id) && !!seen.add(r.id));
   const order = lift(filter === "all" ? unique : unique.filter((r) => STATUS[r.status].needsYou));
-  const handlerFor = (action: RunAction | null) => (action && onAction ? action : null);
+  const handlerFor = (action: Look["action"]) => (action && onAction ? action : null);
 
   /* One Tab stop: the run last focused, else the selected one, else the first. */
   const [active, setActive] = useState<string | null>(null);
   const tabStop = order.find((r) => r.id === active) ?? order.find((r) => r.id === selectedId) ?? order[0];
   const rows = useRef(new Map<string, HTMLElement>());
   const actions = useRef(new Map<string, HTMLElement>());
+  const retries = useRef(new Map<string, HTMLElement>());
   const keep = (map: Map<string, HTMLElement>, key: string) => (el: HTMLElement | null) => {
     if (el) map.set(key, el);
     else map.delete(key);
@@ -181,7 +239,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
   const onRowKey = (e: KeyboardEvent<HTMLElement>, run: AgentRun) => {
     if (move(e, run)) return;
     if (e.key === "ArrowRight") {
-      const action = actions.current.get(run.id);
+      const action = retries.current.get(run.id) ?? actions.current.get(run.id);
       if (action) {
         e.preventDefault();
         action.focus();
@@ -194,20 +252,25 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
   };
   const onActionKey = (e: KeyboardEvent<HTMLElement>, run: AgentRun) => {
     if (move(e, run)) return;
+    const retry = retries.current.get(run.id);
     if (e.key === "ArrowLeft") {
       e.preventDefault();
-      rows.current.get(run.id)?.focus();
+      (retry && e.currentTarget !== retry ? retry : rows.current.get(run.id))?.focus();
+    } else if (e.key === "ArrowRight" && e.currentTarget === retry) {
+      e.preventDefault();
+      actions.current.get(run.id)?.focus();
     }
   };
 
   /* A pressed action that had focus can leave with its row. After the commit, focus goes to the row that takes its place,
      so a keyboard never falls back to the page. */
-  const refocus = useRef<{ id: string; at: number } | null>(null);
+  const refocus = useRef<{ id: string; at: number; answered?: boolean } | null>(null);
   useLayoutEffect(() => {
     const was = refocus.current;
     if (!was) return;
     refocus.current = null;
-    if (actions.current.has(was.id)) return;
+    /* A button that stayed keeps its focus. Allow gives way to another control, so its focus always goes to the row. */
+    if (!was.answered && document.activeElement && document.activeElement !== document.body) return;
     const next = order.find((r) => r.id === was.id) ?? order[Math.min(was.at, order.length - 1)];
     if (next) rows.current.get(next.id)?.focus({ preventScroll: true });
   });
@@ -237,14 +300,21 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
     );
   } else {
     body = (
-      <ul role="list" aria-labelledby={labelId} className="relative isolate m-0 grid list-none p-0">
-        {order.map((run) => {
+      <ul role="list" aria-labelledby={labelId} className="@container/list relative isolate m-0 grid list-none p-0">
+        {order.map((run, at) => {
           const look = STATUS[run.status];
           const selected = run.id === selectedId;
           const action = handlerFor(look.action);
           const percent = percentOf(run);
+          const why = world.failedSaysWhy && run.status === "failed" && !!run.detail;
+          const retry = !!(world.failedSaysWhy && run.status === "failed" && run.retryable && onAction);
+          const tinted = at === 0 && look.needsYou && world.tint;
+          const needs = !!heat && look.needsYou;
+          const allow = needs && !!onAllow;
           const describedBy = percent === null ? undefined : `${id}-${run.id}-percent`;
           const lit = selected ? " forced-colors:[forced-color-adjust:none] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText]" : "";
+          /* Press gives the room through the row's padding instead (ROOM_ON_REACH). */
+          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null ? OVER_ACTION : OVER_BOTH) : percent === null ? "" : OVER_PERCENT;
           const shared = {
             ref: keep(rows.current, run.id),
             "data-run-row": "",
@@ -254,40 +324,42 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (onAction ? " " + ROOM : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]"),
+            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : "") + STACK + (action ? STACK_ACTION : ""),
           };
           const content = (
             <>
-              <span aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + lit}>
-                <StatusIcon status={look.mark} />
+              <span aria-hidden="true" className={"flex h-5 items-center transition-colors duration-(--dur-instant) ease-matter " + look.markTone + lit + (needs ? " " + heat.needsMark : "")}>
+                {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
-              <span className="grid min-w-0">
-                <span className={"relative truncate text-small transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit}>
+              <span className={"grid min-w-0" + STACK_WORDS}>
+                <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
                   {run.title}
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
                 </span>
                 {(look.word || run.detail) && (
-                  <span className={"relative min-w-0 truncate text-caption font-normal text-fg-subtle" + lit}>
+                  <span className={"relative line-clamp-2 min-w-0 text-caption font-normal text-fg-subtle [overflow-wrap:anywhere]" + FULL_WORDS + lit}>
                     <Pause />
-                    {look.word && <span className={look.needsYou ? "text-fg" : ""}>{look.word}</span>}
-                    {look.word && run.detail && <span aria-hidden="true"> · </span>}
+                    {look.word && <span className={look.needsYou ? "text-fg" : why ? "sr-only" : ""}>{look.word}</span>}
+                    {look.word && run.detail && !why && <span aria-hidden="true"> · </span>}
                     {look.word && run.detail && <Pause />}
                     {run.detail}
                   </span>
                 )}
               </span>
               {percent !== null && (
-                <span aria-hidden="true" className={"self-center text-caption font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + lit}>
+                <span aria-hidden="true" className={"self-center text-right text-caption pointer-fine:w-8 font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + (material === "press" ? PERCENT_ON_REACH : "") + PERCENT_UNDER + lit}>
                   {percent}%
                 </span>
               )}
             </>
           );
           return (
-            <li key={run.id} className="group/run relative">
+            /* Try again sits at the row's end, or under its words where the list is narrow. */
+            <li key={run.id} data-body={heat?.body} className={"group/run relative" + (needs ? " " + heat.needsItem : "") + (retry ? " @container flex flex-wrap items-center " + ROOM : "")}>
               {selected && (
-                <span aria-hidden="true" className="absolute inset-0 rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]" />
+                <span aria-hidden="true" className={"absolute inset-0 " + (heat ? (needs ? heat.selectedNeeds : heat.selected) : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")} />
               )}
+              {tinted && <span aria-hidden="true" className={"absolute inset-0 rounded-[calc(var(--radius-surface)-4px)] " + tinted} />}
               {run.href ? (
                 <a href={run.href} {...shared}>
                   {content}
@@ -297,18 +369,53 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
                   {content}
                 </button>
               )}
+              {retry && (
+                <Button
+                  ref={keep(retries.current, run.id)}
+                  variant="secondary"
+                  size={coarse ? "md" : "sm"}
+                  type="button"
+                  tabIndex={-1}
+                  className="relative z-2 ms-10 mb-2 shrink-0 @[22rem]:ms-2 @[22rem]:mb-0"
+                  aria-label={`Try ${run.title} again`}
+                  onKeyDown={(e) => onActionKey(e, run)}
+                  onClick={(e) => {
+                    if (hadFocus(e)) refocus.current = { id: run.id, at: order.indexOf(run) };
+                    onAction?.(run, "retry");
+                  }}
+                >
+                  Try again
+                </Button>
+              )}
               {percent !== null && (
                 <>
                   <span id={describedBy} className="sr-only">
                     {percent} percent
                   </span>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 h-0.5 overflow-hidden rounded-pill bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
-                    <span className="block h-full origin-left bg-fg-muted transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]" style={{ transform: `scaleX(${percent / 100})` }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
+                    <span data-hook="run-fill" className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
                   </span>
                 </>
               )}
+              {allow && (
+                <span className={ALLOW_SLOT}>
+                  <Button
+                    ref={keep(actions.current, run.id)}
+                    size="sm"
+                    className="pointer-coarse:h-control-md group-data-coarse/runs:h-control-md"
+                    aria-label={`Allow ${run.title}`}
+                    onKeyDown={(e) => onActionKey(e, run)}
+                    onClick={(e) => {
+                      if (hadFocus(e)) refocus.current = { id: run.id, at: order.indexOf(run), answered: true };
+                      onAllow(run);
+                    }}
+                  >
+                    Allow
+                  </Button>
+                </span>
+              )}
               {action && (
-                <span className={ACTION_SLOT}>
+                <span className={ACTION_SLOT + " @max-[13rem]/list:top-3 @max-[13rem]/list:right-2 @max-[13rem]/list:translate-none" + (retry ? " @max-[22rem]:top-7" : "")}>
                   <Tooltip content={ACTION[action].word}>
                     <Button
                       icon={ACTION[action].icon}
@@ -334,9 +441,9 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
   }
 
   return (
-    <div data-coarse={coarse ? "" : undefined} className={"group/runs grid min-w-0 grid-cols-1 content-start gap-2 " + className}>
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <p id={labelId} className="min-w-0 truncate pl-3 text-small text-fg-subtle">
+    <world.Root data-coarse={coarse ? "" : undefined} className={"group/runs grid min-w-0 grid-cols-1 content-start gap-2 " + className}>
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <p id={labelId} className="min-w-0 grow basis-6 truncate pl-3 text-small text-fg-subtle">
           {label}
         </p>
         <Segmented label="Filter runs" options={FILTERS} value={filter} onValueChange={setFilter} />
@@ -345,6 +452,6 @@ export function RunList({ runs, selectedId, onSelect, onAction, label = "Runs", 
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {said}
       </div>
-    </div>
+    </world.Root>
   );
 }

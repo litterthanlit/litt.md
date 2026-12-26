@@ -11,8 +11,8 @@
  * - Press, here: a recessed tray (--tray, --tray-shade) holds the question in a cut-in field (--cut, --cut-shade) and the
  *   keys under it are the world's Buttons, which sink --press-depth. Depth, worlds/flat/approval.tsx: the same card on one
  *   white paper with glass buttons. Plain, Device, Rack and Heat draw the Press body in their own tokens.
- * - Plain's primary stands in corner brackets outside its own box, so its action row keeps wider gaps and an inset at
- *   both ends, and nothing runs into them.
+ * - Plain's keys are words with no box, so its action row keeps wider gaps and
+ *   stands flush under the question.
  * - One contract, two bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the template of the
  *   question, the keys, the focus after an answer and the live status. It resolves them once into ApprovalBodyProps and
  *   renders the body the material picks (byWorld).
@@ -25,16 +25,22 @@ import { WarningIcon } from "@/components/icons";
 import { crewLabel, type CrewAgent } from "@/components/agent-crew";
 import { byWorld, useMaterial } from "@/motion";
 import { ApprovalFlatBody } from "@/worlds/flat/approval";
+import { ApprovalMatteBody } from "@/worlds/matte/approval";
 
 export type ApprovalAnswer = "deny" | "always" | "once";
 
 export type ApprovalProps = {
-  /** The command, optional location, risk and question. Use {command} in a custom question. */
+  /**
+   * The command, optional location, risk and question. Use {command} in a custom question. Matte keeps a question without
+   * it as the title, with the command on its own line, and draws `touches` as small chips: up to three short words on
+   * what saying yes may touch, the risky one marked with `risk` ("Production", "Can't be undone").
+   */
   request: {
     command: string;
     where?: string;
     risk?: string;
     question?: string;
+    touches?: { label: string; risk?: boolean }[];
   };
   /** The agent that asked, identified by name and role. */
   agent: CrewAgent;
@@ -60,6 +66,10 @@ export type ApprovalBodyProps = {
   riskId: string | undefined;
   agent: CrewAgent;
   agentLabel: string;
+  /** The caller's question, when it does not place {command} itself. */
+  plain: string | undefined;
+  /** At most three. */
+  touches: { label: string; risk?: boolean }[];
   answer: ApprovalAnswer | null;
   /** The decided outcome in words ("Allowed once"); a placeholder while waiting. */
   outcome: string;
@@ -76,8 +86,8 @@ export type ApprovalBodyProps = {
 const OUTCOME: Record<ApprovalAnswer, string> = { once: "Allowed once", always: "Always allowed", deny: "Denied" };
 
 /** An agent asking before it runs a command. The caller owns the answer. */
-export function Approval({ request: { command, where, risk, question }, agent, answer, onAnswer, className = "" }: ApprovalProps) {
-  const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody });
+export function Approval({ request: { command, where, risk, question, touches }, agent, answer, onAnswer, className = "" }: ApprovalProps) {
+  const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody, matte: ApprovalMatteBody });
   const riskId = useId();
   const focusTarget = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
@@ -122,6 +132,8 @@ export function Approval({ request: { command, where, risk, question }, agent, a
       riskId={risk ? riskId : undefined}
       agent={agent}
       agentLabel={crewLabel(agent)}
+      plain={question && !question.includes("{command}") ? question : undefined}
+      touches={touches?.slice(0, 3) ?? []}
       answer={answer}
       outcome={OUTCOME[answer ?? "always"]}
       allowRef={answer ? null : focusTarget}
@@ -138,6 +150,8 @@ function ApprovalPressBody({
   className, label, before, command, after, risk, riskId, agentLabel, answer, outcome, allowRef, undoRef, decide, onKeyDown, status,
 }: ApprovalBodyProps) {
   const description = risk ? riskId : undefined;
+  /* A line with no risk before it starts with a capital. The worlds that share this body keep theirs. */
+  const asked = useMaterial() === "press" && !risk ? "Asked by" : "asked by";
   const control = "min-w-0 max-w-full shrink! h-auto! min-h-control-sm whitespace-normal! py-1";
   const gaps = "gap-2 in-[[data-material=plain]]:gap-x-6";
   return (
@@ -145,9 +159,9 @@ function ApprovalPressBody({
       data-body="press"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
-      className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:p-0 in-[[data-material=device]]:shadow-none " + className}
+      className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 in-[[data-material=plain]]:p-0 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:p-0 in-[[data-material=device]]:shadow-none " + className}
     >
-      <div className="min-w-0 rounded-control bg-cut px-3 py-2.5 shadow-(--cut-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:px-0 in-[[data-material=device]]:shadow-none">
+      <div className="min-w-0 rounded-control bg-cut px-3 in-[[data-material=plain]]:px-0 py-2.5 shadow-(--cut-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:px-0 in-[[data-material=device]]:shadow-none">
         <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-instant) ease-matter " + (answer ? "text-fg-muted" : "")}>
           {before}<code className="font-mono">{command}</code>{after}
         </h3>
@@ -158,11 +172,11 @@ function ApprovalPressBody({
               {risk} ·{" "}
             </span>
           )}
-          asked by {agentLabel}
+          {asked} {agentLabel}
         </p>
       </div>
       <div className="grid min-w-0">
-        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end in-[[data-material=plain]]:px-2.5 " + gaps + (answer ? " invisible" : "")}>
+        <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end " + gaps + (answer ? " invisible" : "")}>
           <Button size="sm" type="button" className={"mr-auto " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow
           </Button>

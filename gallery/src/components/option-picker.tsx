@@ -10,7 +10,7 @@
  *   the checked radio.
  * - A track holds two to five short words. More of them, or long ones ("30W x 30L"), would be cut, so they open as a
  *   Select, which says the same things: the chosen value in ink, and "sold out" in grey after a value that is.
- * - Colours and images (every value has a swatch) are 32px circles, 10px apart, with no track, in one fieldset named by
+ * - Colours and images (every value has a swatch) are 32px circles (squares in Heat and Plain, 2px corners in Rack), 10px apart, with no track, in one fieldset named by
  *   the option. Rack cuts them square with 2px corners, Heat with none. The chosen one has a 2px ink ring held 2px off, and
  *   nothing else. The colour is the product's, so it is content: forced colors leaves it alone.
  * - Sold out: a value with `available: false` stays in place, focusable and pickable, so picking it tells the person
@@ -76,8 +76,8 @@ const SOLD =
 /* Equal segments across a phone: about 33 letters in all, so three of "Natural oak" or five of "Large". */
 const fits = (labels: string[]) => labels.length <= 5 && labels.length * Math.max(...labels.map((l) => l.length)) <= 33;
 
-/* Plain's segment is its word: the line runs between the brackets' corners, not across the whole hit area. */
-const SOLD_WORD = " [&_label:has([data-out])]:after:inset-x-1! [&_label:has([data-out])]:after:inset-y-2.5!";
+/* Plain's segment is its word: the line runs across the word, not across the whole hit area. */
+const SOLD_WORD = " [&_label:has([data-out])]:after:hidden! [&_[data-out]]:-mx-1 [&_[data-out]]:inline-block [&_[data-out]]:px-1 [&_[data-out]]:bg-(image:--line-across) [&_[data-out]]:forced-color-adjust-none";
 
 /** One option of a product as a choice of its values: a segmented track for words, round swatches for colors and images. */
 export function OptionPicker({
@@ -181,7 +181,7 @@ export function OptionPicker({
     );
   }
 
-  const corner = material === "heat" ? "rounded-none" : material === "rack" ? "rounded-[2px]" : "rounded-pill"; // matter-allow: Rack's 2px swatch corner
+  const corner = material === "heat" || material === "plain" ? "rounded-none" : material === "rack" ? "rounded-[2px]" : "rounded-pill"; // matter-allow: Rack's 2px swatch corner
   return (
     <fieldset className={"m-0 min-w-0 border-0 p-0 " + className}>
       <legend className="mb-2 p-0 text-small text-fg-muted">
@@ -208,7 +208,7 @@ export function OptionPicker({
                 {out && <span className="absolute inset-0 bg-canvas/65 forced-colors:bg-[Canvas]/65" />}
                 {out && <span className="absolute inset-0 bg-(image:--line-across)" />}
                 {/* The product's color needs an edge on any page. */}
-                <span className={"absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_12%,transparent)] " + corner} />
+                <span className={"absolute inset-0 shadow-[inset_0_0_0_1px_var(--line-control)] " + corner} />
               </span>
               {on && <span aria-hidden="true" className={"pointer-events-none absolute -inset-1 border-2 border-fg " + corner} />}
               <span

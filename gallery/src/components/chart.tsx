@@ -6,17 +6,17 @@
  *   grey beside it, and the chart's name in grey above. The line ends in a dot at that value. There are no gridlines,
  *   no frame of the chart's own and no value axis, in every world: only the baseline, and the axis names its two ends
  *   (the first and the last label, at the baseline's two ends). Rack, Press and Device still seat the chart in a well
- *   or glass of their material; whether a well stays is a world call that waits on Nick, so none is removed here. Hover or focus moves the large value to the category under the pointer; it is
+ *   or glass of their material; a well stays where a world wants one. Hover or focus moves the large value to the category under the pointer; it is
  *   never the only place a value is written, because the hidden table lists every one.
  * - Color (R7): a data mark is never the accent. One series is the data colour; a second is grey. Under Rack a single
  *   series is the ink, because its data colour would read as the accent there. A series may pin a data hue with `hue`,
- *   for a Legend that toggles series and must keep each one's colour; a chart whose series are pinned is named by that
+ *   for a Legend that toggles series and must keep each one's colour; in Matte and Plain a single series is the ink too (worlds/matte/chart.tsx, worlds/plain/chart.tsx); a chart whose series are pinned is named by that
  *   Legend, so it draws none of its own. StackedBarChart gives each part a data hue in the fixed order, since the parts
  *   are the point, up to five (eight under Flat).
  * - Baseline: `baseline` is the value the baseline sits at, zero by default. Give a line its own when it lives far from
  *   zero (an uptime of 99.2 to 100): values below it sit on it. Bars always stand on zero.
  * - Bodies (proposals/worlds.md): for BarChart this file resolves every bar once (barMarks) and renders the body the
- *   material picks (byWorld). Press, here, draws a sunken well (--tray, --tray-shade) behind the marks; Flat is the chart
+ *   material picks (byWorld). Press, here, draws the marks with no well or frame around them; Flat is the chart
  *   with no ground at all, and capsule bars; Device (worlds/device/chart.tsx) is a dot-matrix screen with the emphasised
  *   value in seven segments above it; Rack (worlds/rack/chart.tsx) is a dark well with the data as clips; Heat
  *   (worlds/heat/chart.tsx) is square telemetry marks with an amber crosshair on the reading. Meter has no bodies yet.
@@ -49,10 +49,14 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, useMotionValueEvent, useTransform } from "motion/react";
 import { byWorld, countText, useExit, useFun, useFunValue, useMaterial, useTransition, useTravel } from "@/motion";
-import { ChartDeviceBody } from "@/worlds/device/chart";
+import { LIMIT_FILL, limitOf, limitWords } from "@/components/icons";
+import { ChartDeviceBody, ChartDeviceFigure } from "@/worlds/device/chart";
 import { ChartFlatBody } from "@/worlds/flat/chart";
 import { ChartHeatBody } from "@/worlds/heat/chart";
-import { ChartRackBody } from "@/worlds/rack/chart";
+import { ChartPlainBody } from "@/worlds/plain/chart";
+import { ChartMatteBody } from "@/worlds/matte/chart";
+import { ChartRackBody, meterRackRail } from "@/worlds/rack/chart";
+import { CHIP } from "@/worlds/matte/tooltip";
 
 /* ----------------------------------------------------------------- types */
 
@@ -96,15 +100,17 @@ const AXIS = 28; // room under the plot for the two end labels
 const MAX_BAR = 32;
 const HEIGHT = 200; // the chart's height in px, end labels included
 const INSET = 4; // a line starts and ends this far in, so its end dot is not clipped
-type World = "press" | "flat" | "device" | "rack" | "heat";
+type World = "press" | "flat" | "device" | "rack" | "heat" | "plain" | "matte";
 /** The room a body keeps above the plot. */
-type Frame = { top: number };
+type Frame = { air?: number; top: number };
 const FRAME: Record<World, Frame> = {
   press: { top: TOP },
   flat: { top: TOP },
-  device: { top: 44 }, // the readout sits on the bezel above the screen
-  rack: { top: TOP },
+  device: { top: 44 }, // the figure stands well clear of the dots
+  rack: { top: TOP, air: 0.1 }, // the panel is framed, so a line stops short of the frame
   heat: { top: TOP },
+  plain: { top: TOP },
+  matte: { top: TOP },
 };
 const MAX_RAIL = 8; // a stacked column: a rail, not a block
 const RAIL_GAP = 2; // air between the segments of a stacked column, the Breakdown's
@@ -145,23 +151,30 @@ type Paint = { rest: string; strong: string; stroke: string; marker: string; edg
 
 /** The ink: a single series in Rack, where the data colour would be taken for the accent. At 55% at rest and full when emphasised. */
 const INK: Paint = { rest: FILL[1]!, strong: FILL[0]!, stroke: STROKE[0]!, marker: STROKE[0]!, edge: false };
+/** The same ink beside a second series: full strength, as a line already is, so the two bars are not two greys. */
+const INK_FIRST: Paint = { ...INK, rest: FILL[0]! };
 /** The grey of a second series: the foreground at 40%, a mark that reaches 3:1 on every surface. */
 const GREY: Paint = { rest: "fill-[color-mix(in_oklab,var(--fg)_40%,transparent)]", strong: "fill-[color-mix(in_oklab,var(--fg)_55%,transparent)]", stroke: mix(40), marker: mix(55), edge: false };
 
 /**
  * One paint per series. A pinned `hue` keeps its hue (and its dash, so color is never the only signal). Otherwise the
- * first series is the data colour (the ink in Rack) and every other one is grey. `ordered` (a stack) hands unpinned
- * series the next hue in the fixed order instead.
+ * first series is the data colour (the ink in Rack, Plain and Matte) and every other one is grey. `ordered` (a stack) hands unpinned
+ * series the next hue in the fixed order instead. `strengths` is Plain: its hues are strengths of ink, so an emphasised
+ * mark keeps its own (the -text tones are nearly one grey). The first is the ink itself, as a single series is, and rose,
+ * the fifth, takes the strength blue leaves free.
  */
-function paints(series: ChartSeries[], rack: boolean, ordered: boolean, slots: number): Paint[] {
+function paints(series: ChartSeries[], inked: boolean, ordered: boolean, slots: number, strengths: boolean): Paint[] {
   let next = 0;
   return series.map((s, j) => {
-    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !rack ? "blue" : undefined);
+    const hue = s.hue ?? (ordered ? HUE_ORDER[next++ % slots] : j === 0 && !inked ? "blue" : undefined);
     if (hue) {
-      const [rest, strong, stroke, marker] = HUE_PAINT[hue];
-      return { rest, strong, stroke, marker, edge: false, dash: s.hue ? HUE_DASH[hue] : undefined };
+      const dash = s.hue ? HUE_DASH[hue] : undefined;
+      if (strengths && hue === "blue") return { ...INK_FIRST, dash };
+      const [rest, strong, stroke, marker] = HUE_PAINT[strengths && hue === "rose" ? "blue" : hue];
+      if (strengths) return { rest, strong: rest, stroke, marker: stroke, edge: false, dash };
+      return { rest, strong, stroke, marker, edge: false, dash };
     }
-    return j === 0 ? INK : GREY;
+    return j > 0 ? GREY : series.length > 1 ? INK_FIRST : INK;
   });
 }
 
@@ -208,7 +221,7 @@ function layout(width: number, height: number, labels: string[], series: ChartSe
   const peak = stacked ? Math.max(0, ...labels.map((_, i) => stackTotal(series, i))) : Math.max(0, ...series.flatMap((s) => s.values.slice(0, n)));
   const lo = line ? baseline : 0;
   /* A line's top is its peak, so it fills the plot; bars keep air above the tallest one. */
-  const hi = line ? Math.max(peak, lo + 1e-9) : niceMax(peak);
+  const hi = line ? Math.max(peak + (peak - lo) * (frame.air ?? 0), lo + 1e-9) : niceMax(peak);
   const span = hi - lo;
   const plotW = width;
   const plotH = Math.max(0, height - frame.top - AXIS);
@@ -238,6 +251,18 @@ function layout(width: number, height: number, labels: string[], series: ChartSe
   };
 }
 
+/** The large value over the plot. `pointed`: it is the category under the pointer or the keys, not the latest. `several`: the first of several series, not all there is. */
+export type ChartFigureProps = { value: string; at: string; pointed: boolean; several: boolean };
+
+function PressFigure({ value, at }: ChartFigureProps) {
+  return (
+    <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
+      <span className="text-figure-lg tabular-nums text-fg">{value}</span>
+      <span className="text-small text-fg-subtle">{at}</span>
+    </p>
+  );
+}
+
 /** The container's width, measured before paint and kept current. 0 until the first measure. */
 function useWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -245,7 +270,8 @@ function useWidth() {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const read = () => setWidth(Math.floor(el.getBoundingClientRect().width));
+    /* The laid-out width: inside a scaled preview or a dialog growing in, the box on screen is another size. */
+    const read = () => setWidth(Math.floor(parseFloat(getComputedStyle(el).width) || 0));
     read();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(read);
@@ -275,12 +301,11 @@ function ChartCore({
   const height = HEIGHT;
   const material = useMaterial();
   /* How many hues a stack hands out: five, and Flat's eight (v1.18). */
-  const slots = byWorld(material, { press: 5, flat: 8 });
-  const paint = useMemo(() => paints(series, material === "rack", stacked, slots), [series, material, stacked, slots]);
+  const slots = byWorld(material, { press: 5, flat: 8, matte: 5 });
+  const paint = useMemo(() => paints(series, material === "rack" || material === "plain" || material === "matte", stacked, slots, material === "plain"), [series, material, stacked, slots]);
   /* Series pinned to a hue are named by the Legend that pinned them, so the chart draws no legend of its own. */
   const named = series.some((s) => s.hue);
-  /* A world without a chart body of its own (Plain) draws Press's (byWorld). */
-  const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat" });
+  const body: World = byWorld<World>(material, { press: "press", flat: "flat", device: "device", rack: "rack", heat: "heat", plain: "plain", matte: "matte" });
   const [boxRef, width] = useWidth();
   const g = useMemo(() => layout(width, height, labels, series, stacked, kind === "line", baseline, FRAME[body]), [width, height, labels, series, stacked, kind, baseline, body]);
   const value = (s: ChartSeries, i: number) => s.values[i] ?? 0;
@@ -357,9 +382,12 @@ function ChartCore({
   const tipCx = active === null ? 0 : g.cx(active);
 
   const enter = useTransition("responsive");
+  /* In Matte the large value already answers for one series, so only several get a label, the shared one. */
+  const tip = byWorld(body, { press: { one: true, look: TIP }, matte: { one: false, look: CHIP } });
   const empty = n === 0 || series.length === 0;
   const bars = kind === "bar" ? barMarks(g, series, paint, n, emphasis) : null;
-  const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody });
+  const Body = byWorld(body, { press: PressBody, flat: ChartFlatBody, device: ChartDeviceBody, rack: ChartRackBody, heat: ChartHeatBody, plain: ChartPlainBody, matte: ChartMatteBody });
+  const Figure = byWorld(body, { press: PressFigure, device: ChartDeviceFigure });
   const marks = bars ? (
     <BarRects bars={bars.bars} ring={ring !== null ? bars.ringOf(ring) : null} enter={enter} />
   ) : kind === "stack" ? (
@@ -373,15 +401,10 @@ function ChartCore({
   const large = shown === null || series.length === 0 ? null : stacked ? stackTotal(series, shown) : value(series[0]!, shown);
 
   return (
-    <div data-chart={kind} data-body={body} className={"w-full " + className}>
-      <div className="mb-4 grid gap-1">
-        <span className="text-small text-fg-subtle">{label}</span>
-        {large !== null && body !== "device" && (
-          <p aria-hidden="true" className="flex items-baseline gap-2">
-            <span className="text-figure-lg tabular-nums text-fg">{fmt(large)}</span>
-            <span className="text-small text-fg-subtle">{labels[shown!]}</span>
-          </p>
-        )}
+    <div data-chart={kind} data-body={body} className={"w-full min-w-0 " + className}>
+      <div className={"grid gap-1 " + (body === "device" && !many ? "-mb-2" : "mb-4")}>
+        <span className={body === "device" ? "text-body text-fg-muted" : "text-small text-fg-subtle"}>{label}</span>
+        {large !== null && <Figure value={fmt(large)} at={labels[shown!]!} pointed={active !== null} several={many && !stacked} />}
       </div>
       {many && !named && <Legend series={series} kind={kind} paint={paint} />}
       <div ref={boxRef} className="relative isolate w-full" style={{ height }}>
@@ -464,8 +487,9 @@ function ChartCore({
             </div>
 
             <AnimatePresence>
-              {active !== null && (
-                <Tip key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
+              {/* The one line or row of bars of Press and Device answers in the large value above, so it says nothing twice. */}
+              {active !== null && ((tip.one && body !== "press" && body !== "device") || many) && (
+                <Tip look={tip.look} key="tip" cx={tipCx} markTop={tipTop} height={height} width={width}>
                   <TipContent
                     label={labels[active]!}
                     series={series}
@@ -580,6 +604,8 @@ export type ChartTrace = {
   key: string;
   series: number;
   points: { x: number; y: number }[];
+  /** The values behind the points, for a body that names one. */
+  values: number[];
   /** The series' rest fill class, used when it carries a data hue. */
   fill: string;
   hue: boolean;
@@ -672,6 +698,7 @@ function lineTraces(g: Geometry, series: ChartSeries[], paint: Paint[], n: numbe
     key: s.name,
     series: j,
     points: Array.from({ length: n }, (_, i) => ({ x: g.cx(i), y: g.y(s.values[i] ?? 0) })),
+    values: s.values,
     fill: paint[j]!.rest,
     hue: paint[j]!.rest.startsWith("fill-data-"),
     dashed: Boolean(paint[j]!.dash),
@@ -727,17 +754,38 @@ function BarRects({ bars, ring, enter }: Pick<ChartBodyProps, "bars" | "ring" | 
   );
 }
 
-/** Press: the plot is a sunken well and the marks stand on its floor. */
-function PressBody({ width, height, text, g, labels, marks, band }: ChartBodyProps) {
+/** Where a line stands at `x`, or far below it past the line's ends. */
+function lineAt(points: { x: number; y: number }[], x: number): number {
+  const i = points.findIndex((p) => p.x >= x);
+  if (i < 1) return Infinity;
+  const [a, b] = [points[i - 1]!, points[i]!];
+  return a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1);
+}
+
+/** Press: the marks stand on the page over one baseline, with no frame. A single line names its highest point, and the
+    category under the hand gets a thin guide down to the baseline; the large value above is what answers it. */
+function PressBody({ width, height, text, g, labels, marks, band, traces, fmt, active }: ChartBodyProps) {
+  const points = traces.length === 1 ? traces[0]!.points : [];
+  const peak = points.length > 1 ? points.reduce((best, p, i) => (p.y < points[best]!.y ? i : best), 0) : null;
+  const top = peak === null ? null : points[peak]!;
+  const under = active === null ? null : points[active];
+  /* The word sits after its point, or before it where it would run off the end. Where the line stays level there and would
+     run through the word, it sits over the point. */
+  const before = top !== null && top.x > width - 56;
+  const level = top !== null && [10, 20, 30, 40].some((d) => lineAt(points, top.x + (before ? -d : d)) < top.y + 8);
+  const at = top && (level ? { x: Math.min(Math.max(top.x, 20), width - 20), y: top.y - 10, textAnchor: "middle" as const } : { x: top.x + (before ? -10 : 10), y: top.y + 5, textAnchor: before ? ("end" as const) : ("start" as const) });
   return (
-    <>
-      <div aria-hidden="true" data-well="" className="absolute -z-10 rounded-control bg-tray not-in-data-material:bg-(--plot) shadow-(--tray-shade)" style={{ left: g.left, top: g.top, width: g.plotW, height: g.plotH }} />
-      <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
-        <ChartAxis g={g} labels={labels} />
-        {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
-        {marks}
-      </svg>
-    </>
+    <svg width={width} height={height} role="img" aria-label={text} className="block overflow-visible">
+      <ChartAxis g={g} labels={labels} />
+      {band && <rect {...band} className="fill-[color-mix(in_oklab,var(--fg)_4%,transparent)]" />}
+      {under && <line x1={under.x} x2={under.x} y1={Math.min(under.y + 8, g.base)} y2={g.base} strokeWidth={1} className="stroke-line-strong" />}
+      {marks}
+      {at && (
+        <text aria-hidden="true" {...at} className="fill-fg-subtle text-caption tabular-nums">
+          {fmt(traces[0]!.values[peak!] ?? 0)}
+        </text>
+      )}
+    </svg>
   );
 }
 
@@ -868,7 +916,9 @@ function Legend({ series, kind, paint }: { series: ChartSeries[]; kind: Kind; pa
 
 /* ----------------------------------------------------------------- tooltip */
 
-function Tip({ cx, markTop, height, width, children }: { cx: number; markTop: number; height: number; width: number; children: ReactNode }) {
+const TIP = "rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight";
+
+function Tip({ cx, markTop, height, width, look, children }: { cx: number; markTop: number; height: number; width: number; look: string; children: ReactNode }) {
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
@@ -886,7 +936,7 @@ function Tip({ cx, markTop, height, width, children }: { cx: number; markTop: nu
     >
       <motion.div
         ref={ref}
-        className="origin-bottom rounded-control bg-surface-3 px-2 py-1.5 text-small whitespace-nowrap text-fg shadow-tooltip inset-shadow-highlight"
+        className={"origin-bottom " + look}
         initial={{ opacity: 0, scale: 0.98, y: travel / 4 }}
         animate={{ opacity: 1, scale: 1, y: 0, transition: enter }}
         exit={{ opacity: 0, scale: 0.98, transition: exit }}
@@ -974,6 +1024,8 @@ export type MeterProps = {
   targetText?: string;
   /** Splits the rail into this many equal steps with 2px of air between them, for a count of a few, such as 7 of 10 checks. Filled steps take the fill, the rest the track. */
   steps?: number;
+  /** Full is good news, as with free shipping or a goal met: Matte gives no close-to-limit or full warning. */
+  goal?: boolean;
   /** Extra classes for the row, such as a width. */
   className?: string;
 };
@@ -991,13 +1043,21 @@ const METER_FILL: Record<ChartHue, string> = {
 
 const TRACK = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot";
 
+/** A world's own rail: the classes of its track, its fill and the end of the fill, and of the cells when it is split into steps. */
+type MeterRail = { track: string; fill: string; end: string; cells: string; cell: string; full: string };
+
 /** A thin rail for one value against a limit, with an optional target tick or steps. Static, never the accent. */
-export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, className = "" }: MeterProps) {
+export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, goal = false, className = "" }: MeterProps) {
   const id = useId();
   const share = (v: number) => (max > 0 ? Math.max(0, Math.min(100, (v / max) * 100)) : 0);
   const percent = share(value);
-  const reading = valueText ?? `${Math.round(percent)}%`;
-  const fill = hue ? METER_FILL[hue] : "bg-fg";
+  /* Matte says when a limit is close. Steps are a count of things done, where the last one is good news. */
+  const warns = byWorld(useMaterial(), { press: false, matte: true }) && !goal && !(steps && steps > 1);
+  const limit = warns ? limitOf(value, max) : null;
+  const left = warns ? limitWords(value, max) : null;
+  const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");
+  const fill = limit ? LIMIT_FILL[limit] : hue ? METER_FILL[hue] : "bg-fg";
+  const rail = byWorld<MeterRail | null>(useMaterial(), { press: null, rack: meterRackRail });
   const count = steps && steps > 1 ? Math.round(steps) : 0;
   const filled = Math.round((percent / 100) * count);
   const aim = target === undefined ? null : share(target);
@@ -1030,10 +1090,10 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
     return () => runs.forEach((r) => r?.stop());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the arrival plays on mount only
   }, []);
-  const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) : reading;
+  const shownReading = fun && !count ? (valueText ? countText(valueText, value, grow.shown) : `${Math.round(grow.shown)}%`) + (left ? `, ${left}` : "") : reading;
 
   return (
-    <div className={"grid gap-2 " + className}>
+    <div data-plot="" className={"grid gap-2 " + className}>
       <div className="flex items-baseline justify-between gap-4">
         <span id={id} className="text-small text-fg">
           {label}
@@ -1048,7 +1108,8 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
           aria-valuemax={max}
           aria-valuenow={value}
           aria-valuetext={spoken}
-          className={count ? "flex h-1 gap-0.5" : "h-1 overflow-hidden rounded-control " + TRACK}
+          data-body={rail ? "rack" : undefined}
+          className={count ? (rail ? rail.cells : "flex h-1 gap-0.5") : rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK}
         >
           {count ? (
             Array.from({ length: count }, (_, i) => (
@@ -1057,9 +1118,11 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
                 ref={(el) => {
                   segments.current[i] = el;
                 }}
-                className={"h-full flex-1 rounded-control " + (i < filled ? fill : TRACK)}
+                className={rail ? (i < filled ? rail.full : rail.cell) : "h-full flex-1 rounded-control " + (i < filled ? fill : TRACK)}
               />
             ))
+          ) : rail ? (
+            <div className={rail.fill + (percent > 0 ? rail.end : "")} style={{ width: `${percent}%` }} />
           ) : grow.moving ? (
             <motion.div className={"h-full w-full rounded-control " + fill} style={{ x: slide }} />
           ) : (

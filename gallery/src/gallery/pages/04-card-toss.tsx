@@ -1,18 +1,19 @@
 import { useEffect, useRef } from "react";
-import { CardToss } from "@/components/card-toss";
+import { DUSK_TIDE, OPEN_WATER, RED_SUN, SILK, SPRIG } from "../plates";
+import { CardToss, type TossCardItem } from "@/components/card-toss";
 import { useMotionDial } from "@/motion";
 import { Page, Stage, type PageDocs, type PageMeta, type PageStudy } from "../kit";
 
 export const meta: PageMeta = {
   id: "card-toss",
   title: "Card toss",
-  lede: "A stack of photo cards you throw off the top.",
+  lede: "A stack of picture cards you throw off the top.",
   order: 0.513,
   group: "Selection",
   verbs: ["drag"],
   worlds: ["flat"],
   summary:
-    "Four or five photo cards in a stack. The top one follows your finger and tilts as it goes; throw it with a flick and the next one rises, or let it go short and it springs back. Undo brings the last card back from where it left, and when the stack is empty Shuffle again deals them all in a new order. It belongs to Flat.",
+    "Four or five picture cards in a stack. The top one follows your finger and tilts as it goes; throw it with a flick and the next one rises, or let it go short and it springs back. Undo brings the last card back from where it left, and when the stack is empty Shuffle again deals them all in a new order. It belongs to Flat.",
   tiers: ["responsive"],
   mechanism:
     "The top card is the hand's, one to one, tilting with how far it is from the middle; the cards under it rise as it leaves, from the same value, so a reversal is never out of step. On release the distance and the speed are weighed together: where the card is headed past a third of its width throws it, anything less springs it back, and both springs are seeded with the speed it was let go at. Undo and Shuffle again move the same values back. Arrow keys throw, Escape undoes. Reduced motion keeps the hand one to one and lands every card at once.",
@@ -28,10 +29,10 @@ export const docs: PageDocs = {
     { id: "dusk", title: "Dusk tide", tone: "amber" },
     { id: "water", title: "Open water", tone: "blue" },
   ]}
-  onToss={(card, side) => triage(card.id, side)}
+  onToss={(card, side) => console.log(card.id, side)}
 />`,
   use: [
-    "Going through a short set one at a time and moving on, such as sorting a handful of photos, with the way you throw saying keep or skip.",
+    "Going through a short set one at a time and moving on, such as sorting a handful of pictures, with the way you throw saying keep or skip.",
     "A phone-first triage under Flat where a flick is quicker than two buttons.",
   ],
   skip: [
@@ -53,8 +54,11 @@ export const docs: PageDocs = {
   ],
 };
 
+/* The gallery's own pictures: the part ships drawn art, for an install. */
+const CARDS: TossCardItem[] = [DUSK_TIDE, OPEN_WATER, SILK, RED_SUN, SPRIG].map(({ id, name, src, srcSet }) => ({ id, title: name, tone: "blue", image: { src, srcSet } }));
+
 function StackDemo() {
-  return <CardToss />;
+  return <CardToss cards={CARDS} label="Picture stack" />;
 }
 
 function ReplayToss() {
@@ -69,20 +73,20 @@ function ReplayToss() {
   }, [reduced]);
   return (
     <div ref={box}>
-      <CardToss label="Photo stack" />
+      <CardToss cards={CARDS} label="Picture stack" />
     </div>
   );
 }
 
 export const study: PageStudy = {
-  object: <CardToss />,
+  object: <CardToss cards={CARDS} label="Picture stack" />,
   parts: [
     { name: "The top card", selector: "[data-slot=card]" },
     { name: "Its title", selector: "[data-slot=title]" },
     { name: "The stack", selector: "[data-slot=stack]" },
   ],
   states: {
-    default: <CardToss />,
+    default: <CardToss cards={CARDS} label="Picture stack" />,
   },
   replay: {
     label: "Replay two throws",
@@ -93,8 +97,8 @@ export const study: PageStudy = {
 
 export default function CardTossPage() {
   return (
-    <Page meta={meta} docs={docs} study={study} tile={<CardToss />}>
-      <Stage title="Photo stack" tier="responsive" code="StackDemo" caption="Flick the top card off either side. Short of a throw it springs back; Undo brings the last one back and Shuffle again deals them anew.">
+    <Page meta={meta} docs={docs} study={study} tile={<CardToss cards={CARDS} label="Picture stack" />}>
+      <Stage title="Picture stack" tier="responsive" code="StackDemo" caption="Flick the top card off either side. Short of a throw it springs back; Undo brings the last one back and Shuffle again deals them anew.">
         <StackDemo />
       </Stage>
     </Page>

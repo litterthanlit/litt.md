@@ -27,13 +27,7 @@ export const docs: PageDocs = {
     { label: "31 Aug", size: 388, values: [100, 61, 49, 43, 39, 36, 35] },
     { label: "7 Sep", size: 455, values: [100, 55, 44, 39, 35, 33] },
   ]}
-/>
-
-// Months instead of weeks, with a last row for every cohort together (weighted by size).
-<CohortGrid label="Retention by signup month" periodLabel="Month" average hue="violet" cohorts={months} />
-
-// Counts of people instead of shares.
-<CohortGrid label="Active users by signup week" valueType="count" sizeLabel="Signed up" cohorts={counts} />`,
+/>`,
   use: [
     "You need to see whether people stay: a row per signup week or month, and how many are still active one, two, eight periods later.",
     "The numbers are the point, and the reader also needs to find where retention holds at a glance. Every cell shows its value, and the dot in front of it carries the Heatmap's four steps.",
@@ -87,10 +81,12 @@ const WEEKLY_COUNTS: Cohort[] = WEEKLY.map((c) => ({
   values: c.values.map((v) => (v === null ? null : Math.round((c.size * v) / 100))),
 }));
 
-/* ----------------------------------------------------------------- demos */
+/* ----------------------------------------------------------------- demos
+
+   The three leads show the last six weeks, so no column is cut off where the box is narrowest beside both rails. */
 
 function WeeklyDemo() {
-  return <CohortGrid className="w-full max-w-3xl" label="Retention by signup week" hue="teal" cohorts={WEEKLY} />;
+  return <CohortGrid className="w-full max-w-3xl" label="Retention by signup week" hue="teal" cohorts={WEEKLY.slice(2)} />;
 }
 
 function MonthlyDemo() {
@@ -126,7 +122,7 @@ function NarrowDemo() {
 /* ---------- Device's own (plans/024, phase 3): recorders still in use, by the week they were registered ---------- */
 
 function RecorderWeeklyDemo() {
-  return <CohortGrid className="w-full max-w-3xl" label="Recorders that made a take, by week registered" cohorts={WEEKLY} />;
+  return <CohortGrid className="w-full max-w-3xl" label="Recorders that made a take, by week registered" cohorts={WEEKLY.slice(2)} />;
 }
 
 function RecorderMonthlyDemo() {
@@ -171,7 +167,7 @@ const READERS_BY_WEEK: Cohort[] = [
 ];
 
 function ReadersWeeklyDemo() {
-  return <CohortGrid className="w-full max-w-3xl" label="Readers still opening the letter, by the week they subscribed" cohorts={READERS_BY_WEEK} />;
+  return <CohortGrid className="w-full max-w-3xl" label="Readers still opening the letter, by the week they subscribed" cohorts={READERS_BY_WEEK.slice(2)} />;
 }
 
 export default function CohortGridPage() {
@@ -181,12 +177,17 @@ export default function CohortGridPage() {
         title="Weekly retention"
         code="WeeklyDemo"
         byWorld={{
+          rack: {
+            demo: <WeeklyDemo />,
+            caption:
+              "A row per signup week, oldest first, and a column per week since signup. The whole cell takes the color, stronger where more people stayed, and the share is written on it in ink. Younger cohorts have fewer weeks, so the grid is a triangle and the empty cells draw nothing. Nothing moves.",
+          },
           flat: {
             demo: <ReadersWeeklyDemo />,
             title: "Readers who stay",
             code: "ReadersWeeklyDemo",
             caption:
-              "A row per week readers subscribed, oldest first, and a column per issue since: the share of them that opened it. Each cell has its share in tabular figures and a dot in front of it on Depth's ramp, a sunset from gold to plum, since no hue is passed, so the eye finds where readers stay without losing the numbers. Younger weeks have fewer issues behind them, so their rows end sooner.",
+              "A row per week readers subscribed, oldest first, and a column per issue since: the share of them that opened it. Each cell has its share in tabular figures and a dot in front of it on Depth's ramp, pale blue to indigo, since no hue is passed, so the eye finds where readers stay without losing the numbers. Younger weeks have fewer issues behind them, so their rows end sooner.",
           },
           device: {
             demo: <RecorderWeeklyDemo />,
@@ -205,6 +206,11 @@ export default function CohortGridPage() {
         title="Monthly, with all cohorts"
         code="MonthlyDemo"
         byWorld={{
+          rack: {
+            demo: <MonthlyDemo />,
+            caption:
+              "The same grid by month. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It sits under a stronger line and takes its color from the same scale.",
+          },
           device: {
             demo: <RecorderMonthlyDemo />,
             code: "RecorderMonthlyDemo",
@@ -212,7 +218,7 @@ export default function CohortGridPage() {
               "The same grid by month, in the ink. The last row is every batch together: for each month, the share of every recorder that has reached it, so a big batch counts for more than a small one. It sits under a stronger hairline and takes its dots from the same scale.",
           },
         }}
-        caption="The same grid by month, in violet. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It sits under a stronger hairline and takes its dots from the same scale."
+        caption="The same grid by month, in violet. The last row is every cohort together: for each month, the share of everyone who has reached it, so a big cohort counts for more than a small one. It takes its dots from the same scale."
       >
         <MonthlyDemo />
       </Stage>
@@ -220,7 +226,12 @@ export default function CohortGridPage() {
       <Stage
         title="Counts instead of shares"
         code="CountsDemo"
-        byWorld={{ device: { demo: <RecorderCountsDemo />, code: "RecorderCountsDemo" } }}
+        byWorld={{
+          rack: {
+            demo: <CountsDemo />,
+            caption:
+              "With the value type set to count, a cell says how many people were active, grouped by thousands, and the first week is the cohort itself. The color follows the counts, so a larger cohort reads stronger. Use shares when cohorts differ in size.",
+          }, device: { demo: <RecorderCountsDemo />, code: "RecorderCountsDemo" } }}
         caption="With the value type set to count, a cell says how many people were active, grouped by thousands, and the first week is the cohort itself. The dots step on the quartiles of the counts, so a larger cohort reads a step darker. Use shares when cohorts differ in size."
       >
         <CountsDemo />

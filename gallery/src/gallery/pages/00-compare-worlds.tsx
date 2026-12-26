@@ -11,15 +11,15 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { MaterialProvider, useTransition } from "@/motion";
+import { useTransition } from "@/motion";
 import { inWords } from "@/motion/words";
 import { Button } from "@/components/button";
 import { Segmented } from "@/components/segmented";
 import { Slider } from "@/components/slider";
 import { Switch } from "@/components/switch";
-import { useDark } from "../customize-state";
-import { DEVICE_PLATE, PageTitle, type PageMeta } from "../kit";
-import { lookAttributes, materialOf, MATERIALS, type Material } from "../look";
+import { WorldFrame } from "../specimen";
+import { PageTitle, type PageMeta } from "../kit";
+import { materialOf, MATERIALS, type Material } from "../look";
 
 export const meta: PageMeta = {
   id: "compare-worlds",
@@ -74,18 +74,9 @@ const TYPING = "input, textarea, select, [contenteditable=''], [contenteditable=
 
 /** One interface in one world. The shared components pick their bodies from the MaterialProvider; nothing here names a world's look. */
 function Specimen({ world, state, patch }: { world: Material; state: Shared; patch: (next: Partial<Shared>) => void }) {
-  const dark = useDark();
   const info = materialOf(world);
-  /* Press and Device round their shared radii for the gallery; a specimen frame answers its own world's. */
-  const radii = world === "press" || world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
-  const ground = world === "device" ? DEVICE_PLATE : "bg-canvas outline-1 -outline-offset-1 outline-line";
   return (
-    <div
-      {...lookAttributes({ accent: "world", material: world }, dark)}
-      data-compare-world={world}
-      className={"relative h-full min-w-0 rounded-surface p-5 font-sans text-fg sm:p-6 " + ground + radii}
-    >
-      <MaterialProvider material={world}>
+    <WorldFrame world={world} className="h-full p-5 sm:p-6">
         <div role="group" aria-label={`${info.name} body`} className="grid content-start gap-6">
           <div className="flex items-baseline justify-between gap-4">
             <span className="text-small font-title text-fg">{info.name}</span>
@@ -118,8 +109,7 @@ function Specimen({ world, state, patch }: { world: Material; state: Shared; pat
             </Button>
           </div>
         </div>
-      </MaterialProvider>
-    </div>
+    </WorldFrame>
   );
 }
 

@@ -19,6 +19,7 @@
  *   material picks (byWorld). Each body carries data-body on its nav and never changes a prop, the order of the tab
  *   stops, the live range or the focus handoff.
  */
+import { PaginationPlainBody } from "@/worlds/plain/pagination";
 import { useRef, type RefObject } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { PaginationDeviceBody } from "@/worlds/device/pagination";
@@ -97,10 +98,12 @@ export type PaginationBodyProps = {
 
 /** Press, the tray: the range on a raised face, then one tray with Previous and Next as blocks. */
 function PressBody({ label, className, range, previous, next }: PaginationBodyProps) {
+  /* In Press only the keys are raised: the range is words, so it is not drawn as one. Plain and Matte keep the face. */
+  const press = useMaterial() === "press";
   return (
     <nav data-body="press" aria-label={label} className={"@container " + className}>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p aria-live="polite" aria-atomic="true" className={FACE}>
+        <p aria-live="polite" aria-atomic="true" className={press ? "text-small tabular-nums text-fg-muted" : FACE}>
           {range}
         </p>
         <ul className={TRAY}>
@@ -136,7 +139,7 @@ export function Pagination({ label, page, pageSize, total, onPageChange, classNa
     if (from === "next" && to >= count) requestAnimationFrame(() => previous.current?.focus());
   };
 
-  const Body = byWorld(useMaterial(), { press: PressBody, flat: PaginationFlatBody, device: PaginationDeviceBody, rack: PaginationRackBody, heat: PaginationHeatBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, flat: PaginationFlatBody, device: PaginationDeviceBody, rack: PaginationRackBody, heat: PaginationHeatBody, plain: PaginationPlainBody });
   const at = total === 0 ? "" : `${GROUP(first)} to ${GROUP(last)}`;
   const of = total === 0 ? `No ${label}` : `of ${GROUP(total)} ${label}`;
   return (

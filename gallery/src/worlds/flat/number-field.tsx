@@ -15,7 +15,7 @@ import { MinusIcon, PlusIcon } from "@/components/icons";
 import type { NumberFieldBodyProps } from "@/components/number-field";
 
 const field =
-  "matter-field group/nf relative flex w-full min-w-0 cursor-text items-center gap-1 rounded-control bg-field pr-1 pl-[14px] font-field text-field-ink " +
+  "matter-field matter-edge group/nf relative flex w-full min-w-0 cursor-text items-center gap-1 rounded-control bg-field pr-1 pl-[14px] font-field text-field-ink " +
   "data-[disabled]:cursor-not-allowed data-[disabled]:text-fg-disabled " +
   /* Matte borrows this body without Depth's tube: its own ring for focus, the danger ring for an error. */
   "in-[[data-material=matte]]:transition-[box-shadow] in-[[data-material=matte]]:duration-(--dur-instant) in-[[data-material=matte]]:ease-matter " +
@@ -57,7 +57,7 @@ export function NumberFieldFlatBody({ sz, invalid, disabled, unit, input, inputR
           ref={inputRef}
           {...input}
           style={{ ...input.style, "--nf-chars": `calc(${chars}ch + 2px + 0.5rem)` } as CSSProperties}
-          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-[calc(2ch+0.5rem)] max-w-full bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
+          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-[calc(2ch+0.5rem)] max-w-[calc(100%+0.5rem)] bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 " + (disabled ? "text-fg-disabled " : "text-field-ink-subtle ") + type}>

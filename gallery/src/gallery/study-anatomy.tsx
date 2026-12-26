@@ -15,7 +15,7 @@ import { DEVICE_PLATE, WorldContext, type PageStudy } from "./kit";
 
 /** The stage box of `Stage`, so the object sits where a stage's demo does. */
 export const STAGE_BOX =
-  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-8 sm:p-12 in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none " +
+  "matter-raised relative grid overflow-visible rounded-surface text-fg p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12 in-[[data-material=flat],[data-material=matte]]:bg-well in-[[data-material=flat],[data-material=matte]]:shadow-none " +
   /* Under Flat the box is the ground, not paper, so what sits on it stays white (v1.17). */
   "in-[[data-material=flat],[data-material=matte]]:[--block:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--cut:var(--surface-1)] in-[[data-material=flat],[data-material=matte]]:[--slot:var(--surface-1)] " +
   "in-[[data-material=flat],[data-material=matte]]:[--block-hover:color-mix(in_oklab,var(--surface-1),var(--fg)_2.5%)]";
@@ -28,7 +28,7 @@ export const STAGE_BOX =
  */
 export function useStageBox(): { className: string; "data-part"?: "plate"; "data-stage": "study" } {
   return useContext(WorldContext) === "device"
-    ? { className: DEVICE_PLATE + " relative grid overflow-visible text-fg p-4 min-[24rem]:p-8 sm:p-12", "data-part": "plate", "data-stage": "study" }
+    ? { className: DEVICE_PLATE + " relative grid overflow-visible text-fg p-4 min-[24rem]:p-[min(2rem,8.5vw)] sm:p-12", "data-part": "plate", "data-stage": "study" }
     : { className: STAGE_BOX, "data-stage": "study" };
 }
 
@@ -56,7 +56,13 @@ type Callout = {
 
 const LABEL_INSET = 12; // a label's distance from the stage's side
 const LABEL_GAP = 4; // between a label and its line
-const LABEL_STEP = 24; // the least distance between two labels on one side
+const LABEL_STEP = 24; // the least distance between two labels on one side, more when large text makes them taller
+
+/** Whether an element draws a box: a fill, a border or a shadow. Tailwind sets a 0px solid border on everything, so the width is what counts. */
+const drawn = (el: Element) => {
+  const look = getComputedStyle(el);
+  return !/, 0\)$/.test(look.backgroundColor) || look.backgroundImage !== "none" || look.borderWidth !== "0px" || look.boxShadow !== "none";
+};
 
 function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[] {
   const base = stage.getBoundingClientRect();
@@ -80,11 +86,14 @@ function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[
     const left = i % 2 === 0;
     const lw = labels[i]?.offsetWidth ?? 0;
     const cy = rect.y + rect.h / 2;
+    /* A part that is only words has no edge to touch, so its line stops short of the letters. */
+    const bare = el.textContent?.trim() && getComputedStyle(el).paddingInline === "0px" && ![el, ...el.querySelectorAll("*")].some(drawn);
+    const gap = bare ? LABEL_GAP + 2 : 0;
     out.push({
       n: ++n,
       index: i,
       left,
-      x: left ? rect.x : rect.x + rect.w,
+      x: left ? rect.x - gap : rect.x + rect.w + gap,
       y: cy,
       ly: cy,
       lx: left ? LABEL_INSET : base.width - LABEL_INSET - lw,
@@ -92,10 +101,11 @@ function measure(stage: HTMLElement, wrap: HTMLElement, parts: Part[]): Callout[
       rect,
     });
   });
+  const step = Math.max(LABEL_STEP, ...[...labels].map((l) => l.offsetHeight + LABEL_GAP));
   for (const side of [true, false]) {
     const col = out.filter((c) => c.left === side).sort((a, b) => a.ly - b.ly);
     col.forEach((c, k) => {
-      if (k > 0 && c.ly - col[k - 1]!.ly < LABEL_STEP) c.ly = col[k - 1]!.ly + LABEL_STEP;
+      if (k > 0 && c.ly - col[k - 1]!.ly < step) c.ly = col[k - 1]!.ly + step;
     });
   }
   return out;

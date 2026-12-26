@@ -27,6 +27,8 @@ export type Locked = {
   dial: Dial;
   /** px, --radius-control. */
   radius: number;
+  /** px, --radius-surface. A world may set it apart from the control's: Matte's is 22 against 10. */
+  surface: number;
   /** --ease-out as a cubic-bezier array for Motion. */
   easeOut: [number, number, number, number];
 };
@@ -135,6 +137,7 @@ export function readLocked(ignoreReducedMotion = false): Locked {
       exit: parseNumber("--exit", read("--exit")),
     },
     radius: parsePx("--radius-control", read("--radius-control")),
+    surface: parsePx("--radius-surface", read("--radius-surface")),
     easeOut: parseBezier("--ease-out", read("--ease-out")),
   };
 }

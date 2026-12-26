@@ -14,7 +14,12 @@
  */
 import type { SegmentedBodyProps } from "@/components/segmented";
 
-const look = { track: "h-control-md", key: "px-control-pad-md text-small" };
+const look = {
+  /* On a phone the keys keep one row: the padding tightens, each takes the width of its word, and if they still do not
+     fit the row scrolls. Disabled keys take no focus to scroll by, so those stack instead. */
+  track: "h-control-md max-sm:auto-cols-auto",
+  key: "grid-cols-[minmax(0.25rem,var(--control-pad-md))_auto_minmax(0.25rem,var(--control-pad-md))] text-small *:data-words:col-start-2 max-sm:grid-cols-[0.5rem_auto_0.5rem] max-sm:min-h-control-md",
+};
 
 const PRESS = "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";
 
@@ -26,7 +31,7 @@ export function SegmentedRackBody({ label, name, value, options, disabled, class
       <div
         className={
           "relative grid-flow-col auto-cols-fr items-stretch overflow-hidden rounded-control forced-colors:border " +
-          (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] " : "bg-tray shadow-(--tray-shade) ") +
+          (disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] max-sm:h-auto max-sm:grid-flow-row " : "bg-tray shadow-(--tray-shade) max-sm:overflow-x-auto ") +
           "grid w-full " +
           look.track
         }
@@ -58,7 +63,7 @@ export function SegmentedRackBody({ label, name, value, options, disabled, class
                 disabled={o.disabled}
                 onChange={() => select(o.value)}
               />
-              <span className="matter-trim relative">{o.label}</span>
+              <span data-words="" className="matter-trim relative whitespace-nowrap">{o.label}</span>
               <span
                 aria-hidden="true"
                 className={

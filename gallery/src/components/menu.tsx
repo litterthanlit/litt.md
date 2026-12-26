@@ -7,7 +7,8 @@
  *   has one, so a half-iconed list never drifts: the panel hides the icon cells itself. A group gets a grey MenuLabel,
  *   not a line; the one line (Depth and Matte draw it) comes before the destructive row, whose words are red
  *   (`danger`). A row's props are `icon`, `keys`, `danger`, `disabled` and `onSelect`.
- * - Menu opens under its trigger and keeps to the viewport; ContextMenu is the same panel at the pointer (below).
+ * - Menu opens under its trigger and keeps to the viewport. A button in the last third of its block (the nearest
+ *   world body, header or main) is aligned to by its end, so the panel opens inward. ContextMenu is the same panel at the pointer (below).
  * - Bodies: the panel (its surface, corner, shadow and motion) and the look of its rows (height, tone, label, separator,
  *   icon cell, hint) are drawn by the body the material picks (byWorld): MENU's default look below, or Matte's
  *   (worlds/matte/menu.tsx): white paper at the 18px popover corner on a 0.5px ring and a soft fall, rows 42 tall with
@@ -16,7 +17,7 @@
  * - Flat: a solid surface-1 card (no glass, no hairline), the float shadow; rows are grey bubbles at the panel
  *   radius less its 4px padding, and a separator is a gap, not a line.
  * - Plain: the page inside one line (matter-glass is --canvas inside a 1px --line-control edge, no shadow); rows are grey
- *   words, the one under the hand or the keys is --fg in four corner brackets, and the glide draws no wash or ring.
+ *   words, the one under the hand or the keys is --fg, and the glide draws no wash or ring.
  * - Surface: floating glass (matter-glass, default float shadow), rounded-surface,
  *   p-1 (4px), min width 240. Rows are 44px and rounded-control, which sits
  *   concentric inside the 4px inset. A submenu is opened from a floating
@@ -206,7 +207,7 @@ const FLAT_PANEL =
 
 /** Heat: a solid square black slab in a crisp 1px line, zero glass blur. */
 const HEAT_PANEL =
-  "in-[[data-material=heat]]:[--glass-bg:var(--canvas)] in-[[data-material=heat]]:[--glass-border:var(--line-strong)] " +
+  "in-[[data-material=heat]]:[--glass-bg:var(--canvas)] in-[[data-material=heat]]:[--glass-border:var(--fg)] " +
   "in-[[data-material=heat]]:[--highlight:0_0_0_0_transparent] in-[[data-material=heat]]:[--glass-blur:0px]";
 
 /* Heat: four 8px amber corner brackets and a flat dark block on the highlighted menu row. */
@@ -230,36 +231,16 @@ const ON_SELECT =
   "in-[[data-material=device]]:in-[.matter-glass]:data-[highlighted]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[highlighted]:**:text-select-ink " +
   "in-[[data-material=device]]:in-[.matter-glass]:data-[state=open]:text-select-ink in-[[data-material=device]]:in-[.matter-glass]:data-[state=open]:**:text-select-ink";
 const tone =
-  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=heat]]:data-[highlighted]:text-accent-text " +
+  "text-fg-muted in-[[data-material=flat]]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg in-[[data-material=plain]]:data-[state=checked]:text-fg in-[[data-material=plain]]:data-[state=checked]:font-title in-[[data-material=heat]]:data-[highlighted]:text-accent-text " +
   ON_SELECT;
 /* status-ok: destructive action. Its red word names what it does, not a state. */
 const toneDanger = "text-danger " + ON_SELECT;
 /** The group label row, and the caption that names a submenu's list. */
 const labelRow = "flex h-control-sm items-center px-3 text-caption text-fg-subtle matter-legend";
 
-/* Plain: four corner marks round the row's word, each two 1px bars 4px long, in its color. Shown only on the row under the
-   hand or the keys (or the one being pressed by a finger). Everywhere else they are hidden. */
-const BRACKETS =
-  "hidden in-[[data-material=plain]]:group-data-[highlighted]/row:block in-[[data-material=plain]]:pointer-coarse:group-active/row:block " +
-  "pointer-events-none absolute -inset-x-2 -inset-y-1.5 bg-no-repeat " +
-  "[background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] " +
-  "[background-size:4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px,4px_1px,1px_4px] " +
-  "[background-position:left_top,left_top,right_top,right_top,left_bottom,left_bottom,right_bottom,right_bottom]";
-
-/**
- * A row's label. Under Press, Flat and Device it truncates with an ellipsis, as before. Under Plain the label sits in
- * a relative box that hugs the words, so the brackets can frame them: the box is trimmed to the caps, the words
- * truncate inside it, and the brackets are siblings of the words, so the truncation does not clip them.
- */
+/** A row's label, on one line with an ellipsis. */
 function Label({ children }: { children: ReactNode }) {
-  return (
-    <span className="min-w-0 truncate in-[[data-material=plain]]:overflow-visible">
-      <span className="relative in-[[data-material=plain]]:inline-block in-[[data-material=plain]]:max-w-full in-[[data-material=plain]]:leading-none in-[[data-material=plain]]:[text-box:trim-both_cap_alphabetic]">
-        <span aria-hidden="true" className={BRACKETS} />
-        <span className="in-[[data-material=plain]]:block in-[[data-material=plain]]:whitespace-nowrap">{children}</span>
-      </span>
-    </span>
-  );
+  return <span className="min-w-0 truncate">{children}</span>;
 }
 
 /** The fixed 16px cell at the start of every row. */
@@ -358,7 +339,15 @@ const DEFAULT_LOOK: MenuLook = {
   ring: "",
 };
 
-const useLook = (): MenuLook => byWorld(useMaterial(), { press: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
+/* Press reads its rows in ink, so a group's name, small and grey with space over it, cannot pass for one. */
+const PRESS_LOOK: MenuLook = {
+  ...DEFAULT_LOOK,
+  tone: "text-fg " + ON_SELECT,
+  labelRow: "flex items-end px-3 pt-3 pb-1 text-caption font-normal text-fg-subtle",
+};
+
+const useLook = (): MenuLook =>
+  byWorld(useMaterial(), { press: PRESS_LOOK, flat: DEFAULT_LOOK, device: DEFAULT_LOOK, plain: DEFAULT_LOOK, rack: DEFAULT_LOOK, heat: DEFAULT_LOOK, matte: MENU_CALM_LOOK });
 /** A row's classes: its look, then its tone. */
 const rowOf = (look: MenuLook, ...more: string[]) => [look.row, ...more].join(" ");
 
@@ -423,9 +412,12 @@ export function MenuRadioGroup({
 
 /** One choice inside a MenuRadioGroup. It shows the check when its value matches the group's value. */
 export function MenuRadioItem({
+  icon,
   value,
   children,
 }: {
+  /** 16px icon before the label, such as a logo. The check then stands at the end of the row. */
+  icon?: ReactNode;
   /** What this row stands for. It is passed to onValueChange when the row is picked. */
   value: string;
   /** The choice label. It truncates with an ellipsis instead of wrapping. */
@@ -435,6 +427,11 @@ export function MenuRadioItem({
   const { glide } = usePanel();
   const look = useLook();
   const { off, glideRow, onMouseDown } = useRowView();
+  const check = (
+    <P.ItemIndicator forceMount className={look.indicator}>
+      <CheckIcon />
+    </P.ItemIndicator>
+  );
   return (
     <P.RadioItem
       {...glideRow}
@@ -446,11 +443,56 @@ export function MenuRadioItem({
       onFocus={(e) => glide.focusRow(e.currentTarget)}
       className={rowOf(look, look.tone)}
     >
-      <P.ItemIndicator forceMount className={look.indicator}>
-        <CheckIcon />
-      </P.ItemIndicator>
+      {icon !== undefined ? <Cell>{icon}</Cell> : check}
       <Label>{children}</Label>
+      {icon !== undefined && <span className="ml-auto shrink-0 pl-4">{check}</span>}
     </P.RadioItem>
+  );
+}
+
+/**
+ * A row that is set rather than chosen, for a control a body draws inside it: Left and Right (and the Page keys) step it,
+ * Home and End take it to its ends, and Up and Down leave it as they leave any row. Choosing it does nothing and the menu
+ * stays open. No wash lands on it, so the control shows its own focus (group-focus-visible/adjust).
+ */
+export function MenuAdjustItem({
+  label,
+  onStep,
+  children,
+}: {
+  /** The row's accessible name, with what it is set to: "Thinking, Medium". */
+  label: string;
+  /** Called with how far to move: -1 or 1, or -Infinity or Infinity for an end. */
+  onStep: (by: number) => void;
+  /** The control, drawn. */
+  children: ReactNode;
+}) {
+  const P = useParts();
+  const { glide } = usePanel();
+  const { off, glideRow, onMouseDown } = useRowView();
+  return (
+    <P.Item
+      {...glideRow}
+      onMouseDown={onMouseDown}
+      disabled={off}
+      aria-label={label}
+      aria-keyshortcuts="ArrowLeft ArrowRight Home End"
+      onSelect={(e) => e.preventDefault()}
+      onFocus={() => glide.hide()}
+      onKeyDown={(e) => {
+        const by = { ArrowLeft: -1, ArrowRight: 1, PageDown: -1, PageUp: 1, Home: -Infinity, End: Infinity }[e.key];
+        if (by === undefined) return;
+        /* Home, End and the Page keys would move the menu's own focus. */
+        e.preventDefault();
+        e.stopPropagation();
+        onStep(by);
+      }}
+      className="group/adjust block outline-none"
+    >
+      {/* Without an icon cell of its own this row would hide every other row's. */}
+      <span data-icon="" hidden />
+      {children}
+    </P.Item>
   );
 }
 
@@ -486,6 +528,7 @@ export function MenuSeparator() {
 type SubProps = {
   icon?: ReactNode;
   label: string;
+  value?: string;
   children: ReactNode;
 };
 
@@ -493,29 +536,47 @@ type SubProps = {
 export function MenuSub({
   icon,
   label,
+  value,
   children,
 }: {
   /** 16px icon in a fixed cell before the label, like MenuItem. */
   icon?: ReactNode;
   /** Text of the row that opens the submenu. */
   label: string;
+  /** What is chosen inside now, in grey before the arrow, such as "Medium". */
+  value?: string;
   /** The submenu rows. Use the same parts as Menu. */
   children: ReactNode;
 }) {
   const { drill } = usePanel();
   return drill ? (
-    <DrillSub drill={drill} icon={icon} label={label}>
+    <DrillSub drill={drill} icon={icon} label={label} value={value}>
       {children}
     </DrillSub>
   ) : (
-    <FlySub icon={icon} label={label}>
+    <FlySub icon={icon} label={label} value={value}>
       {children}
     </FlySub>
   );
 }
 
+/** The end of a row that opens a submenu: what is chosen inside, then the arrow. */
+function SubEnd({ value }: { value?: string }) {
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 pl-4 text-fg-subtle">
+      {value && (
+        <span className="matter-trim text-fg-muted">
+          <span className="sr-only">, </span>
+          {value}
+        </span>
+      )}
+      <ChevronRightIcon />
+    </span>
+  );
+}
+
 /** The wide-screen submenu: a solid panel that flies out beside its row. */
-function FlySub({ icon, label, children }: SubProps) {
+function FlySub({ icon, label, value, children }: SubProps) {
   const P = useParts();
   const overlayRoot = useOverlayRoot();
   const parent = usePanel();
@@ -539,9 +600,7 @@ function FlySub({ icon, label, children }: SubProps) {
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
-        <span className="ml-auto shrink-0 text-fg-subtle">
-          <ChevronRightIcon />
-        </span>
+        <SubEnd value={value} />
       </P.SubTrigger>
       <AnimatePresence>
         {open && (
@@ -559,7 +618,7 @@ function FlySub({ icon, label, children }: SubProps) {
  * rows render into the panel's slot, as a list of their own with a Back row first. They stay
  * children of this component, so state in them stays live while another list shows.
  */
-function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill }) {
+function DrillSub({ drill, icon, label, value, children }: SubProps & { drill: Drill }) {
   const P = useParts();
   const { glide } = usePanel();
   const look = useLook();
@@ -592,9 +651,7 @@ function DrillSub({ drill, icon, label, children }: SubProps & { drill: Drill })
       >
         {icon !== undefined && <Cell>{icon}</Cell>}
         <Label>{label}</Label>
-        <span className="ml-auto shrink-0 text-fg-subtle">
-          <ChevronRightIcon />
-        </span>
+        <SubEnd value={value} />
       </P.Item>
       {drill.slot &&
         createPortal(
@@ -748,6 +805,8 @@ type MenuPanelProps = {
   sub?: boolean;
   /** The menu's accessible name. */
   label?: string;
+  /** Which side of its button a root panel lines up with. */
+  edge?: "start" | "end";
   /** The rows. */
   children: ReactNode;
 };
@@ -778,7 +837,7 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
       className={
         surface +
         (sub
-          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--line-strong)]"
+          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
           : "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL)
       }
     >
@@ -791,10 +850,10 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
  * The animated surface for a menu, a context menu and a submenu. Render it inside its family's Portal with
  * forceMount, under AnimatePresence, as Menu and ContextMenu do.
  */
-function MenuPanel({ parts: own, sub = false, label, children }: MenuPanelProps) {
+function MenuPanel({ parts: own, sub = false, label, edge = "start", children }: MenuPanelProps) {
   /* A context menu opens at the pointer, so it names no side; a menu opens under its trigger. */
   const side = own === CONTEXT_PARTS ? undefined : "bottom";
-  const align = own === CONTEXT_PARTS ? undefined : "start";
+  const align = own === CONTEXT_PARTS ? undefined : edge;
   const sideOffset = own === CONTEXT_PARTS ? undefined : 8;
   const backLabel = "Back";
   const inherited = useParts();
@@ -949,7 +1008,7 @@ function MenuPanel({ parts: own, sub = false, label, children }: MenuPanelProps)
     style: { x, y },
   };
   const frame =
-    "relative z-50 min-w-60 outline-none " +
+    "relative z-50 min-w-[min(15rem,calc(100vw-2rem))] outline-none " +
     P.origin +
     " data-[state=closed]:pointer-events-none " +
     /* Icons show only when every row has one. */
@@ -1038,20 +1097,35 @@ export type MenuProps = {
   "aria-label"?: string;
 };
 
+/** Which side of the button the panel lines up with: its end when the button sits in the last third of its block. */
+function edgeOf(button: HTMLElement): "start" | "end" {
+  /* From the parent: the button carries its own data-body, and is not its own block. */
+  const block = button.parentElement?.closest("[data-body], header, main")?.getBoundingClientRect() ?? { left: 0, width: window.innerWidth };
+  const at = button.getBoundingClientRect();
+  const along = (at.left + at.width / 2 - block.left) / block.width;
+  return (getComputedStyle(button).direction === "rtl" ? 1 - along : along) > 2 / 3 ? "end" : "start";
+}
+
 /** A dropdown from a button. It wraps your trigger and the rows, and owns its open state, so there is no open prop. */
 function ButtonMenu({ trigger, "aria-label": label, children }: MenuProps) {
   const [open, setOpen] = useState(false);
+  const [edge, setEdge] = useState<"start" | "end">("start");
+  const button = useRef<HTMLButtonElement>(null);
   const overlayRoot = useOverlayRoot();
+  const onOpenChange = (next: boolean) => {
+    if (next && button.current) setEdge(edgeOf(button.current));
+    setOpen(next);
+  };
   return (
     /* Not modal: a modal menu locks the page's scroll and stops pointer events on the body, and either one makes the
        browser restyle the whole page as the menu opens, which stalls its first frames. A press outside closes it
        (and reaches what is there); focus, Esc and typeahead are as before. */
-    <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
-      <DropdownMenu.Trigger asChild>{trigger}</DropdownMenu.Trigger>
+    <DropdownMenu.Root open={open} onOpenChange={onOpenChange} modal={false}>
+      <DropdownMenu.Trigger ref={button} asChild>{trigger}</DropdownMenu.Trigger>
       <AnimatePresence>
         {open && (
           <DropdownMenu.Portal container={overlayRoot} forceMount key="menu">
-            <MenuPanel parts={DROPDOWN_PARTS} label={label}>
+            <MenuPanel parts={DROPDOWN_PARTS} label={label} edge={edge}>
               {children}
             </MenuPanel>
           </DropdownMenu.Portal>
@@ -1251,3 +1325,6 @@ export function ContextMenu({ trigger, "aria-label": label, children }: ContextM
 export function Menu(props: MenuProps) {
   return <ButtonMenu {...props} />;
 }
+
+/** The surface alone, for a still preview of it (the gallery's components wall). */
+export const MENU_SURFACE = { Panel: MenuDefaultPanel, useLook: useLook };

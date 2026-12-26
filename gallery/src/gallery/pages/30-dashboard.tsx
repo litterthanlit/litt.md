@@ -10,23 +10,27 @@ export const meta: PageMeta = {
   title: "Dashboard",
   lede: "A deploy dashboard, built from the parts.",
   /* Matte borrows Depth's words where it has none, but its dashboard is the deploys. */
-  ledeByWorld: { flat: "What the studio's agents spend, brushed by hand and read as one figure.", matte: "A deploy dashboard, built from the parts." },
+  ledeByWorld: { flat: "What the studio's agents spend, brushed by hand and read as one figure.", matte: "What needs you, one number and what just happened." },
   order: 30.1, group: "Blocks",
   verbs: ["hover"],
   summary:
     "The studio's deploy dashboard, built from the parts: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys with its pagination. On a phone the sidebar becomes the bottom sheet. One accent fill in the view would be a primary button, and this view has none.",
   summaryByWorld: {
     flat: "What the studio's agents spend, as four views in one app shell. Overview has one large figure over its own chart: drag across the days and the figure, the facts, the models and the agents all recount. Models compares four models in one table. Budgets says what is left this month, with the cap as a slider and Save only once it has moved. Invoices is a list, and a month opens to its own page. Blue is the data, and each agent keeps its own color.",
-    matte: "The studio's deploy dashboard, built from the parts: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys with its pagination. On a phone the sidebar becomes the bottom sheet. One accent fill in the view would be a primary button, and this view has none.",
+    matte: "The studio's deploys on one quiet page. A card says what didn't go live and why, and leaves once it has. One number counts the week: point at a day, arrow to it or touch it and its count takes the number's place. Under it, the latest builds. On a phone the nav is in the bottom sheet.",
   },
   tiers: ["instant", "responsive"],
   block: "dashboard",
 };
 
+export const usage = `import { Dashboard } from "@/components/matter-blocks/dashboard";
+
+<Dashboard />`;
+
 function DesktopDemo() {
   return (
     <AppFrame label="Studio dashboard, desktop" bare className="[--gutter:var(--space-8)]">
-      <Dashboard label="Desktop" viewportHeight="44rem" />
+      <Dashboard label="Desktop" viewportHeight="min(56rem, 85svh)" />
     </AppFrame>
   );
 }
@@ -40,7 +44,11 @@ function PhoneDemo() {
 }
 
 function GrowthDemo() {
-  return <Growth />;
+  return (
+    <AppFrame label="Growth, desktop">
+      <Growth />
+    </AppFrame>
+  );
 }
 
 function GrowthPhoneDemo() {
@@ -51,7 +59,11 @@ function GrowthPhoneDemo() {
   );
 }
 function InsightsDemo() {
-  return <Insights />;
+  return (
+    <AppFrame label="Insights, desktop">
+      <Insights />
+    </AppFrame>
+  );
 }
 
 function InsightsPhoneDemo() {
@@ -78,14 +90,14 @@ export default function DashboardPage() {
     );
   }
   return (
-    <Page meta={meta}>
+    <Page meta={meta} usage={usage}>
       <Stage
         title="Desktop"
         tier="responsive"
         size="lg"
         code="DesktopDemo"
         onReplay={replayDesktop}
-        caption="Four parts and nothing else. The sidebar fills the window's height and its links stay put while the page scrolls. The tiles are quiet, the bars are the foreground at 55% with today in full, and the table's status is a tag whose text carries the color. The one entrance is the chart's, on the responsive tier. Scroll the frame, hover a bar, and press Next under the table."
+        caption={material === "matte" ? "One loud thing at a time. Press See why to read the line that failed, then Try again: its row builds, goes live, and the card leaves. Point at a day to read its count where the week's number was." : "Four parts and nothing else. The sidebar fills the window's height and its links stay put while the page scrolls. The tiles are quiet, " + (material === "heat" ? "the bars are ink with today in amber" : "the bars are the foreground at 55% with today in full") + ", and the table's status is a tag whose text carries the color. The one entrance is the chart's, on the responsive tier. Scroll the frame, hover a bar, and press Next under the table."}
       >
         <DesktopDemo key={desktop} />
       </Stage>
@@ -96,7 +108,7 @@ export default function DashboardPage() {
         size="lg"
         code="PhoneDemo"
         onReplay={replayPhone}
-        caption="The sidebar becomes a top bar with a menu button, and the nav opens in the bottom sheet that Dialog and Popover use. The tiles go two across, the chart fits the screen with every other label thinned out, and the table scrolls inside its own box. The sheet does not use up the view's one expressive moment."
+        caption={material === "matte" ? "The card, the number and the rows in one column, the nav in the bottom sheet. Touch a day, or drag across them." : "The sidebar becomes a top bar with a menu button, and the nav opens in the bottom sheet that Dialog and Popover use. The tiles go two across, the chart fits the screen with every other label thinned out, and the table scrolls inside its own box. The sheet does not use up the view's one expressive moment."}
       >
         <PhoneDemo key={phone} />
       </Stage>
@@ -127,7 +139,7 @@ export default function DashboardPage() {
         align="start"
         code="InsightsDemo"
         onReplay={replayInsights}
-        caption="Seven panels, one idea each. Color carries data and nothing else: blue is a reply within the goal, violet a press of a shortcut, amber the Finance label and teal the credits, in the gauge and in the heatmap alike. The deploy and the credit meters need no hue, so they stay in the quiet foreground. The panels are raised and flat, with no glass and no shadow, and Create rule is the one accent fill. The dot plot fades in once on the responsive tier; nothing else moves on its own."
+        caption={"Seven panels, one idea each. Color carries data and nothing else: " + (material === "heat" ? "ink" : "blue") + " is a reply within the goal, violet a press of a shortcut, amber the Finance label and teal the credits, in the gauge and in the heatmap alike. The deploy and the credit meters need no hue, so they stay in the quiet foreground. The panels are raised and flat, with no glass and no shadow, and Create rule is the one accent fill. The dot plot fades in once on the responsive tier; nothing else moves on its own."}
       >
         <InsightsDemo key={insights} />
       </Stage>
