@@ -4979,6 +4979,18 @@ textarea { border-radius: var(--radius-control); }
   [data-material="plain"] [data-hook="rule-row"] :is([role="combobox"]:not(input), input:not([role="combobox"])) {
     height: 2.75rem;
   }
+  /* With larger text on a phone the handle and the cross would take the words' whole line, so they stand on a line above
+     them and the words have the full width. */
+  @container (max-width: 13rem) {
+    [data-material="plain"] :is([data-hook="rule-row"], [data-hook="rule-group-head"]):has(> button, > div > button[aria-label^="Remove"]) {
+      padding-block-start: 2.75rem;
+      padding-inline-end: 0;
+    }
+    [data-material="plain"] [data-hook="rule-row"] > [data-hook="rule-value"]:has([data-combobox-field] [data-body="plain"]) {
+      flex-basis: 100%;
+      margin-inline-end: 0;
+    }
+  }
 }
 [data-material="plain"] [data-hook="rule-group-head"] + div {
   padding-inline: 0;
