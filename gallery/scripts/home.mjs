@@ -312,12 +312,17 @@ await Promise.all(["matte", "plain", "reduced", "press"].map(async (kind) => {
     await pg.setViewportSize({ width: 1280, height: 800 });
     const words = pg.getByText("has a world view.", { exact: true });
     const places = new Set();
+    const every = pg.locator("h1#page-systems").getByText("Every", { exact: true });
+    const drops = new Set();
     for (let i = 0; i < 4; i++) {
       const part = await slot.locator("[data-body]").first().boundingBox(), after = await words.boundingBox();
+      const cap = await every.boundingBox(); // cut to the capital's height
+      drops.add(Math.round(part.y + part.height / 2 - cap.y - cap.height / 2));
       const left = (await pg.locator("h1#page-systems").boundingBox()).x;
       places.add(`${await now()}: ${Math.round(after.x)}, ${Math.round(after.y)}, ${Math.abs(after.x - left) < 1 && after.y >= part.y + part.height ? "at the left, under the part" : "not under the part"}`);
       await pg.getByRole("button", { name: "Next part" }).click();
     }
+    check(drops.size === 1 && drops.has(3), `each part in the headline centers 3px under the middle of its capital (${[...drops].join(", ")}px)`);
     const at = [...places].map((p) => p.split(": ")[1]);
     check(places.size === 4 && new Set(at).size === 1 && at[0].endsWith("at the left, under the part"), `the headline's second line stands still under its first (${[...places].join("; ")})`);
   } else {

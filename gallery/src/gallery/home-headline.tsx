@@ -64,9 +64,11 @@ export function HomeHeadline() {
           takes a row of its own. */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-sm:[&>button]:absolute max-sm:[&>button]:right-0 max-sm:[&>button]:top-4">
         <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline grid gap-y-1.5 text-fg outline-none">
-          <span className="flex flex-wrap items-center gap-x-[0.28em]">
-            <span>Every</span>
-            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-12 items-center font-sans text-body tracking-normal">
+          {/* "Every" is cut to its capital, so the part centers on the letters whatever the world's face puts round them.
+              The word is low letters and a tail after that, so by eye the middle is a little under the capital's. */}
+          <span className="flex min-h-[1.15em] flex-wrap items-center gap-x-[0.28em]">
+            <span className="[text-box:trim-both_cap_alphabetic]">Every</span>
+            <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative top-0.5 inline-flex h-12 items-center lg:top-0.75 font-sans text-body tracking-normal">
               {Gone && (
                 <span key={`out-${leaving.key}`} aria-hidden="true" inert className="absolute inset-0 flex items-center">
                   <span className={WORD}>
