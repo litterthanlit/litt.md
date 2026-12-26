@@ -36,6 +36,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `flat-confirm`, `flat-context-meter`: In Depth, clearer words, and a shadow that falls down.
 - **fixed** `number-field`, `combobox`, `color-picker`, `token-input`, `avatar`: Depth's fields share one corner, and small initials fit.
 - **fixed** `agent-workspace`, `gauge`, `flat-gauge`, `context-meter`, `flat-context-meter`: Depth's workspace fits a 320px phone, and its large figures have room for larger text.
+- **fixed** `agent-workspace`: In Depth, a pointer moving down the jobs is always on a job.
 - **changed** `dialog`, `heat-dialog`, `popover`, `heat-popover`, `command-menu`, `heat-command-menu`, `combobox`, `heat-combobox`, `date-picker`, `heat-date-picker`, `toast`, `heat-toast`: Heat's overlays share one crisp frame with brackets on the chosen row and no soft shadow.
 - **changed** `composer`, `heat-composer`: Heat's "Pick a model" shows one dash for each thinking level the model has and works from the arrow keys.
 - **changed** `gauge`, `heat-gauge`: A new optional `redline` says where red starts, and Heat draws it.
@@ -54,6 +55,7 @@ To update an item, read the entries since your version, then reinstall it with `
 - **fixed** `app-shell`, `heat-app-shell`, `tree`, `heat-tree`, `tune-menu`, `heat-tune-menu`: The chosen row wears brackets in Heat.
 - **fixed** `agent`, `deployment`, `usage`, `distribution`: Heat's cards have an edge, Stop sits inside its field, legend marks are square.
 - **fixed** `time-scrubber`, `run-list`, `heat-run-list`: Heat draws the marks and the progress line square.
+- **fixed** `run-list`, `heat-run-list`: In Heat, a pointer moving down the runs is always on a run.
 - **changed** `stat`, `rack-stat`: Rack's tile is plain, with the figure in ink and the change in one grey line.
 - **added** `sparkline`, `rack-sparkline`: An optional `days` prop draws a Rack week as one block a deploy against last week.
 - **changed** `usage`: Rack shows spend by model, this month against last, with a named key.
