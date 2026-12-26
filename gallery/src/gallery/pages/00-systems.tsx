@@ -15,7 +15,7 @@ import { materialOf, MATERIALS } from "../look";
 import { PartsList } from "../parts-list";
 import { inWorld, pages } from "../registry";
 import { routeHref } from "../route";
-import { HomeHeadline } from "../home-headline";
+import { HomeHeadline, HomeInstall } from "../home-headline";
 import { HomeLead, HomeTile } from "../home-tile";
 
 /* All seven worlds' panels load as they near the screen, so the first view does not wait for them. */
@@ -94,27 +94,31 @@ export default function HomePage() {
     {/* No sound outside a world's own pages: Device's keys stay silent here. */}
     <SoundProvider muted>
     <article aria-labelledby="page-systems" className="grid w-full grid-cols-[minmax(0,1fr)] gap-4 pb-16 sm:gap-6">
-      <HomeHeadline world={material} />
+      <HomeHeadline />
+      <HomeInstall world={material} className="flex flex-wrap lg:flex-nowrap xl:hidden" />
 
       {/* Stays in reach as the wall scrolls: under the header where it sticks, at the top on a phone. */}
-      <div
-        ref={row}
-        role="group"
-        aria-label="World"
-        data-world-row=""
-        className="sticky top-0 z-20 -mx-gutter flex gap-0 overflow-x-auto overscroll-x-contain border-b border-line bg-canvas px-gutter py-2 sm:gap-1 min-[760px]:top-14"
-      >
-        {MATERIALS.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            aria-pressed={m.id === material}
-            onClick={() => chooseWorld(m.id)}
-            className={WORLD + (m.id === material ? "bg-surface-2 text-fg underline underline-offset-4 forced-colors:border" : "text-fg-muted hover:text-fg")}
-          >
-            {m.name}
-          </button>
-        ))}
+      <div className="sticky top-0 z-20 -mx-gutter flex items-center border-b border-line bg-canvas min-[760px]:top-14">
+        <div
+          ref={row}
+          role="group"
+          aria-label="World"
+          data-world-row=""
+          className="relative flex min-w-0 gap-0 overflow-x-auto overscroll-x-contain px-gutter py-2 sm:gap-1 xl:shrink-0"
+        >
+          {MATERIALS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={m.id === material}
+              onClick={() => chooseWorld(m.id)}
+              className={WORLD + (m.id === material ? "bg-surface-2 text-fg underline underline-offset-4 forced-colors:border" : "text-fg-muted hover:text-fg")}
+            >
+              {m.name}
+            </button>
+          ))}
+        </div>
+        <HomeInstall world={material} className="hidden flex-1 justify-end pr-gutter pl-4 xl:flex" />
       </div>
 
       <Toaster>

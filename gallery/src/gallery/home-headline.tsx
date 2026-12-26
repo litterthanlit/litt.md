@@ -45,7 +45,7 @@ const QUIET =
   "select-none [-webkit-tap-highlight-color:transparent] hover:text-fg pointer-coarse:min-h-control-md " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-export function HomeHeadline({ world }: { world: Material }) {
+export function HomeHeadline() {
   const { ref, index, next, paused, setPaused, hold, reduced } = useCycle<HTMLSpanElement>(LINEUP.length, STEP_MS);
 
   /* The part that leaves stays drawn over the slot until its world has taken it away. The first one is simply there. */
@@ -60,7 +60,7 @@ export function HomeHeadline({ world }: { world: Material }) {
 
   return (
     /* Not a <header>: the page has one, the bar above, and this is the top of its content. */
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-y-4 pt-8 pb-16 sm:gap-y-8 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-32">
+    <div className="pt-12 pb-21 sm:pt-26 sm:pb-32 lg:pt-36 lg:pb-42">
       {/* Pause stands on the headline's line where there is room. On a phone it takes the room beside the part, and between
           the two it sits above the line's end, so it never takes a row of its own. */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-lg:[&>button]:absolute max-lg:[&>button]:right-0 max-sm:[&>button]:top-4 sm:max-lg:[&>button]:-top-8">
@@ -96,34 +96,36 @@ export function HomeHeadline({ world }: { world: Material }) {
           </button>
         )}
       </div>
-      <Get world={world} />
     </div>
   );
 }
 
-/* What this is, the one command that adds a part in the world shown, and the way to the rest. */
-function Get({ world }: { world: Material }) {
+/**
+ * What this is, the one command that adds a part in the world shown, and the way to the rest, all at the small size. The
+ * page puts it at the end of the worlds' row, or on its own line above that row where the two do not fit side by side.
+ * On one line the command is what gives: it fades out, scrolls, and Copy takes the whole of it.
+ */
+export function HomeInstall({ world, className }: { world: Material; className: string }) {
   const command = installCommand("button", world);
   const [state, copy] = useCopy(command);
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-      <p className="mr-auto basis-full text-body text-fg-muted sm:text-[1.25rem] sm:leading-7 sm:tracking-[-0.012em] lg:basis-auto">
+    <div className={`min-w-0 items-center gap-2 sm:gap-3 ${className}`}>
+      <p className="mr-auto text-small text-fg-muted max-lg:basis-full lg:shrink-0">
         React and Tailwind components in {inWords(MATERIALS.length)} worlds
       </p>
-      <div className="flex h-control-md max-w-full min-w-0 items-center gap-2.5 rounded-control bg-[color-mix(in_oklab,var(--fg)_5.5%,transparent)] pr-1 pl-4 max-sm:basis-full has-[pre:focus-visible]:outline-(length:--focus-width) has-[pre:focus-visible]:outline-offset-(--focus-gap) has-[pre:focus-visible]:outline-focus">
-        {/* Where the command is wider than the row it fades out, and scrolls: its end clears the fade. */}
+      <div className="flex h-control-sm min-w-0 items-center gap-1 rounded-control bg-[color-mix(in_oklab,var(--fg)_5.5%,transparent)] pl-3 max-lg:flex-1 pointer-coarse:h-control-md has-[pre:focus-visible]:outline-(length:--focus-width) has-[pre:focus-visible]:outline-offset-(--focus-gap) has-[pre:focus-visible]:outline-focus">
         <pre
           tabIndex={0}
           role="group"
           aria-label="Add a component"
-          className="min-w-0 flex-1 overflow-x-auto font-mono text-small text-fg focus-visible:outline-none max-sm:[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)] max-sm:[&>code]:pr-8"
+          className="min-w-0 flex-1 overflow-x-auto font-mono text-caption text-fg [scrollbar-width:none] focus-visible:outline-none [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] [&>code]:pr-6"
         >
           <code>{command}</code>
         </pre>
         <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label="Copy the whole command" className="text-fg-muted" onClick={() => copy(command)} />
         <CopyStatus state={state} />
       </div>
-      <Button variant="primary" onClick={() => navigate(`${world}/components`)}>
+      <Button variant="primary" size="sm" onClick={() => navigate(`${world}/components`)}>
         Browse components
       </Button>
     </div>
