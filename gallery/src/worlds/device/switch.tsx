@@ -23,7 +23,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
 
 /* The button holds the track's well and its words side by side; its label is the row's, stretched over the whole row. */
 const housing =
-  "[--sw-travel:20px] " +
+  "[--sw-travel:1.25rem] " +
   "peer relative z-1 inline-flex h-8 shrink-0 cursor-pointer matter-press touch-pan-y items-center gap-2 self-start rounded-control " +
   "disabled:cursor-not-allowed " +
   focusRing;

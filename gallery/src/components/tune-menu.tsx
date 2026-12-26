@@ -232,7 +232,7 @@ export function TuneMenu({
       <div className="relative min-w-0">
         <span aria-hidden="true" className={FRAME} />
         <div role="group" aria-labelledby={`${uid}-head`} className="@container grid min-w-0 border border-line-strong bg-canvas forced-colors:border">
-          <div className={"flex items-center justify-between gap-2 border-b border-line bg-surface-1 px-3 py-2 " + STRIPES}>
+          <div className={"flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-1 px-3 py-2 " + STRIPES}>
             <span id={`${uid}-head`} className="bg-canvas px-2 py-0.5 text-small font-title text-fg">
               {title}
             </span>

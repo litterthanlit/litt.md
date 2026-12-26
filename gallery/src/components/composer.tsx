@@ -172,7 +172,7 @@ function ChipPressBody({ name, sizeText, uploading, percent, onRemove, className
         className,
       ].join(" ")}
     >
-      <FileIcon className="shrink-0 text-fg-muted" />
+      <FileIcon className="shrink-0 text-fg-muted @max-[12rem]/files:hidden" />
       <span className="min-w-0 truncate text-caption font-normal text-fg">{name}</span>
       {uploading ? (
         <>
@@ -185,7 +185,7 @@ function ChipPressBody({ name, sizeText, uploading, percent, onRemove, className
         sizeText !== null && (
           <>
             <span className="sr-only">, </span>
-            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle">{sizeText}</span>
+            <span className="shrink-0 text-caption tabular-nums font-normal text-fg-subtle @max-[12rem]/files:sr-only">{sizeText}</span>
           </>
         )
       )}
@@ -331,7 +331,7 @@ function PressBody({ className, disabled, big, chips, label, areaId, area, tools
 
       <div data-disabled={disabled ? "" : undefined} {...drop} className={PLATE + drop.className}>
         <div className={WELL}>
-          <ul role="list" aria-label="Attached files" className={"hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
+          <ul role="list" aria-label="Attached files" className={"@container/files hidden flex-wrap has-[li]:flex has-[li]:px-2 has-[li]:pt-2 " + (coarse ? "gap-3" : "gap-2")}>
             <AnimatePresence initial={false}>{chips}</AnimatePresence>
           </ul>
 
@@ -344,7 +344,7 @@ function PressBody({ className, disabled, big, chips, label, areaId, area, tools
         </div>
 
         {/* Too narrow for the whole rail, Send wraps to its own row at the right rather than running into the tools. */}
-        <div className={"flex items-center gap-2 " + (press ? "" : "flex-wrap")}>
+        <div className={"@container/row flex items-center gap-2 " + (press ? "" : "flex-wrap")}>
           {tools && <div className={"flex min-w-0 items-center gap-2 " + (press ? "[&>button[aria-haspopup]]:min-w-0 [&>button[aria-haspopup]]:shrink" : "")}>{tools}</div>}
           <div className="min-w-0 flex-1" />
           <Button
@@ -924,7 +924,8 @@ export function ModelPicker({ models, value, onValueChange, thinking }: ModelPic
   const trigger = (
     <Button size={compact || coarse ? "md" : "sm"} variant="ghost" type="button" className={compact ? "px-2!" : undefined} aria-label={`Model: ${value}${level ? `, thinking ${level}` : ""}`}>
       {chosen?.logo}
-      <span className="matter-trim min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap">{chosen?.short ?? value}</span>
+      {/* Too narrow for the name, as at 200% text on a small phone: the logo stands for it, and the label still says it. */}
+      <span className={"matter-trim min-w-0 overflow-x-clip text-ellipsis whitespace-nowrap" + (chosen?.logo ? " @max-[12rem]/row:hidden" : "")}>{chosen?.short ?? value}</span>
       {/* A phone keeps the row for the name, the voice and Send. The level is in the menu and in the label. */}
       {level && !compact && <span className="matter-trim text-fg-muted @max-[26rem]/composer:hidden">{level}</span>}
       <ChevronDownIcon size={12} />

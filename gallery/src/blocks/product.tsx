@@ -214,7 +214,7 @@ function ProductSpread({ product = PRODUCT }: { product?: Product }) {
             {variant && <Price price={variant.price} compareAt={variant.compareAt} saving className="text-body" />}
           </header>
 
-          <div className="grid gap-6">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
             {optionsFor(product, picks).map((option) => (
               <OptionPicker
                 key={option.name}
@@ -224,7 +224,7 @@ function ProductSpread({ product = PRODUCT }: { product?: Product }) {
                 onValueChange={(value) => setPicks({ ...picks, [option.name]: value })}
               />
             ))}
-            <NumberField label="Quantity" range={{ min: 1, max: 10 }} required value={quantity} onValueChange={setQuantity} className="w-40" />
+            <NumberField label="Quantity" range={{ min: 1, max: 10 }} required value={quantity} onValueChange={setQuantity} className="w-40 max-w-full" />
           </div>
 
           <div className="grid gap-3">

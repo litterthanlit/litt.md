@@ -113,7 +113,7 @@ export type SwitchBodyProps = {
   motion: CSSProperties;
   /** The Radix root's props: id, checked, handlers, aria-describedby, name, value, required, ref. */
   root: ComponentProps<typeof SwitchPrimitive.Root> & { "data-no-drag": "" };
-  /** Where the control sits in the row's grid. */
+  /** Where the control sits in the row. */
   className: string;
 };
 
@@ -122,6 +122,12 @@ const WORDS: [string, string] = ["Off", "On"];
 
 /** How far the block crosses in Press, in px: the tray's 92, less 2px on each side, less the block's own 44. Flat and Device set their own through --sw-travel. */
 const TRAVEL = 44;
+/** --sw-travel in px. A knob sized in rem sets it in rem, so it still reaches the far side when text is larger. */
+function travelOf(el: Element) {
+  const set = getComputedStyle(el).getPropertyValue("--sw-travel");
+  const unit = set.trim().endsWith("rem") ? parseFloat(getComputedStyle(document.documentElement).fontSize) : 1;
+  return parseFloat(set) * unit || TRAVEL;
+}
 /** How far a finger moves before a press becomes a drag, in px. */
 const SLOP = 4;
 
@@ -131,7 +137,7 @@ const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:ou
    is stretched over the whole row, so the tray sits above it (z-1) and a press on the tray itself still lands on the
    button. It clips the block, so a cast never spills past its walls. */
 const tray =
-  "[--sw-travel:44px] " +
+  "[--sw-travel:2.75rem] " +
   "peer relative z-1 inline-flex h-8 w-23 shrink-0 cursor-pointer touch-pan-y items-center self-start overflow-hidden rounded-control p-0.5 " +
   "bg-tray shadow-(--tray-shade) " +
   "matter-press " +
@@ -224,7 +230,7 @@ export function Switch({
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     const scale = el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
-    const travel = parseFloat(getComputedStyle(el).getPropertyValue("--sw-travel")) || TRAVEL;
+    const travel = travelOf(el);
     const from = on ? travel : 0;
     hand.current = { id: e.pointerId, x0: e.clientX, from, at: from, scale, travel, moved: false };
   };
@@ -273,7 +279,7 @@ export function Switch({
   return (
     <div
       className={
-        "group/switch relative grid w-full select-none grid-cols-[1fr_auto] gap-x-4 py-1.5 " +
+        "group/switch relative flex w-full select-none flex-wrap items-start gap-x-4 gap-y-2 py-1.5 " +
         className
       }
     >
@@ -284,7 +290,7 @@ export function Switch({
         x={x}
         words={WORDS}
         motion={motion}
-        className=" col-start-2 row-start-1"
+        className=" order-2 ml-auto"
         root={{
           ref,
           id,
@@ -303,24 +309,27 @@ export function Switch({
           "data-no-drag": "",
         }}
       />
-      {/* The label is stretched over the whole row, so a click anywhere in it toggles the switch. */}
-      <label
-        htmlFor={id}
-        className={
-          "col-start-1 row-start-1 flex min-h-8 cursor-pointer items-center text-small font-title text-fg after:absolute after:inset-0 peer-disabled:cursor-not-allowed peer-disabled:text-fg-disabled"
-        }
-      >
-        {label}
-      </label>
-      {description && (
-        <p
-          id={descriptionId}
-          /* A disabled switch keeps its description at --fg-subtle: it is often what says why the switch is off-limits. */
-          className="col-start-1 row-start-2 text-small text-fg-subtle"
+      {/* The words never go narrower than their longest word: where that and the switch do not fit side by side, the switch takes its own line. */}
+      <div className="order-1 grow basis-0 peer-disabled:[&>label]:cursor-not-allowed peer-disabled:[&>label]:text-fg-disabled">
+        {/* The label is stretched over the whole row, so a click anywhere in it toggles the switch. */}
+        <label
+          htmlFor={id}
+          className={
+            "flex min-h-8 cursor-pointer items-center text-small font-title text-fg after:absolute after:inset-0"
+          }
         >
-          {description}
-        </p>
-      )}
+          {label}
+        </label>
+        {description && (
+          <p
+            id={descriptionId}
+            /* A disabled switch keeps its description at --fg-subtle: it is often what says why the switch is off-limits. */
+            className="text-small text-fg-subtle"
+          >
+            {description}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

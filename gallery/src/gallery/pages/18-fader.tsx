@@ -137,7 +137,7 @@ function EpisodeMix({ size = "md", autoplay = 0 }: { size?: "md" | "sm"; autopla
 
   return (
     <div className="matter-paper grid w-full max-w-md gap-4 rounded-surface bg-surface-1 p-4 pb-4.5 text-fg">
-      <div className="flex items-center justify-between gap-3 ps-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 ps-1">
         <p className="truncate text-body font-label">
           Episode 12 <span className="font-normal text-fg-muted">mix</span>
         </p>
@@ -154,7 +154,7 @@ function EpisodeMix({ size = "md", autoplay = 0 }: { size?: "md" | "sm"; autopla
           {playing ? "Pause" : "Play"}
         </Button>
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2">
         {CHANNELS.map(({ key, label }) => (
           <Fader
             key={key}

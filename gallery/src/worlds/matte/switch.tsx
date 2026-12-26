@@ -8,7 +8,7 @@ import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";
 
 const track =
-  "[--sw-travel:16px] peer relative z-1 inline-flex h-[26px] w-[42px] shrink-0 cursor-pointer touch-pan-y self-center rounded-pill " +
+  "[--sw-travel:16px] peer relative z-1 inline-flex h-[26px] w-[42px] shrink-0 cursor-pointer touch-pan-y mt-[3px] rounded-pill " +
   "[-webkit-tap-highlight-color:transparent] matter-press " +
   "disabled:cursor-not-allowed disabled:opacity-40 forced-colors:border " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";

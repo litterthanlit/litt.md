@@ -65,7 +65,7 @@ export function HomeHeadline({ world }: { world: Material }) {
           the two it sits above the line's end, so it never takes a row of its own. */}
       <div className="relative flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-lg:[&>button]:absolute max-lg:[&>button]:right-0 max-sm:[&>button]:top-4 sm:max-lg:[&>button]:-top-8">
         <h1 id="page-systems" tabIndex={-1} aria-label="Every part has a world view." className="home-headline flex flex-wrap items-center gap-x-[0.28em] gap-y-1.5 text-fg outline-none">
-          <span className="flex items-center gap-x-[0.28em]">
+          <span className="flex flex-wrap items-center gap-x-[0.28em]">
             <span>Every</span>
             <span ref={ref} data-headline-part={LINEUP[index]!.part} {...hold} onPointerDown={() => setPaused(true)} className="relative inline-flex h-14 items-center font-sans text-body tracking-normal xl:h-16">
               {Gone && (

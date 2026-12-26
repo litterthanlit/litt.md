@@ -160,7 +160,7 @@ function Row({
       </span>
       <span
         aria-hidden="true"
-        className="col-start-[bar] row-start-1 px-4 @max-[28rem]:col-start-[label] @max-[28rem]:col-end-[end] @max-[28rem]:row-start-2 @max-[28rem]:px-0 @max-[28rem]:pt-1"
+        className="col-start-[bar] row-start-1 px-4 @max-[28rem]:col-start-[label] @max-[28rem]:col-end-[end] @max-[28rem]:row-start-2 @max-[28rem]:px-0 @max-[28rem]:pt-1 @max-[12rem]:row-start-3"
       >
         <span
           data-body={rail ? "rack" : heat?.body}
@@ -180,7 +180,7 @@ function Row({
         {said && <span className="sr-only">{said}</span>}
       </span>
       {item.delta && (
-        <span className={"col-start-[delta] row-start-1 inline-flex items-center gap-1.5 pl-4 text-caption whitespace-nowrap " + TONE[tone]}>
+        <span className={"col-start-[delta] row-start-1 inline-flex items-center gap-1.5 pl-4 text-caption whitespace-nowrap @max-[12rem]:col-start-[label] @max-[12rem]:col-end-[end] @max-[12rem]:row-start-2 @max-[12rem]:justify-self-end " + TONE[tone]}>
           <span className="grid w-3 shrink-0 place-items-center">{deltaMark(item.delta, tone)}</span>
           {item.delta}
           <span className="sr-only">{TONE_WORD[tone]}</span>

@@ -156,7 +156,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # test:shards checks that each weighted suite, and test:targets, covers every route once.
+          # test:shards checks that each weighted suite, test:targets and test:text-zoom cover every route once.
           # axe on every page, light and dark, desktop and phone, six tabs at once, dealt by weight across six shards.
           - { timed: true, name: "Accessibility 1/6", run: "run_gallery_check npm run test:a11y --prefix gallery -- --shard 1/6" }
           - { timed: true, name: "Accessibility 2/6", run: "run_gallery_check npm run test:a11y --prefix gallery -- --shard 2/6" }
@@ -183,7 +183,7 @@ jobs:
               run_gallery_check npm run test:press --prefix gallery -- --self-test
           - { name: "Press 2/3", run: "run_gallery_check npm run test:press --prefix gallery -- --shard 2/3" }
           - { name: "Press 3/3", run: "run_gallery_check npm run test:press --prefix gallery -- --shard 3/3" }
-          # Pack the other suites into 11 balanced jobs (25 total in pages) so
+          # Pack the other suites into 12 balanced jobs (26 total in pages) so
           # none outruns the weighted shards. Only worlds and corners import
           # gallery dependencies (TypeScript and esbuild respectively).
           - name: Reflow and forced colors
@@ -192,10 +192,15 @@ jobs:
               run_gallery_check npm run test:reflow --prefix gallery -- --self-test
               run_gallery_check npm run test:forced-colors --prefix gallery
               run_gallery_check npm run test:forced-colors --prefix gallery -- --self-test
-          - name: Text zoom and playground
+          # Text zoom loads every page twice, at a desktop's width and a phone's, so its pages are dealt across two shards.
+          # The self-test takes no shard.
+          - name: Text zoom 1/2
             run: |
-              run_gallery_check npm run test:text-zoom --prefix gallery
+              run_gallery_check npm run test:text-zoom --prefix gallery -- --shard 1/2
               run_gallery_check npm run test:text-zoom --prefix gallery -- --self-test
+          - name: Text zoom 2/2 and playground
+            run: |
+              run_gallery_check npm run test:text-zoom --prefix gallery -- --shard 2/2
               run_gallery_check npm run test:playground --prefix gallery
               run_gallery_check npm run test:playground --prefix gallery -- --self-test
           - name: Corners

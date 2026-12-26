@@ -66,6 +66,26 @@ function pathToRaw(pathname: string): string {
 /** "#card" names a place on the page, not a page. "#flat/button" is an old route. */
 const isBareHash = (href: string) => href.startsWith("#") && !href.includes("/");
 
+/* A demo's own link, such as "#card", opens that part in the world you are in, so the code you copy stays plain. */
+function demoRoute(href: string): string | null {
+  const id = href.slice(1);
+  const [world, page] = readRoute().split("/");
+  const part = `${world}/${id}`;
+  return !document.getElementById(id) && page && WORLDS.includes(world!) && isKnownRoute(part) ? part : null;
+}
+
+/* A new tab or window is the browser's to open, and it goes by the href, where "#card" means the site's root. So the
+   link holds the part's own address for as long as the browser takes to read it. */
+function lendRoute(e: MouseEvent) {
+  const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
+  const href = link?.getAttribute("href");
+  if (!link || !href || !isBareHash(href)) return;
+  const part = demoRoute(href);
+  if (!part) return;
+  link.setAttribute("href", routeHref(part) + lookSearch(location.search));
+  window.setTimeout(() => link.setAttribute("href", href));
+}
+
 /** Parses an internal <a href> into its canonical route id, or null for external/static/in-page links. */
 export function routeFromHref(href: string | null | undefined): string | null {
   if (!href || isBareHash(href)) return null;
@@ -318,7 +338,8 @@ export function useRoute(): string {
       sync(true);
     };
     const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return lendRoute(e);
       const link = (e.target as Element | null)?.closest?.<HTMLAnchorElement>("a[href]");
       if (!link || link.target || link.hasAttribute("download")) return;
       const href = link.getAttribute("href");
@@ -328,10 +349,8 @@ export function useRoute(): string {
         const id = href.slice(1);
         const place = document.getElementById(id);
         if (place) return place.scrollIntoView();
-        /* A demo's own link, such as "#card", opens that part in the world you are in, so the code you copy stays plain. */
-        const [world, page] = readRoute().split("/");
-        const part = `${world}/${id}`;
-        if (page && WORLDS.includes(world!) && isKnownRoute(part)) navigate(part);
+        const part = demoRoute(href);
+        if (part) navigate(part);
         return;
       }
       const target = routeFromHref(href);
@@ -343,11 +362,14 @@ export function useRoute(): string {
     window.addEventListener("popstate", onPopOrHash);
     window.addEventListener("hashchange", onPopOrHash);
     document.addEventListener("click", onClick);
+    /* The middle button never clicks. */
+    document.addEventListener("auxclick", onClick);
     return () => {
       window.removeEventListener(NAV_EVENT, onNav);
       window.removeEventListener("popstate", onPopOrHash);
       window.removeEventListener("hashchange", onPopOrHash);
       document.removeEventListener("click", onClick);
+      document.removeEventListener("auxclick", onClick);
     };
   }, []);
 

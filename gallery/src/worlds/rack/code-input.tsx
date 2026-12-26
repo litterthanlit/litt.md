@@ -16,7 +16,7 @@ import type { CodeInputBodyProps } from "@/components/code-input";
 /** Rack, the cells: a light box in a line each, the current one outlined in the ink. */
 export function CodeInputRackBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
-    <div aria-hidden="true" data-body="rack" className="flex w-full gap-2">
+    <div aria-hidden="true" data-body="rack" className="flex w-full flex-wrap gap-2">
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;

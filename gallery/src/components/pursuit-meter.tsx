@@ -144,11 +144,11 @@ export function PursuitMeter({
           {/* Condition readout + 16-dash heat bar */}
           <div className="grid gap-3 px-4 py-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <div className="flex items-baseline gap-2.5">
+              <div className="flex flex-wrap items-baseline gap-x-2.5">
                 <span className="text-h1 font-title tabular-nums text-accent-text">×{level}</span>
                 <span className="text-small font-title text-fg">{LEVEL_NAMES[level]}</span>
               </div>
-              <div className="flex items-baseline gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-caption text-fg-subtle">{bountyLabel}</span>
                 <span className="text-h3 font-title tabular-nums text-fg">
                   {groupDigits(Math.max(0, shownBounty))}
@@ -197,7 +197,7 @@ export function PursuitMeter({
                 {shownUnits} {shownUnits === 1 ? "unit" : "units"} on tail
               </span>
               {interactive && (
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Button ref={downRef} size="sm" variant="secondary" disabled={level <= 1} aria-keyshortcuts="-" onClick={() => stepTo(level - 1)}>
                     Cooldown
                   </Button>
