@@ -18,6 +18,9 @@
  *   paint Canvas under its words) and HighlightText on itself and its children. A
  *   list whose highlight is hover only, beside a selection that is Highlight
  *   already, passes forcedHighlight: false.
+ * - A lens: glide.lens(children) in place of glide.highlight is a strong fill that shows the same list again, in the
+ *   colors you give it, held still while the fill travels. So words change color exactly where its edge is (Matte's
+ *   command menu). The copy is hidden from a screen reader and takes no pointer.
  * - Fun mode (motion/fun.tsx, a trial, off unless a <FunMode> is on): the highlight
  *   stretches toward the row it is going to. Its leading edge goes on fun mode's glide
  *   spring and its trailing edge follows on the slower swap spring, so it reaches out,
@@ -35,8 +38,8 @@
  * Rows are the elements marked data-glide-row, and an index is a row's position
  * in DOM order. A row marked data-disabled or aria-disabled is skipped by the pointer.
  */
-import { useCallback, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
-import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls } from "motion/react";
+import { useCallback, useMemo, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls } from "motion/react";
 import { useExit, useFun, useTransition } from "@/motion";
 
 export type GlideSource = "pointer" | "keyboard" | "touch";
@@ -79,6 +82,9 @@ export function useGlide(options: GlideOptions = {}) {
   const height = useRef(1);
   const scaleY = useTransform(() => (bottom.get() - y.get()) / height.current);
   const opacity = useMotionValue(0);
+  /* A lens's copy goes the other way, so it stands still behind the moving edge. */
+  const back = useMotionValue(0);
+  useMotionValueEvent(y, "change", (v) => back.set(-v));
   const list = useRef<HTMLElement | null>(null);
   const hl = useRef<HTMLDivElement | null>(null);
   const observer = useRef<ResizeObserver | null>(null);
@@ -99,6 +105,8 @@ export function useGlide(options: GlideOptions = {}) {
       el.style.left = `${row.offsetLeft}px`;
       el.style.width = `${row.offsetWidth}px`;
       el.style.height = `${row.offsetHeight}px`;
+      el.style.setProperty("--lens-x", `${-row.offsetLeft}px`);
+      el.style.setProperty("--lens-w", `${list.current?.clientWidth ?? 0}px`);
       runs.current.y?.stop();
       runs.current.b?.stop();
       const f = latest.current.fun;
@@ -275,7 +283,16 @@ export function useGlide(options: GlideOptions = {}) {
     />
   );
 
-  return { ref, props, highlight, setActive, hide, refresh, focusRow, release, setRing };
+  /** The highlight as a lens: a fill of its own, with the list drawn again inside it. */
+  const lens = (children: ReactNode, className = "") => (
+    <motion.div ref={hl} aria-hidden="true" data-ring="false" className={"pointer-events-none absolute top-0 left-0 z-1 overflow-hidden rounded-control forced-colors:[forced-color-adjust:none] " + className} style={{ y, opacity }}>
+      <motion.div className="absolute top-0 left-(--lens-x) w-(--lens-w)" style={{ y: back }}>
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+
+  return { ref, props, highlight, lens, setActive, hide, refresh, focusRow, release, setRing };
 }
 
 export type Glide = ReturnType<typeof useGlide>;

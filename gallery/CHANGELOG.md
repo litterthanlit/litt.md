@@ -38,6 +38,8 @@ In Matte a state is an icon and a word, titles and large numbers grow with their
 - **changed** `team`, `press-team`, `flat-team`, `device-team`, `plain-team`, `rack-team`, `heat-team`, `matte-team`: In Matte the invite dialog shows the face of the person you are inviting, and it comes along into the list.
 - **changed** `stat`, `press-stat`, `flat-stat`, `device-stat`, `plain-stat`, `rack-stat`, `heat-stat`, `matte-stat`: In Matte `RollingNumber` no longer rolls. Only the digits that differ change, where they stand, so a cart, a price or a total is quiet too. The other worlds roll as before. Nothing to change in your code.
 - **changed** `dashboard`, `press-dashboard`, `flat-dashboard`, `device-dashboard`, `plain-dashboard`, `rack-dashboard`, `heat-dashboard`, `matte-dashboard`: In Matte the week's deploys are a cover for each project, in place of seven bars. Press one and its latest three come out from behind it. New: pass `pictures`, four addresses by project id. The sample data is now `PROJECTS`, in place of `WEEK`. The other worlds look the same.
+- **changed** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: In Matte the row you are on has one ink bar, and its words and icon turn light exactly where the bar is. The other worlds look the same. Nothing to change in your code.
+- **added** `glide`, `press-glide`, `flat-glide`, `device-glide`, `plain-glide`, `rack-glide`, `heat-glide`, `matte-glide`: `lens`, the highlight as a fill with the list drawn again inside it, so words change color exactly at its edge. `highlight` is as before.
 
 ## 2027-03-23 · Enter closes a Select
 
