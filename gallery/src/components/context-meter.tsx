@@ -2,7 +2,7 @@
  * ContextMeter: how full the context window is, and what filled it (skills/matter-ui/taste/anatomies.md, Context meter).
  * The loud thing is the percent.
  *
- * - Matte, worlds/matte/context-meter.tsx: a white card with the percent, one low bar in up to four steps of blue and each
+ * - Matte, worlds/matte/context-meter.tsx: a white card with the percent, one low bar in up to four colours and each
  *   part's name with its share. Point at a part and the figure becomes its share.
  * - Depth: the percent is the one figure ("62% of context"), with the parts in grey words
  *   under it, in the order you pass them ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would

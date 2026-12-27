@@ -52,7 +52,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
 - Rack draws the parts as the Breakdown's row of coloured clips, with a colour square and a share beside each name.
-- Matte draws the parts as one low bar in steps of one blue, and names each part under it with its amount. Pointing at a part turns the figure into its share.
+- Matte draws the parts as one low bar in up to four data colours, and names each part under it with its amount. Pointing at a part turns the figure into its share.
 - Depth draws a glass ring with a list that adds up to its total.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.

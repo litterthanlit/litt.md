@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   summary:
     "What a plan has spent, as one small object: the month's spend as the one loud figure, a grey line that says in words how it changed since last month, one line chart of the month, and under a hairline three quiet facts (runs, tokens, when it resets). It takes each world's material. For an agent, its allowance is one small card of its own.",
   summaryByWorld: {
-    matte: "What a plan has spent as one number on white paper, how it compares in grey words, and one low bar in steps of blue, with each thing it went on and its amount under it. Point at a part, touch it or arrow to it, and the number becomes that part. An agent's allowance is the same card: what is left of the limit that runs out first, when it is full again, and what used the rest.",
+    matte: "What a plan has spent as one number on white paper, how it compares in grey words, and one low bar in color, with each thing it went on and its amount under it. Point at a part, touch it or arrow to it, and the number becomes that part. An agent's allowance is the same card: what is left of the limit that runs out first, when it is full again, and what used the rest.",
   },
   tiers: [],
   block: "usage",
@@ -116,7 +116,7 @@ export default function UsagePage() {
         title="Near the limit"
         tier="expressive"
         code="NearLimitDemo"
-        caption={matte ? "A yellow triangle stands before the words, and the words carry it: 6% left, and when there is more. The parts stay blue, so you still see what used it. At nothing left it says Full and the triangle is red." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
+        caption={matte ? "A yellow triangle stands before the words, and the words carry it: 6% left, and when there is more. The parts keep their colors, so you still see what used it. At nothing left it says Full and the triangle is red." : "At 90% and up, the figure and bar switch to the danger color while the reset countdown stays calm beside it."}
       >
         <NearLimitDemo />
       </Stage>

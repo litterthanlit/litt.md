@@ -2,7 +2,7 @@
  * Usage, the Matte body: the money, how it compares, and what it went on. Allowance is the same card for a limit: what is
  * left, when it is full again, and what used the rest.
  *
- * - One figure on white paper over the low bar in steps of one blue, each part named with its amount (SplitBar,
+ * - One figure on white paper over the low bar in colour, each part named with its amount (SplitBar,
  *   worlds/matte/context-meter.tsx). Point at a part or
  *   its name, touch it, or arrow to it, and the figure becomes that part's, its name in place of the grey words. Leave, or
  *   press Escape, and it is the whole again.

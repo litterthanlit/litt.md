@@ -12,7 +12,7 @@
  *   can say the share: `(value, total) => \`${value} GB\``. The default is the share as a whole percent.
  * - There is no donut, no hover state and no entrance: the bar is there on the first frame.
  * - Rest: the bar and its legend.
- * - Matte draws Other in grey, and pointing at the bar, dragging on it or arrowing
+ * - Matte paints the parts in the data colours in order instead, Other in grey, and pointing at the bar, dragging on it or arrowing
  *   along it says a part and its share (worlds/matte/tooltip.tsx).
  * - Forced colors gives each part a border, so the parts stay apart.
  * - Accessibility: the group is named by the label. The bar is hidden from screen readers because the legend, a list,
@@ -68,8 +68,8 @@ const SHADES = [100, 72, 52, 36, 22];
 const HEAT_SHADES = [100, 80, 68, 58, 48];
 const shade = (base: string, shades: number[], step: number) => `color-mix(in oklab, ${base} ${shades[Math.min(step, shades.length - 1)]}%, transparent)`;
 
-/** Matte's parts are shades of the one data colour too, and Other is grey. */
-const MATTE_SHADES = [100, 76, 60, 46];
+/** Matte's parts take the data colours in order, not shades of one; Other stays grey. */
+const HUES = ["var(--data-sky)", "var(--data-violet)", "var(--data-bubblegum)", "var(--data-amber)"];
 const OTHER_GREY = "color-mix(in oklab, var(--fg) 45%, transparent)";
 
 const percent = (value: number, total: number) => `${Math.round((value / total) * 100)}%`;
@@ -97,7 +97,7 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
   const fmt = (v: number) => (format ? format(v, total) : percent(v, total));
   const top = shown[0]!;
   const matte = byWorld<Reading | null>(material, { press: null, matte: { Reader: PointReader, points: partPoints } });
-  const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : shade(base, MATTE_SHADES, i)) : shade(base, shades, p.name === OTHER ? shades.length - 1 : i));
+  const paint = (p: DistributionPart, i: number) => (matte ? (p.name === OTHER ? OTHER_GREY : HUES[i]!) : shade(base, shades, p.name === OTHER ? shades.length - 1 : i));
   const bar = (
     <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-control">
       {shown.map((p, i) => (

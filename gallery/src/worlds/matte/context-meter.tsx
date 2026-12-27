@@ -1,7 +1,7 @@
 /**
  * ContextMeter, the Matte body: how full the window is, and what filled it, on one white card.
  *
- * - The percent is the one figure. Under it is the low bar in steps of one blue, its parts named with their share
+ * - The percent is the one figure. Under it is the low bar in up to four colours, its parts named with their share
  *   (SplitBar, below): point at a part and the figure becomes that part's share, its name in place of the grey words.
  * - Past 90% the yellow triangle and "Nearly full" stand at the top, and, with `onCompact`, "Sum it up" under the parts
  *   calls it. They take Compact's place, so the card asks once.
@@ -89,23 +89,18 @@ export const PIECE = "min-w-1.5 basis-0 rounded-[calc(var(--radius-control)-8px)
 /** The part of the bar nothing fills yet. */
 export const IDLE_PIECE = "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]";
 
-/** The one data blue in four steps, biggest first. The steps are Distribution's. */
-const SHADES = [
-  "bg-data-blue",
-  "bg-[color-mix(in_oklab,var(--data-blue)_76%,transparent)]",
-  "bg-[color-mix(in_oklab,var(--data-blue)_60%,transparent)]",
-  "bg-[color-mix(in_oklab,var(--data-blue)_46%,transparent)]",
-];
+/** The four hues, always in this order. */
+const HUES = ["bg-data-sky", "bg-data-violet", "bg-data-bubblegum", "bg-data-amber"];
 
 /** At most four parts: past that the fourth is Other, the rest of them together, with one of yours already called that. */
 export function foldParts<T extends { name: string; weight: number }>(parts: T[]): { name: string; weight: number; folded?: boolean }[] {
-  if (parts.length <= SHADES.length) return parts;
-  const own = parts.filter((p) => p.name !== "Other").slice(0, SHADES.length - 1);
+  if (parts.length <= HUES.length) return parts;
+  const own = parts.filter((p) => p.name !== "Other").slice(0, HUES.length - 1);
   return [...own, { name: "Other", weight: parts.filter((p) => !own.includes(p)).reduce((sum, p) => sum + p.weight, 0), folded: true }];
 }
 
 /**
- * SplitBar: Matte's one way to show what a whole is made of: a low bar in up to four steps of one blue and the parts'
+ * SplitBar: Matte's one way to show what a whole is made of: a low bar in up to four colours and the parts'
  * names with their amounts, under a number the card draws itself. ContextMeter, Usage and Allowance share it.
  *
  * - `fill` paints the bar one colour instead, for a bar of one part at its limit.
@@ -168,7 +163,7 @@ export function SplitBar({ label, parts, rest = 0, fill, on, onPick }: { label: 
                 key={i}
                 data-off={on === null || on === i ? undefined : ""}
                 style={{ flexGrow: part.weight }}
-                className={PIECE + " relative after:absolute after:inset-x-0 after:-inset-y-2 [-webkit-tap-highlight-color:transparent] forced-colors:bg-[CanvasText] " + (fill ?? SHADES[i]) + " data-off:opacity-25"}
+                className={PIECE + " relative after:absolute after:inset-x-0 after:-inset-y-2 [-webkit-tap-highlight-color:transparent] forced-colors:bg-[CanvasText] " + (fill ?? HUES[i]) + " data-off:opacity-25"}
                 {...touch(i)}
               />
             ),
@@ -188,7 +183,7 @@ export function SplitBar({ label, parts, rest = 0, fill, on, onPick }: { label: 
           className={
             "m-0 min-w-0 list-none rounded-control p-0 text-small focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus " +
             /* Four go two by two where there is room. Fewer fit on one line. */
-            (parts.length === SHADES.length ? "grid grid-cols-1 gap-x-8 @min-[19rem]:grid-cols-2" : "flex flex-wrap gap-x-5")
+            (parts.length === HUES.length ? "grid grid-cols-1 gap-x-8 @min-[19rem]:grid-cols-2" : "flex flex-wrap gap-x-5")
           }
         >
           {parts.map((part, i) => (
@@ -200,12 +195,12 @@ export function SplitBar({ label, parts, rest = 0, fill, on, onPick }: { label: 
               className="flex min-h-7 min-w-0 cursor-default items-center gap-2 [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-11"
               {...touch(i)}
             >
-              <span aria-hidden="true" className={"size-2 shrink-0 rounded-[calc(var(--radius-control)-8px)] forced-colors:hidden " + (fill ?? SHADES[i])} />
+              <span aria-hidden="true" className={"size-2 shrink-0 rounded-[calc(var(--radius-control)-8px)] forced-colors:hidden " + (fill ?? HUES[i])} />
               <span className="min-w-0 break-words text-fg-muted">
                 {part.name}
                 <span className="sr-only">, </span>
               </span>
-              <span className={"tabular-nums text-fg " + (parts.length === SHADES.length ? "ms-auto" : "")}>{part.said}</span>
+              <span className={"tabular-nums text-fg " + (parts.length === HUES.length ? "ms-auto" : "")}>{part.said}</span>
             </li>
           ))}
         </ul>

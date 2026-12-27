@@ -17,7 +17,7 @@ export const meta: PageMeta = {
   summaryByWorld: {
     rack: "How full the context window is, and what filled it. The percent is the one figure, over a row of clips with a colour for each part, and each name stands beside its colour's square. Past 90% it says Nearly full beside an amber triangle.",
     matte:
-      "How full the context window is, and what filled it. The percent is the one figure, over one low bar in steps of blue, with each part's name and share under it. Past 90% it says Nearly full beside an amber triangle.",
+      "How full the context window is, and what filled it. The percent is the one figure, over one low bar in color, with each part's name and share under it. Past 90% it says Nearly full beside an amber triangle.",
   },
   tiers: ["instant"],
   mechanism:
@@ -51,7 +51,7 @@ export const docs: PageDocs = {
   a11yByWorld: {
     matte: [
       "The names are a list with one Tab stop, and each is read with its share (\"Files, 34%\"). The bar says the same again, so it is hidden from screen readers.",
-      "Every shade stands beside its name and share. In forced colors the bar is drawn in the text color, with a gap between the parts.",
+      "Every color stands beside its name and share. In forced colors the bar is drawn in the text color, with a gap between the parts.",
       "On a finger a name is 44px tall, and a part you touch stays up until you touch somewhere else.",
     ],
   },
