@@ -2,7 +2,8 @@
  * Change: how a word or a number becomes the next one. Matte's parts use it for the one moment each of them has.
  *
  * - `Roll` changes words in place: the old ones leave upward and the new ones come from under the line.
- * - `QuietNumber` changes only the digits that differ, where they stand: the old one goes soft as the new one sharpens.
+ * - `Swap` changes a mark or a short word where it stands: the old one goes soft as the new one sharpens.
+ * - `QuietNumber` does the same to only the digits that differ.
  * - `useChange` is the transition both take: a tier's own, or none after a key, because a key's change is drawn at once.
  *
  * Reduced motion shows the new words and digits at once. A screen reader hears only the new ones, once.
@@ -49,15 +50,39 @@ export function Roll({ id, children, className = "" }: { id?: string | number; c
 const SOFT = "blur(4px)";
 const SHARP = "blur(0px)";
 
+/** What Swap and QuietNumber take: soft, then sharp, or at once after a key. */
+function useSoft() {
+  const { swapIn, swapOut } = useMatteMotion();
+  const byKey = lastInput() === "keyboard";
+  const enter = byKey ? AT_ONCE : swapIn;
+  const exit = byKey ? AT_ONCE : swapOut;
+  return {
+    initial: { opacity: 0, filter: SOFT },
+    animate: { opacity: 1, filter: SHARP, transition: enter },
+    exit: { opacity: 0, filter: SOFT, transition: exit },
+  };
+}
+
+/** A mark or a short word that becomes another where it stands. A new `id` (the word itself, when it is text) brings the next one. */
+export function Swap({ id, children, className = "" }: { id?: string | number; children: ReactNode; className?: string }) {
+  const soft = useSoft();
+  return (
+    <span className={"inline-grid " + className}>
+      <AnimatePresence initial={false}>
+        <motion.span key={id ?? String(children)} className="col-start-1 row-start-1" {...soft}>
+          <Words>{children}</Words>
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
 /**
  * A number whose changed digits go soft and come back sharp where they stand: "$1,284", "94%". The digits that are the same
  * hold still, and nothing travels, so it can change often. `said` is what a screen reader hears when it is not the same.
  */
 export function QuietNumber({ value, said = value }: { value: string; said?: string }) {
-  const { swapIn, swapOut } = useMatteMotion();
-  const byKey = lastInput() === "keyboard";
-  const enter = byKey ? AT_ONCE : swapIn;
-  const exit = byKey ? AT_ONCE : swapOut;
+  const soft = useSoft();
   const chars = [...value];
   return (
     <>
@@ -67,13 +92,7 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
           /* Places count from the end, so the ones keep theirs when a thousand arrives. */
           <span key={chars.length - i} className="inline-grid">
             <AnimatePresence initial={false}>
-              <motion.span
-                key={c}
-                className="col-start-1 row-start-1"
-                initial={{ opacity: 0, filter: SOFT }}
-                animate={{ opacity: 1, filter: SHARP, transition: enter }}
-                exit={{ opacity: 0, filter: SOFT, transition: exit }}
-              >
+              <motion.span key={c} className="col-start-1 row-start-1" {...soft}>
                 {c}
               </motion.span>
             </AnimatePresence>

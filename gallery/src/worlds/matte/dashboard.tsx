@@ -4,36 +4,39 @@
  * - The card that needs you is there only while something is wrong. "See why" opens the reason where it stands and
  *   becomes "Try again"; while the build runs its row says Building, and once it is live the card goes, focus moves to
  *   "Latest" and the news is said once.
- * - One number: this week's deploys, over a cover for each project they went to. Press a cover and it goes to the first
- *   place while its latest three come out from behind it; the others step back, and the figure is that project's own. Press
- *   it again, All projects or Escape and everything goes back where it was. The figure is counted from PROJECTS.
+ * - One number: this week's deploys, over one block for each of them, in its project's color. By day and By project stand
+ *   the same blocks in other places, so they walk there and none comes or goes. Point at a day or a project, arrow to it or
+ *   touch it: its count takes the figure's place and the other blocks step back. All of it is counted from PROJECTS.
  * - Latest: rows on the ground, with space between them and no lines.
  *
- * The covers are the one thing that moves (`move`, motion/deal.ts); after a key, and with reduced motion, they are there at
- * once. Replace the data at the top with yours, and pass your pictures by project id: without them each has a drawn cover.
+ * The blocks are the one thing that moves (`move`, motion/deal.ts); after a key, and with reduced motion, they are there at
+ * once. Replace the data at the top with yours.
  */
 import type { DashboardProps } from "@/blocks/dashboard";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { motion } from "motion/react";
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
-import { ProjectCover, type CoverName } from "@/components/list-cover";
+import { Segmented } from "@/components/segmented";
 import { Tag } from "@/components/tag";
 import { ArrowDownIcon, ArrowUpIcon, type StatusTone } from "@/components/icons";
 import { AT_ONCE, lastInput } from "@/motion";
 import { QuietNumber } from "@/motion/change";
 import { useMatteMotion } from "@/motion/deal";
 
-type Shot = { name: string; when: string };
-type Shipped = { id: string; name: string; deploys: number; latest: [Shot, Shot, Shot]; covers: [CoverName, CoverName, CoverName, CoverName] };
+/** The last seven days, oldest first. The last one is today. */
+const DAYS = [["Friday", "Fri"], ["Saturday", "Sat"], ["Sunday", "Sun"], ["Monday", "Mon"], ["Tuesday", "Tue"], ["Wednesday", "Wed"], ["Thursday", "Thu"]] as const;
+const TODAY = DAYS.length - 1;
 
-/** This week's deploys by project, most first: how many, and the latest three. */
-const PROJECTS: Shipped[] = [
-  { id: "halo", name: "Halo site", deploys: 14, latest: [{ name: "Night mode", when: "Today" }, { name: "Journal", when: "Tuesday" }, { name: "New home page", when: "Friday" }], covers: ["landing", "dashboard", "type", "motion"] },
-  { id: "northwind", name: "Northwind", deploys: 11, latest: [{ name: "Field notes", when: "Today" }, { name: "Brand guide", when: "Wednesday" }, { name: "Seed catalog", when: "Tuesday" }], covers: ["identity", "template", "landing", "system"] },
-  { id: "atlas", name: "Atlas portfolio", deploys: 8, latest: [{ name: "Dusk series", when: "Wednesday" }, { name: "Drawings", when: "Tuesday" }, { name: "About Ines", when: "Sunday" }], covers: ["template", "motion", "identity", "type"] },
-  { id: "lumen", name: "Lumen docs", deploys: 5, latest: [{ name: "Dark pages", when: "Today" }, { name: "Search", when: "Wednesday" }, { name: "Install guide", when: "Monday" }], covers: ["type", "system", "refresh", "landing"] },
+type Project = { id: string; name: string; fill: string; days: number[] };
+
+/** This week's deploys by project, most first: its color, and how many on each of the seven days. */
+const PROJECTS: Project[] = [
+  { id: "halo", name: "Halo site", fill: "bg-data-sky", days: [4, 1, 0, 2, 3, 2, 2] },
+  { id: "northwind", name: "Northwind", fill: "bg-data-violet", days: [3, 0, 0, 2, 3, 2, 1] },
+  { id: "atlas", name: "Atlas portfolio", fill: "bg-data-bubblegum", days: [1, 2, 1, 1, 1, 2, 0] },
+  { id: "lumen", name: "Lumen docs", fill: "bg-data-amber", days: [1, 0, 0, 1, 1, 1, 1] },
 ];
 const LAST_WEEK = 34;
 
@@ -67,7 +70,7 @@ function against(now: number, then: number) {
 }
 const deploys = (n: number) => (n === 1 ? "deploy" : "deploys");
 
-export function DashboardMatteBody({ label = "Studio", viewportHeight, pictures, className = "" }: DashboardProps) {
+export function DashboardMatteBody({ label = "Studio", viewportHeight, className = "" }: DashboardProps) {
   /* "wrong" and "why" are the card shut and open; "building" is the second try; "live" is all well. */
   const [fix, setFix] = useState<"wrong" | "why" | "building" | "live">("wrong");
   const [said, setSaid] = useState("");
@@ -90,7 +93,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, pictures,
   }, [fix]);
 
   /* The second try, once live, is one more deploy of its project. */
-  const projects = fix === "live" ? PROJECTS.map((p) => (p.id === FAILED.id ? { ...p, deploys: p.deploys + 1 } : p)) : PROJECTS;
+  const projects = fix === "live" ? PROJECTS.map((p) => (p.id === FAILED.id ? { ...p, days: p.days.map((n, day) => (day === TODAY ? n + 1 : n)) } : p)) : PROJECTS;
   const rows = fix === "building" || fix === "live" ? [{ project: FAILED.project, state: fix === "live" ? "Live" : "Building", when: "just now" }, ...LATEST] : LATEST;
 
   const press = () => {
@@ -158,7 +161,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, pictures,
           </div>
         )}
 
-        <Deploys label={label} projects={projects} pictures={pictures} />
+        <Deploys label={label} projects={projects} />
 
         <div className="min-w-0 px-2 pt-2 @min-[28rem]:px-6 @min-[28rem]:pt-4 @min-[36rem]:px-8">
           <Heading level={2} className="pb-2 text-small font-normal text-fg-muted">
@@ -183,159 +186,228 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, pictures,
   );
 }
 
-/** Where everything is while a project is open: its place in the list, and how far each place is from the first, in px. */
-type Open = { at: number; places: { x: number; y: number }[] };
+type By = "day" | "project";
+type Block = { id: string; fill: string; project: number; day: number; up: number; along: number };
 
-/** The week's card: the big figure, what it counts, and a cover for each project with its latest three behind it. */
-function Deploys({ label, projects, pictures }: { label: string; projects: Shipped[]; pictures: DashboardProps["pictures"] }) {
-  const { move, menuIn, menuOut, after } = useMatteMotion();
-  const [open, setOpen] = useState<Open | null>(null);
-  /* The one that was open last stays over the others until it is back. */
-  const [last, setLast] = useState<number | null>(null);
-  const [byKey, setByKey] = useState(false);
-  const list = useRef<HTMLUListElement>(null);
-  const covers = useRef<(HTMLButtonElement | null)[]>([]);
+/** One block for each deploy: which project and day it is, and its place in each of the two stacks. */
+function blocksOf(projects: Project[]): Block[] {
+  const inDay = DAYS.map(() => 0);
+  return projects.flatMap((p, project) => {
+    let along = 0;
+    return p.days.flatMap((n, day) => Array.from({ length: n }, (_, k) => ({ id: `${p.id}-${day}-${k}`, fill: p.fill, project, day, up: inDay[day]!++, along: along++ })));
+  });
+}
+const most = (counts: number[]) => Math.max(1, ...counts);
 
-  const total = projects.reduce((sum, p) => sum + p.deploys, 0);
-  const on = open === null ? null : projects[open.at]!;
-  const places = () => [...list.current!.children].map((el) => ({ x: (el as HTMLElement).offsetLeft, y: (el as HTMLElement).offsetTop }));
-  const toggle = (at: number | null) => {
-    const key = lastInput() === "keyboard";
-    setByKey(key);
-    if (at === null) return setOpen(null);
-    setLast(at);
-    setOpen({ at, places: places() });
-  };
-  const close = () => {
-    if (open) covers.current[open.at]?.focus({ preventScroll: true });
-    toggle(null);
-  };
+/** A block's height, the gap to the next and its widest, in px. A row's name stands NAME above its blocks. */
+const BLOCK = 16;
+const GAP = 3;
+const WIDEST = 40;
+const NAME = 6;
+const CORNER = 4;
+const BETWEEN = 16;
 
-  /* The places move when the card is resized, so an open project measures them again, and is there at once. */
-  useEffect(() => {
-    if (!open || !list.current) return;
-    let width = list.current.clientWidth;
-    const watch = new ResizeObserver(() => {
-      if (!list.current || list.current.clientWidth === width) return;
-      width = list.current.clientWidth;
-      setByKey(true);
-      setOpen((was) => was && { ...was, places: places() });
-    });
-    watch.observe(list.current);
+/** The week's card: the big figure, what it counts, and its blocks by day or by project. */
+function Deploys({ label, projects }: { label: string; projects: Project[] }) {
+  const { move, menuIn, after } = useMatteMotion();
+  const [by, setBy] = useState<By>("day");
+  /* The day or project being looked at, or null for the whole week. */
+  const [on, setOn] = useState<number | null>(null);
+  const [stop, setStop] = useState(TODAY);
+  /* The room the blocks have, and how tall a line of small text is, so the drawing follows the reader's text size. */
+  const [room, setRoom] = useState({ width: 0, line: 18 });
+  const [still, setStill] = useState(true);
+  const group = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useLayoutEffect(() => {
+    const box = group.current!;
+    const measure = () => {
+      setStill(true); // a card that is resized does not walk
+      setRoom({ width: box.clientWidth, line: line.current!.offsetHeight });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    watch.observe(line.current!);
     return () => watch.disconnect();
-  }, [open]);
+  }, []);
 
-  const go = byKey ? AT_ONCE : move;
-  const leave = byKey ? AT_ONCE : menuOut;
-  const comeBack = byKey ? AT_ONCE : after(menuIn, LANDING);
-  const afterMove = byKey ? AT_ONCE : after(AT_ONCE, MOVED);
-  const words = byKey ? AT_ONCE : after(menuIn, LANDING);
+  /* A finger leaves its day up until it touches somewhere else. */
+  useEffect(() => {
+    if (on === null) return;
+    const away = (e: PointerEvent) => {
+      if (!group.current?.contains(e.target as Node)) setOn(null);
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, [on]);
+
+  const blocks = blocksOf(projects);
+  const perDay = DAYS.map((_, day) => blocks.filter((b) => b.day === day).length);
+  const perProject = projects.map((_, project) => blocks.filter((b) => b.project === project).length);
+  const counts = by === "day" ? perDay : perProject;
+  const total = blocks.length;
+  const count = on === null ? total : counts[on]!;
+  const when = (day: number) => (day === TODAY ? "today" : `on ${DAYS[day]![0]}`);
+  const words = `${deploys(count)} ${on === null ? "this week" : by === "day" ? when(on) : `of ${projects[on]!.name}`}`;
+
+  /* Both ways take the taller one's height, so nothing under the card moves when they change. */
+  const column = room.width / DAYS.length;
+  const width = Math.min(WIDEST, room.width / most(perProject) - GAP);
+  const row = room.line + NAME + BLOCK + BETWEEN;
+  const tall = Math.max(most(perDay) * (BLOCK + GAP) + 12 + room.line, projects.length * row - BETWEEN);
+  const place = (b: Block) =>
+    by === "day"
+      ? { x: b.day * column + (column - width) / 2, y: tall - room.line - 12 - BLOCK - b.up * (BLOCK + GAP) }
+      : { x: b.along * (width + GAP), y: b.project * row + room.line + NAME };
+  /* Seven names side by side need about two and a half lines' width each. With less they are one letter. */
+  const short = column < room.line * 2.1;
+
+  const change = (next: By) => {
+    setOn(null);
+    setStop(next === "day" ? TODAY : 0);
+    setStill(lastInput() === "keyboard");
+    setBy(next);
+  };
+  /* The one wearing the keyboard's ring keeps its count when a pointer passes over the others. */
+  const ringed = () => {
+    const at = buttons.current.findIndex((b) => b?.matches(":focus-visible"));
+    return at < 0 ? null : at;
+  };
+  /* A finger scrubs: the pointer stays with the button first touched, so ask what is under it. */
+  const scrub = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "touch" || !e.buttons) return;
+    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-at]");
+    if (under && group.current?.contains(under)) setOn(Number(under.dataset.at));
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "Escape" && on !== null) {
+      e.stopPropagation();
+      return setOn(null);
+    }
+    const at = buttons.current.findIndex((b) => b && b === document.activeElement);
+    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: counts.length - 1 }[e.key];
+    if (at < 0 || to === undefined) return;
+    e.preventDefault();
+    buttons.current[Math.max(0, Math.min(counts.length - 1, to))]?.focus();
+  };
 
   return (
-    <div
-      role="group"
-      aria-label={`${label} deploys this week`}
-      className="matter-paper @container rounded-surface"
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !open) return;
-        e.stopPropagation();
-        close();
-      }}
-    >
+    <div className="matter-paper @container rounded-surface">
       <div className="grid grid-cols-1 gap-8 p-6 @min-[36rem]:p-8">
-        <div className="relative">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-5">
           <p className="grid min-w-0 gap-1">
             <span className="text-figure-lg text-[length:var(--matte-figure-lg-size)]! leading-[1.1]! tabular-nums text-fg">
-              <QuietNumber value={String(on ? on.deploys : total)} />
+              <QuietNumber value={String(count)} />
             </span>
-            <span className="text-body text-fg [overflow-wrap:anywhere]">{on ? `${deploys(on.deploys)} of ${on.name}` : `${deploys(total)} this week`}</span>
+            <span className="text-body text-fg [overflow-wrap:anywhere]">{words}</span>
             {/* More deploys is the good way here. */}
-            <span className="flex items-center gap-1.5 text-small text-fg-muted">
-              {on ? null : total > LAST_WEEK ? <ArrowUpIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" /> : total < LAST_WEEK ? <ArrowDownIcon size={14} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
-              {on ? "The latest three" : against(total, LAST_WEEK)}
+            <span className={"flex items-center gap-1.5 text-small text-fg-muted " + (on === null ? "" : "invisible")}>
+              {total > LAST_WEEK ? <ArrowUpIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" /> : total < LAST_WEEK ? <ArrowDownIcon size={14} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
+              {against(total, LAST_WEEK)}
             </span>
           </p>
-          {/* Beside the figure, so the words under it have the whole line. */}
-          <button
-            type="button"
-            onClick={close}
-            className={"matter-press matter-target absolute end-0 -top-2 min-h-11 cursor-pointer rounded-control text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " + (on ? "" : "invisible")}
-          >
-            All projects
-          </button>
+          <Segmented
+            label="Group the deploys"
+            value={by}
+            onValueChange={change}
+            options={[
+              { value: "day", label: "By day" },
+              { value: "project", label: "By project" },
+            ]}
+          />
         </div>
 
-        <ul ref={list} className="relative grid grid-cols-2 gap-x-3 gap-y-5 @min-[36rem]:grid-cols-4 @min-[36rem]:gap-x-4">
-          {projects.map((p, i) => {
-            const mine = open?.at === i;
-            const away = !!open && !mine;
-            const to = (place: number) => (mine ? { x: open.places[place]!.x - open.places[i]!.x, y: open.places[place]!.y - open.places[i]!.y } : { x: 0, y: 0 });
-            const coverMove = { ...go, opacity: away ? leave : comeBack };
-            const shotFade = { opacity: away || open ? AT_ONCE : afterMove };
-            const caption = mine ? words : leave;
-            return (
-              <li key={p.id} inert={away} className={"group/cover relative min-w-0 " + (mine ? "z-2" : last === i ? "z-1" : "")}>
-                <motion.div initial={false} animate={{ ...to(0), opacity: away ? 0 : 1 }} transition={coverMove} className="relative z-4">
-                  <button
-                    ref={(el) => {
-                      covers.current[i] = el;
-                    }}
-                    type="button"
-                    aria-expanded={mine}
-                    aria-label={`${p.name}, ${p.deploys} ${deploys(p.deploys)}`}
-                    onClick={() => toggle(mine ? null : i)}
-                    className="block w-full cursor-pointer rounded-control text-start [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-                  >
-                    <Picture src={pictures?.[p.id]?.[0]} cover={p.covers[0]} />
-                    <span className="mt-2.5 block truncate text-body text-fg">{p.name}</span>
-                    <span className="block text-small text-fg-muted tabular-nums">
-                      <QuietNumber value={String(p.deploys)} /> {deploys(p.deploys)}
-                    </span>
-                  </button>
-                </motion.div>
-                <ul aria-label={`Latest of ${p.name}`} aria-hidden={mine ? undefined : true}>
-                  {p.latest.map((shot, n) => {
-                    const shotMove = { ...(mine && !byKey ? after(go, n * STAGGER) : go), ...shotFade };
-                    return (
-                      <motion.li
-                        key={shot.name}
-                        initial={false}
-                        animate={{ ...to(n + 1), scale: mine ? 1 : 0.94, opacity: away ? 0 : 1 }}
-                        transition={shotMove}
-                        style={{ zIndex: 3 - n }}
-                        className="pointer-events-none absolute inset-x-0 top-0 origin-[50%_30%]"
-                      >
-                        {/* Pointed at, a cover lets the first of them show, so you know they are there. */}
-                        <span className={"block transition-[translate] duration-(--matte-dur-panel) ease-matter motion-reduce:transition-none " + (n === 0 && !open ? "[@media(hover:hover)]:group-hover/cover:translate-x-3" : "")}>
-                          <Picture src={pictures?.[p.id]?.[n + 1]} cover={p.covers[n + 1]!} />
-                        </span>
-                        <motion.span initial={false} animate={{ opacity: mine ? 1 : 0 }} transition={caption} className="mt-2.5 block">
-                          <span className="block truncate text-body text-fg">{shot.name}</span>
-                          <span className="block text-small text-fg-muted">{shot.when}</span>
-                        </motion.span>
-                      </motion.li>
-                    );
-                  })}
-                </ul>
-              </li>
-            );
-          })}
+        <div className="relative">
+          <span ref={line} aria-hidden="true" className="invisible absolute text-small">Fri</span>
+          <div
+            ref={group}
+            role="group"
+            aria-label={`${label} deploys by ${by}`}
+            onKeyDown={onKeyDown}
+            /* Pressing another one moves focus there: that one is already up. */
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) setOn(null);
+            }}
+            onPointerMove={scrub}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "touch") setOn(ringed());
+            }}
+            className={"grid touch-pan-y select-none " + (by === "day" ? "grid-cols-7" : "grid-cols-1")}
+            style={{ height: tall, rowGap: by === "day" ? 0 : BETWEEN }}
+          >
+            {counts.map((n, i) => (
+              <button
+                key={by + i}
+                ref={(el) => {
+                  buttons.current[i] = el;
+                }}
+                type="button"
+                data-at={i}
+                tabIndex={i === Math.min(stop, counts.length - 1) ? 0 : -1}
+                aria-label={`${n} ${deploys(n)} ${by === "day" ? when(i) : `of ${projects[i]!.name}`}`}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "touch") setOn(i);
+                }}
+                onPointerDown={(e) => {
+                  if (e.pointerType === "touch") setOn((was) => (was === i ? null : i));
+                }}
+                onFocus={(e) => {
+                  setStop(i);
+                  if (e.currentTarget.matches(":focus-visible")) setOn(i);
+                }}
+                className={
+                  "flex min-w-0 rounded-control text-small [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+                  (by === "day" ? "items-end justify-center" : "items-start justify-between gap-3") +
+                  (on === i || (by === "day" && i === TODAY) ? " text-fg" : " text-fg-muted")
+                }
+              >
+                <span aria-hidden="true" className="whitespace-nowrap">{by === "project" ? projects[i]!.name : ((name) => (short ? name[0] : name))(i === TODAY ? "Today" : DAYS[i]![1])}</span>
+                {by === "project" && (
+                  <span aria-hidden="true" className="tabular-nums">
+                    <QuietNumber value={String(n)} />
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          {room.width > 0 && (
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              {blocks.map((b, n) => {
+                const off = on !== null && (by === "day" ? b.day : b.project) !== on;
+                const walk = still ? AT_ONCE : after(move, n * STAGGER);
+                const go = { ...walk, opacity: menuIn };
+                return (
+                  <motion.span
+                    key={b.id}
+                    initial={{ ...place(b), opacity: 0 }}
+                    animate={{ ...place(b), opacity: off ? 0.25 : 1 }}
+                    transition={go}
+                    style={{ width, height: BLOCK, borderRadius: CORNER }}
+                    className={"absolute top-0 left-0 forced-colors:border " + b.fill}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* By project each row says its own name. The list keeps its room, so the card keeps its height. */}
+        <ul className={"-mt-2 flex flex-wrap gap-x-5 gap-y-1 text-small text-fg-muted " + (by === "project" ? "invisible" : "")}>
+          {projects.map((p) => (
+            <li key={p.id} className="flex items-center gap-2">
+              <span aria-hidden="true" className={"size-2.5 forced-colors:border " + p.fill} style={{ borderRadius: CORNER - 1 }} />
+              {p.name}
+            </li>
+          ))}
         </ul>
       </div>
     </div>
   );
 }
 
-/** In ms: the pause between two pictures setting out, when they are nearly there, and when they are. */
-const STAGGER = 24;
-const LANDING = 420;
-const MOVED = 700;
-
-/** A deploy's picture: yours, or a drawn cover. The words beside it say what it is, so it has no alt text. */
-function Picture({ src, cover }: { src: string | undefined; cover: CoverName }) {
-  return (
-    <span className="relative block aspect-4/3 overflow-hidden rounded-well bg-surface-2 forced-colors:border">
-      {src ? <img src={src} alt="" decoding="async" className="absolute inset-0 size-full object-cover" /> : <ProjectCover name={cover} />}
-    </span>
-  );
-}
+/** In ms: the pause between two blocks setting out. */
+const STAGGER = 4;

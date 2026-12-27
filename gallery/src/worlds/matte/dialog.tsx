@@ -6,7 +6,7 @@
  *   greys. The footer is right-aligned, 12px apart: the ink key last (the primary), the white key before it. A destructive
  *   confirm is the one red fill (Button's danger in a data-dialog-footer), and the dialog's words say what it will do:
  *   "Delete Halo site?" with "This permanently deletes the project, its 14 pages and 6 published versions."
- * - Motion: it opens from its opener on 300ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 as it fades in, with
+ * - Motion: it opens from its opener on 400ms of cubic-bezier(.2, .8, 0, 1), scaling up from 0.97 as it fades in, with
  *   its transform-origin on the button that was pressed (useGrowFrom); the scrim fades with it. The exit takes three
  *   quarters of that. The right-hand sheet slides its travel on the same curve. Reduced motion shows and hides it at once.
  * - Focus, the focus trap, Esc, aria and the phone sheet are dialog.tsx's: this file draws, it does not behave.

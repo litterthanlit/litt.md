@@ -11,7 +11,7 @@
  *   An icon is grey (--matte-icon). The blue keyboard ring of the other worlds is not drawn: the bar and the ↵ say which.
  * - A search with no match says so in words, in the muted ink, with what to try, above any fallback rows ("Search the
  *   docs for teel"). No footer of hints: the keys are on the rows.
- * - Opens in 180ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 out of its opener while it fades; a keyboard open
+ * - Opens in 400ms of cubic-bezier(.2, .8, 0, 1), scaling up from 0.97 out of its opener while it fades; a keyboard open
  *   shows at once. The state, the keys, the listbox ARIA, the focus trap and Esc are command-menu.tsx's.
  */
 import { SearchIcon } from "@/components/icons";

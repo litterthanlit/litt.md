@@ -9,7 +9,7 @@
  * - Icons sit in a 16px cell in --matte-icon, a grey, and take the red of a destructive row. A hint at the end of a
  *   row is 12px grey words. A destructive row is red words (--danger), the one place red is a row's own colour.
  * - A separator is a gap, except before a destructive row, where it is a 1px hairline (--line) inset 8px. A group label is a 13px grey sentence, never capitals.
- * - Opens from its trigger on 180ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 with its transform-origin on
+ * - Opens from its trigger on 400ms of cubic-bezier(.2, .8, 0, 1), scaling up from 0.97 with its transform-origin on
  *   the trigger (Radix's) while it fades, and closes in three quarters of that. Reduced motion shows it at once.
  * - Roles, focus by modality, typeahead, the submenus and the phone's drill-down are menu.tsx's.
  */

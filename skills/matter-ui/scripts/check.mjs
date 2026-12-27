@@ -703,7 +703,7 @@ const checkSpring = (tier, where, get, world) => {
 };
 for (const tier of ["responsive", "expressive"]) springTime[tier] = checkSpring(tier, "", tok);
 /* Each world's own block (:root[data-material="x"], [data-material="x"] { … }). A world that sets a tier's spring,
-   settle or linear() sets all three, keeps the :root visual time (so the exits stay right), and is named in the
+   settle or linear() sets all three, restates its exit when its visual time is not :root's, and is named in the
    reduced-motion block, or its settle would beat the zeros on <html>. */
 const worldSprings = [];
 for (const w of rootCss.matchAll(/:root\[data-material="(\w+)"\],\s*\[data-material="\1"\]\s*\{([^}]*)\}/g)) {
@@ -715,7 +715,11 @@ for (const w of rootCss.matchAll(/:root\[data-material="(\w+)"\],\s*\[data-mater
     const where = `${world}'s `;
     if (set.length < 3) { motionFails.push(`tokens.css: ${where}block sets ${set.join(", ")} but not all of --spring-${tier}, --dur-${tier} and --ease-${tier}`); continue; }
     const time = checkSpring(tier, where, own, world);
-    if (time !== undefined && time !== springTime[tier]) motionFails.push(`tokens.css: ${where}--spring-${tier} visual time ${time}ms is not :root's ${springTime[tier]}ms, so --dur-exit-${tier} would be wrong`);
+    if (time !== undefined && time !== springTime[tier]) {
+      const want = Math.round(time * exit);
+      const has = ms(own(`--dur-exit-${tier}`) || "");
+      if (!(Math.abs(has - want) <= 1)) motionFails.push(`tokens.css: ${where}--spring-${tier} visual time ${time}ms is not :root's ${springTime[tier]}ms, so its block must set --dur-exit-${tier} to ${want}ms`);
+    }
     const named = new RegExp(`(?:^|,)\\s*\\[data-material="${world}"\\]\\s*(?:,|\\{)`, "m").test(reducedBlock) && reducedBlock.includes(`:root[data-material="${world}"]`);
     if (!named) motionFails.push(`tokens.css: ${where}block sets --dur-${tier}, but the reduced-motion block does not name :root[data-material="${world}"], [data-material="${world}"]`);
     worldSprings.push(`${world} ${own(`--spring-${tier}`)}`);
@@ -1331,12 +1335,13 @@ console.log('Matte (data-material="matte")');
     if (q.get("--accent-text") !== "var(--matte-link)") matteFails.push("matte: --accent-text (links) must be var(--matte-link)");
     if (q.get("--press-scale") !== "0.98") matteFails.push("matte: --press-scale must be 0.98 (a lit key does not shrink, its shadow closes)");
     if (q.get("--dur-instant") !== "var(--matte-dur-press)") matteFails.push("matte: --dur-instant must be var(--matte-dur-press)");
-    for (const [n, want, max] of [["--matte-dur-press", 160, 240], ["--matte-dur-menu", 180, 240], ["--matte-dur-panel", 300, 600]]) {
+    for (const [n, want, max] of [["--matte-dur-press", 160, 240], ["--matte-dur-menu", 400, 600], ["--matte-dur-panel", 400, 600]]) {
       const v = ms(q.get(n) || "");
       if (v !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}ms`);
       else if (v > max) matteFails.push(`matte: ${n} ${v}ms is over its tier's ${max}ms`);
     }
-    for (const n of ["spring-expressive", "dur-expressive", "ease-expressive"]) if (q.get(`--${n}`) ?.replace(/\s+/g, "") !== tok(`--${n}`)?.replace(/\s+/g, "")) matteFails.push(`matte: --${n} is ${q.get(`--${n}`) ?? "unset"}, not :root's (calm lands without Flat's extra bounce)`);
+    /* The spring that follows Matte's one curve, cubic-bezier(0.2, 0.8, 0, 1) over 400ms (Nick, 2026-12-27). */
+    for (const [n, want] of [["--spring-responsive", "140ms 0"], ["--spring-expressive", "140ms 0"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
     if (tok("--ease-out")?.replace(/\s+/g, "") !== "cubic-bezier(0.23,1,0.32,1)") matteFails.push("tokens.css: --ease-out is not cubic-bezier(.23, 1, .32, 1), the calm ease");
     for (const [n, want] of [["--matte-w-body", "380"], ["--matte-w-title", "450"], ["--matte-w-figure", "380"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
     if (q.get("--type-figure-weight") !== "var(--matte-w-figure)") matteFails.push(`matte: --type-figure-weight is ${q.get("--type-figure-weight") ?? "unset"}, must be var(--matte-w-figure), so an install draws the figure the gallery shows`);

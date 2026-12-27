@@ -33,7 +33,7 @@
   --weight-label: 600;         /* the few words that must be loudest: a figure, the digits you type, Depth's headings; never the small words */
 
   /* Matte's large sizes, in this one place. Each grows with the box it stands in (cqi) between two ends. */
-  --matte-title-size: clamp(1.5rem, 1rem + 2.4cqi, 2.5rem); /* a page's title: 24px on a phone, up to 40px */
+  --matte-title-size: clamp(1.5rem, 0.25rem + 5.9cqi, 2.25rem); /* a page's title: 24px on a phone, up to 36px */
   --matte-figure-size: clamp(1.75rem, 1.25rem + 2cqi, 2.5rem); /* the one number of a card or a chart: 28 to 40px */
   --matte-figure-lg-size: clamp(1.75rem, 0.9rem + 3.6cqi, 3rem); /* the one number of a whole screen: 28 to 48px */
 
@@ -3016,24 +3016,34 @@
   --type-figure-tracking: -0.03em;
   --type-figure-weight: var(--matte-w-figure);
   --type-figure-lg-size: 3rem;     /* 48 */
-  /* Motion: the reference's ease is --ease-out already. A press and a toggle take 160ms, a menu 180ms and a panel 300ms
-     (tokens, for the parts that draw them); the expressive tier lands without bounce, 0.12 as everywhere but Flat. */
+  /* Motion: one curve, cubic-bezier(0.2, 0.8, 0, 1) over 400ms (Nick, 2026-12-27): away at once, then a long soft landing.
+     Menus, panels and what changes place take it as it is (gallery/src/motion/deal.ts, MATTE_EASE). Both springs are the
+     one that follows it to within 2%, so what a hand can interrupt feels the same. A press is a colour, in 160ms. */
   --matte-dur-press: 160ms;
-  --matte-dur-menu: 180ms;
-  --matte-dur-panel: 300ms;
+  --matte-dur-menu: 400ms;
+  --matte-dur-panel: 400ms;
   --dur-instant: var(--matte-dur-press);
   --dur-down: 60ms;
   --ease-down: var(--ease-out);
-  --dur-back: 420ms;
-  --ease-back: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --dur-back: 400ms;
+  --ease-back: cubic-bezier(0.2, 0.8, 0, 1);
   --press-scale: 0.98;
-  --spring-expressive: 350ms 0.12;
-  --dur-expressive: 529ms;
-  --ease-expressive: linear(0, 0.0216, 0.0673, 0.1514, 0.2238, 0.2991, 0.3741, 0.4465, 0.5149, 0.5982,
-                       0.6541, 0.7044, 0.7492, 0.7885, 0.8229, 0.8617, 0.886, 0.9067, 0.9242, 0.939,
-                       0.9549, 0.9644, 0.9723, 0.9787, 0.9839, 0.9881, 0.9923, 0.9947, 0.9966, 0.998,
-                       0.9991, 0.9998, 1.0005, 1.0009, 1.0011, 1.0012, 1.0012, 1.0012, 1.0012, 1.0011,
+  --spring-responsive: 140ms 0;
+  --dur-responsive: 317ms;
+  --ease-responsive: linear(0, 0.0647, 0.1715, 0.2895, 0.4033, 0.5058, 0.5519, 0.6338, 0.7024, 0.7591,
+                       0.8056, 0.8434, 0.8741, 0.8989, 0.9189, 0.9349, 0.9418, 0.9533, 0.9626, 0.97,
+                       0.976, 0.9808, 0.9846, 0.9877, 0.9901, 0.9921, 0.9929, 0.9943, 0.9955, 0.9964,
+                       0.9971, 0.9977, 0.9981, 0.9985, 0.9988, 0.999, 0.9991, 0.9993, 0.9995, 0.9996,
                        1);
+  --dur-exit-responsive: 105ms;
+  --spring-expressive: 140ms 0;
+  --dur-expressive: 317ms;
+  --ease-expressive: linear(0, 0.0647, 0.1715, 0.2895, 0.4033, 0.5058, 0.5519, 0.6338, 0.7024, 0.7591,
+                       0.8056, 0.8434, 0.8741, 0.8989, 0.9189, 0.9349, 0.9418, 0.9533, 0.9626, 0.97,
+                       0.976, 0.9808, 0.9846, 0.9877, 0.9901, 0.9921, 0.9929, 0.9943, 0.9955, 0.9964,
+                       0.9971, 0.9977, 0.9981, 0.9985, 0.9988, 0.999, 0.9991, 0.9993, 0.9995, 0.9996,
+                       1);
+  --dur-exit-expressive: 105ms;
 }
 
 /* The accent swap: one token, --matte-accent, which is the ink until it is set. data-accent="blue" or "pink" (or any
