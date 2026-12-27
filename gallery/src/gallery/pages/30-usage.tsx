@@ -11,7 +11,7 @@ export const meta: PageMeta = {
   summary:
     "What a plan has spent, as one small object: the month's spend as the one loud figure, a grey line that says in words how it changed since last month, one line chart of the month, and under a hairline three quiet facts (runs, tokens, when it resets). It takes each world's material. For an agent, its allowance is one small card of its own.",
   summaryByWorld: {
-    matte: "What a plan has spent as one number on white paper, how it compares in grey words, and one low bar in color, with each thing it went on and its amount under it. Point at a part, touch it or arrow to it, and the number becomes that part. An agent's allowance is the same card: what is left of the limit that runs out first, when it is full again, and what used the rest.",
+    matte: "What a plan has spent as one number on white paper, how it compares in grey words, and a bar of colored blocks, with each thing it went on and its amount under it. Point at a part, touch it or arrow to it, and the number becomes that part. An agent's allowance is the same card: what is left of the limit that runs out first, when it is full again, and what used the rest.",
   },
   tiers: [],
   block: "usage",
@@ -90,7 +90,7 @@ export default function UsagePage() {
         title="A month's spend"
         size="lg"
         code="UsageDemo"
-        caption={matte ? "Point at a part of the bar or its name and the number becomes that part, while the others fade. From the keyboard the names are one stop: the arrows move between them, and Escape goes back to the month." : "The spend is the one loud figure, with how it changed in grey words under it. The line is the month, one thin data mark with a dot on today, and it has no axes because the figure beside it says the value. Under the hairline, three quiet facts. Nothing moves."}
+        caption={matte ? "The month adds itself up, block by block. Point at a block or its name and it comes up, and the number turns to its amount. From the keyboard the names are one stop: the arrows move between them, and Escape goes back to the month." : "The spend is the one loud figure, with how it changed in grey words under it. The line is the month, one thin data mark with a dot on today, and it has no axes because the figure beside it says the value. Under the hairline, three quiet facts. Nothing moves."}
       >
         <UsageDemo />
       </Stage>

@@ -10,7 +10,7 @@
  * what is left.
  *
  * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the state is a mark and a word beside the
- * project, the steps are one low bar, and one button is Cancel, then Visit site or Try again.
+ * project, the build is one bar that races the last one, and one button is Cancel, then Visit site or Try again.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";
@@ -24,6 +24,9 @@ import { DeploymentMatteBody } from "@/worlds/matte/deployment";
 /** The deploy. Point the links at your routes. */
 const DEPLOY = { id: "7be04d1", branch: "main", project: "Halo site", domain: "halo.studio" };
 
+/** How long the last build took, in seconds, for Matte's race. Take yours from your build history. */
+const LAST_BUILD = 34;
+
 /** Why a build failed, in one sentence, as Matte says it. Take yours from the error. */
 const REASON = "The home page needs hero.png, and it was not found.";
 
@@ -35,6 +38,9 @@ const STEPS = [
   { label: "Deploy", from: 11, to: 13 },
 ];
 
+/** When the sample writes each line, in seconds from the start. A real build's lines bring their own time. */
+const AT = [3.1, 6.2, 8.4, 14.6, 14.9, 15.8, 17.1, 19.2, 22.4, 24, 25.9, 27.6, 29];
+
 /** The build's output, in order. useBuild plays it; replace it with your build's stream. */
 const SCRIPT: LogLine[] = [
   { text: "Cloning github.com/halo-studio/site (branch main, commit 7be04d1)" },
@@ -45,7 +51,7 @@ const SCRIPT: LogLine[] = [
   { text: "▲ Next.js 16.5.3 (Turbopack)" },
   { text: "Creating an optimized production build ..." },
   { text: "Image /public/og.png is 2.4 MB; it will be served as is.", level: "warn" },
-  { text: "✓ Compiled successfully in 13.8s" },
+  { text: "✓ Compiled successfully in 7.2s" },
   { text: "✓ Generating static pages using 3 workers (12/12) in 1.6s" },
   { text: "Uploading build output: 38 files, 2.1 MB" },
   { text: "Assigning domains: halo.studio, www.halo.studio" },
@@ -63,23 +69,22 @@ const NONE: LogLine[] = [];
 function useBuild(run: number, stopped: boolean, script: LogLine[]) {
   /* Kept with the run they belong to, so the last run's lines are never counted as this one's. */
   const [log, setLog] = useState<{ run: number; lines: LogLine[] }>({ run, lines: [] });
-  const played = useRef({ n: 0, t: 0 });
+  const played = useRef(0);
   useEffect(() => {
-    played.current = { n: 0, t: 0 };
+    played.current = 0;
     setLog({ run, lines: [] });
   }, [run]);
   useEffect(() => {
     if (stopped) return;
     let timer = 0;
     const next = () => {
-      const at = played.current;
-      const line = script[at.n];
+      const n = played.current;
+      const line = script[n];
       if (!line) return;
-      at.t += 0.8 + (at.n % 3) * 1.4;
-      const written: LogLine = { ...line, id: at.n, time: `+${at.t.toFixed(1)}s` };
-      at.n++;
+      const written: LogLine = { ...line, id: n, time: `+${AT[n]!.toFixed(1)}s` };
+      played.current = n + 1;
       setLog((now) => ({ run, lines: [...now.lines, written] }));
-      timer = window.setTimeout(next, 260 + (at.n % 4) * 160);
+      timer = window.setTimeout(next, 260 + (played.current % 4) * 160);
     };
     timer = window.setTimeout(next, 500);
     return () => window.clearTimeout(timer);
@@ -122,6 +127,9 @@ export type DeploymentBodyProps = {
   steps: { label: string; done: number }[];
   /** How much of the build is behind it, 0 to 1. */
   progress: number;
+  /** How long it has run, and how long the last build took, in seconds. Leave `last` out when there is none. */
+  seconds: number;
+  last?: number;
   lines: LogLine[];
   cancel: () => void;
   redeploy: () => void;
@@ -158,6 +166,8 @@ export function Deployment({ failsAt }: DeploymentProps) {
       step={STEPS[at]?.label ?? ""}
       steps={STEPS.map((s) => ({ label: s.label, done: Math.max(0, Math.min(1, (done - s.from) / (s.to - s.from))) }))}
       progress={done / SCRIPT.length}
+      seconds={lines.length ? AT[lines.length - 1]! : 0}
+      last={LAST_BUILD}
       lines={lines}
       cancel={() => setStopped(true)}
       redeploy={redeploy}

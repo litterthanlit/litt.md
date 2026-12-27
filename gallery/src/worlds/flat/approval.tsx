@@ -21,6 +21,10 @@ export type ApprovalSkin = {
   more?: ReactNode;
   /** `more` already says who asked, so the line under it keeps only the risk. */
   asked?: boolean;
+  /** The title changes with the answer, so it stays in full ink. */
+  tells?: boolean;
+  /** Nothing is left to press: the row of buttons folds away. */
+  settled?: boolean;
   /** Ids in `more` that describe every answer. */
   moreId?: string;
 };
@@ -37,12 +41,12 @@ export function ApprovalFlatBody({
   return (
     <div
       data-body="flat" {...(as && { "data-body": as })} data-part="paper" data-depth-part="approval"
-      role="group" aria-label={label}
+      role="group" aria-label={label} tabIndex={skin.settled ? -1 : undefined}
       onKeyDown={onKeyDown}
-      className={"matter-paper w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere forced-colors:border " + className}
+      className={"matter-paper w-full min-w-0 max-w-md rounded-panel bg-surface-1 p-4 text-fg wrap-anywhere focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " + className}
     >
       <div className={skin.aside ? "flex flex-wrap items-center justify-between gap-x-3 gap-y-1" : "contents"}>
-        <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-responsive) ease-responsive " + (answer ? "text-fg-muted" : "")}>
+        <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-responsive) ease-responsive " + (answer && !skin.tells ? "text-fg-muted" : "")}>
           {skin.title ?? <>{before}<code className="font-mono">{command}</code>{after}</>}
         </h3>
         {skin.aside}
@@ -65,7 +69,7 @@ export function ApprovalFlatBody({
         )}
       </p>}
       {/* Both rows share one cell, so answering swaps them and nothing below moves. Visibility keeps the hidden row out of the tab order. */}
-      <div className="mt-4 grid min-w-0">
+      <div data-settled={skin.settled ? "" : undefined} inert={skin.settled} className={"grid min-w-0 " + (skin.tells ? "transition-[grid-template-rows] duration-(--dur-responsive) ease-responsive " : "") + (skin.settled ? "grid-rows-[0fr] *:min-h-0 *:overflow-hidden" : "grid-rows-[1fr] *:pt-4") /* matter-allow: R14 0fr to 1fr disclosure */}>
         <div className={"col-start-1 row-start-1 flex min-w-0 flex-wrap items-center justify-end gap-2 " + (answer ? "invisible" : "")}>
           <Button size="sm" type="button" className={"mr-auto -ml-3 in-[[data-material=matte]]:-ml-3.5 " + control} variant="ghost" aria-describedby={description} onClick={() => decide("always")}>
             Always allow

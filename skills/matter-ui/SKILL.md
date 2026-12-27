@@ -47,6 +47,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 - Animate only what a hand did or what live data is doing. One moving thing at a time. Static at rest.
 - Overshoot only when an object the user made arrives, once per view. Never on hover, loops, or data refresh.
 - Never animate keyboard actions, anything repeated more than a few times a minute, or mount and refresh.
+- Matte gives each part one moment, and it comes from what the part does: a month adds itself up, a build passes the last one, a yes turns into a check, a run that needs you climbs to the top. It reads without sound or a caption in a few seconds, and then the part is still. `Roll` and `RollingNumber` (`motion/change.tsx`) change words and digits in place.
 - A loop runs only while the app says work is running, and stops the moment it ends.
 - Travel over 8px needs a reason a user would state. Reduced motion shows each state at once.
 

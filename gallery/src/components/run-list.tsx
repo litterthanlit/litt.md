@@ -27,11 +27,12 @@
  *   "Import the Cosmos catalog is done" when a run changes into one of those, never on the first render and never for a run
  *   that only appears.
  * - Empty: one grey line, "No runs yet.", or "No runs need you." under the Needs you filter.
- * - Motion: colors fade on the instant tier and a mark swaps at once. Nothing glides and nothing arrives.
+ * - Motion: colors fade on the instant tier and a mark swaps at once. Rows take their new places at once, but in Matte,
+ *   where a run that comes to need you climbs to the top and the others make room.
  * - Touch: actions always show and grow to 44px; a pressed row takes the hover fill.
  * - Forced colors: the lifted row keeps a border and takes Highlight, and its words and mark HighlightText.
  */
-import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
@@ -85,13 +86,15 @@ export type RunListProps = {
 export type RunListLook = {
   /** The list's own element. */
   Root: (props: ComponentProps<"div">) => ReactNode;
+  /** One row's place in the list. Matte's glides to a new one. */
+  Item: ElementType<{ className: string; "data-body"?: string; "data-needs-you"?: ""; children: ReactNode }>;
   /** A failed run with a `detail` says only that, and a `retryable` one offers Try again. */
   failedSaysWhy?: boolean;
   /** How far a running run is stands in its grey line ("Running, 45%"), with no thin line under the row. */
   saysPercent?: boolean;
 };
 
-const PLAIN_LOOK: RunListLook = { Root: (props) => <div {...props} /> };
+const PLAIN_LOOK: RunListLook = { Root: (props) => <div {...props} />, Item: "li" };
 
 /* ----------------------------------------------------------------- the one table */
 
@@ -354,7 +357,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
           );
           return (
             /* Try again sits at the row's end, or under its words where the list is narrow. */
-            <li key={run.id} data-body={heat?.body} className={"group/run relative" + (needs ? " " + heat.needsItem : "") + (retry ? " @container flex flex-wrap items-center " + ROOM : "")}>
+            <world.Item key={run.id} data-body={heat?.body} data-needs-you={look.needsYou ? "" : undefined} className={"group/run relative" + (needs ? " " + heat.needsItem : "") + (retry ? " @container flex flex-wrap items-center " + ROOM : "")}>
               {selected && (
                 <span aria-hidden="true" className={"absolute inset-0 " + (heat ? (needs ? heat.selectedNeeds : heat.selected) : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")} />
               )}
@@ -433,7 +436,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   </Tooltip>
                 </span>
               )}
-            </li>
+            </world.Item>
           );
         })}
       </ul>

@@ -8,6 +8,8 @@
  */
 import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import type { TagBodyProps, TagStatus } from "@/components/tag";
+import { useExit, useMotionDial, useTransition } from "@/motion";
+import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
 
 const MARK: Record<Exclude<TagStatus, "warning">, { status: StepStatus; tone: string }> = {
@@ -33,6 +35,63 @@ export function TagMatteBody({ status, label, remove, rest, className }: TagBody
       )}
       {label}
       {remove}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------ the mark that follows the work */
+
+export type WorkState = "asks" | "working" | "done" | "failed" | "stopped";
+const WORK: Record<"failed" | "stopped", { status: StepStatus; tone: string }> = {
+  failed: { status: "failed", tone: "text-danger-mark" },
+  stopped: { status: "skipped", tone: "text-fg-subtle" },
+};
+const INK = "shrink-0 forced-colors:text-[CanvasText] ";
+
+/** A blue disc that fills as the work goes, 0 to 1. */
+function Filling({ progress }: { progress: number }) {
+  return (
+    <svg aria-hidden="true" data-status-mark="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" className={INK + "-rotate-90 text-now-mark"}>
+      <circle cx="12" cy="12" r="9" strokeWidth="2.2" />
+      <circle cx="12" cy="12" r="4.5" strokeWidth="9" pathLength="1" strokeDasharray={`${progress} 1`} />
+    </svg>
+  );
+}
+
+/** The green disc, and the check drawn on it as it lands. */
+function Landed({ draw }: { draw: boolean }) {
+  const stroke = useTransition("responsive");
+  return (
+    <svg aria-hidden="true" data-status-mark="" width="14" height="14" viewBox="0 0 24 24" fill="none" className={INK + "text-done-mark"}>
+      <circle cx="12" cy="12" r="10.1" fill="currentColor" />
+      <motion.path d="M7.9 12.4 10.9 15.4 16.3 9" stroke="var(--surface-1)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" initial={draw ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={stroke} />
+    </svg>
+  );
+}
+
+/**
+ * One 14px mark that stays in its place while the work moves on: a yellow triangle asks, a blue disc fills with
+ * `progress`, and a green check is drawn when it is done. Say the state in words beside it.
+ */
+export function WorkMark({ state, progress = 0.5 }: { state: WorkState; progress?: number }) {
+  const enter = useTransition("responsive");
+  const exit = useExit("responsive");
+  const { reduced } = useMotionDial();
+  return (
+    <span className="grid size-3.5 shrink-0 place-items-center">
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.span key={state} className="flex" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0, transition: exit }} transition={enter}>
+          {state === "asks" ? (
+            <WarningIcon size={14} aria-hidden="true" data-status-mark="" className={INK + "text-warning-mark"} />
+          ) : state === "working" ? (
+            <Filling progress={progress} />
+          ) : state === "done" ? (
+            <Landed draw={!reduced} />
+          ) : (
+            <StatusIcon status={WORK[state].status} size={14} aria-hidden="true" className={INK + WORK[state].tone} />
+          )}
+        </motion.span>
+      </AnimatePresence>
     </span>
   );
 }

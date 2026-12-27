@@ -58,7 +58,7 @@ export default function TeamPage() {
             matte: {
               demo: <DesktopDemo />,
               caption:
-                "Press a role to change it: the menu has the person's address, Admin, Editor and Viewer, and Remove. The owner's role is only words. The toast's Undo puts a removed person back in the same place. An invite's menu sends it again or cancels it. Invite opens the dialog: type addresses and press Enter after each.",
+                "Press a role to change it: the menu has the person's address, Admin, Editor and Viewer, and Remove. The owner's role is only words. The toast's Undo puts a removed person back in the same place. An invite's menu sends it again or cancels it. Invite opens the dialog: the face changes with every letter you type, and comes along into the list.",
             },
           }}
           caption="Change a role from its row; the owner's is fixed, so it is words, not a picker. The menu at the end of a row removes someone or cancels an invite, and the toast's Undo puts them back in the same place. Invite opens the dialog, the view's expressive moment: type addresses and press Enter after each, and an address that is not one is refused in the field. More addresses than seats left is an error, said in words. The meter counts invites as seats, because an accepted invite takes one."
