@@ -11,10 +11,18 @@
  * - A disabled button is a flat quiet fill inside a 1px --line-strong ring, with no shadow. Its words sit between the
  *   muted grey and --fg-disabled: paler than any enabled key's, and still read at 3:1 or better. A disabled ghost is
  *   still words alone, only quieter.
+ * - Copy button: the command on a white sheet, and the white key that copies it. Its moment is the copy itself: a second
+ *   sheet with the same words rises from behind the first and is gone, while Copy rolls over to a green check and Copied. The
+ *   command never leaves, so it can be read the whole time. Reduced motion only swaps the word and the mark.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
  */
-import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
+import type { ButtonBodyProps, ButtonSize, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
+import { CopyIcon, StatusIcon } from "@/components/icons";
+import { useMotionDial, useTransition } from "@/motion";
+import { Roll } from "@/motion/change";
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
@@ -58,5 +66,59 @@ export function ButtonMatteBody({ variant, size, iconOnly, className, fun, child
     >
       {children}
     </button>
+  );
+}
+
+/** The copy that leaves: the same sheet with the same words, rising from behind the line. It is only a picture. */
+function Slip({ shown }: { shown: string }) {
+  const lift = useTransition("expressive");
+  const fade = useTransition("responsive");
+  const away = { y: lift, scale: lift, opacity: { ...fade, delay: LIFT_FIRST } };
+  return (
+    <motion.span
+      aria-hidden="true"
+      className="matter-paper pointer-events-none absolute inset-0 flex origin-bottom items-start rounded-surface py-2 ps-4 pe-32 font-mono text-small font-normal text-fg"
+      initial={{ y: 0, scale: 1, opacity: 1 }}
+      animate={{ y: "-62%", scale: 0.96, opacity: 0 }}
+      transition={away}
+    >
+      <span className="min-w-0 [overflow-wrap:anywhere]">{shown}</span>
+    </motion.span>
+  );
+}
+const LIFT_FIRST = 0.26; // the copy is seen above the line before it fades
+
+export function CopyButtonMatteBody({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
+  const { reduced } = useMotionDial();
+  const line = useRef<HTMLSpanElement>(null);
+  const [copies, setCopies] = useState(0);
+  const was = useRef(state);
+  /* Every copy sends one sheet off. A failed one selects the command instead, to copy by hand. */
+  useEffect(() => {
+    if (state === was.current) return;
+    was.current = state;
+    if (state === "copied") setCopies((n) => n + 1);
+    if (state === "failed" && line.current) window.getSelection()?.selectAllChildren(line.current);
+  }, [state]);
+  const done = state === "copied";
+  return (
+    <span data-body="matte" className={"relative isolate inline-flex w-full max-w-lg " + className}>
+      <span className="matter-paper relative z-1 flex min-h-14 w-full min-w-0 items-center gap-3 rounded-surface py-2 ps-4 pe-2 text-fg forced-colors:border">
+        <span ref={line} className="min-w-0 flex-1 font-mono text-small font-normal [overflow-wrap:anywhere]">
+          {shown}
+        </span>
+        <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-control ${variants.secondary}`}>
+          <span aria-hidden="true" className="grid size-4 place-items-center">
+            <Roll id={done ? "done" : "copy"}>{done ? <StatusIcon status="done" size={16} className="text-success-mark" /> : <CopyIcon size={16} />}</Roll>
+          </span>
+          {/* Both words share one cell, so the key keeps its width. */}
+          <span className="grid justify-items-start">
+            <span aria-hidden="true" className="invisible col-start-1 row-start-1">Copied</span>
+            <Roll className="col-start-1 row-start-1">{done ? "Copied" : "Copy"}</Roll>
+          </span>
+        </button>
+      </span>
+      {copies > 0 && !reduced && <Slip key={copies} shown={shown} />}
+    </span>
   );
 }
