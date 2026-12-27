@@ -87,6 +87,7 @@ export function useGlide(options: GlideOptions = {}) {
   useMotionValueEvent(y, "change", (v) => back.set(-v));
   const list = useRef<HTMLElement | null>(null);
   const hl = useRef<HTMLDivElement | null>(null);
+  const copy = useRef<HTMLDivElement | null>(null);
   const observer = useRef<ResizeObserver | null>(null);
   const shown = useRef(false);
   const current = useRef<number | null>(null);
@@ -105,8 +106,10 @@ export function useGlide(options: GlideOptions = {}) {
       el.style.left = `${row.offsetLeft}px`;
       el.style.width = `${row.offsetWidth}px`;
       el.style.height = `${row.offsetHeight}px`;
-      el.style.setProperty("--lens-x", `${-row.offsetLeft}px`);
-      el.style.setProperty("--lens-w", `${list.current?.clientWidth ?? 0}px`);
+      if (copy.current) {
+        copy.current.style.left = `${-row.offsetLeft}px`;
+        copy.current.style.width = `${list.current?.clientWidth ?? 0}px`;
+      }
       runs.current.y?.stop();
       runs.current.b?.stop();
       const f = latest.current.fun;
@@ -286,7 +289,7 @@ export function useGlide(options: GlideOptions = {}) {
   /** The highlight as a lens: a fill of its own, with the list drawn again inside it. */
   const lens = (children: ReactNode, className = "") => (
     <motion.div ref={hl} aria-hidden="true" data-ring="false" className={"pointer-events-none absolute top-0 left-0 z-1 overflow-hidden rounded-control forced-colors:[forced-color-adjust:none] " + className} style={{ y, opacity }}>
-      <motion.div className="absolute top-0 left-(--lens-x) w-(--lens-w)" style={{ y: back }}>
+      <motion.div ref={copy} className="absolute top-0" style={{ y: back }}>
         {children}
       </motion.div>
     </motion.div>

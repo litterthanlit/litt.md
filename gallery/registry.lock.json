@@ -147,8 +147,8 @@
       "hash": "79566ba95306ffe8"
     },
     "command-menu": {
-      "version": "2027.03.21",
-      "hash": "c9d3094ca35d041a"
+      "version": "2027.03.24",
+      "hash": "240bf9c81239620e"
     },
     "composer": {
       "version": "2027.03.21",
@@ -351,7 +351,7 @@
       "hash": "91275ea25926b3a3"
     },
     "device-command-menu": {
-      "version": "2027.03.21",
+      "version": "2027.03.24",
       "hash": "378251b4c74f0acd"
     },
     "device-composer": {
@@ -427,8 +427,8 @@
       "hash": "f491489cd04eabc9"
     },
     "device-glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "device-header": {
       "version": "2027.03.18",
@@ -871,7 +871,7 @@
       "hash": "65802602bba8f645"
     },
     "flat-command-menu": {
-      "version": "2027.03.21",
+      "version": "2027.03.24",
       "hash": "378251b4c74f0acd"
     },
     "flat-composer": {
@@ -951,8 +951,8 @@
       "hash": "2ee1f9d1ac44f496"
     },
     "flat-glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "flat-header": {
       "version": "2027.03.18",
@@ -1255,8 +1255,8 @@
       "hash": "00e800dead80efb8"
     },
     "glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "header": {
       "version": "2027.03.18",
@@ -1379,7 +1379,7 @@
       "hash": "8fc28c6742018336"
     },
     "heat-command-menu": {
-      "version": "2027.03.21",
+      "version": "2027.03.24",
       "hash": "f5c6c18aa93cdfbd"
     },
     "heat-composer": {
@@ -1447,8 +1447,8 @@
       "hash": "22de8337a5046dd1"
     },
     "heat-glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "heat-header": {
       "version": "2027.03.18",
@@ -1883,8 +1883,8 @@
       "hash": "d3b49cc3f7432f47"
     },
     "matte-command-menu": {
-      "version": "2027.03.21",
-      "hash": "8d2619de3934e5b4"
+      "version": "2027.03.24",
+      "hash": "dcf2172b2aaddbe1"
     },
     "matte-composer": {
       "version": "2027.03.21",
@@ -1951,8 +1951,8 @@
       "hash": "a561df12a8b8c579"
     },
     "matte-glide": {
-      "version": "2027.03.19",
-      "hash": "019e18eaeea4a61d"
+      "version": "2027.03.24",
+      "hash": "f5663fc9f1ea7262"
     },
     "matte-header": {
       "version": "2027.03.19",
@@ -2375,7 +2375,7 @@
       "hash": "c1bd742fab665e59"
     },
     "plain-command-menu": {
-      "version": "2027.03.21",
+      "version": "2027.03.24",
       "hash": "378251b4c74f0acd"
     },
     "plain-composer": {
@@ -2443,8 +2443,8 @@
       "hash": "ca2c668a24a17ac6"
     },
     "plain-glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "plain-header": {
       "version": "2027.03.18",
@@ -2827,7 +2827,7 @@
       "hash": "91275ea25926b3a3"
     },
     "press-command-menu": {
-      "version": "2027.03.21",
+      "version": "2027.03.24",
       "hash": "378251b4c74f0acd"
     },
     "press-composer": {
@@ -2899,8 +2899,8 @@
       "hash": "277411095f4cb12c"
     },
     "press-glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "press-header": {
       "version": "2027.03.18",
@@ -3303,7 +3303,7 @@
       "hash": "91275ea25926b3a3"
     },
     "rack-command-menu": {
-      "version": "2027.03.21",
+      "version": "2027.03.24",
       "hash": "378251b4c74f0acd"
     },
     "rack-composer": {
@@ -3375,8 +3375,8 @@
       "hash": "839f2789932b61af"
     },
     "rack-glide": {
-      "version": "2027.03.18",
-      "hash": "b3ac976416965fba"
+      "version": "2027.03.24",
+      "hash": "abd215c301beb7f1"
     },
     "rack-header": {
       "version": "2027.03.18",
