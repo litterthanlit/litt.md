@@ -71,7 +71,7 @@ export function Start({ material }: { material?: Material }) {
           n={1 + first}
           title="Give Claude the language"
           text="The Matter UI plugin: the rules, the specs and the workflows to build, critique and check."
-          paste={"claude plugin marketplace add litterthanlit/matter-ui\nclaude plugin install matter-ui@matter"}
+          paste={"claude plugin marketplace add litterthanlit/litt.md\nclaude plugin install matter-ui@matter"}
           label="Install the plugin"
         />
         {setup && <Step n={2 + first} title="Set the app up, once" text={SETUP_WORDS} paste={setup} label="Set the app up" />}

@@ -132,7 +132,7 @@ function promptFor(material: Material, blackByDay: boolean) {
   return [
     `Build this project in Matter UI's ${world.name} system: ${world.tagline} ${world.audience}`,
     "Install the Matter UI plugin for Claude Code, so you have the rules and the workflows:",
-    "claude plugin marketplace add litterthanlit/matter-ui",
+    "claude plugin marketplace add litterthanlit/litt.md",
     "claude plugin install matter-ui@matter",
     "",
     setupFor(material, blackByDay),

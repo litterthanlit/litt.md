@@ -91,7 +91,7 @@ export function ThemeSwitch({ theme, onChange, full = false }: { theme: ThemeCho
   );
 }
 
-const REPO = "https://github.com/litterthanlit/matter-ui";
+const REPO = "https://github.com/litterthanlit/litt.md";
 const MAKER = { name: "Nick", handle: "@litterthanli7", href: "https://x.com/litterthanli7", photo: `${import.meta.env.BASE_URL}nick.jpg` };
 
 /** GitHub's mark (Octicons, MIT), in the text color. */
@@ -215,7 +215,7 @@ function Shell({ page, route }: { page: PageEntry | undefined; route: string }) 
             <span className="font-normal">Matter UI Gallery v{__GALLERY_VERSION__} · tokens from Matter UI v{__MATTER_UI_VERSION__}</span>
             <a href={REPO} target="_blank" rel="noreferrer" className="flex min-h-6 items-center gap-2 transition-colors duration-(--dur-instant) ease-matter hover:text-fg">
               <GitHubMark />
-              litterthanlit/matter-ui
+              litterthanlit/litt.md
             </a>
           </div>
         </div>
