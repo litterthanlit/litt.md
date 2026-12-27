@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.23",
+  "latest": "2027.03.24",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -479,8 +479,8 @@
       "hash": "1fb99a5418c98ade"
     },
     "device-matter": {
-      "version": "2027.03.21",
-      "hash": "ee99d233910d7ad6"
+      "version": "2027.03.24",
+      "hash": "e0ef0e550bfac9f1"
     },
     "device-media": {
       "version": "2027.03.18",
@@ -601,6 +601,10 @@
     "device-seven-segment": {
       "version": "2027.03.11",
       "hash": "864131380fab1a9e"
+    },
+    "device-share-budget": {
+      "version": "2027.03.24",
+      "hash": "76263336f3d7eaf5"
     },
     "device-shopify": {
       "version": "2027.02.23",
@@ -1007,8 +1011,8 @@
       "hash": "1fb99a5418c98ade"
     },
     "flat-matter": {
-      "version": "2027.03.21",
-      "hash": "b98212f5e5847f52"
+      "version": "2027.03.24",
+      "hash": "71d95f1d9727f734"
     },
     "flat-media": {
       "version": "2027.03.18",
@@ -1503,8 +1507,8 @@
       "hash": "1fb99a5418c98ade"
     },
     "heat-matter": {
-      "version": "2027.03.21",
-      "hash": "b32ab0c4ff688660"
+      "version": "2027.03.24",
+      "hash": "8f0bd6868cff3db6"
     },
     "heat-media": {
       "version": "2027.03.18",
@@ -2003,8 +2007,8 @@
       "hash": "05edd067ffaed377"
     },
     "matte-matter": {
-      "version": "2027.03.21",
-      "hash": "71f1cbc7720ab99b"
+      "version": "2027.03.24",
+      "hash": "f4022731290f8c00"
     },
     "matte-media": {
       "version": "2027.03.19",
@@ -2138,6 +2142,10 @@
       "version": "2027.03.19",
       "hash": "1c636f4116ff184a"
     },
+    "matte-split-bill": {
+      "version": "2027.03.24",
+      "hash": "3835609fa7cce84b"
+    },
     "matte-spring-editor": {
       "version": "2027.03.19",
       "hash": "41dc65fa6b2a4332"
@@ -2215,8 +2223,8 @@
       "hash": "e080eda199a57608"
     },
     "matter": {
-      "version": "2027.03.21",
-      "hash": "87b108a322ffb1f3"
+      "version": "2027.03.24",
+      "hash": "f639367186b2439e"
     },
     "media": {
       "version": "2027.03.18",
@@ -2495,8 +2503,8 @@
       "hash": "1fb99a5418c98ade"
     },
     "plain-matter": {
-      "version": "2027.03.21",
-      "hash": "54292ef77448bc06"
+      "version": "2027.03.24",
+      "hash": "c7bbb7178c3bb780"
     },
     "plain-media": {
       "version": "2027.03.18",
@@ -2951,8 +2959,8 @@
       "hash": "1fb99a5418c98ade"
     },
     "press-matter": {
-      "version": "2027.03.21",
-      "hash": "d9fd3c613c9cbf9d"
+      "version": "2027.03.24",
+      "hash": "c29327908dce4cfb"
     },
     "press-media": {
       "version": "2027.03.18",
@@ -3161,6 +3169,10 @@
     "press-usage": {
       "version": "2027.03.19",
       "hash": "578cec71cfcc173b"
+    },
+    "press-weight-board": {
+      "version": "2027.03.24",
+      "hash": "d2d745ef37ba56a5"
     },
     "price": {
       "version": "2027.03.20",
@@ -3427,8 +3439,8 @@
       "hash": "1fb99a5418c98ade"
     },
     "rack-matter": {
-      "version": "2027.03.21",
-      "hash": "242a3b9270afb8dc"
+      "version": "2027.03.24",
+      "hash": "d936853c5e3c480c"
     },
     "rack-media": {
       "version": "2027.03.18",
@@ -3686,6 +3698,10 @@
       "version": "2027.03.11",
       "hash": "864131380fab1a9e"
     },
+    "share-budget": {
+      "version": "2027.03.24",
+      "hash": "76263336f3d7eaf5"
+    },
     "shopify": {
       "version": "2027.02.24",
       "hash": "9332efb5e7ac2df8"
@@ -3709,6 +3725,10 @@
     "sparkline": {
       "version": "2027.03.18",
       "hash": "171316ac270ecc9f"
+    },
+    "split-bill": {
+      "version": "2027.03.24",
+      "hash": "4cc08cd67dd54637"
     },
     "spotlight-card": {
       "version": "2027.01.24",
@@ -3809,6 +3829,10 @@
     "vu-meter": {
       "version": "2027.03.18",
       "hash": "5e7f723492f0dec8"
+    },
+    "weight-board": {
+      "version": "2027.03.24",
+      "hash": "d2d745ef37ba56a5"
     }
   }
 }

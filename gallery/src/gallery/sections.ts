@@ -21,6 +21,9 @@ export const SCREEN_CATEGORIES: Record<string, string> = {
 };
 
 export const BLOCK_CATEGORIES: Record<string, string> = {
+  "weight-board": "Work & Money",
+  "share-budget": "Work & Money",
+  "split-bill": "Work & Money",
   usage: "Status & Activity",
   deployment: "Status & Activity",
   activity: "Status & Activity",

@@ -763,6 +763,21 @@ const RECIPES = {
   activity: { needs: ["Activity"], jsx: `<div className="w-full" data-testid="matter-block-activity"><Activity /></div>` },
   "sign-in": { needs: ["SignIn"], jsx: `<div className="h-[40rem] w-full" data-testid="matter-block-sign-in"><SignIn /></div>` },
   deployment: { needs: ["Deployment"], jsx: `<div className="w-full" data-testid="matter-block-deployment"><Deployment /></div>` },
+  "weight-board": {
+    needs: ["WeightBoard"],
+    state: [`const [wbOrder, setWbOrder] = useState<Record<string, string[]>>({ next: ["a"], doing: ["b"] });`],
+    jsx: `<div className="w-full" data-testid="matter-block-weight-board"><WeightBoard cards={[{ id: "a", title: "Gift cards", who: "Theo Lind", days: 3 }, { id: "b", title: "Refund emails", days: 1 }]} columns={[{ id: "next", name: "Next" }, { id: "doing", name: "Doing", holds: 5 }]} order={wbOrder} onOrderChange={setWbOrder} /></div>`,
+  },
+  "share-budget": {
+    needs: ["ShareBudget"],
+    state: [`const [sbShares, setSbShares] = useState<{ id: string; name: string; amount: number; locked?: boolean }[]>([{ id: "a", name: "Search", amount: 600 }, { id: "b", name: "Email", amount: 400 }]);`],
+    jsx: `<div className="w-full" data-testid="matter-block-share-budget"><ShareBudget shares={sbShares} onSharesChange={setSbShares}><p>$1,000 a month</p></ShareBudget></div>`,
+  },
+  "split-bill": {
+    needs: ["SplitBill"],
+    state: [`const [spHad, setSpHad] = useState<Record<string, string[]>>({ a: ["m"] });`],
+    jsx: `<div className="w-full" data-testid="matter-block-split-bill"><SplitBill bill={{ place: "Bistro Lipa", lines: [{ id: "a", name: "Roast hake", price: 2650 }, { id: "b", name: "Fig tart", price: 1150 }] }} people={[{ id: "m", name: "Mara Okafor" }, { id: "t", name: "Theo Lind" }]} had={spHad} onHadChange={setSpHad} onSend={() => {}} /></div>`,
+  },
   "case-study": { needs: ["CaseStudy"], jsx: `<div className="w-full" data-testid="matter-block-case-study"><CaseStudy /></div>` },
 };
 

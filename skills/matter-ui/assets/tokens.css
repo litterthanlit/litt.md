@@ -561,6 +561,10 @@
   --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.24), 0 1px 1px rgba(0, 0, 0, 0.16), 0 3px 5px -1px rgba(0, 0, 0, 0.2);
   --device-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.06), 0 0 0 0.5px rgba(0, 0, 0, 0.26), 0 0.5px 1px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.12);
   --device-cap-grip: rgba(0, 0, 0, 0.24);
+  /* The tall cap of a motor fader (blocks/share-budget.tsx): hollow across its middle, on a 3px skirt; held, it sinks. */
+  --device-fader-face: linear-gradient(180deg, rgba(0, 0, 0, 0.07), transparent 28% 72%, rgba(0, 0, 0, 0.1));
+  --device-fader-lift: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.2), 0 3px 0 rgba(0, 0, 0, 0.16), 0 8px 12px -4px rgba(0, 0, 0, 0.35);
+  --device-fader-held: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 0 1px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(0, 0, 0, 0.2), 0 3px 5px -2px rgba(0, 0, 0, 0.4);
   --device-engrave: 0 1px 0 rgba(255, 255, 255, 0.75);
   /* Device's object, the Slab player: brushed silver rim round one sheet of pale glass, opposite-finish black dial. */
   --device-dial: #1c1d21;
@@ -989,6 +993,12 @@
   --cap-grip: rgba(13, 16, 20, 0.24); /* the line down a cap's face */
   --notch: rgba(13, 16, 20, 0.28);    /* a step mark under a slot */
   --notch-home: rgba(13, 16, 20, 0.6); /* the default's mark, longer and darker */
+  /* A block of work on the board (blocks/weight-board.tsx): the wall it stands on, which is 3 to 7px, thicker the more
+     work there is, the light on its top edge, and its cast at rest and in the hand. */
+  --load-side: color-mix(in oklab, var(--slot-fill) 72%, var(--block));
+  --load-top: inset 0 1px 0 rgba(255, 255, 255, 1);
+  --load-lift: 0 1px 2px rgba(13, 16, 20, 0.22), 0 2px 4px rgba(13, 16, 20, 0.1);
+  --load-held: 0 10px 14px -4px rgba(13, 16, 20, 0.3), 0 26px 34px -14px rgba(13, 16, 20, 0.38);
 }
 
 /* Device's Silver finish (Nick, 2026-12-07: "split them in themes"): data-finish="silver" on <html> keeps Device's page,
@@ -1293,6 +1303,9 @@
   --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
   --device-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
   --device-cap-grip: rgba(255, 255, 255, 0.18);
+  --device-fader-face: linear-gradient(180deg, rgba(0, 0, 0, 0.07), transparent 28% 72%, rgba(0, 0, 0, 0.1));
+  --device-fader-lift: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.8), 0 3px 0 rgba(0, 0, 0, 0.7), 0 8px 12px -4px rgba(0, 0, 0, 0.8);
+  --device-fader-held: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(0, 0, 0, 0.7), 0 3px 5px -2px rgba(0, 0, 0, 0.8);
   --device-engrave: 0 -1px 0 rgba(0, 0, 0, 0.6);
   --device-dial: #e3e5e9;
   --device-dial-ink: #26282c;
@@ -1674,6 +1687,10 @@
   --cap-grip: rgba(0, 0, 0, 0.5);
   --notch: rgba(255, 255, 255, 0.2);
   --notch-home: rgba(255, 255, 255, 0.5);
+  --load-side: #1c2129;
+  --load-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --load-lift: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
+  --load-held: 0 10px 14px -4px rgba(0, 0, 0, 0.5), 0 26px 34px -14px rgba(0, 0, 0, 0.6);
 }
 
 /* --------------------------------------------------------------------------
@@ -1942,6 +1959,9 @@
     --device-cap-lift: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 1px 1px rgba(0, 0, 0, 0.5), 0 3px 5px -1px rgba(0, 0, 0, 0.6);
     --device-cap-press: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.3), 0 0 0 0.5px rgba(0, 0, 0, 0.8), 0 0.5px 1px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
     --device-cap-grip: rgba(255, 255, 255, 0.18);
+    --device-fader-face: linear-gradient(180deg, rgba(0, 0, 0, 0.07), transparent 28% 72%, rgba(0, 0, 0, 0.1));
+    --device-fader-lift: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.8), 0 3px 0 rgba(0, 0, 0, 0.7), 0 8px 12px -4px rgba(0, 0, 0, 0.8);
+    --device-fader-held: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(0, 0, 0, 0.7), 0 3px 5px -2px rgba(0, 0, 0, 0.8);
     --device-engrave: 0 -1px 0 rgba(0, 0, 0, 0.6);
     --device-dial: #e3e5e9;
     --device-dial-ink: #26282c;
@@ -2323,6 +2343,10 @@
     --cap-grip: rgba(0, 0, 0, 0.5);
     --notch: rgba(255, 255, 255, 0.2);
     --notch-home: rgba(255, 255, 255, 0.5);
+    --load-side: #1c2129;
+    --load-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --load-lift: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 4px rgba(0, 0, 0, 0.3);
+    --load-held: 0 10px 14px -4px rgba(0, 0, 0, 0.5), 0 26px 34px -14px rgba(0, 0, 0, 0.6);
   }
 }
 
@@ -3282,6 +3306,10 @@
   --cap-lift: var(--device-cap-lift);
   --cap-press: var(--device-cap-press);
   --cap-grip: var(--device-cap-grip);
+  /* A motor fader driving itself (blocks/share-budget.tsx): slow enough to see each one go. The block turns it off under
+     reduced motion. */
+  --motor-dur: 520ms;
+  --motor-ease: cubic-bezier(0.45, 0.05, 0.2, 1);
   /* A key's full travel: it sinks onto its skirt. */
   --press-depth: 2px;
   --dur-down: 50ms;
