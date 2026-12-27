@@ -20,7 +20,7 @@ import { Heading } from "@/components/framed";
 import { StatusIcon, WarningIcon } from "@/components/icons";
 import { levelWord } from "@/components/log-view";
 import { useMotionDial, useTransition } from "@/motion";
-import { Roll } from "@/motion/change";
+import { QuietNumber, Roll } from "@/motion/change";
 import { WorkMark, type WorkState } from "./tag";
 
 /** Each state's word, its mark and the colour of the bar. */
@@ -71,7 +71,7 @@ export function DeploymentMatteBody({ branch, commit, project, domain, reason, s
                   "level with last time"
                 ) : (
                   <>
-                    <Roll>{Math.abs(lead)}</Roll> {Math.abs(lead) === 1 ? "second" : "seconds"} <Roll>{lead > 0 ? "ahead of" : "behind"}</Roll> last time
+                    <QuietNumber value={String(Math.abs(lead))} /> {Math.abs(lead) === 1 ? "second" : "seconds"} <Roll>{lead > 0 ? "ahead of" : "behind"}</Roll> last time
                   </>
                 )}
               </>

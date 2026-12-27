@@ -620,6 +620,9 @@ export function Insights() {
 
 /* ---------------------------------------------------------------- the dashboard */
 
+/** Picture addresses by project id: the cover, then its latest three deploys. */
+export type DashboardPictures = Partial<Record<string, string[]>>;
+
 export type DashboardProps = {
   /** Starts every landmark's name ("Studio navigation", "Studio recent deploys"). Change it when two dashboards share a page. */
   label?: string;
@@ -629,6 +632,8 @@ export type DashboardProps = {
   headingAs?: "h1" | "h2";
   /** Depth only: what sits at the top right of the studio, such as the world switcher. */
   topActions?: ReactNode;
+  /** Matte only: four pictures for a project, by its id, its cover first and then its latest three. A project without them has drawn covers. */
+  pictures?: DashboardPictures;
   className?: string;
 };
 

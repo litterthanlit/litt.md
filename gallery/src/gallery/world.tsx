@@ -26,7 +26,7 @@ import { onlyIn } from "./registry";
 import { CopyButton } from "./docs/copy";
 import { routeHref } from "./route";
 import { HALO_PICTURE } from "./halo-picture";
-import { CASE_PICTURES, PROJECT_PICTURES } from "./screen-pictures";
+import { CASE_PICTURES, DEPLOY_PICTURES, PROJECT_PICTURES } from "./screen-pictures";
 import { ORIGIN, Start, toStart } from "./steps";
 import { scenesOf, type Scene } from "./systems";
 
@@ -50,11 +50,11 @@ const HEROES: Record<string, ComponentType<{ phone: boolean; world: string }>> =
   dashboard: ({ phone, world }) =>
     phone ? (
       <AppFrame label={`${world} in use: the studio dashboard, phone`} phone bare className="[--gutter:var(--space-4)]">
-        <Dashboard label="Phone" viewportHeight="44rem" />
+        <Dashboard label="Phone" viewportHeight="44rem" pictures={DEPLOY_PICTURES} />
       </AppFrame>
     ) : (
       <AppFrame label={`${world} in use: the studio dashboard, desktop`} bare className="[--gutter:var(--space-8)]">
-        <Dashboard label="Desktop" viewportHeight="44rem" />
+        <Dashboard label="Desktop" viewportHeight="44rem" pictures={DEPLOY_PICTURES} />
       </AppFrame>
     ),
   "case-study": function CaseStudyHero({ phone, world }) {

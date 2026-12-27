@@ -14,7 +14,7 @@ import { Button } from "@/components/button";
 import { useMotionDial } from "@/motion";
 import type { ContextMeterBodyProps } from "@/components/context-meter";
 import { Tag } from "@/components/tag";
-import { Roll, RollingNumber, useChange } from "@/motion/change";
+import { Roll, QuietNumber, useChange } from "@/motion/change";
 import { motion } from "motion/react";
 
 const short = (n: number) => (n >= 1e6 ? `${Number((n / 1e6).toFixed(2))}M` : n >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
@@ -38,7 +38,7 @@ export function ContextMeterMatteBody({ title, sources, limit, free, share, near
       <div className="matter-paper grid min-w-0 grid-cols-1 gap-6 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className="text-figure-lg text-[length:var(--matte-figure-size)]! leading-[1.1]! tabular-nums"><RollingNumber value={on ? of(on.weight) : `${share}%`} /></span>{" "}
+            <span className="text-figure-lg text-[length:var(--matte-figure-size)]! leading-[1.1]! tabular-nums"><QuietNumber value={on ? of(on.weight) : `${share}%`} /></span>{" "}
             <span className="min-w-0 text-body text-fg-muted [overflow-wrap:anywhere]"><Roll>{on ? on.name : `of ${short(limit)} tokens`}</Roll></span>
           </p>
           {nearly ? (

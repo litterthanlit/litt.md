@@ -5,8 +5,8 @@
  * - Every figure is one size, in the figure weight (380), and grows with its card (--matte-figure-size). The first of a
  *   group still takes a row of its own.
  * - The change is grey words after the arrow mark drawn from them. When the app says which way is good (`good`), the arrow
- *   turns green for good news and red for bad; it still says up or down, and the words stay grey. A number rolls to a new
- *   value (RollingNumber).
+ *   turns green for good news and red for bad; it still says up or down, and the words stay grey. A number
+ *   changes where it stands (RollingNumber, which is quiet in Matte).
  */
 import { deltaMark, RollingNumber, type StatBodyProps } from "@/components/stat";
 

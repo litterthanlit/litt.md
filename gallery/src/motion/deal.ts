@@ -441,8 +441,13 @@ export function useOverlayMotion(): OverlayMotion {
  * cubic-bezier(.23, 1, .32, 1), no spring and no bounce. A menu, a popover or a tooltip scales from MATTE_GROW and fades in 180ms
  * from the side of its trigger; a dialog or a command menu takes 300ms from its opener. Exits take 0.75 of that. Reduced
  * motion shows every state at once. The durations are the calm menu and panel tokens in tokens.css (180 and 300).
+ *
+ * Two more, for what stays on screen while it changes. A thing that changes place takes `move`: 700ms of MATTE_MOVE, slow to
+ * leave, quick through the middle, with a long soft landing, so the eye can follow it. A number or a word that changes
+ * where it stands takes `swapIn` and `swapOut`, which are short, because it changes often.
  */
 export const MATTE_EASE = [0.23, 1, 0.32, 1] as const;
+export const MATTE_MOVE = [0.65, 0, 0.15, 1] as const;
 export const MATTE_GROW = 0.97;
 export type CalmMotion = {
   grow: number;
@@ -455,11 +460,18 @@ export type CalmMotion = {
   panelOut: Transition;
   /** The scrim: it fades with the panel. */
   scrim: Transition;
+  /** A thing that changes place, such as a picture that comes out from behind another: 700ms. */
+  move: Transition;
+  /** A digit or a word that changes where it stands: 220ms in, 120ms out. */
+  swapIn: Transition;
+  swapOut: Transition;
+  /** The same, but later by this many ms. With reduced motion nothing waits. */
+  after: (transition: Transition, ms: number) => Transition;
 };
 export function useMatteMotion(): CalmMotion {
   const { reduced } = useMotionDial();
-  const tween = (ms: number): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...MATTE_EASE] });
-  return { grow: MATTE_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300) };
+  const tween = (ms: number, ease: readonly [number, number, number, number] = MATTE_EASE): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...ease] });
+  return { grow: MATTE_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300), move: tween(700, MATTE_MOVE), swapIn: tween(220), swapOut: tween(120), after: (transition, ms) => (reduced ? transition : { ...transition, delay: ms / 1000 }) };
 }
 
 /* The last press on something that opens things: where it was and when. */
