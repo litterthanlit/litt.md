@@ -50,8 +50,8 @@ export function CommandPanelMatteBody({
               aria-disabled={r.disabled || undefined}
               className={
                 "group/opt relative flex h-(--matte-h-row) pointer-coarse:h-11 scroll-mt-8 scroll-mb-2 cursor-pointer items-center gap-3 rounded-control px-3 text-body font-normal text-(--matte-text) " +
-                "matter-press data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
-                (light ? "**:text-surface-1 [&_kbd]:text-fg! forced-colors:**:text-[HighlightText]" : "")
+                "data-[active]:text-fg aria-disabled:cursor-not-allowed aria-disabled:text-fg-disabled " +
+                (light ? "**:text-surface-1 [&_kbd]:text-fg! forced-colors:**:text-[HighlightText]" : "matter-press")
               }
             >
               {r.icon !== undefined && (
