@@ -163,7 +163,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
             {rows.map((r) => (
               <li key={r.project} className="flex flex-wrap items-center justify-between gap-x-4 @max-[28rem]:flex-col @max-[28rem]:items-start border-t border-line py-4 first:border-t-0">
                 <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{r.project}</span>
-                <span className="flex items-center gap-5 text-small text-fg-muted">
+                <span className="flex flex-wrap items-center gap-x-5 gap-y-1 text-small text-fg-muted">
                   {r.when}
                   <Tag status={DOT[r.state] ?? "neutral"} className="min-w-20">{r.state}</Tag>
                 </span>
