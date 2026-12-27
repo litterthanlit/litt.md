@@ -107,7 +107,7 @@ export function CopyButtonMatteBody({ label, shown, state, onPress, className }:
         <span ref={line} className="min-w-0 flex-1 font-mono text-small font-normal [overflow-wrap:anywhere]">
           {shown}
         </span>
-        <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-control ${variants.secondary}`}>
+        <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-[calc(var(--radius-surface)-8px)] ${variants.secondary}`}>
           <span aria-hidden="true" className="grid size-4 place-items-center">
             <Roll id={done ? "done" : "copy"}>{done ? <StatusIcon status="done" size={16} className="text-success-mark" /> : <CopyIcon size={16} />}</Roll>
           </span>
