@@ -312,7 +312,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
           const describedBy = percent === null ? undefined : `${id}-${run.id}-percent`;
           const lit = selected ? " forced-colors:[forced-color-adjust:none] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText]" : "";
           /* Press gives the room through the row's padding instead (ROOM_ON_REACH). */
-          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null || inLine ? OVER_ACTION : OVER_BOTH) : percent === null ? "" : OVER_PERCENT;
+          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null || inLine ? OVER_ACTION : OVER_BOTH) : percent === null || inLine ? "" : OVER_PERCENT;
           const shared = {
             ref: keep(rows.current, run.id),
             "data-run-row": "",

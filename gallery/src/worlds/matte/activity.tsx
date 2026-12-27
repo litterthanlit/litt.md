@@ -80,7 +80,7 @@ export function ActivityMatteBody({ days, kind, setKind, more, showEarlier }: Ac
   return (
     /* The screen's own white, as Projects and Team: on a grey page it is a window inset in the grey. */
     <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
-    <div className="px-5 py-8 @min-[40rem]:px-8 @min-[40rem]:py-14">
+    <div className="px-[min(1.25rem,8cqi)] py-8 @min-[40rem]:px-8 @min-[40rem]:py-14">
     <div ref={root} onKeyDown={walk} className="@container mx-auto grid w-full max-w-[40rem] min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
       <p role="status" className="sr-only">
         {said}
