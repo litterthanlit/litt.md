@@ -18,7 +18,8 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { ActionBar } from "@/components/action-bar";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
-import { ArchiveIcon, SearchIcon, StatusDot, type StatusTone } from "@/components/icons";
+import { ArchiveIcon, SearchIcon, type StatusTone } from "@/components/icons";
+import { Tag } from "@/components/tag";
 import { Input, TextField } from "@/components/input";
 import type { Project, ProjectStatus } from "@/components/list";
 import { ProjectCover } from "@/components/list-cover";
@@ -219,10 +220,9 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                       <span className="text-body font-title text-fg">{p.name}</span>
                       <span className="text-small text-fg-muted">{p.client}</span>
                     </span>
-                    <span className={"ms-auto flex items-center gap-2 text-body " + (p.status === "live" ? "text-fg" : "text-fg-muted")}>
-                      <StatusDot tone={DOT[p.status]} />
+                    <Tag status={DOT[p.status]} className="ms-auto text-body!">
                       {STATUS[p.status]}
-                    </span>
+                    </Tag>
                   </>
                 );
                 const shape = pressable + " rounded-none " + row;

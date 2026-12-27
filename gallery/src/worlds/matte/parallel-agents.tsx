@@ -29,9 +29,6 @@ export function MatteCrewMark({ state }: { state: CrewState }) {
   return <StatusIcon status={MARK[state].status} size={14} aria-hidden="true" className={cls + MARK[state].tone} />;
 }
 
-/* The tint sits behind the row and past it by 8px, so nothing in the row moves. */
-const ASKING = "relative isolate before:absolute before:-inset-2 before:-z-10 before:rounded-control before:bg-warning-fill";
-
 /** One quiet row: the mark, the name in ink and what it is doing in grey. */
 function QuietRow({ agent }: { agent: CrewRow }) {
   return (
@@ -66,7 +63,7 @@ export function ParallelAgentsMatteBody({ roster, className = "" }: ParallelAgen
           data-state="waiting"
           data-answer=""
           aria-labelledby={`${listId}-ask-${i}`}
-          className={"grid min-w-0 gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus not-first:mt-3 not-first:rounded-t-none not-first:border-t not-first:border-line not-first:pt-3" + (i === 0 ? " " + ASKING : "")}
+          className={"grid min-w-0 gap-2 rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus not-first:mt-5"}
         >
           <div className="grid min-w-0 grid-cols-[1.375rem_minmax(0,1fr)] items-start gap-x-2.5">
             <span className="grid h-6 place-items-center">
@@ -79,7 +76,12 @@ export function ParallelAgentsMatteBody({ roster, className = "" }: ParallelAgen
             </span>
           </div>
           {answerable && (
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* The row's own words already say it to a screen reader. */}
+              <span aria-hidden="true" className="ms-8 me-auto flex items-center gap-1.5 text-small">
+                <MatteCrewMark state="waiting" />
+                {STATE_WORD.waiting}
+              </span>
               <Button size="sm" variant="secondary" type="button" aria-label={`Deny ${crewLabel(a)}`} aria-describedby={a.touches ? `${listId}-touches-${i}` : undefined} onClick={() => answer(a, "deny")}>
                 Deny
               </Button>
@@ -98,7 +100,7 @@ export function ParallelAgentsMatteBody({ roster, className = "" }: ParallelAgen
       )}
 
       {fold && (
-        <div className={"grid min-w-0 " + (asking.length ? "mt-3 border-t border-line pt-1.5" : "")}>
+        <div className={"grid min-w-0 " + (asking.length ? "mt-3" : "")}>
           <button
             ref={(el) => void (anchorRef.current = el)}
             type="button"

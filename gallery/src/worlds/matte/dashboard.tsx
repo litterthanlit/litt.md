@@ -15,7 +15,8 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
-import { ArrowDownIcon, ArrowUpIcon, StatusDot, type StatusTone } from "@/components/icons";
+import { Tag } from "@/components/tag";
+import { ArrowDownIcon, ArrowUpIcon, type StatusTone } from "@/components/icons";
 
 /** The last seven days' deploys, oldest first. The last one is today. */
 const WEEK = [
@@ -160,11 +161,11 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
           </Heading>
           <ul aria-label={`${label} latest`}>
             {rows.map((r) => (
-              <li key={r.project} className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-4 first:border-t-0">
+              <li key={r.project} className="flex flex-wrap items-center justify-between gap-x-4 @max-[28rem]:flex-col @max-[28rem]:items-start border-t border-line py-4 first:border-t-0">
                 <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{r.project}</span>
-                <span className="flex items-center gap-2 text-small text-fg-muted">
-                  <StatusDot tone={DOT[r.state] ?? "neutral"} />
-                  {r.state}, {r.when}
+                <span className="flex items-center gap-5 text-small text-fg-muted">
+                  {r.when}
+                  <Tag status={DOT[r.state] ?? "neutral"} className="min-w-20">{r.state}</Tag>
                 </span>
               </li>
             ))}

@@ -4,6 +4,14 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-24 · Matte states are an icon and a word
+
+- **changed** `tag`, `matte-tag`: In Matte a status is its icon and the word, with no grey box, and what is under way has the blue half disc in place of a dot. A plain label keeps its box, and so does a status you can remove. Nothing to change in your code.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: In Matte a project card's status and labels sit straight on the card, with no tray. The other worlds look the same.
+- **changed** `parallel-agents`, `matte-parallel-agents`: In Matte the agent that needs you has a yellow triangle and "Needs you" beside its buttons, in place of a yellow block.
+- **changed** `inspector`, `press-inspector`, `flat-inspector`, `device-inspector`, `plain-inspector`, `rack-inspector`, `heat-inspector`, `matte-inspector`, `spring-editor`, `press-spring-editor`, `flat-spring-editor`, `device-spring-editor`, `plain-spring-editor`, `rack-spring-editor`, `heat-spring-editor`, `matte-spring-editor`: In Matte the rules line up in two columns, the state and then the reason. The other worlds look the same.
+- **changed** `dashboard`, `matte-dashboard`, `projects`, `matte-projects`: In Matte each state is an icon and a word, in place of a dot.
+
 ## 2027-03-23 · Enter closes a Select
 
 - **fixed** `select`, `press-select`, `flat-select`, `device-select`, `plain-select`, `rack-select`, `heat-select`, `matte-select`: Picking an option with Enter closes the list and returns focus to the trigger, in every world. The value used to change while the same press opened the list again. Nothing to change in your code.
