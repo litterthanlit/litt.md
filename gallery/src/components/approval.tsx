@@ -32,8 +32,8 @@ export type ApprovalAnswer = "deny" | "always" | "once";
 export type ApprovalProps = {
   /**
    * The command, optional location, risk and question. Use {command} in a custom question. Matte keeps a question without
-   * it as the title, with the command on its own line, and draws `touches` as small chips: up to three short words on
-   * what saying yes may touch, the risky one marked with `risk` ("Production", "Can't be undone").
+   * it as the title, with the command in a sentence under it, and says `touches`: up to three short words on what saying
+   * yes may touch, the one marked with `risk` beside a yellow triangle ("Production", "Can't be undone").
    */
   request: {
     command: string;

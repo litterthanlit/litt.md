@@ -239,7 +239,7 @@ export function DetailsItem({ label, children, mono = false, copy, wide = false,
     <div className={`${ITEM[layout]} ${layout === "grid" && wide ? "col-span-full" : ""} ${className}`}>
       <dt className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex min-w-0 items-baseline gap-2 text-body text-fg">
-        <div className={"min-w-0 grow [overflow-wrap:anywhere] " + (mono && !missing ? "font-mono text-small font-normal" : "")}>
+        <div className={"min-w-0 grow in-[[data-material=matte]]:grow-0 [overflow-wrap:anywhere] " + (mono && !missing ? "font-mono text-small font-normal" : "")}>
           {value}
         </div>
         {copy !== undefined && !loading && (

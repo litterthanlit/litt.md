@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   summaryByWorld: {
     plain: "An account's settings as one screen: the profile, what we email you about and how the app looks, then Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Save is the one word with a check.",
     flat: "An account's settings as rows, with no title and no boxes: grey section labels over rows whose names are the loud thing, switches at the row's end, and Change and Delete that wait for the pointer or focus. Change opens a dialog with one field; Delete says what it removes and asks for the studio's name.",
-    matte: "An account's settings as rows on a white screen, with no form and no Save: each change is saved as it is made. Name and Email turn into their field where they are, the two email switches and the theme stand in their own groups, and deleting the studio is a quiet line in red under them, behind a dialog that asks for its name.",
+    matte: "An account's settings as names and values on a white screen, with no form and no Save: each change is saved as it is made. Name and Email are typed where they stand, the two email switches and the theme stand in their own groups, and deleting the studio is a quiet line under them, behind a dialog that asks for its name.",
   },
   tiers: ["instant", "expressive"],
   block: "settings",
@@ -71,7 +71,7 @@ export default function SettingsPage() {
             matte: {
               demo: <DesktopDemo />,
               caption:
-                "Press Name or Email and that row becomes its field. Enter or Done saves, Escape puts the old value back, and leaving the field saves it if it is valid; an address that is not one stays, and says why. The role, the switches and the theme save at once. Delete Halo Studio opens the dialog, and the red key waits for the studio's name.",
+                "Press your name or email and type where it stands. Enter saves, Escape puts the old value back, and leaving the field saves it if it is valid; an address that is not one stays, and says why. The role, the switches and the theme save at once, and Saved shows beside the title for a moment. Delete Halo Studio opens the dialog, and the red key waits for the studio's name.",
             },
           }}
         >
@@ -90,7 +90,7 @@ export default function SettingsPage() {
               demo: <PhoneDemo />,
               caption: "One column. Change and Delete stay visible, because a finger has no hover, and the rows keep their 44px height.",
             },
-            matte: { demo: <PhoneDemo />, caption: "The same three groups. A tap on Name or Email opens its field with Done beside it, and every row keeps a 44px target." },
+            matte: { demo: <PhoneDemo />, caption: "The same three groups. Name and Email are typed where they stand, and every row keeps a 44px target." },
           }}
         >
           <PhoneDemo />

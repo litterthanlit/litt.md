@@ -52,7 +52,7 @@ export function DialogMattePanel({ sheet, grows: _grows, switches: _switches, cl
 export function DialogMatteSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
   return (
     <>
-      <div className="grid content-start gap-1 pt-6 pr-4 pl-6" style={{ gridArea: "head" }}>
+      <div className="grid content-start gap-1 ps-6 pe-4 pt-6" style={{ gridArea: "head" }}>
         <RadixDialog.Title data-decision-title="" className="text-reading font-title text-fg text-balance">
           {title}
         </RadixDialog.Title>

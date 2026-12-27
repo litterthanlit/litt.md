@@ -14,8 +14,8 @@
  * - Actions: Stop on a running row and Archive on a finished one (done, failed, stopped) are ghost icon buttons in a
  *   Tooltip, named with the row ("Stop Fix the Halo build"), at the row's end. They show on hover or focus, and always on a
  *   coarse pointer at 44px. A run that needs you has none: you answer it in the run. Without `onAction` there are none.
- * - A world may add to this (RunListLook, from the body): Matte tints the first run that needs you, draws the progress line
- *   in the working mark's blue, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
+ * - A world may add to this (RunListLook, from the body): Matte writes how far a run is in its grey line in place of the thin
+ *   line, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
  *   at the row's end or under its words where the list is narrow. Right moves to it before Archive.
  * - Heat fills the row that needs you and, with `onAllow`, puts an Allow button on it: Right reaches it, and so does Tab.
  * - Selected is lifted: the raised block (--block, --block-lift) behind the row, with aria-current. Hover is a faint fill.
@@ -85,12 +85,10 @@ export type RunListProps = {
 export type RunListLook = {
   /** The list's own element. */
   Root: (props: ComponentProps<"div">) => ReactNode;
-  /** A fill behind the first run that needs you. */
-  tint?: string;
   /** A failed run with a `detail` says only that, and a `retryable` one offers Try again. */
   failedSaysWhy?: boolean;
-  /** The fill of a running run's thin line. */
-  progress?: string;
+  /** How far a running run is stands in its grey line ("Running, 45%"), with no thin line under the row. */
+  saysPercent?: boolean;
 };
 
 const PLAIN_LOOK: RunListLook = { Root: (props) => <div {...props} /> };
@@ -301,20 +299,20 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
   } else {
     body = (
       <ul role="list" aria-labelledby={labelId} className="@container/list relative isolate m-0 grid list-none p-0">
-        {order.map((run, at) => {
+        {order.map((run) => {
           const look = STATUS[run.status];
           const selected = run.id === selectedId;
           const action = handlerFor(look.action);
           const percent = percentOf(run);
           const why = world.failedSaysWhy && run.status === "failed" && !!run.detail;
           const retry = !!(world.failedSaysWhy && run.status === "failed" && run.retryable && onAction);
-          const tinted = at === 0 && look.needsYou && world.tint;
+          const inLine = !!world.saysPercent && percent !== null;
           const needs = !!heat && look.needsYou;
           const allow = needs && !!onAllow;
           const describedBy = percent === null ? undefined : `${id}-${run.id}-percent`;
           const lit = selected ? " forced-colors:[forced-color-adjust:none] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText]" : "";
           /* Press gives the room through the row's padding instead (ROOM_ON_REACH). */
-          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null ? OVER_ACTION : OVER_BOTH) : percent === null ? "" : OVER_PERCENT;
+          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null || inLine ? OVER_ACTION : OVER_BOTH) : percent === null ? "" : OVER_PERCENT;
           const shared = {
             ref: keep(rows.current, run.id),
             "data-run-row": "",
@@ -324,7 +322,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : "") + STACK + (action ? STACK_ACTION : ""),
+            className: ROW + (percent === null || inLine ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : "") + STACK + (action ? STACK_ACTION : ""),
           };
           const content = (
             <>
@@ -332,21 +330,22 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
               <span className={"grid min-w-0" + STACK_WORDS}>
-                <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
+                <span className={"relative truncate text-small" + (action && percent !== null && !inLine ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
                   {run.title}
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
                 </span>
-                {(look.word || run.detail) && (
+                {(look.word || run.detail || inLine) && (
                   <span className={"relative line-clamp-2 min-w-0 text-caption font-normal text-fg-subtle [overflow-wrap:anywhere]" + FULL_WORDS + lit}>
                     <Pause />
                     {look.word && <span className={look.needsYou ? "text-fg" : why ? "sr-only" : ""}>{look.word}</span>}
                     {look.word && run.detail && !why && <span aria-hidden="true"> · </span>}
                     {look.word && run.detail && <Pause />}
                     {run.detail}
+                    {inLine && <span aria-hidden="true">{run.detail ? ", " : "Running, "}{percent}%</span>}
                   </span>
                 )}
               </span>
-              {percent !== null && (
+              {percent !== null && !inLine && (
                 <span aria-hidden="true" className={"self-center text-right text-caption pointer-fine:w-8 font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + (material === "press" ? PERCENT_ON_REACH : "") + PERCENT_UNDER + lit}>
                   {percent}%
                 </span>
@@ -359,7 +358,6 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
               {selected && (
                 <span aria-hidden="true" className={"absolute inset-0 " + (heat ? (needs ? heat.selectedNeeds : heat.selected) : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")} />
               )}
-              {tinted && <span aria-hidden="true" className={"absolute inset-0 rounded-[calc(var(--radius-surface)-4px)] " + tinted} />}
               {run.href ? (
                 <a href={run.href} {...shared}>
                   {content}
@@ -392,9 +390,11 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   <span id={describedBy} className="sr-only">
                     {percent} percent
                   </span>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
-                    <span data-hook="run-fill" className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
-                  </span>
+                  {!inLine && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
+                      <span data-hook="run-fill" className={"block h-full origin-left bg-fg-muted transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
+                    </span>
+                  )}
                 </>
               )}
               {allow && (

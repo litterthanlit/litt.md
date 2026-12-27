@@ -46,7 +46,7 @@ const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
 };
 
 const RISKY = { command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" };
-/* Matte asks in plain words and says what it may touch in chips. */
+/* Matte asks in plain words and says what it may touch. */
 const RISKY_MATTE = { command: "npm run db:migrate", question: "Update the database?", touches: [{ label: "Production", risk: true }, { label: "Can't be undone" }] };
 
 function ApprovalDemo() {
@@ -76,7 +76,7 @@ export default function ApprovalPage() {
   const matte = useMaterial() === "matte";
   return (
     <Page meta={meta} docs={docs} tile={<ApprovalTile />}>
-      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with the exact command under it. The chips say what a yes may touch, and the red dot marks the risky one. Try Allow once, then Undo." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
+      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with who wants to run which command under it. The yellow triangle marks what a yes puts at risk. Try Allow once, then Undo." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
         <ApprovalDemo />
       </Stage>
       <Stage title="A safe one" code="SafeDemo" caption="Safe commands show who asked without a warning.">

@@ -1,6 +1,6 @@
 /**
  * Agent, Matte's run rows (the screen is blocks/agent.tsx): every run has its mark from the one set, and the one that
- * needs you sits on a pale yellow tint (R13).
+ * needs you has the yellow triangle.
  */
 import type { RunRowStatus } from "@/blocks/agent";
 import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
@@ -13,7 +13,6 @@ const MARK: Record<Exclude<RunRowStatus, "needs">, { status: StepStatus; tone: s
 };
 
 export const AGENT_ROWS_MATTE = {
-  tint: " -mx-2 w-[calc(100%+1rem)]! bg-warning-fill px-2",
   Mark: ({ status }: { status: RunRowStatus }) =>
     status === "needs" ? (
       <WarningIcon data-body="matte" aria-hidden="true" className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />

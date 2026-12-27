@@ -6,7 +6,7 @@
  *   "Latest" and the news is said once.
  * - One number: this week's deploys over its seven days. Point at a day, arrow to it or touch it and its count takes the
  *   big figure's place. The figure, the words under it and the bars are all counted from WEEK.
- * - Latest: rows on the ground, a hairline between them.
+ * - Latest: rows on the ground, with space between them and no lines.
  *
  * Nothing animates. Replace the data at the top with yours.
  */
@@ -161,7 +161,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
           </Heading>
           <ul aria-label={`${label} latest`}>
             {rows.map((r) => (
-              <li key={r.project} className="flex flex-wrap items-center justify-between gap-x-4 @max-[28rem]:flex-col @max-[28rem]:items-start border-t border-line py-4 first:border-t-0">
+              <li key={r.project} className="flex flex-wrap items-center justify-between gap-x-4 @max-[28rem]:flex-col @max-[28rem]:items-start py-2.5">
                 <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{r.project}</span>
                 <span className="flex flex-wrap items-center gap-x-5 gap-y-1 text-small text-fg-muted">
                   {r.when}
@@ -228,17 +228,17 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
 
   return (
     <div className="matter-paper rounded-surface">
-      <div className="grid grid-cols-1 gap-8 p-6 @min-[36rem]:p-8 @min-[48rem]:grid-cols-[17rem_minmax(0,1fr)] @min-[48rem]:gap-12">
-        <p className="flex min-w-0 flex-col justify-between gap-3">
-          <span className="text-figure-lg text-[length:min(5rem,40cqi)]! leading-none! tracking-[-0.04em]! tabular-nums text-fg @min-[48rem]:text-[length:6.5rem]!">{count}</span>
+      <div className="grid grid-cols-1 gap-8 p-6 @min-[36rem]:p-8 @min-[48rem]:grid-cols-[12rem_minmax(0,1fr)] @min-[48rem]:gap-12">
+        <p className="flex min-w-0 flex-col gap-1">
+          <span className="text-figure-lg text-[length:var(--matte-figure-lg-size)]! leading-[1.1]! tabular-nums text-fg">{count}</span>
           <span className="grid gap-1">
             {/* The longest wording is laid out unseen, so the days hold still while the words change. */}
-            <span className="grid text-h3 text-fg *:[grid-area:1/1]">
+            <span className="grid text-body text-fg *:[grid-area:1/1]">
               <span>{words}</span>
               <span aria-hidden="true" className="invisible">deploys on Wednesday</span>
             </span>
             {/* More deploys is the good way here. */}
-            <span className={"flex items-center gap-1.5 text-body text-fg-muted " + (day === null ? "" : "invisible")}>
+            <span className={"flex items-center gap-1.5 text-small text-fg-muted " + (day === null ? "" : "invisible")}>
               {total > LAST_WEEK ? <ArrowUpIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" /> : total < LAST_WEEK ? <ArrowDownIcon size={14} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
               {against(total, LAST_WEEK)}
             </span>
@@ -259,7 +259,7 @@ function Week({ label, week }: { label: string; week: typeof WEEK }) {
             onPointerLeave={(e) => {
               if (e.pointerType !== "touch") setDay(ringed());
             }}
-            className="-mx-1.5 flex h-[9.5rem] @max-[18rem]:-mx-0.5 touch-pan-y select-none @max-[14rem]:h-auto @max-[14rem]:flex-col @min-[28rem]:h-[17.5rem]"
+            className="-mx-1.5 flex h-[9.5rem] @max-[18rem]:-mx-0.5 touch-pan-y select-none @max-[14rem]:h-auto @max-[14rem]:flex-col @min-[28rem]:h-[12rem]"
           >
             {week.map((d, i) => (
               <button

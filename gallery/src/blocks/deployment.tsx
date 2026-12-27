@@ -9,8 +9,8 @@
  * it builds. When it is live, Cancel gives way to Redeploy and Visit site, the one primary; after a failure Redeploy is
  * what is left.
  *
- * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the title is the news, the steps are one low
- * bar in colour, and one button is Cancel, then Visit site or Try again.
+ * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the state is a mark and a word beside the
+ * project, the steps are one low bar, and one button is Cancel, then Visit site or Try again.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";

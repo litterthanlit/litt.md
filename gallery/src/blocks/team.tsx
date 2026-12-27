@@ -9,8 +9,8 @@
  * one accent fill on the page, and Send invites the one in the dialog. Render it inside your app's shell (the dashboard
  * block's AppShell, for one), and mount the Toaster once near your root.
  *
- * Under Matte it is a page of its own (worlds/matte/team.tsx): the count of people in words over one card of rows that
- * open in place, with the open invites under it. The data, the invite dialog and what removing does are the ones here.
+ * Under Matte it is a page of its own (worlds/matte/team.tsx): one list with no lines, where a role opens a
+ * menu with the address, the roles and Remove. The data, the invite dialog and what removing does are the ones here.
  */
 import { FieldErrorWords } from "@/components/input";
 import { useId, useState, type FormEvent } from "react";
@@ -89,7 +89,7 @@ export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft
       };
   return (
     <>
-      <Button onClick={() => changeOpen(true)} variant="primary" size={large ? "lg" : "sm"} icon={large ? undefined : <PlusIcon />}>
+      <Button onClick={() => changeOpen(true)} variant="primary" size={large ? "md" : "sm"} icon={large ? undefined : <PlusIcon />}>
         Invite
       </Button>
       <Dialog

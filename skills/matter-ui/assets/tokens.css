@@ -32,6 +32,11 @@
   --weight-title: 500;         /* titles: display, h1 to h4, a lockup's title, buttons, tabs, b and strong */
   --weight-label: 600;         /* the few words that must be loudest: a figure, the digits you type, Depth's headings; never the small words */
 
+  /* Matte's large sizes, in this one place. Each grows with the box it stands in (cqi) between two ends. */
+  --matte-title-size: clamp(1.5rem, 1rem + 2.4cqi, 2.5rem); /* a page's title: 24px on a phone, up to 40px */
+  --matte-figure-size: clamp(1.75rem, 1.25rem + 2cqi, 2.5rem); /* the one number of a card or a chart: 28 to 40px */
+  --matte-figure-lg-size: clamp(1.75rem, 0.9rem + 3.6cqi, 3rem); /* the one number of a whole screen: 28 to 48px */
+
   /* Type scale (R9): each step carries its size, a line height in rem (whole pixels at the default 16px, and it
      grows with the reader's text size) and its tracking, tightest at the top. Display and h1 are the ceiling at 18:
      nothing is set larger. h2 to h4 share one style on purpose; below the page title, rank comes from weight, ink and

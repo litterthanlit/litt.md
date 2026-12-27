@@ -95,7 +95,7 @@ Matte is the default. Flat is the world the gallery calls Depth (id `flat`). Eac
 - **R10 Easy, then felt:** A stranger names the answer in 2 seconds with no text. Feeling comes only from spacing, type size and the world's one material.
 - **R11 One anchor, readable rest:** One figure per part (`text-figure`, 28 to 32px, unit muted). Rows 13 to 14px; 13px at 400 for labels and units. Changes read before to after (`412 → 356 lines`, `Saves $27.75`), never bare symbols. Code diffs keep `+12 −3`.
 - **R12 Dim with ink, not opacity:** Dimmed or superseded text uses `--fg-muted` and replaced values strike through. Never fade resting text.
-- **R13 Mark the answer once:** At most one tinted row per part: the answer, marked `data-answer`, or in a crew, what needs you goes first, on the paper itself, with no fill. Matte tints the one row that needs you (crew, run list): `bg-warning-fill` behind the first such row and no other. Never behind an error. To group a result, one borderless well per part.
+- **R13 Mark the answer once:** At most one tinted row per part: the answer, marked `data-answer`, or in a crew, what needs you goes first, on the paper itself, with no fill. Matte says it with the yellow triangle and the words, with no tint behind any row. To group a result, one borderless well per part.
 - **R14 Calm at rest, alive in the hand:** Hand motion is springs, FLIP reorders (transform only), `0fr → 1fr` disclosure (never inside a dragged or held element), blur only on content swaps, cascades within 180ms total. Default is zero flourishes (Depth's light on buttons and cards and its stretching bead are Nick's two). Add one only when a state change has no other cue, and make it from the world's material. Plain and reduced motion snap to 0ms.
 
 ## Rules from Nick's references
@@ -129,7 +129,7 @@ The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. T
 
 A card that is one job fills as its work goes on (`CardProgress`), and the words under its name carry the number. A bar stays in a table row, a dialog, a card with two jobs and anything that is not a card.
 
-A Matte list screen (Projects, Settings, Team, Activity) is white in the grey frame, with no box round the list and lines only between its rows. An agent's steps stand open while it works and fold to one line when it asks, ends or is stopped.
+A Matte list screen (Projects, Settings, Team, Activity) is white in the grey frame, with no box round the list and no lines between its rows. Its title and any large number grow with the space they are in, from three tokens: `--matte-title-size`, `--matte-figure-size` and `--matte-figure-lg-size`. An agent's steps stand open while it works and fold to one line when it asks, ends or is stopped.
 
 Matte paints its own page, a pale grey ground under the white, and a buyer's `--background` wins over it.
 

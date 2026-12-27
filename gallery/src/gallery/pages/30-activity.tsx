@@ -14,7 +14,7 @@ export const meta: PageMeta = {
   summary:
     "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence in two inks with its time in tabular figures. A deploy says how it ended in a tag, in words. Show earlier adds the next day below, and a kind with nothing in it says so. Nothing is accent filled, and nothing moves on its own.",
   summaryByWorld: {
-    matte: "A studio's news as plain sentences on one white page, lines between the rows, under one large Today. A comment's words sit under it in quotes, and only a deploy that failed has a button, See why, which opens the reason in place. The time shows on the row you point at or focus, and always on touch. A quiet Everything menu narrows the feed to deploys, comments or people, and Show earlier adds the day before.",
+    matte: "A studio's news as plain sentences on one white page, a small day name over each day and no lines between the rows. A comment's words sit under it in quotes, and a deploy that failed says so and why, with its log under See log. The time shows on the row you point at or focus, and always on touch. A quiet Everything menu narrows the feed to deploys, comments or people, and Show earlier adds the day before.",
   },
   tiers: ["instant"],
   block: "activity",
@@ -61,7 +61,7 @@ export default function ActivityPage() {
         tier="instant"
         size="lg"
         code="DesktopDemo"
-        caption={matte ? "Point at a row, or arrow down the rows, to read its time. Press See why on the deploy that failed. Open Everything and pick Deploys, Comments or People: a day with none of that kind says so in one sentence. Show earlier adds the day before below, so nothing above it moves." : "Who and what are in the foreground and the verb is in the grey, so a glance down the column reads the names and the projects. Pick Deploys, Comments or People and the days keep their order. Show earlier adds the day before below, so nothing above it moves. A kind with nothing in it says so, and offers everything again."}
+        caption={matte ? "Point at a row, or arrow down the rows, to read its time. Press See log on the deploy that failed. Open Everything and pick Deploys, Comments or People: a day with none of that kind says so in one sentence. Show earlier adds the day before below, so nothing above it moves." : "Who and what are in the foreground and the verb is in the grey, so a glance down the column reads the names and the projects. Pick Deploys, Comments or People and the days keep their order. Show earlier adds the day before below, so nothing above it moves. A kind with nothing in it says so, and offers everything again."}
       >
         <DesktopDemo />
       </Stage>

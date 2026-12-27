@@ -2,7 +2,8 @@
  * Usage, the Matte body: the money, how it compares, and what it went on. Allowance is the same card for a limit: what is
  * left, when it is full again, and what used the rest.
  *
- * - One big figure on white paper over the low bar in colour (SplitBar, worlds/matte/context-meter.tsx). Point at a part or
+ * - One figure on white paper over the low bar in steps of one blue, each part named with its amount (SplitBar,
+ *   worlds/matte/context-meter.tsx). Point at a part or
  *   its name, touch it, or arrow to it, and the figure becomes that part's, its name in place of the grey words. Leave, or
  *   press Escape, and it is the whole again.
  * - Allowance has no period switch: of the limits you pass it shows the one that runs out first. The grey end of its bar is
@@ -19,13 +20,13 @@ import { LIMIT_FILL, limitOf, limitWords, WarningIcon } from "@/components/icons
 
 const dollars = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 
-/** The card: a figure, 56px and 48px on a phone, its grey words, after a triangle where a limit is close, and the bar. */
+/** The card: a figure, its grey words, after a triangle where a limit is close, and the bar. */
 function Card({ label, part, figure, words, warn, children }: { label: string; part: string; figure: string; words: string | undefined; warn?: "near" | "full"; children: ReactNode }) {
   return (
     <section aria-label={label} data-body="matte" data-depth-part={part} className="@container w-full max-w-md min-w-0">
-      <div className="matter-paper grid min-w-0 grid-cols-1 gap-8 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
-        <div className="grid gap-3">
-          <p className="text-figure-lg text-[length:min(3.5rem,14cqi)]! leading-none! tracking-[-0.04em]! text-fg tabular-nums">{figure}</p>
+      <div className="matter-paper grid min-w-0 grid-cols-1 gap-6 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
+        <div className="grid gap-1">
+          <p className="text-figure-lg text-[length:var(--matte-figure-size)]! leading-[1.1]! text-fg tabular-nums">{figure}</p>
           <p className="flex min-w-0 items-start gap-2 text-body text-fg-muted">
             {warn && (
               <span className="flex h-[1lh] shrink-0 items-center">

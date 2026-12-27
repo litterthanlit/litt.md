@@ -6,7 +6,7 @@
  * - Search is an icon until it is pressed. Then the field opens, on a line under the count where the page is narrow and
  *   under the whole heading where it is wide, so typing never moves it. Escape closes it and focus goes back. A new
  *   search clears what was ticked, so nothing out of sight is archived.
- * - No box round the list: a row a project, parted by thin lines, its words on the title's left edge: its picture,
+ * - No box round the list and no lines in it: a row a project, its words on the title's left edge: its picture,
  *   name, client and status. Live is in ink and the rest is grey.
  * - New project opens a field as the last row. Select, under the list, puts a box on each row and brings up the
  *   action bar; Archive is undone from the toast.
@@ -34,7 +34,7 @@ const focusInset = "focus-visible:outline-(length:--focus-width) focus-visible:-
 const pressable =
   "matter-press min-w-0 cursor-pointer text-start [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--fg)_3%,transparent)] " + focusInset;
 const inset = "px-2 @min-[36rem]:px-8";
-const row = "flex w-full flex-wrap items-center gap-x-4 gap-y-2 py-3.5 " + inset;
+const row = "flex w-full flex-wrap items-center gap-x-4 gap-y-2 rounded-control py-2.5 " + inset;
 
 const liveLine = (n: number) => (n === 0 ? "None are live." : `${sentence(inWords(n))} ${n === 1 ? "is" : "are"} live.`);
 
@@ -151,7 +151,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
     <div onKeyDown={escape} className="@container mx-auto grid w-full max-w-[48rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
       <header className="flex flex-wrap items-end justify-between gap-x-2 gap-y-4 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
         <div className={"grid min-w-0 gap-2 " + (searching ? "w-full @min-[44rem]:w-auto" : "")}>
-          <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
+          <Heading level={1} className="text-figure-lg text-[length:var(--matte-title-size)]! leading-[1.1]! text-fg [overflow-wrap:anywhere]">
             {shown.length ? count(shown.length, "project") : "No projects"}
           </Heading>
           <p className="text-body text-fg-muted">{shown.length ? liveLine(live) : "A new project starts as a draft."}</p>
@@ -161,7 +161,6 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
           <Button
             ref={searchKey}
             variant="ghost"
-            size="lg"
             className={"w-11! " + (searching ? "-ms-3.5 @min-[44rem]:ms-auto" : "@max-[22rem]:-ms-3.5")}
             icon={<SearchIcon />}
             aria-label="Search projects"
@@ -185,7 +184,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
               className="me-2 min-w-0 flex-[1_1_8rem] self-center @min-[44rem]:me-0 @min-[44rem]:order-last @min-[44rem]:basis-full"
             />
           )}
-          <Button ref={newKey} variant="primary" size="lg" aria-label="New project" aria-expanded={adding} onClick={() => (adding ? field.current?.querySelector("input")?.focus() : setAdding(true))}>
+          <Button ref={newKey} variant="primary" aria-label="New project" aria-expanded={adding} onClick={() => (adding ? field.current?.querySelector("input")?.focus() : setAdding(true))}>
             <span className="@min-[36rem]:hidden">New</span>
             <span className="@max-[36rem]:hidden">New project</span>
           </Button>
@@ -209,9 +208,9 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
       )}
 
       {(found.length > 0 || adding) && (
-        <div className="min-w-0 divide-y divide-line">
+        <div className="min-w-0">
           {found.length > 0 && (
-            <ul aria-label="Projects" className="divide-y divide-line">
+            <ul aria-label="Projects" className="grid min-w-0 grid-cols-1">
               {found.map((p) => {
                 const body = (
                   <>
@@ -225,11 +224,11 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                     </Tag>
                   </>
                 );
-                const shape = pressable + " rounded-none " + row;
+                const shape = pressable + " " + row;
                 return (
                   <li key={p.id}>
                     {selecting ? (
-                      <label className={"flex w-full cursor-pointer items-center gap-4 has-checked:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " + inset}>
+                      <label className={"flex w-full cursor-pointer items-center gap-4 rounded-control has-checked:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " + inset}>
                         <input
                           type="checkbox"
                           checked={selected.includes(p.id)}
@@ -237,7 +236,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
                           aria-label={`Select ${p.name}`}
                           className="size-4 shrink-0 cursor-pointer accent-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
                         />
-                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-3.5">{body}</span>
+                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-2.5">{body}</span>
                       </label>
                     ) : p.href ? (
                       <a href={p.href} className={shape}>

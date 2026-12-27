@@ -1,50 +1,51 @@
 /**
- * Settings, the Matte body: rows on a white screen, grouped by space and thin lines, and nothing to submit.
+ * Settings, the Matte body: names at the left, values at the right, and nothing to submit.
  *
- * - "Changes save as you make them." A switch, the theme and the role save at once. Name and Email are buttons: pressing
- *   one turns that row into its field with Done. Enter or Done saves, Escape puts the old value back, and leaving the
- *   field saves what is valid. A value that is not stays in its field and says why in one sentence. A press that
- *   leaves the field saves once it is let go, so the rows do not move from under it.
- * - Each saved change is said once, and focus goes back to the row it came from.
- * - Deleting the studio is a quiet row on the page, with the block's dialog that asks for its name.
+ * - "Changes save as you make them." A switch, the theme and the role save at once. Name and Email are fields drawn as
+ *   plain words: press the value and type where it stands. Enter or leaving saves, Escape puts the old value back. A value
+ *   that is not valid stays in its field and says why in one sentence.
+ * - Each saved change shows Saved beside the title for a moment, and says what was saved to a screen reader.
+ * - Rows are parted by space alone, in three groups. Deleting the studio is a quiet row at the end, with the block's
+ *   dialog that asks for its name.
  *
- * Nothing animates on opening a field. The data and the dialog are the block's (blocks/settings.tsx).
+ * Nothing animates. The data and the dialog are the block's (blocks/settings.tsx).
  */
 import { EMAIL, EMAIL_NOTE, ROLES, SAVED, STUDIO, useDeleteStudio, useLeave } from "@/blocks/settings";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { Button } from "@/components/button";
+import { useEffect, useId, useState, type KeyboardEvent } from "react";
 import { Heading } from "@/components/framed";
 import { ChevronDownIcon } from "@/components/icons";
-import { Input, selectOnEnter, FieldErrorWords } from "@/components/input";
+import { FieldErrorWords } from "@/components/input";
 import { Menu, MenuRadioGroup, MenuRadioItem } from "@/components/menu";
 import { Segmented } from "@/components/segmented";
 import { Switch } from "@/components/switch";
+import { Tag } from "@/components/tag";
 
 const THEMES = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
   { value: "system", label: "System" },
 ];
+/** How long Saved stays beside the title. */
+const SAVED_MS = 1800;
 
-const group = "min-w-0 divide-y divide-line";
-const inset = "px-2 @min-[36rem]:px-8";
-const row = "flex min-h-16 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 " + inset;
-const pressable =
-  "matter-press text-start [-webkit-tap-highlight-color:transparent] hover:bg-[color-mix(in_oklab,var(--fg)_3%,transparent)] " +
-  "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
-const value = "ms-auto min-w-0 text-end text-body text-fg-muted [overflow-wrap:anywhere]";
-/* A held Enter does its job once: it does not open a field and save it over and over. */
-const once = (e: KeyboardEvent) => {
-  if (!e.repeat || e.key !== "Enter") return;
-  e.preventDefault();
-  e.stopPropagation();
-};
+const row = "flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-1 text-body text-fg";
+/** Grey words that are a button. */
+const quiet =
+  "matter-press matter-target relative min-h-11 cursor-pointer rounded-control text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 export function SettingsMatteBody() {
   const [saved, setSaved] = useState(SAVED);
   /* The count makes a new node for each save, so the same words are said again. */
   const [said, setSaid] = useState({ words: "", n: 0 });
+  const [fresh, setFresh] = useState(false);
   const studio = useDeleteStudio();
+  useEffect(() => {
+    if (!said.n) return;
+    setFresh(true);
+    const timer = window.setTimeout(() => setFresh(false), SAVED_MS);
+    return () => window.clearTimeout(timer);
+  }, [said.n]);
 
   const save = <K extends keyof typeof SAVED>(key: K, next: (typeof SAVED)[K], what: string) => {
     if (saved[key] === next) return;
@@ -55,30 +56,33 @@ export function SettingsMatteBody() {
   return (
     /* The screen's own white, as the agent's: on a grey page it is a window inset in the grey. */
     <div data-body="matte" className="@container min-h-full w-full min-w-0 rounded-surface bg-surface-1">
-    <div className="p-4 @min-[40rem]:p-8">
-    <div onKeyDownCapture={once} className="@container mx-auto grid w-full max-w-[46rem] min-w-0 grid-cols-1 content-start gap-4 sm:gap-6">
-      <header className="grid gap-2 px-2 pt-2 pb-4 @min-[36rem]:px-8 @min-[36rem]:pt-6 @min-[36rem]:pb-6">
-        <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,15cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[36rem]:text-[length:3.5rem]!">
-          Settings
-        </Heading>
+    <div className="px-5 py-8 @min-[40rem]:px-8 @min-[40rem]:py-14">
+    <div className="@container mx-auto grid w-full max-w-[34rem] min-w-0 grid-cols-1 content-start gap-8">
+      <header className="grid gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <Heading level={1} className="min-w-0 text-figure-lg text-[length:var(--matte-title-size)]! leading-[1.1]! text-fg [overflow-wrap:anywhere]">
+            Settings
+          </Heading>
+          {/* Its place is always kept, so nothing moves. */}
+          <span aria-hidden="true" className={fresh ? "" : "invisible"}>
+            <Tag status="success">Saved</Tag>
+          </span>
+        </div>
         <p className="text-body text-fg-muted">Changes save as you make them.</p>
       </header>
       <p role="status" className="sr-only">
         <span key={said.n}>{said.words}</span>
       </p>
 
-      <div className={group}>
-        <EditRow label="Name" autoComplete="name" value={saved.name} wrong={(v) => (v ? null : "Enter your name.")} onSave={(v) => save("name", v, "Name")} />
-        <EditRow label="Email" type="email" autoComplete="email" value={saved.email} wrong={(v) => (EMAIL.test(v) ? null : EMAIL_NOTE)} onSave={(v) => save("email", v, "Email")} />
-        <div className={row + " py-2.5"}>
-          <span className="text-body text-fg">Role</span>
+      <div className="grid min-w-0 grid-cols-1 gap-1">
+        <ValueRow label="Name" autoComplete="name" value={saved.name} wrong={(v) => (v ? null : "Enter your name.")} onSave={(v) => save("name", v, "Name")} />
+        <ValueRow label="Email" type="email" autoComplete="email" value={saved.email} wrong={(v) => (EMAIL.test(v) ? null : EMAIL_NOTE)} onSave={(v) => save("email", v, "Email")} />
+        <div className={row}>
+          <span>Role</span>
           <Menu
             aria-label="Role"
             trigger={
-              <button
-                type="button"
-                className="matter-press matter-target relative ms-auto flex min-h-11 cursor-pointer items-center gap-2 rounded-control text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg data-[state=open]:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
-              >
+              <button type="button" className={quiet + " ms-auto flex items-center gap-2 data-[state=open]:text-fg"}>
                 <span className="sr-only">Role: </span>
                 {ROLES.find((r) => r.value === saved.role)?.label}
                 <ChevronDownIcon size={12} className="shrink-0" />
@@ -96,26 +100,18 @@ export function SettingsMatteBody() {
         </div>
       </div>
 
-      <div className={group}>
-        <Switch className={"min-h-16 content-center py-4! " + inset} label={<span className="text-body font-normal">Email me when a build finishes</span>} checked={saved.builds} onCheckedChange={(v) => save("builds", v, "Build email")} />
-        <Switch className={"min-h-16 content-center py-4! " + inset} label={<span className="text-body font-normal">Email me a digest on Mondays</span>} checked={saved.digest} onCheckedChange={(v) => save("digest", v, "Monday digest")} />
+      <div className="grid min-w-0 grid-cols-1 gap-1">
+        <Switch className="min-h-11 content-center" label={<span className="text-body font-normal">Email me when a build finishes</span>} checked={saved.builds} onCheckedChange={(v) => save("builds", v, "Build email")} />
+        <Switch className="min-h-11 content-center" label={<span className="text-body font-normal">Email me a digest on Mondays</span>} checked={saved.digest} onCheckedChange={(v) => save("digest", v, "Monday digest")} />
       </div>
 
-      <div className={group}>
-        <div className={row + " py-[1.125rem]"}>
-          <span className="text-body text-fg">Theme</span>
-          <Segmented className="ms-auto" label="Theme" value={saved.theme} onValueChange={(v) => save("theme", v, "Theme")} options={THEMES} />
-        </div>
+      <div className={row}>
+        <span>Theme</span>
+        <Segmented className="ms-auto" label="Theme" value={saved.theme} onValueChange={(v) => save("theme", v, "Theme")} options={THEMES} />
       </div>
 
       {/* Once deleted it stays in place and says so, so the focus the dialog hands back has somewhere to land. */}
-      <button
-        type="button"
-        aria-disabled={studio.deleted || undefined}
-        onClick={studio.ask}
-        /* status-ok: destructive action. Its red word names what it does, not a state. */
-        className={pressable + " min-h-11 justify-self-start rounded-control text-body [overflow-wrap:anywhere] " + inset + (studio.deleted ? " cursor-default text-fg-muted" : " cursor-pointer text-danger")}
-      >
+      <button type="button" aria-disabled={studio.deleted || undefined} onClick={studio.ask} className={quiet + " justify-self-start text-start [overflow-wrap:anywhere] " + (studio.deleted ? "cursor-default!" : "")}>
         {studio.deleted ? `${STUDIO} deleted` : `Delete ${STUDIO}`}
       </button>
       {studio.dialog}
@@ -125,7 +121,7 @@ export function SettingsMatteBody() {
   );
 }
 
-type EditRowProps = {
+type ValueRowProps = {
   label: string;
   value: string;
   /** What is wrong with a value, in one sentence, or null. */
@@ -135,109 +131,60 @@ type EditRowProps = {
   autoComplete: string;
 };
 
-/** A value's row: a button that says it, and pressed, its field with Done. */
-function EditRow({ label, value: now, wrong, onSave, type = "text", autoComplete }: EditRowProps) {
-  const [draft, setDraft] = useState<string | null>(null);
+/** A name and its value on one line. The value is the field itself, with a line under it only while it is pointed at or typed in. */
+function ValueRow({ label, value, wrong, onSave, type = "text", autoComplete }: ValueRowProps) {
+  const [draft, setDraft] = useState(value);
   const [error, setError] = useState<string | null>(null);
   const note = useId();
-  /* Set while the field is up, so a blur that comes as it leaves saves nothing. */
-  const up = useRef(false);
-  const back = useRef(false);
-  const field = useRef<HTMLInputElement>(null);
-  /* autoFocus runs before React listens, so the value is taken here. */
-  const editing = draft !== null;
-  useEffect(() => {
-    if (editing) field.current?.select();
-  }, [editing]);
-  const close = (refocus: boolean) => {
-    up.current = false;
-    back.current = refocus;
-    setDraft(null);
-    setError(null);
-  };
-  /* False when the value is wrong and the field stays. */
-  const commit = (refocus: boolean) => {
-    if (!up.current || draft === null) return true;
+
+  const commit = () => {
     const next = draft.trim();
     const problem = wrong(next);
-    if (problem) {
-      setError(problem);
-      return false;
-    }
+    setError(problem);
+    if (problem) return;
+    setDraft(next);
     onSave(next);
-    close(refocus);
-    return true;
   };
-  const leave = useLeave(draft !== null, () => commit(false));
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.nativeEvent.isComposing || (e.key !== "Escape" && !(e.key === "Enter" && e.target instanceof HTMLInputElement))) return;
-    e.preventDefault();
-    e.stopPropagation();
-    /* Enter on Done is the button's own press. */
-    if (e.key === "Escape") close(true);
-    else commit(true);
+  /* A sentence about what is wrong moves the rows below, so a press that leaves the field lands first. */
+  const leave = useLeave(true, commit);
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commit();
+    }
+    if (e.key === "Escape" && (draft !== value || error)) {
+      e.preventDefault();
+      e.stopPropagation();
+      setDraft(value);
+      setError(null);
+    }
   };
 
-  if (draft === null)
-    return (
-      <button
-        type="button"
-        ref={(el) => {
-          if (el && back.current) {
-            back.current = false;
-            el.focus();
-          }
-        }}
-        /* The second click of a double click on Done lands here. */
-        onClick={(e) => {
-          if (e.detail > 1) return;
-          up.current = true;
-          setDraft(now);
-        }}
-        className={pressable + " cursor-pointer rounded-none py-3 " + row}
-      >
-        <span className="text-body text-fg">{label}</span>
-        <span className={value}>{now}</span>
-      </button>
-    );
   return (
-    <div
-      className={"grid gap-2 py-4 " + inset}
-      onKeyDown={onKeyDown}
-      onBlur={leave}
-    >
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <Input
-          ref={field}
-          autoFocus
-          {...selectOnEnter}
-          aria-label={label}
+    <div className="min-w-0" onBlur={leave}>
+      <label className={row + " cursor-text"}>
+        <span className="shrink-0">{label}</span>
+        <input
+          type={type}
+          value={draft}
+          autoComplete={autoComplete}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? note : undefined}
-          type={type}
-          autoComplete={autoComplete}
-          value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
             if (error && !wrong(e.target.value.trim())) setError(null);
           }}
-          className="flex-[1_1_10rem]"
+          onKeyDown={onKeyDown}
+          className={
+            "matter-rule ms-auto h-9 min-w-0 max-w-full field-sizing-content rounded-none border-0 border-y border-t-transparent! bg-transparent p-0 text-end text-body text-fg-muted hover:border-line-strong focus:border-fg focus:text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus pointer-coarse:h-11 pointer-coarse:text-[1rem] " +
+            (error ? "border-danger" : "border-transparent")
+          }
         />
-        {/* The press keeps the field's focus, so Done saves once and no blur races it. */}
-        <Button
-          variant="primary"
-          onPointerDown={(e) => e.preventDefault()}
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => {
-            if (!commit(true)) field.current?.focus();
-          }}
-        >
-          Done
-        </Button>
-      </div>
+      </label>
       {error && (
         /* status-ok: a field's validation note */
-        <p id={note} role="alert" className="text-small text-danger">
+        <p id={note} role="alert" className="pb-2 text-end text-small text-danger">
           <FieldErrorWords>{error}</FieldErrorWords>
         </p>
       )}
