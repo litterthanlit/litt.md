@@ -7,8 +7,8 @@
  *
  * Reduced motion shows the new words and digits at once. A screen reader hears only the new ones, once.
  */
-import type { ReactNode } from "react";
-import { AnimatePresence, motion, useIsPresent, type Transition } from "motion/react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useTransform, type Transition } from "motion/react";
 import { AT_ONCE, lastInput, useExit, useTransition, type Tier } from "./index";
 
 /** A tier's transition, or none when the last thing the person did was press a key. */
@@ -45,7 +45,42 @@ export function Roll({ id, children, className = "" }: { id?: string | number; c
   );
 }
 
-const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+/* The 0 stands at both ends, so a wheel that passes 9 goes on to 0 with no jump. */
+const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+const wrap = (n: number) => ((n % 10) + 10) % 10;
+
+/** One digit's wheel. Counting up it turns forward, through 9 to 0, as a mechanical counter does, and back when it counts down. */
+function Wheel({ digit, up, turn }: { digit: number; up: boolean; turn: Transition }) {
+  const at = useMotionValue(digit);
+  const goal = useRef(digit);
+  const y = useTransform(at, (n) => `${(wrap(n) * -100) / DIGITS.length}%`);
+  const settings = useRef({ up, turn });
+  useLayoutEffect(() => {
+    settings.current = { up, turn };
+  });
+  useLayoutEffect(() => {
+    const now = settings.current;
+    const step = wrap(digit - goal.current);
+    if (step === 0) return;
+    goal.current += now.up ? step : step - 10;
+    const run = animate(at, goal.current, now.turn);
+    return () => run.stop();
+  }, [digit, at]);
+  return (
+    <span className="relative inline-block h-lh overflow-hidden align-bottom mask-[linear-gradient(transparent,#000_16%,#000_84%,transparent)] forced-colors:mask-none">
+      <span className="invisible">0</span>
+      <motion.span className="absolute inset-x-0 top-0 grid" style={{ y }}>
+        {DIGITS.map((n, i) => (
+          <span key={i} className="h-lh">
+            {n}
+          </span>
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+const amountOf = (value: string) => Number(value.replace(/[^\d.]/g, "")) || 0;
 
 /**
  * A number whose digits turn to their new value: "$1,284", "94%". `said` is what a screen reader hears when it is not
@@ -55,6 +90,9 @@ export function RollingNumber({ value, said = value }: { value: string; said?: s
   const turn = useChange("expressive");
   const swap = useChange("responsive");
   const chars = [...value];
+  const [seen, setSeen] = useState({ value, up: true });
+  if (seen.value !== value) setSeen({ value, up: amountOf(value) >= amountOf(seen.value) });
+  const up = seen.value === value ? seen.up : amountOf(value) >= amountOf(seen.value);
   return (
     <>
       <span className="sr-only">{said}</span>
@@ -69,16 +107,7 @@ export function RollingNumber({ value, said = value }: { value: string; said?: s
             return (
               <motion.span key={digit ? place : sign} layout={swap === AT_ONCE ? false : "position"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: AT_ONCE }} transition={swap} className="inline-block">
                 {digit ? (
-                  <span className="relative inline-block h-lh overflow-hidden align-bottom mask-[linear-gradient(transparent,#000_16%,#000_84%,transparent)] forced-colors:mask-none">
-                    <span className="invisible">0</span>
-                    <motion.span className="absolute inset-x-0 top-0 grid" initial={false} animate={{ y: `${Number(c) * -10}%` }} transition={turn}>
-                      {DIGITS.map((n) => (
-                        <span key={n} className="h-lh">
-                          {n}
-                        </span>
-                      ))}
-                    </motion.span>
-                  </span>
+                  <Wheel digit={Number(c)} up={up} turn={turn} />
                 ) : (
                   c
                 )}

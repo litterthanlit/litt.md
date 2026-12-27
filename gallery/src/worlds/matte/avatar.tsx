@@ -1,6 +1,6 @@
 /**
  * Avatar, Matte's face: a small painting made from the name, the same one every time, in place of initials. Colour runs
- * through it like paint in water, from ink through one hue to cream, with a fine grain. The hue is the one the name
+ * through it like paint in water, from a lively neighbour through one hue to a pale light, with a fine grain and nothing dark. The hue is the one the name
  * picks everywhere (components/avatar.tsx). A photo or a company's mark still comes first.
  *
  * It is drawn once per name and size, and it reads its colours from the light theme, so a person looks the same at night.
@@ -10,7 +10,6 @@ import { useLayoutEffect, useRef } from "react";
 
 type Hue = "blue" | "amber" | "teal" | "violet" | "rose";
 type Lab = [number, number, number];
-type Palette = { ink: Lab; cream: Lab; hue: Record<Hue, Lab> };
 type Stop = [number, Lab];
 
 /* ------------------------------------------------------------------ the noise */
@@ -97,8 +96,8 @@ function ramp(stops: Stop[], t: number): Lab {
 }
 
 /* The tokens the painting is made of. Read once, from the light theme. */
-let palette: Palette | null = null;
-function paletteOf(): Palette {
+let palette: Record<Hue, Lab> | null = null;
+function paletteOf(): Record<Hue, Lab> {
   if (palette) return palette;
   const probe = document.createElement("span");
   probe.setAttribute("data-theme", "light");
@@ -115,12 +114,7 @@ function paletteOf(): Palette {
     const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
     return labOf([r!, g!, b!]);
   };
-  const amber = read("--data-amber");
-  palette = {
-    ink: read("--fg"),
-    cream: mixLab(read("--canvas"), amber, 0.18),
-    hue: { blue: read("--data-blue"), amber, teal: read("--data-teal"), violet: read("--data-violet"), rose: read("--data-rose") },
-  };
+  palette = { blue: read("--data-blue"), amber: read("--data-amber"), teal: read("--data-teal"), violet: read("--data-violet"), rose: read("--data-rose") };
   probe.remove();
   return palette;
 }
@@ -128,11 +122,11 @@ function paletteOf(): Palette {
 /* ------------------------------------------------------------------ the painting */
 
 /** How strong the grain is, in OKLab lightness. */
-const GRAIN = 0.09;
+const GRAIN = 0.05;
 
 /**
  * A field mapped through a gradient, balanced per name: the field is sampled inside the circle first, and its own 8th,
- * 50th and 92nd percentiles are moved to `anchors` on the gradient. So no seed comes out all ink or all cream: every
+ * 50th and 92nd percentiles are moved to `anchors` on the gradient. So no seed comes out all strong or all pale: every
  * mark spans the gradient, with its middle where the anchors put it.
  */
 function balanced(field: (u: number, v: number) => number, stops: Stop[], anchors: [number, number, number]): (u: number, v: number) => Lab {
@@ -155,22 +149,38 @@ function balanced(field: (u: number, v: number) => number, stops: Stop[], anchor
   return (u, v) => ramp(stops, clamp01(place(field(u, v))));
 }
 
-/** Warped noise from ink through the hue to cream. The hue holds the middle. */
-function fluid(hue: Lab, { ink, cream }: Palette, rand: () => number): (u: number, v: number) => Lab {
+/** A hue at a set lightness and strength, in OKLab, turned round the wheel by `turn` degrees. */
+function vivid([, a, b]: Lab, light: number, strength: number, turn = 0): Lab {
+  const at = Math.atan2(b, a) + (turn * Math.PI) / 180;
+  return [light, strength * Math.cos(at), strength * Math.sin(at)];
+}
+
+/** Which way each hue runs, so its second colour is a lively one: orange to pink, teal to sky, violet to pink, blue to violet, rose to orange. */
+const TURN: Record<Hue, number> = { blue: 34, amber: -42, teal: 44, violet: 42, rose: 40 };
+
+/** Warped noise from the hue's lively neighbour, through the hue, to a pale light. Nothing in it is dark. */
+function fluid(name: Hue, hue: Lab, rand: () => number): (u: number, v: number) => Lab {
   const ox = rand() * 50;
   const oy = rand() * 50;
   const s = Math.floor(rand() * 1e6);
-  const stops: Stop[] = [[0, ink], [0.3, mixLab(hue, ink, 0.6)], [0.52, hue], [0.75, mixLab(hue, cream, 0.6)], [1, cream]];
+  const turn = TURN[name];
+  const stops: Stop[] = [
+    [0, vivid(hue, 0.66, 0.2, turn * 0.7)],
+    [0.3, vivid(hue, 0.7, 0.19, turn * 0.2)],
+    [0.55, vivid(hue, 0.78, 0.155)],
+    [0.78, vivid(hue, 0.89, 0.085, -turn * 0.4)],
+    [1, vivid(hue, 0.97, 0.025, -turn)],
+  ];
   return balanced(
     (u, v) => {
-      const x = u * 1.7 + ox;
-      const y = v * 1.7 + oy;
+      const x = u * 1.5 + ox;
+      const y = v * 1.5 + oy;
       const wx = fbm(x, y, s);
       const wy = fbm(x + 5.2, y + 1.3, s + 7);
       return fbm(x + 2.2 * wx, y + 2.2 * wy, s + 13);
     },
     stops,
-    [0.08, 0.52, 0.92],
+    [0.06, 0.48, 0.94],
   );
 }
 
@@ -182,8 +192,7 @@ function pictureOf(hue: Hue, seed: number, w: number, ctx: CanvasRenderingContex
   const key = `${hue}|${w}|${seed}`;
   const hit = drawn.get(key);
   if (hit) return hit;
-  const P = paletteOf();
-  const shade = fluid(P.hue[hue], P, seeded(seed ^ 0x51ed270b));
+  const shade = fluid(hue, paletteOf()[hue], seeded(seed ^ 0x51ed270b));
   const img = ctx.createImageData(w, w);
   const grainSeed = seed & 0xffff;
   for (let j = 0; j < w; j++) {

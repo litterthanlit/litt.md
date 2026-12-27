@@ -4,7 +4,7 @@
  *
  * - The loud thing is the face: a picture when `src` is given (and loads), else the initials of `name` on a colour the
  *   name picks, the same one everywhere (one of the five data hues, by a hash). Nothing else is drawn at rest.
- * - Matte (worlds/matte/avatar.tsx) paints a small picture from the name in that colour, in place of the initials.
+ * - Matte (worlds/matte/avatar.tsx) paints a small bright picture from the name in that colour, in place of the initials.
  * - A company (`company`) is not given a person's colour: its mark sits on the paper's white inside a hairline, and one with
  *   no mark is its initials in grey. A photo in `src` still comes first.
  * - Shape: a circle (rounded-pill, which is round in Depth and Matte and the world's own pill elsewhere). Three sizes: sm 24,

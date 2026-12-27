@@ -13,7 +13,7 @@ export const meta: PageMeta = {
     "A face for a person, a client or a company: a photo when there is one, else initials on a colour the name picks, the same one everywhere. A status dot shows only when you say whether they are there, and the word is in the avatar's name. A stack shows three and a count, and every name is in its label. Nothing about it moves.",
   summaryByWorld: {
     matte:
-      "A face for a person, a client or a company: a photo when there is one, else a small painting made from the name, the same one everywhere. A company keeps its mark or grey initials. A status dot shows only when you say whether they are there, and the word is in the avatar's name. A stack shows three and a count, and every name is in its label.",
+      "A face for a person, a client or a company: a photo when there is one, else a small bright painting made from the name, the same one everywhere. A company keeps its mark or grey initials. A status dot shows only when you say whether they are there, and the word is in the avatar's name. A stack shows three and a count, and every name is in its label.",
   },
   tiers: [],
 };

@@ -120,7 +120,7 @@ Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a s
 
 ## Avatars (a rule now, built later)
 
-Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device; 2px in Rack; 0 in Heat. Fill is the world's data tint picked by a hash of the name, with dark initials. A photo comes first. Plain draws a person as grey initials with no disc and no colour, a photo square, and a stack side by side. An agent keeps its glyph. A presence dot only when presence is real.
+Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device; 2px in Rack; 0 in Heat. Fill is the world's data tint picked by a hash of the name, with dark initials. Matte paints a small swirl in that hue in place of initials: bright, fine grained, with nothing dark in it. A photo comes first. Plain draws a person as grey initials with no disc and no colour, a photo square, and a stack side by side. An agent keeps its glyph. A presence dot only when presence is real.
 
 ## Crew family
 
