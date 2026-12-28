@@ -4,12 +4,13 @@
  * - `CopyMark`: the back sheet of the copy mark slides behind the front one, and that sheet opens at its top and lies down
  *   as a check. Green comes as it lands.
  * - `CopyWord`: in "Copy", "Copy link" or any words that start with Copy, the y bends into the i and the line goes on to
- *   write the e and the d. Any other words step back while Copied is written from its first letter.
+ *   write the e and the d. Any other words step back while Copied is written from its first letter. In a button that has
+ *   no mark, `centred` brings a green dot beside the word, and its check is drawn as the word lands.
  *
  * Both are drawings of one number from 0 to 1, so a second press half way turns back from where it is. After a key and with
  * reduced motion they change at once. They are only drawings: the button names itself, and its status is said beside it.
  */
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useMatteMotion } from "./deal";
 import { lastInput } from "./index";
 import { STEPS, letterOf, lineWidth, pathOf, soft, type Line } from "./line";
@@ -102,9 +103,16 @@ export function CopyMark({ done, size = 16 }: { done: boolean; size?: number }) 
 const SAID = "Copied";
 const KEPT = "Cop";
 
+/* The dot beside the word, and the room it takes with its gap, in px. */
+const DOT = 16;
+const DOT_ROOM = DOT + 6;
+/* The check in StatusIcon's disc, and how long it is, a little over. */
+const DOT_CHECK = "M7.9 12.4 10.9 15.4 16.3 9";
+const DOT_CHECK_LENGTH = 13;
+
 /**
- * Words that become Copied while `done`. They and Copied share one cell, so the button keeps its width. `centred` keeps the
- * word in the middle of a button that has no mark.
+ * Words that become Copied while `done`. They and Copied share one cell, so the button keeps its width. `centred` is for a
+ * button that has no mark: a green dot with a check comes beside the word, and the two stand in the middle.
  */
 export function CopyWord({ done, children, centred = false, className = "" }: { done: boolean; children: string; centred?: boolean; className?: string }) {
   const stays = children.startsWith("Copy") ? KEPT : "";
@@ -115,6 +123,9 @@ export function CopyWord({ done, children, centred = false, className = "" }: { 
   const old = useRef<HTMLSpanElement>(null);
   const next = useRef<HTMLSpanElement>(null);
   const pen = useRef<SVGPathElement>(null);
+  const dot = useRef<SVGCircleElement>(null);
+  const check = useRef<SVGPathElement>(null);
+  const mask = useId().replace(/[^\w-]/g, "");
   /* Where each letter of the new word stands, in ems, read when it starts. */
   const lines = useRef<Line[][]>([]);
   useWay(done, (u) => {
@@ -147,12 +158,26 @@ export function CopyWord({ done, children, centred = false, className = "" }: { 
     first.current!.style.opacity = u <= 0 ? "1" : "0";
     old.current!.style.opacity = String(1 - part(u, 0, 0.35));
     next.current!.style.opacity = String(Math.max(0, (u - 0.94) / 0.06));
-    if (centred) root.current!.style.transform = u <= 0 ? "" : `translateX(${((old.current!.parentElement!.offsetWidth - next.current!.offsetWidth) / 2) * part(u, 0, 0.7)}px)`;
+    if (!centred) return;
+    root.current!.style.transform = u <= 0 ? "" : `translateX(${((old.current!.parentElement!.offsetWidth - next.current!.offsetWidth + DOT_ROOM) / 2) * part(u, 0, 0.7)}px)`;
+    dot.current!.setAttribute("r", String(10.1 * part(u, 0.35, 0.8)));
+    check.current!.setAttribute("stroke-dashoffset", String(DOT_CHECK_LENGTH * (1 - part(u, 0.6, 1))));
   });
   return (
     <span ref={root} className={"relative inline-flex max-w-full items-baseline " + className}>
       {/* The word is drawn in pieces, and pieces would be read as "Cop y", so it is read from here, whole. */}
       {stays && <span className="sr-only">{children}</span>}
+      {/* It stands outside the words, so it takes no room from them. A little of the words' own color goes into the green, so
+          it is seen on the ink key and on the light one alike. */}
+      {centred && (
+        <svg viewBox="0 0 24 24" width={DOT} height={DOT} fill="none" aria-hidden="true" focusable="false" className="pointer-events-none absolute end-full top-1/2 me-1.5 -translate-y-1/2 text-[color-mix(in_oklab,var(--status-success-mark),currentColor_30%)]">
+          <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+            <rect width="24" height="24" fill="white" /* matter-allow: mask luminance, white keeps */ />
+            <path ref={check} d={DOT_CHECK} stroke="black" /* matter-allow: mask luminance, black cuts */ strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${DOT_CHECK_LENGTH} 99`} strokeDashoffset={done ? 0 : DOT_CHECK_LENGTH} />
+          </mask>
+          <circle ref={dot} cx="12" cy="12" r={done ? 10.1 : 0} fill="currentColor" mask={`url(#${mask})`} />
+        </svg>
+      )}
       <span aria-hidden={stays ? true : undefined}>{stays}</span>
       <span aria-hidden={stays ? true : undefined} className={"inline-grid min-w-0 " + (stays ? "justify-items-start whitespace-pre" : "justify-items-[inherit]")}>
         <span className="col-start-1 row-start-1 min-w-0">
