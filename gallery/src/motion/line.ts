@@ -106,6 +106,11 @@ export function bent({ from, to, slide, late }: Bend, t: number): Line {
   }
   return to.map((v, i) => from[i]! + (v - from[i]!) * soft((begun - 0.22 * (Math.floor(i / 2) / STEPS)) / 0.6) + (i % 2 ? 0 : left));
 }
+/** The part of a line from `a` to `b`, both 0 to 1: a line half written, or half taken back. */
+export const cut = (line: Line, a: number, b: number): Line => {
+  const steps = line.length / 2;
+  return line.slice(Math.round(a * steps) * 2, Math.round(b * steps) * 2);
+};
 /** Lines as one SVG path. */
 export function pathOf(lines: Line[]): string {
   return lines

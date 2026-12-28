@@ -3,7 +3,8 @@
  *
  * - `Roll` changes words in place: the old ones leave upward and the new ones come from under the line.
  * - `Swap` changes a mark or a short word where it stands: the old one goes soft as the new one sharpens.
- * - `QuietNumber` changes a number: every digit is one line, and the ones that differ bend into the next (line.ts).
+ * - `QuietNumber` changes a number: every digit is one line. The first that differs bends into the next, and the line goes
+ *   on to write the ones after it (line.ts).
  * - `useChange` is the transition both take: a tier's own, or none after a key, because a key's change is drawn at once.
  *
  * Reduced motion shows the new words and digits at once. A screen reader hears only the new ones, once.
@@ -12,7 +13,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, type Transition } from "motion/react";
 import { MATTE_EASE, useMatteMotion } from "./deal";
 import { AT_ONCE, lastInput, useExit, useTransition, type Tier } from "./index";
-import { bent, lineOf, lineWidth, pathOf, type Bend, type Line } from "./line";
+import { STEPS, bent, cut, lineOf, lineWidth, pathOf, soft, type Bend, type Line } from "./line";
 
 /** A tier's transition, or none when the last thing the person did was press a key. */
 export function useChange(tier: Tier): Transition {
@@ -82,6 +83,9 @@ export function Swap({ id, children, className = "" }: { id?: string | number; c
    BUSY_MS is one of many, so it takes less. */
 const BEND_MS = 520;
 const QUICK_MS = 340;
+/* Several digits are written one after another, so each one more takes a little longer. */
+const writeMs = (digits: number) => Math.min(820, 560 + 60 * digits);
+const QUICK_WRITE_MS = 400;
 const BUSY_MS = 1500;
 /** When the number itself comes back over its lines, from 0 to 1. */
 const BACK = 0.88;
@@ -90,10 +94,29 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 type Spot = { ch: string; x: number; y: number };
 type Before = { spots: Spot[]; left: number; room: number; at: number };
+/** One digit on its way: `was` is its old line where it stood, and `bend` takes it to its new one. */
+type Stroke = { cell: number; was: Line | null; bend: Bend; same: boolean };
+
+/** When the digit `j` of `many` is written, as its start and how long it takes, 0 to 1. The first one bends. */
+function turnOf(j: number, many: number): [number, number] {
+  return many === 2 ? [0.32, 0.64] : [0.16 + (0.44 * (j - 1)) / (many - 2), 0.4];
+}
+/** The lines of one digit at `t`. `j` is its place among the `many` that change, and `sized` says the number grew or shrank. */
+function strokesAt({ was, bend, same }: Stroke, t: number, j: number, many: number, sized: boolean): Line[] {
+  const { to } = bend;
+  const taken = (from: number) => (was ? [cut(was, soft((t - from) / 0.3), 1)] : []);
+  if (!to) return taken(0);
+  if (same || (many === 1 && !sized)) return [bent(bend, t)];
+  /* A number that grows or shrinks moves its places, so the old digits go before the new ones are written. */
+  if (sized) return [...taken(0), cut(to, 0, soft((t - 0.2 - (0.36 * j) / Math.max(1, many - 1)) / 0.44))];
+  if (j === 0 && bend.from) return [bent({ ...bend, late: 0 }, t / 0.62)];
+  const [starts, takes] = j === 0 ? [0, 0.45] : turnOf(j, many);
+  return [...taken(Math.max(0, starts - 0.2)), cut(to, 0, soft((t - starts) / takes))];
+}
 
 /**
- * A number whose digits are each one line, and the ones that differ bend into the next: "$1,284", "94%". The digits that are
- * the same hold still, or travel with their line when their place moves. Give it to a number that changes now and then;
+ * A number whose digits are each one line: "$1,284", "94%". The first that differs bends into the next, and the line goes on
+ * to write the ones after it. The digits that are the same hold still, or travel with their line when their place moves. Give it to a number that changes now and then;
  * one that ticks many times a second is plain text. `said` is what a screen reader hears when it is not the same.
  */
 export function QuietNumber({ value, said = value }: { value: string; said?: string }) {
@@ -138,13 +161,13 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
     const more = spots.length - old.spots.length;
     const priorOf = (i: number) => (i < lead ? i : i - more >= lead ? i - more : -1);
 
-    const ms = now - old.at < BUSY_MS ? QUICK_MS : BEND_MS;
-    const bends: { cell: number; line: Bend }[] = [];
+    const strokes: Stroke[] = [];
+    const signs: [HTMLElement, number][] = [];
     /* When it shrinks, the digits it no longer has are taken back where they stood. */
     for (let k = lead; k < lead - more; k++) {
       const { ch, x, y } = old.spots[k]!;
       const from = half?.[k] ?? lineOf(ch, x + shift, y);
-      if (from) bends.push({ cell: -1, line: { from, to: null, slide: 0, late: 0 } });
+      if (from) strokes.push({ cell: -1, was: from, bend: { from, to: null, slide: 0, late: 0 }, same: false });
     }
     spots.forEach(({ ch, x, y }, i) => {
       const k = priorOf(i);
@@ -155,27 +178,39 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
       const to = lineOf(ch, x, y);
       if (!to) {
         /* A sign has no line: it only goes to its new place. */
-        if (prior?.ch === ch && slide) shown[i]!.animate([{ transform: `translateX(${slide}em)` }, { transform: "none" }], { duration: ms, easing: `cubic-bezier(${MATTE_EASE.join(", ")})` });
+        if (prior?.ch === ch && slide) signs.push([shown[i]!, slide]);
         return;
       }
       /* Every line starts from its new place, and `slide` puts it back where it was. */
       const from = live ? live.map((v, p) => (p % 2 ? v : v + shift - slide)) : prior ? lineOf(prior.ch, x, prior.y) : null;
-      bends.push({ cell: i, line: { from: from?.length === to.length ? from : null, to, slide, late: 0 } });
+      strokes.push({
+        cell: i,
+        was: from && from.map((v, p) => (p % 2 ? v : v + slide)),
+        /* A line that is only half written has nothing to bend from. */
+        bend: { from: from?.length === STEPS * 2 ? from : null, to, slide, late: 0 },
+        /* A comma is too small to follow on its way to another place, so it is written again. */
+        same: prior?.ch === ch && (more === 0 || ch !== ","),
+      });
     });
-    if (!bends.length) return;
-    bends.forEach(({ cell, line }, i) => {
+    const written = strokes.filter((s) => !s.same && s.bend.to);
+    const busy = now - old.at < BUSY_MS;
+    const ms = written.length > 1 ? (busy ? QUICK_WRITE_MS : writeMs(written.length)) : busy ? QUICK_MS : BEND_MS;
+    for (const [sign, slide] of signs) sign.animate([{ transform: `translateX(${slide}em)` }, { transform: "none" }], { duration: ms, easing: `cubic-bezier(${MATTE_EASE.join(", ")})` });
+    if (!strokes.length) return;
+    strokes.forEach(({ cell, bend }, i) => {
       if (shown[cell]) shown[cell].style.opacity = "0";
-      line.late = bends.length > 1 ? i / (bends.length - 1) : 0;
+      bend.late = strokes.length > 1 ? i / (strokes.length - 1) : 0;
     });
     path.setAttribute("stroke-width", String(lineWidth(Number(css.fontWeight) || 400)));
     const draw = (time: number) => {
       const t = Math.min(1, Math.max(0, (time - now) / ms));
       if (t === 1) return rest();
       const next: (Line | null)[] = spots.map(() => null);
-      const all = bends.map(({ cell, line }) => {
-        const at = bent(line, t);
+      const all = strokes.flatMap((stroke) => {
+        const { cell } = stroke;
+        const at = strokesAt(stroke, t, written.indexOf(stroke), written.length, more !== 0);
         if (shown[cell]) {
-          next[cell] = at;
+          next[cell] = at[at.length - 1]!;
           if (t > BACK) shown[cell].style.opacity = String((t - BACK) / (1 - BACK));
         }
         return at;

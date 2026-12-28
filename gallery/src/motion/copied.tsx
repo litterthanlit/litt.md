@@ -13,7 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { useMatteMotion } from "./deal";
 import { lastInput } from "./index";
-import { STEPS, letterOf, lineWidth, pathOf, soft, type Line } from "./line";
+import { STEPS, cut, letterOf, lineWidth, pathOf, soft, type Line } from "./line";
 
 /* In ms, all of it, for the mark and the word alike, so they land together. A line needs longer than the 400 of what only
    moves, or nobody sees it bend. */
@@ -23,7 +23,6 @@ const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /** How far along the part from `a` to `b` is when the whole is at `u`. */
 const part = (u: number, a: number, b: number) => soft((u - a) / (b - a));
 const mix = (a: Line, b: Line, t: number): Line => a.map((v, i) => v + (b[i]! - v) * t);
-const upto = (line: Line, t: number): Line => line.slice(0, Math.round(t * STEPS) * 2);
 
 /** Runs `show` from where it is to 1 when `done`, and back to 0. */
 function useWay(done: boolean, show: (u: number) => void) {
@@ -151,7 +150,7 @@ export function CopyWord({ done, children, centred = false, className = "" }: { 
         if (stays && k === 0) return letter.forEach((line, n) => drawn.push(mix(from[n]!, line, part(u, 0.08, 0.55))));
         const starts = stays ? 0.1 + 0.2 * k : 0.12 + 0.11 * k;
         const takes = stays ? 0.48 : 0.33;
-        letter.forEach((line) => drawn.push(upto(line, part(u, starts, starts + takes))));
+        letter.forEach((line) => drawn.push(cut(line, 0, part(u, starts, starts + takes))));
       });
     }
     pen.current!.setAttribute("d", pathOf(drawn));
