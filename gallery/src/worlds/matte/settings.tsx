@@ -5,10 +5,10 @@
  *   plain words: press the value and type where it stands. Enter or leaving saves, Escape puts the old value back. A value
  *   that is not valid stays in its field and says why in one sentence.
  * - Each saved change shows Saved beside the title for a moment, and says what was saved to a screen reader.
- * - Rows are parted by space alone, in three groups. Deleting the studio is a quiet row at the end, with the block's
- *   dialog that asks for its name.
+ * - Rows are parted by space alone, in three groups. Deleting the studio is the last row and the one red word, with the
+ *   block's dialog that asks for its name.
  *
- * Nothing animates. The data and the dialog are the block's (blocks/settings.tsx).
+ * The switches and the theme move on Matte's one curve, and Saved fades in and out. The data and the dialog are the block's (blocks/settings.tsx).
  */
 import { EMAIL, EMAIL_NOTE, ROLES, SAVED, STUDIO, useDeleteStudio, useLeave } from "@/blocks/settings";
 import { useEffect, useId, useState, type KeyboardEvent } from "react";
@@ -29,10 +29,12 @@ const THEMES = [
 const SAVED_MS = 1800;
 
 const row = "flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-1 text-body text-fg";
-/** Grey words that are a button. */
-const quiet =
-  "matter-press matter-target relative min-h-11 cursor-pointer rounded-control text-body text-fg-muted [-webkit-tap-highlight-color:transparent] hover:text-fg " +
+/** Words that are a button, without their color. */
+const words =
+  "matter-press matter-target relative min-h-11 cursor-pointer rounded-control text-body [-webkit-tap-highlight-color:transparent] " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
+/** Grey words that are a button. */
+const quiet = words + " text-fg-muted hover:text-fg";
 
 export function SettingsMatteBody() {
   const [saved, setSaved] = useState(SAVED);
@@ -64,7 +66,7 @@ export function SettingsMatteBody() {
             Settings
           </Heading>
           {/* Its place is always kept, so nothing moves. */}
-          <span aria-hidden="true" className={fresh ? "" : "invisible"}>
+          <span aria-hidden="true" className={"transition-opacity duration-(--dur-responsive) ease-responsive " + (fresh ? "" : "opacity-0")}>
             <Tag status="success">Saved</Tag>
           </span>
         </div>
@@ -111,7 +113,8 @@ export function SettingsMatteBody() {
       </div>
 
       {/* Once deleted it stays in place and says so, so the focus the dialog hands back has somewhere to land. */}
-      <button type="button" aria-disabled={studio.deleted || undefined} onClick={studio.ask} className={quiet + " justify-self-start text-start [overflow-wrap:anywhere] " + (studio.deleted ? "cursor-default!" : "")}>
+      {/* status-ok: destructive action */}
+      <button type="button" aria-disabled={studio.deleted || undefined} onClick={studio.ask} className={words + " justify-self-start text-start [overflow-wrap:anywhere] " + (studio.deleted ? "cursor-default! text-fg-muted" : "text-danger decoration-1 underline-offset-4 hover:underline")}>
         {studio.deleted ? `${STUDIO} deleted` : `Delete ${STUDIO}`}
       </button>
       {studio.dialog}

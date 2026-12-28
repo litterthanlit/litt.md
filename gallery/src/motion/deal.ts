@@ -440,12 +440,12 @@ export function useOverlayMotion(): OverlayMotion {
  * Matte's motion: one curve, MATTE_EASE over 400ms (Nick, 2026-12-27), with no bounce. It is away at once and most of the
  * way there in the first tenth of a second, and the rest is a long soft landing. A menu, a popover or a tooltip scales from
  * MATTE_GROW and fades from the side of its trigger; a dialog or a command menu does it from its opener. What changes place
- * takes `move`, and a digit or a word that changes where it stands takes `swapIn` and `swapOut`. Exits take 0.75 of the time.
- * Reduced motion shows every state at once. The durations are the menu and panel tokens in tokens.css, whose springs follow
+ * takes `move` (useTransition gives a switch's, a tab's or a segment's the same), and a digit or a word that changes where it stands takes `swapIn` and `swapOut`. Exits take 0.75 of the time.
+ * Reduced motion shows every state at once. The durations are the menu and panel tokens in tokens.css, whose tiers are
  * the same curve.
  */
 export const MATTE_EASE = [0.2, 0.8, 0, 1] as const;
-const MATTE_MS = 400;
+export const MATTE_MS = 400;
 export const MATTE_GROW = 0.97;
 export type CalmMotion = {
   grow: number;
