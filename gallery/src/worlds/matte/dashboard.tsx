@@ -375,7 +375,8 @@ function Deploys({ label, projects }: { label: string; projects: Project[] }) {
             ))}
           </div>
           {room.width > 0 && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            /* Clipped, or the browser still counts where the blocks stood before the card got narrower, and the page scrolls. */
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-clip">
               {blocks.map((b, n) => {
                 const off = on !== null && (by === "day" ? b.day : b.project) !== on;
                 const walk = still ? AT_ONCE : after(move, n * STAGGER);
