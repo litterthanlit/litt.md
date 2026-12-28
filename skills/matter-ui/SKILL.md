@@ -131,7 +131,7 @@ The full anatomy is in `taste/anatomies.md` (Crew, Approval). Sort by urgency. T
 
 A card that is one job fills as its work goes on (`CardProgress`), and the words under its name carry the number. A bar stays in a table row, a dialog, a card with two jobs and anything that is not a card.
 
-A Matte list screen (Projects, Settings, Team, Activity) is white in the grey frame, with no box round the list and no lines between its rows. Its title and any large number grow with the space they are in, from three tokens: `--matte-title-size`, `--matte-figure-size` and `--matte-figure-lg-size`. Matte's titles step down in three sizes: 36px for a page, 24px (`text-h2`) for a form's one headline, 18px (`--matte-section-size`) for a section inside a form. A grey line under a headline stays only if it says something the headline and the fields do not. An agent's steps stand open while it works and fold to one line when it asks, ends or is stopped.
+A Matte list screen (Projects, Settings, Team, Activity) is white in the grey frame, with no box round the list and no lines between its rows. Its title and any large number grow with the space they are in, from three tokens: `--matte-title-size`, `--matte-figure-size` and `--matte-figure-lg-size`. Matte's titles step down in three sizes: 36px for a page, 24px (`text-h2`) for a form's one headline, 18px (`--matte-section-size`) for a dialog and for a section inside a form. A grey line under a headline stays only if it says something the headline and the fields do not. An agent's steps stand open while it works and fold to one line when it asks, ends or is stopped.
 
 Matte paints its own page, a pale grey ground under the white, and a buyer's `--background` wins over it.
 

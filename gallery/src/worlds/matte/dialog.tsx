@@ -2,7 +2,7 @@
  * Dialog, Matte's body: white paper at the 22px card corner, held by a 0.5px ring, a glow along its top edge and a
  * soft ambient shadow (--matte-modal-shadow), never a border. A dim scrim sits behind it and softens what is under it.
  *
- * - The title is the reading step in the title weight (450), the description and body are 380 in the ink's quieter
+ * - The title is 18px (--matte-section-size) in the title weight (450), the description and body are 380 in the ink's quieter
  *   greys. The footer is right-aligned, 12px apart: the ink key last (the primary), the white key before it. A destructive
  *   confirm is the one red fill (Button's danger in a data-dialog-footer), and the dialog's words say what it will do:
  *   "Delete Halo site?" with "This permanently deletes the project, its 14 pages and 6 published versions."
@@ -53,7 +53,7 @@ export function DialogMatteSlots({ title, description, footer, sheet, compact, h
   return (
     <>
       <div className="grid content-start gap-1 ps-6 pe-4 pt-6" style={{ gridArea: "head" }}>
-        <RadixDialog.Title data-decision-title="" className="text-reading font-title text-fg text-balance">
+        <RadixDialog.Title data-decision-title="" className="text-h2 text-[length:var(--matte-section-size)]! leading-6! font-title text-fg text-balance">
           {title}
         </RadixDialog.Title>
         {description && (

@@ -34,7 +34,7 @@
 
   /* Matte's large sizes, in this one place. Each grows with the box it stands in (cqi) between two ends. */
   --matte-title-size: clamp(1.5rem, 0.25rem + 5.9cqi, 2.25rem); /* a page's title: 24px on a phone, up to 36px */
-  --matte-section-size: 1.125rem;  /* a section's title inside a form: 18px. A form's or a card's one headline is text-h2, 24px */
+  --matte-section-size: 1.125rem;  /* a dialog's title, and a section's inside a form: 18px. A form's or a card's one headline is text-h2, 24px */
   --matte-figure-size: clamp(1.75rem, 1.25rem + 2cqi, 2.5rem); /* the one number of a card or a chart: 28 to 40px */
   --matte-figure-lg-size: clamp(1.75rem, 0.9rem + 3.6cqi, 3rem); /* the one number of a whole screen: 28 to 48px */
 
