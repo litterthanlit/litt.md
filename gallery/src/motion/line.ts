@@ -1,6 +1,7 @@
 /**
  * One line: every digit as a single line of one thickness, laid along the middle of Geist's own strokes, so it can bend
- * into the next digit. QuietNumber (change.tsx) draws with it.
+ * into the next digit. QuietNumber (change.tsx) draws with it. The letters of Copied and the copy mark are lines too, for
+ * CopyMark and CopyWord (copied.tsx).
  *
  * A line is the same number of even steps from its start to its end, in ems: x from where its character starts, y down
  * from the baseline. Two lines mix step by step, and the start of a line leads while the rest follows.
@@ -27,7 +28,18 @@ const PATHS: Record<string, string> = {
   ",": "M102 112L102 10L80 -156",
   ".": "M100 112L100 0",
 };
-const STEPS = 96;
+/* The letters of Copied, for CopyWord. A y and an i are two lines each. */
+const LETTERS: Record<string, string[]> = {
+  C: ["M612 478C590 610 500 680 366 680C195 680 95 555 95 354C95 155 195 30 366 30C505 30 595 110 617 248"],
+  o: ["M290 497C165 497 92 405 92 265C92 125 165 34 290 34C415 34 488 125 488 265C488 405 415 497 290 497"],
+  p: ["M122 531L122 -150L122 265C122 400 195 500 316 500C445 500 509 400 509 265C509 130 445 31 316 31C195 31 122 130 122 265"],
+  y: ["M72 531L255 62", "M476 531L300 40C270 -50 240 -110 150 -110L105 -110"],
+  i: ["M125 712L125 612", "M125 531L125 0"],
+  e: ["M145 277L480 277C478 415 405 500 287 500C160 500 92 400 92 265C92 125 165 31 287 31C385 31 445 80 468 156"],
+  d: ["M478 265C478 415 400 500 285 500C160 500 92 400 92 265C92 130 160 31 285 31C400 31 478 115 478 265L478 712L478 0"],
+};
+/** Steps in a line. */
+export const STEPS = 96;
 const known = new Map<string, Line>();
 
 function walk(path: string): Line {
@@ -74,8 +86,11 @@ export function lineOf(ch: string, x = 0, y = 0): Line | null {
   return known.get(ch)!.map((v, i) => v + (i % 2 ? y : x));
 }
 
+/** The lines of one of the letters in Copied or of the y in Copy, moved to `x`. */
+export const letterOf = (ch: string, x = 0): Line[] => (LETTERS[ch] ?? []).map((path) => walk(path).map((v, i) => (i % 2 ? v : v + x)));
+
 /** Slow, quick, slow. A line needs time in the middle, where it is between two digits. */
-const soft = (t: number) => {
+export const soft = (t: number) => {
   const c = Math.min(1, Math.max(0, t));
   return c * c * c * (c * (c * 6 - 15) + 10);
 };

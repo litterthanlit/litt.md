@@ -319,7 +319,7 @@ export function Spinner({
  *   Device's Silver body (CopyButtonPressBody, below, the default). the Flat body (worlds/flat/button.tsx) is Flat's: the command in a white
  *   pill and an ink circle that copies it, the line swapping to "Copied to clipboard" (byWorld). Device's,
  *   the Device body (worlds/device/button.tsx) draws this body on its Silver finish and a white field with a blue key on Screen.
- *   Matte's (worlds/matte/button.tsx) is a white sheet: a second sheet rises from behind it as the copy, and the key says Copied.
+ *   Matte's (worlds/matte/button.tsx) is a white sheet, and the key's mark and word become a check and Copied in one line.
  *
  * - Anatomy: a key (2.9em square: its face --block, its skirt and rim --key-lift) beside a well (--field,
  *   --field-ink, --field-shade) that shows the command in the mono, after a prompt in --field-ink-subtle. The key is

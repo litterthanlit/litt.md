@@ -11,16 +11,16 @@
  * - A disabled button is a flat quiet fill inside a 1px --line-strong ring, with no shadow. Its words sit between the
  *   muted grey and --fg-disabled: paler than any enabled key's, and still read at 3:1 or better. A disabled ghost is
  *   still words alone, only quieter.
- * - Copy button: the command on a white sheet, and the white key that copies it. Once copied, the mark and the word go soft
- *   and come back sharp as a green check and Copied, the way Matte's numbers change, and the key keeps its width. The
- *   command never moves. Reduced motion only swaps the word and the mark.
+ * - Copy button: the command on a white sheet, and the white key that copies it. Once copied, the two sheets
+ *   of the mark become one, which opens and lies down as a green check, and the same line writes Copied over Copy
+ *   (motion/copied.tsx). The key keeps its width and the command never moves. Reduced motion only swaps the word and the
+ *   mark.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
  */
 import { useEffect, useRef } from "react";
 import type { ButtonBodyProps, ButtonSize, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
-import { CopyIcon, StatusIcon } from "@/components/icons";
-import { Swap } from "@/motion/change";
+import { CopyMark, CopyWord } from "@/motion/copied";
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
@@ -84,14 +84,8 @@ export function CopyButtonMatteBody({ label, shown, state, onPress, className }:
           {shown}
         </span>
         <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-[calc(var(--radius-surface)-8px)] ${variants.secondary}`}>
-          <span aria-hidden="true" className="grid size-4 place-items-center">
-            <Swap id={done ? "done" : "copy"}>{done ? <StatusIcon status="done" size={16} className="text-success-mark" /> : <CopyIcon size={16} />}</Swap>
-          </span>
-          {/* Both words share one cell, so the key keeps its width. */}
-          <span className="grid justify-items-start">
-            <span aria-hidden="true" className="invisible col-start-1 row-start-1">Copied</span>
-            <Swap className="col-start-1 row-start-1">{done ? "Copied" : "Copy"}</Swap>
-          </span>
+          <CopyMark done={done} />
+          <CopyWord done={done}>Copy</CopyWord>
         </button>
       </span>
     </span>
