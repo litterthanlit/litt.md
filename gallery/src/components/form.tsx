@@ -249,9 +249,9 @@ export function Form({ onSubmit, children, className = "", ...rest }: FormProps)
 /* ------------------------------------------------------------------ section */
 
 export type FormSectionProps = {
-  /** The section's name, at the body size and the title weight. */
+  /** The section's name, at the body size and the title weight. In Matte 24px where it is the form's one section, 18px where there are several. */
   title: ReactNode;
-  /** One grey line under the title that says what the section holds. */
+  /** One grey line under the title. Leave it out unless it says something the title and the fields do not. */
   description?: ReactNode;
   /**
    * The title's heading level. 2 for a form that is the page; 3 or 4 when the form sits under a heading of its own,
@@ -262,15 +262,19 @@ export type FormSectionProps = {
   children: ReactNode;
 };
 
+/* Matte: a form's one headline is 24px. A form of several sections has several, so each steps down to 18px. */
+const MATTE_TITLE =
+  "in-[[data-material=matte]]:text-h2 in-[[data-material=matte]]:group-not-only-of-type/section:text-[length:var(--matte-section-size)] in-[[data-material=matte]]:group-not-only-of-type/section:leading-6";
+
 /** A heading with a hairline above it, its grey line, then its fields. */
 export function FormSection({ title, description, headingLevel = 2, children }: FormSectionProps) {
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
   return (
     /* A section after a section takes more air than the fields do, so the parting reads before the hairline. */
-    <section aria-labelledby={titleId} className="grid grid-cols-[minmax(0,1fr)] content-start gap-4 border-t border-line in-[[data-material=plain]]:border-transparent pt-4 [section+&]:mt-4">
-      <div className="grid gap-0.5">
-        <Heading id={titleId} className="text-body font-title text-fg">
+    <section aria-labelledby={titleId} className="group/section grid grid-cols-[minmax(0,1fr)] content-start gap-4 border-t border-line in-[[data-material=plain]]:border-transparent pt-4 [section+&]:mt-4">
+      <div className="grid gap-0.5 in-[[data-material=matte]]:gap-1 in-[[data-material=matte]]:pb-1">
+        <Heading id={titleId} className={"text-body font-title text-fg in-[[data-material=matte]]:text-balance " + MATTE_TITLE}>
           {title}
         </Heading>
         {description && <p className="text-pretty text-small text-fg-subtle">{description}</p>}

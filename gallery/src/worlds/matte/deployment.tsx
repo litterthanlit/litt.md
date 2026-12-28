@@ -53,7 +53,7 @@ export function DeploymentMatteBody({ branch, commit, project, domain, reason, s
       <div className="matter-paper grid min-w-0 grid-cols-1 gap-6 rounded-surface p-6 text-fg forced-colors:border @min-[24rem]:p-8">
         <div className="grid gap-1">
           <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <Heading level={2} className="min-w-0 text-h3 text-fg [overflow-wrap:anywhere]">
+            <Heading level={2} className="min-w-0 text-h2 text-fg [overflow-wrap:anywhere]">
               {project}
             </Heading>
             <span className="flex h-7 items-center gap-1.5 text-small text-fg">

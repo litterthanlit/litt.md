@@ -44,7 +44,7 @@ const error = (id: string) => errors.find((e) => e.id === id)?.message;
     return "Address saved.";
   }}
 >
-  <FormSection title="Shipping address" description="Where the first box goes.">
+  <FormSection title="Shipping address">
     <TextField id="name" name="name" label="Full name" error={error("name")} />
     <TextField id="street" name="street" label="Street" error={error("street")} />
   </FormSection>
@@ -117,7 +117,7 @@ function ShippingDemo() {
         return "Address saved.";
       }}
     >
-      <FormSection title="Shipping address" description="Where the first box goes." headingLevel={3}>
+      <FormSection title="Shipping address" headingLevel={3}>
         {ADDRESS.map((f) => (
           <TextField
             key={f.key}
