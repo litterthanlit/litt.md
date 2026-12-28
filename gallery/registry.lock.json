@@ -148,7 +148,7 @@
     },
     "command-menu": {
       "version": "2027.03.24",
-      "hash": "4d7edcc3943c4425"
+      "hash": "91b10d4f3617b91e"
     },
     "composer": {
       "version": "2027.03.21",
@@ -480,7 +480,7 @@
     },
     "device-matter": {
       "version": "2027.03.24",
-      "hash": "4ba472c640558a44"
+      "hash": "ae57504fd60e0e4e"
     },
     "device-media": {
       "version": "2027.03.18",
@@ -1008,7 +1008,7 @@
     },
     "flat-matter": {
       "version": "2027.03.24",
-      "hash": "a731786c25df8172"
+      "hash": "2d9e7856d7683bb4"
     },
     "flat-media": {
       "version": "2027.03.18",
@@ -1504,7 +1504,7 @@
     },
     "heat-matter": {
       "version": "2027.03.24",
-      "hash": "15bf38b05be0d47d"
+      "hash": "0a913d60b6fc7793"
     },
     "heat-media": {
       "version": "2027.03.18",
@@ -1884,7 +1884,7 @@
     },
     "matte-command-menu": {
       "version": "2027.03.24",
-      "hash": "890139e8884e02de"
+      "hash": "bbcf24c416012a04"
     },
     "matte-composer": {
       "version": "2027.03.21",
@@ -2004,7 +2004,7 @@
     },
     "matte-matter": {
       "version": "2027.03.24",
-      "hash": "7e5c17e360128775"
+      "hash": "aff7ea6754913d6c"
     },
     "matte-media": {
       "version": "2027.03.19",
@@ -2072,7 +2072,7 @@
     },
     "matte-projects": {
       "version": "2027.03.24",
-      "hash": "cab76fc17ea53a5b"
+      "hash": "93984d24d2be7604"
     },
     "matte-range-chart": {
       "version": "2027.03.24",
@@ -2108,7 +2108,7 @@
     },
     "matte-settings": {
       "version": "2027.03.24",
-      "hash": "f67c78170a762aa9"
+      "hash": "5a5c56bfb2a4b498"
     },
     "matte-setup": {
       "version": "2027.03.19",
@@ -2176,7 +2176,7 @@
     },
     "matte-team": {
       "version": "2027.03.24",
-      "hash": "e52e8202dc2d3ba2"
+      "hash": "a34339a7db9164c7"
     },
     "matte-thinking": {
       "version": "2027.03.19",
@@ -2216,7 +2216,7 @@
     },
     "matter": {
       "version": "2027.03.24",
-      "hash": "5fa84c7434abd1a0"
+      "hash": "0d289018abfa9c5b"
     },
     "media": {
       "version": "2027.03.18",
@@ -2496,7 +2496,7 @@
     },
     "plain-matter": {
       "version": "2027.03.24",
-      "hash": "63715c60a5eb93ad"
+      "hash": "91ae1308b9e7fa3f"
     },
     "plain-media": {
       "version": "2027.03.18",
@@ -2952,7 +2952,7 @@
     },
     "press-matter": {
       "version": "2027.03.24",
-      "hash": "0a6802287c7fd20b"
+      "hash": "0b6f40579044ddea"
     },
     "press-media": {
       "version": "2027.03.18",
@@ -3180,7 +3180,7 @@
     },
     "projects": {
       "version": "2027.03.24",
-      "hash": "e705820353c33a32"
+      "hash": "92e56573f0151b6c"
     },
     "pursuit-meter": {
       "version": "2027.03.20",
@@ -3428,7 +3428,7 @@
     },
     "rack-matter": {
       "version": "2027.03.24",
-      "hash": "4f6c976b716055e7"
+      "hash": "17d36de5625d8e96"
     },
     "rack-media": {
       "version": "2027.03.18",
@@ -3680,7 +3680,7 @@
     },
     "settings": {
       "version": "2027.03.24",
-      "hash": "cedf673c236d58ea"
+      "hash": "b48aa22e1a6e1118"
     },
     "seven-segment": {
       "version": "2027.03.11",
@@ -3760,7 +3760,7 @@
     },
     "team": {
       "version": "2027.03.24",
-      "hash": "6127ae002e75b77e"
+      "hash": "882fcaadcfc17480"
     },
     "thinking": {
       "version": "2027.03.18",

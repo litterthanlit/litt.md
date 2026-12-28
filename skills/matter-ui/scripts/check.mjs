@@ -1310,7 +1310,7 @@ console.log("Sound (Device's voice)");
 console.log('Matte (data-material="matte")');
 {
   const matteFails = [];
-  const NAMES = ["ground", "paper", "well", "hairline", "line-strong", "line-control", "ink", "on-ink", "text", "muted", "disabled", "icon", "ok", "warn", "bad", "focus", "link",
+  const NAMES = ["ground", "paper", "well", "hairline", "line-strong", "line-control", "ink", "on-ink", "text", "muted", "quiet", "disabled", "icon", "ok", "warn", "bad", "focus", "link",
     "sky", "sky-text", "violet", "violet-text", "gum", "gum-text", "pink-text", "amber", "amber-text", "tint-strength", "ring", "key-ring", "ink-ring", "key-white-a", "key-white-b", "key-hi", "key-lo",
     "glow", "ink-glow", "drop-1", "drop-2", "drop-key", "pop", "backdrop"];
   for (const n of NAMES) for (const [theme, map] of [["light", light], ["dark", dark]]) if (!map.has(`--matte-${n}`)) matteFails.push(`${theme}: --matte-${n} is missing`);
@@ -1323,7 +1323,7 @@ console.log('Matte (data-material="matte")');
     if (baseAt < 0 || matteAt < baseAt) matteFails.push("the calm block must come after the Flat-like base it shares (the block that opens :root[data-material=matte])");
     /* The shadcn bridge: each Matter token falls back to a standard shadcn variable, then to the calm value, in the calm block alone. */
     const BRIDGE = { "--canvas": ["background", "ground"], "--well": ["background", "ground"], "--surface-1": ["card", "paper"], "--line": ["border", "hairline"], "--fg": ["foreground", "ink"],
-      "--fg-muted": ["muted-foreground", "muted"], "--fg-subtle": ["muted-foreground", "muted"], "--focus": ["ring", "focus"], "--matte-accent": ["primary", "ink"], "--matte-on-accent": ["primary-foreground", "on-ink"] };
+      "--fg-muted": ["muted-foreground", "muted"], "--fg-subtle": ["muted-foreground", "muted"], "--fg-quiet": ["muted-foreground", "quiet"], "--focus": ["ring", "focus"], "--matte-accent": ["primary", "ink"], "--matte-on-accent": ["primary-foreground", "on-ink"] };
     for (const [k, [shad, own]] of Object.entries(BRIDGE)) if (q.get(k) !== `var(--${shad}, var(--matte-${own}))`) matteFails.push(`the calm block maps ${k} to ${q.get(k) ?? "nothing"}, not var(--${shad}, var(--matte-${own}))`);
     if (q.get("--radius-control") !== "var(--radius, 10px)" || q.get("--radius-surface") !== "calc(var(--radius, 10px) + 12px)") matteFails.push("matte: --radius-control must be var(--radius, 10px) and --radius-surface calc(var(--radius, 10px) + 12px) (10px and 22px, a 12px gap)");
     for (const n of ["surface-2", "surface-3", "line-strong", "line-control", "fg-disabled", "success", "warning", "danger"]) {
@@ -1372,7 +1372,7 @@ console.log('Matte (data-material="matte")');
 
   /* WCAG 2 contrast on calm's own tokens, per theme. Printed as a table; a failing value is nudged in tokens.css, never the pair here. */
   const PAIRS = [
-    ["text", ["paper", "ground", "well"], 4.5, "body words"], ["muted", ["paper", "ground", "well"], 4.5, "secondary words"], ["icon", ["paper"], 3, "an icon"],
+    ["text", ["paper", "ground", "well"], 4.5, "body words"], ["muted", ["paper", "ground", "well"], 4.5, "secondary words"], ["quiet", ["paper"], 4.5, "the line under a page's title"], ["icon", ["paper"], 3, "an icon"],
     ["ok", ["paper"], 4.5, "a good result's word"], ["bad", ["paper"], 4.5, "an error's word"], ["warn", ["paper"], 4.5, "a needs-you word"], ["link", ["paper"], 4.5, "a link"],
     ["ink", ["paper", "ground", "well"], 4.5, "titles and figures"], ["focus", ["paper", "ground", "well"], 3, "the focus ring"], ["line-control", ["paper", "ground", "well"], 3, "an off control's edge"],
     ["on-ink", ["ink"], 4.5, "words on the primary key"],

@@ -154,7 +154,7 @@ export function ProjectsMatteBody({ pictures }: ProjectsProps) {
           <Heading level={1} className="text-figure-lg text-[length:var(--matte-title-size)]! leading-[1.1]! text-fg [overflow-wrap:anywhere]">
             {shown.length ? count(shown.length, "project") : "No projects"}
           </Heading>
-          <p className="text-body text-fg-muted">{shown.length ? liveLine(live) : "A new project starts as a draft."}</p>
+          <p className="text-body text-(--fg-quiet)">{shown.length ? liveLine(live) : "A new project starts as a draft."}</p>
         </div>
         {/* Closed, the two buttons are one group. Open, they and the field are the header's own children: the icon keeps the start, the field fills up to New. */}
         <div className={searching ? "contents" : "ms-auto flex max-w-full items-center justify-end gap-2 @max-[22rem]:w-full @max-[22rem]:justify-between"}>

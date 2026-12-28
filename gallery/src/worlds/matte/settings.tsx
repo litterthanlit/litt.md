@@ -70,7 +70,7 @@ export function SettingsMatteBody() {
             <Tag status="success">Saved</Tag>
           </span>
         </div>
-        <p className="text-body text-fg-muted">Changes save as you make them.</p>
+        <p className="text-body text-(--fg-quiet)">Changes save as you make them.</p>
       </header>
       <p role="status" className="sr-only">
         <span key={said.n}>{said.words}</span>

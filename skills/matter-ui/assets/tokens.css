@@ -818,6 +818,7 @@
   --matte-on-ink: #ffffff;
   --matte-text: #3d3d3d;
   --matte-muted: #656565;
+  --matte-quiet: #757575; /* the line under a page's title, on paper only */
   --matte-disabled: #b3b3b3;
   --matte-icon: #8b9292;
   --matte-ok: #047857;
@@ -1533,6 +1534,7 @@
   --matte-on-ink: #141414;
   --matte-text: #d6d6d6;
   --matte-muted: #b8b8b8;
+  --matte-quiet: #8f8f8f;
   --matte-disabled: #5a5a5a;
   --matte-icon: #6d7272;
   --matte-ok: #3ec58f;
@@ -2182,6 +2184,7 @@
     --matte-on-ink: #141414;
     --matte-text: #d6d6d6;
     --matte-muted: #b8b8b8;
+    --matte-quiet: #8f8f8f;
     --matte-disabled: #5a5a5a;
     --matte-icon: #6d7272;
     --matte-ok: #3ec58f;
@@ -2904,6 +2907,7 @@
   --fg: var(--foreground, var(--matte-ink));
   --fg-muted: var(--muted-foreground, var(--matte-muted));
   --fg-subtle: var(--muted-foreground, var(--matte-muted));
+  --fg-quiet: var(--muted-foreground, var(--matte-quiet));
   --fg-disabled: var(--matte-disabled);
   --success: var(--matte-ok);
   --warning: var(--matte-warn);
@@ -4171,6 +4175,7 @@
 [data-material="heat"] {
     --fg-muted: var(--fg);
     --fg-subtle: var(--fg);
+    --fg-quiet: var(--fg);
     --line: var(--line-control);
     --line-strong: var(--line-control);
     --glass-bg: var(--glass-bg-solid);

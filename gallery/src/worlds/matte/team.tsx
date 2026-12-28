@@ -79,7 +79,7 @@ export function TeamMatteBody() {
           <Heading level={1} className="text-figure-lg text-[length:var(--matte-title-size)]! leading-[1.1]! text-fg [overflow-wrap:anywhere]">
             Team
           </Heading>
-          <p className="text-body text-fg-muted">
+          <p className="text-body text-(--fg-quiet)">
             {count(people, "person", "people")}, {left ? `${count(left, "seat").toLowerCase()} left` : "no seats left"}.
           </p>
         </div>

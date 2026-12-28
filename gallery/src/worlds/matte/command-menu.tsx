@@ -2,8 +2,8 @@
  * Command menu, Matte's body: a palette of white paper at the 18px popover corner, held by a 0.5px ring with a glow
  * along its top edge, a soft fall of shadow and a dim scrim behind it, no borders anywhere inside.
  *
- * - The search is a grey well that runs edge to edge across the top, 48px tall, with no padding round it: a magnifier,
- *   the words, and an esc keycap on the right (a Cancel button on a touch screen instead). No line under it.
+ * - The search stands on the same paper as the list, 48px tall across the top: a magnifier, the words, and an esc
+ *   keycap on the right (a Cancel button on a touch screen instead). No band behind it and no line under it.
  * - Rows are 42px tall, 44px under a finger, at the 14px control corner, 12px apart from their icon, with no lines between groups, only a
  *   quiet 13px group label. The row under the keys or the hand is on one ink bar, and the words and icons turn light
  *   exactly where the bar is (glide.lens); it glides after the hand and is there at once for a key. A ↵ keycap says what
@@ -24,7 +24,7 @@ import { RowLabel, type CommandPanelBodyProps } from "@/components/command-menu"
 /** The dim behind the palette: 28% black with a 3px softening, in both themes (--matte-backdrop). */
 export const MATTE_SCRIM = "fixed inset-0 z-50 bg-(--matte-backdrop) [-webkit-backdrop-filter:blur(3px)] [backdrop-filter:blur(3px)]";
 
-/** The palette's surface: paper at the popover corner on the modal shadow, clipping the well to its corners. */
+/** The palette's surface: paper at the popover corner on the modal shadow, clipping the list to its corners. */
 export const MATTE_SHELL = "pointer-events-auto w-full max-w-140 origin-top overflow-hidden rounded-[calc(var(--radius-surface)-4px)] bg-surface-1 text-fg shadow-(--matte-modal-shadow) outline-none forced-colors:border";
 
 /** Small grey keycaps: the shared Kbd, drawn as paper on a 0.5px ring with 12px grey words, never a bordered chip. */
@@ -78,7 +78,7 @@ export function CommandPanelMatteBody({
     ));
   return (
     <div data-body="matte" data-depth-part="command-menu" className={"flex min-h-0 flex-col " + KEYS}>
-      <div data-command-search="" className={"flex h-12 shrink-0 items-center gap-3 bg-surface-3 " + (coarse && onCancel ? "pl-5 pr-2" : "px-5")}>
+      <div data-command-search="" className={"flex h-12 shrink-0 items-center gap-3 " + (coarse && onCancel ? "pl-5 pr-2" : "px-5")}>
         <SearchIcon className="shrink-0 text-(--matte-icon)" />
         <input
           role="combobox"
