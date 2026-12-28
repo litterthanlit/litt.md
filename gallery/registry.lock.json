@@ -412,7 +412,7 @@
     },
     "device-form": {
       "version": "2027.03.24",
-      "hash": "a2ee12c0b985294d"
+      "hash": "bb0b21dba52e7cc3"
     },
     "device-framed": {
       "version": "2026.12.18.2",
@@ -936,7 +936,7 @@
     },
     "flat-form": {
       "version": "2027.03.24",
-      "hash": "a2ee12c0b985294d"
+      "hash": "bb0b21dba52e7cc3"
     },
     "flat-framed": {
       "version": "2026.12.28",
@@ -1240,7 +1240,7 @@
     },
     "form": {
       "version": "2027.03.24",
-      "hash": "61b677df0c2254ed"
+      "hash": "08b37c0c41e629ad"
     },
     "framed": {
       "version": "2026.12.18.2",
@@ -1432,7 +1432,7 @@
     },
     "heat-form": {
       "version": "2027.03.24",
-      "hash": "a2ee12c0b985294d"
+      "hash": "bb0b21dba52e7cc3"
     },
     "heat-framed": {
       "version": "2026.12.18.2",
@@ -1936,7 +1936,7 @@
     },
     "matte-form": {
       "version": "2027.03.24",
-      "hash": "2479c8a3ee772bf5"
+      "hash": "1306be95b120ab68"
     },
     "matte-framed": {
       "version": "2026.12.28",
@@ -2428,7 +2428,7 @@
     },
     "plain-form": {
       "version": "2027.03.24",
-      "hash": "a2ee12c0b985294d"
+      "hash": "bb0b21dba52e7cc3"
     },
     "plain-framed": {
       "version": "2026.12.18.2",
@@ -2884,7 +2884,7 @@
     },
     "press-form": {
       "version": "2027.03.24",
-      "hash": "a2ee12c0b985294d"
+      "hash": "bb0b21dba52e7cc3"
     },
     "press-framed": {
       "version": "2026.12.18.2",
@@ -3360,7 +3360,7 @@
     },
     "rack-form": {
       "version": "2027.03.24",
-      "hash": "a2ee12c0b985294d"
+      "hash": "bb0b21dba52e7cc3"
     },
     "rack-framed": {
       "version": "2026.12.18.2",
