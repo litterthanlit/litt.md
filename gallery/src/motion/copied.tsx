@@ -150,9 +150,11 @@ export function CopyWord({ done, children, centred = false, className = "" }: { 
     if (centred) root.current!.style.transform = u <= 0 ? "" : `translateX(${((old.current!.parentElement!.offsetWidth - next.current!.offsetWidth) / 2) * part(u, 0, 0.7)}px)`;
   });
   return (
-    <span ref={root} className={"inline-flex max-w-full items-baseline " + className}>
-      {stays}
-      <span className={"inline-grid min-w-0 " + (stays ? "justify-items-start whitespace-pre" : "justify-items-[inherit]")}>
+    <span ref={root} className={"relative inline-flex max-w-full items-baseline " + className}>
+      {/* The word is drawn in pieces, and pieces would be read as "Cop y", so it is read from here, whole. */}
+      {stays && <span className="sr-only">{children}</span>}
+      <span aria-hidden={stays ? true : undefined}>{stays}</span>
+      <span aria-hidden={stays ? true : undefined} className={"inline-grid min-w-0 " + (stays ? "justify-items-start whitespace-pre" : "justify-items-[inherit]")}>
         <span className="col-start-1 row-start-1 min-w-0">
           {/* The y is the line itself, so it goes the moment the line starts. What comes after it steps back. */}
           <span ref={first} style={{ opacity: done ? 0 : 1 }}>{stays ? before.slice(0, 1) : ""}</span>
