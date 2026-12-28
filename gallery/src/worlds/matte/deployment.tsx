@@ -135,7 +135,8 @@ function Race({ label, state, step, progress, seconds, last }: { label: string }
     if (!reduced && line.current) void lean(line.current, { rotate: LEAN }, { duration: dial.expressive.time * 2 });
   }, [ahead, progress, reduced, dial, lean, line]);
   return (
-    <div className={"relative " + (last ? "mt-1 mb-7" : "")}>
+    /* The line's track is as wide as the bar and slides with it, so it is cut at the bar's end or the page scrolls sideways. */
+    <div className={"relative overflow-x-clip " + (last ? "mt-1 mb-7" : "")}>
       <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)} aria-valuetext={step || undefined} className="h-2.5 overflow-hidden rounded-[calc(var(--radius-control)-4px)] bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] forced-colors:border">
         <motion.div initial={false} animate={{ x: `${(progress - 1) * 100}%` }} transition={move} className={"h-full rounded-[calc(var(--radius-control)-4px)] transition-colors duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText] " + STATE[state].fill} />
       </div>

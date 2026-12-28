@@ -230,7 +230,7 @@ export type RollingNumberProps = {
 /**
  * A number whose changed digits roll to the new value: up when it rises, down when it falls. Only the characters that
  * differ move, each on the responsive tier: the old one leaves half of the travel token and fades, the new one comes in
- * from the other side, in a cell that clips them. Under Matte nothing travels (QuietNumber, motion/change.tsx). The first render does not roll, and reduced motion changes the digits at
+ * from the other side, in a cell that clips them. Under Matte the digits that differ bend into the next (QuietNumber, motion/change.tsx). The first render does not roll, and reduced motion changes the digits at
  * once. Screen readers get the whole formatted figure as text and a change is not announced: put it in a live region
  * yourself if it should be.
  */
@@ -241,7 +241,7 @@ export function RollingNumber({ value, format, locale = "en-GB", className = "" 
 
 type DigitsProps = { value: number; text: string; className: string };
 
-/** Matte: the digits that differ go soft and sharpen where they stand. */
+/** Matte: every digit is one line, and the ones that differ bend into the next. */
 function QuietDigits({ text, className }: DigitsProps) {
   return (
     <span className={"inline-flex tabular-nums " + className}>
