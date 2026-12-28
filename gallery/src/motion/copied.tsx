@@ -161,8 +161,8 @@ export function CopyWord({ done, children, centred = false, className = "" }: { 
         <span aria-hidden="true" className="col-start-1 row-start-1 whitespace-pre select-none">
           {/* The pen: nothing wide and nothing tall, so it stands on the baseline where the word starts, and one unit of it is
               one em. */}
-          <span className="relative inline-block size-0">
-            <svg viewBox="0 -1 1 1" fill="none" className="pointer-events-none absolute bottom-0 left-0 size-[1em] max-w-none overflow-visible">
+          <span className="pointer-events-none relative inline-block size-0">
+            <svg viewBox="0 -1 1 1" fill="none" className="absolute bottom-0 left-0 size-[1em] max-w-none overflow-visible">
               <path ref={pen} stroke="currentColor" strokeLinejoin="round" />
             </svg>
           </span>

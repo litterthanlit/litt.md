@@ -196,8 +196,8 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
             {/* The pen: nothing wide and nothing tall, so it stands on the baseline where the number starts, and one unit of
                 it is one em. */}
             {i === 0 && (
-              <span className="relative inline-block size-0">
-                <svg viewBox="0 -1 1 1" fill="none" className="pointer-events-none absolute bottom-0 left-0 size-[1em] max-w-none overflow-visible">
+              <span className="pointer-events-none relative inline-block size-0">
+                <svg viewBox="0 -1 1 1" fill="none" className="absolute bottom-0 left-0 size-[1em] max-w-none overflow-visible">
                   <path ref={pen} stroke="currentColor" strokeLinejoin="round" />
                 </svg>
               </span>
