@@ -6,6 +6,7 @@
  * - < 1024px: collapses to Logo / World picker ▾ · Search · Menu.
  * - All parts and Menu open one sheet: every part's name with its search (parts-list.tsx), open at the part you are on,
  *   and below 1024px the primary links and the theme too.
+ * - The mark beside the name is the seven worlds' logos taking turns (mark/turning-mark.tsx).
  * - The home page has no world picker here (noWorlds): its own row is the picker.
  * - Picking a name closes the sheet and moves focus to the page h1; closing it any other way returns focus to whichever
  *   control opened it.
@@ -18,6 +19,7 @@ import { ListIcon, MenuIcon, XIcon } from "@/components/icons";
 import { itemMeta } from "./catalog";
 import { FinishKey } from "./finish";
 import { materialOf, type Material } from "./look";
+import { TurningMark } from "./mark/turning-mark";
 import { MuteKey } from "./mute";
 import { PartsList } from "./parts-list";
 import { pages } from "./registry";
@@ -188,7 +190,10 @@ export function SiteHeader({
         {/* It wraps when large text leaves no room for both, so the header never pushes the page sideways. */}
         <div className="flex min-w-0 flex-wrap items-center gap-1">
           <a href={routeHref("systems")} aria-label="Matter UI home" className={WORDMARK_LINK}>
-            <span className="matter-wordmark">Matter UI</span>
+            <span className="matter-wordmark">
+              <TurningMark />
+              Matter UI
+            </span>
           </a>
           {!noWorlds && (
             <>

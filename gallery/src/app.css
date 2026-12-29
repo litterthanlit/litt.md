@@ -105,13 +105,30 @@ img.object-cover[src*="plates/blue-hour-1080"] {
   letter-spacing: -0.015em;
   color: var(--fg);
 }
-.matter-wordmark::before {
+/* The mark, flat and in ink from the first paint. The seven logos take its place once they load (gallery/mark). Their
+   canvas is twice as wide, for shadows and turning, and takes no room of its own. */
+.matter-mark {
+  position: relative;
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+}
+.matter-mark::before {
   content: "";
-  width: var(--space-4);
-  height: var(--space-4);
+  position: absolute;
+  inset: 0;
   background: currentColor;
   mask: url("/matter-ui-mark.svg") center / contain no-repeat;
   forced-color-adjust: none;
+}
+.matter-mark[data-drawn]::before { visibility: hidden; }
+.matter-mark > canvas {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  max-width: none;
+  height: 200%;
+  pointer-events: none;
 }
 
 @layer base {
