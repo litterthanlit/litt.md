@@ -1,8 +1,8 @@
 /**
  * The mark beside "Matter UI" in the header: the seven logos taking turns (turns.ts).
  *
- * - The flat mark is there from the first paint, drawn in CSS (app.css, .matter-mark). The logos load once the page is
- *   idle and take its place, so no page waits for them.
+ * - The flat mark is there from the first paint, drawn in CSS (app.css, .matter-mark). The logos load a few
+ *   seconds later, once the page has settled, and take its place: loaded any sooner they made every page open later.
  * - It stays the flat mark under reduced motion, in forced colors, and where there is no WebGL.
  * - The logos hold still while the pointer or the keyboard is on the link, and while the header is scrolled away.
  * - It is decoration: the link carries the name.
@@ -19,14 +19,19 @@ const watchCalm = (change: () => void) => {
 };
 const isCalm = () => matchMedia(CALM).matches;
 
-/** Runs `then` when the page is idle, or soon after in a browser that can't tell. */
+/** The page has this long, in ms, to open before the logos load. */
+const OPENING = 4000;
+/** Runs `then` once the page has had its time to open and is idle, or soon after in a browser that can't tell. */
 function whenIdle(then: () => void) {
-  if (typeof requestIdleCallback === "function") {
-    const id = requestIdleCallback(then, { timeout: 4000 });
-    return () => cancelIdleCallback(id);
-  }
-  const id = setTimeout(then, 1200);
-  return () => clearTimeout(id);
+  let idle = 0;
+  const timer = setTimeout(() => {
+    if (typeof requestIdleCallback === "function") idle = requestIdleCallback(then, { timeout: 4000 });
+    else then();
+  }, Math.max(0, OPENING - performance.now()));
+  return () => {
+    clearTimeout(timer);
+    if (idle) cancelIdleCallback(idle);
+  };
 }
 
 export function TurningMark() {
