@@ -215,7 +215,19 @@ const ONE_FIELD = "h-control-md";
    padding to fill the field's height and keeps the control padding from the right edge. */
 const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-0 py-2";
 
+/* Device: the opener is a small key in the field, and it stays down with its light while the list is open. In every
+   other world the span draws nothing of its own. */
+const DEVICE_KEY =
+  "contents in-[[data-material=device]]:relative in-[[data-material=device]]:grid in-[[data-material=device]]:size-8 in-[[data-material=device]]:place-items-center " +
+  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:bg-block in-[[data-material=device]]:text-fg in-[[data-material=device]]:shadow-(--key-lift) " +
+  "in-[[data-material=device]]:transition-[translate] in-[[data-material=device]]:duration-(--dur-instant) in-[[data-material=device]]:ease-matter in-[[data-material=device]]:forced-colors:border " +
+  "in-[[data-material=device]]:in-aria-expanded:translate-y-(--press-depth) in-[[data-material=device]]:in-aria-expanded:shadow-(--block-press) " +
+  "in-[[data-material=device]]:in-disabled:bg-surface-2 in-[[data-material=device]]:in-disabled:text-fg-disabled in-[[data-material=device]]:in-disabled:shadow-[inset_0_0_0_1px_var(--line)]";
+const DEVICE_LIGHT =
+  "absolute bottom-1 left-1/2 hidden h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] in-[[data-material=device]]:block forced-colors:bg-[Highlight]";
+
 const CHEVRON =
+  "in-[[data-material=device]]:pr-1.5 in-[[data-material=device]]:pl-1.5 " +
   "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-0 text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
@@ -625,7 +637,10 @@ export function Combobox<Multiple extends boolean = false>({
                 if (!coarse) inputRef.current?.focus();
               }}
             >
-              <ChevronDownIcon />
+              <span className={DEVICE_KEY}>
+                <ChevronDownIcon />
+                {open && <span data-part="light" className={DEVICE_LIGHT} />}
+              </span>
             </button>
 
             {name && (many ? picked : [picked[0] ?? ""]).map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
