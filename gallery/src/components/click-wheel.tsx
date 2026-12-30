@@ -6,6 +6,8 @@
  *   a concentric center latch/select button.
  * - Angular jog scrubbing: dragging a pointer around the black ring measures angular travel from the wheel center
  *   and steps one detent every 24 degrees with Device's `notch` Web Audio click, following the hand 1:1.
+ * - The wheel is one rocker: it tips toward the side that is pressed, and follows a finger round it as it turns.
+ *   Latched, the center key stays down with its short orange light, as any working key of Device's does.
  * - Printed readout: optional All Geist title, subtitle, signal lamp, and large tabular index (`02 / 06`)
  *   printed cleanly beside the wheel with zero outer card chrome.
  * - Sound & R4: completely silent and still at rest. Every step, jog detent, and center press sounds only in answer
@@ -59,6 +61,7 @@ export const DEFAULT_WHEEL_ITEMS: ClickWheelItem[] = [
 
 const DETENT_RAD = (24 * Math.PI) / 180;
 
+const TIP = 9; // how far the wheel tips, in degrees
 const CARDINAL_BTN =
   "matter-target absolute grid size-9 cursor-pointer place-items-center rounded-pill text-dial-ink/80 select-none " +
   "matter-press " +
@@ -96,6 +99,8 @@ export function ClickWheel({
   const accumRef = useRef(0);
   /* A press becomes a turn only past this much travel, so a tap on an arrow still steps. */
   const turnedRef = useRef(false);
+  /* Where the wheel is pressed, as an angle from its center; null when no hand is on it. */
+  const [tip, setTip] = useState<number | null>(null);
   const idxRef = useRef(currentIdx);
   idxRef.current = currentIdx;
 
@@ -138,6 +143,7 @@ export function ClickWheel({
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     dragAngleRef.current = Math.atan2(e.clientY - cy, e.clientX - cx);
+    setTip(dragAngleRef.current);
     accumRef.current = 0;
   }
 
@@ -147,6 +153,7 @@ export function ClickWheel({
     if (!el) return;
     if (e.buttons === 0) {
       dragAngleRef.current = null;
+      setTip(null);
       return;
     }
     const rect = el.getBoundingClientRect();
@@ -157,6 +164,7 @@ export function ClickWheel({
     if (diff > Math.PI) diff -= Math.PI * 2;
     if (diff < -Math.PI) diff += Math.PI * 2;
     dragAngleRef.current = angle;
+    setTip(angle);
     accumRef.current += diff;
     if (!turnedRef.current) {
       if (Math.abs(accumRef.current) < DETENT_RAD / 3) return;
@@ -174,6 +182,7 @@ export function ClickWheel({
   }
 
   function onRingPointerUp(e: PointerEvent<HTMLDivElement>) {
+    setTip(null);
     if (dragAngleRef.current === null) return;
     dragAngleRef.current = null;
     accumRef.current = 0;
@@ -255,7 +264,11 @@ export function ClickWheel({
           onPointerMove={onRingPointerMove}
           onPointerUp={onRingPointerUp}
           onPointerCancel={onRingPointerUp}
-          className="relative grid size-36 cursor-grab place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) touch-none select-none active:cursor-grabbing forced-colors:border"
+          onPointerLeave={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) setTip(null);
+          }}
+          style={tip === null ? undefined : { transform: `perspective(26rem) rotateX(${(-TIP * Math.sin(tip)).toFixed(1)}deg) rotateY(${(TIP * Math.cos(tip)).toFixed(1)}deg)` }}
+          className="transition-transform duration-(--dur-instant) ease-matter motion-reduce:transform-none! relative grid size-36 cursor-grab place-items-center rounded-pill bg-dial text-dial-ink shadow-(--dial-lift) touch-none select-none active:cursor-grabbing forced-colors:border"
         >
           {/* Top cardinal button (Previous) */}
           <button
@@ -320,6 +333,13 @@ export function ClickWheel({
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-dial-ink forced-colors:border"
             }
           >
+            {isActive && (
+              <span
+                aria-hidden="true"
+                data-part="light"
+                className="pointer-events-none absolute bottom-1.5 left-1/2 h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]"
+              />
+            )}
             {isActive ? (
               <svg aria-hidden="true" viewBox="0 0 14 14" className="size-3.5 fill-current">
                 <path d="M3.5 3h2.4v8H3.5zM8.1 3h2.4v8H8.1z" />
