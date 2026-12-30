@@ -48,6 +48,9 @@ const LATCH =
   "[--key:color-mix(in_oklab,var(--block),var(--tray)_55%)]! [--key-edge:var(--block-press),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]! " +
   "[&>[data-part=key]]:translate-y-(--press-depth)! [&>[data-part=key]+span]:translate-y-(--press-depth)!";
 
+/* A key in the corner of the well takes the well's curve less its own inset. */
+const COPY_CORNER = "rounded-[calc(var(--radius-surface)-5px)]! **:rounded-[inherit]!";
+
 export type CodeBlockProps = {
   /** The source to show. Copy puts exactly this text on the clipboard. */
   code: string;
@@ -272,7 +275,7 @@ export function CodeBlock({
               variant={material === "device" ? "secondary" : "ghost"}
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className={`${material === "device" ? (state === "copied" ? LATCH : "") : paper ? PAPER_COPY : face} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
+              className={`${material === "device" ? `${COPY_CORNER} ${state === "copied" ? LATCH : ""}` : paper ? PAPER_COPY : face} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
               onClick={() => copy(code)}
             />
           </Tooltip>

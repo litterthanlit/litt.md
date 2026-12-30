@@ -34,7 +34,7 @@
  *   while the agent answers, and a polite live region says when a turn starts and ends, never the words.
  * - Motion: a turn never animates in, and nothing moves while text streams: there is no caret, no fade per word and
  *   no shimmer. The Jump button fades on the responsive tier. The actions' reveal is a color-family fade on the instant tier.
- * - Device: the bubble is the composer's plate and a new one of yours comes up into place; a stopped turn shows the failed
+ * - Device: the bubble is a plate with a tight lift and a new one of yours comes up into place; a stopped turn shows the failed
  *   mark before its words, and Copy stays down while it says Copied.
  * - Phones: the bubble is 85% wide on compact screens, the actions, the Retry and the Jump button are 44px on
  *   coarse pointers, and the actions are always visible there. Both signals come from useDevice, so
@@ -387,8 +387,8 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
       data-hook="said"
       className={
         "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-        /* Device: the plate you typed on, with its own edge and lift. */
-        "in-[[data-material=device]]:rounded-surface in-[[data-material=device]]:bg-(--raised) in-[[data-material=device]]:shadow-(--block-lift) in-[[data-material=device]]:forced-colors:border " +
+        /* Device: a plate of the body with a tight lift, not a soft cloud under it. */
+        "in-[[data-material=device]]:rounded-surface in-[[data-material=device]]:shadow-(--block-lift) in-[[data-material=device]]:forced-colors:border " +
         "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas " +
         "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
         (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
