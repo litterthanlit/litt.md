@@ -256,14 +256,16 @@ const failures = [];
 /* Read in a Device page: every material part whose corner is off Matter UI's scale and off Device's em radii. */
 function deviceCorners(EM) {
   const out = [];
-  const control = parseFloat(getComputedStyle(document.body).getPropertyValue("--radius-control")) || 0;
-  const surface = parseFloat(getComputedStyle(document.body).getPropertyValue("--radius-surface")) || 0;
+  /* A screen's small preview is drawn in its world's own corners, whatever Customize has set on the page round it. */
+  const radius = (el, name) => parseFloat(getComputedStyle(el.closest("[data-screen-preview] [data-material]") || document.body).getPropertyValue(name)) || 0;
   for (const el of document.querySelectorAll('main :is([data-part="plate"], [data-part="well"], [data-part="key"], [data-part="chip"])')) {
     const r = el.getBoundingClientRect();
     if (r.width < 4 || r.height < 4) continue;
     const s = getComputedStyle(el);
     const px = parseFloat(s.borderTopLeftRadius) || 0;
     const size = parseFloat(s.fontSize);
+    const control = radius(el, "--radius-control");
+    const surface = radius(el, "--radius-surface");
     if (px >= Math.min(r.width, r.height) / 2 - 0.5) continue; // round by its size
     const scale = [0, control, surface, control - 2].some((v) => Math.abs(px - v) <= 0.5);
     const em = Object.values(EM).some((e) => [0, 2, 4, 8].some((inset) => Math.abs(px - (e * size - inset)) <= 0.5));

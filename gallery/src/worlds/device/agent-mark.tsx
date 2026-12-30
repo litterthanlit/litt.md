@@ -5,8 +5,8 @@
  * - The dots (`data-part="matrix"`) are derived from the glyph's own path data, once per shape and grid, so a change to a
  *   glyph changes both worlds. They are ink, straight on the body, with no unlit grid behind them.
  * - Idle prints the shape. Thinking (and reasoning and planning) sends a ring out through it; working (and every other
- *   phase) runs a band across it. Waiting cuts a corner out for a yellow dot: it needs you. Done and Sorry give the shape
- *   up for a dot check and a dot cross, in the green and red state marks.
+ *   phase) runs a band across it. Waiting, done and sorry keep the shape, so it still says who, and cut a corner out for
+ *   the same mark every run uses: the yellow triangle, the green check, the red cross.
  * - Motion: one frame loop, only while the agent thinks or works, the mark is on screen and the tab is visible (R4).
  *   Reduced motion holds a still that still says the state: the middle thinned for thinking, fading to the right for
  *   working.
@@ -16,14 +16,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMotionDial } from "@/motion";
 import { AGENTS, AGENT_STATE_WORDS, type AgentMarkProps, type AgentMarkState } from "@/components/agent-mark";
 import { GLYPHS, type GlyphPart } from "@/components/agent-glyphs";
+import { StatusIcon, WarningIcon } from "@/components/icons";
 
-/** The two marks an agent ends on, on the glyphs' 24-unit grid. */
-const ENDS = {
-  check: [{ el: "path", d: "M4.6 12.8 9.8 18 19.6 6.8", stroke: 4.2 }],
-  cross: [{ el: "path", d: "M6 6 18 18M18 6 6 18", stroke: 4.2 }],
-} satisfies Record<string, GlyphPart[]>;
-
-type ShapeId = keyof typeof GLYPHS | keyof typeof ENDS;
+type ShapeId = keyof typeof GLYPHS;
 
 /** One dot: its place from -1 to 1, and how much of its cell the shape covers. */
 type Dot = { x: number; y: number; v: number };
@@ -45,7 +40,7 @@ function print(id: ShapeId, cols: number): Dot[] {
   ctx.scale(side / 24, side / 24);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  const parts: readonly GlyphPart[] = id === "check" || id === "cross" ? ENDS[id] : GLYPHS[id];
+  const parts: readonly GlyphPart[] = GLYPHS[id];
   for (const p of parts) {
     ctx.save();
     let path = new Path2D();
@@ -117,7 +112,6 @@ const LOOK: Record<AgentMarkState, Look> = {
   sorry: "sorry",
 };
 
-const TONE: Partial<Record<Look, string>> = { done: "fill-success-mark", sorry: "fill-danger-mark" };
 
 /** The grid for a size: about one dot to 2.2px, and never so fine that the dots run into a grey. */
 const gridFor = (px: number) => (px < 24 ? 10 : px < 32 ? 12 : px === 32 ? 16 : Math.max(16, Math.round(px / 2.2)));
@@ -139,14 +133,16 @@ export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorati
   const px = Math.max(16, Math.min(112, Math.round(size)));
   const cols = gridFor(px);
   const step = px / cols;
-  const shape: ShapeId = look === "done" ? "check" : look === "sorry" ? "cross" : info.glyph;
-  const waiting = look === "waiting";
+  const shape: ShapeId = info.glyph;
+  /* Waiting, done and sorry keep the shape, so you still know who, and take the state's mark in its corner. */
+  const Mark = look === "waiting" ? WarningIcon : look === "done" || look === "sorry" ? StatusIcon : null;
+  const corner = Math.max(9, Math.round(px * 0.42));
   const dots = useMemo(() => {
     if (typeof document === "undefined") return [];
     const all = print(shape, cols);
-    /* The corner the yellow dot takes. */
-    return waiting ? all.filter((d) => Math.hypot(d.x - 0.74, d.y + 0.74) >= 0.5) : all;
-  }, [shape, cols, waiting]);
+    /* The corner the mark takes. */
+    return Mark ? all.filter((d) => Math.hypot(d.x - 0.74, d.y + 0.74) >= 0.6) : all;
+  }, [shape, cols, Mark]);
   const ink = INK[look];
   const running = !!ink && !reduced && visible;
   const name = state === "idle" ? info.name : `${info.name}, ${AGENT_STATE_WORDS[state]}`;
@@ -210,7 +206,7 @@ export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorati
     >
       <svg viewBox={`0 0 ${px} ${px}`} width={px} height={px} aria-hidden="true" focusable="false" className="block overflow-visible">
         {/* Keyed by what is printed, so a new state starts from its own still. */}
-        <g ref={group} key={`${shape}-${look}`} className={(TONE[look] ?? "fill-fg") + " forced-colors:fill-[CanvasText]"}>
+        <g ref={group} key={`${shape}-${look}`} className={"fill-fg forced-colors:fill-[CanvasText]"}>
           {dots.map((d) => {
             const m = ink?.(d, null) ?? 1;
             return (
@@ -224,13 +220,13 @@ export function AgentMarkDeviceBody({ agent, size = 36, state = "idle", decorati
             );
           })}
         </g>
-        {waiting && (
-          <circle
-            data-status-mark=""
-            cx={px * 0.87}
-            cy={px * 0.13}
-            r={Math.max(2.5, px * 0.115)}
-            className="fill-warning-mark forced-colors:fill-[Highlight]"
+        {Mark && (
+          <Mark
+            status={look === "sorry" ? "failed" : "done"}
+            size={corner}
+            x={px - corner * 0.8}
+            y={-corner * 0.2}
+            className={(look === "waiting" ? "text-warning-mark" : look === "done" ? "text-done-mark" : "text-danger-mark") + " forced-colors:text-[Highlight]"}
           />
         )}
       </svg>

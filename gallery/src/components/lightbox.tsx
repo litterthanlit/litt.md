@@ -14,6 +14,7 @@
  *   the caption under the image, at the small size in --fg-muted, never wider than the measure. Previous and Next are
  *   round secondary buttons beside the image on a wide screen and at the end of the caption row on a phone; 44px on a
  *   touch screen. At an end the button is disabled. Nothing loops.
+ * - Device adds a short groove above the bottom bar with a cap at the image shown (worlds/device/lightbox.tsx).
  * - Motion: opening is the view's expressive moment, as a dialog's: opened from its Media frame, the image grows out
  *   of the frame (transform-origin on it, from GROW, @/motion/deal); opened any other way it rises by --travel and settles from 0.98,
  *   and leaves on the exit token. `tier="responsive"` when the view has spent it. Moving to the next image fades it in
@@ -31,12 +32,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "motion/react";
-import { useDevice, useExit, useOverlayRoot, useTransition, useTravel } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useOverlayRoot, useTransition, useTravel } from "@/motion";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { GROW, useGrowFrom, useOverlayMotion } from "@/motion/deal";
 import { Button } from "@/components/button";
 import { ChevronLeftIcon, ChevronRightIcon, XIcon } from "@/components/icons";
 import { Media } from "@/components/media";
+import { LightboxDeviceRail } from "@/worlds/device/lightbox";
 
 export type LightboxItem = {
   /** The image at the size the lightbox shows it. */
@@ -68,6 +70,10 @@ export type LightboxProps = {
 };
 
 const SCRIM = "absolute inset-0 bg-canvas";
+
+/** What a world may add under the image to show where you are in a set. */
+export type LightboxRailProps = { index: number; total: number; go: (index: number) => void };
+const NoRail: (props: LightboxRailProps) => ReactNode = () => null;
 const ROUND = "pointer-coarse:h-control-md pointer-coarse:w-control-md";
 
 /** A set of images at the size of the screen, one at a time, opened from a Media and closed with Esc or Close. */
@@ -154,6 +160,7 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
   const canNext = index < total - 1;
   /* One picture has nowhere to go: no count and no arrows. */
   const several = total > 1;
+  const Rail = byWorld(useMaterial(), { press: NoRail, device: LightboxDeviceRail });
 
   const move = (to: number) => {
     if (to < 0 || to >= total || to === index) return;
@@ -269,6 +276,8 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
             {!compact && several && nextButton}
           </div>
 
+          <div className="grid min-w-0 gap-3">
+          {several && <Rail index={index} total={total} go={move} />}
           <div className="flex min-h-control-sm items-start justify-between gap-4 px-4 sm:px-6">
             <p className="max-w-(--measure) min-w-0 text-small text-fg-muted">{item.caption}</p>
             {compact && several && (
@@ -277,6 +286,8 @@ function Layer({ label, items, index, go, close, tier, returnFocus }: LayerProps
                 {nextButton}
               </div>
             )}
+          </div>
+
           </div>
 
           <p role="status" className="sr-only">

@@ -63,13 +63,13 @@ function useCommand(allowed: boolean) {
 function ApprovalDemo() {
   const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
   const progress = useCommand(answer === "once" || answer === "always");
-  const matte = useMaterial() === "matte";
+  const material = useMaterial();
   return (
     <Approval
-      request={matte ? RISKY_MATTE : RISKY}
+      request={material === "matte" ? RISKY_MATTE : RISKY}
       agent={BUILDER}
       answer={answer}
-      run={matte ? { progress, now: "Updating the database", done: "Database updated" } : undefined}
+      run={material === "matte" || material === "device" ? { progress, now: "Updating the database", done: "Database updated" } : undefined}
       onAnswer={setAnswer}
     />
   );
@@ -93,10 +93,12 @@ function ApprovalTile() {
 }
 
 export default function ApprovalPage() {
-  const matte = useMaterial() === "matte";
+  const material = useMaterial();
+  const matte = material === "matte";
+  const device = material === "device";
   return (
     <Page meta={meta} docs={docs} tile={<ApprovalTile />}>
-      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with who wants to run which command under it. The yellow triangle marks what a yes puts at risk. Try Allow once: the triangle becomes a disc that fills, then a check, and Undo is there until it is done." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
+      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with who wants to run which command under it. The yellow triangle marks what a yes puts at risk. Try Allow once: the triangle becomes a disc that fills, then a check, and Undo is there until it is done." : device ? "The yellow triangle marks the risk. Press Allow once: the key stays down with its light while the command runs, then the card reads Done. Undo takes the answer back." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
         <ApprovalDemo />
       </Stage>
       <Stage title="A safe one" code="SafeDemo" caption="Safe commands show who asked without a warning.">

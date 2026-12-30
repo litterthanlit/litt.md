@@ -2,27 +2,30 @@
  * Select, the Device body (material.md, 8): a field with the value and its step keys, and a list on a plate of the body.
  *
  * - The trigger is one well (--field, --field-shade, `data-part="well"`) at the control height, the value plain text in
- *   it. Pressing the value opens the list, as Radix's trigger does. Its end carries two small keys (--block, --key-lift,
- *   `data-part="key"`) that step to the previous and the next option without opening the list, 44px wide with a 44px
- *   target on a coarse pointer. They sink the whole --press-depth (2px), and one lies flat at the end of the list.
+ *   it. Pressing the value opens the list, as Radix's trigger does. Its end carries one small wheel (--cap, ribbed,
+ *   `data-part="cap"`) that rolls to the previous and the next option without opening the list, by a drag, a scroll or a
+ *   press on its upper or lower half, 36px wide on a coarse pointer. The value rolls the same way as the wheel. At either
+ *   end of the list the wheel gives a little and comes back.
  * - Inside another well, such as a composer, it is a plain trigger with a chevron: a well in a well reads as a hole.
- *   A well under 12rem wide, as in a rule's row, shows the chevron too: the keys would eat the value.
- * - The value's button runs the whole well, under the keys, so the open list is as wide as the field.
- * - The keys are a pointer extra: out of the tab order and the accessibility tree, and a press on one never moves focus,
+ *   A well under 12rem wide, as in a rule's row, shows the chevron too: the wheel would eat the value.
+ * - The value's button runs the whole well, under the wheel, so the open list is as wide as the field.
+ * - The wheel is a pointer extra: out of the tab order and the accessibility tree, and a press on one never moves focus,
  *   so the keyboard is Radix's alone.
  * - The list floats: a plate of the body with a lift. The current row is marked by a lamp lit at its start, never the
  *   lamp alone: the word stays and aria-selected says it.
  * - The highlight switches from row to row in place, in the selection blue (--select, --select-ink), in steps on the
  *   instant tier. The list switches on and off where it stands, with no slide.
- * - Forced colors drops shadows and fills, so the well, the keys and the list get real borders, a lit lamp is a system
+ * - Forced colors drops shadows and fills, so the well, the wheel and the list get real borders, a lit lamp is a system
  *   highlight and an unlit one an outline, and the highlighted row is Highlight with HighlightText.
  * - The contract (props, roles, keys, the exit) is select.tsx's.
  */
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { motion } from "motion/react";
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { animate, motion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useMotionDial, useTransition } from "@/motion";
 import { ChevronDownIcon } from "@/components/icons";
 import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
+import { useSound } from "@/motion/sound";
 
 
 /* Device changes in place, in three steps on the instant tier. */
@@ -50,53 +53,124 @@ const readout =
   "hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] data-[state=open]:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] " +
   "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:hover:bg-transparent";
 
-const keys = "absolute inset-y-1 right-1 flex gap-0.5";
-/* The room the two keys and their gap take at the value's end. */
-const keysRoom = "pr-[4.875rem] pointer-coarse:pr-[5.875rem]";
-/** A well narrower than this has no room for the keys. */
+/* The room the wheel takes at the value's end. */
+const wheelRoom = "pr-9 pointer-coarse:pr-12";
+/** A well narrower than this has no room for the wheel. */
 const TIGHT = 192;
-const keyBox =
-  "matter-target relative grid w-9 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-2px)] bg-block text-fg-muted shadow-(--key-lift) " +
-  "pointer-coarse:w-11 [-webkit-tap-highlight-color:transparent] " +
-  "matter-press " +
-  "enabled:hover:bg-(--block-hover) enabled:hover:text-fg " +
-  "enabled:active:shadow-(--block-press) enabled:active:translate-y-(--press-sink) " +
-  "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-fg-disabled disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "forced-colors:border";
+/** How far the wheel is dragged, or scrolled, for one option, in px. */
+const NOTCH = 21;
 
-/* Small solid triangles, the way a hardware key is marked. They draw in the key's ink. */
-function Arrow({ up }: { up?: boolean }) {
-  return (
-    <svg viewBox="0 0 8 8" aria-hidden="true" className="size-2 shrink-0 forced-colors:fill-[CanvasText]">
-      <path d={up ? "M1 5.5 4 2.5 7 5.5Z" : "M1 2.5 4 5.5 7 2.5Z"} fill="currentColor" />
-    </svg>
-  );
-}
-
-function Key({ up, onPress, disabled }: { up?: boolean; onPress: () => void; disabled: boolean }) {
+/**
+ * The wheel: a knurled drum half sunk in the well's end, rolled by a drag, a scroll or a press on its upper or lower half.
+ * Its ribs move with the hand, and past either end of the list it gives a little and rolls back.
+ */
+function Wheel({ step, disabled }: { step: SelectTriggerBodyProps["step"]; disabled: boolean }) {
+  const { play } = useSound();
+  const box = useRef<HTMLButtonElement>(null);
+  const [roll, setRoll] = useState(0);
+  const [held, setHeld] = useState(false);
+  const hand = useRef<{ y: number; moved: boolean } | null>(null);
+  const turn = (way: 1 | -1) => {
+    if (disabled || !(way > 0 ? step.canNext : step.canPrev)) return false;
+    play("notch");
+    (way > 0 ? step.next : step.prev)();
+    setRoll((r) => r - way * NOTCH);
+    return true;
+  };
+  const latest = useRef(turn);
+  latest.current = turn;
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    let sum = 0;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      sum += e.deltaY;
+      if (Math.abs(sum) < NOTCH) return;
+      latest.current(sum > 0 ? 1 : -1);
+      sum = 0;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+  const [pull, setPull] = useState(0);
+  const letGo = () => {
+    hand.current = null;
+    setPull(0);
+    setHeld(false);
+  };
   return (
     <button
+      ref={box}
       type="button"
       tabIndex={-1}
       aria-hidden="true"
       disabled={disabled}
-      /* A press never takes focus from the readout, and never starts a drag on the page behind. */
+      data-part="cap"
+      data-no-drag=""
+      /* A press never takes focus from the value, and never starts a drag on the page behind. */
       onMouseDown={(e) => e.preventDefault()}
-      onClick={onPress}
-      data-part="key"
-      className={keyBox}
-      style={stepped}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        hand.current = { y: e.clientY, moved: false };
+      }}
+      onPointerMove={(e) => {
+        const h = hand.current;
+        if (!h) return;
+        const by = e.clientY - h.y;
+        if (!h.moved && Math.abs(by) < 4) return;
+        h.moved = true;
+        setHeld(true);
+        if (Math.abs(by) < NOTCH) return setPull(Math.max(-NOTCH, Math.min(NOTCH, by)));
+        /* Up brings the next option round, as a thumb on a real wheel does. */
+        if (turn(by < 0 ? 1 : -1)) {
+          h.y += by < 0 ? -NOTCH : NOTCH;
+          setPull(0);
+        } else setPull(by < 0 ? -6 : 6);
+      }}
+      onPointerUp={(e) => {
+        const h = hand.current;
+        letGo();
+        if (!h || h.moved) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        turn(e.clientY > r.top + r.height / 2 ? 1 : -1);
+      }}
+      onPointerCancel={letGo}
+      className={
+        "group/wheel absolute inset-y-1 right-1.5 w-5 cursor-ns-resize touch-none overflow-hidden rounded-[calc(var(--radius-control)-4px)] bg-cap shadow-[0_0_0_1px_color-mix(in_oklab,black_32%,transparent)] active:brightness-90 " +
+        "pointer-coarse:w-9 [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border " +
+        "in-[[data-part=well]_[data-part=well]]:hidden"
+      }
     >
-      <Arrow up={up} />
+      <span
+        className={"absolute inset-x-0 -inset-y-150 [background-image:repeating-linear-gradient(180deg,color-mix(in_oklab,black_32%,transparent)_0_1px,transparent_1px_3px)] " + (held ? "" : "transition-transform duration-(--dur-responsive) ease-responsive motion-reduce:transition-none")}
+        style={{ transform: `translateY(${(roll % (NOTCH * 20)) + pull}px)` }}
+      />
+      {/* The drum's round: dark where it turns away at either edge, lit where it faces you. */}
+      <span className="absolute inset-0 [background-image:linear-gradient(180deg,color-mix(in_oklab,black_50%,transparent),transparent_30%,color-mix(in_oklab,white_32%,transparent)_48%,transparent_68%,color-mix(in_oklab,black_50%,transparent))]" />
     </button>
   );
 }
 
-/** Device, the trigger: the value in a well, with its step keys at the end. The trigger is a well itself, so what changes
+/** Device, the trigger: the value in a well, with its wheel at the end. The trigger is a well itself, so what changes
     inside another well (a composer) asks for two. There it is the value and a chevron. */
 export function SelectDeviceTrigger({ root, className, invalid, disabled, selected, placeholder, step }: SelectTriggerBodyProps) {
   const well = useRef<HTMLDivElement>(null);
   const [tight, setTight] = useState(false);
+  /* The value rolls the way the wheel turned. A pick from the list, or the keyboard, changes it in place. */
+  const word = useRef<HTMLSpanElement>(null);
+  const way = useRef(0);
+  const { reduced } = useMotionDial();
+  const spring = useTransition("responsive");
+  const turned = { ...step, next: () => { way.current = 1; step.next(); }, prev: () => { way.current = -1; step.prev(); } };
+  useLayoutEffect(() => {
+    const from = way.current;
+    way.current = 0;
+    if (!from || reduced || !word.current) return;
+    const run = animate(word.current, { y: [from * 14, 0], opacity: [0, 1] }, spring);
+    return () => run.stop();
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     const el = well.current;
     if (!el) return;
@@ -115,18 +189,13 @@ export function SelectDeviceTrigger({ root, className, invalid, disabled, select
       data-disabled={disabled ? "" : undefined}
       className={[wellLook, sizeMd, className].join(" ")}
     >
-      <SelectPrimitive.Trigger {...root} className={[readout, padMd, tight ? "pr-2" : keysRoom + " in-[[data-part=well]_[data-part=well]]:pr-0"].join(" ")} style={stepped}>
-        <span className="min-w-0 flex-1 truncate">
+      <SelectPrimitive.Trigger {...root} className={[readout, padMd, tight ? "pr-2" : wheelRoom + " in-[[data-part=well]_[data-part=well]]:pr-0"].join(" ")} style={stepped}>
+        <span ref={word} className="min-w-0 flex-1 truncate">
           <SelectPrimitive.Value placeholder={placeholder}>{selected}</SelectPrimitive.Value>
         </span>
         <ChevronDownIcon className={"ml-1 shrink-0 text-fg-subtle " + (tight ? "" : "hidden in-[[data-part=well]_[data-part=well]]:block")} />
       </SelectPrimitive.Trigger>
-      {!tight && (
-        <span className={keys + " in-[[data-part=well]_[data-part=well]]:hidden"}>
-          <Key up onPress={step.prev} disabled={disabled || !step.canPrev} />
-          <Key onPress={step.next} disabled={disabled || !step.canNext} />
-        </span>
-      )}
+      {!tight && <Wheel step={turned} disabled={disabled} />}
     </div>
   );
 }

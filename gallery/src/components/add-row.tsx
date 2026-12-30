@@ -11,6 +11,7 @@
  *   empty field closes it; leaving one with words keeps them, so nothing typed is lost to a stray press.
  * - One contract for every world: the corners, the hairline, the press and the focus colour are the world's tokens.
  *   The field's focus is a line along its foot, not a ring, so no world boxes it.
+ * - Device: the plus is a small key. Pressed, the field opens and the key stays down with its light until it closes.
  * - No <form> of its own: a list often sits inside one, and forms do not nest. Enter and Add are handled here.
  * - It is an <li>: put it in a <ul>, or in List as its child.
  */
@@ -33,6 +34,15 @@ export type AddRowProps = Omit<LiHTMLAttributes<HTMLLIElement>, "children"> & {
 };
 
 const KEYS = "Enter adds it. Escape closes.";
+
+/* Device: the plus stands on a small key. It sinks with the row's press, and while the field is open it stays down with
+   its light. In every other world the span draws nothing of its own. */
+const PLUS_KEY =
+  "contents in-[[data-material=device]]:relative in-[[data-material=device]]:grid in-[[data-material=device]]:size-8 in-[[data-material=device]]:shrink-0 in-[[data-material=device]]:place-items-center " +
+  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-2px)] in-[[data-material=device]]:bg-block in-[[data-material=device]]:forced-colors:border " +
+  "in-[[data-material=device]]:transition-[translate] in-[[data-material=device]]:duration-(--dur-instant) in-[[data-material=device]]:ease-matter";
+const PLUS_DOWN = " in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:shadow-(--block-press)";
+const PLUS_UP = " in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:group-active:translate-y-(--press-sink) in-[[data-material=device]]:group-active:shadow-(--block-press)";
 
 /** The last row of a list: press it, type a name and press Enter. */
 export function AddRow({ label, first, empty = false, hint, onAdd, className = "", ...rest }: AddRowProps) {
@@ -108,7 +118,7 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
         type="button"
         onClick={() => setOpen(true)}
         className={
-          "matter-target matter-press matter-press-wide relative flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-4 in-[[data-material=plain]]:px-0 py-2 text-left text-body font-title text-fg [grid-area:1/1] " +
+          "group matter-target matter-press matter-press-wide relative flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-4 in-[[data-material=plain]]:px-0 py-2 text-left text-body font-title text-fg [grid-area:1/1] " +
           /* The list's own rows: the same tint under a pointer and a held finger. */
           "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 " +
           /* Plain has no fills: the words take a line, as its links do. */
@@ -118,7 +128,9 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
           (open ? "invisible" : "")
         }
       >
-        <PlusIcon className="shrink-0" />
+        <span aria-hidden="true" className={PLUS_KEY + PLUS_UP}>
+          <PlusIcon className="shrink-0" />
+        </span>
         <span className="min-w-0 wrap-anywhere">{empty ? first : label}</span>
       </button>
       <div
@@ -145,7 +157,10 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
       >
         {/* The plus and the field wrap as one, and Add goes under them before the field gets too narrow to read. */}
         <span className="flex min-w-[min(9rem,100%)] flex-1 items-center gap-3">
-          <PlusIcon className="shrink-0" />
+          <span aria-hidden="true" className={PLUS_KEY + PLUS_DOWN}>
+            <PlusIcon className="shrink-0" />
+            {material === "device" && <span data-part="light" className="absolute bottom-1 left-1/2 h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]" />}
+          </span>
           <input
             ref={field}
             value={name}

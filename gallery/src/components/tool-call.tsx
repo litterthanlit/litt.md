@@ -18,12 +18,14 @@
  * - Asking before a call runs is the Approval part, not a tool call.
  * - Motion: the chevron's quarter turn is the instant tier; the opened details fade in on the responsive tier and leave on
  *   the exit token. Nothing loops and nothing arrives on its own.
+ * - Device: a call that waits on a person shows the yellow triangle, a diff's counts are ink, and the text of a call opens in
+ *   a well cut into the body.
  * - Phones: rows grow to 44px on a coarse pointer, a long target is cut with an ellipsis, a pressed row takes the hover color.
  * - ToolLogo, at the end of the file, is a helper: a monochrome mark for a tool (Tool permissions and the workspace use it).
  */
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
+import { ChevronRightIcon, StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { useExit, useMaterial, useTransition, useTravel } from "@/motion";
 import { inWords, sentence } from "@/motion/words";
 
@@ -74,10 +76,10 @@ function Result({ value }: { value: ReactNode }) {
   return (
     <span className="shrink-0 whitespace-nowrap font-mono text-small tabular-nums">
       {/* status-ok: diff count */}
-      {added && <span className="text-success">+{added}</span>}
+      {added && <span className="text-success in-[[data-material=device]]:text-fg">+{added}</span>}
       {added && gone && " "}
       {/* status-ok: diff count */}
-      {gone && <span className="text-danger">−{gone}</span>}
+      {gone && <span className="text-danger in-[[data-material=device]]:text-fg-muted">−{gone}</span>}
     </span>
   );
 }
@@ -178,7 +180,12 @@ export function ToolCall({ status = "done", action, target, result, children, cl
 
   const content = (
     <>
-      <StatusIcon status={MARK[status]} className={"shrink-0 " + TONE[status]} />
+      {/* Device keeps one mark for waiting on a person, the yellow triangle, as its runs do. */}
+      {status === "waiting" && material === "device" ? (
+        <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+      ) : (
+        <StatusIcon status={MARK[status]} className={"shrink-0 " + TONE[status]} />
+      )}
       <span className={"shrink-0 whitespace-nowrap text-small text-fg-muted " + (opens ? BRIGHTEN : "")}>{action}</span>
       {given(target) && (
         <span title={typeof target === "string" ? target : undefined} className="max-w-max min-w-0 flex-[1_1_4rem] truncate font-mono text-small text-fg">
@@ -223,6 +230,7 @@ export function ToolCall({ status = "done", action, target, result, children, cl
                 "whitespace-pre-wrap [overflow-wrap:anywhere] in-[[data-material=flat]]:bg-surface-3 " +
                 /* Matte's grey well is as grey as its ground; the track's shade shows on the ground and on paper. */
                 "in-[[data-material=matte]]:bg-(--slot) " +
+                "in-[[data-material=device]]:rounded-control in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--tray-shade) " +
                 (material === "press" ? "bg-cut! shadow-(--cut-shade) " : "") +
                 "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
               }

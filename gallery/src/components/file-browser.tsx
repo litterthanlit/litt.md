@@ -25,6 +25,11 @@ import { lastInput, useMotionDial } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { ArrowDownIcon, ArrowUpIcon } from "./icons";
 
+/* The small light at a latched key's lower edge (`data-part="light"`), as button.tsx draws its working light. */
+const LIGHT =
+  "pointer-events-none absolute bottom-1 left-1/2 h-0.75 w-3.5 -translate-x-1/2 translate-y-(--press-depth) rounded-pill bg-accent " +
+  "shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]";
+
 export type FileItem = {
   /** Unique id across the list. */
   id: string;
@@ -179,11 +184,14 @@ function FileRowContent({
 function MicroKey({
   cap,
   pressed,
+  on = false,
   label,
   onPress,
 }: {
   cap: "up" | "down" | "space";
   pressed: boolean;
+  /** The preview is open: the key stays down with its light. */
+  on?: boolean;
   label: string;
   onPress: () => void;
 }) {
@@ -193,20 +201,20 @@ function MicroKey({
       tabIndex={-1}
       aria-label={label}
       data-part="key"
-      data-pressed={pressed ? "" : undefined}
+      data-pressed={pressed || on ? "" : undefined}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onPress}
       className={
-        "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
+        "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
         "matter-press " +
         "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
         "data-[pressed]:shadow-(--block-press) data-[pressed]:translate-y-(--press-depth) " +
         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
-        (cap === "space" ? "min-w-12 px-2.5" : "w-7 px-0")
+        (cap === "space" ? "min-w-16 px-2.5" : "w-7 px-0")
       }
     >
       {cap === "space" ? (
-        <span data-part="lettering" className="text-caption leading-none">
+        <span data-part="lettering" className={"text-caption leading-none " + (on ? "-translate-y-1" : "")}>
           space
         </span>
       ) : cap === "up" ? (
@@ -214,6 +222,7 @@ function MicroKey({
       ) : (
         <ArrowDownIcon size={14} />
       )}
+      {on && <span aria-hidden="true" data-part="light" className={LIGHT + " translate-y-0!"} />}
     </button>
   );
 }
@@ -370,7 +379,7 @@ export function FileBrowser<T extends FileItem>({
                 <div
                   aria-hidden="true"
                   className={
-                    "pointer-events-none absolute inset-x-1 top-0 rounded-surface in-[[data-material=device]]:rounded-key bg-select shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] " +
+                    "pointer-events-none absolute inset-x-1 top-0 rounded-control bg-select shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:bg-[Highlight] " +
                     (reduced || lastInput() === "keyboard" ? "" : "transition-[transform] duration-(--dur-responsive) ease-responsive")
                   }
                   style={barStyle}
@@ -445,6 +454,7 @@ export function FileBrowser<T extends FileItem>({
             cap="space"
             label={previewing ? "Space, close Quick Look preview" : "Space, open Quick Look preview"}
             pressed={heldCap === "space"}
+            on={previewing}
             onPress={() => {
               flashCap("space");
               togglePreview(!previewing);

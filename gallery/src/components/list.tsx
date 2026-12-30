@@ -361,6 +361,17 @@ const FILTERS: { id: ProjectFilter; label: string }[] = [
   { id: "draft", label: "Draft" },
 ];
 
+/* Device: the filters are keys in one well. The chosen one stays down with an ink bar under its word; its ::before is the touch target. */
+const DEVICE_KEY =
+  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-2px)] in-[[data-material=device]]:forced-colors:border ";
+const DEVICE_KEY_UP =
+  DEVICE_KEY +
+  "in-[[data-material=device]]:bg-block in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:hover:bg-(--block-hover) in-[[data-material=device]]:active:translate-y-(--press-sink) in-[[data-material=device]]:active:shadow-(--block-press)";
+const DEVICE_KEY_DOWN =
+  DEVICE_KEY +
+  "in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)]! in-[[data-material=device]]:shadow-(--block-press) " +
+  "in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:bottom-1 in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:h-0.5 in-[[data-material=device]]:after:w-3.5 in-[[data-material=device]]:after:-translate-x-1/2 in-[[data-material=device]]:after:rounded-pill in-[[data-material=device]]:after:bg-fg in-[[data-material=device]]:forced-colors:after:bg-[Highlight]";
+
 /** Filter chips at the control radius, like the tags beside them. Selected is fg on surface-3; the rest are fg-subtle. Color and fill only. */
 export function ProjectFilters({
   value,
@@ -383,7 +394,7 @@ export function ProjectFilters({
       data-list-filters=""
       role="group"
       aria-label="Filter projects"
-      className={"flex flex-wrap gap-2 in-[[data-material=plain]]:gap-x-6 " + className}
+      className={"flex flex-wrap gap-2 in-[[data-material=plain]]:gap-x-6 in-[[data-material=device]]:w-fit in-[[data-material=device]]:max-w-full in-[[data-material=device]]:gap-1 in-[[data-material=device]]:rounded-control in-[[data-material=device]]:bg-tray in-[[data-material=device]]:p-0.5 in-[[data-material=device]]:pb-1 in-[[data-material=device]]:shadow-(--tray-shade) in-[[data-material=device]]:forced-colors:border " + className}
     >
       {FILTERS.map((f) => {
         const on = value === f.id;
@@ -397,6 +408,7 @@ export function ProjectFilters({
               "matter-target relative inline-flex h-control-sm cursor-pointer items-center rounded-control px-control-pad-sm text-small font-title in-[[data-material=plain]]:px-0 " +
               "matter-press [-webkit-tap-highlight-color:transparent] " +
               "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+              (on ? DEVICE_KEY_DOWN : DEVICE_KEY_UP) + " " +
               (on
                 ? heat
                   ? heat.chosen

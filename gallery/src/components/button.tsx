@@ -229,8 +229,8 @@ export function Button({
   const loading = pending;
   const iconOnly = icon != null && Children.toArray(children).length === 0;
   const Body = byWorld(material, { press: PressBody, flat: ButtonFlatBody, device: ButtonDeviceBody, plain: ButtonPlainBody, rack: ButtonRackBody, heat: ButtonHeatBody, matte: ButtonMatteBody });
-  /* Press's key says it is working by staying down, so its spinner is drawn only where that can't be seen. */
-  const holds = Body === PressBody;
+  /* Press's and Device's keys say they are working by staying down, so their spinner is drawn only where that can't be seen. */
+  const holds = Body === PressBody || material === "device";
   /* Pending: the spinner takes the key hint's place, else the icon's; with neither, the words' own, dead centre. The
      words are only made clear (opacity, not visibility), so they hold the width and stay the button's name. */
   const centred = loading && !hint && icon == null;

@@ -176,7 +176,7 @@ export default function NumberFieldPage() {
             title: "Pre-roll on a recorder",
             code: "PreRollDemo",
             caption:
-              "How much the recorder keeps from before you press REC. Press + or −, hold one down to run, or use the arrow keys in the field. Each stepper is a key in the well beside the glass, and it sinks its 2px while you press it. At either bound the key that would go past lies flat. Type a number and leave the field: it is kept between the bounds and shown with its unit. The line under it says what the pre-roll costs on the card at 48 kHz · 24 bit.",
+              "How much the recorder keeps from before you press REC. One key does both ways: it tips to the side you press and keeps counting while you hold it, and the arrow keys tip it too. At either bound that side's sign goes faint and the key will not tip. Type a number and leave the field: it is kept between the bounds.",
           },
           rack: {
             demo: <SessionTempoDemo />,

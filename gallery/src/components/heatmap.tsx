@@ -53,6 +53,7 @@ import { CHIP } from "@/worlds/matte/tooltip";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { animate, AnimatePresence, motion, spring, useMotionValue, useMotionValueEvent, useSpring } from "motion/react";
 import { HEATMAP_HEAT } from "@/worlds/heat/heatmap";
+import { useSound } from "@/motion/sound";
 import { byWorld, countText, FUN_SPRINGS, useExit, useFun, useMaterial, useTransition, useTravel } from "@/motion";
 import { HeatmapRackBody } from "@/worlds/rack/heatmap";
 
@@ -129,6 +130,14 @@ const LENS_PUSH = 3;
 /* Fun mode's arrival: when the data starts filling in after the grid, and the extra beat per level, in seconds. */
 const DATA_AT = 0.32;
 const DATA_PER_LEVEL = 0.11;
+
+/** Device: the ink at four strengths over the empty dot, whatever hue is asked for. */
+const DEVICE_INK = [
+  "bg-[color-mix(in_oklab,var(--fg)_26%,transparent)]",
+  "bg-[color-mix(in_oklab,var(--fg)_46%,transparent)]",
+  "bg-[color-mix(in_oklab,var(--fg)_70%,transparent)]",
+  "bg-fg",
+] as const;
 
 /** Flat's cells: rounded squares, 4px round at Flat's 16px surface radius (a cell of 12px or more), and square below
     that, where 4px would round a cell into a dot. */
@@ -243,9 +252,9 @@ export function Heatmap({
   const fmt = formatValue ?? groupDigits;
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's and Plain's), else blue's as before. */
   const material = useMaterial();
-  const ramp = byWorld(material, { press: HUE.blue, flat: RAMP, plain: RAMP });
+  const ramp = byWorld(material, { press: HUE.blue, device: DEVICE_INK, flat: RAMP, plain: RAMP });
   /* Plain's steps are its four strengths of ink whatever hue is asked for: one grey mixed four ways falls under 3:1. */
-  const hued = hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : ramp;
+  const hued = hue && byWorld(material, { press: true, device: false, plain: false }) ? HUE[hue] : ramp;
   /* Heat is ink whatever the hue. */
   const heat = byWorld<{ empty: string; fills: readonly string[] } | null>(material, { press: null, heat: HEATMAP_HEAT });
   const fills = heat ? heat.fills : hued;
@@ -611,6 +620,21 @@ export function Heatmap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [summary, label, rows, columns, fmt]);
 
+  /* Device answers the finger with the dots themselves: the one pointed at swells, the ones beside it a little, and a
+     notch sounds for each new one. No ring round it. */
+  const swells = byWorld(material, { press: false, device: true }) && !fun;
+  const swell = (r: number, c: number) => {
+    if (!swells || !active) return undefined;
+    const d = Math.hypot(c - active.c, r - active.r);
+    const k = d === 0 ? 1.7 : d < 1.2 ? 1.25 : d < 2.1 ? 1.1 : 1;
+    return k === 1 ? undefined : `scale(${k})`;
+  };
+  const { play } = useSound();
+  useEffect(() => {
+    if (swells && active) play("notch", { pitch: 0.85 + (levelOf(rows[active.r]?.values[active.c] ?? 0, scale) / 4) * 0.4 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeKey, swells]);
+
   const Body = byWorld<((props: HeatmapBodyProps) => ReactNode) | null>(material, { press: null, rack: HeatmapRackBody });
 
   if (rows.length === 0 || cols === 0) return null;
@@ -625,7 +649,7 @@ export function Heatmap({
     <div
       ref={rootRef}
       data-depth-part="heatmap"
-      data-body={heat ? "heat" : undefined}
+      data-body={heat ? "heat" : byWorld(material, { press: undefined, device: "device" })}
       className={"relative grid w-fit max-w-full grid-cols-[auto_minmax(0,max-content)_auto] " + className}
     >
       {/* Row labels: their own column, so they stay put while the dots scroll. The same words sit in each row as a hidden header. */}
@@ -695,11 +719,11 @@ export function Heatmap({
                       data-c={c}
                       tabIndex={stop && stop.r === r && stop.c === c ? 0 : -1}
                       aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
-                      style={{ width: cell, height: cell }}
+                      style={{ width: cell, height: cell, transform: swell(r, c) }}
                       className={
                         "shrink-0 " + shape + " transition-[background-color,transform] duration-(--dur-instant) ease-matter " +
                         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
-                        (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=flat],[data-material=matte]]:motion-safe:scale-110 " : "") +
+                        (ringed ? "outline-1 outline-offset-1 outline-fg in-[[data-material=device]]:outline-0 forced-colors:outline-1! in-[[data-material=flat],[data-material=matte]]:outline-0 in-[[data-material=flat],[data-material=matte]]:motion-safe:scale-110 " : "") +
                         (level < 0 ? "" : level === 0 ? empty : fills[level - 1])
                       }
                     />

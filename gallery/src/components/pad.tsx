@@ -108,6 +108,17 @@ const GAP_TOUCH = 24; // a fingertip covers more than the thumb, so the tooltip 
 const FIGURE = 7.2; // advance of a 12px tabular figure in Geist (letters run narrower)
 const DEFAULT_WORD = "Default";
 
+/* Device: the floor is a matrix of dots that swell round a cap while it is held, and the held cap lights: a hand is on
+   it. Two masked layers of bigger dots, one close and one wider, so nothing is measured and nothing animates. */
+const DOTS = "pointer-events-none absolute inset-0 bg-size-[16px_16px] forced-colors:hidden ";
+const SWELLS = [
+  { dot: "bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_55%,transparent)_1.5px,transparent_2px)]", reach: 56 },
+  { dot: "bg-[radial-gradient(circle,var(--fg)_2.5px,transparent_3px)]", reach: 30 },
+];
+const HAND_LIGHT = "absolute inset-1.5 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:hidden";
+const swellsAt = (x: string, y: string) =>
+  SWELLS.map((s) => <span key={s.reach} aria-hidden="true" className={DOTS + s.dot} style={{ maskImage: `radial-gradient(circle ${s.reach}px at ${x} ${y}, black 40%, transparent)` }} />);
+
 const places = (n: number) => (String(n).split(".")[1] ?? "").length;
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
@@ -250,7 +261,9 @@ export function Pad({
   const yRangeId = y.minLabel && y.maxLabel ? `${id}-y-range` : undefined;
   const pattern = `${id}-dots`;
   const { coarse } = useDevice();
-  const r = useMaterial() === "flat" ? BEAD_R : R;
+  const material = useMaterial();
+  const r = material === "flat" ? BEAD_R : R;
+  const device = material === "device";
   const inset = r + AIR;
 
   /* The pad keeps its own value when you do not control it, because a key needs to read it. */
@@ -441,6 +454,8 @@ export function Pad({
             <rect width="100%" height="100%" fill={`url(#${pattern})`} />
           </svg>
 
+          {device && !disabled && (dragging || keys) && swellsAt(px, py)}
+
           {/* The crosshairs, through the thumb and across the whole pad. */}
           <span aria-hidden="true" className={"pointer-events-none absolute inset-y-0 w-0 border-l border-dashed " + cross} style={{ left: px }} />
           <span aria-hidden="true" className={"pointer-events-none absolute inset-x-0 h-0 border-t border-dashed " + cross} style={{ top: py }} />
@@ -525,7 +540,9 @@ export function Pad({
               (keys ? " outline-2 outline-offset-2 outline-focus" : "")
             }
             style={{ left: px, top: py }}
-          />
+          >
+            {device && dragging && <span data-part="light" className={HAND_LIGHT} />}
+          </span>
 
           <AnimatePresence>
             {show && width > 0 && (

@@ -9,6 +9,7 @@
  *   (--block, --key-lift: the block's lift with a darker lower edge), so it
  *   reads as a key and not a tag. That edge is a shade, never light, so it
  *   stays dark in both themes (R2). It keeps a border in forced colors.
+ * - Device: controls are 10px there, which would make a 20px cap a dot, so its corner is 4px less.
  * - Flat (v1.17): a compact key with a lit face and a fine lower lip. Inside a button or a
  *   tooltip it takes its host’s ink.
  * - The size is the caption step (12px), on the type scale like every other label.
@@ -20,7 +21,7 @@ import type { ReactNode } from "react";
 
 const chip =
   "inline-grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1 " +
-  "font-sans font-normal text-caption text-fg-subtle shadow-(--key-lift) forced-colors:border " +
+  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] font-sans font-normal text-caption text-fg-subtle shadow-(--key-lift) forced-colors:border " +
   "in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-12px)] in-[[data-material=flat],[data-material=matte]]:border in-[[data-material=flat],[data-material=matte]]:border-line " +
   "in-[[data-material=flat],[data-material=matte]]:bg-surface-2 in-[[data-material=flat],[data-material=matte]]:px-1.5 in-[[data-material=flat],[data-material=matte]]:text-fg-muted in-[[data-material=flat],[data-material=matte]]:shadow-none";
 

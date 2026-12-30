@@ -34,6 +34,7 @@ import { useId, useState, type AriaAttributes, type ComponentType, type ReactNod
 import { useMotionValueEvent } from "motion/react";
 import { limitOf, limitWords } from "@/components/icons";
 import { byWorld, countText, useFun, useFunValue, useMaterial } from "@/motion";
+import { GaugeTicksDevice } from "@/worlds/device/gauge";
 import { GaugeFlatBody } from "@/worlds/flat/gauge";
 import { GaugeFigureHeat, GaugeTicksHeat } from "@/worlds/heat/gauge";
 import { GaugeRackBody } from "@/worlds/rack/gauge";
@@ -233,7 +234,7 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
   const Arc = byWorld<ComponentType<GaugeArcBodyProps> | false>(material, { press: false, flat: GaugeFlatBody, matte: false });
   const Figure = byWorld(material, { press: GaugeFigurePress, heat: GaugeFigureHeat });
   const steps = ramp ? worldRamp : null;
-  const Ticks = byWorld(material, { press: GaugeTicksPress, heat: GaugeTicksHeat });
+  const Ticks = byWorld(material, { press: GaugeTicksPress, device: GaugeTicksDevice, heat: GaugeTicksHeat });
   /* Only Heat has a redline, so elsewhere the prop changes nothing, the spoken value included. */
   const redShare = byWorld(material, { press: false, heat: true }) && redline !== undefined && span > 0 ? Math.max(0, Math.min(1, (redline - min) / span)) : undefined;
   const spoken = redShare !== undefined && now >= redline! ? `${valueText}, in the redline` : valueText;
@@ -274,13 +275,14 @@ export function Gauge({ label, value, min = 0, max = 100, valueText, figure, cap
       aria-valuenow={now}
       aria-valuetext={left ? `${valueText}, ${left}` : spoken}
       aria-describedby={under ? captionId : undefined}
+      data-body={byWorld(material, { press: undefined, device: "device" })}
       className={narrow.root + (grows ? "relative grid w-full grid-cols-[minmax(0,1fr)] " : "relative w-full ") + className}
       style={{ maxWidth: size }}
     >
-      <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={(grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full") + (redShare === undefined ? "" : " overflow-visible")}>
+      <svg viewBox={`0 0 ${size} ${Math.ceil(half) + 1}`} width={size} height={Math.ceil(half) + 1} aria-hidden="true" focusable="false" className={(grows ? "col-start-1 row-start-1 block h-auto w-full self-end" : "block h-auto w-full") + (redShare === undefined ? "" : " overflow-visible") + " in-[[data-material=device]]:overflow-visible"}>
         <Ticks count={count} lit={lit} half={half} inner={inner} outer={outer} tick={tick} run={run} tone={tone} steps={steps} redline={redShare} />
       </svg>
-      <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center"} style={{ paddingInline: pad }}>
+      <div aria-hidden="true" className={(grows ? "relative col-start-1 row-start-1 self-end" : "absolute inset-x-0 bottom-0") + " flex flex-col items-center gap-1 text-center in-[[data-material=device]]:pointer-events-none"} style={{ paddingInline: pad }}>
         <span className={"text-caption text-fg-subtle matter-legend" + narrow.label}>{label}</span>
         <span className={narrow.figure || "contents"}>
           <Figure shown={shownFigure} figure={figure} value={value} min={min} max={max} share={share} />

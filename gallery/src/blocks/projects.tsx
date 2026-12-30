@@ -105,7 +105,7 @@ function ProjectsViews({ pictures }: ProjectsProps) {
   return (
     <div className="@container mx-auto grid w-full max-w-5xl grid-cols-1 gap-8">
       <header className="grid gap-1">
-        <Heading level={1} className="text-h1 text-fg">Projects</Heading>
+        <Heading level={1} className="text-h1 text-fg in-[[data-material=device]]:text-figure in-[[data-material=device]]:leading-tight">Projects</Heading>
         <p className="text-body text-fg-muted">
           {count(projects.length, "project")}, {count(live, "live", "live").toLowerCase()}.
         </p>

@@ -4,6 +4,97 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-26 · Device, every part by hand
+
+Every Device part and screen was gone over. Things slide along grooves, lights sit under the keys, and a state is a mark and a word. The other worlds look the same: where they are named, only a shared file changed.
+
+- **changed** `accordion`, `device-accordion`, `flat-accordion`, `heat-accordion`, `matte-accordion`, `plain-accordion`, `press-accordion`, `rack-accordion`: Each chevron is a key that stays down while its section is open.
+- **changed** `action-bar`, `device-action-bar`, `flat-action-bar`, `heat-action-bar`, `matte-action-bar`, `plain-action-bar`, `press-action-bar`, `rack-action-bar`: Its actions are real keys.
+- **changed** `activity`, `device-activity`, `flat-activity`, `heat-activity`, `plain-activity`, `press-activity`, `rack-activity`: The title is larger.
+- **changed** `add-row`, `device-add-row`, `flat-add-row`, `heat-add-row`, `matte-add-row`, `plain-add-row`, `press-add-row`, `rack-add-row`: The plus is a key, down and lit while the field is open.
+- **changed** `agent-mark`, `device-agent-mark`, `flat-agent-mark`, `heat-agent-mark`, `matte-agent-mark`, `plain-agent-mark`, `press-agent-mark`, `rack-agent-mark`: The agent's state shows as the status mark in the corner.
+- **changed** `agent-workspace`, `device-agent-workspace`: Each job wears the same mark as a plan.
+- **changed** `app-shell`, `device-app-shell`, `flat-app-shell`, `heat-app-shell`, `matte-app-shell`, `plain-app-shell`, `press-app-shell`, `rack-app-shell`: A groove runs beside the links, with an ink pointer that slides to the page you are on.
+- **changed** `approval`, `device-approval`, `flat-approval`, `heat-approval`, `matte-approval`, `plain-approval`, `press-approval`, `rack-approval`: Yes is the one ink key. It stays down with its light on while the action runs. Pass `run` to say how far it is.
+- **changed** `audio-player`, `device-audio-player`, `flat-audio-player`: The play key stays down while it plays, and the wave swells where the sound is.
+- **changed** `bar-list`, `device-bar-list`, `flat-bar-list`, `heat-bar-list`, `matte-bar-list`, `plain-bar-list`, `press-bar-list`, `rack-bar-list`: Each bar is a row of dots.
+- **changed** `breakdown`, `device-breakdown`, `flat-breakdown`, `heat-breakdown`, `matte-breakdown`, `plain-breakdown`, `press-breakdown`, `rack-breakdown`: The bars lie in grooves, and the part you point at stands out.
+- **changed** `button`, `device-button`, `flat-button`, `heat-button`, `matte-button`, `plain-button`, `press-button`, `rack-button`: While it works a key stays down with the same words, and a small light breathes under them, in place of the spinner.
+- **changed** `card-picker`, `device-card-picker`, `flat-card-picker`, `heat-card-picker`, `matte-card-picker`, `plain-card-picker`, `press-card-picker`, `rack-card-picker`: The cards are keys, and the chosen one stays down.
+- **changed** `carousel`, `device-carousel`, `flat-carousel`, `heat-carousel`, `matte-carousel`, `plain-carousel`, `press-carousel`, `rack-carousel`: A groove shows where you are among the slides.
+- **changed** `case-study`, `device-case-study`, `flat-case-study`, `heat-case-study`, `plain-case-study`, `press-case-study`, `rack-case-study`: The title is larger.
+- **changed** `chart`, `device-chart`, `flat-chart`, `heat-chart`, `matte-chart`, `plain-chart`, `press-chart`, `rack-chart`: The day you point at fills with dots, and the ones beside it swell.
+- **changed** `checkbox`, `device-checkbox`, `flat-checkbox`, `heat-checkbox`, `plain-checkbox`, `press-checkbox`, `rack-checkbox`: A checkbox is square with a check and a radio is round with a dot.
+- **changed** `checkpoints`, `device-checkpoints`: The turns are ticks on a ruler you can drag.
+- **changed** `click-wheel`, `device-click-wheel`: The wheel tips toward the side you press.
+- **changed** `code-block`, `device-code-block`, `flat-code-block`, `heat-code-block`, `matte-code-block`, `plain-code-block`, `press-code-block`, `rack-code-block`: Copy is a key that stays down while it says Copied.
+- **changed** `code-input`, `device-code-input`, `flat-code-input`, `heat-code-input`, `matte-code-input`, `plain-code-input`, `press-code-input`, `rack-code-input`: Six keys and one light, under the next one to fill. The right code sends them all down.
+- **changed** `cohort-grid`, `device-cohort-grid`, `flat-cohort-grid`, `heat-cohort-grid`, `matte-cohort-grid`, `plain-cohort-grid`, `press-cohort-grid`, `rack-cohort-grid`: The week you point at swells, with its row and column.
+- **changed** `collection`, `device-collection`, `flat-collection`, `heat-collection`, `plain-collection`, `press-collection`, `rack-collection`: The title is larger.
+- **changed** `color-picker`, `device-color-picker`, `flat-color-picker`, `heat-color-picker`, `matte-color-picker`, `plain-color-picker`, `press-color-picker`, `rack-color-picker`: The hue runs in a groove, and the swatches are keys.
+- **changed** `combobox`, `device-combobox`, `flat-combobox`, `heat-combobox`, `matte-combobox`, `plain-combobox`, `press-combobox`, `rack-combobox`: The arrow is a key, down and lit while the list is open.
+- **changed** `command-menu`, `device-command-menu`, `flat-command-menu`, `heat-command-menu`, `plain-command-menu`, `press-command-menu`, `rack-command-menu`: The small keys at its foot dip as you press the real ones.
+- **changed** `composer`, `device-composer`, `flat-composer`, `heat-composer`, `matte-composer`, `plain-composer`, `press-composer`, `rack-composer`: The microphone and Stop stay down with a light, and an upload fills a groove on its chip.
+- **changed** `confirm`, `device-confirm`, `flat-confirm`, `heat-confirm`, `matte-confirm`, `plain-confirm`, `press-confirm`, `rack-confirm`: The sliding key leaves an orange line behind it. New: `method="cover"`, a red key under a clear cover, for deleting; the first press lifts the cover and the second one confirms. The other worlds draw `hold` for it.
+- **changed** `context-meter`, `device-context-meter`: The chosen source's segments stand up, and a high reading wears the warning mark.
+- **changed** `curve-editor`, `device-curve-editor`, `flat-curve-editor`, `heat-curve-editor`, `matte-curve-editor`, `plain-curve-editor`, `press-curve-editor`, `rack-curve-editor`: The dots swell round the key you hold.
+- **changed** `dashboard`, `device-dashboard`, `flat-dashboard`, `heat-dashboard`, `matte-dashboard`, `plain-dashboard`, `press-dashboard`, `rack-dashboard`: One plate with no cards: a large title, four figures with thin rules between them, and the chart straight on the body.
+- **changed** `date-picker`, `device-date-picker`, `flat-date-picker`, `heat-date-picker`, `matte-date-picker`, `plain-date-picker`, `press-date-picker`, `rack-date-picker`: A range is one groove with a key at each end that you drag.
+- **changed** `distribution`, `device-distribution`, `flat-distribution`, `heat-distribution`, `matte-distribution`, `plain-distribution`, `press-distribution`, `rack-distribution`: The part you point at stands out and the figure reads it.
+- **changed** `event-tape`, `device-event-tape`: You can pull the tape by hand.
+- **changed** `file-browser`, `device-file-browser`: The space key stays down during a preview.
+- **changed** `file-changes`, `device-file-changes`: The state is a mark and its word, and Keep all is the ink key.
+- **changed** `file-drop`, `device-file-drop`, `flat-file-drop`, `heat-file-drop`, `matte-file-drop`, `plain-file-drop`, `press-file-drop`, `rack-file-drop`: A slot that opens with a light when a file comes near.
+- **changed** `funnel`, `device-funnel`, `flat-funnel`, `heat-funnel`, `matte-funnel`, `plain-funnel`, `press-funnel`, `rack-funnel`: Each step lies in a groove, with the step before it left faint.
+- **changed** `gauge`, `device-gauge`, `flat-gauge`, `heat-gauge`, `matte-gauge`, `plain-gauge`, `press-gauge`, `rack-gauge`: Its ticks turn to ink and stand up beside the pointer.
+- **changed** `header`, `device-header`, `flat-header`, `heat-header`, `matte-header`, `plain-header`, `press-header`, `rack-header`: The current page is a key held down.
+- **changed** `heatmap`, `device-heatmap`, `flat-heatmap`, `heat-heatmap`, `matte-heatmap`, `plain-heatmap`, `press-heatmap`, `rack-heatmap`: The day you point at swells.
+- **changed** `kbd`, `device-kbd`, `flat-kbd`, `heat-kbd`, `matte-kbd`, `plain-kbd`, `press-kbd`, `rack-kbd`: The cap keeps a square corner of its own.
+- **changed** `lightbox`, `device-lightbox`, `flat-lightbox`, `heat-lightbox`, `matte-lightbox`, `plain-lightbox`, `press-lightbox`, `rack-lightbox`: A short groove with a key shows which picture you are on, and you can drag it.
+- **changed** `list`, `device-list`, `flat-list`, `heat-list`, `matte-list`, `plain-list`, `press-list`, `rack-list`: The filters are keys, and the chosen one stays down.
+- **changed** `matter`, `device-matter`: In Device every control has one 10px corner, `--radius-control`, and a panel 14px, `--radius-surface`. They were 4px and 8px. Set the two tokens on your root to keep the old corners.
+- **changed** `media`, `device-media`, `flat-media`, `heat-media`, `matte-media`, `plain-media`, `press-media`, `rack-media`: A picture you can open sinks when pressed.
+- **changed** `memory-bank`, `device-memory-bank`: A pinned key stays down.
+- **changed** `menu`, `device-menu`, `flat-menu`, `heat-menu`, `matte-menu`, `plain-menu`, `press-menu`, `rack-menu`: The key that opened the menu stays down until it closes.
+- **changed** `message`, `device-message`, `flat-message`, `heat-message`, `matte-message`, `plain-message`, `press-message`, `rack-message`: What you write is a plate, and Copy stays down once it has copied.
+- **changed** `number-field`, `device-number-field`: One rocker key tips to the side you press and counts while you hold it.
+- **changed** `option-picker`, `device-option-picker`, `flat-option-picker`, `heat-option-picker`, `matte-option-picker`, `plain-option-picker`, `press-option-picker`, `rack-option-picker`: A size that is sold out lies flat with its word crossed out.
+- **changed** `pad`, `device-pad`, `flat-pad`, `heat-pad`, `matte-pad`, `plain-pad`, `press-pad`, `rack-pad`: The dots swell round the key you hold.
+- **changed** `pagination`, `device-pagination`: A groove shows which rows you are looking at.
+- **changed** `parallel-agents`, `device-parallel-agents`, `flat-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`, `plain-parallel-agents`, `press-parallel-agents`, `rack-parallel-agents`: Done and failed wear the same marks as a plan.
+- **changed** `plan`, `device-plan`: One tick for each step under the title.
+- **changed** `popover`, `device-popover`, `flat-popover`, `heat-popover`, `matte-popover`, `plain-popover`, `press-popover`, `rack-popover`: The key that opened it stays down until it closes.
+- **changed** `product`, `device-product`, `flat-product`, `heat-product`, `plain-product`, `press-product`, `rack-product`: The title is larger.
+- **changed** `progress`, `device-progress`: With no figure to show, a short piece of tape travels along the slot.
+- **changed** `projects`, `device-projects`, `flat-projects`, `heat-projects`, `plain-projects`, `press-projects`, `rack-projects`: The title is larger.
+- **changed** `range-chart`, `device-range-chart`, `flat-range-chart`, `heat-range-chart`, `matte-range-chart`, `plain-range-chart`, `press-range-chart`, `rack-range-chart`: The ends are the slider's keys, and the bars beside the one you hold swell.
+- **changed** `resizable`, `device-resizable`, `flat-resizable`, `heat-resizable`, `matte-resizable`, `plain-resizable`, `press-resizable`, `rack-resizable`: The divider is a groove with a small key that lights while you drag it.
+- **changed** `rule-builder`, `device-rule-builder`, `flat-rule-builder`, `heat-rule-builder`, `matte-rule-builder`, `plain-rule-builder`, `press-rule-builder`, `rack-rule-builder`: A group is a well, and the rows lost their outlines.
+- **changed** `run`, `device-run`: Steps stays down while they are open.
+- **changed** `run-list`, `device-run-list`, `flat-run-list`, `heat-run-list`, `matte-run-list`, `plain-run-list`, `press-run-list`, `rack-run-list`: The chosen run is held down, with an ink bar.
+- **changed** `schedule-deck`, `device-schedule-deck`: The chosen day is an ink key, and a job that runs stays down with its light.
+- **changed** `scroll-area`, `device-scroll-area`, `flat-scroll-area`, `heat-scroll-area`, `matte-scroll-area`, `plain-scroll-area`, `press-scroll-area`, `rack-scroll-area`: The thumb is a key in a groove.
+- **changed** `segmented`, `device-segmented`, `flat-segmented`, `heat-segmented`, `plain-segmented`, `press-segmented`, `rack-segmented`: Each choice is its own key. The chosen one stays down with an ink bar, and the last one springs up.
+- **changed** `select`, `device-select`, `flat-select`, `heat-select`, `plain-select`, `press-select`, `rack-select`: A small ribbed wheel replaces the two step keys: scroll it, drag it or press it, and the value rolls.
+- **changed** `settings`, `device-settings`, `heat-settings`, `plain-settings`, `press-settings`, `rack-settings`: The title is larger.
+- **changed** `sign-in`, `device-sign-in`, `flat-sign-in`, `heat-sign-in`, `plain-sign-in`, `press-sign-in`, `rack-sign-in`: The title is larger.
+- **changed** `slider`, `device-slider`: The ruler's ticks turn to ink as you pass and stand up beside your hand, and the key's line lights while you hold it.
+- **changed** `sources`, `device-sources`, `flat-sources`, `heat-sources`, `matte-sources`, `plain-sources`, `press-sources`, `rack-sources`: The numbers are small keys that go down with their source.
+- **changed** `sparkline`, `device-sparkline`: The day you point at swells and shows its figure.
+- **changed** `spring-editor`, `device-spring-editor`, `flat-spring-editor`, `heat-spring-editor`, `matte-spring-editor`, `plain-spring-editor`, `press-spring-editor`, `rack-spring-editor`: The dots swell round the key you hold.
+- **changed** `states`, `device-states`, `flat-states`, `heat-states`, `matte-states`, `plain-states`, `press-states`, `rack-states`: Loading is rows of small dots with a light passing over them, and an empty state lost its box.
+- **changed** `steps`, `device-steps`: The steps share one groove, with a key that slides to the current one.
+- **changed** `switch`, `device-switch`, `flat-switch`, `heat-switch`, `plain-switch`, `press-switch`, `rack-switch`: The key slides off an orange light in the floor of its groove.
+- **changed** `table`, `device-table`, `flat-table`, `heat-table`, `matte-table`, `plain-table`, `press-table`, `rack-table`: The sorted column wears an ink bar.
+- **changed** `tabs`, `device-tabs`, `flat-tabs`, `heat-tabs`, `plain-tabs`, `press-tabs`, `rack-tabs`: One pointer slides along a groove under the words.
+- **changed** `tag`, `device-tag`: A status is its mark and its word, with no plate.
+- **changed** `team`, `device-team`, `flat-team`, `heat-team`, `plain-team`, `press-team`, `rack-team`: The title is larger.
+- **changed** `thinking`, `device-thinking`, `flat-thinking`, `heat-thinking`, `matte-thinking`, `plain-thinking`, `press-thinking`, `rack-thinking`: Five dots with a light passing over them.
+- **changed** `time-scrubber`, `device-time-scrubber`, `flat-time-scrubber`, `heat-time-scrubber`, `matte-time-scrubber`, `plain-time-scrubber`, `press-time-scrubber`, `rack-time-scrubber`: Passed ticks are ink, and the ones beside your hand stand up.
+- **changed** `toast`, `device-toast`, `flat-toast`, `heat-toast`, `matte-toast`, `plain-toast`, `press-toast`, `rack-toast`: A message comes up out of a slot. A line along it is the time left to undo, and it stops while you point at it.
+- **changed** `tool-call`, `device-tool-call`, `flat-tool-call`, `heat-tool-call`, `matte-tool-call`, `plain-tool-call`, `press-tool-call`, `rack-tool-call`: A call that waits wears the warning mark.
+- **changed** `tooltip`, `device-tooltip`, `flat-tooltip`, `heat-tooltip`, `matte-tooltip`, `plain-tooltip`, `press-tooltip`, `rack-tooltip`: It stands clear of the body as a small light tag.
+- **changed** `tree`, `device-tree`, `flat-tree`, `heat-tree`, `matte-tree`, `plain-tree`, `press-tree`, `rack-tree`: An open branch has a groove, with an ink mark at the row you chose.
 ## 2027-03-25 · Matte, calmer
 
 In Matte a state is an icon and a word, titles and large numbers grow with their space, and lists have no lines. The other worlds look the same, except where an entry says so.

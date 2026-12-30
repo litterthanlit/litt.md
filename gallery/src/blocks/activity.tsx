@@ -173,7 +173,7 @@ function PressActivity({ days, kind, setKind, more, showEarlier }: ActivityFeed)
   return (
     <div className="@container grid w-full max-w-3xl grid-cols-1 gap-8">
       <header className="grid gap-1">
-        <Heading level={1} className="text-h1 text-fg">Activity</Heading>
+        <Heading level={1} className="text-h1 text-fg in-[[data-material=device]]:text-figure in-[[data-material=device]]:leading-tight">Activity</Heading>
         <p className="text-body text-fg-muted">Deploys, comments and people across the studio, newest first.</p>
       </header>
 

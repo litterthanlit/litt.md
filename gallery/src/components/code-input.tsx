@@ -75,6 +75,8 @@ export type CodeInputBodyProps = {
   selected: boolean;
   /** The code was right: the digits take the success ink. */
   verified: boolean;
+  /** The code is being checked. */
+  busy?: boolean;
 };
 
 /** Press: each cell a cut, its line and shade, with no plate round them. */
@@ -228,6 +230,7 @@ export function CodeInput({
               error={invalid}
               selected={selected}
               verified={verified}
+              busy={busy}
             />
             <input
               ref={input}

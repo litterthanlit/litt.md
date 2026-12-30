@@ -1,77 +1,32 @@
 /**
- * Code input, the Device body (material.md, 8): a row of wells, one per digit.
+ * Code input, the Device body (material.md, 8): a key per digit and one light.
  *
- * - One well per digit, 44 by 52 (--field, --field-shade with its --field-line edge) at the control radius. On the
- *   Silver finish the figure is seven segments (an empty well shows the ghost of an eight); on the default finish it is
- *   the digit in the field's face, and an empty well is blank.
- * - The figure is the Seven-segment part's (components/seven-segment.tsx): the same polygons, 43 by 66 units, slanted
- *   0.09, an unlit segment the ink at 10%. It is drawn here and not imported, because that part is a whole readout
- *   (with its own phosphor loop per instance) and a cell is already the well.
- * - Only a typed digit lights (R4). A change switches in place in three steps on the instant tier, as the Switch's
- *   detent does, and nothing glides. Reduced motion zeroes the tier, so it switches at once. The next cell needs no
- *   caret: its well takes the focus line and ring, and nothing blinks.
- * - Focus: the next well takes the --focus line and ring. An error puts the --danger line on every well. Disabled
- *   lies flat: no fill, the --line-strong hairline, the figures in --fg-disabled.
- * - Forced colors drops shadows, so each well gets a real border, the current one an outline, and the segments follow
- *   the system text color with their dim ones still at 10%.
+ * - The keys (--block, --key-lift, `data-part="key"`) stand in one well at the control corner, 4px apart. A typed digit
+ *   drops onto its key, in the field's face, and an empty key is blank.
+ * - One light (`data-part="light"`) lies in the groove under the keys, under the one the next digit goes into, and
+ *   slides along as you type. It shows only while the field has focus.
+ * - While the code is checked the keys stay down and the light runs the whole row, breathing. Right: the keys stay down
+ *   and the line turns the done green. Wrong: the row knocks once, the line turns the fault red, and the keys stand with
+ *   the digits selected.
+ * - Reduced motion: no drop, no knock, no breathing, and the light moves at once.
+ * - Forced colors drops shadows, so the well and keys get real borders, the current key an outline, and the lights are
+ *   system highlight.
  */
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
+import { motion } from "motion/react";
 import type { CodeInputBodyProps } from "@/components/code-input";
-import { useFinish } from "@/motion";
+import { useTransition } from "@/motion";
 import { useSound } from "@/motion/sound";
 
-/* The figure's numbers, in its own units (the same as the Seven-segment part's). */
-const T = 6.6;
-const GAP = 1;
-const SLANT = 0.09;
-const COL = [5.5, 31] as const;
-const ROW = [5, 33, 61] as const;
-const H = T / 2;
-const GP = GAP / Math.SQRT2;
-const XL = COL[0] + H;
-const XR = COL[1] + H;
+const keycap =
+  "relative grid h-12 min-w-0 place-items-center overflow-hidden rounded-[calc(var(--radius-control)-2px)] tabular-nums " +
+  "transition-[translate,box-shadow] duration-(--dur-instant) ease-matter forced-colors:border";
 
-const pts = (list: [number, number][]) => list.map(([x, y]) => `${(x + (ROW[1] - y) * SLANT).toFixed(2)},${y.toFixed(2)}`).join(" ");
-const across = (y: number): [number, number][] => [[XL + GP, y], [XL + GP + H, y - H], [XR - GP - H, y - H], [XR - GP, y], [XR - GP - H, y + H], [XL + GP + H, y + H]];
-const down = (x: number, y1: number, y2: number): [number, number][] => [[x, y1 + GP], [x + H, y1 + GP + H], [x + H, y2 - GP - H], [x, y2 - GP], [x - H, y2 - GP - H], [x - H, y1 + GP + H]];
+const lamp = "h-1 rounded-pill forced-colors:bg-[Highlight] forced-colors:[forced-color-adjust:none] ";
+const orange = "bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)]";
 
-/** a b c d e f g, in that order. */
-const SEGMENTS = [
-  pts(across(ROW[0])),
-  pts(down(XR, ROW[0], ROW[1])),
-  pts(down(XR, ROW[1], ROW[2])),
-  pts(across(ROW[2])),
-  pts(down(XL, ROW[1], ROW[2])),
-  pts(down(XL, ROW[0], ROW[1])),
-  pts(across(ROW[1])),
-];
-const LIT: Record<string, string> = { "0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg", "7": "abc", "8": "abcdefg", "9": "abcdfg" };
-
-/* The change in three even steps on the instant tier, never a glide. */
-const STEPS = "steps(3, end)";
-const switching: CSSProperties = {
-  transitionProperty: "opacity",
-  transitionDuration: "var(--dur-instant)",
-  transitionTimingFunction: `${STEPS}`,
-};
-
-function Figure({ char }: { char: string }) {
-  const on = LIT[char] ?? "";
-  return (
-    <svg viewBox="0 0 43 66" aria-hidden="true" className="h-6 w-auto shrink-0 fill-current">
-      {SEGMENTS.map((points, i) => (
-        <polygon key={i} points={points} style={{ ...switching, opacity: on.includes("abcdefg"[i]!) ? 1 : 0.1 }} />
-      ))}
-    </svg>
-  );
-}
-
-const pane =
-  "matter-edge relative grid h-13 min-w-7 flex-1 basis-0 place-items-center rounded-control " +
-  "transition-[box-shadow] duration-(--dur-instant) ease-matter forced-colors:border";
-
-/** Device, the segments: a well per digit, an unlit eight until its digit is typed. */
-export function CodeInputDeviceBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
+/** Device: a key per digit, and one light under the key that comes next. */
+export function CodeInputDeviceBody({ length, code, at, focused, disabled, error, selected, verified, busy }: CodeInputBodyProps) {
   const { play } = useSound();
   const prev = useRef(code.length);
   useEffect(() => {
@@ -89,79 +44,86 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
     prev.current = code.length;
   }, [code, disabled, play]);
 
-  if (useFinish() === "screen") return <Digits length={length} code={code} at={at} focused={focused} disabled={disabled} error={error} selected={selected} verified={verified} />;
+  const drop = useTransition("responsive");
 
-  return (
-    <div aria-hidden="true" data-body="device" className="flex w-full flex-wrap gap-2">
-      {Array.from({ length }, (_, i) => {
-        const char = code[i] ?? "";
-        const current = focused && !disabled && i === at;
-        return (
-          <span
-            key={i}
-            data-current={current || undefined}
-            data-error-cell={error || undefined}
-            className={
-              pane +
-              " " +
-              (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
-              (disabled
-                ? " text-fg-disabled shadow-[inset_0_0_0_1px_var(--line-strong)]"
-                : " bg-field text-field-ink " +
-                  (current
-                    ? error
-                      ? "shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade),var(--focus-ring)]"
-                      : "shadow-[inset_0_0_0_1px_var(--focus),var(--field-shade),var(--focus-ring)]"
-                    : error
-                      ? "shadow-[inset_0_0_0_1px_var(--danger),var(--field-shade)]"
-                      : "shadow-[inset_0_0_0_1px_var(--field-line),var(--field-shade)]"))
-            }
-          >
-            {/* status-ok: the field's verified state */}
-            <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 py-0.5 " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_40%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
-              <Figure char={char} />
-            </span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
+  /* A wrong code knocks the row once. */
+  const row = useRef<HTMLDivElement>(null);
+  const wasWrong = useRef(error);
+  useEffect(() => {
+    const el = row.current;
+    if (error && !wasWrong.current && el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.animate([{ translate: "0" }, { translate: "-5px" }, { translate: "4px" }, { translate: "-2px" }, { translate: "0" }], { duration: 320, easing: "ease-out" }); // matter-allow: a failure's one knock
+    }
+    wasWrong.current = error;
+  }, [error]);
 
-/** The default finish: a well per digit, the figure as text, the next one ringed in the focus blue. */
-function Digits({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
+  const down = verified || !!busy;
   return (
-    <div aria-hidden="true" data-body="device" className="flex w-full flex-wrap gap-2">
-      {Array.from({ length }, (_, i) => {
-        const current = focused && !disabled && i === at;
-        return (
-          <span
-            key={i}
-            data-current={current || undefined}
-            data-error-cell={error || undefined}
-            className={
-              pane +
-              " " +
-              (current ? " forced-colors:outline-2 forced-colors:outline-offset-2 forced-colors:outline-[Highlight]" : "") +
-              (disabled
-                ? " text-fg-disabled shadow-[inset_0_0_0_1px_var(--line-strong)]"
-                : " bg-field text-field-ink " +
-                  (error
-                    ? "shadow-[inset_0_0_0_2px_var(--danger),var(--field-shade)]"
-                    : current
-                      ? "shadow-[inset_0_0_0_2px_var(--focus),var(--field-shade)]"
-                      : "shadow-(--field-shade)"))
-            }
-          >
-            {code[i] && (
-              /* status-ok: the field's verified state */
-              <span data-selected={selected || undefined} className={"px-1 leading-7 font-field text-h1 font-label tabular-nums " + (verified ? "text-success " : "") + (selected ? "bg-[color-mix(in_oklab,var(--focus-tone)_24%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
-                {code[i]}
+    <div
+      ref={row}
+      aria-hidden="true"
+      data-body="device"
+      data-part="well"
+      className={
+        "relative w-full rounded-control p-0.5 pb-3 forced-colors:border " +
+        (disabled ? "shadow-[inset_0_0_0_1px_var(--line-strong)]" : "bg-tray shadow-(--tray-shade)") +
+        (focused && !disabled ? " outline-(length:--focus-width) outline-offset-(--focus-gap) outline-solid outline-focus" : "")
+      }
+    >
+      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${length}, minmax(0, 1fr))` }}>
+        {Array.from({ length }, (_, i) => {
+          const char = code[i] ?? "";
+          const current = focused && !disabled && !down && i === at;
+          return (
+            <span
+              key={i}
+              data-part="key"
+              data-current={current || undefined}
+              data-error-cell={error || undefined}
+              className={
+                keycap +
+                (current ? " forced-colors:outline-2 forced-colors:outline-offset-1 forced-colors:outline-[Highlight]" : "") +
+                (disabled
+                  ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
+                  : " bg-block text-fg " + (down ? "translate-y-(--press-depth) shadow-(--block-press)" : "shadow-(--key-lift)"))
+              }
+            >
+              {/* status-ok: the field's verified state */}
+              <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 " + (verified ? "text-success " : "") + (selected && char ? "rounded-pill bg-[color-mix(in_oklab,var(--focus-tone)_32%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
+                {char && (
+                  <motion.span key={char} initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={drop} className="block leading-7 font-field text-h1 font-label">
+                    {char}
+                  </motion.span>
+                )}
               </span>
-            )}
-          </span>
-        );
-      })}
+            </span>
+          );
+        })}
+      </div>
+      {!disabled && !verified && !busy && !error && (
+        <span
+          data-part="light"
+          className={"absolute bottom-1 left-0.5 flex justify-center transition-[translate,opacity] duration-(--dur-responsive) ease-responsive " + (focused ? "opacity-100" : "opacity-0")}
+          style={{ width: `calc((100% - 4px - ${(length - 1) * 4}px) / ${length})`, translate: `calc(${at} * (100% + 4px))` }}
+        >
+          <span className={lamp + orange + " w-2/5"} />
+        </span>
+      )}
+      {!disabled && (verified || busy || error) && (
+        <motion.span
+          data-part="light"
+          className={
+            lamp +
+            "absolute inset-x-3 bottom-1 " +
+            (verified ? "bg-success-mark shadow-[0_0_0.6em_color-mix(in_oklab,var(--status-success-mark)_60%,transparent)]" : error ? "bg-danger-mark" : orange + " animate-pulse motion-reduce:animate-none") /* matter-allow: a loading signal */
+          }
+          style={{ originX: 0 }}
+          key={verified ? "right" : error ? "wrong" : "busy"}
+          initial={{ scaleX: 1 / length }}
+          animate={{ scaleX: 1 }}
+          transition={drop}
+        />
+      )}
     </div>
   );
 }

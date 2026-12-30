@@ -398,7 +398,7 @@ export function DashboardJobsDemo() {
           <CardBody>
             <CardTitle>Halden export</CardTitle>
             <CardProgress value={40} label="Halden export" done>
-              <WarningIcon aria-hidden="true" className="text-fg" />
+              <WarningIcon aria-hidden="true" className="text-fg in-[[data-material=device]]:text-warning-mark" />
               Stopped at 40%. The server did not answer.
             </CardProgress>
           </CardBody>

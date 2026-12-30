@@ -194,6 +194,8 @@ export function Media({
       onClick={onOpen}
       className={[
         "group/media relative block w-full cursor-zoom-in text-left [-webkit-tap-highlight-color:transparent]",
+        /* Device: a picture you can open gives under the hand, the same 2px as a key. */
+        "matter-press in-[[data-material=device]]:active:translate-y-(--press-depth)",
         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus",
         corners,
         caption ? "" : className,

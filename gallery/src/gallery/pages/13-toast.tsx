@@ -12,6 +12,9 @@ export const meta: PageMeta = {
   verbs: ["press", "watch"],
   summary:
     "A toast says what happened in one line, with Undo and its key when there is one. It arrives from just below the corner and leaves sideways by the same small distance. Older ones stack behind the newest and open into a list when you hover or tab into them. An error is the one that stays until you act on it. There is no title, no close button and no timer bar. On a phone a swipe sends it off sideways.",
+  summaryByWorld: {
+    device: "A toast says what happened in one line, with Undo and its key when there is one. It comes up out of a slot in the corner and goes back into it. Older ones stack behind the newest and open into a list when you hover or tab into them. An error is the one that stays until you act on it. There is no title and no close button. The thin line along a toast with an action is the time left to use it, and it stops while you hover. On a phone a swipe sends it off sideways.",
+  },
   fun: "Fire a toast, then throw it away with the mouse; let one go short and it springs home.",
   tiers: ["instant", "responsive", "expressive"],
 };
@@ -174,7 +177,7 @@ export default function ToastPage() {
           title="Saved"
           tier="expressive"
           code="SavedDemo"
-          caption="The toast rises from the travel token's distance below its place while it fades in and settles from 0.98, on the expressive tier. It dismisses itself after about five seconds."
+          caption="The toast comes up out of the slot. It dismisses itself after about five seconds."
         >
           <SavedDemo />
         </Stage>
