@@ -1325,7 +1325,7 @@ const COPY = {
   },
   plan: {
     title: "Plan",
-    description: "An agent's steps for a task, on the page with no card and no rail: one grey line says how far it has got in words (\"Three of seven done\") and the step that is running stands in ink at weight, with a half-filled circle that never spins. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and a failed or skipped step says so in a word. A step can carry one grey detail line while it runs or fails. There are no times. A polite live region says which step started and when the plan is done.",
+    description: "An agent's steps for a task, on the page with no card and no rail: one grey line says how far it has got in words (\"Three of seven done\") and the step that is running stands in ink at weight, with a half-filled circle that never spins. Press the line to open every step: done steps are grey with a tick, waiting steps are grey with an empty ring, and a failed or skipped step says so in a word. A step can carry one grey detail line while it runs or fails. There are no times. A polite live region says which step started and when the plan is done. Rack always shows the whole list, a tile for each step.",
     docs: "Import Plan from components/matter/plan. Pass a label and steps of { label, status, detail? }, with status one of pending, running, done, failed or skipped. Hold the steps in state and change a status in place as the agent works. The count is the done steps over all steps, and failed and skipped steps do not count. It fills its container and has no card, so put it in a turn or in a panel you draw.",
   },
   "code-block": {
@@ -1382,7 +1382,7 @@ const COPY = {
   },
   "parallel-agents": {
     title: "Crew",
-    description: "A crew of agents, the one that needs you first: its question with Deny and Allow, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times and no bars. Depth draws a white paper, Press a raised card, Device draws it straight on the body and Rack in one outlined panel. It also holds the one-agent row that AgentStatus used to be.",
+    description: "A crew of agents, the one that needs you first: its question with Deny and Allow, two or more stacked oldest first with only the first Allow primary, and everyone else folded into one grey line (\"Three others working\") that opens to quiet rows. With nothing asking the whole crew is one line (\"Four agents working\"). No times and no bars. Depth draws a white paper, Press a raised card, Device draws it straight on the body, and Rack lists every agent as four tiles with shapes of its own that change places while it works. It also holds the one-agent row that AgentStatus used to be.",
     docs: "Import ParallelAgents from components/matter/parallel-agents. Pass agents ({ name, hue, state, line?, question? }) and onAnswer, called with the agent and \"deny\" or \"allow\" by the buttons on an agent that asks. Pass a single working agent for one loader row. AgentStatus is gone: use ParallelAgents.",
   },
   "run-list": {
@@ -1528,7 +1528,7 @@ const COPY = {
   },
   "context-meter": {
     title: "Context meter",
-    description: "How full the context window is, and what filled it: the percent as the one figure (\"62% of context\"), the parts in grey words under it, and Compact on hover or focus. No bar in Depth, which would say the figure twice. Device draws it as a smoked-LCD bar with the sources as a listbox.",
+    description: "How full the context window is, and what filled it: the percent as the one figure (\"62% of context\"), the parts in grey words under it, and Compact on hover or focus. No bar in Depth, which would say the figure twice. Device draws it as a smoked-LCD bar with the sources as a listbox. Rack piles the sources up as tiles in a black well.",
     docs: "Import ContextMeter from components/matter/context-meter. Pass sources with name and tokens and the window's limit, and onCompact to show Compact.",
   },
   "schedule-deck": {
@@ -1777,7 +1777,7 @@ function build(demos = []) {
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
     if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
-  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts", "light.tsx", "change.tsx", "line.ts", "copied.tsx"].map((f) => path.join(motionDir, f));
+  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts", "light.tsx", "change.tsx", "line.ts", "copied.tsx", "tiles.tsx"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);
   // A block is named after the page that shows it, so its name finds that page, and never after a component.
   const blockFiles = blockNames.map((b) => path.join(blocksDir, `${b}.tsx`));
@@ -2558,6 +2558,8 @@ function verify(items, targets, transformed, shadcn, { matterUrl = urlOf("matter
           if (local.has(n)) continue;
           /* sound.ts reads Device's --matter-sound-* tokens and returns null when absent outside Device. */
           if (file.target === "lib/matter/motion/sound.ts" && anotherWorld.has(n)) continue;
+          /* tiles.tsx is Rack's alone: it installs with motion in every world, and only Rack's bodies draw it. */
+          if (file.target === "lib/matter/motion/tiles.tsx" && anotherWorld.has(n)) continue;
           if (!declared.has(n) && !CALLER_VARS.has(n)) bad(where, `uses ${n}, which the shipped CSS does not define`);
         }
         const left = survivors(text, file.target);

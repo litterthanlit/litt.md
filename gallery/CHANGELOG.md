@@ -4,6 +4,17 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-26 · Rack in tiles
+
+Four parts of Rack are drawn in plain, full-strength square tiles: a bigger tile means more, and a tile at work comes apart into four. The other worlds look the same.
+
+- **changed** `usage`, `rack-usage`: In Rack the month is one field of tiles, a color for each model. Point at a tile or press a name to see what that model cost, and switch to last month on the same scale.
+- **changed** `context-meter`, `press-context-meter`, `flat-context-meter`, `device-context-meter`, `plain-context-meter`, `rack-context-meter`, `heat-context-meter`, `matte-context-meter`: In Rack the sources pile up as tiles in a black well, and what is added falls in from the top.
+- **changed** `plan`, `press-plan`, `flat-plan`, `device-plan`, `plain-plan`, `rack-plan`, `heat-plan`, `matte-plan`: In Rack the whole list always shows, so `defaultOpen` changes nothing there. Finished steps join into one block, and the running step is four tiles changing places.
+- **changed** `parallel-agents`, `press-parallel-agents`, `flat-parallel-agents`, `device-parallel-agents`, `plain-parallel-agents`, `rack-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`: In Rack every agent is listed as four tiles with shapes of its own. `CalmCrew` no longer takes `world="rack"`.
+- **added** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: `tiles`, with `Tile`, `TileQuad`, `TileFace`, `packTiles` and `useTileBeat`.
+- **added** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: the `--tile-*` colors, set by Rack.
+
 ## 2027-03-25 · Matte, calmer
 
 In Matte a state is an icon and a word, titles and large numbers grow with their space, and lists have no lines. The other worlds look the same, except where an entry says so.

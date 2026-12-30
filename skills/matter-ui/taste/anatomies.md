@@ -12,7 +12,8 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Elsewhere the others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
 - Rest: one line, "Four agents working". It opens to the rows.
 - One part: `AgentStatus` folds into Crew.
-- No bars, percentages, tasks-done line or head in any world. Press is a raised card, Device sits on the body with a hairline and no box, Rack is one outlined panel.
+- No bars, percentages, tasks-done line or head in any world. Press is a raised card, Device sits on the body with a hairline and no box, Rack is a plain grey panel with no outline.
+- Rack lists every agent, as Depth does, each as four tiles with shapes of its own that change places while it works. Done, it is one tile; stopped, it is grey; failed, it is red. The words say each state.
 - **Props:** `agents`, `onAnswer`.
 
 ## Approval
@@ -51,7 +52,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 ## Context meter
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
-- Rack draws the parts as the Breakdown's row of coloured clips, with a colour square and a share beside each name.
+- Rack draws a black well that fills with tiles, a hue for each source. What is added falls in from the top. Each source is named under it beside its square and its share.
 - Matte draws the parts as a bar of blocks, 28px high, in up to four data colours, and names each part under it with its amount. Point at a part and its block comes up while the figure turns to its share.
 - Depth draws a glass ring with a list that adds up to its total.
 - Compact appears on demand.
@@ -286,6 +287,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Progress is said once, in words above the list: "Three of seven done". No rail.
 - No paper and no times. A step's detail is one grey line under it, shown while it runs or fails.
 - Rest: the label line and the running step; the list opens on demand.
+- Rack always shows the whole list under "Step 3 of 5". Each step has a tile, done ones join into one block, the running one is four tiles changing places, and a failed one is red and says so.
 - Props: `label`, `steps`. A step is `label`, `status`, `detail`.
 
 ## Run list

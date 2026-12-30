@@ -75,9 +75,10 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 
 ### Rack (pro audio, live instruments, multi-parameter control)
 - **Material & aesthetic:** Ableton-inspired dense studio panels with zero-offset `1px` outlines (`0px` cast), high-information density, dark/light calibrated grey surfaces, track-colored data clips (`--data-*-tint`), and yellow leads: `--accent` (`#ffc933`) fills the one primary action on a screen and a switch that is on. Never text, never a link (outlines carry contrast by day), never data: a single series is drawn in ink, and track clips keep their `--data-*-tint`.
-- **Edges:** 2px corners everywhere, pills included. What floats takes a 1px line, never a soft shadow. An outline sits inside its control.
+- **Tiles:** a whole made of several things, a list of steps, and agents are plain full-strength square tiles (`--tile-*`), with no line around them. Size says how much, a tile at work comes apart into four that change places, and only an agent's tiles carry shapes. Words beside them say the same. A well the tiles pile up in is black (`--tile-screen`).
+- **Edges:** 2px corners everywhere, pills included, and square tiles. What floats takes a 1px line, never a soft shadow. An outline sits inside its control.
 - **Data:** A share of a whole, and storage, are clips on a track. Days and cohorts are square cells, the whole cell coloured. A trend of days is a column a day. A single series is ink. Done is green, working is blue.
-- **Type & motion:** Inter (`--font-sans`), frame-instant cuts (`0` travel).
+- **Type & motion:** Inter (`--font-sans`), frame-instant cuts (`0` travel). Tiles alone travel, in hard steps, never a glide.
 - **Lined up:** when an edge you drag or move by key meets another, one ink hairline runs the panel's height at that edge, and the value says "lined up". It cuts in and out, never fades, shows only after you have moved something, and only where knowing it helps. Only Rack has it.
 
 ### Heat (night racing menus, live events, HUD telemetry)

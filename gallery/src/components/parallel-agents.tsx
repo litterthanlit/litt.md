@@ -192,8 +192,8 @@ function CalmRow({ agent, className, world, now }: { agent: CrewRow; className: 
 
 const FOCUS = "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 
-/** The calm crew Press, Device and Rack share: what needs you first, the rest folded into one grey line. */
-export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgentsBodyProps & { world: "press" | "device" | "rack"; skin: CalmCrewSkin }) {
+/** The calm crew Press and Device share: what needs you first, the rest folded into one grey line. */
+export function CalmCrew({ world, skin, roster, className = "" }: ParallelAgentsBodyProps & { world: "press" | "device"; skin: CalmCrewSkin }) {
   const { asking, others, summary, said, rowRef, anchorRef, answerable, answer } = roster;
   const listId = useId();
   const [open, setOpen] = useState(false);

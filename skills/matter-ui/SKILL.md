@@ -56,7 +56,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 - Gradients are allowed when they read as light on a material: a glassy button, a sheen, a lit edge, a picture. Each world decides where (Depth's buttons are glass). No gradient washes behind content: no aurora, blobs or colour fields.
 - No illustrative clip-art, stock landscapes or decorative glyph sets. Use layout and type.
 - No dense rows of identical capsules or waveform bars to mean audio or progress.
-- No candy-saturated colour over large areas.
+- No candy-saturated colour over large areas. Rack is the one exception: its tiles (below) are full strength, because there the colour is the data.
 - Nothing childish: pink pills, red hearts, mint check bubbles, confetti.
 - No "fun" glyph where a word or spacing works.
 
@@ -118,6 +118,10 @@ Colour goes in a mark; words stay ink or muted. The mark never carries meaning a
 ## Rack yellow
 
 Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a switch that is on. Never text, never a link, never data: a single series (a usage line, a meter, a step bar) is drawn in ink, and track clips keep their track tints.
+
+## Rack tiles
+
+Rack shows what you made, and work under way, as plain full-strength square tiles (`motion/tiles.tsx`, `--tile-*`). A bigger tile means more. A tile at work comes apart into four that change places, and a finished one is a single square. They move in hard steps and stand still with reduced motion. Each hue has three shades, so neighbours need no line between them. Shapes belong to agents alone: no other tile carries a mark. The words beside a tile always say the same thing. Usage, Context meter, Plan and Crew are drawn this way.
 
 ## Avatars (a rule now, built later)
 

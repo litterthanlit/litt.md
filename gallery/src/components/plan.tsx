@@ -42,7 +42,7 @@ export type PlanProps = {
   label: string;
   /** The steps in order. Update a step's status in place as the agent works. */
   steps: PlanStep[];
-  /** Start with the whole list open, where the plan is the thing being read. At rest it shows only the running or failed step. */
+  /** Start with the whole list open, where the plan is the thing being read. At rest it shows only the running or failed step. Rack always shows the whole list. */
   defaultOpen?: boolean;
   /** Extra classes for the plan, such as a width. It fills its container. */
   className?: string;
