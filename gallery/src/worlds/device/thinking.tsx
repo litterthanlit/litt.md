@@ -9,7 +9,7 @@ function Dots() {
         <span
           key={i}
           className="size-1 animate-pulse rounded-pill bg-fg motion-reduce:animate-none motion-reduce:opacity-50 forced-colors:bg-[CanvasText]" /* matter-allow: a loading signal, as the spinner is */
-          style={{ animationDelay: `${i * 160 - 800}ms` }}
+          style={{ animationDelay: `calc(var(--stagger) * ${i * 4 - 20})` }}
         />
       ))}
     </span>

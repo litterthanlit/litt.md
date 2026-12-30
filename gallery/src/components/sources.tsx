@@ -247,7 +247,7 @@ const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg for
 const MARK_REST = "text-fg-subtle";
 /* Device: the number is a small key. Lit, it goes down, as the row that shares its number does. */
 const MARK_KEY =
-  " in-[[data-material=device]]:min-w-5 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:px-1 in-[[data-material=device]]:py-0.5 in-[[data-material=device]]:font-title in-[[data-material=device]]:transition-[translate,color,background-color] in-[[data-material=device]]:forced-colors:border ";
+  " in-[[data-material=device]]:min-w-5 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:px-1 in-[[data-material=device]]:py-0.5 in-[[data-material=device]]:font-title in-[[data-material=device]]:transition-[translate,color,background-color] in-[[data-material=device]]:duration-(--dur-instant) in-[[data-material=device]]:ease-matter in-[[data-material=device]]:forced-colors:border ";
 const MARK_KEY_UP = "in-[[data-material=device]]:bg-block in-[[data-material=device]]:shadow-(--key-lift)";
 const MARK_KEY_DOWN = "in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] in-[[data-material=device]]:shadow-(--block-press)";
 const mark = (lit: boolean) => MARK + MARK_KEY + (lit ? MARK_LIT + " " + MARK_KEY_DOWN : MARK_REST + " " + MARK_KEY_UP);

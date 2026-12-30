@@ -844,7 +844,7 @@ export function RangeChart({
                   rx={dress.round ? Math.min(geo.barW, hp) / 2 : undefined}
                   style={wide ? { ...FROM_BASE, transform: `scaleX(${wide})` } : FROM_BASE}
                   className={
-                    (dress.swell ? "transition-[fill,transform]" : "transition-[fill]") + " duration-(--dur-instant) ease-matter " +
+                    (dress.swell ? "transition-[fill,transform] duration-(--dur-instant) ease-matter " : "transition-[fill] duration-(--dur-instant) ease-matter ") +
                     (isHover
                       ? dress.bar.hovered + " forced-colors:fill-[Highlight]"
                       : on

@@ -272,7 +272,7 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
   const self = useId();
   const own = useRef<HTMLDivElement>(null);
   const material = useMaterial();
-  const Grip = byWorld<typeof ResizableGripDeviceBody | null>(material, { press: null, device: ResizableGripDeviceBody });
+  const Grip = byWorld<((props: { horizontal: boolean; dragging: boolean }) => ReactNode) | null>(material, { press: null, device: ResizableGripDeviceBody });
   const dress = byWorld(material, {
     press: "",
     device: DEVICE_DIVIDER + " " + (direction === "horizontal" ? DEVICE_DIVIDER_ACROSS : DEVICE_DIVIDER_STACKED),

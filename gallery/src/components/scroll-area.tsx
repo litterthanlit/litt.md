@@ -60,7 +60,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
   const material = useMaterial();
   const thumb = byWorld(material, { press: THUMB, plain: scrollAreaPlainThumb, device: DEVICE_SCROLL_THUMB });
   const groove = byWorld(material, { press: "", device: " " + DEVICE_SCROLL_BAR });
-  const Grip = byWorld<typeof ScrollGripDeviceBody | null>(material, { press: null, device: ScrollGripDeviceBody });
+  const Grip = byWorld<((props: { axis: "x" | "y" }) => ReactNode) | null>(material, { press: null, device: ScrollGripDeviceBody });
   const y = orientation !== "horizontal";
   const x = orientation !== "vertical";
 

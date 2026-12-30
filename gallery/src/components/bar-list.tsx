@@ -147,7 +147,8 @@ function Row({
   const value = fun && grow.moving ? format(Math.round(grow.shown)) : shown;
   const press = () => onSelect?.(item, index);
   const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: barListRackRail });
-  const dotted = byWorld(useMaterial(), { press: false, device: true });
+  const material = useMaterial();
+  const dotted = byWorld(material, { press: false, device: true });
   const cells = (
     <>
       {item.lead != null && (
@@ -164,7 +165,7 @@ function Row({
         className="col-start-[bar] row-start-1 px-4 @max-[28rem]:col-start-[label] @max-[28rem]:col-end-[end] @max-[28rem]:row-start-2 @max-[28rem]:px-0 @max-[28rem]:pt-1 @max-[12rem]:row-start-3"
       >
         {dotted ? (
-          <span data-body="device" data-part="matrix" className={UNLIT}>
+          <span data-body={material} data-part="matrix" className={UNLIT}>
             {share > 0 && <span className={LIT} style={{ width: `max(6px, round(${share}%, 6px))` }} />}
           </span>
         ) : (

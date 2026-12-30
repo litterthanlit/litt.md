@@ -20,7 +20,7 @@
  *   clock, the drag, the announcing and the keys stay here. Depth is worlds/flat/toast.tsx: frosted glass with the words in
  *   ink and a ghost action. Matte is worlds/matte/toast.tsx: a white paper card. Device is worlds/device/toast.tsx: a plate
  *   of the body. Press, Plain, Rack and Heat draw the default body below in their own tokens.
- * - Device draws the stack coming out of a slot (ToastDeviceFrame): a slip rises out of it from its full height,
+ * - Device draws the stack coming out of a slot: a slip rises out of it from its full height,
  *   goes back into it on a timeout, and carries a thin line for the time left to undo.
  * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and taller when its words wrap (WCAG 1.4.10
  *   and 1.4.12).

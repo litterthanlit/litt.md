@@ -21,11 +21,14 @@
  *   while closed). A polite live region says "Thinking" when a thought starts and "Thought" when it ends. It stays silent
  *   for a thought loaded from history, and the reasoning is never announced as it streams.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ChevronRightIcon } from "@/components/icons";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { THINKING_MATTE } from "@/worlds/matte/thinking";
 import { THINKING_DEVICE } from "@/worlds/device/thinking";
+
+/** How a world draws the line while it thinks: its class, and a mark before the word or something after it. */
+type Look = { active: string; Mark?: ComponentType; Tail?: ComponentType };
 
 export type ThinkingProps = {
   /** True while the agent is thinking. The line reads "Thinking" and the reasoning is open; when it turns false the line reads "Thought" and folds closed. */
@@ -47,7 +50,7 @@ export function Thinking({ active = false, open: openProp, onOpenChange, childre
   const uid = useId();
   const bodyId = `${uid}-body`;
   const { coarse } = useDevice();
-  const look = byWorld(useMaterial(), { press: PLAIN_LOOK, matte: THINKING_MATTE, device: THINKING_DEVICE });
+  const look = byWorld<Look>(useMaterial(), { press: PLAIN_LOOK, matte: THINKING_MATTE, device: THINKING_DEVICE });
 
   const controlled = openProp !== undefined;
   const [innerOpen, setInnerOpen] = useState(active);

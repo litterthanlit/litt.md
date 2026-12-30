@@ -551,7 +551,7 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const several = view.first !== view.last;
-  const Rail = byWorld<typeof CarouselRailDeviceBody | null>(useMaterial(), { press: null, device: CarouselRailDeviceBody });
+  const Rail = byWorld<((props: { view: CarouselView }) => ReactNode) | null>(useMaterial(), { press: null, device: CarouselRailDeviceBody });
 
   /* A pressed button that has just been disabled hands its focus to the other one. The browser may already have
      dropped focus to the body when the button turned disabled, so the last press counts too. */
