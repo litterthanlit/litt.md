@@ -1402,7 +1402,7 @@ export function BookingCalendar({
                                   : press && open
                                     ? "cursor-pointer bg-block text-fg hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label shadow-[var(--block-lift),inset_0_0_0_1px_var(--fg-muted)]" : "shadow-(--block-lift)")
                                     : chosen
-                                  ? "cursor-pointer bg-fg font-label text-canvas in-[[data-material=device]]:shadow-[0_2px_0_color-mix(in_oklab,black_42%,var(--fg))] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                                  ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
                                     ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
                                     : "cursor-default text-fg-disabled" + (press && isToday ? " shadow-[inset_0_0_0_1px_var(--fg-muted)]" : ""))

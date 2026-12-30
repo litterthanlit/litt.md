@@ -5,6 +5,7 @@
  *   area still takes a drop and a click. When a file is dragged near, the slot opens to twice its height and an orange
  *   light comes on along its floor (`data-part="light"`). What was taken, dropped or chosen, goes down into it as a
  *   key with its name (`data-part="key"`), and the slot closes again.
+ * - The key drops to the mouth, waits a moment, then goes in.
  * - The slot only moves by transform, and reduced motion opens it at once and skips the key going in.
  * - Disabled has no slot light and its slot is a hairline. Forced colors gives the slot a border, in Highlight while a
  *   file is over it.
@@ -23,6 +24,12 @@ export function FileDropDeviceBody({ area, dragging, disabled, taken, children }
   const still = useMotionDial().reduced;
   /* The batch on its way in. */
   const [going, setGoing] = useState<number | null>(null);
+  const [falling, setFalling] = useState(false);
+  useEffect(() => {
+    if (going === null) return setFalling(false);
+    const beat = window.setTimeout(() => setFalling(true), 480);
+    return () => window.clearTimeout(beat);
+  }, [going]);
   const batch = taken?.batch;
   useEffect(() => {
     if (batch === undefined) return;
@@ -40,7 +47,7 @@ export function FileDropDeviceBody({ area, dragging, disabled, taken, children }
     >
       {/* The mouth: the words, and the key on its way down, cut off at the slot's lip. */}
       <div className="relative -mb-3 overflow-hidden pb-3">
-        <div className={"grid justify-items-center gap-1 transition-opacity duration-(--dur-responsive) ease-responsive " + (going !== null ? "opacity-0" : "opacity-100")}>{children}</div>
+        <div className={"grid justify-items-center gap-1 " + (going !== null ? "opacity-0" : "opacity-100 transition-opacity duration-(--dur-responsive) ease-responsive")}>{children}</div>
         {going !== null && taken && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center">
             <motion.span
@@ -48,9 +55,9 @@ export function FileDropDeviceBody({ area, dragging, disabled, taken, children }
               data-part="key"
               className="max-w-full truncate rounded-[calc(var(--radius-control)-2px)] bg-block px-4 py-2 text-small font-title text-fg shadow-(--key-lift) forced-colors:border"
               initial={{ y: "-60%", opacity: 0 }}
-              animate={{ y: ["-60%", "0%", "0%", "190%"], opacity: 1 }}
-              transition={{ y: { duration: 0.85, times: [0, 0.25, 0.55, 1], ease: "easeInOut" }, opacity: go }}
-              onAnimationComplete={() => setGoing((g) => (g === going ? null : g))}
+              animate={{ y: falling ? "190%" : "0%", opacity: 1 }}
+              transition={go}
+              onAnimationComplete={() => falling && setGoing(null)}
             >
               {taken.count > 1 ? `${taken.count} files` : taken.name}
             </motion.span>

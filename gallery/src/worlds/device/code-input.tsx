@@ -52,7 +52,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
   useEffect(() => {
     const el = row.current;
     if (error && !wasWrong.current && el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.animate([{ translate: "0" }, { translate: "-5px" }, { translate: "4px" }, { translate: "-2px" }, { translate: "0" }], { duration: 320, easing: "ease-out" });
+      el.animate([{ translate: "0" }, { translate: "-5px" }, { translate: "4px" }, { translate: "-2px" }, { translate: "0" }], { duration: 320, easing: "ease-out" }); // matter-allow: a failure's one knock
     }
     wasWrong.current = error;
   }, [error]);
@@ -89,7 +89,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
               }
             >
               {/* status-ok: the field's verified state */}
-              <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 " + (verified ? "text-success " : "") + (selected && char ? "rounded-[2px] bg-[color-mix(in_oklab,var(--focus-tone)_32%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
+              <span data-selected={(selected && char !== "") || undefined} className={"grid place-items-center px-1 " + (verified ? "text-success " : "") + (selected && char ? "rounded-pill bg-[color-mix(in_oklab,var(--focus-tone)_32%,transparent)] forced-colors:[forced-color-adjust:none] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]" : "")}>
                 {char && (
                   <motion.span key={char} initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={drop} className="block leading-7 font-field text-h1 font-label">
                     {char}
