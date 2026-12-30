@@ -15,6 +15,7 @@ export const meta: PageMeta = {
   verbs: ["select"],
   summary:
     "One choice shown as a column of cards, each with a picture or a price. The chosen card has a 2px ink ring and nothing else.",
+  summaryByWorld: { device: "One choice shown as a column of big keys, each with a picture or a price. The chosen one stays down with an ink bar at its foot." },
   tiers: ["instant"],
 };
 
@@ -162,7 +163,7 @@ export default function CardPickerPage() {
         title="A delivery"
         tier="instant"
         code="DeliveryDemo"
-        caption="Each card carries a picture and a price, so each is a box. The chosen one has a 2px ink ring where the others have a hairline. Every title is the same ink and weight, so nothing reflows when the choice moves."
+        caption="Each card carries a picture and a price, so each is a box. The chosen one is marked and the others are not (in Device it stays down like a latched key). Every title is the same ink and weight, so nothing reflows when the choice moves."
       >
         <DeliveryDemo />
       </Stage>

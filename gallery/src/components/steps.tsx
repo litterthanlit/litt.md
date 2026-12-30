@@ -23,6 +23,7 @@ import { useEffect, useRef, type Ref } from "react";
 import { CheckIcon } from "@/components/icons";
 import { byWorld, useMaterial } from "@/motion";
 import { inWords } from "@/motion/words";
+import { StepsDeviceBody } from "@/worlds/device/steps";
 import { StepsMatteBody } from "@/worlds/matte/steps";
 
 export type Step = {
@@ -152,6 +153,6 @@ export function Steps({ steps, current, onStepSelect, label, className = "" }: S
       }
     : undefined;
 
-  const Body = byWorld(useMaterial(), { press: PressBody, matte: StepsMatteBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, device: StepsDeviceBody, matte: StepsMatteBody });
   return <Body steps={steps} current={current} label={label} className={className} stateOf={stateOf} said={SAID} here={here} onBack={onBack} />;
 }
