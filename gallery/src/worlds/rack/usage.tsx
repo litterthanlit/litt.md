@@ -11,7 +11,7 @@
 import { useId, useMemo, useState } from "react";
 import { Segmented } from "@/components/segmented";
 import type { UsageBodyProps } from "@/blocks/usage";
-import { packTiles, Tile, tilePlace, TileQuad, type TileHue } from "@/motion/tiles";
+import { packTiles, Tile, TILE_RUN, tilePlace, TileQuad, type TileHue } from "@/motion/tiles";
 
 const COLS = 16;
 const ROWS = 8;
@@ -89,8 +89,4 @@ export function UsageRackBody({ spend, compared, rack }: UsageBodyProps) {
 }
 
 /** The allowance's bar: Slider's square bar with an ink end, and the danger mark once the limit is near. */
-export const allowanceRackRail = {
-  track: "h-2 overflow-hidden bg-slot shadow-[inset_0_0_0_1px_rgba(0,0,0,0.3)] forced-colors:border",
-  fill: "block h-full bg-slot-fill bg-[linear-gradient(to_left,var(--fg)_2px,transparent_2px)] forced-colors:bg-[CanvasText]",
-  near: "block h-full bg-danger-mark bg-[linear-gradient(to_left,var(--fg)_2px,transparent_2px)] forced-colors:bg-[CanvasText]",
-};
+export const allowanceRackRail = { track: TILE_RUN.track, fill: TILE_RUN.blue, near: TILE_RUN.red };

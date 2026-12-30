@@ -1,11 +1,11 @@
 /**
- * Heatmap, the Rack body: the sequencer's square step cells, 1px apart, stepping in tint from pale to the full colour.
+ * Heatmap, the Rack body: a black cell for each day with a tile in it, and the tile grows with the number.
  *
  * - The cells share the width there is, up to 14.5px each, so a month shows every day from its first one, with nothing
  *   faded or out of view. In a narrow box a grid of a few rows puts each row's label and total on a line above its
  *   cells, which then take the whole width. Only a grid too long for its box (a year of weeks on a phone) scrolls, and
  *   it opens on the latest column, with no fade over the edges.
- * - Rows are 24px high when there are few, and closer when there are many, such as a week of days.
+ * - Cells are square where the box has the width for it.
  * - One layer over the cells takes every press and finds the day under it, so a finger anywhere on a day reads it and a
  *   finger that slides reads each day it crosses. The day stays named until a tap elsewhere or a second tap on it. Where
  *   the grid scrolls, a drag scrolls it and a tap reads. The cell takes an ink outline and a flat tooltip names it.
@@ -14,25 +14,15 @@
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { HeatmapBodyProps, HeatmapHue } from "@/components/heatmap";
+import { DATA_TILE, tileFill } from "@/motion/tiles";
 
-const PAINT: Record<HeatmapHue, readonly [tint: string, mark: string]> = {
-  blue: ["var(--data-blue-tint)", "var(--data-blue)"],
-  amber: ["var(--data-amber-tint)", "var(--data-amber)"],
-  teal: ["var(--data-teal-tint)", "var(--data-teal)"],
-  violet: ["var(--data-violet-tint)", "var(--data-violet)"],
-  rose: ["var(--data-rose-tint)", "var(--data-rose)"],
-  sky: ["var(--data-sky-tint)", "var(--data-sky)"],
-  bubblegum: ["var(--data-bubblegum-tint)", "var(--data-bubblegum)"],
-  sun: ["var(--data-sun-tint)", "var(--data-sun)"],
+/** How much of its cell a tile takes at each level: empty, then the four steps. */
+const SIZE = [0, 34, 56, 78, 100];
+/** A cell of the black panel with its tile in the middle, bigger and paler as the number grows. */
+const cellFill = (hue: HeatmapHue, level: number) => {
+  const fill = tileFill(DATA_TILE[hue][0], level > 3 ? 2 : level > 1 ? 1 : 0);
+  return level ? `linear-gradient(${fill}, ${fill}) center / ${SIZE[level]}% ${SIZE[level]}% no-repeat var(--tile-screen)` : "var(--tile-screen)";
 };
-/** Empty, then the four steps. */
-const steps = ([tint, mark]: readonly [string, string]) => [
-  "var(--surface-1)",
-  `color-mix(in oklab, ${tint} 55%, var(--surface-1))`,
-  tint,
-  `color-mix(in oklab, ${tint} 45%, ${mark})`,
-  mark,
-];
 
 const WIDEST = 14.5;
 const NARROWEST = 6;
@@ -41,9 +31,8 @@ type Cell = { r: number; c: number };
 const same = (a: Cell | null, b: Cell | null) => a?.r === b?.r && a?.c === b?.c;
 
 export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "teal", level, cellName, valueText, summary, className }: HeatmapBodyProps) {
-  const fills = steps(PAINT[hue]);
   const few = rows.length <= 4;
-  const high = few ? 24 : Math.max(14, cell);
+  const high = few ? 15 : Math.max(14, cell);
   /* A few long rows, such as a month each, have room to stack in a narrow box. */
   const stacks = few && cols <= 31;
   const hasTotals = rows.some((r) => r.total !== undefined);
@@ -207,8 +196,8 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
                       data-c={c}
                       tabIndex={tab.r === r && tab.c === c ? 0 : -1}
                       aria-label={`${cellName(r, c)}, ${valueText(r, c)}`}
-                      className={"min-w-0 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " + (v === null ? "invisible" : named?.r === r && named.c === c ? "outline-2 -outline-offset-2 outline-fg" : "")}
-                      style={{ gridColumnStart: c + 1, height: high, background: v === null ? undefined : fills[level(v)] }}
+                      className={"min-w-0 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " + (v === null ? "invisible" : named?.r === r && named.c === c ? "outline-2 -outline-offset-2 outline-[var(--tile-pale)]" : "")}
+                      style={{ gridColumnStart: c + 1, height: high, background: v === null ? undefined : cellFill(hue, level(v)) }}
                     />
                   ))}
                   {row.total !== undefined && (
@@ -234,8 +223,8 @@ export function HeatmapRackBody({ label, rows, cols, cell, columnTicks, hue = "t
       <div aria-hidden="true" className="col-span-2 col-start-2 mt-3 flex items-center gap-2 justify-self-end text-small whitespace-nowrap text-fg-subtle">
         <span>Less</span>
         <span className="flex gap-px">
-          {fills.map((fill, i) => (
-            <span key={i} className="size-3.5 forced-colors:border" style={{ background: fill }} />
+          {SIZE.map((_, i) => (
+            <span key={i} className="size-3.5 forced-colors:border" style={{ background: cellFill(hue, i) }} />
           ))}
         </span>
         <span>More</span>

@@ -65,23 +65,23 @@ export type SparklineTone = {
   core: string;
   /** The fill of Device's lit dots, and of Rack's column for the latest value. */
   lit: string;
-  /** Rack's column: the hue's own tint, or grey. */
-  clip: string;
+  /** Rack's tiles for the latest value. */
+  tile: string;
 };
 
 /* Literal class names, so Tailwind sees them: the line in the mark tone, the dot in the stronger -text tone. */
 const HUE: Record<SparklineHue, SparklineTone> = {
-  blue: { line: "stroke-data-blue", dot: "fill-data-blue-text", core: "bg-data-blue-text", lit: "fill-data-blue", clip: "fill-data-blue-tint" },
-  amber: { line: "stroke-data-amber", dot: "fill-data-amber-text", core: "bg-data-amber-text", lit: "fill-data-amber", clip: "fill-data-amber-tint" },
-  teal: { line: "stroke-data-teal", dot: "fill-data-teal-text", core: "bg-data-teal-text", lit: "fill-data-teal", clip: "fill-data-teal-tint" },
-  violet: { line: "stroke-data-violet", dot: "fill-data-violet-text", core: "bg-data-violet-text", lit: "fill-data-violet", clip: "fill-data-violet-tint" },
-  rose: { line: "stroke-data-rose", dot: "fill-data-rose-text", core: "bg-data-rose-text", lit: "fill-data-rose", clip: "fill-data-rose-tint" },
-  sky: { line: "stroke-data-sky", dot: "fill-data-sky-text", core: "bg-data-sky-text", lit: "fill-data-sky", clip: "fill-data-sky-tint" },
-  bubblegum: { line: "stroke-data-bubblegum", dot: "fill-data-bubblegum-text", core: "bg-data-bubblegum-text", lit: "fill-data-bubblegum", clip: "fill-data-bubblegum-tint" },
-  sun: { line: "stroke-data-sun", dot: "fill-data-sun-text", core: "bg-data-sun-text", lit: "fill-data-sun", clip: "fill-data-sun-tint" },
+  blue: { line: "stroke-data-blue", dot: "fill-data-blue-text", core: "bg-data-blue-text", lit: "fill-data-blue", tile: "fill-[var(--tile-blue-1)]" },
+  amber: { line: "stroke-data-amber", dot: "fill-data-amber-text", core: "bg-data-amber-text", lit: "fill-data-amber", tile: "fill-[var(--tile-orange-1)]" },
+  teal: { line: "stroke-data-teal", dot: "fill-data-teal-text", core: "bg-data-teal-text", lit: "fill-data-teal", tile: "fill-[var(--tile-green-1)]" },
+  violet: { line: "stroke-data-violet", dot: "fill-data-violet-text", core: "bg-data-violet-text", lit: "fill-data-violet", tile: "fill-[var(--tile-lilac-1)]" },
+  rose: { line: "stroke-data-rose", dot: "fill-data-rose-text", core: "bg-data-rose-text", lit: "fill-data-rose", tile: "fill-[var(--tile-pink-1)]" },
+  sky: { line: "stroke-data-sky", dot: "fill-data-sky-text", core: "bg-data-sky-text", lit: "fill-data-sky", tile: "fill-[var(--tile-mint-1)]" },
+  bubblegum: { line: "stroke-data-bubblegum", dot: "fill-data-bubblegum-text", core: "bg-data-bubblegum-text", lit: "fill-data-bubblegum", tile: "fill-[var(--tile-pink-0)]" },
+  sun: { line: "stroke-data-sun", dot: "fill-data-sun-text", core: "bg-data-sun-text", lit: "fill-data-sun", tile: "fill-[var(--tile-orange-2)]" },
 };
 /* The quiet default: the line at fg 55% and the dot at full fg, as the single-series Chart does. */
-const QUIET: SparklineTone = { line: "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]", dot: "fill-fg", core: "bg-fg", lit: "fill-field-ink", clip: "fill-slot-fill" };
+const QUIET: SparklineTone = { line: "stroke-[color-mix(in_oklab,var(--fg)_55%,transparent)]", dot: "fill-fg", core: "bg-fg", lit: "fill-field-ink", tile: "fill-[var(--tile-blue-1)]" };
 const RING: Record<Surface, string> = { canvas: "fill-canvas", "surface-1": "fill-surface-1", "surface-2": "fill-surface-2" };
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });

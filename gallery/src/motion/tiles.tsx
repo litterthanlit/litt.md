@@ -37,6 +37,33 @@ const FILL: Record<TileHue, readonly [string, string, string]> = {
 /** A tile's fill, for a style. */
 export const tileFill = (hue: TileHue, tone: TileTone = 1) => FILL[hue][tone];
 
+/** The data hue a caller names, as a tile. Eight names stay eight different fills; amber is orange, because yellow is the action. */
+export const DATA_TILE: Record<"blue" | "amber" | "teal" | "violet" | "rose" | "sky" | "bubblegum" | "sun", readonly [TileHue, TileTone]> = {
+  blue: ["blue", 1],
+  amber: ["orange", 1],
+  teal: ["green", 1],
+  violet: ["lilac", 1],
+  rose: ["pink", 1],
+  sky: ["mint", 1],
+  bubblegum: ["pink", 0],
+  sun: ["orange", 2],
+};
+
+/** The shade of the nth tile in a run: mixed, and the same on every load. */
+export const toneAt = (n: number) => Math.floor(tileDice(n * 7 + 3)() * 3) as TileTone;
+
+/** A bar cut into square tiles: the classes of its track, and of a fill in each hue. 24px high, so its tiles are square. */
+export const TILE_RUN = {
+  track: "h-6 overflow-hidden bg-slot forced-colors:border",
+  blue: "block h-full bg-[image:var(--tile-run-blue)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+  pink: "block h-full bg-[image:var(--tile-run-pink)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+  orange: "block h-full bg-[image:var(--tile-run-orange)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+  lilac: "block h-full bg-[image:var(--tile-run-lilac)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+  mint: "block h-full bg-[image:var(--tile-run-mint)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+  green: "block h-full bg-[image:var(--tile-run-green)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+  red: "block h-full bg-[image:var(--tile-run-red)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
+} as const;
+
 /** A seeded generator (mulberry32), so the same data draws the same tiles on every load and on the server. */
 export function tileDice(seed: number) {
   let a = seed >>> 0;

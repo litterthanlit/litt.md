@@ -133,7 +133,7 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
   const isDepth = material === "flat";
   const rail = byWorld<{ track: string; fill: string } | null>(material, { press: null, rack: progressRackRail });
   const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
-  /* One series is the data colour, and grey in Rack, where yellow leads and blue would read as the accent (SKILL.md, Rack yellow). */
+  /* One series is the data colour, and a run of tiles in Rack. */
   const fill = rail ? rail.fill : "bg-data-blue";
 
   return (
@@ -158,7 +158,7 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
           <div
             data-progress-fill=""
             className={"h-full w-full origin-left transition-[transform] duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]! " + fill}
-            /* Rack slides the band in, so its end line keeps its 2px. */
+            /* Rack slides the band in, so its tiles stay square. */
             style={{ transform: rail ? `translateX(${(share - 1) * 100}%)` : `scaleX(${share})` }}
           />
         ) : (
