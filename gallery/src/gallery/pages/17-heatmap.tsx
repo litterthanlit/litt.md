@@ -533,7 +533,7 @@ export default function HeatmapPage() {
             title: "Minutes recorded",
             code: "MinutesDemo",
             caption:
-              "One row of dots per month of the crew's recording, with the month's total at the end in tabular figures. The dots are the ink in four steps over an empty dot, and the days still to come draw nothing. Hover a dot, or arrow to it, and a ring and a tooltip name the day and the minutes. The tooltip is the Chart's, and it fades in on the responsive tier.",
+              "One row of dots per month of the crew's recording, with the month's total at the end in tabular figures. The dots are the ink in four steps over an empty dot, and the days still to come draw nothing. Hover a dot, or arrow to it, and it swells with the dots beside it while a tooltip names the day and the minutes.",
           },
         }}
         caption="One row of dots per month, with the month's total at the end in tabular figures. The dots are teal in four steps over an empty dot, and the days still to come draw nothing. Hover a dot, or arrow to it, and a ring and a tooltip name the day and the count. The tooltip is the Chart's, and it fades in on the responsive tier."
