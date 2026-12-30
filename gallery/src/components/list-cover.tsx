@@ -13,6 +13,8 @@
  * cover's own fill (which still steps on hover). The blank cover keeps its dashed edge and plus: a project to come.
  */
 import type { ReactNode } from "react";
+import { byWorld, useMaterial } from "@/motion";
+import { ProjectCoverRackBody } from "@/worlds/rack/list-cover";
 
 export type CoverName =
   | "dashboard"
@@ -190,16 +192,24 @@ const art: Record<CoverName, ReactNode> = {
   ),
 };
 
-/** A drawn cover that fills its parent, which should be relative and 8:5. Decorative, so screen readers skip it. */
-export function ProjectCover({
-  name,
-  className = "",
-}: {
+export type ProjectCoverProps = {
   /** Which cover to draw: dashboard, identity, landing, template, type, motion, refresh, system or blank. */
   name: CoverName;
+  /** The project's name. Rack draws its cover in tiles from it, so each project has its own. */
+  seed?: string;
+  /** Nothing to show yet: Rack leaves the tiles' places empty. */
+  empty?: boolean;
   /** Extra classes for the SVG. */
   className?: string;
-}) {
+};
+
+/** A drawn cover that fills its parent, which should be relative and 8:5. Decorative, so screen readers skip it. */
+export function ProjectCover(props: ProjectCoverProps) {
+  const Body = byWorld(useMaterial(), { press: PressProjectCover, rack: ProjectCoverRackBody });
+  return <Body {...props} />;
+}
+
+function PressProjectCover({ name, className = "" }: ProjectCoverProps) {
   return (
     <svg
       viewBox="0 0 320 200"

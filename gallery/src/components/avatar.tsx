@@ -33,6 +33,7 @@ import {
   type ReactNode,
 } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { AVATAR_RACK_FILL } from "@/worlds/rack/avatar";
 import { AvatarMatteFace } from "@/worlds/matte/avatar";
 
 /** Whether someone is there. Leave it out for no dot. */
@@ -185,9 +186,10 @@ export function Avatar({
   /* Heat's faces are square, as everything of Heat's is. The presence dot stays a dot. */
   const material = useMaterial();
   const press = material === "press";
-  const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none" });
-  /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
-  const seed = hashOf(name, byWorld(material, { press: 0, matte: 28 }));
+  const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none", rack: "rounded-none" });
+  /* Matte and Rack mix the hash another way, so the sample team does not come out two of a colour. */
+  const rackFill = byWorld<Record<Hue, string> | null>(material, { press: null, rack: AVATAR_RACK_FILL });
+  const seed = hashOf(name, byWorld(material, { press: 0, matte: 28, rack: 28 }));
   const tone = ORDER[seed % ORDER.length]!;
   /* A world may draw the face itself, from the name's hue and number. */
   const Painting = byWorld<ComponentType<{ hue: Hue; seed: number; size: number }> | null>(material, { press: null, matte: AvatarMatteFace });
@@ -210,7 +212,7 @@ export function Avatar({
   const isCompany = company !== undefined && company !== null && company !== false;
   /* A mark on its own white, or grey initials: neither takes a hue. */
   const mark = isCompany && company !== true && !photo;
-  const fill = !isCompany ? (press ? PRESS_FILL : FILL)[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
+  const fill = !isCompany ? (press ? PRESS_FILL : (rackFill ?? FILL))[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
 
   return (
     <span
@@ -244,13 +246,13 @@ export function Avatar({
         ) : Painting && !isCompany ? (
           <Painting hue={tone} seed={seed} size={SIDE[size]} />
         ) : (
-          <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
+          <span className={`matter-trim ${press || material === "rack" ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}
           </span>
         )}
         <span
           data-avatar-edge=""
-          className={`pointer-events-none absolute inset-0 ${face} ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : press ? "shadow-(--highlight)" : EDGE[tone]}`}`}
+          className={`pointer-events-none absolute inset-0 ${face} ${mark ? "shadow-[inset_0_0_0_1px_var(--line-strong)] forced-colors:border" : `in-[[data-material=flat],[data-material=matte]]:shadow-none ${photo ? PHOTO_EDGE : isCompany ? "forced-colors:border" : press ? "shadow-(--highlight)" : material === "rack" ? "forced-colors:border" : EDGE[tone]}`}`}
         />
       </span>
       {status && (
@@ -313,7 +315,9 @@ export function AvatarGroup({
       ? `${label.slice(0, -1).join(", ")} and ${label[label.length - 1]}`
       : (label[0] ?? "No one");
   /* The round cuts and the overlap are for round faces. Heat's square ones stand side by side. */
-  const square = byWorld(useMaterial(), { press: false, heat: true });
+  const square = byWorld(useMaterial(), { press: false, heat: true, rack: true });
+  /* Rack's are tiles, so they stand shoulder to shoulder. */
+  const apart = useMaterial() === "rack" ? "" : "gap-1";
   const wrap = "relative inline-flex shrink-0 " + (square ? "rounded-none" : "rounded-pill");
   /* Every face but the last drawn is cut where the next one overlaps it. */
   const drawn = shown.length + (more > 0 ? 1 : 0);
@@ -326,7 +330,7 @@ export function AvatarGroup({
         aria-label={said}
         data-avatar-group=""
         {...rest}
-        className={`isolate inline-flex flex-wrap items-center ${square ? "gap-1" : ""} ${className}`}
+        className={`isolate inline-flex flex-wrap items-center ${square ? apart : ""} ${className}`}
       >
         {shown.map((child, i) => (
           <span

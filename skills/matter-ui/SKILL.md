@@ -56,7 +56,7 @@ Technical precision, lit from above. Token values live only in `assets/tokens.cs
 - Gradients are allowed when they read as light on a material: a glassy button, a sheen, a lit edge, a picture. Each world decides where (Depth's buttons are glass). No gradient washes behind content: no aurora, blobs or colour fields.
 - No illustrative clip-art, stock landscapes or decorative glyph sets. Use layout and type.
 - No dense rows of identical capsules or waveform bars to mean audio or progress.
-- No candy-saturated colour over large areas.
+- No candy-saturated colour over large areas. Rack is the one exception: its tiles (below) are full strength, because there the colour is the data.
 - Nothing childish: pink pills, red hearts, mint check bubbles, confetti.
 - No "fun" glyph where a word or spacing works.
 
@@ -117,11 +117,15 @@ Colour goes in a mark; words stay ink or muted. The mark never carries meaning a
 
 ## Rack yellow
 
-Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a switch that is on. Never text, never a link, never data: a single series (a usage line, a meter, a step bar) is drawn in ink, and track clips keep their track tints.
+Yellow leads in Rack. `#ffc933` fills the one primary action on a screen and a switch that is on. Never text, never a link, never data: a single series of counts is blue tiles, a line stays ink, and a track's clips keep the track's hue. The chosen place in a row of choices takes a tile hue of its own, never yellow or red.
+
+## Rack tiles
+
+Rack shows what you made, and work under way, as plain full-strength square tiles (`motion/tiles.tsx`, `--tile-*`). A bigger tile means more. A tile at work comes apart into four that change places, and a finished one is a single square. They move in hard steps and stand still with reduced motion. Each hue has three shades, so neighbours need no line between them. Shapes belong to agents alone: no other tile carries a mark. The words beside a tile always say the same thing. Every chart, meter, step, status and cover in Rack is drawn this way. Everything else is quiet: light panels on a grey page, darker grey keys, black panels for what the machine says, and no outlines or shadows. Only a box you type in keeps its line, and what floats over the page keeps one 2px edge.
 
 ## Avatars (a rule now, built later)
 
-Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device; 2px in Rack; 0 in Heat. Fill is the world's data tint picked by a hash of the name, with dark initials. Matte paints a small swirl in that hue in place of initials: bright, fine grained, with nothing dark in it. A photo comes first. Plain draws a person as grey initials with no disc and no colour, a photo square, and a stack side by side. An agent keeps its glyph. A presence dot only when presence is real.
+Shape follows the world's radius: round in Depth, Matte and Press; 6px in Device; 0 in Rack and Heat. Fill is the world's data tint picked by a hash of the name, with dark initials; Rack uses a full-strength tile, and a team stands shoulder to shoulder. Matte paints a small swirl in that hue in place of initials: bright, fine grained, with nothing dark in it. A photo comes first. Plain draws a person as grey initials with no disc and no colour, a photo square, and a stack side by side. An agent keeps its glyph. A presence dot only when presence is real.
 
 ## Crew family
 

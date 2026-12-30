@@ -15,7 +15,7 @@
  * - Press, here: the percent over a slot cut into the ground (--slot, --slot-shade) with the sources as steps of one fill
  *   (--slot-fill), each a lighter step than the one before. Device, worlds/device/context-meter.tsx: a bar of 24
  *   segments with the sources as a listbox that lights each one's share, and one Compact key.
- * - Rack, worlds/rack/context-meter.tsx: the sources are the Breakdown's coloured clips, each named beside its square.
+ * - Rack, worlds/rack/context-meter.tsx: the sources are tiles piled in a black well, each named beside its square.
  * - One contract, five bodies (proposals/worlds.md, Bodies). This file is the contract: the props and the sums. It resolves
  *   them once into ContextMeterBodyProps and renders the body the material picks (byWorld). Heat and Plain draw
  *   Press's in their own tokens.

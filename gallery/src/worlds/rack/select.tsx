@@ -61,7 +61,7 @@ export function SelectRackList({ root, glide, children }: SelectListBodyProps) {
       data-body="rack"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-panel bg-block shadow-(--block-lift) outline-none forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-panel bg-surface-1 shadow-(--shadow-float) outline-none forced-colors:border"
       }
     >
       <SelectPrimitive.Viewport

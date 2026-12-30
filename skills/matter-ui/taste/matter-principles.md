@@ -77,10 +77,12 @@ Shared components live in `gallery/src/components/<part>.tsx` (holding state, AR
 - **Structure:** Semantic HTML first (`<dl>`/`<dt>`/`<dd>` for labeled stats, native controls where fitting, concise labels, zero clutter). Standalone and grouped layouts must read cleanly at 200% text zoom and down to 320px width.
 
 ### Rack (pro audio, live instruments, multi-parameter control)
-- **Material & aesthetic:** Ableton-inspired dense studio panels with zero-offset `1px` outlines (`0px` cast), high-information density, dark/light calibrated grey surfaces, track-colored data clips (`--data-*-tint`), and yellow leads: `--accent` (`#ffc933`) fills the one primary action on a screen and a switch that is on. Never text, never a link (outlines carry contrast by day), never data: a single series is drawn in ink, and track clips keep their `--data-*-tint`.
-- **Edges:** 2px corners everywhere, pills included. What floats takes a 1px line, never a soft shadow. An outline sits inside its control.
-- **Data:** A share of a whole, and storage, are clips on a track. Days and cohorts are square cells, the whole cell coloured. A trend of days is a column a day. A single series is ink. Done is green, working is blue.
-- **Type & motion:** Inter (`--font-sans`), frame-instant cuts (`0` travel).
+- **Material & aesthetic:** Bright tiles on quiet ground. Light panels on a grey page, darker grey keys, and a plain black panel for what the machine says or plays. The fill alone says what a thing is: no outlines, no shades, no shadows. Yellow leads: `--accent` (`#ffc933`) fills the one primary action on a screen and a switch that is on. Never text, never a link, never data.
+- **Tiles:** a whole made of several things, a list of steps, and agents are plain full-strength square tiles (`--tile-*`), with no line around them. Size says how much, a tile at work comes apart into four that change places, and only an agent's tiles carry shapes. Words beside them say the same. A well the tiles pile up in is black (`--tile-screen`).
+- **Edges:** 2px corners on keys, fields and panels, square tiles. Only a box you type in keeps its line. What floats takes one 2px edge, never a soft shadow.
+- **Data:** Everything counted is tiles. A share of a whole is squares by area, a bar is a run of square tiles, a trend of days is a column a day, and a cohort's cell fills by its share. A single series is blue; a line is ink. Done is green, working is blue, failed is red.
+- **Choices:** the chosen place in a row of choices is a bright tile, a hue for each place, never yellow or red. A value you set uncovers tiles that stand still.
+- **Type & motion:** Inter (`--font-sans`), frame-instant cuts (`0` travel). Tiles alone travel, in hard steps, never a glide.
 - **Lined up:** when an edge you drag or move by key meets another, one ink hairline runs the panel's height at that edge, and the value says "lined up". It cuts in and out, never fades, shows only after you have moved something, and only where knowing it helps. Only Rack has it.
 
 ### Heat (night racing menus, live events, HUD telemetry)

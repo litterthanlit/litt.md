@@ -183,7 +183,7 @@ export default function NumberFieldPage() {
             title: "Session tempo",
             code: "SessionTempoDemo",
             caption:
-              "Under Rack, NumberField is a compact light value box in a 1px control line with square steppers: tap, hold, or type to set BPM from 60 to 180 while the bar's length updates underneath.",
+              "Under Rack, NumberField is a compact light value box with square steppers: tap, hold, or type to set BPM from 60 to 180 while the bar's length updates underneath.",
           },
         }}
         caption="The number in ink with its unit after it. Press + or −, hold one down to run, or use the arrow keys in the field. At either bound the stepper that would go past is disabled. Type 80 and the line under the field says Up to 50 seats until you leave it; then it is kept at fifty. The cost under it follows."

@@ -40,6 +40,7 @@ import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from 
 import { Segmented } from "@/components/segmented";
 import { Tooltip } from "@/components/tooltip";
 import { byWorld, useDevice, useMaterial } from "@/motion";
+import { RUN_LIST_RACK_FILL } from "@/worlds/rack/run-list";
 import { RUN_LIST_HEAT } from "@/worlds/heat/run-list";
 import { RUN_LIST_MATTE } from "@/worlds/matte/run-list";
 
@@ -211,6 +212,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
   const { coarse } = useDevice();
   const material = useMaterial();
   const world = byWorld(material, { press: PLAIN_LOOK, matte: RUN_LIST_MATTE });
+  const tiles = byWorld<string | null>(material, { press: null, rack: RUN_LIST_RACK_FILL });
   const heat = byWorld<{ body: string; selected: string; selectedNeeds: string; needsItem: string; needsRow: string; needsMark: string } | null>(material, { press: null, heat: RUN_LIST_HEAT });
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -407,8 +409,8 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                     {percent} percent
                   </span>
                   {!inLine && (
-                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none in-[[data-material=device]]:h-1 in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--slot-shade) bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
-                      <span data-hook="run-fill" className={"block h-full origin-left bg-fg-muted transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none in-[[data-material=rack]]:h-1.5 in-[[data-material=rack]]:rounded-none in-[[data-material=rack]]:bg-slot in-[[data-material=device]]:h-1 in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--slot-shade) bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
+                      <span data-hook="run-fill" className={"block h-full origin-left transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText] " + (tiles ?? "bg-fg-muted")} style={{ transform: tiles ? `translateX(${percent - 100}%)` : `scaleX(${percent / 100})` }} />
                       {/* Device's tape has a red head, where the work is now. */}
                       {material === "device" && (
                         <span className="absolute inset-0 transition-transform duration-(--dur-instant) ease-matter forced-colors:hidden" style={{ transform: `translateX(${percent - 100}%)` }}>

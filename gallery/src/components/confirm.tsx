@@ -48,7 +48,7 @@ import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/mo
 import { CheckIcon, ChevronRightIcon, StatusIcon } from "@/components/icons";
 import { ConfirmDeviceBody, CoverDeviceBody } from "@/worlds/device/confirm";
 import { ConfirmFlatBody } from "@/worlds/flat/confirm";
-import { ConfirmRackBody } from "@/worlds/rack/confirm";
+import { ConfirmRackBody, HOLD_RACK } from "@/worlds/rack/confirm";
 import { ConfirmHeatBody } from "@/worlds/heat/confirm";
 import { ConfirmMatteBody } from "@/worlds/matte/confirm";
 
@@ -475,6 +475,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = material === "flat";
   /* Device: it is a key, so it stands on the key's skirt and sinks onto it while held. */
+  const tiles = byWorld<{ band: string; done: string; run: string } | null>(material, { press: null, rack: HOLD_RACK });
   const skirt = byWorld(material, { press: "", device: "matter-press shadow-(--key-lift) enabled:active:translate-y-(--press-sink) enabled:active:shadow-(--block-press) " });
   const { reduced } = useMotionDial();
   const hintId = useId();
@@ -548,14 +549,14 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
         }
       >
         <span className="truncate">{done ? confirmedLabel : label}</span>
-        {/* The fill: an ink band slid in from the start edge (mirrored right to left, its words mirrored back) under the button's own clip, its words held still, so only a transform changes. Rack turns a held key to ink with yellow words, so there the band is yellow and takes that ink for its words. */}
+        {/* The fill: an ink band slid in from the start edge (mirrored right to left, its words mirrored back) under the button's own clip, its words held still, so only a transform changes. Rack uncovers square tiles instead, with dark words on them, and a finished hold is one green tile. */}
         <motion.span
           aria-hidden="true"
           data-part={depth ? "mark" : undefined}
-          className="absolute inset-0 overflow-hidden bg-fg text-canvas in-[[data-material=rack]_button:active:not([aria-disabled])]:text-(--block) rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+          className={"absolute inset-0 overflow-hidden " + (tiles ? (done ? tiles.done : tiles.band) : "bg-fg text-canvas") + " rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"}
           style={{ x: outer }}
         >
-          <motion.span className="absolute inset-0 grid place-items-center px-4" style={{ x: inner }}>
+          <motion.span className={"absolute inset-0 grid place-items-center px-4" + (tiles && !done ? " " + tiles.run : "")} style={{ x: inner }}>
             <span className="truncate rtl:-scale-x-100">{done ? confirmedLabel : label}</span>
           </motion.span>
         </motion.span>

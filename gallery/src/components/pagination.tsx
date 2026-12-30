@@ -94,6 +94,10 @@ export type PaginationBodyProps = {
   total: number;
   previous: PaginationEnd;
   next: PaginationEnd;
+  /** The page shown and how many there are, for a body with a key for each page. */
+  page: number;
+  pages: number;
+  onPage: (page: number) => void;
 };
 
 /** Press, the tray: the range on a raised face, then one tray with Previous and Next as blocks. */
@@ -152,6 +156,9 @@ export function Pagination({ label, page, pageSize, total, onPageChange, classNa
       first={first}
       last={last}
       total={total}
+      page={current}
+      pages={count}
+      onPage={onPageChange}
       previous={{ disabled: current <= 1, ref: previous, onClick: () => go(current - 1, "previous") }}
       next={{ disabled: current >= count, ref: next, onClick: () => go(current + 1, "next") }}
     />

@@ -604,7 +604,7 @@ export default function ButtonPage() {
             demo: <DeleteTrackDemo />,
             code: "DeleteTrackDemo",
             caption:
-              "A flat outlined Rack key with danger words: Delete track, Clear automation. Never filled red until confirmed inside a dialog.",
+              "A flat Rack key with danger words: Delete track, Clear automation. Never filled red until confirmed inside a dialog.",
           },
           heat: {
             demo: <SellCarDemo />,

@@ -146,7 +146,7 @@ function Row({
   const slide = useTransform(grow.value, (r) => `${r - 100}%`);
   const value = fun && grow.moving ? format(Math.round(grow.shown)) : shown;
   const press = () => onSelect?.(item, index);
-  const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: barListRackRail });
+  const rail = byWorld<{ track: string; run: (hue?: BarListHue) => string } | null>(useMaterial(), { press: null, rack: barListRackRail });
   const material = useMaterial();
   const dotted = byWorld(material, { press: false, device: true });
   const cells = (
@@ -174,7 +174,7 @@ function Row({
           className={rail ? "block " + rail.track : heat ? heat.track : "block h-1 overflow-hidden rounded-control bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot"}
         >
           {rail ? (
-            <span className={rail.fill + (share > 0 ? rail.end : "") + (item.hue ? " " + fill + "!" : "")} style={{ width: `${share}%` }} />
+            <span className={rail.run(item.hue)} style={{ width: `${share}%` }} />
           ) : grow.moving ? (
             <motion.span className={"block h-full w-full rounded-control " + bar} style={{ x: slide }} />
           ) : (

@@ -1,16 +1,15 @@
 /**
  * ClipLauncher, a Rack part (proposals/rack.md; taste/matter-principles.md, Rack): Ableton Live's Session View clip
- * grid. Color belongs to the music (each track keeps one of Rack's five clip colors everywhere it shows), while the
- * surrounding module chrome stays quiet grey with 1px outlines.
+ * grid on a plain black panel. Color belongs to the music: each track's clips are tiles in that track's one hue.
  *
- * - Columns are color-coded tracks (`Drums` amber/orange, `Bass` blue, `Synth` violet/purple, `Keys` rose/green) with
- *   a clip header bar, and rows are scenes (`Intro`, `Verse`, `Drop`, `Break`) launched together from the Master column.
+ * - Columns are tracks (`Drums` orange, `Bass` blue, `Synth` lilac, `Keys` pink) under their names, and rows are scenes
+ *   (`Intro`, `Verse`, `Drop`, `Break`) launched together from the last column. An empty slot is a dark tile.
  * - Clicking any clip launches it immediately on the frame (stopping any other clip in that track); clicking a playing
  *   clip stops it. Clicking a scene button launches the entire row across every track at once.
- * - Active clips cut cleanly to lit ink (`bg-fg text-canvas`), while resting clips show their rich Rack clip tint (`bg-data-*-tint`), text tone, and seeded mini-waveform bars.
- * - A clip's name stays on one line. In a narrow panel the play marks and waveforms give way and each scene button
- *   runs the width above its row, so every track is in view; a name still too long ends in an ellipsis and its
- *   accessible name carries it whole.
+ * - A resting clip is one solid tile. A playing one comes apart into four shades that change places on the beat, every
+ *   playing clip together; with reduced motion it comes apart and stands still.
+ * - A clip's name takes up to two lines; one still too long ends in an ellipsis and its accessible name carries it
+ *   whole. In a narrow panel each scene button runs the width above its row, so every track is in view.
  * - Keys (principle 5, one tab stop per composite): the session is a grid (role grid, a row of column headers for the
  *   tracks and Master, then a row per scene) and one Tab stop, on the cell focused last (the first clip to start
  *   with). ← → ↑ ↓ move a cell at a time without wrapping, Home and End go to the row's ends, Ctrl (or ⌘) with them to
@@ -21,6 +20,8 @@
  */
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { ON_SCREEN, ON_TILE, TileQuad, useTileBeat, type TileHue } from "@/motion/tiles";
+import { inWords, sentence } from "@/motion/words";
 
 export type ClipHue = "amber" | "blue" | "teal" | "violet" | "rose";
 
@@ -59,13 +60,7 @@ export type ClipLauncherProps = {
   className?: string;
 };
 
-const HUE: Record<ClipHue, { tint: string; text: string; bar: string; border: string }> = {
-  amber: { tint: "bg-data-amber-tint", text: "text-data-amber-text", bar: "bg-data-amber", border: "border-data-amber" },
-  blue: { tint: "bg-data-blue-tint", text: "text-data-blue-text", bar: "bg-data-blue", border: "border-data-blue" },
-  teal: { tint: "bg-data-teal-tint", text: "text-data-teal-text", bar: "bg-data-teal", border: "border-data-teal" },
-  violet: { tint: "bg-data-violet-tint", text: "text-data-violet-text", bar: "bg-data-violet", border: "border-data-violet" },
-  rose: { tint: "bg-data-rose-tint", text: "text-data-rose-text", bar: "bg-data-rose", border: "border-data-rose" },
-};
+const CLIP_TILE = { amber: "orange", blue: "blue", teal: "mint", violet: "lilac", rose: "pink" } as const satisfies Record<ClipHue, TileHue>;
 
 export const DEFAULT_SCENES = ["Intro", "Verse", "Drop", "Break"];
 
@@ -115,16 +110,6 @@ export const DEFAULT_TRACKS: ClipTrack[] = [
     ],
   },
 ];
-
-/** Deterministic 6-bar mini waveform silhouette from clip id. */
-function miniWave(id: string): number[] {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return Array.from({ length: 6 }, (_, k) => {
-    const v = ((h >>> (k * 4)) & 15) / 15;
-    return Math.round(28 + v * 72);
-  });
-}
 
 /** Rack's Ableton-style Session View clip launcher with color-coded tracks and scene triggers. */
 export function ClipLauncher({
@@ -182,6 +167,8 @@ export function ClipLauncher({
   });
 
   const playingCount = Object.values(playing).filter(Boolean).length;
+  /* Every playing clip jumps together, on the beat. */
+  const beat = useTileBeat(playingCount > 0, Math.round(60000 / Math.max(40, bpm)));
 
   function toggleClip(track: ClipTrack, clip: ClipSlot) {
     const isOn = playing[track.id] === clip.id;
@@ -220,25 +207,21 @@ export function ClipLauncher({
   return (
     <div
       data-body="rack"
-      className={"grid w-full min-w-0 overflow-hidden rounded-surface border border-line-strong bg-surface-1 forced-colors:border " + className}
+      className={"grid w-full min-w-0 overflow-hidden rounded-surface bg-surface-1 forced-colors:border " + className}
     >
       {/* Module title bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
         <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className={"size-2 rounded-pill border border-line-strong " + (playingCount > 0 ? "bg-fg forced-colors:bg-[Highlight]" : "bg-transparent")}
-          />
           <span id={headingId} className="text-small font-title text-fg">
             {title}
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-control border border-line bg-canvas px-2 py-0.5 font-mono text-caption tabular-nums text-fg-muted">
+          <span className="text-small tabular-nums text-fg-muted">
             {bpm} BPM
           </span>
-          <span className="font-mono text-caption tabular-nums text-fg-subtle">
-            {playingCount} / {tracks.length} live
+          <span className="text-small tabular-nums text-fg-subtle">
+            {playingCount ? `${sentence(inWords(playingCount))} playing` : "Nothing playing"}
           </span>
           <Button size="sm" variant="secondary" disabled={playingCount === 0} onClick={stopAll}>
             Stop all
@@ -256,30 +239,18 @@ export function ClipLauncher({
             const c = cellOf(e.target);
             if (c && (c.r !== stop.r || c.c !== stop.c)) setStop(c);
           }}
-          className="grid grid-cols-[repeat(var(--tracks),minmax(0,1fr))] gap-0.5 p-0.5 @md:gap-1 @md:p-2 @md:grid-cols-[repeat(var(--tracks),minmax(0,1fr))_minmax(4.75rem,6rem)]"
-          style={{ "--tracks": tracks.length } as CSSProperties}
+          className="grid grid-cols-[repeat(var(--tracks),minmax(0,1fr))] gap-0.5 bg-[var(--tile-screen)] p-1.5 text-fg @md:gap-1 @md:p-3 @md:grid-cols-[repeat(var(--tracks),minmax(0,1fr))_minmax(4.75rem,6rem)]"
+          style={{ ...ON_SCREEN, "--tracks": tracks.length } as CSSProperties}
         >
           {/* Track color headers */}
           <div role="row" className="contents">
-            {tracks.map((t) => {
-              const tone = HUE[t.hue];
-              const isTrackLive = Boolean(playing[t.id]);
-              return (
-                <div
-                  key={t.id}
-                  role="columnheader"
-                  className={"flex min-w-0 items-center justify-between gap-1.5 rounded-control border px-0.5 py-1.5 @md:px-2 " + tone.tint + " " + tone.border}
-                >
-                  <span className={"truncate text-caption font-title " + tone.text}>{t.name}</span>
-                  <span
-                    aria-hidden="true"
-                    className={"hidden size-1.5 shrink-0 rounded-pill @md:block " + (isTrackLive ? tone.bar : "bg-line-strong opacity-60")}
-                  />
-                </div>
-              );
-            })}
-            <div role="columnheader" className="sr-only rounded-well border border-line bg-surface-2 py-1.5 text-caption text-fg-muted @md:not-sr-only @md:flex @md:items-center @md:justify-center @md:px-2">
-              Master
+            {tracks.map((t) => (
+              <div key={t.id} role="columnheader" className="min-w-0 truncate pb-1.5 text-small font-title">
+                {t.name}
+              </div>
+            ))}
+            <div role="columnheader" className="sr-only text-small text-fg-muted @md:not-sr-only @md:pb-1.5">
+              All
             </div>
           </div>
 
@@ -290,7 +261,6 @@ export function ClipLauncher({
               <div key={scene} role="row" className="contents">
                 {tracks.map((track, colIdx) => {
                   const clip = track.clips[rowIdx] ?? null;
-                  const tone = HUE[track.hue];
                   if (!clip) {
                     return (
                       <div key={track.id + rowIdx} role="gridcell" className="grid min-w-0">
@@ -299,7 +269,7 @@ export function ClipLauncher({
                           type="button"
                           aria-label={`Stop ${track.name} in ${scene}`}
                           onClick={() => stopTrack(track)}
-                          className="group flex min-h-control-sm min-w-0 cursor-pointer items-center justify-center rounded-control border border-line bg-tray text-fg-subtle matter-press pointer-coarse:min-h-control-md hover:border-line-strong hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
+                          className="group flex min-h-16 min-w-0 cursor-pointer items-center justify-center bg-[var(--tile-off)] text-fg-subtle matter-press hover:text-fg focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border"
                         >
                           <span aria-hidden="true" className="size-2 border border-current opacity-50 group-hover:opacity-100" />
                         </button>
@@ -307,7 +277,6 @@ export function ClipLauncher({
                     );
                   }
                   const isOn = playing[track.id] === clip.id;
-                  const wave = miniWave(clip.id);
                   return (
                     <div key={clip.id} role="gridcell" className="grid min-w-0">
                       <button
@@ -316,27 +285,16 @@ export function ClipLauncher({
                         aria-pressed={isOn}
                         aria-label={`${track.name}, ${clip.name}, ${clip.bars} bars${isOn ? ", playing" : ""}`}
                         onClick={() => toggleClip(track, clip)}
+                        style={ON_TILE}
                         className={
-                          "relative flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1.5 overflow-hidden rounded-control border px-0.5 py-1 text-left @md:px-2 matter-press pointer-coarse:min-h-control-md " +
-                          "focus-visible:outline-(length:--focus-width) forced-colors:border " +
-                          (isOn
-                            ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
-                            : `${tone.tint} ${tone.border} ${tone.text} focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:border-fg`)
+                          "group relative flex min-h-16 min-w-0 cursor-pointer items-start overflow-hidden p-1.5 text-start text-fg @md:p-2 matter-press " +
+                          "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current " +
+                          "forced-colors:border " + (isOn ? "forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "")
                         }
                       >
-                        <svg aria-hidden="true" viewBox="0 0 12 12" className="hidden size-2.5 shrink-0 fill-current @md:block">
-                          {isOn ? <rect x="2.5" y="2.5" width="7" height="7" /> : <path d="M3 2v8l7-4z" />}
-                        </svg>
-                        <span className="min-w-0 flex-1 truncate text-caption font-title">{clip.name}</span>
-                        <span aria-hidden="true" className="hidden h-3 shrink-0 items-end gap-px @lg:inline-flex">
-                          {wave.map((pct, k) => (
-                            <span
-                              key={k}
-                              className={"w-0.5 " + (isOn ? "bg-canvas opacity-75" : tone.bar)}
-                              style={{ height: `${pct}%` }}
-                            />
-                          ))}
-                        </span>
+                        {/* Still, a clip is one tile. Playing, it comes apart into four that jump on the beat. */}
+                        <TileQuad hue={CLIP_TILE[track.hue]} open={isOn} beat={beat} tones={[1, 0, 1, 0]} tight className="absolute! inset-0 group-active:scale-95 forced-colors:hidden" />
+                        <span className="relative line-clamp-2 min-w-0 text-small leading-tight font-title">{clip.name}</span>
                       </button>
                     </div>
                   );
@@ -351,16 +309,13 @@ export function ClipLauncher({
                     aria-label={`Launch scene ${scene}`}
                     onClick={() => launchScene(rowIdx)}
                     className={
-                      "flex min-h-control-sm min-w-0 cursor-pointer items-center gap-1 rounded-control border px-2 text-caption @md:justify-between font-title matter-press pointer-coarse:min-h-control-md " +
+                      "flex min-h-control-sm min-w-0 cursor-pointer items-center px-2 text-small font-title matter-press pointer-coarse:min-h-control-md " +
                       "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                       (isSceneActive
-                        ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
-                        : "border-line-strong bg-block text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-(--block-hover)")
+                        ? "bg-fg text-[var(--tile-ink)] focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                        : "bg-[var(--tile-off)] text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:underline hover:underline-offset-4")
                     }
                   >
-                    <svg aria-hidden="true" viewBox="0 0 12 12" className="size-2.5 shrink-0 fill-current">
-                      <path d="M3 2v8l7-4z" />
-                    </svg>
                     <span className="min-w-0 truncate">{scene}</span>
                   </button>
                 </div>

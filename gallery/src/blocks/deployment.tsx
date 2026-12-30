@@ -10,7 +10,8 @@
  * what is left.
  *
  * Matte draws it another way from the same build (worlds/matte/deployment.tsx): the state is a mark and a word beside the
- * project, the build is one bar that races the last one, and one button is Cancel, then Visit site or Try again.
+ * project, the build is one bar that races the last one, and one button is Cancel, then Visit site or Try again. Rack
+ * (worlds/rack/deployment.tsx) runs the log across a black panel and draws a check mark in tiles behind it.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Button, Spinner } from "@/components/button";
@@ -18,6 +19,7 @@ import { ArrowUpRightIcon, StatusIcon } from "@/components/icons";
 import { LogView, type LogLine } from "@/components/log-view";
 import { byWorld, useMaterial } from "@/motion";
 import { DeploymentMatteBody } from "@/worlds/matte/deployment";
+import { DeploymentRackBody } from "@/worlds/rack/deployment";
 
 /* ----------------------------------------------------------------- data */
 
@@ -152,7 +154,7 @@ export function Deployment({ failsAt }: DeploymentProps) {
     setStopped(false);
     setRun((r) => r + 1);
   };
-  const Body = byWorld(useMaterial(), { press: DeploymentPressBody, matte: DeploymentMatteBody });
+  const Body = byWorld(useMaterial(), { press: DeploymentPressBody, matte: DeploymentMatteBody, rack: DeploymentRackBody });
 
   return (
     <Body

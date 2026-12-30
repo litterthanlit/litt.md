@@ -112,7 +112,7 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
   const between = formatStep ?? continued;
   /* One series is the ink in Plain. */
   const fill = byWorld(useMaterial(), { press: MARK[hue] ?? MARK.blue, plain: "bg-fg" });
-  const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: funnelRackRail });
+  const rail = byWorld<{ track: string; run: (step: number, steps: number) => string } | null>(useMaterial(), { press: null, rack: funnelRackRail });
 
   const groove = byWorld(useMaterial(), { press: false, device: true });
 
@@ -191,7 +191,7 @@ export function Funnel({ label, steps, hue = "blue", overallText, formatValue, u
               >
                 {/* Device leaves what the step before had faintly in the groove, so the loss is a length you can see. */}
                 {groove && i > 0 && measured && <div className="absolute inset-y-0 left-0 rounded-control bg-[color-mix(in_oklab,var(--fg)_22%,transparent)]" style={{ width: `${Math.min(1, rows[i - 1].value / first) * 100}%` }} />}
-                <div className={rail ? rail.fill + (share > 0 ? rail.end : "") : groove ? "relative h-full rounded-control bg-fg forced-colors:bg-[CanvasText]" : "h-full rounded-control " + fill} style={{ width: `${Math.round(Math.min(1, share) * 1e5) / 1e3}%` }} />
+                <div className={rail ? rail.run(i, rows.length) : groove ? "relative h-full rounded-control bg-fg forced-colors:bg-[CanvasText]" : "h-full rounded-control " + fill} style={{ width: `${Math.round(Math.min(1, share) * 1e5) / 1e3}%` }} />
               </div>
             </li>
           );

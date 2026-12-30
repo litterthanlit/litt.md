@@ -1049,7 +1049,7 @@ const TRACK = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-mate
 const GROOVE = " in-[[data-material=device]]:h-1.5 in-[[data-material=device]]:bg-slot in-[[data-material=device]]:shadow-(--slot-shade) forced-colors:in-[[data-material=device]]:border";
 
 /** A world's own rail: the classes of its track, its fill and the end of the fill, and of the cells when it is split into steps. */
-type MeterRail = { track: string; fill: string; end: string; cells: string; cell: string; full: string };
+type MeterRail = { track: string; run: string; end: string; cells: string; cell: string; full: string };
 
 /** A thin rail for one value against a limit, with an optional target tick or steps. Static, never the accent. */
 export function Meter({ label, value, max = 100, valueText, hue, target, targetText, steps, goal = false, className = "" }: MeterProps) {
@@ -1129,7 +1129,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
               />
             ))
           ) : rail ? (
-            <div className={rail.fill + (percent > 0 ? rail.end : "")} style={{ width: `${percent}%` }} />
+            <div className={rail.run + (percent > 0 ? rail.end : "")} style={{ width: `${percent}%` }} />
           ) : grow.moving ? (
             <motion.div className={"h-full w-full rounded-control " + fill} style={{ x: slide }} />
           ) : (

@@ -320,7 +320,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
               className="absolute inset-0 size-full object-cover"
             />
           ) : (
-            <ProjectCover name={project.cover!} />
+            <ProjectCover name={project.cover!} seed={project.name} empty={project.status === "draft" || project.status === "idea"} />
           )}
           {select}
         </div>

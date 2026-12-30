@@ -1,47 +1,53 @@
 /**
- * Switch, the Rack body (proposals/rack.md): a toggle key that lights, as an instrument's buttons do. Nothing slides.
+ * Switch, the Rack body (proposals/rack.md): two square places and one tile that hops between them.
  *
- * - The key is the button: 48 by 24, square at the control radius, its word on its face ("Off", "On") at the caption
- *   size and the title weight. Off, it is a key (--block, the 1px outline of --block-lift) with the word in --fg-muted.
- *   On, it lights yellow: the accent with --accent-fg words. Yellow fills the one primary action and a
- *   switch that is on, never text.
- * - Both words share one grid cell, the unused one invisible, so the key never changes width. Word and fill both
- *   change, so color is never the signal; aria-checked says the state, and the word is aria-hidden.
- * - A press darkens the outline (--block-press) and the fill, on the frame; the key never moves (Rack: nothing sinks,
- *   R4's cut). A drag across it still flips it by the side it ends on (--sw-travel is the key's half width).
- * - Disabled, it lies flat: --surface-2 with a --line hairline and --fg-disabled words, on or off.
- * - Forced colors: a real border, and Highlight with HighlightText when on.
+ * - 48 by 24. Off, the box is grey and an ink tile stands at the start with "Off" beside it. On, the box is black, the
+ *   tile is yellow at the other end, and "On" stands where it was. Yellow fills the one primary action and a switch that
+ *   is on, never text.
+ * - The tile's place, its fill and the word all change, so color is never the only signal; aria-checked says the state,
+ *   and the word is aria-hidden.
+ * - The hop is three hard steps; with reduced motion the tile is simply there. A drag across it flips it by the side it
+ *   ends on (--sw-travel is the tile's hop).
+ * - Disabled, it lies flat: --surface-2 with --fg-disabled words and tile.
+ * - Forced colors: a real border, and Highlight for the tile when on.
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";
+import { TILE_HOP } from "@/motion/tiles";
 
 const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-/* The key is the button. The row's label is stretched over the whole row, so the key sits above it (z-1). */
+/* The box is the button. The row's label is stretched over the whole row, so the key sits above it (z-1). */
 const key =
   "[--sw-travel:24px] " +
-  "peer relative z-1 mt-1 inline-grid h-6 w-12 shrink-0 cursor-pointer touch-pan-y place-items-center self-start rounded-control " +
+  "peer relative z-1 mt-1 inline-flex h-6 w-12 shrink-0 cursor-pointer touch-pan-y self-start rounded-none " +
   "text-caption font-title leading-none select-none " +
   "matter-press " +
   "disabled:cursor-not-allowed forced-colors:border " +
   focusRing;
 
 /* Off, on and disabled, each one string, so no two fills meet on the element. */
-const off =
-  "bg-block text-fg-muted shadow-[inset_var(--block-lift)] enabled:hover:bg-(--block-hover) enabled:active:shadow-[inset_var(--block-press)]";
-const lit =
-  "bg-accent text-accent-fg shadow-[inset_var(--block-lift)] enabled:hover:bg-accent-hover enabled:active:shadow-[inset_var(--block-press)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
-const flat = "bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]";
+const off = "bg-slot text-fg-muted enabled:hover:bg-(--block-hover)";
+const lit = "bg-[var(--tile-screen)] text-[var(--tile-pale)] forced-colors:border-[CanvasText] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
+const flat = "bg-surface-2 text-fg-disabled";
 
-/** Rack, the toggle key: its word on its face, lit when on. */
+const word = "grid w-6 shrink-0 place-items-center";
+
+/** Rack, the hopping tile: ink when off, yellow when on, with the word in the place it left. */
 export function SwitchRackBody({ shown, disabled, words, root: rootProps, className }: SwitchBodyProps) {
   const look = disabled ? flat : shown ? lit : off;
   return (
     <SwitchPrimitive.Root {...rootProps} data-body="rack" className={key + " " + look + " " + className}>
-      <span aria-hidden="true" className="grid">
-        <span className={"col-start-1 row-start-1" + (shown ? " invisible" : "")}>{words[0]}</span>
-        <span className={"col-start-1 row-start-1" + (shown ? "" : " invisible")}>{words[1]}</span>
-      </span>
+      <span
+        aria-hidden="true"
+        className={
+          "absolute top-0 left-0 size-6 forced-color-adjust-none " + TILE_HOP + " " +
+          (shown ? "translate-x-6 " : "") +
+          (disabled ? "bg-fg-disabled forced-colors:bg-[GrayText]" : shown ? "bg-accent forced-colors:bg-[HighlightText] forced-colors:outline forced-colors:outline-[CanvasText]" : "bg-fg forced-colors:bg-[CanvasText]")
+        }
+      />
+      <span aria-hidden="true" className={word + (shown ? "" : " invisible")}>{words[1]}</span>
+      <span aria-hidden="true" className={word + (shown ? " invisible" : "")}>{words[0]}</span>
     </SwitchPrimitive.Root>
   );
 }

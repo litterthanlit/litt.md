@@ -220,7 +220,7 @@ body { --world-canvas: var(--canvas); --world-surface-1: var(--surface-1); --wor
   border: 1px solid var(--line);
   outline-color: transparent;
 }
-[data-material="rack"] .stage-ground { --ground-day: #d4d4d4; } /* matter-allow: Rack's box, a shade lighter than its canvas, gallery only */
+[data-material="rack"] .stage-ground { --ground-day: #e6e6e3; } /* matter-allow: Rack's box, its canvas by day, gallery only */
 @media (forced-colors: active) { .stage-ground { border: 1px solid; } }
 
 /* The home page's one headline: the same size in every world, in the world's own face and weight. Its letters, not the

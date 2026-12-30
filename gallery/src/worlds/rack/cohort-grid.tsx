@@ -1,21 +1,24 @@
 /**
- * Cohort grid, the Rack body: the whole cell is coloured, paler as fewer people stay, so the fall week by week is seen
- * before a number is read. The number stays in ink on top. Cells are square and 1px apart, as a sequencer's.
+ * Cohort grid, the Rack body: every cell is a tile that has drained to its share, so the fall week by week is seen before
+ * a number is read. A full cell is the group on the day it joined, and it is the text colour. The number stands in its
+ * tile, or on top of it once the tile is too low to hold it.
  *
  * The table, its scroll box and its sticky cohort column work as in every world (components/cohort-grid.tsx).
  */
 import type { CohortGridBodyProps } from "@/components/cohort-grid";
 
-const paint = (t: number) => `color-mix(in oklab, var(--data-teal-tint) ${Math.round(10 + 90 * t ** 0.8)}%, var(--surface-1))`;
+const HIGH = 50; // a cell
+const ROOM = 26; // the least a tile can be and hold its number
 
 const head = "px-3 py-3 text-small font-normal whitespace-nowrap text-fg-subtle";
 const sticky = "sticky left-0 z-10 bg-surface-1 pr-3 pl-4 text-left";
 
 export function CohortGridRackBody({ captionId, label, rows, summary, headers, cohortLabel, sizeLabel, format, formatSize, box, className }: CohortGridBodyProps) {
   const all = [...rows, ...(summary ? [summary] : [])].flatMap((c) => c.values).filter((v): v is number => typeof v === "number" && v > 0);
-  const low = Math.min(...all);
   const high = Math.max(...all);
-  const share = (v: number) => (high > low ? (v - low) / (high - low) : 1);
+  const share = (v: number) => Math.max(0, Math.min(1, v / high));
+  const tall = (v: number) => Math.round(share(v) * HIGH);
+  const holds = (v: number) => tall(v) >= ROOM;
   const row = (cohort: (typeof rows)[number], key: string, top = "") => (
     <tr key={key}>
       <th scope="row" className={"h-10 text-small font-normal whitespace-nowrap text-fg " + sticky + top}>
@@ -26,10 +29,14 @@ export function CohortGridRackBody({ captionId, label, rows, summary, headers, c
         const v = cohort.values[p];
         const known = typeof v === "number" && Number.isFinite(v);
         return (
-          <td key={p} className={"h-10 p-0 pr-px pb-px" + top}>
+          <td key={p} className={"p-0 pr-0.5 pb-0.5" + top}>
             {known ? (
-              <span className="grid h-[39px] min-w-16 place-items-center px-1 text-small tabular-nums text-fg forced-colors:border" style={{ background: v > 0 ? paint(share(v)) : undefined }}>
-                {format(v)}
+              <span className="relative block min-w-14 bg-slot text-center text-small leading-none tabular-nums forced-colors:border" style={{ height: HIGH }}>
+                {/* Where the tile is too low to hold its number, the number stands on it. */}
+                <span aria-hidden="true" className={"absolute inset-x-0 bottom-0 forced-color-adjust-none forced-colors:hidden " + (share(v) === 1 ? "bg-fg" : "bg-[var(--tile-blue-1)]")} style={{ height: tall(v) }} />
+                <span className={"absolute inset-x-0 forced-colors:text-[CanvasText] " + (!holds(v) ? "text-fg" : share(v) === 1 ? "text-canvas" : "text-[var(--tile-ink)]")} style={{ bottom: holds(v) ? 7 : tall(v) + 5 }}>
+                  {format(v)}
+                </span>
               </span>
             ) : (
               <span className="sr-only">no data</span>
@@ -44,7 +51,7 @@ export function CohortGridRackBody({ captionId, label, rows, summary, headers, c
     <div data-body="rack" className={"grid min-w-0 grid-cols-1 gap-3 " + className}>
       <div
         {...box}
-        className="group relative w-full overflow-x-auto rounded-surface border border-line bg-surface-1 [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
+        className="group relative w-full overflow-x-auto rounded-surface bg-surface-1 forced-colors:border [scrollbar-color:var(--line-strong)_transparent] [scrollbar-width:thin] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus"
       >
         {/* The air after the last column and under the last row is the table's margin, so it scrolls with it. */}
         <div className="w-max min-w-full pr-4 pb-4">
@@ -71,15 +78,6 @@ export function CohortGridRackBody({ captionId, label, rows, summary, headers, c
             {summary && <tfoot>{row(summary, "summary", " border-t border-line-strong")}</tfoot>}
           </table>
         </div>
-      </div>
-      <div aria-hidden="true" className="flex items-center gap-2 justify-self-end text-small whitespace-nowrap text-fg-subtle">
-        <span>Less</span>
-        <span className="flex gap-px">
-          {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-            <span key={t} className="size-3.5 forced-colors:border" style={{ background: paint(t) }} />
-          ))}
-        </span>
-        <span>More</span>
       </div>
     </div>
   );

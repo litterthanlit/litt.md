@@ -10,7 +10,8 @@
  * your app's shell (the dashboard block's AppShell, for one).
  *
  * Matte draws it another way from the same feed (worlds/matte/activity.tsx): a quiet menu for the filter, plain
- * sentences on a white page with no lines between them, and the time on the row in hand.
+ * sentences on a white page with no lines between them, and the time on the row in hand. Rack
+ * (worlds/rack/activity.tsx) stands the day up as a wall of tiles by the hour, over the same list.
  */
 import { useId, useState } from "react";
 import { Avatar } from "@/components/avatar";
@@ -21,6 +22,7 @@ import { Tag, type TagStatus } from "@/components/tag";
 import { Heading } from "@/components/framed";
 import { byWorld, useMaterial } from "@/motion";
 import { ActivityMatteBody } from "@/worlds/matte/activity";
+import { ActivityRackBody } from "@/worlds/rack/activity";
 
 /* ----------------------------------------------------------------- data */
 
@@ -153,7 +155,7 @@ const only = (day: ActivityDay, kind: ActivityKind) => ({ ...day, events: day.ev
 export function Activity() {
   const [kind, setKind] = useState<ActivityKind>("all");
   const [days, setDays] = useState(DAYS);
-  const Body = byWorld(useMaterial(), { press: PressActivity, matte: ActivityMatteBody });
+  const Body = byWorld(useMaterial(), { press: PressActivity, matte: ActivityMatteBody, rack: ActivityRackBody });
   return (
     <Body
       days={days.map((d) => only(d, kind))}

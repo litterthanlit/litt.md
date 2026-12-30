@@ -643,46 +643,46 @@
   --plain-accent-tint: #efefef;
   --plain-accent-text: #171717;
   --plain-focus: #171717;
-  /* Rack's values (data-material="rack", below; proposals/rack.md): a software instrument's rack, after Ableton Live.
-     Flat grey panels sit on a darker grey body, what you set is a light box inside a 1px outline, and a key is a flat
-     fill in an outline that lights the one yellow when it is on. Nothing casts, glows or sinks. Neutral greys, chroma 0,
-     so the colour is the clips': the data hues below. */
-  --rack-canvas: #c8c8c8;
-  --rack-well: #e2e2e2;
-  --rack-surface-1: #e2e2e2;
-  --rack-surface-2: #d7d7d7;
-  --rack-surface-3: #cdcdcd;
-  --rack-line: #b5b5b5;
-  --rack-line-strong: #a2a2a2;
-  --rack-line-control: #6c6c6c;
-  --rack-fg: #111111;
-  --rack-fg-muted: #434343;
-  --rack-fg-subtle: #434343;
-  --rack-fg-disabled: #8a8a8a;
-  --rack-tray: #b9b9b9;
-  --rack-cut: #f3f3f3;
-  --rack-block: #ededed;
-  --rack-slot: #b0b0b0;
-  --rack-slot-fill: #5a5a5a;
-  --rack-cap: #f6f6f6;
-  --rack-cap-held: #e4e4e4;
+  /* Rack's values (data-material="rack", below; proposals/rack.md): plain fills and nothing else. Light panels on a grey
+     page, keys that are a darker grey, an ink cap, and one yellow for the action. No outline, no shade, no shadow: the
+     fill alone says what a thing is, so the bright tiles (--tile-*, below) are the only thing that calls. Only a box you
+     type in keeps a line. */
+  --rack-canvas: #e6e6e3;
+  --rack-well: #f8f8f6;
+  --rack-surface-1: #f8f8f6;
+  --rack-surface-2: #ecece9;
+  --rack-surface-3: #dfdfdb;
+  --rack-line: #d9d9d5;
+  --rack-line-strong: #dbdbd7;
+  --rack-line-control: #6c6c68;
+  --rack-fg: #0c0c0d;
+  --rack-fg-muted: #4b4b46;
+  --rack-fg-subtle: #4b4b46;
+  --rack-fg-disabled: #8a8a85;
+  --rack-tray: #d9d9d5;
+  --rack-cut: #ffffff;
+  --rack-block: #cfcfcb;
+  --rack-slot: #d9d9d5;
+  --rack-slot-fill: #0c0c0d;
+  --rack-cap: #0c0c0d;
+  --rack-cap-held: #33332f;
   /* One yellow, the light of a switch that is on, with dark words. Links and the focus ring are the ink: yellow is
      only ever a fill, so it never has to read against the grey (check 15 holds the outline that carries it). */
   --rack-accent: #ffc933;
   --rack-accent-hover: #ffd35c;
-  --rack-accent-fg: #111111;
+  --rack-accent-fg: #0c0c0d;
   --rack-accent-tint: #ebdcb9;
-  --rack-accent-text: #111111;
-  --rack-focus: #111111;
+  --rack-accent-text: #0c0c0d;
+  --rack-focus: #0c0c0d;
   --rack-accent-pink: #c0007e;
   --rack-accent-pink-text: #90005d;
   --rack-accent-blue: #0957fd;
   --rack-accent-blue-hover: #0e4ada;
   --rack-accent-blue-text: #013ae4;
   --rack-focus-blue: #0957fd;
-  --rack-success: #00601f;
-  --rack-warning: #111111;
-  --rack-danger: #a60e1d;
+  --rack-success: #005a1d;
+  --rack-warning: #0c0c0d;
+  --rack-danger: #9c0b19;
   --rack-info: #005686;
   --rack-status-warning-mark: #E69500;
   --rack-status-warning-fill: #F3DDA6;
@@ -710,21 +710,21 @@
   --rack-data-rose: #227e00;
   --rack-data-rose-text: #0d6100;
   --rack-data-rose-tint: #a4dd98;
-  /* The depth ladder in outlines: a 1px edge says raised or sunken, and fill says which. Zero offsets, nothing soft. */
+  /* No depth ladder: every step is empty, and the fill says what is raised. */
   --rack-highlight: inset 0 0 0 0 transparent;
-  --rack-tray-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --rack-tray-shade: inset 0 0 0 0 transparent;
   --rack-cut-shade: inset 0 0 0 0 transparent;
-  --rack-block-lift: 0 0 0 1px rgba(0, 0, 0, 0.55);
-  --rack-block-press: 0 0 0 1px rgba(0, 0, 0, 0.75);
-  --rack-key-lift: 0 0 0 1px rgba(0, 0, 0, 0.55);
-  --rack-slot-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --rack-block-lift: 0 0 0 0 transparent;
+  --rack-block-press: 0 0 0 0 transparent;
+  --rack-key-lift: 0 0 0 0 transparent;
+  --rack-slot-shade: inset 0 0 0 0 transparent;
   --rack-slot-fill-shade: inset 0 0 0 0 transparent;
   --rack-plate-lift: 0 0 0 0 transparent;
-  --rack-cap-lift: 0 0 0 1px rgba(0, 0, 0, 0.6);
-  --rack-cap-press: 0 0 0 1px rgba(0, 0, 0, 0.8);
-  --rack-cap-grip: rgba(0, 0, 0, 0.35);
-  --rack-glass-bg: rgba(236, 236, 236, 0.98);
-  --rack-glass-bg-solid: rgba(236, 236, 236, 1);
+  --rack-cap-lift: 0 0 0 0 transparent;
+  --rack-cap-press: 0 0 0 0 transparent;
+  --rack-cap-grip: rgba(255, 255, 255, 0.5);
+  --rack-glass-bg: rgba(248, 248, 246, 0.98);
+  --rack-glass-bg-solid: rgba(248, 248, 246, 1);
   --rack-glass-border: rgba(0, 0, 0, 0.4);
 
   /* Heat's values (data-material="heat", below; proposals/heat.md): a street-racing front end, after the menus of Need
@@ -1371,31 +1371,31 @@
   --plain-accent-text: #ededed;
   --plain-focus: #ededed;
   /* Rack's values (data-material="rack", below; proposals/rack.md). */
-  --rack-canvas: #161616;
-  --rack-well: #262626;
-  --rack-surface-1: #262626;
-  --rack-surface-2: #2d2d2d;
-  --rack-surface-3: #353535;
-  --rack-line: #3a3a3a;
-  --rack-line-strong: #4a4a4a;
-  --rack-line-control: #787878;
-  --rack-fg: #ececec;
-  --rack-fg-muted: #bebebe;
-  --rack-fg-subtle: #bebebe;
-  --rack-fg-disabled: #5c5c5c;
-  --rack-tray: #101010;
-  --rack-cut: #1b1b1b;
-  --rack-block: #3b3b3b;
-  --rack-slot: #101010;
-  --rack-slot-fill: #9a9a9a;
-  --rack-cap: #cfcfcf;
-  --rack-cap-held: #dedede;
+  --rack-canvas: #0b0b0c;
+  --rack-well: #1a1a1b;
+  --rack-surface-1: #1a1a1b;
+  --rack-surface-2: #242426;
+  --rack-surface-3: #2a2a2c;
+  --rack-line: #2c2c2e;
+  --rack-line-strong: #2a2a2c;
+  --rack-line-control: #7a7a7e;
+  --rack-fg: #f3f3f0;
+  --rack-fg-muted: #babab5;
+  --rack-fg-subtle: #babab5;
+  --rack-fg-disabled: #66666a;
+  --rack-tray: #29292b;
+  --rack-cut: #101011;
+  --rack-block: #363639;
+  --rack-slot: #29292b;
+  --rack-slot-fill: #f3f3f0;
+  --rack-cap: #f3f3f0;
+  --rack-cap-held: #ffffff;
   --rack-accent: #ffc933;
   --rack-accent-hover: #ffd35c;
-  --rack-accent-fg: #111111;
+  --rack-accent-fg: #0c0c0d;
   --rack-accent-tint: #443d2e;
-  --rack-accent-text: #ececec;
-  --rack-focus: #ececec;
+  --rack-accent-text: #f3f3f0;
+  --rack-focus: #f3f3f0;
   --rack-accent-pink: #d3268e;
   --rack-accent-pink-text: #feb9db;
   --rack-accent-blue: #2166fd;
@@ -1403,7 +1403,7 @@
   --rack-accent-blue-text: #bcd3fe;
   --rack-focus-blue: #7084fd;
   --rack-success: #4dc882;
-  --rack-warning: #ececec;
+  --rack-warning: #f3f3f0;
   --rack-danger: #ff948d;
   --rack-info: #43c4ff;
   --rack-status-warning-mark: #F5A623;
@@ -1432,19 +1432,19 @@
   --rack-data-rose-text: #7cd06a;
   --rack-data-rose-tint: #21411a;
   --rack-highlight: inset 0 0 0 0 transparent;
-  --rack-tray-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+  --rack-tray-shade: inset 0 0 0 0 transparent;
   --rack-cut-shade: inset 0 0 0 0 transparent;
-  --rack-block-lift: 0 0 0 1px rgba(0, 0, 0, 0.6);
-  --rack-block-press: 0 0 0 1px rgba(0, 0, 0, 0.85);
-  --rack-key-lift: 0 0 0 1px rgba(0, 0, 0, 0.6);
-  --rack-slot-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  --rack-block-lift: 0 0 0 0 transparent;
+  --rack-block-press: 0 0 0 0 transparent;
+  --rack-key-lift: 0 0 0 0 transparent;
+  --rack-slot-shade: inset 0 0 0 0 transparent;
   --rack-slot-fill-shade: inset 0 0 0 0 transparent;
   --rack-plate-lift: 0 0 0 0 transparent;
-  --rack-cap-lift: 0 0 0 1px rgba(0, 0, 0, 0.7);
-  --rack-cap-press: 0 0 0 1px rgba(0, 0, 0, 0.9);
-  --rack-cap-grip: rgba(0, 0, 0, 0.35);
-  --rack-glass-bg: rgba(44, 44, 44, 0.98);
-  --rack-glass-bg-solid: rgba(44, 44, 44, 1);
+  --rack-cap-lift: 0 0 0 0 transparent;
+  --rack-cap-press: 0 0 0 0 transparent;
+  --rack-cap-grip: rgba(0, 0, 0, 0.5);
+  --rack-glass-bg: rgba(26, 26, 27, 0.98);
+  --rack-glass-bg-solid: rgba(26, 26, 27, 1);
   --rack-glass-border: rgba(255, 255, 255, 0.12);
 
   /* Heat's values (data-material="heat", below; proposals/heat.md). */
@@ -2021,31 +2021,31 @@
     --plain-accent-text: #ededed;
     --plain-focus: #ededed;
     /* Rack's values (data-material="rack", below; proposals/rack.md). */
-    --rack-canvas: #161616;
-    --rack-well: #262626;
-    --rack-surface-1: #262626;
-    --rack-surface-2: #2d2d2d;
-    --rack-surface-3: #353535;
-    --rack-line: #3a3a3a;
-    --rack-line-strong: #4a4a4a;
-    --rack-line-control: #787878;
-    --rack-fg: #ececec;
-    --rack-fg-muted: #bebebe;
-    --rack-fg-subtle: #bebebe;
-    --rack-fg-disabled: #5c5c5c;
-    --rack-tray: #101010;
-    --rack-cut: #1b1b1b;
-    --rack-block: #3b3b3b;
-    --rack-slot: #101010;
-    --rack-slot-fill: #9a9a9a;
-    --rack-cap: #cfcfcf;
-    --rack-cap-held: #dedede;
+    --rack-canvas: #0b0b0c;
+    --rack-well: #1a1a1b;
+    --rack-surface-1: #1a1a1b;
+    --rack-surface-2: #242426;
+    --rack-surface-3: #2a2a2c;
+    --rack-line: #2c2c2e;
+    --rack-line-strong: #2a2a2c;
+    --rack-line-control: #7a7a7e;
+    --rack-fg: #f3f3f0;
+    --rack-fg-muted: #babab5;
+    --rack-fg-subtle: #babab5;
+    --rack-fg-disabled: #66666a;
+    --rack-tray: #29292b;
+    --rack-cut: #101011;
+    --rack-block: #363639;
+    --rack-slot: #29292b;
+    --rack-slot-fill: #f3f3f0;
+    --rack-cap: #f3f3f0;
+    --rack-cap-held: #ffffff;
     --rack-accent: #ffc933;
     --rack-accent-hover: #ffd35c;
-    --rack-accent-fg: #111111;
+    --rack-accent-fg: #0c0c0d;
     --rack-accent-tint: #443d2e;
-    --rack-accent-text: #ececec;
-    --rack-focus: #ececec;
+    --rack-accent-text: #f3f3f0;
+    --rack-focus: #f3f3f0;
     --rack-accent-pink: #d3268e;
     --rack-accent-pink-text: #feb9db;
     --rack-accent-blue: #2166fd;
@@ -2053,7 +2053,7 @@
     --rack-accent-blue-text: #bcd3fe;
     --rack-focus-blue: #7084fd;
     --rack-success: #4dc882;
-    --rack-warning: #ececec;
+    --rack-warning: #f3f3f0;
     --rack-danger: #ff948d;
     --rack-info: #43c4ff;
     --rack-status-warning-mark: #F5A623;
@@ -2082,19 +2082,19 @@
     --rack-data-rose-text: #7cd06a;
     --rack-data-rose-tint: #21411a;
     --rack-highlight: inset 0 0 0 0 transparent;
-    --rack-tray-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+    --rack-tray-shade: inset 0 0 0 0 transparent;
     --rack-cut-shade: inset 0 0 0 0 transparent;
-    --rack-block-lift: 0 0 0 1px rgba(0, 0, 0, 0.6);
-    --rack-block-press: 0 0 0 1px rgba(0, 0, 0, 0.85);
-    --rack-key-lift: 0 0 0 1px rgba(0, 0, 0, 0.6);
-    --rack-slot-shade: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+    --rack-block-lift: 0 0 0 0 transparent;
+    --rack-block-press: 0 0 0 0 transparent;
+    --rack-key-lift: 0 0 0 0 transparent;
+    --rack-slot-shade: inset 0 0 0 0 transparent;
     --rack-slot-fill-shade: inset 0 0 0 0 transparent;
     --rack-plate-lift: 0 0 0 0 transparent;
-    --rack-cap-lift: 0 0 0 1px rgba(0, 0, 0, 0.7);
-    --rack-cap-press: 0 0 0 1px rgba(0, 0, 0, 0.9);
-    --rack-cap-grip: rgba(0, 0, 0, 0.35);
-    --rack-glass-bg: rgba(44, 44, 44, 0.98);
-    --rack-glass-bg-solid: rgba(44, 44, 44, 1);
+    --rack-cap-lift: 0 0 0 0 transparent;
+    --rack-cap-press: 0 0 0 0 transparent;
+    --rack-cap-grip: rgba(0, 0, 0, 0.5);
+    --rack-glass-bg: rgba(26, 26, 27, 0.98);
+    --rack-glass-bg-solid: rgba(26, 26, 27, 1);
     --rack-glass-border: rgba(255, 255, 255, 0.12);
 
     /* Heat's values (data-material="heat", below; proposals/heat.md). */
@@ -3780,16 +3780,16 @@
   --field-shade: var(--cut-shade);
   /* A dense grotesque, Inter, for a screen full of small values, unless a face is chosen. */
   --font-sans: var(--font-choice, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif);
-  /* Rack opens square: 2px controls in 6px panels (a Customize shape still overrides it). */
+  /* Rack opens square: 2px controls in 2px panels (a Customize shape still overrides it). */
   /* Nothing in Rack is a circle or a capsule: avatars, days and dots are cut at the control corner. The other worlds
      say 999px for themselves, so one drawn inside a Rack page keeps its rounds. */
   --radius-pill: 2px;
-  /* Rack casts no soft shadow: what floats is held by a 1px line. */
-  --shadow-float: 0 0 0 1px var(--line-strong);
-  --shadow-modal: 0 0 0 1px var(--line-strong);
+  /* Rack casts no soft shadow and draws no thin outline: what floats over the page is held by one bold line. */
+  --shadow-float: 0 0 0 2px var(--line-control);
+  --shadow-modal: 0 0 0 2px var(--line-control);
   --shadow-tooltip: 0 0 0 1px var(--line-control);
   --radius-control: 2px;
-  --radius-surface: 6px;
+  --radius-surface: 2px;
   --radius-panel: var(--radius-surface);
   --radius-well: 2px;
 
@@ -3811,6 +3811,54 @@
   --data-sun: var(--data-amber);
   --data-sun-text: var(--data-amber-text);
   --data-sun-tint: var(--data-amber-tint);
+
+  /* The tiles (motion/tiles.tsx): plain full-strength squares, eight hues in three shades each, deep to pale, the same
+     by day and at night. Ink reads on every one. A tile is something you made, or work under way; yellow is still the
+     action and red a failure. */
+  --tile-blue-0: #2c62f0;
+  --tile-blue-1: #4b8bff;
+  --tile-blue-2: #8db8ff;
+  --tile-green-0: #12935c;
+  --tile-green-1: #2db67a;
+  --tile-green-2: #7fdcae;
+  --tile-pink-0: #f07fb8;
+  --tile-pink-1: #f7a5cf;
+  --tile-pink-2: #fbc9e2;
+  --tile-lilac-0: #9478ee;
+  --tile-lilac-1: #b7a3f7;
+  --tile-lilac-2: #d3c6fb;
+  --tile-orange-0: #f2601f;
+  --tile-orange-1: #ff7f45;
+  --tile-orange-2: #ffa97f;
+  --tile-mint-0: #66cba9;
+  --tile-mint-1: #9de2cb;
+  --tile-mint-2: #c5f0e2;
+  --tile-yellow-0: #f5b400;
+  --tile-yellow-1: #ffc933;
+  --tile-yellow-2: #ffdd7a;
+  --tile-red-0: #d42f3b;
+  --tile-red-1: #ec4650;
+  --tile-red-2: #f77f86;
+  --tile-ink: #0b0b0c;
+  --tile-pale: #f3f3f0;
+  --tile-dim: #b5b5b0;
+  --tile-quiet: #85857f;
+  /* The black panel the tiles stand in, and its dark empty cell. */
+  --tile-screen: #0c0c0d;
+  --tile-off: #2c2c2e;
+  /* The other half of a bar on the black panel, and the empty step being heard. */
+  --tile-off-2: #3a3a3d;
+  --tile-now: #77777c;
+  /* A bar as a run of square tiles in one hue. The bar is 24px high, so each stretch of 24px is a square. */
+  /* A few tiles of each hue in turn: a value you set, a hold, a wait. */
+  --tile-run-mix: repeating-linear-gradient(90deg, var(--tile-blue-0) 0 24px, var(--tile-blue-2) 24px 48px, var(--tile-blue-1) 48px 72px, var(--tile-pink-1) 72px 96px, var(--tile-pink-0) 96px 120px, var(--tile-pink-2) 120px 144px, var(--tile-orange-2) 144px 168px, var(--tile-orange-1) 168px 192px, var(--tile-orange-0) 192px 216px, var(--tile-mint-1) 216px 240px, var(--tile-mint-0) 240px 264px, var(--tile-mint-2) 264px 288px, var(--tile-lilac-0) 288px 312px, var(--tile-lilac-2) 312px 336px, var(--tile-lilac-1) 336px 360px);
+  --tile-run-blue: repeating-linear-gradient(90deg, var(--tile-blue-0) 0 24px, var(--tile-blue-1) 24px 48px, var(--tile-blue-2) 48px 72px, var(--tile-blue-1) 72px 96px, var(--tile-blue-1) 96px 120px, var(--tile-blue-0) 120px 144px, var(--tile-blue-2) 144px 168px);
+  --tile-run-pink: repeating-linear-gradient(90deg, var(--tile-pink-0) 0 24px, var(--tile-pink-1) 24px 48px, var(--tile-pink-2) 48px 72px, var(--tile-pink-1) 72px 96px, var(--tile-pink-1) 96px 120px, var(--tile-pink-0) 120px 144px, var(--tile-pink-2) 144px 168px);
+  --tile-run-orange: repeating-linear-gradient(90deg, var(--tile-orange-0) 0 24px, var(--tile-orange-1) 24px 48px, var(--tile-orange-2) 48px 72px, var(--tile-orange-1) 72px 96px, var(--tile-orange-1) 96px 120px, var(--tile-orange-0) 120px 144px, var(--tile-orange-2) 144px 168px);
+  --tile-run-lilac: repeating-linear-gradient(90deg, var(--tile-lilac-0) 0 24px, var(--tile-lilac-1) 24px 48px, var(--tile-lilac-2) 48px 72px, var(--tile-lilac-1) 72px 96px, var(--tile-lilac-1) 96px 120px, var(--tile-lilac-0) 120px 144px, var(--tile-lilac-2) 144px 168px);
+  --tile-run-mint: repeating-linear-gradient(90deg, var(--tile-mint-0) 0 24px, var(--tile-mint-1) 24px 48px, var(--tile-mint-2) 48px 72px, var(--tile-mint-1) 72px 96px, var(--tile-mint-1) 96px 120px, var(--tile-mint-0) 120px 144px, var(--tile-mint-2) 144px 168px);
+  --tile-run-green: repeating-linear-gradient(90deg, var(--tile-green-0) 0 24px, var(--tile-green-1) 24px 48px, var(--tile-green-2) 48px 72px, var(--tile-green-1) 72px 96px, var(--tile-green-1) 96px 120px, var(--tile-green-0) 120px 144px, var(--tile-green-2) 144px 168px);
+  --tile-run-red: repeating-linear-gradient(90deg, var(--tile-red-0) 0 24px, var(--tile-red-1) 24px 48px, var(--tile-red-2) 48px 72px, var(--tile-red-1) 72px 96px, var(--tile-red-1) 96px 120px, var(--tile-red-0) 120px 144px, var(--tile-red-2) 144px 168px);
 }
 
 /* Blue 4, pink and monochrome on a Rack element: restated after Rack, so on <html> with both attributes the accent

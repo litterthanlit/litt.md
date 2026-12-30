@@ -1,11 +1,13 @@
 /**
- * Funnel, the Rack rail: each step is the square bar the slider has. One quantity, so it is grey with an ink end,
- * whatever hue the caller names.
+ * Funnel, the Rack rail: each step is a run of square tiles in its own hue, as long as its share of the first step, so
+ * what is lost from one step to the next is the ground that shows.
  */
+import { TILE_RUN } from "@/motion/tiles";
 
-/** Slider's square bar, with an ink line where the value ends, so a small drop still shows. */
+const HUES = [TILE_RUN.blue, TILE_RUN.pink, TILE_RUN.orange, TILE_RUN.lilac, TILE_RUN.mint];
+
 export const funnelRackRail = {
-  track: "h-2 overflow-hidden bg-slot shadow-[inset_0_0_0_1px_rgba(0,0,0,0.3)] forced-colors:border",
-  fill: "block h-full bg-slot-fill forced-colors:bg-[CanvasText]",
-  end: " bg-[linear-gradient(to_left,var(--fg)_2px,transparent_2px)]",
+  track: TILE_RUN.track,
+  /** The last step is what the funnel is for, so it is green. */
+  run: (step: number, steps: number) => (step === steps - 1 ? TILE_RUN.green : HUES[step % HUES.length]!),
 };

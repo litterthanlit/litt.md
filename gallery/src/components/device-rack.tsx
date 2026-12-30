@@ -1,18 +1,18 @@
 /**
  * DeviceRack, a Rack part (proposals/rack.md; taste/matter-principles.md, Rack): an Ableton Live audio effect rack with
- * color-coded rotary macro dials, a power key, and instant preset recall.
+ * color-coded stacks of tiles you pull up and down, a power key, and instant preset recall.
  *
- * - Each macro dial stands on the panel with no box round it: its name on a clip of its color, a 46px SVG rotary arc
- *   (`amber`, `blue`, `teal`, `violet`, `rose`) with an indicator needle, and its tabular value under it. Give each macro its own hue: one color means one thing (Rack), so five macros is the
- *   most a device colors without repeating one.
- * - Drag vertically on any dial (1:1 pointer capture, just like Live), step with arrow keys (`role="slider"`), or
- *   double-click to reset to its default value. Presets cut all dials to their stored values on the frame ("on the
- *   beat", zero bounce).
+ * - Each macro is a stack of ten tiles in its color on the plain black panel: a taller stack is a higher value, with the
+ *   value and the name in words under it. Give each macro its own hue: one color means one thing (Rack), so five macros
+ *   is the most a device colors without repeating one.
+ * - Press or drag anywhere on a stack and its top follows the pointer, step with the arrow keys (`role="slider"`), or
+ *   double-click to go back to its default. A preset cuts every stack to its stored value on the frame.
  * - Power is a yellow On / Off key that keeps a 44px target for a finger (`matter-target`). A switch that is on is a
  *   state, not an action, so its yellow does not count against the accent budget.
- * - zero auto-animation on mount; every coordinate is rounded to 2 decimals for SSR.
+ * - Zero auto-animation on mount.
  */
-import { useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { ON_SCREEN, Tile, toneAt, type TileHue } from "@/motion/tiles";
 
 export type MacroHue = "amber" | "blue" | "teal" | "violet" | "rose";
 
@@ -67,29 +67,8 @@ export const DEFAULT_PRESETS: DevicePreset[] = [
   { name: "Init", values: { cutoff: 12000, res: 0, feedback: 0, drive: 0, drywet: 0 } },
 ];
 
-const HUE: Record<MacroHue, { stroke: string; badge: string; text: string }> = {
-  amber: { stroke: "stroke-data-amber", badge: "bg-data-amber-tint text-data-amber-text", text: "text-data-amber-text" },
-  blue: { stroke: "stroke-data-blue", badge: "bg-data-blue-tint text-data-blue-text", text: "text-data-blue-text" },
-  teal: { stroke: "stroke-data-teal", badge: "bg-data-teal-tint text-data-teal-text", text: "text-data-teal-text" },
-  violet: { stroke: "stroke-data-violet", badge: "bg-data-violet-tint text-data-violet-text", text: "text-data-violet-text" },
-  rose: { stroke: "stroke-data-rose", badge: "bg-data-rose-tint text-data-rose-text", text: "text-data-rose-text" },
-};
-
-const round = (n: number) => Math.round(n * 100) / 100;
-const START_DEG = 135;
-const SWEEP_DEG = 270;
-
-function polar(cx: number, cy: number, r: number, deg: number) {
-  const rad = (deg * Math.PI) / 180;
-  return { x: round(cx + r * Math.cos(rad)), y: round(cy + r * Math.sin(rad)) };
-}
-
-function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number) {
-  const s = polar(cx, cy, r, startDeg);
-  const e = polar(cx, cy, r, endDeg);
-  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
-  return `M${s.x} ${s.y} A${r} ${r} 0 ${large} 1 ${e.x} ${e.y}`;
-}
+const MACRO_TILE = { amber: "orange", blue: "blue", teal: "mint", violet: "lilac", rose: "pink" } as const satisfies Record<MacroHue, TileHue>;
+const PILE = 10; // the tiles in a full stack
 
 function formatMacro(m: DeviceMacro, v: number): string {
   if (m.unit === "Hz" && v >= 1000) return `${(v / 1000).toFixed(1)} kHz`;
@@ -98,7 +77,8 @@ function formatMacro(m: DeviceMacro, v: number): string {
   return m.unit ? `${Math.round(v)} ${m.unit}` : String(Math.round(v));
 }
 
-function MacroDial({
+/** One setting as a stack of tiles you pull up and down. */
+function MacroPile({
   macro,
   value,
   disabled,
@@ -109,15 +89,10 @@ function MacroDial({
   disabled: boolean;
   onChange: (next: number) => void;
 }) {
-  const dragRef = useRef<{ startY: number; startVal: number } | null>(null);
+  const [held, setHeld] = useState(false);
   const ratio = Math.max(0, Math.min(1, (value - macro.min) / Math.max(1, macro.max - macro.min)));
-  const endDeg = START_DEG + ratio * SWEEP_DEG;
-  const cx = 24;
-  const cy = 24;
-  const r = 17;
-  const tip = polar(cx, cy, r - 4, endDeg);
-  const base = polar(cx, cy, 4, endDeg);
-  const tone = HUE[macro.hue];
+  /* Any value above the least shows at least one tile. */
+  const full = ratio > 0 ? Math.max(1, Math.round(ratio * PILE)) : 0;
   const step = macro.step ?? Math.max(1, Math.round((macro.max - macro.min) / 50));
 
   const clamp = (v: number) => {
@@ -125,26 +100,25 @@ function MacroDial({
     return Math.max(macro.min, Math.min(macro.max, snapped));
   };
 
+  /* The stack follows the finger: its top is where the pointer is. */
+  function pull(e: PointerEvent<HTMLDivElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    onChange(clamp(macro.min + ((box.bottom - e.clientY) / box.height) * (macro.max - macro.min)));
+  }
+
   function onPointerDown(e: PointerEvent<HTMLDivElement>) {
-    if (disabled) return;
+    if (disabled || e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    e.currentTarget.focus();
-    dragRef.current = { startY: e.clientY, startVal: value };
+    e.currentTarget.focus({ preventScroll: true });
+    setHeld(true);
+    pull(e);
   }
 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
-    if (disabled || !dragRef.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const dy = dragRef.current.startY - e.clientY;
-    const span = macro.max - macro.min;
-    onChange(clamp(dragRef.current.startVal + (dy / 120) * span));
+    if (held && !disabled) pull(e);
   }
 
-  function onPointerUp(e: PointerEvent<HTMLDivElement>) {
-    if (dragRef.current && e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    dragRef.current = null;
-  }
+  const letGo = () => setHeld(false);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (disabled) return;
@@ -161,20 +135,12 @@ function MacroDial({
   const shown = formatMacro(macro, value);
 
   return (
-    <div
-      className={
-        "flex min-w-0 flex-col items-center gap-2 transition-opacity duration-(--dur-instant) ease-matter " +
-        (disabled ? "opacity-50" : "")
-      }
-    >
-      <span className={"max-w-full truncate rounded-control px-1.5 py-0.5 text-caption font-title " + (disabled ? "bg-surface-3 text-fg-disabled" : tone.badge)}>
-        {macro.label}
-      </span>
-
+    <div className={"grid min-w-0 content-start gap-2 text-center " + (disabled ? "opacity-50" : "")}>
       <div
         role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={macro.label}
+        aria-orientation="vertical"
         aria-disabled={disabled || undefined}
         aria-valuemin={macro.min}
         aria-valuemax={macro.max}
@@ -182,36 +148,26 @@ function MacroDial({
         aria-valuetext={shown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+        onLostPointerCapture={letGo}
         onDoubleClick={() => !disabled && onChange(macro.defaultValue)}
         onKeyDown={onKeyDown}
         className={
-          "grid size-[3.125rem] touch-none select-none place-items-center rounded-control focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+          "flex touch-none flex-col-reverse gap-0.5 select-none focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
           (disabled ? "cursor-not-allowed" : "cursor-ns-resize")
         }
       >
-        {/* Cropped to the ring, which is 46px across at this size. */}
-        <svg width={50} height={50} viewBox="4 4 40 40" aria-hidden="true" className="block">
-          {/* Recessed dial face */}
-          <circle cx={cx} cy={cy} r={13} className="fill-tray stroke-line-strong" strokeWidth={0.8} />
-          {/* Background arc track */}
-          <path d={arcPath(cx, cy, r, START_DEG, START_DEG + SWEEP_DEG)} fill="none" strokeWidth={3.2} strokeLinecap="butt" className="stroke-line-strong" />
-          {/* Lit value arc */}
-          {ratio > 0.005 && (
-            <path
-              d={arcPath(cx, cy, r, START_DEG, endDeg)}
-              fill="none"
-              strokeWidth={3.2}
-              strokeLinecap="butt"
-              className={(disabled ? "stroke-fg-disabled" : tone.stroke) + " forced-colors:stroke-[Highlight]"}
-            />
-          )}
-          {/* Needle */}
-          <line x1={base.x} y1={base.y} x2={tip.x} y2={tip.y} strokeWidth={2} strokeLinecap="square" className="stroke-fg forced-colors:stroke-[CanvasText]" />
-        </svg>
+        {Array.from({ length: PILE }, (_, k) => (
+          <span key={k} className={"block h-4 bg-[var(--tile-off)] forced-colors:border " + (held && k === full - 1 ? "relative z-1 scale-x-110 scale-y-150" : "")}>
+            {k < full && <Tile hue={MACRO_TILE[macro.hue]} tone={toneAt(k * 3 + macro.label.length)} className="size-full forced-colors:bg-[Highlight]!" />}
+          </span>
+        ))}
       </div>
-
-      <span className="-mt-1.5 text-body font-title tabular-nums text-fg">{shown}</span>
+      <span className="min-w-0">
+        <span className="block text-small font-title tabular-nums text-fg [overflow-wrap:anywhere]">{shown}</span>
+        <span className="block truncate text-small text-fg-muted">{macro.label}</span>
+      </span>
     </div>
   );
 }
@@ -246,10 +202,10 @@ export function DeviceRack({
   return (
     <div
       data-body="rack"
-      className={"grid w-full min-w-0 overflow-hidden rounded-surface border border-line-strong bg-surface-1 forced-colors:border " + className}
+      className={"grid w-full min-w-0 overflow-hidden rounded-surface bg-surface-1 forced-colors:border " + className}
     >
       {/* Device title bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -288,11 +244,11 @@ export function DeviceRack({
                   aria-pressed={active}
                   onClick={() => applyPreset(i)}
                   className={
-                    "h-control-sm cursor-pointer rounded-control border px-2 text-caption font-title matter-press pointer-coarse:h-control-md " +
+                    "h-control-sm cursor-pointer rounded-control px-2.5 text-small font-title matter-press pointer-coarse:h-control-md " +
                     "focus-visible:outline-(length:--focus-width) forced-colors:border " +
                     (active
-                      ? "border-fg bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
-                      : "border-line bg-block text-fg-muted focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:border-line-strong hover:text-fg")
+                      ? "bg-fg text-canvas focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                      : "bg-block text-fg-muted focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-(--block-hover) hover:text-fg")
                   }
                 >
                   {p.name}
@@ -307,17 +263,11 @@ export function DeviceRack({
       <div
         role="group"
         aria-labelledby={headingId}
-        className={
-          "grid gap-y-4 px-3 pt-4 pb-3 " +
-          (macros.length <= 4
-            ? "grid-cols-2 sm:grid-cols-4"
-            : macros.length === 5
-              ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
-              : "grid-cols-2 sm:grid-cols-3 md:grid-cols-6")
-        }
+        style={{ ...ON_SCREEN, gridTemplateColumns: `repeat(${macros.length}, minmax(0, 1fr))` }}
+        className="grid gap-x-2 bg-[var(--tile-screen)] px-3 pt-5 pb-3 text-fg sm:gap-x-4 sm:px-5"
       >
         {macros.map((m) => (
-          <MacroDial
+          <MacroPile
             key={m.id}
             macro={m}
             value={values[m.id] ?? m.defaultValue}

@@ -57,7 +57,7 @@ import { ButtonFlatBody, CopyButtonFlatBody } from "@/worlds/flat/button";
 import { ButtonDeviceBody, CopyButtonDeviceBody } from "@/worlds/device/button";
 import { ButtonPlainBody } from "@/worlds/plain/button";
 import { ButtonMatteBody, CopyButtonMatteBody } from "@/worlds/matte/button";
-import { ButtonRackBody } from "@/worlds/rack/button";
+import { ButtonRackBody, SpinnerRackBody } from "@/worlds/rack/button";
 import { ButtonHeatBody } from "@/worlds/heat/button";
 import { CopyIcon } from "./icons";
 
@@ -293,13 +293,18 @@ export function Button({
   );
 }
 
-/** 16px spinner, 1.5px stroke, currentColor. The rotation is a loading signal, not decoration; under reduced motion the arc holds still and aria-busy says the rest. */
+/** 16px spinner, 1.5px stroke, currentColor; in Rack four small tiles that change places. The rotation is a loading signal, not decoration; under reduced motion the arc holds still and aria-busy says the rest. */
 export function Spinner({
   size = 16,
 }: {
   /** Width and height in px. */
   size?: number;
 }) {
+  const Body = byWorld(useMaterial(), { press: PressSpinner, rack: SpinnerRackBody });
+  return <Body size={size} />;
+}
+
+function PressSpinner({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className="animate-spin motion-reduce:animate-none" /* matter-allow: spinner */>
       <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" />

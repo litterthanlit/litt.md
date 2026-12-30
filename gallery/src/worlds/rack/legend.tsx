@@ -1,43 +1,21 @@
 /**
- * Legend, the Rack body (proposals/rack.md): a row of track names, each with its clip colour beside it.
+ * Legend, the Rack body (proposals/rack.md): a row of names, each with its tile beside it.
  *
- * - Each item is a toggle button with a small clip for a swatch: a 16 by 12px block in the series' hue's tint inside a 1px
- *   edge of its mark tone, then the name (small, --fg) and the reading (caption, tabular, --fg-subtle). Items touch, so
- *   no pointer lands between two (the hit area has no gap); a hover fills the ink at 8%, on the instant tier.
- * - A hidden series is its swatch as an empty outline (no tint, the edge in --fg-subtle) and its name in --fg-subtle, so only
- *   colour changes: the box never changes size and the weight stays put. aria-pressed says the state.
- * - With `lines` the swatch holds the chart's dash, drawn as a 2px line in the mark tone across the clip (never colour
- *   alone, WCAG 1.4.1); hidden, the same dashes in --fg-subtle.
+ * - Each item is a toggle button with a square tile for a swatch, in the series' hue, then the name (small, --fg) and the
+ *   reading (caption, tabular, --fg-subtle). Items touch, so no pointer lands between two (the hit area has no gap); a
+ *   hover fills the ink at 8%, on the instant tier.
+ * - A hidden series is an empty grey tile and its name in --fg-subtle, so only colour changes: the box never changes size
+ *   and the weight stays put. aria-pressed says the state.
+ * - With `lines` the tile holds the chart's dash in dark ink (never colour alone, WCAG 1.4.1).
  * - The last shown item cannot be hidden: aria-disabled, the hidden note, and it keeps its tab stop. Focus is the house
  *   ring, 2px out. Forced colors gives the swatch a real border and the hidden one a dashed border.
  */
 import type { LegendBodyProps, LegendHue } from "@/components/legend";
+import { DATA_TILE, tileFill } from "@/motion/tiles";
 
-/* A shown swatch: the hue's tint inside its mark edge. A hidden one is an empty outline. Literal classes, so Tailwind sees them. */
-const CLIP: Record<LegendHue, string> = {
-  blue: "bg-data-blue-tint border-data-blue",
-  amber: "bg-data-amber-tint border-data-amber",
-  teal: "bg-data-teal-tint border-data-teal",
-  violet: "bg-data-violet-tint border-data-violet",
-  rose: "bg-data-rose-tint border-data-rose",
-  sky: "bg-data-sky-tint border-data-sky",
-  bubblegum: "bg-data-bubblegum-tint border-data-bubblegum",
-  sun: "bg-data-sun-tint border-data-sun",
-};
-const EMPTY = "bg-transparent border-fg-subtle";
-const LINE: Record<LegendHue, string> = {
-  blue: "stroke-data-blue",
-  amber: "stroke-data-amber",
-  teal: "stroke-data-teal",
-  violet: "stroke-data-violet",
-  rose: "stroke-data-rose",
-  sky: "stroke-data-sky",
-  bubblegum: "stroke-data-bubblegum",
-  sun: "stroke-data-sun",
-};
 const DASH: Partial<Record<LegendHue, string>> = { teal: "5 2", violet: "2 2", rose: "6 2 2 2", sky: "8 2", bubblegum: "4 1 1 1 1 1", sun: "1 1" };
 
-/** Rack: a small clip beside each name, a hidden one an empty outline. */
+/** Rack: a tile beside each name, a hidden one an empty grey tile. */
 export function LegendRackBody({ label, items, lines, className, noteId, note, press, keyDown }: LegendBodyProps) {
   return (
     <div data-body="rack" role="group" aria-label={label} className={"flex flex-wrap " + className}>
@@ -64,14 +42,12 @@ export function LegendRackBody({ label, items, lines, className, noteId, note, p
           >
             <span
               aria-hidden="true"
-              className={
-                "relative h-3 w-4 shrink-0 rounded-control border transition-colors duration-(--dur-instant) ease-matter " +
-                (shown ? CLIP[hue] : EMPTY + " forced-colors:border-dashed")
-              }
+              className={"relative grid size-4 shrink-0 place-items-center forced-colors:border forced-color-adjust-none " + (shown ? "" : "bg-slot forced-colors:border-dashed")}
+              style={shown ? { backgroundColor: tileFill(...DATA_TILE[hue]) } : undefined}
             >
               {lines && DASH[hue] && (
-                <svg width={14} height={10} aria-hidden="true" focusable="false" className="absolute top-0 left-0">
-                  <line x1={0} x2={14} y1={5} y2={5} strokeWidth={2} strokeDasharray={DASH[hue]} className={shown ? LINE[hue] : "stroke-fg-subtle"} />
+                <svg width={14} height={10} aria-hidden="true" focusable="false" className="block">
+                  <line x1={0} x2={14} y1={5} y2={5} strokeWidth={2} strokeDasharray={DASH[hue]} className={shown ? "stroke-[var(--tile-ink)]" : "stroke-fg-subtle"} />
                 </svg>
               )}
             </span>

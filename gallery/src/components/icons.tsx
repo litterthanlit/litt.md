@@ -14,6 +14,8 @@
  * Decorative unless labelled: an icon-only button names itself with aria-label.
  */
 import { useId, type ReactNode, type SVGProps } from "react";
+import { byWorld, useMaterial } from "@/motion";
+import { StatusIconRackBody } from "@/worlds/rack/icons";
 
 type IconProps = SVGProps<SVGSVGElement> & {
   /** Width and height in pixels. The drawing scales from its 24-unit grid and the line scales with it. */
@@ -161,9 +163,15 @@ export type StepStatus = "pending" | "running" | "done" | "failed" | "skipped";
  * The status mark for steps and tool calls: an empty ring (pending), a ring half filled (running, never spinning or
  * pulsing), a dashed ring (skipped), and a filled disc with the check (done) or the x (failed) cut out. It takes the
  * text color, so the caller sets the tone (text-now-mark for running, text-done-mark for done, text-danger-mark for failed, --fg-subtle
- * for pending and skipped; each world decides how loud now and done are). Decorative: say the status in words beside it.
+ * for pending and skipped; each world decides how loud now and done are). Rack draws a square
+ * tile instead (worlds/rack/icons.tsx). Decorative: say the status in words beside it.
  */
-export function StatusIcon({ status, ...p }: IconProps & { status: StepStatus }) {
+export function StatusIcon(props: IconProps & { status: StepStatus }) {
+  const Body = byWorld(useMaterial(), { press: PressStatusIcon, rack: StatusIconRackBody });
+  return <Body {...props} />;
+}
+
+function PressStatusIcon({ status, ...p }: IconProps & { status: StepStatus }) {
   const mask = useId().replace(/[^\w-]/g, "");
   if (status === "done" || status === "failed")
     return (
