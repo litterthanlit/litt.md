@@ -24,6 +24,7 @@
  *   Device switches where it stands).
  */
 import { useEffect, useId, type ReactNode } from "react";
+import { useReducedMotion } from "motion/react";
 import type { ChartBodyProps, ChartFigureProps } from "@/components/chart";
 import { useSound } from "@/motion/sound";
 
@@ -58,6 +59,7 @@ export function ChartDeviceFigure({ value, several }: ChartFigureProps) {
 /** Device: a dot matrix on the body. */
 export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, traces, columns, ring, emphasis, active }: ChartBodyProps) {
   const { play } = useSound();
+  const still = useReducedMotion();
   const id = "dots" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const n = labels.length;
   const cols = Math.max(0, Math.floor(g.plotW / PITCH));
@@ -87,8 +89,8 @@ export function ChartDeviceBody({ kind, width, height, text, g, labels, bars, tr
       cy={g.base - (r + 0.5) * PITCH}
       r={DOT}
       opacity={opacity}
-      style={{ transform: `scale(${1 + SWELL * swell})`, transitionDelay: rise ? `${r * 6}ms` : undefined }}
-      className={MOVE + (rise ? " motion-reduce:delay-0! motion-safe:starting:opacity-0" : "")}
+      style={{ transform: `scale(${1 + SWELL * swell})`, transitionDelay: rise && !still ? `${r * 6}ms` : undefined }}
+      className={MOVE + (rise ? " motion-safe:starting:opacity-0" : "")}
     />
   );
 
