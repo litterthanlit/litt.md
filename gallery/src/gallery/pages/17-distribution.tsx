@@ -99,6 +99,8 @@ export default function DistributionPage() {
         code="BrowsersDemo"
         byWorld={{
           device: {
+            demo: <BrowsersDemo />,
+            code: "BrowsersDemo",
             caption:
               "The biggest share is named large above one bar. The parts are the ink at its own strengths, biggest first, and Other is last and the palest. Point at a part or its entry: it stands out of the bar and the large figure reads it.",
           },
