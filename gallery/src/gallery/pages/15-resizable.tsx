@@ -12,7 +12,10 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["drag"],
   summary:
-    "Panels side by side or stacked, with a hairline between each two that a person drags to give one more room. The line follows the pointer one to one, each panel stays between its smallest and largest size, and a double click puts the two back. The arrow keys move it too, and the layout can be kept for next time. In Device the line is a groove with a small key in it, whose line lights while you drag.",
+    "Panels side by side or stacked, with a hairline between each two that a person drags to give one more room. The line follows the pointer one to one, each panel stays between its smallest and largest size, and a double click puts the two back. The arrow keys move it too, and the layout can be kept for next time.",
+  summaryByWorld: {
+    device: "Panels side by side or stacked, with a hairline between each two that a person drags to give one more room. The line follows the pointer one to one, each panel stays between its smallest and largest size, and a double click puts the two back. The arrow keys move it too, and the layout can be kept for next time. The hairline is a groove with a small key in it, whose line lights while you drag.",
+  },
   tiers: ["instant"],
 };
 

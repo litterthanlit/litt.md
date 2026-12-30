@@ -159,7 +159,7 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
         <span className="flex min-w-[min(9rem,100%)] flex-1 items-center gap-3">
           <span aria-hidden="true" className={PLUS_KEY + PLUS_DOWN}>
             <PlusIcon className="shrink-0" />
-            <span data-part="light" className="absolute bottom-1 left-1/2 hidden h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] in-[[data-material=device]]:block forced-colors:bg-[Highlight]" />
+            {material === "device" && <span data-part="light" className="absolute bottom-1 left-1/2 h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]" />}
           </span>
           <input
             ref={field}

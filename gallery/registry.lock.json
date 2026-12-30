@@ -16,7 +16,7 @@
     },
     "add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "agent": {
       "version": "2027.03.19",
@@ -128,7 +128,7 @@
     },
     "code-input": {
       "version": "2027.03.25",
-      "hash": "e9d6d0441e857a9c"
+      "hash": "e85f9192d48f43b9"
     },
     "cohort-grid": {
       "version": "2027.03.25",
@@ -140,11 +140,11 @@
     },
     "color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "combobox": {
       "version": "2027.03.25",
-      "hash": "4e3cc10206f2c391"
+      "hash": "82538d16a0c62cb7"
     },
     "command-menu": {
       "version": "2027.03.25",
@@ -236,7 +236,7 @@
     },
     "device-add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "device-agent": {
       "version": "2027.03.19",
@@ -332,7 +332,7 @@
     },
     "device-code-input": {
       "version": "2027.03.25",
-      "hash": "09b6018cc2ae9e2d"
+      "hash": "d6b9109ea12345bb"
     },
     "device-cohort-grid": {
       "version": "2027.03.25",
@@ -344,11 +344,11 @@
     },
     "device-color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "device-combobox": {
       "version": "2027.03.25",
-      "hash": "334ddf0fc16f1268"
+      "hash": "076bedf90963d87d"
     },
     "device-command-menu": {
       "version": "2027.03.25",
@@ -756,7 +756,7 @@
     },
     "flat-add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "flat-agent": {
       "version": "2027.03.19",
@@ -864,11 +864,11 @@
     },
     "flat-color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "flat-combobox": {
       "version": "2027.03.25",
-      "hash": "5eef7b1db7cfa9bc"
+      "hash": "99895f7422ac0114"
     },
     "flat-command-menu": {
       "version": "2027.03.25",
@@ -1276,7 +1276,7 @@
     },
     "heat-add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "heat-agent": {
       "version": "2027.03.19",
@@ -1372,11 +1372,11 @@
     },
     "heat-color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "heat-combobox": {
       "version": "2027.03.25",
-      "hash": "d5f8c3df97748d39"
+      "hash": "f999b51bb123c43e"
     },
     "heat-command-menu": {
       "version": "2027.03.25",
@@ -1784,7 +1784,7 @@
     },
     "matte-add-row": {
       "version": "2027.03.25",
-      "hash": "1af7c79ea14f1e35"
+      "hash": "e0954fffadf9be46"
     },
     "matte-agent": {
       "version": "2027.03.19",
@@ -1876,11 +1876,11 @@
     },
     "matte-color-picker": {
       "version": "2027.03.25",
-      "hash": "13738534e2be4cf3"
+      "hash": "a37e81c557084f1b"
     },
     "matte-combobox": {
       "version": "2027.03.25",
-      "hash": "c24bf61930a91bc3"
+      "hash": "1f100e96b17bef38"
     },
     "matte-command-menu": {
       "version": "2027.03.21",
@@ -2276,7 +2276,7 @@
     },
     "plain-add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "plain-agent": {
       "version": "2027.03.19",
@@ -2368,11 +2368,11 @@
     },
     "plain-color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "plain-combobox": {
       "version": "2027.03.25",
-      "hash": "dc702ae713511204"
+      "hash": "618f3c1090b77956"
     },
     "plain-command-menu": {
       "version": "2027.03.25",
@@ -2724,7 +2724,7 @@
     },
     "press-add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "press-agent": {
       "version": "2027.03.19",
@@ -2820,11 +2820,11 @@
     },
     "press-color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "press-combobox": {
       "version": "2027.03.25",
-      "hash": "334ddf0fc16f1268"
+      "hash": "076bedf90963d87d"
     },
     "press-command-menu": {
       "version": "2027.03.25",
@@ -3200,7 +3200,7 @@
     },
     "rack-add-row": {
       "version": "2027.03.25",
-      "hash": "67e37a2732d9b15a"
+      "hash": "c20b79099a11539e"
     },
     "rack-agent": {
       "version": "2027.03.19",
@@ -3296,11 +3296,11 @@
     },
     "rack-color-picker": {
       "version": "2027.03.25",
-      "hash": "8791b5a922da1af4"
+      "hash": "868dbf141d4f3305"
     },
     "rack-combobox": {
       "version": "2027.03.25",
-      "hash": "334ddf0fc16f1268"
+      "hash": "076bedf90963d87d"
     },
     "rack-command-menu": {
       "version": "2027.03.25",

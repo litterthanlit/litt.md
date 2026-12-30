@@ -639,7 +639,7 @@ export function Combobox<Multiple extends boolean = false>({
             >
               <span className={DEVICE_KEY}>
                 <ChevronDownIcon />
-                {open && <span data-part="light" className={DEVICE_LIGHT} />}
+                {open && material === "device" && <span data-part="light" className={DEVICE_LIGHT} />}
               </span>
             </button>
 

@@ -163,7 +163,7 @@ const HANDLE_FOCUS = "outline-2 outline-solid outline-focus";
 /* Device: the hue runs in a groove cut for it and its handle is a small cap with a grip line; a swatch is a small key,
    and the chosen one stays down with an ink bar under it. */
 const DEVICE_SLOT =
-  "absolute inset-x-0 top-1/2 hidden h-4 -translate-y-1/2 rounded-pill bg-tray shadow-(--tray-shade) in-[[data-material=device]]:block forced-colors:border";
+  "absolute inset-x-0 top-1/2 h-4 -translate-y-1/2 rounded-pill bg-tray shadow-(--tray-shade) forced-colors:border";
 const DEVICE_STRIP = " in-[[data-material=device]]:inset-x-1 in-[[data-material=device]]:h-2 in-[[data-material=device]]:rounded-pill";
 const HUE_CAP =
   "in-[[data-material=device]]:h-6 in-[[data-material=device]]:w-3.5 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:border-0 " +
@@ -250,6 +250,7 @@ type PanelProps = {
 };
 
 function Panel({ label, value: chosen, onPick, swatches, className = "" }: PanelProps) {
+  const device = useMaterial() === "device";
   const id = useId().replace(/[^\w-]/g, "");
   const value = chosen ?? START;
 
@@ -420,7 +421,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         onPointerCancel={release}
         onLostPointerCapture={release}
       >
-        <span aria-hidden="true" data-part="slot" className={DEVICE_SLOT} />
+        {device && <span aria-hidden="true" data-part="slot" className={DEVICE_SLOT} />}
         <span
           aria-hidden="true"
           className={"absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-control forced-color-adjust-none" + DEVICE_STRIP}
@@ -443,7 +444,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         />
         <span
           aria-hidden="true"
-          data-part="cap"
+          data-part={device ? "cap" : undefined}
           className={HANDLE + HUE_CAP + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
           style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: pure, borderColor: WHITE }}
         />

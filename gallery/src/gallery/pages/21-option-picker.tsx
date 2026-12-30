@@ -13,7 +13,10 @@ export const meta: PageMeta = {
   group: "Commerce",
   verbs: ["select"],
   summary:
-    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colors are round swatches, and a value that is sold out stays pickable with a line across it. In Device a sold-out segment has no key: it lies flat, its word struck through.",
+    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colors are round swatches, and a value that is sold out stays pickable with a line across it.",
+  summaryByWorld: {
+    device: "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colors are round swatches, and a value that is sold out stays pickable with a line across it. A sold-out segment has no key: it lies flat, its word struck through.",
+  },
   tiers: ["instant"],
 };
 

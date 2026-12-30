@@ -65,7 +65,7 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
       data-body="device"
       data-part="well"
       className={
-        "relative w-full rounded-control p-0.75 pb-3.25 forced-colors:border " +
+        "relative w-full rounded-control p-0.5 pb-3 forced-colors:border " +
         (disabled ? "shadow-[inset_0_0_0_1px_var(--line-strong)]" : "bg-tray shadow-(--tray-shade)") +
         (focused && !disabled ? " outline-(length:--focus-width) outline-offset-(--focus-gap) outline-solid outline-focus" : "")
       }
@@ -103,8 +103,8 @@ export function CodeInputDeviceBody({ length, code, at, focused, disabled, error
       {!disabled && !verified && !busy && !error && (
         <span
           data-part="light"
-          className={"absolute bottom-1 left-0.75 flex justify-center transition-[translate,opacity] duration-(--dur-responsive) ease-responsive " + (focused ? "opacity-100" : "opacity-0")}
-          style={{ width: `calc((100% - 6px - ${(length - 1) * 4}px) / ${length})`, translate: `calc(${at} * (100% + 4px))` }}
+          className={"absolute bottom-1 left-0.5 flex justify-center transition-[translate,opacity] duration-(--dur-responsive) ease-responsive " + (focused ? "opacity-100" : "opacity-0")}
+          style={{ width: `calc((100% - 4px - ${(length - 1) * 4}px) / ${length})`, translate: `calc(${at} * (100% + 4px))` }}
         >
           <span className={lamp + orange + " w-2/5"} />
         </span>

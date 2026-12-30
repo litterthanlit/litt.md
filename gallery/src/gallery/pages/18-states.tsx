@@ -15,7 +15,10 @@ export const meta: PageMeta = {
   order: 8.01, group: "Feedback",
   verbs: ["watch"],
   summary:
-    "What a view says when it has nothing yet, is waiting or has failed. Empty offers one action, a skeleton keeps the content's exact size, and an error says how to retry. The states are still, but for Device's light over the dots while something loads.",
+    "What a view says when it has nothing yet, is waiting or has failed. Empty offers one action, a skeleton keeps the content's exact size, and an error says how to retry. The states are static, so only the list's own entrance and the retry button move.",
+  summaryByWorld: {
+    device: "What a view says when it has nothing yet, is waiting or has failed. Empty offers one action, a skeleton keeps the content's exact size, and an error says how to retry. The states are still, but for the light over the dots while something loads.",
+  },
   tiers: ["instant", "expressive"],
 };
 
@@ -62,11 +65,20 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
     "Remove the Loading group when the content arrives. Focus is not moved, so keep it where it was.",
     "ErrorState is a role=\"alert\", so it is announced as soon as it appears. Pass role=\"status\" when the news is not urgent. The icon is hidden from screen readers, and the words say it failed, so color is never the message.",
     "Empty is not announced by itself. When it appears in answer to a filter or a search, pass role=\"status\", as ProjectsEmpty does.",
-    "The text reaches 4.5:1 on its panel, or in Device on the body, in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
+    "The text reaches 4.5:1 on the surface-2 panel in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
     "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
-    "Nothing in these components moves, except Device's light over a loading skeleton, which reduced motion removes.",
+    "Nothing in these components moves, so there is nothing to reduce under reduced motion.",
   ],
   a11yByWorld: {
+    device: [
+      "Loading is a role=\"status\" whose only text is its label, so a screen reader says \"Loading projects\" once and not a row of empty boxes. Skeleton blocks are hidden from screen readers.",
+      "Remove the Loading group when the content arrives. Focus is not moved, so keep it where it was.",
+      "ErrorState is a role=\"alert\", so it is announced as soon as it appears. Pass role=\"status\" when the news is not urgent. The icon is hidden from screen readers, and the words say it failed, so color is never the message.",
+      "Empty is not announced by itself. When it appears in answer to a filter or a search, pass role=\"status\", as ProjectsEmpty does.",
+      "The text reaches 4.5:1 on the body in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
+      "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
+      "Nothing in these components moves, except the light over a loading skeleton, which reduced motion removes.",
+    ],
     flat: [
       "Loading is a role=\"status\" whose only text is its label, so a screen reader says \"Loading projects\" once and not a row of empty boxes. Skeleton blocks are hidden from screen readers.",
       "Remove the Loading group when the content arrives. Focus is not moved, so keep it where it was.",
