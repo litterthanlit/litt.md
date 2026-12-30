@@ -16,7 +16,7 @@ export const meta: PageMeta = {
   summary:
     "How far along work is that is happening now, such as an upload or an import: the reading on the label's line in ink, in tabular figures, and one thin bar under it. With no number yet the bar moves and the label says what is happening. At the end it says Done in words and the row goes; it never rests at 100%.",
   summaryByWorld: {
-    device: "One thin tape cut into the body: the done part in the ink and a red head at its leading edge, with the label and the value in words above. With no value yet the head waits, grey, at the start. For the one piece of work a screen is about, `large` draws two tape reels instead, the supply emptying and the take-up filling.",
+    device: "One thin tape cut into the body: the done part in the ink and a red head at its leading edge, with the label and the value in words above. With no value yet a short run of tape travels the slot and back. For the one piece of work a screen is about, `large` draws two tape reels instead, the supply emptying and the take-up filling.",
   },
   tiers: ["instant", "responsive"],
 };

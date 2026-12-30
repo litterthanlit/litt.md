@@ -164,6 +164,8 @@ export type CalmCrewSkin = {
 function CalmMark({ state, world, now }: { state: CrewState; world?: string; now?: string }) {
   const cls = "shrink-0 forced-colors:text-[CanvasText] ";
   /* Press marks a crew as it marks a plan's steps: the same green disc and blue half. */
+  if (world === "device" && (state === "done" || state === "failed"))
+    return <StatusIcon status={state} size={14} aria-hidden="true" className={cls + (state === "done" ? "text-done-mark" : "text-danger-mark")} />;
   if (world === "press" && (state === "done" || state === "working"))
     return <StatusIcon status={state === "done" ? "done" : "running"} size={14} aria-hidden="true" className={cls + (state === "done" ? "text-done-mark" : "text-now-mark")} />;
   if (state === "done") return <CheckCircleIcon size={14} aria-hidden="true" className={cls + "text-success-mark"} />;

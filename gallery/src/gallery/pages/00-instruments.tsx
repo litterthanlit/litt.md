@@ -243,7 +243,7 @@ export default function InstrumentsPage() {
                             {needsWorldScope ? (
                               <div
                                 {...lookAttributes({ accent: "world", material: world }, dark)}
-                                className={"min-w-0" + (world === "press" || world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "")}
+                                className={"min-w-0" + (world === "press" ? " [--radius-control:4px] [--radius-surface:8px]" : "")}
                               >
                                 <MaterialProvider material={world}>{tile}</MaterialProvider>
                               </div>

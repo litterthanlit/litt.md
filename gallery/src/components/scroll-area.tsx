@@ -5,6 +5,7 @@
  *
  * - Thumb: 6px at the control radius, fg 24%, fg 40% while its strip is hovered or dragged (instant tier, color
  *   only). It sits on a transparent track with 2px of inset, so the hit area is 10px, and it overlays the content.
+ * - Device (worlds/device/scroll-area.tsx): the thumb is a small cap in a groove, with a line that lights while dragged.
  * - When it shows: while the area scrolls, or while a mouse is over it, then it fades out on the instant tier
  *   after a short pause. On coarse pointers there is no hover, so it shows only while scrolling. Nothing shows
  *   or fades before a person has touched, scrolled, hovered or focused the area: a log that starts at its end
@@ -22,6 +23,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { scrollAreaPlainThumb } from "@/worlds/plain/scroll-area";
+import { DEVICE_SCROLL_BAR, DEVICE_SCROLL_THUMB, ScrollGripDeviceBody } from "@/worlds/device/scroll-area";
 
 /** How long the thumb stays after the last scroll, or after the pointer leaves (an interaction delay, not animation). */
 const HIDE_DELAY = 600; // ms
@@ -56,7 +58,9 @@ export type ScrollAreaProps = {
 export function ScrollArea({ label, orientation = "vertical", className = "", viewportRef, children }: ScrollAreaProps) {
   const { coarse } = useDevice();
   const material = useMaterial();
-  const thumb = byWorld(material, { press: THUMB, plain: scrollAreaPlainThumb });
+  const thumb = byWorld(material, { press: THUMB, plain: scrollAreaPlainThumb, device: DEVICE_SCROLL_THUMB });
+  const groove = byWorld(material, { press: "", device: " " + DEVICE_SCROLL_BAR });
+  const Grip = byWorld<((props: { axis: "x" | "y" }) => ReactNode) | null>(material, { press: null, device: ScrollGripDeviceBody });
   const y = orientation !== "horizontal";
   const x = orientation !== "vertical";
 
@@ -145,7 +149,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
   const shown = hover || scrolling;
   const scrolls = edges.scrollsX || edges.scrollsY;
   const bar = (on: boolean) =>
-    "group/bar flex touch-none select-none p-0.5 " + (armed ? FADE : "") + (on ? "opacity-100" : "pointer-events-none opacity-0");
+    "group/bar flex touch-none select-none p-0.5 " + (armed ? FADE : "") + (on ? "opacity-100" : "pointer-events-none opacity-0") + groove;
   const line = (on: boolean) => "pointer-events-none absolute " + (armed ? TINT : "") + (on ? "bg-line in-[[data-material=flat],[data-material=matte]]:bg-transparent" : "bg-transparent");
 
   return (
@@ -182,7 +186,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
           <span aria-hidden="true" className={line(edges.top) + " inset-x-0 top-0 h-px"} />
           <span aria-hidden="true" className={line(edges.bottom) + " inset-x-0 bottom-0 h-px"} />
           <ScrollAreaPrimitive.Scrollbar orientation="vertical" className={bar(shown && edges.scrollsY) + " w-2.5"}>
-            <ScrollAreaPrimitive.Thumb className={thumb} />
+            <ScrollAreaPrimitive.Thumb className={thumb}>{Grip && <Grip axis="y" />}</ScrollAreaPrimitive.Thumb>
           </ScrollAreaPrimitive.Scrollbar>
         </>
       )}
@@ -191,7 +195,7 @@ export function ScrollArea({ label, orientation = "vertical", className = "", vi
           <span aria-hidden="true" className={line(edges.left) + " inset-y-0 left-0 w-px"} />
           <span aria-hidden="true" className={line(edges.right) + " inset-y-0 right-0 w-px"} />
           <ScrollAreaPrimitive.Scrollbar orientation="horizontal" className={bar(shown && edges.scrollsX) + " h-2.5 flex-col"}>
-            <ScrollAreaPrimitive.Thumb className={thumb} />
+            <ScrollAreaPrimitive.Thumb className={thumb}>{Grip && <Grip axis="x" />}</ScrollAreaPrimitive.Thumb>
           </ScrollAreaPrimitive.Scrollbar>
         </>
       )}

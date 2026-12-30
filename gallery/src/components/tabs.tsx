@@ -25,8 +25,8 @@
  *     the chosen tab stands forward in the plate's own face, lit on its top edge and open at its foot, so it and the panel
  *     are one lit surface; the others sit lower in --tray, seated, a shade darker. A tab under the hand sinks
  *     --press-depth (--block-press).
- *   - Flat's grey words over one 2px rule is worlds/flat/tabs.tsx; Device's engraved legends with a lamp under the current
- *     one is worlds/device/tabs.tsx. Only Press's and Flat's faces glide.
+ *   - Flat's grey words over one 2px rule is worlds/flat/tabs.tsx; Device's engraved legends over one groove, with a pointer
+ *     that slides along it, is worlds/device/tabs.tsx. Press's and Flat's faces and Device's pointer glide.
  *   - Rack's square keys (worlds/rack/tabs.tsx): a strip of outlined keys over a rule, the chosen key lit in the ink;
  *     nothing glides.
  * - Touch: there is no hover, so on a coarse pointer a tab that is held down fills and takes the --fg text (PRESS, color

@@ -6,6 +6,7 @@
  *   actions.
  * - Actions are ghost Buttons, quiet words. A destructive one is a danger Button, which the bar lays flat: red words
  *   and no fill. Clear is a ghost icon button. Never an accent fill: the view's one primary action is elsewhere.
+ * - Device: the actions are its keys, standing on the plate, the destructive one with red words. Clear stays flat.
  * - It is a box because it floats: the world's own floating surface (matter-glass), frosted in Depth and the ringed
  *   paper in Matte.
  * - It shows while `count` is above zero. Place it after the list, inside the same scrolling area: it sticks 16px above
@@ -20,7 +21,7 @@
  * - Accessibility: role="toolbar" named for what it acts on, and a polite status that says it has appeared ("Three
  *   pictures selected. Actions below."), then each new count, then "Selection cleared.".
  */
-import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
@@ -128,6 +129,11 @@ function Bar({
   const travel = useTravel();
   const matte = useMaterial() === "matte";
   const present = useIsPresent();
+  /* Device's actions are keys on the plate, not words (the danger one is already its own). */
+  const device = useMaterial() === "device";
+  const actions = device
+    ? Children.map(children, (child) => (isValidElement<{ variant?: string }>(child) && child.props.variant === "ghost" ? cloneElement(child, { variant: "secondary" }) : child))
+    : children;
   const bar = useRef<HTMLDivElement>(null);
   /* Where focus came from, to give it back if the bar goes while focus is inside it. */
   const cameFrom = useRef<HTMLElement | null>(null);
@@ -187,7 +193,7 @@ function Bar({
         "matter-glass pointer-events-auto flex w-fit max-w-full min-w-[min(25rem,100%)] flex-wrap items-center gap-x-2 rounded-surface py-1.5 pr-1.5 pl-4 [--glass-shadow:var(--shadow-float)] " +
         NARROW +
         " " +
-        WORDS
+        (device ? "gap-x-5! gap-y-2 py-2! pr-2! @max-[26rem]:[&>div]:ms-0! forced-colors:border" : WORDS)
       }
       custom={atOnce}
       variants={{
@@ -202,8 +208,8 @@ function Bar({
       <span data-count="" className="me-auto min-w-0 text-small font-title text-fg tabular-nums">
         {matte ? <Roll id={phrase}>{phrase}</Roll> : phrase}
       </span>
-      <div data-hook="action-bar-actions" className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0">
-        {children}
+      <div data-hook="action-bar-actions" className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0 in-[[data-material=device]]:gap-2!">
+        {actions}
         <Button variant="ghost" icon={<XIcon />} aria-label="Clear selection" onClick={onClear} />
       </div>
     </motion.div>

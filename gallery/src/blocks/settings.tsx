@@ -265,7 +265,7 @@ function SettingsForm() {
   return (
     <div className="@container grid w-full max-w-md grid-cols-[minmax(0,1fr)] gap-8">
       <header className="grid gap-1">
-        <Heading level={1} className="text-h1 text-fg">Settings</Heading>
+        <Heading level={1} className="text-h1 text-fg in-[[data-material=device]]:text-figure in-[[data-material=device]]:leading-tight">Settings</Heading>
         <p className="text-body text-fg-muted">Your profile, your email and how {STUDIO} looks to you.</p>
       </header>
 

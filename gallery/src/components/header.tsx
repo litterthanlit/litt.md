@@ -11,6 +11,7 @@
  *   block (--block, --block-lift) in fg, as a switch's block and a selected segment are, and
  *   aria-current="page". It keeps that look under the pointer. There is no dot. In the menu the current page
  *   carries a check in the icon cell, like a picked option.
+ *   Under Device the current link is not raised but latched down, with a short ink bar under its word.
  * - Responsive by container, not viewport. The bar asks how wide it is (a CSS container
  *   query), so it behaves the same as a full-bleed header on a page and inside a frame,
  *   and it needs no JavaScript or hydration to pick a layout. Below navFrom the links are
@@ -89,8 +90,13 @@ const link =
   "relative flex h-control-sm items-center rounded-control px-control-pad-sm text-small in-[[data-material=flat],[data-material=matte]]:text-fg-muted whitespace-nowrap select-none " +
   "[-webkit-tap-highlight-color:transparent] transition-[background-color,color] duration-(--dur-instant) ease-matter " +
   "pointer-coarse:h-control-md focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
-/* The current page is raised (R3); the others fill on hover, and on a press on touch. */
-const current = "bg-block text-fg shadow-(--block-lift) forced-colors:border";
+/* The current page is raised (R3); the others fill on hover, and on a press on touch. Device's stays latched down with a
+   bar under its word, as the chosen key of any row does. */
+const current =
+  "bg-block text-fg shadow-(--block-lift) forced-colors:border " +
+  "in-[[data-material=device]]:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] in-[[data-material=device]]:shadow-(--block-press) " +
+  "in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:bottom-1 in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:h-0.5 in-[[data-material=device]]:after:w-3.5 " +
+  "in-[[data-material=device]]:after:-translate-x-1/2 in-[[data-material=device]]:after:rounded-pill in-[[data-material=device]]:after:bg-fg in-[[data-material=device]]:forced-colors:after:bg-[Highlight]";
 const other =
   "text-fg-subtle hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
   "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg";

@@ -12,7 +12,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AgentWorkspaceProps } from "@/blocks/agent-workspace";
 import { Button } from "@/components/button";
 import { Composer, ModelPicker } from "@/components/composer";
-import { ChevronRightIcon, StatusDot, type StatusTone } from "@/components/icons";
+import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icons";
 import { ClaudeLogo, OpenAILogo } from "@/components/model-logos";
 import { inWords, sentence } from "@/motion/words";
 import { DEVICE_PLATE } from "@/worlds/device/composer";
@@ -28,7 +28,7 @@ const JOBS: Job[] = [
 
 const CHANGES = ["Payment is on one page instead of three.", "Phones get Apple Pay above the card form.", "Tax is in the total before anyone pays."];
 
-const LIGHT: Record<JobState, StatusTone> = { running: "info", done: "success", pending: "neutral" };
+const MARK: Record<JobState, { is: StepStatus; tone: string }> = { running: { is: "running", tone: "text-now-mark" }, done: { is: "done", tone: "text-done-mark" }, pending: { is: "pending", tone: "text-fg-subtle" } };
 const SAID: Record<JobState, string> = { running: "working", done: "done", pending: "waiting" };
 const MODELS = [
   { name: "Claude Opus 5.6", short: "Opus 5.6", note: "Hard work", logo: <ClaudeLogo />, thinking: ["Low", "Medium", "High"] },
@@ -120,9 +120,9 @@ export function AgentWorkspaceDeviceBody({ headingAs: Heading = "h2", topActions
                   aria-expanded={shown}
                   aria-controls={shown ? `${id}-${job.id}` : undefined}
                   onClick={() => setOpen(shown ? null : job.id)}
-                  className={"group matter-press grid min-h-13 w-full cursor-pointer grid-cols-[0.5rem_minmax(0,1fr)_min(1rem,5vw)] items-start gap-x-[min(0.875rem,4.5vw)] rounded-control px-[min(1.125rem,6vw)] py-1.5 text-left " + RING}
+                  className={"group matter-press grid min-h-13 w-full cursor-pointer grid-cols-[1rem_minmax(0,1fr)_min(1rem,5vw)] items-start gap-x-[min(0.875rem,4.5vw)] rounded-control px-[min(1.125rem,6vw)] py-1.5 text-left " + RING}
                 >
-                  <StatusDot tone={LIGHT[job.state]} className="mt-1.5" />
+                  <StatusIcon status={MARK[job.state].is} className={"mt-0.5 shrink-0 " + MARK[job.state].tone} />
                   <span className="min-w-0 text-body wrap-anywhere">
                     {job.title}
                     <span className="sr-only">, {SAID[job.state]}, </span>

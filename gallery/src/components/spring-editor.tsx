@@ -107,6 +107,18 @@ function describe(spring: Spring) {
 
 /* ----------------------------------------------------------------- styles */
 
+/* Device: the floor is a matrix of dots that swell round a cap while it is held, and the held cap lights: a hand is on
+   it. Two masked layers of bigger dots, one close and one wider, so nothing is measured and nothing animates. */
+const DOTS = "pointer-events-none absolute inset-0 bg-size-[16px_16px] forced-colors:hidden ";
+const REST_DOTS = DOTS + "bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_16%,transparent)_1px,transparent_1.5px)]";
+const SWELLS = [
+  { dot: "bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_55%,transparent)_1.5px,transparent_2px)]", reach: 56 },
+  { dot: "bg-[radial-gradient(circle,var(--fg)_2.5px,transparent_3px)]", reach: 30 },
+];
+const HAND_LIGHT = "absolute inset-1.5 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:hidden";
+const swellsAt = (x: string, y: string) =>
+  SWELLS.map((s) => <span key={s.reach} aria-hidden="true" className={DOTS + s.dot} style={{ maskImage: `radial-gradient(circle ${s.reach}px at ${x} ${y}, black 40%, transparent)` }} />);
+
 const well = "relative w-full touch-none select-none overflow-hidden rounded-surface forced-colors:border ";
 const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none";
 const wellOff = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
@@ -351,6 +363,9 @@ export function SpringEditor({
             />
           )}
 
+          {material === "device" && !disabled && <span aria-hidden="true" className={REST_DOTS} />}
+          {material === "device" && !disabled && dragging && swellsAt(along(fx), along(1 - fy))}
+
           {/* The floor: a baseline, the target, the curve. Static chrome, stretched to the inset box. */}
           <svg
             aria-hidden="true"
@@ -418,7 +433,9 @@ export function SpringEditor({
             aria-hidden="true"
             className={thumb + (disabled ? thumbOff : dragging ? thumbHeld : thumbUp) + (keys ? " outline-2 outline-offset-2 outline-focus" : "")}
             style={{ left: along(fx), top: along(1 - fy) }}
-          />
+          >
+            {material === "device" && dragging && <span data-part="light" className={HAND_LIGHT} />}
+          </span>
         </div>
       </div>
 

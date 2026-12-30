@@ -18,6 +18,7 @@
  *   Tabs), and keep the group for wider screens.
  * - Accessibility: each handle is a separator with aria-valuenow (the size of the panel before it), aria-valuemin,
  *   aria-valuemax and aria-controls pointing at that panel, named by `label` ("Resize the file tree").
+ * - Device (worlds/device/resizable.tsx): the handle is a groove with a small key in it, whose line lights while dragged.
  * - Flat: no hairline; the handle is a small grey grip pill that darkens on hover and drag.
  * - Rack: when the side-by-side divider you move lines up with another one in the outermost group (two splits stacked
  *   one above the other), an ink hairline runs the group's full height there, and the handle's value says "lined up".
@@ -38,7 +39,8 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useMaterial } from "@/motion";
+import { byWorld, useMaterial } from "@/motion";
+import { DEVICE_DIVIDER, DEVICE_DIVIDER_ACROSS, DEVICE_DIVIDER_STACKED, ResizableGripDeviceBody } from "@/worlds/device/resizable";
 import { HAIRLINE, lineUp } from "@/motion/hand";
 
 type Direction = "horizontal" | "vertical";
@@ -269,6 +271,12 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
   const line = useContext(LineContext);
   const self = useId();
   const own = useRef<HTMLDivElement>(null);
+  const material = useMaterial();
+  const Grip = byWorld<((props: { horizontal: boolean; dragging: boolean }) => ReactNode) | null>(material, { press: null, device: ResizableGripDeviceBody });
+  const dress = byWorld(material, {
+    press: "",
+    device: DEVICE_DIVIDER + " " + (direction === "horizontal" ? DEVICE_DIVIDER_ACROSS : DEVICE_DIVIDER_STACKED),
+  });
   const mine = horizontal && line?.moved === self;
   /* Measured after every render, since a move renders this handle's group. */
   useLayoutEffect(() => {
@@ -368,8 +376,11 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
         horizontal
           ? "w-px in-[[data-material=flat],[data-material=matte]]:after:h-8 in-[[data-material=flat],[data-material=matte]]:after:w-1 cursor-col-resize self-stretch before:inset-y-0 before:-inset-x-3 pointer-coarse:before:-inset-x-5"
           : "h-px in-[[data-material=flat],[data-material=matte]]:after:h-1 in-[[data-material=flat],[data-material=matte]]:after:w-8 cursor-row-resize self-stretch before:inset-x-0 before:-inset-y-3 pointer-coarse:before:-inset-y-5",
+        dress,
         className,
       ].join(" ")}
-    />
+    >
+      {Grip && <Grip horizontal={horizontal} dragging={dragging} />}
+    </div>
   );
 }

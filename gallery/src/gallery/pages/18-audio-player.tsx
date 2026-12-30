@@ -14,6 +14,9 @@ export const meta: PageMeta = {
   worlds: ["flat", "device"],
   summary:
     "A compact audio player on one line of white Depth paper: a flat Play/Pause glyph, the track title with its quiet subtitle, and the time left. The card is the bar: a faint blue fill sweeps across it as it plays with a blue line along its bottom edge. Pass any audio URL or drive it from your own player. Device draws the same player as a frameless deck where the waveform is the scrubber, with a Play key and a timecode.",
+  summaryByWorld: {
+    device: "An audio player as a frameless deck: the waveform is the scrubber and swells where the sound is, passed bars turn ink, and the Play key stays down with its light while the clip plays. A timecode reads beside it. Pass any audio URL or drive it from your own player.",
+  },
   tiers: ["instant", "responsive"],
   mechanism:
     "Nothing moves on load. Pressing Play swaps the glyph on Depth's responsive spring and the card's own fill and bottom line advance with the clock; dragging or clicking anywhere on the card scrubs 1:1 with pointer capture, and pressing the glyph shrinks it to 0.96. Under reduced motion every change lands at once.",
@@ -91,7 +94,7 @@ export default function AudioPlayerPage() {
             demo: <TakeDemo />,
             title: "Scrub the waveform",
             code: "TakeDemo",
-            caption: "Drag anywhere along the waveform to move the red playhead, or press Play. The waveform is the scrubber; the time reads beside it.",
+            caption: "Press Play: the key stays down with its light and the wave swells where the sound is. Drag anywhere along the waveform to move.",
           },
         }}
       >

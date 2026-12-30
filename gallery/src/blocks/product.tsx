@@ -210,7 +210,7 @@ function ProductSpread({ product = PRODUCT }: { product?: Product }) {
         <div className="grid content-start gap-8 @min-[40rem]:sticky @min-[40rem]:top-8 @min-[40rem]:self-start">
           <header className="grid gap-1">
             {product.vendor && <p className="text-caption font-normal text-fg-subtle">{product.vendor}</p>}
-            <Heading level={1} className="text-h1 text-fg">{product.title}</Heading>
+            <Heading level={1} className="text-h1 text-fg in-[[data-material=device]]:text-figure in-[[data-material=device]]:leading-tight">{product.title}</Heading>
             {variant && <Price price={variant.price} compareAt={variant.compareAt} saving className="text-body" />}
           </header>
 

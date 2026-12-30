@@ -147,6 +147,8 @@ function Row({
   const value = fun && grow.moving ? format(Math.round(grow.shown)) : shown;
   const press = () => onSelect?.(item, index);
   const rail = byWorld<{ track: string; fill: string; end: string } | null>(useMaterial(), { press: null, rack: barListRackRail });
+  const material = useMaterial();
+  const dotted = byWorld(material, { press: false, device: true });
   const cells = (
     <>
       {item.lead != null && (
@@ -162,6 +164,11 @@ function Row({
         aria-hidden="true"
         className="col-start-[bar] row-start-1 px-4 @max-[28rem]:col-start-[label] @max-[28rem]:col-end-[end] @max-[28rem]:row-start-2 @max-[28rem]:px-0 @max-[28rem]:pt-1 @max-[12rem]:row-start-3"
       >
+        {dotted ? (
+          <span data-body={material} data-part="matrix" className={UNLIT}>
+            {share > 0 && <span className={LIT} style={{ width: `max(6px, round(${share}%, 6px))` }} />}
+          </span>
+        ) : (
         <span
           data-body={rail ? "rack" : heat?.body}
           className={rail ? "block " + rail.track : heat ? heat.track : "block h-1 overflow-hidden rounded-control bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot"}
@@ -174,6 +181,7 @@ function Row({
             <span className={"block h-full rounded-control " + bar} style={{ width: `${share}%` }} />
           )}
         </span>
+        )}
       </span>
       <span className={"col-start-[value] row-start-1 text-right @max-[28rem]:pl-3 text-small tabular-nums text-fg" + weight}>
         {value}
@@ -189,7 +197,7 @@ function Row({
     </>
   );
   return (
-    <li ref={register} data-body={heat?.body} className={"col-span-full grid grid-cols-subgrid border-t border-line first:border-t-0 in-[[data-material=flat],[data-material=matte]]:border-transparent " + (heat?.row ?? "")}>
+    <li ref={register} data-body={heat?.body} className={"group/row col-span-full grid grid-cols-subgrid border-t border-line first:border-t-0 in-[[data-material=flat],[data-material=matte]]:border-transparent " + (heat?.row ?? "")}>
       {item.href ? (
         <a href={item.href} onClick={press} className={ROW + " " + PRESS}>
           {cells}
@@ -204,6 +212,15 @@ function Row({
     </li>
   );
 }
+
+/* Device counts in dots: two rows of them lit on the body as far as the value, in whole dots, over the unlit rest.
+   The dots of the row under a pointer or the keys swell. */
+const DOTS = "block h-3 bg-size-[6px_6px] forced-colors:bg-none ";
+const UNLIT = DOTS + "bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_15%,transparent)_1.25px,transparent_1.75px)] forced-colors:border";
+const LIT =
+  DOTS +
+  "bg-[radial-gradient(circle,var(--fg)_1.75px,transparent_2.25px)] forced-colors:bg-[CanvasText] " +
+  "group-hover/row:bg-[radial-gradient(circle,var(--fg)_2.5px,transparent_3px)] group-focus-within/row:bg-[radial-gradient(circle,var(--fg)_2.5px,transparent_3px)]";
 
 /* In Plain one series is the ink, and rows of different kinds take the strengths of ink in the order the kinds appear
    (the first the strongest), past four the palest. Each row is named, so the strength is never the only cue. */

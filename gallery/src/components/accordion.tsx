@@ -10,6 +10,7 @@
  *   reading measure (--measure).
  * - Behavior: one section open at a time, and pressing the open one closes it, unless `multiple`. Each title sits in a
  *   heading, h3 unless headingLevel says otherwise, and carries aria-expanded and aria-controls (Radix).
+ * - Device: each chevron stands on a small key that stays down while its section is open.
  * - Motion: opening pushes what is below it; no height and no row is animated. Content a press opened fades in on the
  *   responsive tier, and the chevron turns on the same tier. A key (Enter, Space) opens and turns at once, as nothing a
  *   keyboard does animates (lastInput, @/motion). Nothing animates on first paint: a section that starts open is simply
@@ -22,7 +23,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
 import { motion } from "motion/react";
 import { ChevronRightIcon } from "@/components/icons";
-import { lastInput, useTransition } from "@/motion";
+import { lastInput, useMaterial, useTransition } from "@/motion";
 
 /** One section of the accordion. */
 export type AccordionItem = {
@@ -64,6 +65,14 @@ const trigger =
   "disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
+/* Device: the chevron stands on a small key. It goes down under the hand and stays down while its section is open. */
+const DEVICE_KEY =
+  "grid size-8 shrink-0 place-items-center rounded-[calc(var(--radius-control)-4px)] bg-block shadow-(--key-lift) forced-colors:border " +
+  "transition-[translate,background-color] duration-(--dur-instant) ease-matter " +
+  "group-enabled/trigger:group-active/trigger:translate-y-(--press-sink) group-enabled/trigger:group-active/trigger:shadow-(--block-press) " +
+  "group-data-[state=open]/trigger:translate-y-(--press-depth) group-data-[state=open]/trigger:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] group-data-[state=open]/trigger:shadow-(--block-press) " +
+  "group-disabled/trigger:bg-surface-2 group-disabled/trigger:shadow-[inset_0_0_0_1px_var(--line)]";
+
 /** Sections that open in place: titles in ink split by hairlines, the open one at weight, its content under it. */
 export function Accordion<M extends boolean = false>({
   items,
@@ -78,6 +87,10 @@ export function Accordion<M extends boolean = false>({
   const [hand, setHand] = useState<"keyboard" | "pointer">("pointer");
   const open = valueProp === undefined ? inner : toList(valueProp);
   const Heading = `h${headingLevel}` as const;
+  const device = useMaterial() === "device";
+
+  const turn = "group-data-[state=open]/trigger:rotate-90 " + (hand === "keyboard" ? "" : "transition-[rotate] duration-(--dur-responsive) ease-responsive");
+  const chevron = <ChevronRightIcon className="text-fg-subtle transition-colors duration-(--dur-instant) ease-matter group-hover/trigger:text-fg group-disabled/trigger:text-fg-disabled" />;
 
   const change = (next: string[]) => {
     setHand(lastInput());
@@ -92,9 +105,15 @@ export function Accordion<M extends boolean = false>({
           <AccordionPrimitive.Trigger className={trigger}>
             <span className="min-w-0 flex-1">{item.title}</span>
             {/* Two layers: the turn is responsive, the color instant, and one element cannot pair two tiers. */}
-            <span aria-hidden="true" className={"grid shrink-0 group-data-[state=open]/trigger:rotate-90 " + (hand === "keyboard" ? "" : "transition-[rotate] duration-(--dur-responsive) ease-responsive")}>
-              <ChevronRightIcon className="text-fg-subtle transition-colors duration-(--dur-instant) ease-matter group-hover/trigger:text-fg group-disabled/trigger:text-fg-disabled" />
-            </span>
+            {device ? (
+              <span aria-hidden="true" data-part="key" className={DEVICE_KEY}>
+                <span className={"grid " + turn}>{chevron}</span>
+              </span>
+            ) : (
+              <span aria-hidden="true" className={"grid shrink-0 " + turn}>
+                {chevron}
+              </span>
+            )}
           </AccordionPrimitive.Trigger>
         </Heading>
       </AccordionPrimitive.Header>

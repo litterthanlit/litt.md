@@ -405,7 +405,7 @@ export default function SparklinePage() {
           device: {
             demo: <OneTakesDemo />,
             code: "OneTakesDemo",
-            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, lit in the glass's ink, with the latest column the strongest.",
+            caption: "The figure says how many and the line says which way. The line sits in the Stat's trend slot, lit in the ink. Point along it and that day's column fills, with its figure over it.",
           },
         }}
         caption="The figure says how many and the line says which way, because a sparkline shows shape, not values. It sits in the Stat's trend slot, with the latest day marked. Nothing moves."
@@ -432,13 +432,13 @@ export default function SparklinePage() {
             title: "A site's week",
             code: "SiteWeekDemo",
             caption:
-              "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the opened tile has no delta. Readers are blue and the letter's opens are teal, because each color names one quantity. Time on a post stays in the foreground, with a dashed line at its 3.5 min mark. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves.",
+              "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the opened tile has no delta. Readers are blue and the letter's opens are teal, because each color names one quantity. Time on a post stays in the foreground, with a dashed line at its 3.5 min mark. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Point along a line and the dots answer with that day.",
           },
           device: {
             demo: <CardWeekDemo />,
             code: "CardWeekDemo",
             caption:
-              "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the card tile has no delta. Every line is the ink, because Device's charts take no hue. The peak has a dashed line at its −6 dBFS ceiling, and the card drops to 4% on the day it was offloaded. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves.",
+              "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the card tile has no delta. Every line is the ink, because Device's charts take no hue. The peak has a dashed line at its −6 dBFS ceiling, and the card drops to 4% on the day it was offloaded. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Point along a line and the dots answer with that day.",
           },
         }}
         caption={
@@ -522,7 +522,7 @@ export default function SparklinePage() {
             demo: <TakesQuietDemo />,
             code: "TakesQuietDemo",
             caption:
-              "The same takes per day twice. The quiet default is the foreground at 55% with a full-strength dot, right when the line is the only series in view. Device's charts take no hue, so a line given one is drawn in the ink and reads the same: the shape carries it either way.",
+              "The same takes per day twice. The quiet default is the ink, its latest dot marked, right when the line is the only series in view. Device's charts take no hue, so a line given one is drawn in the ink and reads the same: the shape carries it either way.",
           },
         }}
         caption="The same page views twice. The quiet default is the foreground at 55% with a full-strength dot, right when the line is the only series in view. A hue is for when the color says which quantity this is elsewhere on the page. The line takes the hue's mark tone and the dot its stronger text tone. The shape is the same either way."

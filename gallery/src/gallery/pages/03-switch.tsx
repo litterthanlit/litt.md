@@ -12,7 +12,7 @@ export const meta: PageMeta = {
   lede: "A setting that is on or off, with the word to say which.",
   ledeByWorld: {
     heat: "Off and On as two square cells, the live one in brackets.",
-    device: "A toggle key that flips in a well, its word on the body beside it.",
+    device: "A key that slides along a groove and uncovers a light, its word on the body beside it.",
     rack: "A key that reads On or Off, lit when on.",
     press: "A block thrown along a tray, uncovering On or Off.",
     flat: "A setting that is on or off: a pill you can tap, drag or flick.",
@@ -25,7 +25,7 @@ export const meta: PageMeta = {
   summaryByWorld: {
     flat: "An on or off setting in a list, its label saying what it does and its description what that means. The switch is a pill, an outline when off and the ink when on, with a circle you can tap, drag or flick over its centre: under a finger it lags toward the middle, snaps through and lands while you still hold it. Where the circle stands and whether the pill is filled say the state, never color alone. The name is the loud thing, in ink, and the switch sits at the end of its row.",
     heat: "An on or off setting as two flat square cells in a black slab, Off and On, the live one filled and framed by four corner brackets: ink brackets for Off, amber for On. Click, tap or drag it, and it cuts to the other side at once. The name is the loud thing, and the switch sits at the end of its row.",
-    device: "An on or off setting you can feel: a toggle key in a well that flips with a detent, and its word on the body beside it, with a lamp that lights when on. Press it and the key sinks its 2px; click, tap or drag it across. The name is the loud thing, and the switch sits at the end of its row.",
+    device: "An on or off setting you can feel: a key that slides along a groove, with its word on the body beside it. On, the key has moved off a small orange light in the floor of the groove. Press it and the key sinks its 2px; click, tap or drag it across. The name is the loud thing, and the switch sits at the end of its row.",
     rack: "An on or off setting as a toggle key, its word on its face. Off is a key in the panel's grey; on, it lights yellow. Click or tap it, or drag across it and it flips by the side you end on. The key never moves or changes width. The name is the loud thing, and the switch sits at the end of its row.",
     press: "An on or off setting you can feel. A raised block rides a sunken tray with On and Off set in its floor, and the block's travel uncovers the one that is true. Press it and it presses down; click, tap or drag it across. The block crosses on the responsive tier, and the tray never moves. The name is the loud thing, and the switch sits at the end of its row.",
   },
@@ -36,7 +36,7 @@ export const meta: PageMeta = {
   movesByWorld: {
     heat: "A click, a tap or Space cuts the fill and the brackets to the other cell at once, on the frame, and nothing slides or sinks. A drag across it lands on the side it ends on, as in every world. Reduced motion changes nothing, since the cut is already instant.",
     press: "Press the row and the block presses down, its cast tightening at once. A click, a tap or Space throws it along the tray on the responsive tier, 200ms with no bounce, uncovering the word set in the floor. Or take the block and drag it: it follows the finger one to one and lands on the nearer side. Its fill and cast change on the instant tier, 100ms, and the tray never moves. Reduced motion drops the crossing.",
-    device: "Press and the key sinks the whole 2px into its well. A click, a tap or Space flips it across in three even steps on the instant tier, 100ms, a detent and never a spring, and with sound on it clicks. Or take the key and drag it: it follows the finger one to one and lands on the nearer side. The word changes on the body and the lamp lights when on. Reduced motion flips it at once.",
+    device: "Press and the key sinks the whole 2px into its well. A click, a tap or Space slides it across on the responsive tier, 200ms with no bounce, and with sound on it clicks. Or take the key and drag it: it follows the finger one to one and lands on the nearer side. As it leaves, it uncovers the light under it, and the word changes on the body. Reduced motion moves it at once.",
     rack: "A press darkens the key's outline and fill on the frame, and the key stays where it is. A click, a tap or Space flips it: the word and the fill change at once on the instant tier, and nothing slides across. A drag over it flips it by the side it ends on. Reduced motion changes nothing, since nothing travels.",
     flat: "A click, a tap, Space or Enter throws the circle over on an over-centre spring: it speeds up through the middle and lands against its stop, and the ink grows behind it as it goes on, or drains back to the outline as it goes off. Take the circle and drag it, and it lags toward the middle, snaps through and changes the switch while you still hold it; let go short and it falls back, unless you flicked it, and the flick carries it over. Only transforms and the ink's opacity move, and nothing sinks or casts. Reduced motion puts it on its side at once.",
   },
@@ -125,7 +125,7 @@ export const study: PageStudy = {
       { name: "The well", selector: "[data-part=well]" },
       { name: "The key", selector: "[data-part=key]" },
       { name: "The word", selector: "[role=switch] > span:last-of-type" },
-      { name: "The lamp", selector: "[data-part=light]" },
+      { name: "The light", selector: "[data-part=light]" },
       { name: "The label", selector: "label" },
     ],
     rack: [
@@ -157,7 +157,7 @@ export const study: PageStudy = {
       },
       replay: {
         label: "Replay the flip",
-        caption: "Watch the key cross its well in three steps, the lamp light, and the word beside it turn to On.",
+        caption: "Watch the key slide along its groove and uncover the light, and the word beside it turn to On.",
         run: () => <ReplayFlip label={SAFETY} />,
       },
     },
@@ -560,7 +560,7 @@ export default function SwitchPage() {
             title: "Recording settings",
             code: "RecordingSettingsDemo",
             caption:
-              "Press anywhere on a row, press Space on the switch, or take the cap and drag it across. It snaps through where it stands, and a switch that is on lights its lamp. The switches sit at the row's end, so they line up in one column.",
+              "Press anywhere on a row, press Space on the switch, or take the cap and drag it across. It slides across, and a switch that is on shows the light under its key. The switches sit at the row's end, so they line up in one column.",
           },
           rack: {
             demo: <SessionSwitchesDemo />,
@@ -608,7 +608,7 @@ export default function SwitchPage() {
             demo: <ArmDemo />,
             title: "Armed",
             code: "ArmDemo",
-            caption: "A line that says what armed means now. On Device its lamp lights orange when it is on: a hand set it.",
+            caption: "A line that says what armed means now. On Device the orange light under the key shows when it is on: a hand set it.",
           },
           rack: {
             demo: <TrackArmDemo />,

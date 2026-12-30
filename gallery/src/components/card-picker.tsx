@@ -10,8 +10,8 @@
  *   description in grey, and the detail (a price) at the end in tabular figures. The width is the caller's.
  * - Every title is the same ink, weight and size, so nothing reflows when the choice moves.
  * - Material: the card is the world's paper (--surface-1, at the panel's corner) under its hairline, so each world
- *   draws it from its tokens and there is one markup for all of them. Device's card also travels its press depth under
- *   the hand, as every Device key does.
+ *   draws it from its tokens and there is one markup for all of them. Device's card is a big key at the control corner:
+ *   the chosen one stays down with a short ink bar at its foot, and the last one comes back up.
  * - Names: each radio is named by its label and described by the description, then the detail ("Express, Tomorrow by
  *   noon, $12"). Pictures are hidden. A disabled card keeps its description readable, since it says why.
  * - Nothing starts chosen without value or defaultValue: a question must not answer itself. value={null} keeps a
@@ -21,9 +21,10 @@
  *
  * CoverPicker, below, is a different part: covers as swatches under one live picture.
  */
-import { useEffect, useId, useRef, useState, type AriaAttributes, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type AriaAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { AT_ONCE, byWorld, lastInput, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { useSound } from "@/motion/sound";
 import { CardPickerPlainMark } from "@/worlds/plain/card-picker";
 
 /** One choice: a card. */
@@ -69,13 +70,11 @@ export type CardPickerProps<T extends string> = {
   "aria-invalid"?: AriaAttributes["aria-invalid"];
 };
 
-/* Device's card moves as its keys do: in three steps on the instant tier. */
-const STEPS = "steps(3, end)";
-const detent: CSSProperties = {
-  transitionProperty: "transform, background-color",
-  transitionDuration: "var(--dur-instant)",
-  transitionTimingFunction: `${STEPS}, ${STEPS}`,
-};
+/* Device's card is a big key: up on its skirt, and the chosen one latched down with an ink bar at its foot. */
+const DEVICE_KEY = "rounded-control transition-[translate,box-shadow] duration-(--dur-instant) ease-matter forced-colors:border ";
+const DEVICE_UP = "bg-block shadow-(--key-lift) active:translate-y-(--press-sink) active:shadow-(--block-press)";
+const DEVICE_DOWN = "bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] shadow-(--block-press) translate-y-(--press-depth)";
+const DEVICE_OFF = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 
 /* A hand on a card that is not chosen: a wash over its paper, color only. */
 const HAND =
@@ -100,6 +99,7 @@ export function CardPicker<T extends string>({
   const name = nameProp ?? auto;
   const material = useMaterial();
   const device = material === "device";
+  const { play } = useSound();
   const [inner, setInner] = useState<T | null>(defaultValue ?? null);
   const value = valueProp !== undefined ? valueProp : inner;
   const invalid = !!ariaInvalid && ariaInvalid !== "false";
@@ -129,12 +129,12 @@ export function CardPicker<T extends string>({
             <label
               key={o.value}
               data-hook="picker-card"
-              style={device ? detent : undefined}
+              data-part={device ? "key" : undefined}
               className={
-                "relative flex min-h-16 min-w-0 select-none items-center gap-3 rounded-surface bg-surface-1 p-3 text-left [-webkit-tap-highlight-color:transparent] " +
-                (device ? "" : "transition-colors duration-(--dur-instant) ease-matter ") +
+                "relative flex min-h-16 min-w-0 select-none items-center gap-3 p-3 text-left [-webkit-tap-highlight-color:transparent] " +
+                (device ? DEVICE_KEY : "rounded-surface bg-surface-1 transition-colors duration-(--dur-instant) ease-matter ") +
                 (off ? "cursor-not-allowed" : "cursor-pointer") +
-                (off || picked ? "" : " " + HAND + (device ? " active:translate-y-(--press-sink)" : ""))
+                (device ? " " + (picked ? DEVICE_DOWN : off ? DEVICE_OFF : DEVICE_UP) : off || picked ? "" : " " + HAND)
               }
             >
               <input
@@ -149,6 +149,7 @@ export function CardPicker<T extends string>({
                 aria-labelledby={`${id}-label`}
                 aria-describedby={described || undefined}
                 onChange={() => {
+                  if (device) play("switch");
                   setInner(o.value);
                   onValueChange?.(o.value);
                 }}
@@ -158,14 +159,18 @@ export function CardPicker<T extends string>({
                 aria-hidden="true"
                 data-edge=""
                 className={
-                  "pointer-events-none absolute inset-0 rounded-surface " +
-                  (glides && !(invalid && !picked)
-                    ? "border-0 forced-colors:border"
-                    : picked
-                    ? "border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-fg")
-                    : "border " + (invalid ? "border-danger" : "border-line"))
+                  "pointer-events-none absolute inset-0 " +
+                  (device
+                    ? "rounded-control " + (invalid ? "border border-danger" : picked ? "forced-colors:border-2 forced-colors:border-[Highlight]" : "")
+                    : "rounded-surface " +
+                      (glides && !(invalid && !picked)
+                        ? "border-0 forced-colors:border"
+                        : picked
+                          ? "border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-fg")
+                          : "border " + (invalid ? "border-danger" : "border-line")))
                 }
               />
+              {device && picked && <span aria-hidden="true" className={"absolute bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-pill forced-colors:bg-[Highlight] " + (off ? "bg-fg-disabled" : "bg-fg")} />}
               {glides && picked && (
                 <motion.span
                   aria-hidden="true"
@@ -179,8 +184,8 @@ export function CardPicker<T extends string>({
                   data-hook="picker-picture"
                   aria-hidden="true"
                   className={
-                    "grid size-10 shrink-0 self-start place-items-center rounded-[calc(var(--radius-surface)-12px)] " +
-                    (o.picture ? "bg-surface-2 " : "") +
+                    "grid size-10 shrink-0 self-start place-items-center " +
+                    (device ? "" : "rounded-[calc(var(--radius-surface)-12px)] " + (o.picture ? "bg-surface-2 " : "")) +
                     (off ? "text-fg-disabled" : "text-fg-muted")
                   }
                 >
@@ -205,7 +210,7 @@ export function CardPicker<T extends string>({
               {Mark && <Mark picked={picked} off={off} />}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-surface peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-focus"
+                className="pointer-events-none absolute inset-0 rounded-surface in-[[data-material=device]]:rounded-control peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-focus"
               />
             </label>
           );

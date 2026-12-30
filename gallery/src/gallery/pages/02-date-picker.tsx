@@ -531,7 +531,7 @@ export default function DatePickerPage() {
         tier="responsive"
         size="lg"
         code="ReportPeriodDemo"
-        byWorld={{ device: { demo: <TakesPeriodDemo />, title: "Takes to export", code: "TakesPeriodDemo" } }}
+        byWorld={{ device: { demo: <TakesPeriodDemo />, title: "Takes to export", code: "TakesPeriodDemo", caption: "The chosen days are one groove with a key at each end. Drag a key and the groove follows it, or pick two days. The popover closes when you let go or pick the second day. Days after today can't be picked." } }}
         caption="A range takes two picks. The first fills a day, and the tint follows the pointer until the second, then the popover closes. The presets are grey words above the calendar and pick in one press; the one that matches is in ink. Typing works too: “1 dec to 7 dec”. Days after today can't be picked."
       >
         <ReportPeriodDemo />

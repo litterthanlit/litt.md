@@ -5,7 +5,8 @@
  * An app shell with a full-height sidebar, four number tiles, a chart of deploys per day, and a table of recent deploys
  * with its pagination. On a phone the sidebar becomes a top bar and the nav opens in the bottom sheet. One accent fill
  * in the view would be a primary button, and this view has none. Depth draws another screen from the same props: what the
- * studio's agents spend (worlds/flat/dashboard.tsx). Matte draws one too: what needs you, one number and the latest
+ * studio's agents spend (worlds/flat/dashboard.tsx). Device draws the same deploys on one plate, with no cards
+ * (worlds/device/dashboard.tsx). Matte draws one too: what needs you, one number and the latest
  * builds (worlds/matte/dashboard.tsx).
  */
 import { type ReactNode, useId, useMemo, useState } from "react";
@@ -19,6 +20,7 @@ import { Heading } from "@/components/framed";
 import { RangeSlider } from "@/components/slider";
 import { Sparkline } from "@/components/sparkline";
 import { byWorld, useMaterial } from "@/motion";
+import { DashboardDeviceBody } from "@/worlds/device/dashboard";
 import { DashboardFlatBody } from "@/worlds/flat/dashboard";
 import { DashboardMatteBody } from "@/worlds/matte/dashboard";
 import { type Cohort, CohortGrid } from "@/components/cohort-grid";
@@ -634,6 +636,6 @@ export type DashboardProps = {
 
 /** The studio's dashboard. Depth draws what its agents spend, brushed by hand; Matte draws what needs you and one number; every other world draws the deploy dashboard. */
 export function Dashboard(props: DashboardProps) {
-  const Body = byWorld(useMaterial(), { press: PressDashboard, flat: DashboardFlatBody, matte: DashboardMatteBody });
+  const Body = byWorld(useMaterial(), { press: PressDashboard, device: DashboardDeviceBody, flat: DashboardFlatBody, matte: DashboardMatteBody });
   return <Body {...props} />;
 }

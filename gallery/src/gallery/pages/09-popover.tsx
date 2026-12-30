@@ -123,7 +123,7 @@ function Choice({
       <input
         type={type}
         name={name}
-        className="size-4 shrink-0 cursor-pointer accent-accent focus-visible:outline-none"
+        className="size-4 shrink-0 cursor-pointer accent-accent in-[[data-material=device]]:accent-fg focus-visible:outline-none"
         checked={checked}
         onChange={onChange}
       />
@@ -484,7 +484,7 @@ function AccessDemo() {
                     <input
                       type="radio"
                       name={group}
-                      className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent focus-visible:outline-none"
+                      className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent in-[[data-material=device]]:accent-fg focus-visible:outline-none"
                       checked={access === a.value}
                       onChange={() => setAccess(a.value)}
                     />
@@ -897,7 +897,7 @@ function CardAccessDemo() {
                     <input
                       type="radio"
                       name={group}
-                      className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent focus-visible:outline-none"
+                      className="mt-0.5 size-4 shrink-0 cursor-pointer accent-accent in-[[data-material=device]]:accent-fg focus-visible:outline-none"
                       checked={access === a.value}
                       onChange={() => setAccess(a.value)}
                     />

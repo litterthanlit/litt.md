@@ -62,7 +62,7 @@ function ScreenPreview({ page, world, size }: { page: PageEntry; world: Material
   }, []);
   const { width, height } = SIZES[size];
   const scale = Math.min(1, box.width / width, box.height / height) || 0.45;
-  const resetRadii = world === "press" || world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+  const resetRadii = world === "press" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
   const screen = (
     <Framed>
       <Suspense fallback={<div className="h-full w-full bg-well" />}>

@@ -13,6 +13,9 @@ export const meta: PageMeta = {
   verbs: ["drag"],
   summary:
     "Panels side by side or stacked, with a hairline between each two that a person drags to give one more room. The line follows the pointer one to one, each panel stays between its smallest and largest size, and a double click puts the two back. The arrow keys move it too, and the layout can be kept for next time.",
+  summaryByWorld: {
+    device: "Panels side by side or stacked, with a hairline between each two that a person drags to give one more room. The line follows the pointer one to one, each panel stays between its smallest and largest size, and a double click puts the two back. The arrow keys move it too, and the layout can be kept for next time. The hairline is a groove with a small key in it, whose line lights while you drag.",
+  },
   tiers: ["instant"],
 };
 
@@ -285,7 +288,7 @@ export default function ResizablePage() {
             title: "A card beside its take",
             code: "CardFilesDemo",
             caption:
-              "Drag the hairline between the card's folders and the take's metadata. It turns stronger under the pointer and follows it one to one, and the folders stay between 20% and 50%. Double click it to put it back. Tab to it and the arrow keys move it by 5%, Shift by 20%.",
+              "Take the key in the groove between the card's folders and the take's metadata. Its line lights while you hold it and it follows one to one, and the folders stay between 20% and 50%. Double click it to put it back. Tab to it and the arrow keys move it by 5%, Shift by 20%.",
           },
         }}
         caption="Drag the hairline between the tree and the file. It turns stronger under the pointer and follows it one to one, and the tree stays between 20% and 50%. Double click it to put it back. Tab to it and the arrow keys move it by 5%, Shift by 20%."

@@ -12,6 +12,11 @@ import { Button } from "./button";
 import { EyeIcon, EyeOffIcon, PinIcon, TrashIcon, WarningIcon } from "./icons";
 import { Segmented } from "./segmented";
 
+/* Device's latched key, on a Button: its face and words sit the whole press down, the face a step darker. */
+const LATCH =
+  "[--key:color-mix(in_oklab,var(--block),var(--tray)_55%)]! [--key-edge:var(--block-press),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]! " +
+  "[&>[data-part=key]]:translate-y-(--press-depth)! [&>[data-part=key]+span]:translate-y-(--press-depth)!";
+
 export type MemoryScope = "global" | "repo" | "session";
 export type MemoryState = "pinned" | "active" | "review" | "muted";
 
@@ -155,6 +160,8 @@ export function MemoryBank({
                 icon={<PinIcon />}
                 aria-label="Pin"
                 aria-pressed={pinned}
+                /* A pinned memory's key stays down. */
+                className={pinned ? LATCH : ""}
                 onClick={() => setEntryState(entry, pinned ? "active" : "pinned", pinned ? "Unpinned memory." : "Pinned memory.")}
               />
               <Button

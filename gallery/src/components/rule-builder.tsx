@@ -44,6 +44,7 @@
  *   nothing, remove is gone, and the Add buttons lie flat. The layout does not move.
  * - Errors (R1, R5): `errors` by condition id draws the row's edge in --danger and says why under its controls, linked
  *   to the row with aria-describedby.
+ * - Device: rows stand straight on the body with no outline, a group is a well, and the rail is a groove.
  * - Forced colors: rows, panels and the held row keep a real border; the rail is a border, so it stays.
  */
 import {
@@ -666,6 +667,9 @@ const useWords = () => byWorld<RuleWords | null>(useMaterial(), { press: null, p
 const ROW_RADIUS = "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] in-[[data-material=flat]]:rounded-surface in-[[data-material=matte]]:rounded-well";
 const GROUP_RADIUS = "rounded-[max(var(--radius-surface),min(var(--radius-control),calc(var(--control-md)/2+4px)))]";
 const FLAT_ROW = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:[box-shadow:none]";
+/* Device: a row at rest has no outline, and a group is a well. */
+const ROW_DEVICE = " in-[[data-material=device]]:shadow-none";
+const GROUP_DEVICE = " in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--tray-shade)";
 const ERROR_ROW = "shadow-[inset_0_0_0_1px_var(--danger),var(--highlight)]";
 const HELD = "bg-block shadow-(--block-lift)";
 
@@ -674,8 +678,10 @@ const HELD = "bg-block shadow-(--block-lift)";
    the rows trade places. */
 const RAIL =
   "before:pointer-events-none before:absolute before:-top-2 before:-left-3 before:h-[calc(50%+0.5rem)] before:w-3 " +
-  "before:rounded-bl-control before:border-b before:border-l before:border-line-strong in-[[data-material=flat],[data-material=matte]]:before:hidden";
-const RAIL_ON = "after:pointer-events-none after:absolute after:top-[calc(50%-var(--radius-control))] after:bottom-0 after:-left-3 after:border-l after:border-line-strong in-[[data-material=flat],[data-material=matte]]:after:hidden";
+  "before:rounded-bl-control before:border-b before:border-l before:border-line-strong in-[[data-material=flat],[data-material=matte]]:before:hidden " +
+  /* Device: the rows hang off a groove cut in the body, not a hairline. */
+  "in-[[data-material=device]]:before:border-b-4 in-[[data-material=device]]:before:border-l-4 in-[[data-material=device]]:before:border-slot forced-colors:in-[[data-material=device]]:before:border-[CanvasText]"; /* matter-allow: the rail is a groove cut in the body, not a stripe on a card */
+const RAIL_ON = "after:pointer-events-none after:absolute after:top-[calc(50%-var(--radius-control))] after:bottom-0 after:-left-3 after:border-l after:border-line-strong in-[[data-material=flat],[data-material=matte]]:after:hidden " + "in-[[data-material=device]]:after:border-l-4 in-[[data-material=device]]:after:border-slot forced-colors:in-[[data-material=device]]:after:border-[CanvasText]"; /* matter-allow: the rail is a groove cut in the body, not a stripe on a card */
 
 /* The handle's cell, so a lock and a still grip take the handle's room. */
 const CELL = "grid h-control-sm w-control-sm shrink-0 place-items-center pointer-coarse:h-control-md pointer-coarse:w-control-md";
@@ -774,7 +780,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
       role="group"
       aria-label={`Condition ${index + 1} of ${count}`}
       aria-describedby={error ? errorId : undefined}
-      className={"@container " + ROW_RADIUS + " in-[[data-material=matte]]:bg-surface-1 forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW)}
+      className={"@container " + ROW_RADIUS + " in-[[data-material=matte]]:bg-surface-1 forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW + ROW_DEVICE)}
     >
       <div data-hook="rule-row" className={ROW}>
         {condition.locked ? (
@@ -833,7 +839,7 @@ function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilder
     <div
       role="group"
       aria-label={`Group, ${words}`}
-      className={"@container/panel grid grid-cols-[minmax(0,1fr)] gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW)}
+      className={"@container/panel grid grid-cols-[minmax(0,1fr)] gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW + GROUP_DEVICE)}
     >
       <div data-hook="rule-group-head" className="flex min-w-0 flex-wrap items-center gap-2">
         {handle}

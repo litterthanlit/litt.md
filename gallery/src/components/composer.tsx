@@ -270,7 +270,7 @@ export type ComposerBodyProps = {
   areaId: string;
   /** Everything the text area needs, ref and handlers included, but not its look. */
   area: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref: (el: HTMLTextAreaElement | null) => void };
-  /** The caller's tools, after the add button and the microphone unless the body draws those itself (Matte's). */
+  /** The caller's tools, after the add button and the microphone unless the body draws those itself (Matte's, Plain's, Device's). */
   tools: ReactNode;
   /** Opens the file picker; undefined when the composer takes no files. */
   add: (() => void) | undefined;
@@ -663,7 +663,7 @@ export function Composer({
   }
 
   const Body = byWorld(useMaterial(), { press: PressBody, flat: ComposerFlatBody, device: ComposerDeviceBody, rack: ComposerRackBody, heat: ComposerHeatBody, matte: ComposerMatteBody, plain: ComposerPlainBody });
-  const own = material === "matte" || material === "plain";
+  const own = material === "matte" || material === "plain" || material === "device";
   const grow = big ? "md" : "sm";
   const quiet = own ? (
     tools

@@ -129,7 +129,7 @@ function CaseStudyPage({ pictures, nextPicture }: CaseStudyProps) {
       <header className="grid grid-cols-[minmax(0,1fr)] gap-6">
         <Breadcrumb label="Where this page is" items={PROJECT.trail} />
         {/* The title and its line as one sentence in two inks; the h1 stays the name alone. */}
-        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]! text-balance">
+        <div className="flex flex-wrap items-baseline gap-x-2 text-h1 text-[length:min(var(--type-h1-size),11vw)]! in-[[data-material=device]]:[--type-h1-size:1.5rem] sm:in-[[data-material=device]]:[--type-h1-size:var(--type-figure-size)] in-[[data-material=device]]:leading-tight text-balance">
           <Heading level={1} className="text-fg">{PROJECT.name}</Heading>
           <p className="font-normal text-fg-muted">{PROJECT.line}</p>
         </div>

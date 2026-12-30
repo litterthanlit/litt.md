@@ -6,13 +6,15 @@ export const meta: PageMeta = {
   id: "file-drop",
   title: "File drop",
   lede: "A sentence in a dashed well. Drop files in, or choose them.",
-  ledeByWorld: { matte: "A sentence in a white well. Drop files in, or choose them." },
+  ledeByWorld: { matte: "A sentence in a white well. Drop files in, or choose them.", device: "A sentence over a slot. Drop files in, or choose them." },
   order: 2.05,
   group: "Inputs",
   verbs: ["drag", "press"],
   summary:
     "A dashed well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the line turns solid ink. A file it can't take says why on its own row, and the files that got in land as rows: name, size, a thin line while they upload, and a × when reached for.",
   summaryByWorld: {
+    device:
+      "One sentence over a slot, written from the types it takes: \"Drop PDFs here, or choose files\". With a file near, the slot opens and a light comes on, and what you give it goes down into it. A file it can't take says why on its own row, and the files that got in land as rows: name, size, a thin line while they upload, and a × when reached for.",
     matte:
       "A white well with one sentence that says what to do, written from the types it takes: \"Drop PDFs here, or choose files\". With a file over it the edge turns to thick ink. A file it can't take says why on its own row, and the files that got in land as rows: a mark, the name, the size, a thin line while they upload, and a × when reached for.",
   },
@@ -174,7 +176,7 @@ export default function FileDropPage() {
             demo: <CopyTakesDemo />,
             title: "Copy takes to the card",
             code: "CopyTakesDemo",
-            caption: "The recorder, mounted on a computer, takes WAV and FLAC files onto its card. Drop takes on the well, or press \"choose files\". A file of another type, or over 2 GB, gets its own row with the reason.",
+            caption: "The recorder, mounted on a computer, takes WAV and FLAC files onto its card. Drop takes on the slot, or press \"choose files\". A file of another type, or over 2 GB, gets its own row with the reason.",
           },
         }}
       >

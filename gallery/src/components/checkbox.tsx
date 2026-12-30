@@ -27,7 +27,7 @@
  *   with its role, checked and mixed state, the label and description, the groups and the keys. It resolves them once
  *   into ChoiceBodyProps and renders the body the material picks (byWorld). PressBody, below, is the default.
  *   worlds/flat/checkbox.tsx is Depth's: a recessed box, the ink when on. worlds/device/checkbox.tsx is Device's: a
- *   square key in a well that latches down and lights its lamp when checked. worlds/rack/checkbox.tsx is Rack's: a
+ *   square key that turns to ink with a check, and a round one with a dot for a radio. worlds/rack/checkbox.tsx is Rack's: a
  *   small well that fills with the ink. worlds/heat/checkbox.tsx is Heat's: the ink block seated 2px in the cut.
  *   worlds/plain and worlds/matte draw their own. A frame that sets its own look draws its own body, not <html>'s.
  */

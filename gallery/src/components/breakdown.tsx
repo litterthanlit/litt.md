@@ -25,7 +25,7 @@
  *   assistive tech so nothing is read twice. In the legend the entries are a list, read as "Video, 58 GB".
  * - Motion: none. Static, like the Meter: no entrance, no hover, no focus stop. A value that changes just changes.
  */
-import { useEffect, useId, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { byWorld, useMaterial } from "@/motion";
 import { BreakdownRackBody } from "@/worlds/rack/breakdown";
 import { partPoints, PointReader } from "@/worlds/matte/tooltip";
@@ -62,6 +62,22 @@ const FREE = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)]";
 const SEGMENT_MIN = 4;
 /** The air between segments, in px. */
 const SEGMENT_GAP = 2;
+
+/** Device's row rail: a groove cut into the body. */
+const GROOVE = "h-1.5 overflow-hidden rounded-control bg-slot shadow-(--slot-shade) forced-colors:border";
+/** Device's parts are the ink at its own strengths by position, the first the strongest, whatever hue is pinned. */
+const DEVICE_INK: Record<BreakdownHue, string> = {
+  blue: "bg-fg",
+  amber: "bg-[color-mix(in_oklab,var(--fg)_65%,transparent)]",
+  teal: "bg-[color-mix(in_oklab,var(--fg)_46%,transparent)]",
+  violet: "bg-[color-mix(in_oklab,var(--fg)_32%,transparent)]",
+  rose: "bg-[color-mix(in_oklab,var(--fg)_22%,transparent)]",
+  sky: "bg-[color-mix(in_oklab,var(--fg)_22%,transparent)]",
+  bubblegum: "bg-[color-mix(in_oklab,var(--fg)_22%,transparent)]",
+  sun: "bg-[color-mix(in_oklab,var(--fg)_22%,transparent)]",
+};
+/** Device: the segment whose part is under a pointer stands out of the rail and the others step back. */
+const STANDS = " origin-center transition-[transform,opacity] duration-(--dur-instant) ease-matter ";
 
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 const clean = (n: number) => (Number.isFinite(n) ? Math.max(0, n) : 0);
@@ -173,6 +189,10 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
      four parts the fourth is Other's. */
   const { parts, problems } = byWorld(material, {
     press: () => plan(items, label, 5),
+    device: () => {
+      const made = plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 5 ? 4 : 5, DEVICE_INK.rose);
+      return { ...made, parts: made.parts.map((p) => (p.hue ? { ...p, fill: DEVICE_INK[p.hue] } : p)) };
+    },
     flat: () => plan(items, label, 8),
     matte: () => plan(items, label, 5),
     plain: () => plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 4 ? 3 : 4, MARK.violet, "bg-fg"),
@@ -182,6 +202,12 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   useEffect(() => {
     if (problems.length && inDevelopment()) for (const problem of problems) console.error(problem);
   }, [problems.join("\n")]);
+
+  const device = byWorld(material, { press: false, device: true });
+  const [held, setHeld] = useState<string | null>(null);
+  /** What Device's rows and legend entries tell the rail: which part is under the pointer. */
+  const hand = (key: string) => (device ? { onPointerEnter: () => setHeld(key), onPointerLeave: () => setHeld(null) } : undefined);
+  const stands = (key: string) => (device ? STANDS + (held === null ? "" : held === key ? "scale-y-[2]" : "opacity-35") : "");
 
   const sum = tidy(parts.reduce((s, p) => s + p.value, 0));
   const whole = tidy(Math.max(total != null && Number.isFinite(total) ? total : sum, sum));
@@ -201,7 +227,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
 
   /* The split rail: parts of zero draw nothing, and an empty Breakdown is one quiet track. */
   const segments = [
-    ...parts.filter((p) => p.value > 0).map((p, i) => ({ key: `${i}-${p.label}`, value: p.value, fill: p.fill })),
+    ...parts.map((p, i) => ({ key: `${i}-${p.label}`, value: p.value, fill: p.fill })).filter((p) => p.value > 0),
     ...(free > 0 ? [{ key: "free", value: free, fill: FREE }] : []),
   ];
   if (!segments.length) segments.push({ key: "empty", value: 1, fill: FREE });
@@ -210,14 +236,15 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   const gaps = (segments.length - 1) * SEGMENT_GAP;
 
   const rail = (
-    <div role="img" aria-label={summary} className="flex h-1 gap-0.5 overflow-hidden">
+    <div role="img" aria-label={summary} data-body={device ? "device" : undefined} className={"flex gap-0.5 " + (device ? "h-1.5" : "h-1 overflow-hidden")}>
       {segments.map((s, i) =>
         i === widest ? (
-          <span key={s.key} className={"min-w-1 flex-1 rounded-control " + s.fill} />
+          <span key={s.key} {...hand(s.key)} className={"min-w-1 flex-1 rounded-control " + s.fill + stands(s.key)} />
         ) : (
           <span
             key={s.key}
-            className={"shrink-0 rounded-control " + s.fill}
+            {...hand(s.key)}
+            className={"shrink-0 rounded-control " + s.fill + stands(s.key)}
             style={{ width: `max(${SEGMENT_MIN}px, calc((100% - ${gaps}px) * ${Math.round((s.value / whole) * 1e5) / 1e5}))` }}
           />
         ),
@@ -245,7 +272,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
       {layout === "legend" ? (
         <ul role="list" aria-label={label} className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
           {parts.map((p, i) => (
-            <li key={`${i}-${p.label}`} className="flex max-w-full min-w-0 items-baseline gap-2">
+            <li key={`${i}-${p.label}`} {...hand(`${i}-${p.label}`)} className="flex max-w-full min-w-0 items-baseline gap-2">
               <span aria-hidden="true" className={"h-1 w-3 shrink-0 self-center rounded-control " + p.fill} />
               <span className="min-w-0 truncate text-small text-fg">
                 {p.label}
@@ -264,7 +291,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
             const share = whole > 0 ? Math.min(1, p.value / whole) : 0;
             const nameId = `${id}-${i}`;
             return (
-              <li key={`${i}-${p.label}`} className="grid grid-cols-1 gap-2">
+              <li key={`${i}-${p.label}`} {...hand(`${i}-${p.label}`)} className="grid grid-cols-1 gap-2">
                 <div aria-hidden="true" className="flex items-baseline justify-between gap-4">
                   <span id={nameId} className="min-w-0 truncate text-small text-fg">
                     {p.label}
@@ -281,7 +308,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
                   aria-valuemax={whole}
                   aria-valuenow={p.value}
                   aria-valuetext={`${withUnit(p.value)}, ${percent(share)}`}
-                  className={"h-1 overflow-hidden rounded-control " + FREE}
+                  className={device ? GROOVE : "h-1 overflow-hidden rounded-control " + FREE}
                 >
                   <div className={"h-full rounded-control " + p.fill} style={{ width: `${Math.round(share * 1e5) / 1e3}%` }} />
                 </div>

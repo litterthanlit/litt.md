@@ -19,13 +19,13 @@ export const meta: PageMeta = {
   summary:
     "Depth's eight agent marks (Vesper, Oriel, Rill, Admiral, Crocus, Moss, Dawn and Equinox), each drawn in a three-stop gradient from a traditional Japanese palette, with a top sheen from 24px up, a 16% tinted wash below 24px, and six states (idle, thinking, working, waiting, done and sorry). What an agent is doing (searching, organizing, reasoning, planning, building, running or writing) is a state of the same mark. An agent's color only ever marks that agent; Beni is reserved for sorry. It belongs to Depth.",
   summaryByWorld: {
-    device: "An agent's mark on a small dot matrix: its state drawn as a halftone form, a ring that breathes while it thinks, a wave that travels while it runs, lines that fill while it writes. Idle, waiting, done and sorry hold one still frame. Device has no agent colors, so the agent is named in words beside the mark.",
+    device: "An agent's mark on a small dot matrix: its state drawn as a halftone form, a ring that breathes while it thinks, a wave that travels while it runs, lines that fill while it writes. Idle, waiting, done and sorry hold the shape still, the last three with their mark in its corner. Device has no agent colors, so the agent is named in words beside the mark.",
   },
   tiers: ["expressive"],
   mechanism:
     "Nothing moves at rest. Thinking breathes gently to 1.06; working pulses each glyph part in order, 150ms apart; waiting bobs inside a Depth blue ring; done pops once into a white check on a circle in the agent\u2019s color on Depth's expressive spring; sorry turns Beni and shakes once. A phase moves as thinking or working does. Under reduced motion every state stands still.",
   movesByWorld: {
-    device: "Nothing moves at rest. While the agent thinks, works or is in a phase, one frame loop draws its form and a new state fades in over the old one; it runs only while the part is on screen. Idle, waiting, done and sorry hold one still frame. Under reduced motion every state is one still frame.",
+    device: "Nothing moves at rest. While the agent thinks, works or is in a phase, one frame loop draws its form and a new state fades in over the old one; it runs only while the part is on screen. Idle, waiting, done and sorry hold one still frame; waiting wears a yellow triangle, done a green check and sorry a red cross in the corner. Under reduced motion every state is one still frame.",
   },
 };
 

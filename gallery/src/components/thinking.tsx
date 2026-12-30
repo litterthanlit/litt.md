@@ -7,6 +7,7 @@
  *   in grey when it is done. No clock, no duration and no spinner anywhere, so nothing counts and nothing moves but the
  *   chevron. Hover steps the grey word to ink-muted. The row is 32px tall and 44px on a coarse pointer, or inside a phone DeviceProvider.
  * - No paper and no frame in any world: the line and the reasoning sit on the page.
+ *   Device adds a short row of dots after "Thinking" with a light passing along it (worlds/device/thinking.tsx).
  * - Body: the reasoning at the small size in fg-subtle, indented by the chevron and its gap so it lines up with the word,
  *   with no box, no rail and no tint. A grid with --space-2 between paragraphs, so a fragment of <p> or a bare string both
  *   work. It holds to about 68ch and wraps long words instead of widening the page.
@@ -20,10 +21,14 @@
  *   while closed). A polite live region says "Thinking" when a thought starts and "Thought" when it ends. It stays silent
  *   for a thought loaded from history, and the reasoning is never announced as it streams.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { ChevronRightIcon } from "@/components/icons";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { THINKING_MATTE } from "@/worlds/matte/thinking";
+import { THINKING_DEVICE } from "@/worlds/device/thinking";
+
+/** How a world draws the line while it thinks: its class, and a mark before the word or something after it. */
+type Look = { active: string; Mark?: ComponentType; Tail?: ComponentType };
 
 export type ThinkingProps = {
   /** True while the agent is thinking. The line reads "Thinking" and the reasoning is open; when it turns false the line reads "Thought" and folds closed. */
@@ -38,14 +43,14 @@ export type ThinkingProps = {
   className?: string;
 };
 
-const PLAIN_LOOK: { active: string; Mark?: () => ReactNode } = { active: "text-fg " };
+const PLAIN_LOOK: { active: string; Mark?: () => ReactNode; Tail?: () => ReactNode } = { active: "text-fg " };
 
 /** The agent's reasoning as a disclosure: one grey word, and the reasoning folded under it. Open while the agent thinks, closed once it has, and always the reader's to toggle. */
 export function Thinking({ active = false, open: openProp, onOpenChange, children, className = "" }: ThinkingProps) {
   const uid = useId();
   const bodyId = `${uid}-body`;
   const { coarse } = useDevice();
-  const look = byWorld(useMaterial(), { press: PLAIN_LOOK, matte: THINKING_MATTE });
+  const look = byWorld<Look>(useMaterial(), { press: PLAIN_LOOK, matte: THINKING_MATTE, device: THINKING_DEVICE });
 
   const controlled = openProp !== undefined;
   const [innerOpen, setInnerOpen] = useState(active);
@@ -111,6 +116,7 @@ export function Thinking({ active = false, open: openProp, onOpenChange, childre
           />
         )}
         <span className="min-w-0 truncate">{active ? "Thinking" : "Thought"}</span>
+        {active && look.Tail && <look.Tail />}
       </button>
 
       {/* The region is always here, so aria-controls always points at something. */}

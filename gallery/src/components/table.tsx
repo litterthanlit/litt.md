@@ -300,7 +300,8 @@ export function Table<R extends TableRowData = TableRowData>({
                     sorted === "none" ? "text-fg-subtle hover:text-fg pointer-coarse:active:text-fg" : "text-fg",
                   ].join(" ")}
                 >
-                  <span>{column.label}</span>
+                  {/* Device: the sorted column's word keeps a short ink bar under it, like a chosen key. */}
+                  <span className={sorted === "none" ? undefined : "relative in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:-bottom-1.5 in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:h-0.5 in-[[data-material=device]]:after:w-3.5 in-[[data-material=device]]:after:-translate-x-1/2 in-[[data-material=device]]:after:rounded-pill in-[[data-material=device]]:after:bg-fg forced-colors:after:bg-[CanvasText]"}>{column.label}</span>
                   {/* Depth shows an arrow only on the sorted column; an unsorted one appears under the hand. */}
                   <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100 in-[[data-material=plain]]:pointer-fine:opacity-0 in-[[data-material=plain]]:group-hover/sort:opacity-100 in-[[data-material=plain]]:group-focus-visible/sort:opacity-100 in-[[data-material=matte]]:pointer-fine:opacity-0 in-[[data-material=matte]]:group-hover/sort:opacity-100 in-[[data-material=matte]]:group-focus-visible/sort:opacity-100" />
                 </button>

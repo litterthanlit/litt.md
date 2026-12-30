@@ -37,6 +37,8 @@
  * - Touch: the track owns sideways drags (data-no-drag, touch-action pan-y), so the page still scrolls up and down.
  * - Matte (worlds/matte/time-scrubber.tsx): the track is 8px taller and a failure stands as a red flag above the needle,
  *   so the needle never hides it.
+ * - Device (worlds/device/time-scrubber.tsx): the passed ticks are ink, and under a hand the ones beside the needle
+ *   stand up with a light under it.
  * - Flat (proposals/flat-pill.md): the track is a grey field with no outline and no shade; the ruler, the marks and the
  *   cap are as they are.
  * - Disabled: everything lies flat: the well --surface-3 with the plain --line hairline (a step below the cap, so the
@@ -49,6 +51,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Keyb
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import { byWorld, useFun, useMaterial, useSettles, useTransition } from "@/motion";
 import { MATTE_RULER } from "@/worlds/matte/time-scrubber";
+import { DEVICE_RULER, RulerDevice } from "@/worlds/device/time-scrubber";
+import { useSound } from "@/motion/sound";
 
 export type TimeScrubberTone = "neutral" | "success" | "warning" | "danger";
 
@@ -165,7 +169,11 @@ export function TimeScrubber({
   className = "",
 }: TimeScrubberProps) {
   const material = useMaterial();
-  const look = byWorld(material, { press: PRESS_RULER, matte: MATTE_RULER });
+  const look = byWorld(material, { press: PRESS_RULER, matte: MATTE_RULER, device: DEVICE_RULER });
+  const Device = byWorld<((props: { x: MotionValue<number>; pitch: number; span: number; held: boolean; disabled: boolean }) => ReactNode) | null>(material, { press: null, device: RulerDevice });
+  const { play } = useSound();
+  /* A hand is on the ruler. */
+  const [held, setHeld] = useState(false);
   const id = useId();
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
@@ -204,6 +212,7 @@ export function TimeScrubber({
 
   const report = (t: number) => {
     if (t === said.current) return;
+    if (Device) play("notch", { pitch: 0.85 + ((t - min) / (max - min || 1)) * 0.4 });
     said.current = t;
     if (valueProp === undefined) setInner(t);
     onValueChange?.(t);
@@ -280,6 +289,7 @@ export function TimeScrubber({
     const el = e.currentTarget;
     const pointer = e.pointerId;
     const x0 = e.clientX;
+    setHeld(true);
     run.current?.stop(); // caught mid-settle: it is in the hand again, where it is
     run.current = null;
     const from = x.get();
@@ -309,6 +319,7 @@ export function TimeScrubber({
     };
     const up = (ev: globalThis.PointerEvent) => {
       if (ev.pointerId !== pointer) return;
+      setHeld(false);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
@@ -380,12 +391,13 @@ export function TimeScrubber({
         aria-valuetext={valueText}
         aria-disabled={disabled || undefined}
         data-no-drag=""
+        data-part={Device ? "well" : undefined}
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
         className={
-          "relative " + look.track + " touch-pan-y overflow-hidden rounded-surface select-none forced-colors:border " +
+          "relative " + look.track + " touch-pan-y overflow-hidden rounded-surface in-[[data-material=device]]:rounded-control select-none forced-colors:border " +
           "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
-          (disabled ? "cursor-not-allowed bg-surface-3" : "cursor-grab bg-cut active:cursor-grabbing")
+          (disabled ? "cursor-not-allowed bg-surface-3" : "cursor-grab bg-cut in-[[data-material=device]]:bg-tray active:cursor-grabbing")
         }
       >
         {/* The ruler: its start (min) sits under the needle when x is 0, and it slides left as time goes on. */}
@@ -414,19 +426,21 @@ export function TimeScrubber({
             );
           })}
         </motion.div>
+        {Device && <Device x={x} pitch={STEP_PX} span={span} held={held} disabled={disabled} />}
         {/* The well's edge and its top wall's shade, over the ruler, so it slides under them. */}
         <span
           data-hook="panel-edge"
           aria-hidden="true"
           className={
-            "pointer-events-none absolute inset-0 rounded-surface " +
-            (disabled ? "shadow-[inset_0_0_0_1px_var(--line)]" : "shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)]") +
+            "pointer-events-none absolute inset-0 rounded-surface in-[[data-material=device]]:rounded-control " +
+            (disabled ? "shadow-[inset_0_0_0_1px_var(--line)]" : "shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=device]]:shadow-(--tray-shade)") +
             " in-[[data-material=flat],[data-material=matte]]:shadow-none"
           }
         />
         {/* The cap: its grip line marks the exact time. */}
         <span
           aria-hidden="true"
+          data-part={Device ? "cap" : undefined}
           className={
             "pointer-events-none absolute " + look.cap + " left-1/2 h-6 w-2 -translate-x-1/2 rounded-[calc(var(--radius-control)-2px)] " +
             "forced-colors:border forced-colors:bg-[Highlight] " +

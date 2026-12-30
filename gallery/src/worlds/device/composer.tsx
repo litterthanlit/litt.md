@@ -6,6 +6,8 @@
  *   no line across it and no pane inside it. The text area, its growth and its keys are composer.tsx's.
  * - Send is a white key, the same as any secondary Button, and so is Stop in its place. With nothing to send it keeps its
  *   white face, its arrow dims and its lower edge goes pale. Its name is on the button (aria-label).
+ *   While an answer streams Stop stays down with a light breathing at its lower edge; while the microphone listens, so
+ *   does its key.
  * - A click firms the plate's edge and shows the caret; the ring (--focus-ring) is for the keyboard. A disabled box lies
  *   flat with a hairline. They switch in three steps on the instant tier and the box never moves; nothing glides.
  * - Forced colors drops shadows and fills, so the box gets a real border and focus an outline.
@@ -21,7 +23,16 @@ import { MenuAdjustItem } from "@/components/menu";
 import { lastInput } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { DEVICE_CAP, DEVICE_CAP_FACE, DEVICE_CAP_LINE, DEVICE_FILL, DEVICE_FILL_TRAVEL, DEVICE_WELL } from "@/worlds/device/slider";
-import { ArrowUpIcon, StopIcon, XIcon } from "@/components/icons";
+import { ArrowUpIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
+
+/* Device's latched key, on a Button: its face and words sit the whole press down, the face a step darker. */
+const LATCH =
+  "[--key:color-mix(in_oklab,var(--block),var(--tray)_55%)]! [--key-edge:var(--block-press),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]! " +
+  "[&>[data-part=key]]:translate-y-(--press-depth)! [&>[data-part=key]+span]:translate-y-(--press-depth)!";
+/* The small light at a latched key's lower edge (`data-part="light"`), as button.tsx draws its working light. */
+const LIGHT =
+  "pointer-events-none absolute bottom-1 left-1/2 h-0.75 w-3.5 -translate-x-1/2 translate-y-(--press-depth) rounded-pill bg-accent " +
+  "shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]";
 
 /* The detent: rings and colors switch in three steps on the instant tier. */
 const STEPS = "steps(3, end)";
@@ -51,7 +62,9 @@ const EMPTY =
   "disabled:[--key-edge:var(--highlight),0_0_0_1px_color-mix(in_oklab,black_18%,transparent),0_2px_0_color-mix(in_oklab,black_18%,transparent)]!";
 
 /** Device, the composer: a raised plate with its tools and Send along the foot. */
-export function ComposerDeviceBody({ className, disabled, chips, label, areaId, area, tools, send, status, coarse, drop }: ComposerBodyProps) {
+export function ComposerDeviceBody({ className, disabled, big, chips, label, areaId, area, tools, add, voice, send, status, coarse, drop }: ComposerBodyProps) {
+  const size = big ? "md" : "sm";
+  const listening = !!voice?.listening;
   return (
     <div data-body="device" className={["flex min-w-0 flex-col gap-2 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
 
@@ -70,18 +83,44 @@ export function ComposerDeviceBody({ className, disabled, chips, label, areaId, 
         </div>
 
         <div className="@container/row flex flex-wrap items-center gap-2 pt-2 pr-3 pb-3 pl-1.5">
-          {tools && <div className="flex min-w-0 items-center gap-2">{tools}</div>}
+          {(add || voice || tools) && (
+            <div className="flex min-w-0 items-center gap-2">
+              {add && <Button size={size} variant="ghost" type="button" icon={<PlusIcon />} aria-label="Add files" disabled={disabled} onClick={add} />}
+              {voice && (
+                /* Listening, the microphone is a key that stays down with its light on. */
+                <span className="relative inline-flex">
+                  <Button
+                    size={size}
+                    variant={listening ? "secondary" : "ghost"}
+                    type="button"
+                    icon={<MicIcon />}
+                    aria-label="Speak"
+                    aria-pressed={listening}
+                    disabled={disabled}
+                    className={listening ? LATCH : ""}
+                    onClick={listening ? voice.onDone : voice.onStart}
+                  />
+                  {listening && <span aria-hidden="true" data-part="light" className={LIGHT} />}
+                </span>
+              )}
+              {tools}
+            </div>
+          )}
           <div className="min-w-0 flex-1" />
-          <Button
-            ref={send.ref}
-            icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
-            aria-label={send.streaming ? "Stop" : "Send"}
-            disabled={send.disabled}
-            className={"ml-auto" + (disabled ? "" : " " + EMPTY)}
-            onFocus={send.onFocus}
-            onBlur={send.onBlur}
-            onClick={send.onClick}
-          />
+          {/* While the agent answers, Send is Stop: the same key, staying down with its light until the answer is in. */}
+          <span className="relative ml-auto inline-flex">
+            <Button
+              ref={send.ref}
+              icon={send.streaming ? <StopIcon /> : <ArrowUpIcon />}
+              aria-label={send.streaming ? "Stop" : "Send"}
+              disabled={send.disabled}
+              className={(send.streaming ? LATCH : "") + (disabled ? "" : " " + EMPTY)}
+              onFocus={send.onFocus}
+              onBlur={send.onBlur}
+              onClick={send.onClick}
+            />
+            {send.streaming && <span aria-hidden="true" data-part="light" className={LIGHT + " animate-pulse motion-reduce:animate-none" /* matter-allow: a working light */} />}
+          </span>
         </div>
       </div>
 
@@ -92,7 +131,7 @@ export function ComposerDeviceBody({ className, disabled, chips, label, areaId, 
 }
 
 const REMOVE =
-  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
+  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-4px)] text-fg-subtle " +
   "hover:bg-surface-2 hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "matter-target forced-colors:border";
@@ -104,7 +143,7 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
       data-body="device"
       style={steps}
       className={[
-        "inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-control border border-line bg-surface-1 pl-2.5 font-normal text-fg forced-colors:border",
+        "relative inline-flex h-8 max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-control border border-line bg-surface-1 pl-2.5 font-normal text-fg forced-colors:border",
         onRemove ? "pr-1" : "pr-2.5",
         className,
       ].join(" ")}
@@ -134,6 +173,12 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         >
           <XIcon />
         </button>
+      )}
+      {/* The upload runs along a groove cut into the chip's lower edge. */}
+      {uploading && (
+        <span aria-hidden="true" data-part="slot" className="pointer-events-none absolute inset-x-2 bottom-0.5 h-0.75 overflow-hidden rounded-pill bg-tray shadow-(--slot-shade)">
+          <span className="block h-full origin-left bg-fg transition-transform duration-(--dur-responsive) ease-responsive rtl:origin-right motion-reduce:transition-none forced-colors:bg-[CanvasText]" style={{ transform: `scaleX(${percent / 100})` }} />
+        </span>
       )}
     </span>
   );
@@ -185,7 +230,7 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
         >
           <span data-part="slot" className={DEVICE_WELL + " inset-x-0"}>
             <span className={DEVICE_FILL_TRAVEL + glide} style={travel}>
-              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + DEVICE_FILL} />
+              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.5625rem)] " + DEVICE_FILL} />
             </span>
           </span>
           {levels.map((l, i) => (
