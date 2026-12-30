@@ -366,7 +366,7 @@ const FILTERS: { id: ProjectFilter; label: string }[] = [
 
 /* Device: the filters are keys in one well. The chosen one stays down with an ink bar under its word; its ::before is the touch target. */
 const DEVICE_KEY =
-  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-2px)] in-[[data-material=device]]:transition-[translate,background-color] in-[[data-material=device]]:forced-colors:border ";
+  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-2px)] in-[[data-material=device]]:forced-colors:border ";
 const DEVICE_KEY_UP =
   DEVICE_KEY +
   "in-[[data-material=device]]:bg-block in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:hover:bg-(--block-hover) in-[[data-material=device]]:active:translate-y-(--press-sink) in-[[data-material=device]]:active:shadow-(--block-press)";

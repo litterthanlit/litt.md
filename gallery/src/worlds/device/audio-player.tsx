@@ -38,11 +38,11 @@ function peaksOf(title: string): number[] {
 
 /* The key: a face on its skirt in a well. Held or latched it sinks the whole press depth and its face steps darker. */
 const KEY_FACE =
-  "relative grid h-10 w-16 place-items-center rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--key-lift) " +
+  "relative grid h-10 w-16 place-items-center rounded-[calc(var(--radius-control)-2px)] " +
   "transition-[translate,background-color] duration-(--dur-instant) ease-matter forced-colors:border";
 const KEY_DOWN = " translate-y-(--press-depth) bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] shadow-(--block-press)";
 const KEY_UP =
-  " group-hover/play:bg-(--block-hover) group-active/play:translate-y-(--press-sink) group-active/play:shadow-(--block-press)";
+  " bg-block shadow-(--key-lift) group-hover/play:bg-(--block-hover) group-active/play:translate-y-(--press-sink) group-active/play:shadow-(--block-press)";
 const LIT = "bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]";
 
 /** Device's audio player: the title, a waveform that is the scrubber, a Play key and the time. */
