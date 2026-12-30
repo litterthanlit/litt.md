@@ -141,6 +141,8 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
   const input = useRef<HTMLInputElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const sentenceId = useId();
+  /* What was last taken in, for a body that shows it going. */
+  const [taken, setTaken] = useState<FileDropBodyProps["taken"]>();
   const limitId = useId();
   const batch = useRef(0);
   const [over, setOver] = useState(0); // how many dragged items are over the well: enter and leave fire for children too
@@ -166,7 +168,10 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
     }
     setTurnedAway(no);
     setSaid({ batch: batch.current, words: no.map((r) => r.reason).join(". ") });
-    if (ok.length) onFiles(ok);
+    if (ok.length) {
+      setTaken({ batch: batch.current, name: ok[0]!.name, count: ok.length });
+      onFiles(ok);
+    }
   };
 
   const dismiss = (key: string) => {
@@ -224,7 +229,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
 
   return (
     <div className={"grid grid-cols-[minmax(0,1fr)] " + className}>
-      <Well area={area} dragging={dragging} disabled={disabled} invalid={turnedAway.length > 0}>
+      <Well area={area} dragging={dragging} disabled={disabled} invalid={turnedAway.length > 0} taken={taken}>
         <p id={sentenceId} className={"text-body text-balance " + (disabled ? "text-fg-subtle" : "text-fg")}>
           {coarse ? (
             choose(`Choose ${multiple ? names.many : names.one}`)
@@ -288,6 +293,8 @@ export type FileDropBodyProps = {
   disabled: boolean;
   /** Something it was given could not be taken: a world with an error edge draws it. */
   invalid: boolean;
+  /** The files last taken in: the first one's name and how many came, new for every batch. */
+  taken?: { batch: number; name: string; count: number };
   children: ReactNode;
 };
 
