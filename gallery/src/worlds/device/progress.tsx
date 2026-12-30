@@ -1,7 +1,7 @@
 /**
  * Progress, the Device body. By default one thin tape: a slot cut into the body, the done part in the ink, and a red
- * head standing at its leading edge. With no value yet the head waits, grey, at the start and the label says what is
- * happening. The label and the reading stand over it in body text.
+ * head standing at its leading edge. With no value yet a short run of tape travels the slot and back and the label says what
+ * is happening. The label and the reading stand over it in body text.
  *
  * `large` is the two tape reels in one well (--field, --field-ink, --field-shade), for the one piece of work a screen is
  * about.
@@ -21,7 +21,8 @@
  * - Accessibility: the window is the progressbar, named by the label, as Progress has it.
  */
 import { useEffect, useId, useRef, type CSSProperties, type RefObject } from "react";
-import { useMotionDial } from "@/motion";
+import { motion } from "motion/react";
+import { useMotionDial, useTransition } from "@/motion";
 import type { ProgressBodyProps } from "@/components/progress";
 
 /* The window's geometry, in its own units (the studies' numbers). */
@@ -80,6 +81,8 @@ export function ProgressDeviceBody(props: ProgressBodyProps) {
 /** The thin tape. Only transforms change, on the instant tier. */
 function Tape({ label, max, share, known, reading, done }: ProgressBodyProps) {
   const labelId = useId();
+  const { reduced } = useMotionDial();
+  const travel = useTransition("responsive");
   const back = { transform: `translateX(${((share - 1) * 100).toFixed(3)}%)` };
   const moves = " transition-transform duration-(--dur-instant) ease-matter";
   return (
@@ -94,15 +97,30 @@ function Tape({ label, max, share, known, reading, done }: ProgressBodyProps) {
         aria-valuetext={reading || undefined}
         className="relative h-2"
       >
-        <span data-part="slot" className="absolute inset-0 overflow-hidden rounded-pill bg-slot shadow-(--slot-shade) forced-colors:border">
-          <span data-progress-fill="" className={"absolute inset-0 bg-fg forced-colors:bg-[CanvasText]" + moves} style={back} />
-        </span>
-        <span aria-hidden="true" className={"pointer-events-none absolute inset-0" + moves} style={back}>
-          <span
-            data-part="tape"
-            className={"absolute top-1/2 -right-px h-4.5 w-0.5 -translate-y-1/2 rounded-pill forced-colors:bg-[Highlight] " + (known && !done ? "bg-signal" : "bg-fg-disabled")}
-          />
-        </span>
+        {known ? (
+          <>
+            <span data-part="slot" className="absolute inset-0 overflow-hidden rounded-pill bg-slot shadow-(--slot-shade) forced-colors:border">
+              <span data-progress-fill="" className={"absolute inset-0 bg-fg forced-colors:bg-[CanvasText]" + moves} style={back} />
+            </span>
+            <span aria-hidden="true" className={"pointer-events-none absolute inset-0" + moves} style={back}>
+              <span
+                data-part="tape"
+                className={"absolute top-1/2 -right-px h-4.5 w-0.5 -translate-y-1/2 rounded-pill forced-colors:bg-[Highlight] " + (!done ? "bg-signal" : "bg-fg-disabled")}
+              />
+            </span>
+          </>
+        ) : (
+          /* No number yet: a short run of tape travels the slot and back, so the work is seen to be under way. */
+          <span data-part="slot" className="absolute inset-0 overflow-hidden rounded-pill bg-slot shadow-(--slot-shade) forced-colors:border">
+            <motion.span
+              data-progress-fill=""
+              className="absolute inset-y-0 left-0 w-1/4 rounded-pill bg-fg forced-colors:bg-[CanvasText]"
+              initial={false}
+              animate={reduced ? { x: "0%" } : { x: ["0%", "300%"] }}
+              transition={reduced ? travel : { ...travel, repeat: Infinity, repeatType: "reverse" }} /* matter-allow: anatomies.md, Progress: with no number the bar moves while the work runs, and it ends when value arrives */
+            />
+          </span>
+        )}
       </div>
     </div>
   );

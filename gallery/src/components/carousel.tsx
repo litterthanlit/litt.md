@@ -47,7 +47,8 @@ import {
   type RefObject,
 } from "react";
 import { animate, type AnimationPlaybackControls } from "motion/react";
-import { useFun, useMotionDial } from "@/motion";
+import { byWorld, useFun, useMaterial, useMotionDial } from "@/motion";
+import { CarouselRailDeviceBody } from "@/worlds/device/carousel";
 import { Button } from "@/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 
@@ -550,6 +551,7 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const several = view.first !== view.last;
+  const Rail = byWorld<typeof CarouselRailDeviceBody | null>(useMaterial(), { press: null, device: CarouselRailDeviceBody });
 
   /* A pressed button that has just been disabled hands its focus to the other one. The browser may already have
      dropped focus to the body when the button turned disabled, so the last press counts too. */
@@ -566,6 +568,7 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
       <p aria-hidden="true" className="text-caption font-normal tabular-nums text-fg-subtle">
         {view.total > 0 ? rangeText(view) : ""}
       </p>
+      {Rail && <Rail view={view} />}
       <div className="flex items-center gap-2">
         <Button icon={<ChevronLeftIcon className="rtl:-scale-x-100" />}
           ref={prevRef}

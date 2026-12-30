@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Layout",
   verbs: ["drag"],
   summary:
-    "A region that scrolls inside the page, never the page itself. The scrolling is the browser's own; only the thumb is Matter UI's, shown while it scrolls or a mouse is over it, and a hairline marks each edge that has more beyond it. Both fade on the instant tier.",
+    "A region that scrolls inside the page, never the page itself. The scrolling is the browser's own; only the thumb is Matter UI's, shown while it scrolls or a mouse is over it, and a hairline marks each edge that has more beyond it. Both fade on the instant tier. In Device the thumb is a cap in a groove, with a line that lights while you drag it.",
   tiers: ["instant"],
 };
 
