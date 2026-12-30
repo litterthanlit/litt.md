@@ -3,8 +3,9 @@
  *
  * - `Roll` changes words in place: the old ones leave upward and the new ones come from under the line.
  * - `Swap` changes a mark or a short word where it stands: the old one goes soft as the new one sharpens.
- * - `QuietNumber` changes a number: every digit is one line. The first that differs bends into the next, and the line goes
- *   on to write the ones after it (line.ts).
+ * - `QuietNumber` changes a number in one of two ways. One that changed by itself is written: every digit is one line, the
+ *   first that differs bends into the next, and the line goes on to write the ones after it (line.ts). One that answers your
+ *   hand (a press, a drag, pointing along a chart) is there at once, and its new digits only settle into place.
  * - `useChange` is the transition both take: a tier's own, or none after a key, because a key's change is drawn at once.
  *
  * Reduced motion shows the new words and digits at once. A screen reader hears only the new ones, once.
@@ -92,6 +93,33 @@ const BACK = 0.88;
 /* The server has no layout to read. */
 const useLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
+/* In ms. A number answers a hand when it changes this soon after a press, or while the pointer moves. */
+const PRESS_MS = 400;
+const MOVE_MS = 60;
+/* New digits come from this far off, in ems, already easy to read, and are still before the next press. */
+const NUDGE = 0.2;
+const NUDGE_MS = 180;
+/* Closer together than this is a drag. Its digits only change: a nudge for each would shake. */
+const DRAG_MS = 120;
+let pressed = -Infinity;
+let moved = -Infinity;
+let listening = false;
+function listen() {
+  if (listening) return;
+  listening = true;
+  const press = () => void (pressed = performance.now());
+  for (const type of ["pointerdown", "pointerup", "click"]) window.addEventListener(type, press, { capture: true, passive: true });
+  window.addEventListener("pointermove", () => void (moved = performance.now()), { capture: true, passive: true });
+}
+const byHand = (now: number) => now - pressed < PRESS_MS || now - moved < MOVE_MS;
+
+/** Whether "12 h" is more than "11 h 30": the numbers in each are compared from the first on. */
+function grew(from: string, to: string): boolean {
+  const [a, b] = [from, to].map((text) => (text.replace(/,/g, "").match(/\d+(\.\d+)?/g) ?? []).map(Number)) as [number[], number[]];
+  const at = b.findIndex((n, i) => n !== a[i]);
+  return at >= 0 && b[at]! > (a[at] ?? -1);
+}
+
 type Spot = { ch: string; x: number; y: number };
 type Before = { spots: Spot[]; left: number; room: number; at: number };
 /** One digit on its way: `was` is its old line where it stood, and `bend` takes it to its new one. */
@@ -116,8 +144,9 @@ function strokesAt({ was, bend, same }: Stroke, t: number, j: number, many: numb
 
 /**
  * A number whose digits are each one line: "$1,284", "94%". The first that differs bends into the next, and the line goes on
- * to write the ones after it. The digits that are the same hold still, or travel with their line when their place moves. Give it to a number that changes now and then;
- * one that ticks many times a second is plain text. `said` is what a screen reader hears when it is not the same.
+ * to write the ones after it. The digits that are the same hold still, or travel with their line when their place moves.
+ * When your hand changes the number it is there at once, and only the new digits settle, from below when it grew and from
+ * above when it shrank. A number that ticks by itself many times a second is plain text. `said` is what a screen reader hears when it is not the same.
  */
 export function QuietNumber({ value, said = value }: { value: string; said?: string }) {
   const { reduced } = useMatteMotion();
@@ -129,7 +158,7 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
   const drawn = useRef<(Line | null)[] | null>(null);
   const chars = [...value];
 
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(() => (listen(), () => cancelAnimationFrame(frame.current)), []);
   useLayout(() => {
     const cells = [...(root.current?.children ?? [])] as HTMLElement[];
     const shown = cells.map((cell) => cell.lastElementChild as HTMLElement);
@@ -160,6 +189,15 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
     while (lead < Math.min(spots.length, old.spots.length) && !lineOf(spots[lead]!.ch) && spots[lead]!.ch === old.spots[lead]!.ch) lead++;
     const more = spots.length - old.spots.length;
     const priorOf = (i: number) => (i < lead ? i : i - more >= lead ? i - more : -1);
+
+    if (byHand(now)) {
+      if (now - old.at < DRAG_MS) return;
+      const from = `translateY(${grew(old.spots.map((s) => s.ch).join(""), value) ? NUDGE : -NUDGE}em)`;
+      spots.forEach(({ ch }, i) => {
+        if (old.spots[priorOf(i)]?.ch !== ch) shown[i]!.animate([{ transform: from, opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: NUDGE_MS, easing: `cubic-bezier(${MATTE_EASE.join(", ")})` });
+      });
+      return;
+    }
 
     const strokes: Stroke[] = [];
     const signs: [HTMLElement, number][] = [];

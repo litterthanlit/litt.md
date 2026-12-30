@@ -11,15 +11,16 @@
  * - A disabled button is a flat quiet fill inside a 1px --line-strong ring, with no shadow. Its words sit between the
  *   muted grey and --fg-disabled: paler than any enabled key's, and still read at 3:1 or better. A disabled ghost is
  *   still words alone, only quieter.
- * - Copy button: the command on a white sheet, and the white key that copies it. Once copied, the two sheets
- *   of the mark become one, which opens and lies down as a green check, and the same line writes Copied over Copy
- *   (motion/copied.tsx). The key keeps its width and the command never moves. Reduced motion only swaps the word and the
- *   mark.
+ * - Copy button: the command on a white sheet, and the white key that copies it. Once copied, the command moves up and
+ *   "Ready to paste" comes from under it, then the command comes back the same way. In the key the two sheets of the mark
+ *   become one, which opens and lies down as a green check, and the same line writes Copied over Copy (motion/copied.tsx).
+ *   The sheet and the key keep their size. Reduced motion only swaps the words and the mark.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
  */
 import { useEffect, useRef } from "react";
 import type { ButtonBodyProps, ButtonSize, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
+import { Roll } from "@/motion/change";
 import { CopyMark, CopyWord } from "@/motion/copied";
 
 const base =
@@ -80,8 +81,12 @@ export function CopyButtonMatteBody({ label, shown, state, onPress, className }:
   return (
     <span data-body="matte" className={"inline-flex w-full max-w-lg " + className}>
       <span className="matter-paper flex min-h-14 w-full min-w-0 items-center gap-3 rounded-surface py-2 ps-4 pe-2 text-fg forced-colors:border">
-        <span ref={line} className="min-w-0 flex-1 font-mono text-small font-normal [overflow-wrap:anywhere]">
-          {shown}
+        <span className="grid min-w-0 flex-1 items-center text-small font-normal">
+          {/* Holds the command's room while other words stand there, so a long command never changes the sheet's height. */}
+          <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-mono [overflow-wrap:anywhere]">{shown}</span>
+          <span className="col-start-1 row-start-1 min-w-0">
+            <Roll id={done ? "copied" : "command"} className="w-full">{done ? <span aria-hidden="true">Ready to paste</span> : <span ref={line} className="block font-mono [overflow-wrap:anywhere]">{shown}</span>}</Roll>
+          </span>
         </span>
         <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-[calc(var(--radius-surface)-8px)] ${variants.secondary}`}>
           <CopyMark done={done} />
