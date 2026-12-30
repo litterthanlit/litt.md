@@ -6,8 +6,8 @@
 import type { PageDocs } from "../kit";
 import type { ComponentDoc } from "../docs-data";
 
-export const REPO = "https://github.com/litterthanlit/matter-ui";
-const RAW = "https://raw.githubusercontent.com/litterthanlit/matter-ui/main/";
+export const REPO = "https://github.com/litterthanlit/litt.md";
+const RAW = "https://raw.githubusercontent.com/litterthanlit/litt.md/main/";
 export const rawUrl = (file: string) => RAW + file;
 export const sourceUrl = (file: string) => `${REPO}/blob/main/${file}`;
 

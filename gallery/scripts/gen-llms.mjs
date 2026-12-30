@@ -32,7 +32,7 @@ const pagesDir = path.join(root, "src", "gallery", "pages");
 const publicDir = path.join(root, "public");
 const check = process.argv.includes("--check");
 const ORIGIN = "https://matterui.dev";
-const REPO = "https://github.com/litterthanlit/matter-ui";
+const REPO = "https://github.com/litterthanlit/litt.md";
 const read = (f) => fs.readFileSync(f, "utf8");
 const fail = (msg) => {
   console.error(`gen-llms: ${msg}`);
@@ -277,7 +277,7 @@ function llmsTxt(pages, studies, cp, look, split, menu) {
         "Outside Matte, optional: `npx shadcn@latest add https://matterui.dev/r/base-styles.json` for Matter UI's fonts, heading weights and focus ring across the whole app.",
         `Every installed file names its release in its first lines (\`// @matter/button ${lock.latest}\`). To update, read the changelog since then and install again with \`--overwrite\`.`,
         "In an AI tool: with the @matter registry in components.json, shadcn's MCP server (`npx shadcn@latest mcp init --client claude`, or cursor, vscode, codex) can search Matter UI, read each item and its `<name>-demo` example (`npx shadcn@latest view @matter/button-demo`), and install it. Setup for each tool: " + `${ORIGIN}/ai.`,
-        `For the whole design language (taste, tokens, build and critique workflows), install the Claude Code plugin: \`claude plugin marketplace add litterthanlit/matter-ui\`, then \`claude plugin install matter-ui@matter\`. Source: ${REPO}.`,
+        `For the whole design language (taste, tokens, build and critique workflows), install the Claude Code plugin: \`claude plugin marketplace add litterthanlit/litt.md\`, then \`claude plugin install matter-ui@matter\`. Source: ${REPO}.`,
       ]),
     ].join("\n\n"),
     "## Looks",

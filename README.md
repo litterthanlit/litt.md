@@ -69,7 +69,7 @@ This rename changes the registry namespace, imports, utility classes and CSS var
 For Claude Code:
 
 ```bash
-claude plugin marketplace add litterthanlit/matter-ui
+claude plugin marketplace add litterthanlit/litt.md
 claude plugin install matter-ui@matter
 ```
 
