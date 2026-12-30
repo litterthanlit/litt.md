@@ -51,7 +51,7 @@ export function SegmentedRackBody({ label, name, value, options, disabled, class
                 (off
                   ? " cursor-not-allowed text-fg-disabled"
                   : selected
-                    ? " cursor-pointer text-[var(--tile-ink)] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                    ? " cursor-pointer text-[var(--tile-ink)] forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                     : " cursor-pointer text-fg-subtle hover:text-fg " + PRESS)
               }
             >

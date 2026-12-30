@@ -85,7 +85,7 @@ export function DeploymentRackBody({ project, branch, domain, reason, state, at,
               ) : (
                 <span aria-hidden="true" className="size-6 shrink-0 bg-slot forced-colors:border" />
               )}
-              <span className="min-w-0 truncate">
+              <span className="relative min-w-0 truncate">
                 {step.label}
                 {current && failed ? " failed" : <span className="sr-only">, {said}</span>}
               </span>

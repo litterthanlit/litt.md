@@ -42,7 +42,7 @@ export function StepsRackBody({ steps, current, label, className, stateOf, said,
               }
             >
               {state === "done" && onBack ? (
-                <button type="button" onClick={() => onBack(i)} className={WORDS + " cursor-pointer hover:underline hover:underline-offset-4 " + FOCUS}>
+                <button type="button" onClick={() => onBack(i)} className={WORDS + " cursor-pointer hover:underline hover:underline-offset-4 active:bg-[var(--tile-green-2)] " + FOCUS}>
                   {words}
                 </button>
               ) : (

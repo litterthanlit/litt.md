@@ -136,7 +136,7 @@ export function DashboardRackBody({ label = "Studio", viewportHeight }: Dashboar
       <div data-body="rack" className="@container grid grid-cols-1 gap-12">
         <Heading level={1} className="text-figure-lg leading-none text-fg">Overview</Heading>
 
-        <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-8 @min-[42rem]:grid-cols-4">
+        <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(7.5rem,34%)),1fr))] gap-x-6 gap-y-8 @min-[42rem]:grid-cols-[repeat(auto-fit,minmax(min(100%,max(7.5rem,20%)),1fr))]">
           {FIGURES.map((f) => (
             <div key={f.says} className="flex min-w-0 flex-col-reverse">
               <dt className="text-small text-fg-muted">{f.says}</dt>

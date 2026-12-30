@@ -6,6 +6,7 @@
  *   at a time. The sentence under the title counts what is shown, in words, and is read out when it changes.
  * - The wall holds every day in the list, so Show earlier adds tiles to it. It is one Tab stop: ← → walk the hours, Home
  *   and End go to the ends, Enter or Space presses.
+ *   In a very narrow box the hours stand in two rows of six, so each is still wide enough for a finger.
  * - A row is one sentence with the time at its end, and a deploy says how it ended in a tag, in words.
  * - Nothing animates. The feed is blocks/activity.tsx's.
  */
@@ -25,7 +26,7 @@ const KINDS: { kind: Exclude<ActivityKind, "all">; label: string; hue: TileHue }
 ];
 const hueOf = (kind: string): TileHue => KINDS.find((k) => k.kind === kind)?.hue ?? "blue";
 /** The working day, by the hour. Anything outside it stands on the nearest end. */
-const FIRST = 8, LAST = 19;
+const FIRST = 8, LAST = 19; // twelve hours, as the wall's columns below
 const HOURS = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i);
 const hourOf = (e: ActivityEvent) => Math.min(LAST, Math.max(FIRST, parseInt(e.time, 10)));
 const clock = (h: number) => `${String(h).padStart(2, "0")}:00`;
@@ -70,7 +71,7 @@ export function ActivityRackBody({ days, kind, setKind, more, showEarlier }: Act
                 type="button"
                 aria-pressed={on}
                 onClick={() => setKind(on ? "all" : k.kind)}
-                className={"matter-target matter-press inline-flex h-control-md cursor-pointer items-center gap-2.5 rounded-control px-3 text-small font-title text-fg hover:bg-(--block-hover) forced-colors:border forced-colors:aria-pressed:border-[Highlight] " + (on ? "bg-(--block-hover) underline decoration-2 underline-offset-4 " : "bg-block ") + FOCUS}
+                className={"matter-target matter-press relative inline-flex h-control-md cursor-pointer items-center gap-2.5 rounded-control px-3 text-small font-title text-fg hover:bg-(--block-hover) forced-colors:border forced-colors:aria-pressed:border-[Highlight] " + (on ? "bg-(--block-hover) underline decoration-2 underline-offset-4 " : "bg-block ") + FOCUS}
               >
                 <Tile hue={kind === "all" || on ? k.hue : "ink"} className={"size-4 " + (kind === "all" || on ? "" : "opacity-25")} />
                 {k.label}
@@ -80,7 +81,7 @@ export function ActivityRackBody({ days, kind, setKind, more, showEarlier }: Act
         </div>
       </header>
 
-      <div ref={wall} role="group" aria-label="By the hour" onKeyDown={walk} className="grid" style={{ gridTemplateColumns: `repeat(${HOURS.length}, minmax(0, 1fr))` }}>
+      <div ref={wall} role="group" aria-label="By the hour" onKeyDown={walk} className="grid grid-cols-6 gap-y-4 @min-[18rem]:grid-cols-12">
         {HOURS.map((h, i) => {
           const here = at(h), on = hour === h;
           return (
