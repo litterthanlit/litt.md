@@ -15,7 +15,7 @@ export const meta: PageMeta = {
   order: 8.01, group: "Feedback",
   verbs: ["watch"],
   summary:
-    "What a view says when it has nothing yet, is waiting or has failed. Empty offers one action, a skeleton keeps the content's exact size, and an error says how to retry. The states are static, so only the list's own entrance and the retry button move.",
+    "What a view says when it has nothing yet, is waiting or has failed. Empty offers one action, a skeleton keeps the content's exact size, and an error says how to retry. The states are still, but for Device's light over the dots while something loads.",
   tiers: ["instant", "expressive"],
 };
 
@@ -62,9 +62,9 @@ import { Empty, ErrorState, Loading, Skeleton } from "@/components/states";
     "Remove the Loading group when the content arrives. Focus is not moved, so keep it where it was.",
     "ErrorState is a role=\"alert\", so it is announced as soon as it appears. Pass role=\"status\" when the news is not urgent. The icon is hidden from screen readers, and the words say it failed, so color is never the message.",
     "Empty is not announced by itself. When it appears in answer to a filter or a search, pass role=\"status\", as ProjectsEmpty does.",
-    "The text reaches 4.5:1 on the surface-2 panel in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
+    "The text reaches 4.5:1 on its panel, or in Device on the body, in light and dark. The skeleton blocks carry no information, so their faint fill needs no contrast.",
     "Write the action's label as what it does: \"Retry deploy\", not \"Retry\" or \"OK\". It is a Button, so it is 44px tall by default.",
-    "Nothing in these components moves, so there is nothing to reduce under reduced motion.",
+    "Nothing in these components moves, except Device's light over a loading skeleton, which reduced motion removes.",
   ],
   a11yByWorld: {
     flat: [
@@ -262,7 +262,7 @@ function DeployFailed() {
       tabIndex={-1}
       role="status"
       data-depth-surface="paper"
-      className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none"
+      className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none"
     >
       {phase === "retrying" ? (
         <>
@@ -412,7 +412,7 @@ function MixesListDemo() {
         </Button>
       </div>
       {loaded ? (
-        <List label="Mixes" items={MIXES.slice(0, 5).map(projectItem)} />
+        <List label="Mixes" items={MIXES.slice(0, 5).map(projectItem)} className="transition-opacity duration-(--dur-instant) ease-matter starting:opacity-0" />
       ) : (
         <Loading label="Loading mixes" className={LIST_BOX}>
           {MIXES.slice(0, 5).map((m) => (
@@ -434,7 +434,9 @@ function MixesCardsDemo() {
         </Button>
       </div>
       {loaded ? (
-        <ProjectGrid projects={MIXES} filter="all" />
+        <div className="transition-opacity duration-(--dur-instant) ease-matter starting:opacity-0">
+          <ProjectGrid projects={MIXES} filter="all" />
+        </div>
       ) : (
         <Loading label="Loading mixes" className="grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-4">
           {MIXES.map((m) => (
@@ -463,7 +465,7 @@ function ExportFailed() {
   }
   // The retry hands over to a status line in the same panel. A Button's loading look would vanish on this surface-2 fill.
   return (
-    <div ref={keepFocus} tabIndex={-1} role="status" className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none">
+    <div ref={keepFocus} tabIndex={-1} role="status" className="focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus flex flex-wrap items-center gap-3 rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none">
       {phase === "retrying" ? (
         <>
           <span className="text-fg-subtle">
@@ -662,7 +664,7 @@ export default function StatesPage() {
             demo: <MixesListDemo key={listKey} />,
             code: "MixesListDemo",
             caption:
-              "The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load mixes and the rows arrive in the page's one expressive cascade.",
+              "Small dots stand where the words will be, at the real rows' height, padding and columns, and one light passes over them all. Press Load mixes and the words take their place without anything moving.",
           },
         }}
         caption="The skeleton rows have the real rows' height, padding and columns, so the list lands without anything moving. The blocks are static. The spec allows one short opacity pulse, but no tier token gives a pulse its duration, so they stay still and never shimmer. Press Load projects and the rows arrive in the page's one expressive cascade."
@@ -677,7 +679,7 @@ export default function StatesPage() {
         code="LoadingCardsDemo"
         onReplay={resetCards}
         replayLabel="Reset"
-        byWorld={{ device: { demo: <MixesCardsDemo key={cardsKey} />, code: "MixesCardsDemo" } }}
+        byWorld={{ device: { demo: <MixesCardsDemo key={cardsKey} />, code: "MixesCardsDemo", caption: "Cards load the same way: a field of dots at the cover's 8 to 5, dots for two lines of text and two tags, in the same grid. Load them and watch the height: it stays the same." } }}
         caption="Cards load the same way: a cover block at the real 8 to 5 ratio, two lines of text and two tags, in the same grid. The grid has no entrance of its own, so the cards appear in place. Load them and watch the height: it stays the same."
       >
         <LoadingCardsDemo key={cardsKey} />

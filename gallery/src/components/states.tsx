@@ -9,7 +9,9 @@
  *   the content arrives. Loading groups the blocks and says what is loading.
  * - ErrorState: what went wrong in plain words, then how to fix it or retry. The status
  *   color is on the icon only.
- * - Static. Nothing here moves, so there is no tier. The spec allows a skeleton to pulse in
+ * - Device (worlds/device/states.tsx): a skeleton is small dots with a light passing over them while a Loading group
+ *   waits, and an empty or failed panel has no box: its words and its key sit straight on the body.
+ * - Elsewhere static. Nothing here moves, so there is no tier. The spec allows a skeleton to pulse in
  *   opacity for at most 240ms a pass, but no tier token gives a duration for a pulse (instant is the
  *   hover tween, the others run longer than 240ms) and a literal would break the rules, so the
  *   skeleton stays still. A state that swaps for the next one appears at once.
@@ -20,9 +22,10 @@ import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react"
 import { AlertIcon } from "./icons";
 import { byWorld, useMaterial } from "@/motion";
 import { StateArt } from "@/worlds/matte/states";
+import { SkeletonDeviceBody } from "@/worlds/device/states";
 
 /** The panel Empty and ErrorState sit in: a surface-2 fill and a line hairline, no shadow. Flat: paper on the ground (v1.17), no hairline. */
-const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat]]:shadow-none";
+const PANEL = "rounded-surface bg-surface-2 p-8 shadow-[inset_0_0_0_1px_var(--line)] matter-paper in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=flat]]:shadow-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:shadow-none";
 
 /** Matte's cards stand on its own soft edge; the other worlds' panel is PANEL alone. */
 function usePanel(bare: boolean) {
@@ -73,8 +76,8 @@ export function Empty({ title, children, action, bare = false, search = false, c
     >
       {Art && <Art kind={search ? "search" : "new"} />}
       <div className="grid max-w-(--measure) gap-1">
-        {title && <p className="text-body font-title text-fg-muted">{title}</p>}
-        <p className={"text-pretty " + (title ? "text-small text-fg-subtle" : "text-body text-fg-muted")}>{children}</p>
+        {title && <p className="text-body font-title text-fg-muted in-[[data-material=device]]:text-fg">{title}</p>}
+        <p className={"text-pretty " + (title ? "text-small text-fg-subtle in-[[data-material=device]]:text-fg-muted" : "text-body text-fg-muted")}>{children}</p>
       </div>
       {action}
     </div>
@@ -120,12 +123,19 @@ const FILL = "bg-surface-2 in-[[data-material=matte]]:bg-(--matte-wait)";
 /* Press's surface-2 is its mist ground by day, so its blocks take the step below. */
 const PRESS_FILL = "bg-surface-3";
 
+/* Every other world draws a skeleton block as one flat fill. */
+function FilledBlock(props: HTMLAttributes<HTMLDivElement>) {
+  return <div {...props} />;
+}
+
 /**
  * A placeholder at the real content's dimensions, filled with surface-2 (surface-3 in Press, Matte's track grey by day). Static, and hidden from
  * screen readers: wrap blocks in Loading to say what is loading.
  */
 export function Skeleton({ text, radius = "control", className = "", ...rest }: SkeletonProps) {
-  const fill = useMaterial() === "press" ? PRESS_FILL : FILL;
+  const material = useMaterial();
+  const Block = byWorld(material, { press: FilledBlock, device: SkeletonDeviceBody });
+  const fill = material === "device" ? "" : material === "press" ? PRESS_FILL : FILL;
   if (text) {
     return (
       <div
@@ -135,12 +145,13 @@ export function Skeleton({ text, radius = "control", className = "", ...rest }: 
         className={`flex h-lh items-center ${TEXT[text]} ${className}`}
         {...rest}
       >
-        <div className={`h-[0.75em] w-full ${fill} ${RADIUS[radius]}`} />
+        {/* Device's dots stand in two whole rows. */}
+        <Block className={`${material === "device" ? "h-2.5" : "h-[0.75em]"} w-full ${fill} ${RADIUS[radius]}`} />
       </div>
     );
   }
   return (
-    <div
+    <Block
       data-depth-part="states"
       data-states-kind="skeleton"
       aria-hidden="true"

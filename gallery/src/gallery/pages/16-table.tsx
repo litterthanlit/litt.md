@@ -107,16 +107,16 @@ const DEPLOYS: Deploy[] = [
 ];
 
 const Dot = ({ ok }: { ok: boolean }) => <StatusDot tone={ok ? "success" : "danger"} />;
-/* Matte uses one set of marks for every status. */
+/* Matte and Device use one set of marks for every status. */
 const SetMark = ({ ok }: { ok: boolean }) => <StatusIcon status={ok ? "done" : "failed"} size={14} className={"forced-colors:text-[CanvasText] " + (ok ? "text-done-mark" : "text-danger-mark")} />;
 
 /** A status is a mark and a word: the mark is decoration, so the word says it. */
 function Status({ ok }: { ok: boolean }) {
   const material = useMaterial();
-  const Mark = byWorld(material, { press: Dot, matte: SetMark });
+  const Mark = byWorld(material, { press: Dot, matte: SetMark, device: SetMark });
   return (
     /* An icon has no baseline, so Matte's sits by the middle of the line. */
-    <span className={"inline-flex items-center gap-2" + (material === "matte" ? " align-middle" : "")}>
+    <span className={"inline-flex items-center gap-2" + (material === "matte" || material === "device" ? " align-middle" : "")}>
       <Mark ok={ok} />
       {ok ? "Ready" : "Failed"}
     </span>

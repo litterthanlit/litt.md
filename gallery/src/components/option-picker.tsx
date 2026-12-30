@@ -15,7 +15,8 @@
  *   nothing else. The colour is the product's, so it is content: forced colors leaves it alone.
  * - Sold out: a value with `available: false` stays in place, focusable and pickable, so picking it tells the person
  *   why they cannot buy it. It goes grey, takes one thin line corner to corner, and its name ends in ", sold out". A
- *   swatch is washed with the page's own colour under an ink line, so the line reads on any product colour.
+ *   swatch is washed with the page's own colour under an ink line, so the line reads on any product colour. In Device a
+ *   sold-out segment is flat in the well with no key face, and its word is struck through.
  * - A choice a key makes is drawn at once: the track does not glide for an arrow key.
  */
 import { useContext, useId, useState } from "react";
@@ -72,6 +73,14 @@ const SOLD =
   "[&_label:has([data-out])]:after:pointer-events-none [&_label:has([data-out])]:after:absolute [&_label:has([data-out])]:after:inset-0 " +
   "[&_label:has([data-out])]:after:[border-radius:inherit] [&_label:has([data-out])]:after:bg-(image:--line-across) [&_label:has([data-out])]:after:forced-color-adjust-none " +
   "[&_label:not(:has(:checked))_[data-out]]:text-fg-disabled";
+
+/* Device: a key would leave that line hanging over its corner, so there a sold-out value is a place with no key in it,
+   flat in the well, its word struck through. Chosen, it latches down like the others, still struck. */
+const SOLD_DEVICE =
+  " in-[[data-material=device]]:[&_label:has([data-out])]:after:hidden in-[[data-material=device]]:[&_[data-out]]:line-through" +
+  " in-[[data-material=device]]:[&_label:has([data-out]):not(:has(:checked))_input+span]:bg-transparent" +
+  " in-[[data-material=device]]:[&_label:has([data-out]):not(:has(:checked))_input+span]:shadow-none" +
+  " in-[[data-material=device]]:[&_label:has([data-out]):not(:has(:checked))_[data-out]]:text-fg-subtle";
 
 /* Equal segments across a phone: about 33 letters in all, so three of "Natural oak" or five of "Large". */
 const fits = (labels: string[]) => labels.length <= 5 && labels.length * Math.max(...labels.map((l) => l.length)) <= 33;
@@ -157,6 +166,7 @@ export function OptionPicker({
               /* One letter is narrower than a finger. */
               "pointer-coarse:[&_label]:min-w-11 " +
               SOLD +
+              SOLD_DEVICE +
               /* Rack's chosen key is ink with light words, which grey would sink into. */
               (material === "rack" ? "" : " [&_label:has(:checked)_[data-out]]:text-fg-subtle") +
               (material === "plain" ? SOLD_WORD : "") +
