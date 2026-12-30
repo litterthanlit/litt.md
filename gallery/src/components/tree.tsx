@@ -13,10 +13,11 @@
  * - Keys (one Tab stop, on the selected row or the first): up and down move through the open rows, right opens a branch
  *   or goes to its first child, left closes it or goes to the parent, Home and End go to the ends, Enter and Space
  *   select (and open or close a branch), * opens every branch beside the focused one, and typing a name jumps to it.
+ * - Device: an open branch has a groove cut down its side, and the selected row in it shows an ink pointer there.
  * - Accessibility: role="tree" named by `label`, each row a treeitem with aria-level, aria-setsize, aria-posinset,
  *   aria-expanded on branches and aria-selected, and children in a group. Focus shows the 2px ring inside the row.
  */
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronRightIcon, FileIcon, FolderIcon } from "@/components/icons";
 import { byWorld, lastInput, useMaterial } from "@/motion";
 import { TREE_HEAT } from "@/worlds/heat/tree";
@@ -72,6 +73,15 @@ const SELECTED =
 const DETAIL =
   "shrink-0 text-caption font-normal text-[color-mix(in_oklab,var(--fg-muted),var(--fg)_25%)] tabular-nums opacity-0 group-hover/row:opacity-100 " +
   "[[role=treeitem]:focus>div>&]:opacity-100 pointer-coarse:opacity-100 [@media(hover:none)]:opacity-100 forced-colors:opacity-100";
+
+/* Device: each open branch has a groove cut down its side, under its own arrow, and the selected row inside it shows an
+   ink pointer in that groove. Both sit at --rail, over the row's fill. */
+const GROOVE =
+  "in-[[data-material=device]]:relative in-[[data-material=device]]:before:pointer-events-none in-[[data-material=device]]:before:absolute in-[[data-material=device]]:before:inset-y-1 in-[[data-material=device]]:before:start-(--rail) in-[[data-material=device]]:before:z-1 " +
+  "in-[[data-material=device]]:before:w-1.25 in-[[data-material=device]]:before:rounded-pill in-[[data-material=device]]:before:bg-slot in-[[data-material=device]]:before:shadow-(--slot-shade) in-[[data-material=device]]:forced-colors:before:border";
+const POINTER =
+  "in-[[data-material=device]]:in-[[role=group]]:after:absolute in-[[data-material=device]]:in-[[role=group]]:after:inset-y-2 in-[[data-material=device]]:in-[[role=group]]:after:start-[calc(var(--rail)+1px)] in-[[data-material=device]]:in-[[role=group]]:after:z-2 " +
+  "in-[[data-material=device]]:in-[[role=group]]:after:w-0.75 in-[[data-material=device]]:in-[[role=group]]:after:rounded-pill in-[[data-material=device]]:in-[[role=group]]:after:bg-fg forced-colors:after:bg-[HighlightText]";
 
 const INDENT = 18; // px per level
 const START = 8; // px before the first level's chevron
@@ -191,8 +201,9 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
         >
           <div
             data-body={isSelected ? heat?.body : undefined}
-            className={ROW + " " + (isSelected ? heat?.selected ?? SELECTED : IDLE)}
-            style={{ paddingInlineStart: START + (level - 1) * INDENT }}
+            className={ROW + " " + (isSelected ? (heat?.selected ?? SELECTED) + " " + POINTER : IDLE)}
+            /* --rail is the groove of the branch this row is in: under the parent's arrow. */
+            style={{ paddingInlineStart: START + (level - 1) * INDENT, "--rail": `${START + (level - 2) * INDENT + 5}px` } as CSSProperties}
             onClick={() => {
               focus(node.id);
               choose(node);
@@ -226,7 +237,7 @@ export function Tree({ label, items, selected: selectedProp, defaultSelected = n
             {node.detail !== undefined && <span className={DETAIL}>{node.detail}</span>}
           </div>
           {isOpen && node.children!.length > 0 && (
-            <ul role="group" className="m-0 list-none p-0">
+            <ul role="group" className={"m-0 list-none p-0 " + GROOVE} style={{ "--rail": `${START + (level - 1) * INDENT + 5}px` } as CSSProperties}>
               {render(node.children!, level + 1)}
             </ul>
           )}

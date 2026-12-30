@@ -439,7 +439,7 @@ export default function AppShellPage() {
         tier="instant"
         size="lg"
         code="ShellDemo"
-        byWorld={{ flat: { demo: <SiteDashboardDemo />, title: "A site's dashboard", code: "SiteDashboardDemo" }, device: { demo: <LibraryDemo />, code: "LibraryDemo" } }}
+        byWorld={{ flat: { demo: <SiteDashboardDemo />, title: "A site's dashboard", code: "SiteDashboardDemo" }, device: { demo: <LibraryDemo />, code: "LibraryDemo", caption: "The sidebar is the body itself behind one rule. A groove runs beside the links with an ink pointer at the current page, which slides to the next one you pick. Scroll the page inside the frame: the links stay in view." } }}
         caption="The sidebar is 240px on surface-1 with a hairline on its edge. Scroll the page inside the frame: the main area moves and the sidebar's links stay in view, because its content is sticky and as tall as the window. Its column runs the full height of the page, so on a long page the sidebar still reaches the bottom. The current page is fg on a surface-2 fill, and hover fills a link at fg 6%. Nothing is a dot or an accent."
       >
         <ShellDemo />
@@ -460,7 +460,7 @@ export default function AppShellPage() {
         title="With icons"
         tier="instant"
         code="IconsDemo"
-        byWorld={{ device: { demo: <LibraryIconsDemo />, code: "LibraryIconsDemo" } }}
+        byWorld={{ device: { demo: <LibraryIconsDemo />, code: "LibraryIconsDemo", caption: "A link takes an optional 16px icon. It is decorative, so the label still says everything. The current page is in ink, its icon too, with the pointer beside it." } }}
         caption="A link takes an optional 16px icon. The icon is decorative and stays fg-subtle, so the label still says everything, and the current page is still shown by its fill and brighter text."
       >
         <IconsDemo />

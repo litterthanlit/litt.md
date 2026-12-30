@@ -170,7 +170,7 @@ export type CommandPanelProps = {
 const DEVICE_CAP_KEY =
   "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key bg-block text-caption font-title text-fg shadow-(--key-lift) select-none " +
   "matter-press " +
-  "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
+  "active:shadow-(--block-press) active:translate-y-(--press-sink) data-held:shadow-(--block-press) data-held:translate-y-(--press-sink) " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 /** Input, list and footer. The caller supplies the surface around it; CommandMenu wraps it in a dialog. */
@@ -324,6 +324,9 @@ function CommandPanelDefaultBody({
   const { coarse } = useDevice();
   const material = useMaterial();
   const isDevice = material === "device";
+  /* Device's footer keys go down with the keys under your fingers. */
+  const [held, setHeld] = useState<string | null>(null);
+  const down = (key: string) => (held === key ? true : undefined);
   return (
     <>
       <div data-depth-part="command-menu" className={isDevice ? "px-2 pt-2 pb-1.5" : ""}>
@@ -357,7 +360,12 @@ function CommandPanelDefaultBody({
               onQueryChange(e.target.value);
               onPick();
             }}
-            onKeyDown={onKeyDown}
+            onKeyDown={(e) => {
+              if (isDevice) setHeld(e.key);
+              onKeyDown(e);
+            }}
+            onKeyUp={() => setHeld(null)}
+            onBlur={() => setHeld(null)}
             className={
               "h-full min-w-0 flex-1 truncate bg-transparent text-body text-fg outline-none placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) " +
               (isDevice ? "" : "font-field")
@@ -480,13 +488,13 @@ function CommandPanelDefaultBody({
           className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line px-2.5 py-2"
         >
           <div className="flex items-center gap-1.5">
-            <button type="button" tabIndex={-1} aria-label="Previous result" data-part="key" onClick={() => move(-1)} className={DEVICE_CAP_KEY + " w-7"}>
+            <button type="button" tabIndex={-1} aria-label="Previous result" data-part="key" data-held={down("ArrowUp")} onClick={() => move(-1)} className={DEVICE_CAP_KEY + " w-7"}>
               <ArrowUpIcon size={14} />
             </button>
-            <button type="button" tabIndex={-1} aria-label="Next result" data-part="key" onClick={() => move(1)} className={DEVICE_CAP_KEY + " w-7"}>
+            <button type="button" tabIndex={-1} aria-label="Next result" data-part="key" data-held={down("ArrowDown")} onClick={() => move(1)} className={DEVICE_CAP_KEY + " w-7"}>
               <ArrowDownIcon size={14} />
             </button>
-            <button type="button" tabIndex={-1} aria-label="Run selected command" data-part="key" onClick={runActive} className={DEVICE_CAP_KEY + " w-7"}>
+            <button type="button" tabIndex={-1} aria-label="Run selected command" data-part="key" data-held={down("Enter")} onClick={runActive} className={DEVICE_CAP_KEY + " w-7"}>
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.2]">
                 <path d="M20 4.5V12Q20 14.5 17.5 14.5H4.5M9.5 9.5L4.75 14.25Q4.5 14.5 4.75 14.75L9.5 19.5" />
               </svg>
@@ -496,6 +504,7 @@ function CommandPanelDefaultBody({
               tabIndex={-1}
               aria-label={query ? "Esc, clear search" : "Esc, close command menu"}
               data-part="key"
+              data-held={down("Escape")}
               onClick={() => {
                 play("key-up");
                 if (query) onQueryChange("");

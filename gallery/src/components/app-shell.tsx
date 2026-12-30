@@ -24,12 +24,14 @@
  *
  * - Matte: the current row is a grey well, since its white block would not show on white paper; the phone's bar has no
  *   shadow, only a hairline once the page runs under it.
+ * - Device (worlds/device/app-shell.tsx): the sidebar is the body itself behind one rule, and a groove beside the links
+ *   holds an ink pointer at the current page, which slides to the next one. The same groove is in the phone's sheet.
  * - Flat: no sidebar or footer rule; the current row is a grey bubble and other rows take one on hover.
  * - `ground`: the nav lies on the page's own ground. The sidebar is 208px with no panel or rule, the current page is ink
  *   at the title weight with no raised row, and the phone's top bar is the ground too, with no glass or shadow. The
  *   sheet is the same.
  *
- * Motion: none of its own. The sheet's is the Dialog's.
+ * Motion: none of its own outside Device's pointer. The sheet's is the Dialog's.
  */
 import { createContext, useContext, useEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
@@ -38,6 +40,8 @@ import { Button } from "@/components/button";
 import { DialogSheet } from "@/components/dialog";
 import { useFramed } from "@/components/framed";
 import { MenuIcon, XIcon } from "@/components/icons";
+import { useSound } from "@/motion/sound";
+import { SidebarDeviceRail } from "@/worlds/device/app-shell";
 import { SIDEBAR_HEAT } from "@/worlds/heat/app-shell";
 
 /* Whether a link is drawn in the phone sheet or on the page's ground, and how to close the sheet. */
@@ -84,6 +88,9 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const framed = useFramed();
+  const material = useMaterial();
+  const device = material === "device";
+  const Rail = byWorld(material, { press: NoRail, device: SidebarDeviceRail });
   const PageArea = (mainLandmark ?? !framed) ? "main" : "div";
   const { compact } = useDevice();
   const [open, setOpen] = useState(false);
@@ -102,13 +109,15 @@ export function AppShell({
         style={{ "--shell-height": viewportHeight } as CSSProperties}
       >
         {!compact && (
-          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r border-line bg-surface-1 in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-r-0")}>
+          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r border-line bg-surface-1 in-[[data-material=device]]:bg-transparent in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-r-0")}>
             <div className="sticky top-0 flex h-(--shell-height) flex-col">
-              <div className={wordmarkRow + (ground ? " mt-2 px-8" : " px-6")}>{wordmark}</div>
-              <div className={"grid min-h-0 flex-1 content-start gap-6 overflow-y-auto pb-6 in-[[data-material=rack]]:pt-px " + (ground ? "px-5" : "px-3")}>
-                <ShellContext value={inBar}>{nav}</ShellContext>
+              <div className={wordmarkRow + (ground ? " mt-2 px-8" : device ? " px-5" : " px-6")}>{wordmark}</div>
+              <div className={"grid min-h-0 flex-1 content-start gap-6 overflow-y-auto pb-6 in-[[data-material=rack]]:pt-px " + (ground || device ? "px-5" : "px-3")}>
+                <ShellContext value={inBar}>
+                  <Rail>{nav}</Rail>
+                </ShellContext>
               </div>
-              {footer && <div className={"shrink-0 " + (ground ? "px-5 py-3" : "border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 p-3")}>{footer}</div>}
+              {footer && <div className={"shrink-0 " + (ground ? "px-5 py-3" : "border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 p-3 in-[[data-material=device]]:px-5")}>{footer}</div>}
             </div>
           </div>
         )}
@@ -146,7 +155,9 @@ export function AppShell({
           </div>
           <div className="min-h-0 overflow-y-auto overscroll-contain px-3 pt-6 pb-(--sheet-foot)" style={{ gridArea: "body" }}>
             <ShellContext value={inSheet}>
-              <div className="grid content-start gap-6">{nav}</div>
+              <div className={"grid content-start gap-6 " + (device ? "px-3" : "")}>
+                <Rail>{nav}</Rail>
+              </div>
               {footer && <div className="mt-6 border-t border-line in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-t-0 pt-3">{footer}</div>}
             </ShellContext>
           </div>
@@ -154,6 +165,10 @@ export function AppShell({
       )}
     </RadixDialog.Root>
   );
+}
+
+function NoRail({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }
 
 /** Matte's top bar casts nothing: one hairline, and only while the page runs under it. Plain's has the hairline under it and no box. */
@@ -223,34 +238,40 @@ export type SidebarLinkProps = Omit<ComponentProps<"a">, "ref"> & {
   children: ReactNode;
 };
 
+const SIDEBAR_DEVICE = { body: "device", current: "font-title text-fg", marks: null };
+
 /** One link in the nav. In the phone sheet it is 44px tall, and picking it closes the sheet. */
 export function SidebarLink({ current = false, icon, as: Tag = "a", className = "", children, onClick, ...rest }: SidebarLinkProps) {
   const { sheet, ground, close } = useContext(ShellContext);
-  const heat = byWorld<{ body: string; current: string; marks: ReactNode } | null>(useMaterial(), { press: null, heat: SIDEBAR_HEAT });
+  const material = useMaterial();
+  const own = byWorld<{ body: string; current: string; marks: ReactNode } | null>(material, { press: null, heat: SIDEBAR_HEAT, device: SIDEBAR_DEVICE });
+  const { play } = useSound();
   return (
     <li>
       <Tag
         aria-current={current ? "page" : undefined}
-        data-body={current ? heat?.body : undefined}
+        data-body={current ? own?.body : undefined}
         className={
           [
             row,
             sheet ? "h-control-md text-body" : "h-9 text-small pointer-coarse:h-control-md",
             current
-              ? (heat ? heat.current : ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:shadow-none") + " forced-colors:border"
+              ? (own ? own.current : ground ? "font-title text-fg" : "bg-block text-fg shadow-(--block-lift) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:shadow-none") + " forced-colors:border"
               : "text-fg-muted hover:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] in-[[data-material=flat],[data-material=matte]]:hover:bg-surface-3 hover:text-fg " +
-                "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg",
+                "pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_6%,transparent)] pointer-coarse:active:text-fg in-[[data-material=device]]:hover:bg-transparent",
             className,
           ].join(" ")
         }
         onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+          /* Device's pointer clicks into its new place. */
+          if (material === "device" && !current) play("switch");
           onClick?.(e);
           if (sheet) close();
         }}
         {...rest}
       >
-        {current && heat?.marks}
-        {icon && <span className="grid shrink-0 place-items-center text-fg-subtle [&>svg]:size-4">{icon}</span>}
+        {current && own?.marks}
+        {icon && <span className={"grid shrink-0 place-items-center [&>svg]:size-4 " + (current && material === "device" ? "text-fg" : "text-fg-subtle")}>{icon}</span>}
         <span className="matter-trim">{children}</span>
       </Tag>
     </li>

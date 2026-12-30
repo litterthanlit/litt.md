@@ -121,7 +121,7 @@ export function Popover({ trigger, children, title, open: openProp, onOpenChange
     <PopoverState value={{ open, change, trigger: triggerRef }}>
       <RadixPopover.Root open={open} onOpenChange={change} modal={false}>
         <RadixDialog.Root open={open} onOpenChange={change}>
-          <Trigger asChild ref={triggerRef as RefObject<HTMLButtonElement>}>
+          <Trigger asChild ref={triggerRef as RefObject<HTMLButtonElement>} className={HELD_KEY}>
             {trigger}
           </Trigger>
           <Content title={title} align={align}>{children}</Content>
@@ -130,6 +130,12 @@ export function Popover({ trigger, children, title, open: openProp, onOpenChange
     </PopoverState>
   );
 }
+
+/* Device: the key that opened it stays down while it is open, as every key in use does. */
+const HELD_KEY =
+  "in-[[data-material=device]]:data-[state=open]:[&>[data-part=key]]:translate-y-(--press-depth) in-[[data-material=device]]:data-[state=open]:[&>[data-part=key]~span]:translate-y-(--press-depth) " +
+  "in-[[data-material=device]]:data-[state=open]:[&>[data-part=key]]:[--key-edge:inset_0_1px_2px_color-mix(in_oklab,black_14%,transparent),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)] " +
+  "in-[[data-material=device]]:data-[state=open]:data-[variant=ghost]:[&>span:first-child]:bg-tray in-[[data-material=device]]:data-[state=open]:data-[variant=ghost]:[&>span:first-child]:shadow-(--tray-shade)";
 
 const SIDE: Side = "bottom";
 

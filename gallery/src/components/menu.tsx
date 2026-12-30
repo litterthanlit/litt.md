@@ -1111,6 +1111,12 @@ function edgeOf(button: HTMLElement): "start" | "end" {
   return (getComputedStyle(button).direction === "rtl" ? 1 - along : along) > 2 / 3 ? "end" : "start";
 }
 
+/* Device: the key that opened it stays down while it is open, as every key in use does. */
+const HELD_KEY =
+  "in-[[data-material=device]]:data-[state=open]:[&>[data-part=key]]:translate-y-(--press-depth) in-[[data-material=device]]:data-[state=open]:[&>[data-part=key]~span]:translate-y-(--press-depth) " +
+  "in-[[data-material=device]]:data-[state=open]:[&>[data-part=key]]:[--key-edge:inset_0_1px_2px_color-mix(in_oklab,black_14%,transparent),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)] " +
+  "in-[[data-material=device]]:data-[state=open]:data-[variant=ghost]:[&>span:first-child]:bg-tray in-[[data-material=device]]:data-[state=open]:data-[variant=ghost]:[&>span:first-child]:shadow-(--tray-shade)";
+
 /** A dropdown from a button. It wraps your trigger and the rows, and owns its open state, so there is no open prop. */
 function ButtonMenu({ trigger, "aria-label": label, children }: MenuProps) {
   const [open, setOpen] = useState(false);
@@ -1126,7 +1132,7 @@ function ButtonMenu({ trigger, "aria-label": label, children }: MenuProps) {
        browser restyle the whole page as the menu opens, which stalls its first frames. A press outside closes it
        (and reaches what is there); focus, Esc and typeahead are as before. */
     <DropdownMenu.Root open={open} onOpenChange={onOpenChange} modal={false}>
-      <DropdownMenu.Trigger ref={button} asChild>{trigger}</DropdownMenu.Trigger>
+      <DropdownMenu.Trigger ref={button} asChild className={HELD_KEY}>{trigger}</DropdownMenu.Trigger>
       <AnimatePresence>
         {open && (
           <DropdownMenu.Portal container={overlayRoot} forceMount key="menu">
