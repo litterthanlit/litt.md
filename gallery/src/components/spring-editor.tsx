@@ -120,7 +120,7 @@ const swellsAt = (x: string, y: string) =>
   SWELLS.map((s) => <span key={s.reach} aria-hidden="true" className={DOTS + s.dot} style={{ maskImage: `radial-gradient(circle ${s.reach}px at ${x} ${y}, black 40%, transparent)` }} />);
 
 const well = "relative w-full touch-none select-none overflow-hidden rounded-surface forced-colors:border ";
-const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte]]:shadow-none";
+const wellOn = "bg-cut shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=flat],[data-material=matte],[data-material=plain]]:shadow-none";
 const wellOff = "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]";
 const thumb = "pointer-events-none absolute block size-5 -translate-x-1/2 rounded-pill forced-colors:border ";
 const thumbUp = "-translate-y-1/2 bg-cap shadow-(--cap-lift) forced-colors:bg-[Highlight]";

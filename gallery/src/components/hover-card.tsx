@@ -325,7 +325,7 @@ function Surface({
           "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface outline-none " +
           "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
           WIDTH[size] +
-          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL) +
+          (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-surface-3 in-[[data-material=plain]]:shadow-none" : " matter-glass " + FLAT_PANEL) +
           (look.surface && " " + look.surface)
         }
         initial={{ opacity: 0, scale: om.grow }}

@@ -339,7 +339,7 @@ function CommandPanelDefaultBody({
                 (material === "flat" ? "matter-edge " : "") +
                 (coarse && onCancel ? "pl-4 pr-1" : "px-4") +
                 " in-[[data-material=flat],[data-material=matte]]:m-1 in-[[data-material=flat],[data-material=matte]]:rounded-[calc(var(--radius-surface)-4px)] in-[[data-material=flat],[data-material=matte]]:border-transparent in-[[data-material=flat],[data-material=matte]]:bg-surface-3" +
-                " in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-[linear-gradient(var(--line-control),var(--line-control))] in-[[data-material=plain]]:bg-[length:100%_1px] in-[[data-material=plain]]:bg-bottom in-[[data-material=plain]]:bg-no-repeat"
+                " in-[[data-material=plain]]:m-1.5 in-[[data-material=plain]]:h-11 in-[[data-material=plain]]:rounded-control in-[[data-material=plain]]:border-transparent in-[[data-material=plain]]:bg-(--shape)"
           }
         >
           <SearchIcon className="shrink-0 text-fg-subtle" />
@@ -409,7 +409,7 @@ function CommandPanelDefaultBody({
             (isDevice
               ? "[&>[data-ring]]:rounded-surface [&>[data-ring]]:in-[[data-material=device]]:rounded-key [&>[data-ring]]:bg-select [&>[data-ring]]:shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] forced-colors:[&>[data-ring]]:bg-[Highlight]"
               : "in-[[data-material=flat],[data-material=matte]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
-                "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:[&>[data-ring=true]]:shadow-[inset_0_0_0_2px_var(--focus)] in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
+                "in-[[data-material=plain]]:[&>[data-ring]]:bg-canvas in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:[&>[data-ring=true]]:shadow-[inset_0_0_0_2px_var(--focus)] in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight]")
           }
         >
           {glide.highlight}

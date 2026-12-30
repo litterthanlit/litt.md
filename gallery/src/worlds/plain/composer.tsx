@@ -1,10 +1,11 @@
 /**
- * Composer, Plain's body (proposals/plain.md): one line to write on.
+ * Composer, Plain's body: one pale shape to write on.
  *
- * - No panel. The words and the send arrow share the line: 1px at rest, 2px --focus while you write.
- * - Attached files stand above it as underlined names with their size and a cross. Adding and speaking are words under it,
+ * - The words, the files, the tools and the send key are all on the one shape, which goes a step darker for nobody: it
+ *   only takes the --focus outline from the keyboard. Send is a black disc once there is something to send.
+ * - Attached files stand above the words as names with their size and a cross. Adding and speaking are words under them,
  *   the caller's tools (the model) at the right.
- * - Listening: the row under the line says Cancel and Use these words. Dragging a file over says so in the same place.
+ * - Listening: the row under the words says Cancel and Use these words. Dragging a file over says so in the same place.
  * - What it does (keys, files, suggestions, live regions) is composer.tsx's.
  */
 import { AnimatePresence } from "motion/react";
@@ -12,27 +13,22 @@ import { Button } from "@/components/button";
 import type { ComposerBodyProps, FileChipBodyProps } from "@/components/composer";
 import { ArrowUpIcon, CheckIcon, MicIcon, PlusIcon, StopIcon, XIcon } from "@/components/icons";
 
-const LINE =
-  "matter-rule flex min-w-0 items-end gap-3 bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat " +
-  "[--plain-rule:var(--line-control)] [--plain-rule-w:1px] has-[textarea:focus-visible]:[--plain-rule:var(--focus)] has-[textarea:focus-visible]:[--plain-rule-w:2px] " +
-  "group-data-[disabled]/box:[--plain-rule:var(--line)] forced-colors:border-b";
-
 const AREA =
   "block w-full min-w-0 resize-none overflow-y-hidden rounded-none border-0 bg-transparent px-0 py-2.5 text-body font-normal text-fg " +
   "outline-none placeholder:text-fg-muted pointer-coarse:text-(length:--control-text-lg) " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled";
 
-/** Plain, the composer: the line, the files above it, the words under it. */
+/** Plain, the composer: the files, the words and the tools on one shape. */
 export function ComposerPlainBody({ className, disabled, big, coarse, chips, label, areaId, area, tools, send, status, add, voice, dropping, drop }: ComposerBodyProps) {
   const size = big ? "md" : "sm";
   const listening = voice?.listening ?? false;
   return (
     <div data-body="plain" className={["@container/composer min-w-0 max-sm:pb-[env(safe-area-inset-bottom)]", className].join(" ")}>
-      <div role="group" aria-label={label} data-disabled={disabled ? "" : undefined} {...drop} className={"group/box flex min-w-0 flex-col gap-1 " + drop.className}>
+      <div role="group" aria-label={label} data-disabled={disabled ? "" : undefined} {...drop} className={"matter-edge group/box flex min-w-0 flex-col gap-1 rounded-surface bg-(--shape) px-3.5 py-2 has-[textarea:focus-visible]:outline-(length:--focus-width) has-[textarea:focus-visible]:outline-offset-(--focus-gap) has-[textarea:focus-visible]:outline-focus forced-colors:border " + drop.className}>
         <ul role="list" aria-label="Attached files" className={"@container/files m-0 hidden min-w-0 list-none flex-wrap p-0 has-[li]:flex " + (coarse ? "gap-x-6 gap-y-3" : "gap-x-6 gap-y-1")}>
           <AnimatePresence initial={false}>{chips}</AnimatePresence>
         </ul>
-        <div className={LINE}>
+        <div className="flex min-w-0 items-end gap-3">
           <div className="min-w-0 flex-1">
             <label htmlFor={areaId} className="sr-only">
               {label}
@@ -48,7 +44,7 @@ export function ComposerPlainBody({ className, disabled, big, coarse, chips, lab
             aria-label={send.streaming ? "Stop" : "Send"}
             aria-keyshortcuts={coarse ? undefined : "Enter"}
             disabled={send.disabled}
-            className="shrink-0 justify-end"
+            className="mb-1 shrink-0 -me-1"
             onFocus={send.onFocus}
             onBlur={send.onBlur}
             onClick={send.onClick}
@@ -75,7 +71,7 @@ export function ComposerPlainBody({ className, disabled, big, coarse, chips, lab
                 Speak
               </Button>
             )}
-            {tools && <div className="ms-auto flex min-w-0 items-center gap-6">{tools}</div>}
+            {tools && <div className="ms-auto flex min-w-0 flex-wrap items-center gap-x-6">{tools}</div>}
           </div>
         )}
         {dropping && (
@@ -89,11 +85,11 @@ export function ComposerPlainBody({ className, disabled, big, coarse, chips, lab
   );
 }
 
-/** Plain, an attachment: its name, underlined, the size in grey and a cross that always shows. */
+/** Plain, an attachment: its name in ink, the size in grey and a cross that always shows. */
 export function FileChipPlainBody({ name, sizeText, uploading, percent, onRemove, className }: FileChipBodyProps) {
   return (
     <span data-body="plain" className={"inline-flex min-h-8 max-w-full min-w-0 items-center gap-2 text-small font-normal text-fg " + className}>
-      <span className="min-w-0 truncate underline decoration-(--underline) decoration-1 underline-offset-[0.3em]">{name}</span>
+      <span className="min-w-0 truncate">{name}</span>
       {uploading ? (
         <>
           <span className="sr-only">, uploading {percent} percent</span>

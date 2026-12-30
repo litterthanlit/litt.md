@@ -1,18 +1,18 @@
 /**
- * Run, Plain's body (proposals/plain.md): a run as a document. Words on the page, links as ink over a thin grey line,
+ * Run, Plain's body (proposals/plain.md): a run as a document. Words on the page, what folds and stops on the pale pill,
  * and no motion.
  *
  * - A heading with the state in words beside it. The steps are numbered rows, each with
  *   its words and its detail at the end, hidden behind a link ("4 steps · 1m 12s") once there is an answer. The answer
- *   is a paragraph in --fg. Stop is an underlined link while the run works, and Escape presses it.
+ *   is a paragraph in --fg. Stop is on the pale pill while the run works, and Escape presses it.
  * - No chrome, no fills, no shadows, no transitions: every change happens on the frame.
  */
 import type { RunBodyProps } from "@/components/run";
 
 const LINK =
-  "matter-target relative inline-flex cursor-pointer items-center bg-transparent p-0 text-small font-normal text-fg underline decoration-(--underline) underline-offset-4 hover:decoration-current focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
+  "matter-target relative inline-flex cursor-pointer items-center min-h-7 rounded-pill bg-(--shape) px-3 text-small font-title text-fg hover:bg-(--shape-held) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-/** Plain: a heading, numbered hairline rows, the answer as a paragraph, and links for the folds. */
+/** Plain: a heading, numbered rows, the answer as a paragraph, and pale pills for the folds. */
 export function RunPlainBody({ steps, answer, state, word, fold, open, toggle, listId, onStop, onKeyDown, said, rootRef, className = "" }: RunBodyProps) {
   const shown = open || !answer;
   return (
@@ -23,7 +23,7 @@ export function RunPlainBody({ steps, answer, state, word, fold, open, toggle, l
       </div>
 
       {steps.length > 0 && (
-        <div className="flex items-baseline gap-4">
+        <div className="flex items-center gap-2">
           {answer ? (
             <button type="button" aria-expanded={open} aria-controls={listId} onClick={toggle} className={LINK}>
               {fold}

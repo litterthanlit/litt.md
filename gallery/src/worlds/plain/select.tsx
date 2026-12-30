@@ -1,12 +1,11 @@
 /**
  * Select, Plain's body (proposals/plain.md, Quiet): a field like the text field, and a list that is the page again.
  *
- * - The trigger is the input's line: no fill, no frame, no side padding, the value in --fg and a plain chevron after
- *   it, one 1px --line-control rule along its foot. Under the hand the rule goes to --fg; open, it is 2px in --fg;
- *   focus is 2px in --focus, an error 2px in --danger. Disabled thins it to --line.
- * - The list is the page inside one line: --canvas inside a 1px --line-control edge, no glass, no shadow, square.
- * - Rows are --fg-muted words at the title weight. The current one is --fg with a check; the row under the hand is --fg,
- *   and the keys' row also takes a --focus outline. The glide (glide.tsx) draws no wash; forced colors keeps its Highlight.
+ * - The trigger is Input's pale shape with the value in --fg and a plain chevron after it. The hand, and the open list,
+ *   take it one step darker; an error tints it. In a table it is only the word and its chevron.
+ * - The list is one flat sheet a step darker than the shape, so it reads on the page and on a field. No edge, no shadow.
+ * - Rows are --fg-muted words at the title weight. The current one is --fg with a check; the row under the hand is --fg
+ *   on the page's white, and the keys' row also takes the --focus outline.
  * - The contract (props, roles, keys, the highlight's focus, the exit) is select.tsx's.
  */
 import * as SelectPrimitive from "@radix-ui/react-select";
@@ -15,18 +14,17 @@ import { CheckIcon, ChevronDownIcon } from "@/components/icons";
 import type { SelectListBodyProps, SelectRowBodyProps, SelectTriggerBodyProps } from "@/components/select";
 
 const field =
-  "matter-rule group/trigger flex w-full min-w-0 cursor-pointer matter-press items-center gap-control rounded-none bg-transparent px-0 text-left font-normal text-fg " +
+  "matter-edge group/trigger flex w-full min-w-0 cursor-pointer matter-press items-center gap-control rounded-control bg-(--shape) px-3.5 text-left font-normal text-fg " +
   "data-placeholder:text-fg-subtle pointer-coarse:text-(length:--control-text-lg) [-webkit-tap-highlight-color:transparent] " +
-  "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
-  "enabled:hover:[--plain-rule:var(--fg)] data-[state=open]:[--plain-rule:var(--fg)] data-[state=open]:[--plain-rule-w:2px] " +
-  "focus-visible:outline-none focus-visible:[--plain-rule:var(--focus)] focus-visible:[--plain-rule-w:2px] " +
-  "aria-invalid:[--plain-rule:var(--danger)] aria-invalid:[--plain-rule-w:2px] " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled disabled:[--plain-rule:var(--line)] " +
-  "forced-colors:border-b forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
+  "enabled:hover:bg-(--shape-held) data-[state=open]:bg-(--shape-held) aria-invalid:bg-(--shape-wrong)! " +
+  /* In a table the row holds it, so it is a word and its chevron. */
+  "in-[td]:bg-transparent! in-[td]:px-0 " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:data-placeholder:text-fg-disabled forced-colors:border";
 
 const sizeMd = "h-control-md text-body";
 
-/** Plain, the trigger: the value on a line, and a plain chevron. */
+/** Plain, the trigger: the value on the shape, and a plain chevron. */
 export function SelectPlainTrigger({ root, className, selected, placeholder }: SelectTriggerBodyProps) {
   return (
     <SelectPrimitive.Trigger {...root} data-body="plain" className={[field, sizeMd, className].join(" ")}>
@@ -40,7 +38,7 @@ export function SelectPlainTrigger({ root, className, selected, placeholder }: S
   );
 }
 
-/** Plain, the list: the page inside one line. */
+/** Plain, the list: one flat sheet. */
 export function SelectPlainList({ root, glide, children }: SelectListBodyProps) {
   return (
     <motion.div
@@ -48,13 +46,13 @@ export function SelectPlainList({ root, glide, children }: SelectListBodyProps) 
       data-body="plain"
       className={
         "group/list relative z-50 max-h-(--radix-select-content-available-height) max-w-(--radix-select-content-available-width) " +
-        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-none bg-canvas " +
-        "shadow-[inset_0_0_0_1px_var(--line-control)] outline-none forced-colors:border"
+        "min-w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) rounded-surface bg-(--shape-held) " +
+        "outline-none forced-colors:border"
       }
     >
       <SelectPrimitive.Viewport
         ref={glide.ref}
-        className="isolate p-px overscroll-contain [&>[data-ring]]:rounded-none [&>[data-ring]]:bg-transparent [&>[data-ring]]:shadow-none [&>[data-ring=true]]:shadow-[inset_0_0_0_2px_var(--focus)] forced-colors:[&>[data-ring]]:bg-[Highlight] [scrollbar-color:var(--line-strong)_transparent]! [scrollbar-width:thin]!"
+        className="isolate p-1.5 overscroll-contain [&>[data-ring]]:rounded-control [&>[data-ring]]:bg-canvas [&>[data-ring]]:shadow-none [&>[data-ring=true]]:shadow-[inset_0_0_0_2px_var(--focus)] forced-colors:[&>[data-ring]]:bg-[Highlight] [scrollbar-color:var(--line-strong)_transparent]! [scrollbar-width:thin]!"
       >
         {glide.highlight}
         {children}
@@ -64,7 +62,7 @@ export function SelectPlainList({ root, glide, children }: SelectListBodyProps) 
 }
 
 const row =
-  "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 px-4 text-small font-title text-fg-muted outline-none " +
+  "group/row relative flex h-control-md w-full scroll-my-1 cursor-pointer select-none items-center gap-3 rounded-control px-3.5 text-small font-title text-fg-muted outline-none " +
   "[-webkit-tap-highlight-color:transparent] " +
   "data-[state=checked]:text-fg group-data-[quiet=false]/list:data-[highlighted]:text-fg data-[highlighted]:text-fg pointer-coarse:active:text-fg " +
   "forced-colors:group-data-[quiet=false]/list:data-[highlighted]:[forced-color-adjust:none] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:text-[HighlightText] forced-colors:group-data-[quiet=false]/list:data-[highlighted]:**:text-[HighlightText] " +

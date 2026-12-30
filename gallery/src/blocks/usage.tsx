@@ -177,7 +177,7 @@ function AllowancePressBody({
 }: AllowanceBodyProps) {
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
-  const ends = byWorld(useMaterial(), { press: "999px", plain: "0px" });
+  const ends = "999px";
   const rail = byWorld<{ track: string; run: string; near: string } | null>(useMaterial(), { press: null, rack: allowanceRackRail });
   const { reduced } = useMotionDial();
   const spring = useTransition("expressive");

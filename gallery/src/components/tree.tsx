@@ -57,11 +57,11 @@ const ROW =
    every row inside an open branch. The row is the item's one direct div; its children are in a ul. */
 const ITEM_FOCUS = "[&:focus-visible>div]:outline-(length:--focus-width) [&:focus-visible>div]:-outline-offset-(--focus-width) [&:focus-visible>div]:outline-focus";
 
-/* Plain has no fills: the word under the hand takes an underline, as its links do. */
+/* Plain fills nothing here: the word under the hand comes to the ink. */
 const IDLE =
   "hover:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] pointer-coarse:active:bg-[color-mix(in_oklab,var(--fg)_4%,transparent)] " +
   "in-[[data-material=plain]]:hover:bg-transparent in-[[data-material=plain]]:pointer-coarse:active:bg-transparent " +
-  "in-[[data-material=plain]]:[@media(hover:hover)_and_(pointer:fine)]:[&:hover_[data-label]]:underline in-[[data-material=plain]]:underline-offset-4 in-[[data-material=plain]]:text-fg-muted";
+  "in-[[data-material=plain]]:hover:text-fg in-[[data-material=plain]]:text-fg-muted";
 
 /* Forced colors drops every fill above, so the selected row takes the system's own. */
 const SELECTED =

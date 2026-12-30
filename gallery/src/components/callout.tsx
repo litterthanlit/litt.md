@@ -93,6 +93,7 @@ export function Callout({ tone = "neutral", title, children, action, onDismiss, 
   const id = useId();
   const titleId = `${id}-title`;
   const box = useRef<HTMLDivElement>(null);
+  const quiet = byWorld<"ghost" | "secondary">(useMaterial(), { press: "ghost", plain: "secondary" });
   const icons = byWorld(useMaterial(), { press: ICON, matte: MATTE_ICON });
   return (
     <div ref={box} role={ROLE[tone]} className={"flex items-start gap-2.5 text-body " + className} {...rest}>
@@ -106,7 +107,7 @@ export function Callout({ tone = "neutral", title, children, action, onDismiss, 
           {/* A wide space, not a margin: it is dropped where the action wraps. */}
           {action && <span className="[word-spacing:8px]"> </span>}
           {action && (
-            <Button size="sm" variant="ghost" onClick={action.onClick} className={ACTION}>
+            <Button size="sm" variant={quiet} onClick={action.onClick} className={ACTION}>
               {action.label}
             </Button>
           )}

@@ -434,7 +434,7 @@ export function TimeScrubber({
           className={
             "pointer-events-none absolute inset-0 rounded-surface in-[[data-material=device]]:rounded-control " +
             (disabled ? "shadow-[inset_0_0_0_1px_var(--line)]" : "shadow-[inset_0_0_0_1px_var(--line-control),var(--cut-shade)] in-[[data-material=device]]:shadow-(--tray-shade)") +
-            " in-[[data-material=flat],[data-material=matte]]:shadow-none"
+            " in-[[data-material=flat],[data-material=matte],[data-material=plain]]:shadow-none"
           }
         />
         {/* The cap: its grip line marks the exact time. */}

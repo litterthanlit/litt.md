@@ -1,12 +1,12 @@
 /**
- * Code input, Plain's body (proposals/plain.md): one short line per digit.
+ * Code input, Plain's body (proposals/plain.md): one pale shape per digit.
  *
- * - No boxes. A typed digit stands on its line. The line the next digit goes on is 2px --focus, with a still caret on an
- *   empty one. An error turns every line to --danger; disabled dashes them.
+ * - A typed digit stands on its shape. The one the next digit goes on is a step darker with a still caret, and takes the
+ *   --focus ring from the keyboard. An error tints every shape; disabled pales the digits.
  */
 import type { CodeInputBodyProps } from "@/components/code-input";
 
-/** Plain: the lines. */
+/** Plain: the shapes. */
 export function CodeInputPlainBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
   return (
     <div aria-hidden="true" data-body="plain" className="flex w-full flex-wrap gap-2">
@@ -14,14 +14,14 @@ export function CodeInputPlainBody({ length, code, at, focused, disabled, error,
         const char = code[i] ?? "";
         const current = focused && !disabled && i === at;
         const line = disabled
-          ? "border-b border-dashed border-line-control text-fg-disabled"
+          ? "bg-(--shape) text-fg-disabled"
           : error
-            ? "border-b-2 border-danger text-field-ink"
+            ? "bg-(--shape-wrong) text-field-ink"
             : current
-              ? "border-b-2 border-focus text-field-ink"
-              : "border-b border-line-control text-field-ink";
+              ? "bg-(--shape-held) text-field-ink outline-(length:--focus-width) outline-offset-(--focus-gap) outline-focus"
+              : "bg-(--shape) text-field-ink";
         return (
-          <span key={i} data-current={current || undefined} data-error-cell={error || undefined} className={"matter-rule grid h-8 min-w-7 flex-1 basis-0 place-items-center pointer-coarse:h-control-md text-h3 font-title tabular-nums " + line}>
+          <span key={i} data-current={current || undefined} data-error-cell={error || undefined} className={"grid h-14 min-w-9 max-w-14 flex-1 basis-0 place-items-center rounded-control forced-colors:border text-h3 font-title tabular-nums " + line}>
             {char ? (
               <span
                 data-selected={selected || undefined}

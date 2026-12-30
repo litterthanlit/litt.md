@@ -187,7 +187,7 @@ function PanelDemo({ initialQuery = "" }: { initialQuery?: string }) {
   const [last, setLast] = useState("");
   return (
     <div className="grid w-full justify-items-center">
-      <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[inset_0_0_0_1px_var(--line-control)]">
+      <div className="w-full min-w-0 max-w-140 rounded-surface bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] in-[[data-material=matte]]:bg-surface-1 in-[[data-material=matte]]:shadow-none in-[[data-material=plain]]:[--shape:var(--canvas)] in-[[data-material=plain]]:[--shape-held:var(--surface-3)]">
         <CommandPanel groups={groups} query={query} onQueryChange={setQuery} onSelect={(item) => setLast(`Picked ${item.label}`)} initialSource="pointer" />
       </div>
       <p className={last ? "pt-4 text-caption font-normal text-fg-subtle" : "sr-only"} role="status">{last}</p>

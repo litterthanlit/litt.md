@@ -388,7 +388,7 @@ export function CohortGrid({
             <tbody>
               {cohorts.map((c, i) => row(c, i === cohorts.length - 1 ? "" : "border-b border-line in-[[data-material=flat],[data-material=matte]]:border-transparent", `${i}-${c.label}`))}
             </tbody>
-            {summary && <tfoot>{row(summary, "border-t border-line-strong in-[[data-material=flat],[data-material=matte]]:border-transparent", "summary")}</tfoot>}
+            {summary && <tfoot>{row(summary, "border-t border-line-strong in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-transparent", "summary")}</tfoot>}
           </table>
         </div>
       </div>

@@ -833,7 +833,7 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
   const surface =
     "rounded-surface in-[[data-material=flat],[data-material=matte]]:[&>[data-ring]]:rounded-[calc(var(--radius-surface)-4px)] " +
     /* Plain and Heat: the glide draws no wash and no focus ring; the brackets on the row are the highlight (forced colors keeps its Highlight). */
-    "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
+    "in-[[data-material=plain]]:[&>[data-ring]]:bg-canvas in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
     "in-[[data-material=heat]]:[&>[data-ring]]:bg-transparent in-[[data-material=heat]]:[&>[data-ring]]:shadow-none in-[[data-material=heat]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
     frame;
   return (
@@ -843,7 +843,7 @@ function MenuDefaultPanel({ sub, drilling: _drilling, frame, children, ...rest }
       className={
         surface +
         (sub
-          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)] in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
+          ? "bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-surface-3 in-[[data-material=plain]]:shadow-none in-[[data-material=heat]]:bg-canvas in-[[data-material=heat]]:shadow-[0_0_0_1px_var(--fg)]"
           : "matter-glass " + FLAT_PANEL + " " + HEAT_PANEL)
       }
     >
@@ -1029,7 +1029,7 @@ function MenuPanel({ parts: own, sub = false, label, edge = "start", children }:
         "relative " +
         P.fit +
         " overflow-x-hidden overflow-y-auto overscroll-contain " + look.clip + " " + look.ring + " " +
-        "in-[[data-material=plain]]:[&>[data-ring]]:bg-transparent in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
+        "in-[[data-material=plain]]:[&>[data-ring]]:bg-canvas in-[[data-material=plain]]:[&>[data-ring]]:shadow-none in-[[data-material=plain]]:forced-colors:[&>[data-ring]]:bg-[Highlight] " +
         "in-[[data-material=heat]]:[&>[data-ring]]:bg-transparent in-[[data-material=heat]]:[&>[data-ring]]:shadow-none in-[[data-material=heat]]:forced-colors:[&>[data-ring]]:bg-[Highlight]"
       }
     >

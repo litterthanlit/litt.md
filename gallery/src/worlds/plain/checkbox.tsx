@@ -14,10 +14,11 @@ const box =
   "peer matter-target relative z-1 col-start-1 row-start-1 m-0 size-5 shrink-0 cursor-pointer appearance-none self-start bg-transparent " +
   "disabled:cursor-not-allowed focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
-/* The outline of an empty choice, gone once it is on. */
+/* The outline of an empty choice, gone once it is on. A radio is :indeterminate while nothing in its group is chosen,
+   so only a checkbox reads that as mixed. */
 const empty =
   "pointer-events-none col-start-1 row-start-1 size-5 self-start text-line-control " +
-  "group-hover/choice:text-fg peer-checked:invisible peer-indeterminate:invisible peer-disabled:text-fg-disabled " +
+  "group-hover/choice:text-fg peer-checked:invisible peer-disabled:text-fg-disabled " +
   "peer-disabled:[stroke-dasharray:3_2] peer-aria-invalid:text-danger-mark forced-colors:text-[CanvasText]";
 
 /* A mark sits centered, shown only in its state. */
@@ -28,7 +29,7 @@ const mark =
 /** The empty choice: a soft square, or a circle for a radio. */
 function Empty({ round }: { round: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" className={empty}>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true" focusable="false" className={empty + (round ? "" : " peer-indeterminate:invisible")}>
       <rect x="3.75" y="3.75" width="12.5" height="12.5" rx={round ? 6.25 : 3.5} />
     </svg>
   );
