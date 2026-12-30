@@ -210,7 +210,7 @@ export default function BreakdownPage() {
         title="Storage by kind"
         code="StorageDemo"
         byWorld={{ flat: { demo: <SiteStorageDemo />, title: "A site's space", code: "SiteStorageDemo" } }}
-        caption="A 4px split rail has a segment per part, as wide as its share of the plan, with 2px of air between them. The last grey segment is the free space. Under it each part is a row in the Meter's anatomy: the label, the reading with its share, and a thin rail filled in the part's hue. The track, the words and the numbers stay neutral, so color only says which part is which. The rows follow the segments' order, so the order says it too. Nothing animates."
+        caption="A split rail has a segment per part, as wide as its share of the plan, with 2px of air between them. The last grey segment is the free space. Under it each part is a row in the Meter's anatomy: the label, the reading with its share, and a groove with the ink lying in it. Parts are the ink at their own strengths, the first the strongest. Point at a row and its segment stands out of the rail while the others step back."
       >
         <StorageDemo />
       </Stage>
@@ -222,7 +222,7 @@ export default function BreakdownPage() {
           heat: {
             demo: <CreditsDemo />,
             caption:
-              "No total is passed, so the whole is the sum and there is no free space. Parts without a hue take the next one in the fixed order: ink, amber, teal, violet, rose. Only five exist and none is cycled, so the sixth feature folds into Other, in the foreground at 55%. Sort the parts largest first, because the ones past the fifth are the ones that fold.",
+              "No total is passed, so the whole is the sum and there is no free space. Parts without a hue take the next one one strength of ink, strongest first. There are five, so the sixth feature folds into Other, the palest. Sort the parts largest first, because the ones past the fifth are the ones that fold.",
           },
           flat: {
             demo: <ReadersByPlaceDemo />,

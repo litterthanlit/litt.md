@@ -226,7 +226,7 @@ export function ClickWheel({
             <span id={`${uid}-title`} className="truncate text-h3 font-title text-fg">
               {current.title}
             </span>
-            {current.detail && <span className="truncate text-caption text-fg-subtle">{current.detail}</span>}
+            {current.detail && <span className="text-caption text-pretty text-fg-subtle">{current.detail}</span>}
           </div>
 
           <div className="flex items-center gap-2.5 tabular-nums">

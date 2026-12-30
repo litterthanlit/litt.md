@@ -219,7 +219,7 @@ export default function ChartPage() {
         tier="responsive"
         size="lg"
         code="BuildTimeDemo"
-        caption="The latest value, 35 s, is written large above the line, and the line ends in a dot at it. There are no gridlines and no frame: only the baseline, set at 30 s so the line has room, with the first and last label at its two ends. Hover or arrow along the line and the large value moves to that day, with its date beside it. It draws once on the responsive tier."
+        caption="The latest value, 35 s, is written large above the line, and the line ends in a dot at it. There are no gridlines and no frame: only the baseline, set at 30 s so the line has room, with the first and last label at its two ends. Hover or arrow along the line and the large value moves to that day, with its date beside it (under Device the date stands under its column, which fills with dots). It draws once on the responsive tier."
       >
         <BuildTimeDemo />
       </Stage>

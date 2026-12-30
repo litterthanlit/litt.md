@@ -296,7 +296,7 @@ export function ScheduleDeck({
                 role="listitem"
                 className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
               >
-                <div className="flex min-w-0 grow basis-32 items-center gap-2">
+                <div className="flex min-w-0 grow basis-56 items-center gap-2">
                   <span className="shrink-0 font-mono text-caption tabular-nums text-fg-subtle">{job.time}</span>
                   <span className="min-w-0 truncate text-small font-title text-fg">{job.name}</span>
                 </div>
