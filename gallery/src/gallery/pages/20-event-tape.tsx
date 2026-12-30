@@ -91,7 +91,7 @@ export default function EventTapePage() {
         tier="instant"
         size="lg"
         code="LiveTapeDemo"
-        caption="Filter between All, Runs, and Gates, step the tape under the read head, and approve the waiting write gate inline."
+        caption="Filter between All, Runs, and Gates, pull the tape or step it under the read head, and approve the waiting write gate inline."
       >
         <LiveTapeDemo />
       </Stage>
