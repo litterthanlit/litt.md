@@ -10,66 +10,8 @@
  * - Today has a small dot under its number, not a ring.
  * - Forced colors gives the groove a border and the key a highlight.
  */
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { motion } from "motion/react";
 import { useTransition } from "@/motion";
-import { useSound } from "@/motion/sound";
-
-type Span = { start: string; end: string };
-
-/** Drag either end of the chosen days. `drag` is the value under the finger until it lets go. */
-export function useSpanDrag({ on, picked, range, blocked, commit }: { on: boolean; picked: { start: string | null; end: string | null }; range: boolean; blocked: (date: string) => boolean; commit: (next: Span) => void }) {
-  const { play } = useSound();
-  const [drag, setDrag] = useState<(Span & { which: "start" | "end" }) | null>(null);
-  const moved = useRef(false);
-  const stop = useRef<() => void>(undefined);
-  useEffect(() => () => stop.current?.(), []);
-
-  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
-    moved.current = false;
-    const date = (e.target as Element).closest<HTMLElement>("[data-day]")?.dataset.day;
-    if (!on || e.button !== 0 || !date || !picked.start || !picked.end || (date !== picked.start && date !== picked.end)) return;
-    const which: "start" | "end" = date === picked.end ? "end" : "start";
-    let now: Span & { which: "start" | "end" } = { start: picked.start, end: picked.end, which };
-    setDrag(now);
-    play("key-down");
-    const move = (m: globalThis.PointerEvent) => {
-      const to = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-day]")?.dataset.day;
-      if (!to || blocked(to)) return;
-      const next = !range ? { start: to, end: to, which } : which === "start" ? { start: to > now.end ? now.end : to, end: now.end, which } : { start: now.start, end: to < now.start ? now.start : to, which };
-      if (next.start === now.start && next.end === now.end) return;
-      moved.current = true;
-      now = next;
-      setDrag(next);
-      play("notch", { pitch: 0.9 + Number((which === "end" ? next.end : next.start).slice(8)) / 80 });
-    };
-    const up = (u: globalThis.PointerEvent) => {
-      stop.current?.();
-      setDrag(null);
-      play("key-up");
-      if (u.type === "pointerup" && moved.current) commit({ start: now.start, end: now.end });
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
-    stop.current = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
-      stop.current = undefined;
-    };
-  };
-
-  /* The click that ends a drag is not a pick. */
-  const onClickCapture = (e: MouseEvent) => {
-    if (!moved.current) return;
-    moved.current = false;
-    e.preventDefault();
-    e.stopPropagation();
-  };
-
-  return { drag, handlers: on ? { onPointerDown, onClickCapture } : {} };
-}
 
 /** One week's stretch of the groove, from its first chosen column to its last. */
 function Groove({ from, to, first, last }: { from: number; to: number; first: boolean; last: boolean }) {

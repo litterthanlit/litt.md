@@ -170,7 +170,7 @@ export function TimeScrubber({
 }: TimeScrubberProps) {
   const material = useMaterial();
   const look = byWorld(material, { press: PRESS_RULER, matte: MATTE_RULER, device: DEVICE_RULER });
-  const Device = byWorld<typeof RulerDevice | null>(material, { press: null, device: RulerDevice });
+  const Device = byWorld<((props: { x: MotionValue<number>; pitch: number; span: number; held: boolean; disabled: boolean }) => ReactNode) | null>(material, { press: null, device: RulerDevice });
   const { play } = useSound();
   /* A hand is on the ruler. */
   const [held, setHeld] = useState(false);

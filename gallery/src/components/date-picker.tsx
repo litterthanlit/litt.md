@@ -49,13 +49,17 @@ import {
   useState,
   useSyncExternalStore,
   type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
   type Ref,
 } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
 import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { useSound } from "@/motion/sound";
 import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
-import { CALENDAR_DEVICE, useSpanDrag } from "@/worlds/device/date-picker";
+import { CALENDAR_DEVICE } from "@/worlds/device/date-picker";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
@@ -191,6 +195,68 @@ function fieldText(value: unknown, today: string | null): string | null {
   if (!start || !end) return null;
   if (start === end) return inWords(start, today);
   return `${inWords(start, today)} to ${inWords(end, today)}`;
+}
+
+type Span = { start: string; end: string };
+/** What a world's calendar draws the chosen days with. */
+type CalendarLook = {
+  Groove: (props: { from: number; to: number; first: boolean; last: boolean }) => ReactNode;
+  DayKey: (props: { id: string; number: string; held: boolean }) => ReactNode;
+  SpanWords: (props: { words: string; days: number }) => ReactNode;
+};
+
+/** Drag either end of the chosen days. `drag` is the value under the finger until it lets go. */
+export function useSpanDrag({ on, picked, range, blocked, commit }: { on: boolean; picked: { start: string | null; end: string | null }; range: boolean; blocked: (date: string) => boolean; commit: (next: Span) => void }) {
+  const { play } = useSound();
+  const [drag, setDrag] = useState<(Span & { which: "start" | "end" }) | null>(null);
+  const moved = useRef(false);
+  const stop = useRef<() => void>(undefined);
+  useEffect(() => () => stop.current?.(), []);
+
+  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+    moved.current = false;
+    const date = (e.target as Element).closest<HTMLElement>("[data-day]")?.dataset.day;
+    if (!on || e.button !== 0 || !date || !picked.start || !picked.end || (date !== picked.start && date !== picked.end)) return;
+    const which: "start" | "end" = date === picked.end ? "end" : "start";
+    let now: Span & { which: "start" | "end" } = { start: picked.start, end: picked.end, which };
+    setDrag(now);
+    play("key-down");
+    const move = (m: globalThis.PointerEvent) => {
+      const to = document.elementFromPoint(m.clientX, m.clientY)?.closest<HTMLElement>("[data-day]")?.dataset.day;
+      if (!to || blocked(to)) return;
+      const next = !range ? { start: to, end: to, which } : which === "start" ? { start: to > now.end ? now.end : to, end: now.end, which } : { start: now.start, end: to < now.start ? now.start : to, which };
+      if (next.start === now.start && next.end === now.end) return;
+      moved.current = true;
+      now = next;
+      setDrag(next);
+      play("notch", { pitch: 0.9 + Number((which === "end" ? next.end : next.start).slice(8)) / 80 });
+    };
+    const up = (u: globalThis.PointerEvent) => {
+      stop.current?.();
+      setDrag(null);
+      play("key-up");
+      if (u.type === "pointerup" && moved.current) commit({ start: now.start, end: now.end });
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    stop.current = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      stop.current = undefined;
+    };
+  };
+
+  /* The click that ends a drag is not a pick. */
+  const onClickCapture = (e: MouseEvent) => {
+    if (!moved.current) return;
+    moved.current = false;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  return { drag, handlers: on ? { onPointerDown, onClickCapture } : {} };
 }
 
 /** A range as a person says it: "8 to 17 December", or "28 Dec to 3 Jan" across months. */
@@ -401,7 +467,7 @@ export function Calendar<M extends CalendarMode = "single">({
   const travel = useTravel();
   const titleId = useId();
   const body = byWorld<string | undefined>(useMaterial(), { press: undefined, heat: "heat", device: "device" });
-  const device = byWorld<typeof CALENDAR_DEVICE | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
+  const device = byWorld<CalendarLook | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
   const uid = useId();
 
   const [inner, setInner] = useState<CalendarValue<M> | null>(defaultValue);
@@ -699,7 +765,7 @@ type MonthRowsProps = {
 /** One month's six weeks. It forwards its ref, because AnimatePresence's popLayout measures the leaving month. */
 function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick, onHover, held, uid }: MonthRowsProps) {
   const present = useIsPresent();
-  const device = byWorld<typeof CALENDAR_DEVICE | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
+  const device = byWorld<CalendarLook | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
   /* The first and last chosen day in this month, which wear the keys. */
   const ends = weeks.flat().filter((d) => d.filled);
   return (
@@ -760,7 +826,7 @@ function DayCell({
 }) {
   const number = FMT.day.format(asUtc(day.date));
   const heat = byWorld<{ chosen: string } | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
-  const device = byWorld<typeof CALENDAR_DEVICE | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
+  const device = byWorld<CalendarLook | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
   if (!day.inMonth) {
     /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
        control's is. Depth leaves the cell blank. */
