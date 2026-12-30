@@ -4,6 +4,10 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
+## 2027-03-24 · Letters you typed, on the blue row
+
+- **fixed** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`: In Device by day, the letters you typed stay readable on the highlighted row. They were black on the blue, and are now white like the rest of the row. The other worlds look the same: only the shared file changed. Nothing to change in your code.
+
 ## 2027-03-23 · Enter closes a Select
 
 - **fixed** `select`, `press-select`, `flat-select`, `device-select`, `plain-select`, `rack-select`, `heat-select`, `matte-select`: Picking an option with Enter closes the list and returns focus to the trigger, in every world. The value used to change while the same press opened the list again. Nothing to change in your code.

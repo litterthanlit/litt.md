@@ -447,7 +447,7 @@ function CommandPanelDefaultBody({
                       {r.icon}
                     </span>
                   )}
-                  <span className="min-w-0 truncate">
+                  <span className={"min-w-0 truncate" + (isDevice ? " group-data-[active]/opt:**:text-select-ink" : "")}>
                     <RowLabel row={r} query={query} />
                   </span>
                   {r.note && (
