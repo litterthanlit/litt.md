@@ -11,6 +11,7 @@
  * - Copy: a ghost icon button in the well's top corner. It shows on hover and on focus within, and always on a coarse
  *   pointer, where it is 44px. Its tooltip says "Copy", then "Copied", and a polite live region says "Copied" (or that the
  *   copy failed). It copies `code` exactly as given, a diff with its signs included. No toast.
+ *   Device draws Copy as a white key that stays down while it says Copied.
  * - Highlighting: tsx, ts, jsx and js go through sugar-high, and every other language is plain. Code is not
  *   data, so the colors are the foreground's tones and the accent text for strings (no data hues, R7).
  *   sugar-high paints each token with a syntax variable, so this file declares all of them on the block
@@ -41,6 +42,11 @@ import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { CodeBlockMatteLines } from "@/worlds/matte/code-block";
+
+/* Device's latched key, on a Button: its face and words sit the whole press down, the face a step darker. */
+const LATCH =
+  "[--key:color-mix(in_oklab,var(--block),var(--tray)_55%)]! [--key-edge:var(--block-press),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]! " +
+  "[&>[data-part=key]]:translate-y-(--press-depth)! [&>[data-part=key]+span]:translate-y-(--press-depth)!";
 
 export type CodeBlockProps = {
   /** The source to show. Copy puts exactly this text on the clipboard. */
@@ -262,10 +268,11 @@ export function CodeBlock({
           <Tooltip content={state === "copied" ? "Copied" : "Copy"}>
             <Button
               icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
-              variant="ghost"
+              /* Device: Copy is a white key like the rest, and it stays down while it says Copied. */
+              variant={material === "device" ? "secondary" : "ghost"}
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}
-              className={`${paper ? PAPER_COPY : face} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
+              className={`${material === "device" ? (state === "copied" ? LATCH : "") : paper ? PAPER_COPY : face} focus-visible:-outline-offset-(--focus-width) pointer-coarse:h-control-md pointer-coarse:w-control-md group-data-coarse/code:h-control-md group-data-coarse/code:w-control-md`}
               onClick={() => copy(code)}
             />
           </Tooltip>

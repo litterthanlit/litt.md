@@ -26,6 +26,7 @@ import { ChevronRightIcon, StatusIcon, type StepStatus } from "@/components/icon
 import { inWords, sentence } from "@/motion/words";
 import { byWorld, useMaterial } from "@/motion";
 import { PlanRackBody } from "@/worlds/rack/plan";
+import { PlanDeviceBody } from "@/worlds/device/plan";
 
 /** One step of a plan. */
 export type PlanStep = {
@@ -188,7 +189,7 @@ export function Plan({ label, steps, defaultOpen = false, className = "" }: Plan
     </div>
   );
   const count = `${sentence(inWords(done, "none"))} of ${inWords(total)} done`;
-  const Body = byWorld<((props: PlanBodyProps) => ReactNode) | null>(useMaterial(), { press: null, rack: PlanRackBody });
+  const Body = byWorld<((props: PlanBodyProps) => ReactNode) | null>(useMaterial(), { press: null, rack: PlanRackBody, device: PlanDeviceBody });
   if (Body) return <Body label={label} steps={steps} count={count} open={open} toggle={() => setOpen(!open)} listId={listId} labelId={id} list={list} status={status} className={className} />;
 
   return (

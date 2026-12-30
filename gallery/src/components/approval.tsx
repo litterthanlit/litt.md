@@ -10,9 +10,10 @@
  * - The caller owns the answer: pass `answer` and handle `onAnswer`, which gets null from Undo.
  * - Press, here: a recessed tray (--tray, --tray-shade) holds the question in a cut-in field (--cut, --cut-shade) and the
  *   keys under it are the world's Buttons, which sink --press-depth. Depth, worlds/flat/approval.tsx: the same card on one
- *   white paper with glass buttons. Plain, Device, Rack and Heat draw the Press body in their own tokens.
+ *   white paper with glass buttons. Plain, Rack and Heat draw the Press body in their own tokens.
  * - Plain's keys are words with no box, so its action row keeps wider gaps and
  *   stands flush under the question.
+ * - Device, worlds/device/approval.tsx: one real yes key that stays down with its light while what it allowed runs.
  * - One contract, two bodies (proposals/worlds.md, Bodies). This file is the contract: the props, the template of the
  *   question, the keys, the focus after an answer and the live status. It resolves them once into ApprovalBodyProps and
  *   renders the body the material picks (byWorld).
@@ -26,6 +27,7 @@ import { crewLabel, type CrewAgent } from "@/components/agent-crew";
 import { byWorld, useMaterial } from "@/motion";
 import { ApprovalFlatBody } from "@/worlds/flat/approval";
 import { ApprovalMatteBody } from "@/worlds/matte/approval";
+import { ApprovalDeviceBody } from "@/worlds/device/approval";
 
 export type ApprovalAnswer = "deny" | "always" | "once";
 
@@ -46,6 +48,8 @@ export type ApprovalProps = {
   agent: CrewAgent;
   /** The answer given, or null while it waits. */
   answer: ApprovalAnswer | null;
+  /** Device only: whether what you allowed is still running. The yes key keeps its light until it is false, and the card reads Running, then Done. */
+  running?: boolean;
   /** Called with the answer, and with null by Undo. */
   onAnswer?: (answer: ApprovalAnswer | null) => void;
   /** Extra classes on the card. */
@@ -71,6 +75,7 @@ export type ApprovalBodyProps = {
   /** At most three. */
   touches: { label: string; risk?: boolean }[];
   answer: ApprovalAnswer | null;
+  running: boolean | undefined;
   /** The decided outcome in words ("Allowed once"); a placeholder while waiting. */
   outcome: string;
   /** Goes on Allow once while it waits. */
@@ -86,8 +91,8 @@ export type ApprovalBodyProps = {
 const OUTCOME: Record<ApprovalAnswer, string> = { once: "Allowed once", always: "Always allowed", deny: "Denied" };
 
 /** An agent asking before it runs a command. The caller owns the answer. */
-export function Approval({ request: { command, where, risk, question, touches }, agent, answer, onAnswer, className = "" }: ApprovalProps) {
-  const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody, matte: ApprovalMatteBody });
+export function Approval({ request: { command, where, risk, question, touches }, agent, answer, running, onAnswer, className = "" }: ApprovalProps) {
+  const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody, matte: ApprovalMatteBody, device: ApprovalDeviceBody });
   const riskId = useId();
   const focusTarget = useRef<HTMLButtonElement>(null);
   const pending = useRef(false);
@@ -135,6 +140,7 @@ export function Approval({ request: { command, where, risk, question, touches },
       plain={question && !question.includes("{command}") ? question : undefined}
       touches={touches?.slice(0, 3) ?? []}
       answer={answer}
+      running={running}
       outcome={OUTCOME[answer ?? "always"]}
       allowRef={answer ? null : focusTarget}
       undoRef={answer ? focusTarget : null}
@@ -159,9 +165,9 @@ function ApprovalPressBody({
       data-body="press"
       role="group" aria-label={label}
       onKeyDown={onKeyDown}
-      className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 in-[[data-material=plain]]:p-0 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:p-0 in-[[data-material=device]]:shadow-none " + className}
+      className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 in-[[data-material=plain]]:p-0 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border " + className}
     >
-      <div className="min-w-0 rounded-control bg-cut px-3 in-[[data-material=plain]]:px-0 py-2.5 shadow-(--cut-shade) forced-colors:border in-[[data-material=device]]:rounded-none in-[[data-material=device]]:bg-transparent in-[[data-material=device]]:px-0 in-[[data-material=device]]:shadow-none">
+      <div className="min-w-0 rounded-control bg-cut px-3 in-[[data-material=plain]]:px-0 py-2.5 shadow-(--cut-shade) forced-colors:border">
         <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-instant) ease-matter " + (answer ? "text-fg-muted" : "")}>
           {before}<code className="font-mono">{command}</code>{after}
         </h3>

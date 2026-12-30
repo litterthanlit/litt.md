@@ -245,7 +245,12 @@ const MARK =
   "transition-colors duration-(--dur-instant) ease-matter";
 const MARK_LIT = "bg-[color-mix(in_oklab,var(--fg)_10%,transparent)] text-fg forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]";
 const MARK_REST = "text-fg-subtle";
-const mark = (lit: boolean) => MARK + " " + (lit ? MARK_LIT : MARK_REST);
+/* Device: the number is a small key. Lit, it goes down, as the row that shares its number does. */
+const MARK_KEY =
+  " in-[[data-material=device]]:min-w-5 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:px-1 in-[[data-material=device]]:py-0.5 in-[[data-material=device]]:font-title in-[[data-material=device]]:transition-[translate,color,background-color] in-[[data-material=device]]:forced-colors:border ";
+const MARK_KEY_UP = "in-[[data-material=device]]:bg-block in-[[data-material=device]]:shadow-(--key-lift)";
+const MARK_KEY_DOWN = "in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] in-[[data-material=device]]:shadow-(--block-press)";
+const mark = (lit: boolean) => MARK + MARK_KEY + (lit ? MARK_LIT + " " + MARK_KEY_DOWN : MARK_REST + " " + MARK_KEY_UP);
 /* MessageText styles every `a` inside it at (0,1,1); the data-citation variant compiles to (0,2,0) and wins. */
 const MARK_LINK = "data-citation:no-underline";
 const markInk = (lit: boolean) => (lit ? "data-citation:text-fg" : "data-citation:text-fg-subtle");
@@ -476,7 +481,7 @@ function SourceRow({ row, n, marked, store }: { row: ParsedSource; n: number | n
       </span>
     </>
   );
-  const look = ROW + (marked ? MARKED : PLAIN) + (lit ? " " + ROW_LIT : "");
+  const look = ROW + (marked ? MARKED : PLAIN) + (lit ? " " + ROW_LIT + " in-[[data-material=device]]:rounded-control in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--tray-shade)" : "");
   return (
     <li className="min-w-0">
       {row.href ? (
