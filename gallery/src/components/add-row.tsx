@@ -39,10 +39,10 @@ const KEYS = "Enter adds it. Escape closes.";
    its light. In every other world the span draws nothing of its own. */
 const PLUS_KEY =
   "contents in-[[data-material=device]]:relative in-[[data-material=device]]:grid in-[[data-material=device]]:size-8 in-[[data-material=device]]:shrink-0 in-[[data-material=device]]:place-items-center " +
-  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-2px)] in-[[data-material=device]]:bg-block in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:forced-colors:border " +
+  "in-[[data-material=device]]:rounded-[calc(var(--radius-control)-2px)] in-[[data-material=device]]:bg-block in-[[data-material=device]]:forced-colors:border " +
   "in-[[data-material=device]]:transition-[translate] in-[[data-material=device]]:duration-(--dur-instant) in-[[data-material=device]]:ease-matter";
 const PLUS_DOWN = " in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:shadow-(--block-press)";
-const PLUS_UP = " in-[[data-material=device]]:group-active:translate-y-(--press-sink) in-[[data-material=device]]:group-active:shadow-(--block-press)";
+const PLUS_UP = " in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:group-active:translate-y-(--press-sink) in-[[data-material=device]]:group-active:shadow-(--block-press)";
 
 /** The last row of a list: press it, type a name and press Enter. */
 export function AddRow({ label, first, empty = false, hint, onAdd, className = "", ...rest }: AddRowProps) {

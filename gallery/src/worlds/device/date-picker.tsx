@@ -2,7 +2,7 @@
  * Calendar, Device's pieces (material.md, 8): the days you chose are one groove with a key at each end.
  *
  * - A chosen day is an ink key (--fg, its skirt, `data-part="key"`) sitting in a groove (`data-part="slot"`: --tray,
- *   --tray-shade). A range is one groove through its weeks, round at its two real ends and nearly square where a week
+ *   --tray-shade). A range is one groove through its weeks, round at its two real ends and cut square where a week
  *   breaks it, with a key at each end. A single day is one key in one short groove.
  * - Drag a key and the groove follows it; the value changes when you let go. A tap and the arrow keys pick as ever. A
  *   held key sinks and its light comes on round it (`data-part="light"`).
@@ -15,14 +15,12 @@ import { useTransition } from "@/motion";
 
 /** One week's stretch of the groove, from its first chosen column to its last. */
 function Groove({ from, to, first, last }: { from: number; to: number; first: boolean; last: boolean }) {
-  const end = "var(--radius-control)";
-  const wrap = "calc(var(--radius-control) - 6px)";
   return (
     <span
       aria-hidden="true"
       data-part="slot"
-      className="pointer-events-none absolute inset-y-0.5 bg-tray shadow-(--tray-shade) forced-colors:border"
-      style={{ left: `${(from / 7) * 100}%`, width: `${((to - from + 1) / 7) * 100}%`, borderRadius: `${first ? end : wrap} ${last ? end : wrap} ${last ? end : wrap} ${first ? end : wrap}` }}
+      className={"pointer-events-none absolute inset-y-0.5 bg-tray shadow-(--tray-shade) forced-colors:border " + (first ? "rounded-l-control " : "rounded-l-none ") + (last ? "rounded-r-control" : "rounded-r-none")}
+      style={{ left: `${(from / 7) * 100}%`, width: `${((to - from + 1) / 7) * 100}%` }}
     />
   );
 }

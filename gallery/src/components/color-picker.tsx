@@ -165,7 +165,7 @@ const HANDLE_FOCUS = "outline-2 outline-solid outline-focus";
 const DEVICE_SLOT =
   "absolute inset-x-0 top-1/2 hidden h-4 -translate-y-1/2 rounded-pill bg-tray shadow-(--tray-shade) in-[[data-material=device]]:block forced-colors:border";
 const DEVICE_STRIP = " in-[[data-material=device]]:inset-x-1 in-[[data-material=device]]:h-2 in-[[data-material=device]]:rounded-pill";
-const DEVICE_CAP =
+const HUE_CAP =
   "in-[[data-material=device]]:h-6 in-[[data-material=device]]:w-3.5 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:border-0 " +
   "in-[[data-material=device]]:bg-cap! in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:inset-y-1.5 " +
   "in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:w-px in-[[data-material=device]]:after:bg-[color-mix(in_oklab,var(--fg)_35%,transparent)] forced-colors:in-[[data-material=device]]:border ";
@@ -444,7 +444,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         <span
           aria-hidden="true"
           data-part="cap"
-          className={HANDLE + DEVICE_CAP + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
+          className={HANDLE + HUE_CAP + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
           style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: pure, borderColor: WHITE }}
         />
       </div>

@@ -840,7 +840,7 @@ function DayCell({
   }
   const look = device
     ? day.filled
-      ? "text-fg touch-none cursor-grab"
+      ? "text-fg"
       : day.disabled
         ? "text-fg-disabled"
         : "text-fg " + (day.band === "none" ? HOVER : "")
@@ -868,7 +868,7 @@ function DayCell({
         aria-current={day.today ? "date" : undefined}
         onClick={() => onPick(day.date)}
         onPointerEnter={onHover && !day.disabled ? () => onHover(day.date) : undefined}
-        className={[dayBase, look, day.disabled ? "cursor-not-allowed" : day.filled && device ? "" : "cursor-pointer", today].join(" ")}
+        className={[dayBase, look, day.disabled ? "cursor-not-allowed" : day.filled && device ? "touch-none cursor-grab" : "cursor-pointer", today].join(" ")}
       >
         {device && keyId ? <device.DayKey id={keyId} number={number} held={held} /> : number}
       </button>

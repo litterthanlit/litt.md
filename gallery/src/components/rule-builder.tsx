@@ -666,7 +666,10 @@ const useWords = () => byWorld<RuleWords | null>(useMaterial(), { press: null, p
    are as before. */
 const ROW_RADIUS = "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] in-[[data-material=flat]]:rounded-surface";
 const GROUP_RADIUS = "rounded-[max(var(--radius-surface),min(var(--radius-control),calc(var(--control-md)/2+4px)))]";
-const FLAT_ROW = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:[box-shadow:none] in-[[data-material=device]]:shadow-none";
+const FLAT_ROW = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:[box-shadow:none]";
+/* Device: a row at rest has no outline, and a group is a well. */
+const ROW_DEVICE = " in-[[data-material=device]]:shadow-none";
+const GROUP_DEVICE = " in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--tray-shade)";
 const ERROR_ROW = "shadow-[inset_0_0_0_1px_var(--danger),var(--highlight)]";
 const HELD = "bg-block shadow-(--block-lift)";
 
@@ -777,7 +780,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
       role="group"
       aria-label={`Condition ${index + 1} of ${count}`}
       aria-describedby={error ? errorId : undefined}
-      className={"@container " + ROW_RADIUS + " forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW)}
+      className={"@container " + ROW_RADIUS + " forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW + ROW_DEVICE)}
     >
       <div data-hook="rule-row" className={ROW}>
         {condition.locked ? (
@@ -836,7 +839,7 @@ function GroupPanel({ group, depth, held, handle, remove }: { group: RuleBuilder
     <div
       role="group"
       aria-label={`Group, ${words}`}
-      className={"@container/panel grid grid-cols-[minmax(0,1fr)] gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW + " in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--tray-shade)")}
+      className={"@container/panel grid grid-cols-[minmax(0,1fr)] gap-2 " + GROUP_RADIUS + " p-1 pb-3 forced-colors:border " + (held ? HELD : "bg-surface-2 " + FLAT_ROW + GROUP_DEVICE)}
     >
       <div data-hook="rule-group-head" className="flex min-w-0 flex-wrap items-center gap-2">
         {handle}
