@@ -37,7 +37,7 @@ export function StepsRackBody({ steps, current, label, className, stateOf, said,
               aria-current={state === "current" ? "step" : undefined}
               style={state === "done" ? ON_TILE : undefined}
               className={
-                "flex min-w-0 basis-0 transition-[flex-grow,height] duration-150 ease-[steps(3,end)] motion-reduce:transition-none forced-colors:border " +
+                "flex min-w-0 basis-0 forced-colors:border " +
                 (state === "current" ? "h-full grow-[1.8] bg-fg font-title text-canvas" : state === "done" ? "grow bg-[var(--tile-green-1)] text-fg " + (finished ? "h-full" : "h-16") : "ms-0.5 h-10 grow bg-slot text-fg")
               }
             >

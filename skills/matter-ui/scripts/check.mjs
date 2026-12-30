@@ -75,11 +75,11 @@
  *               Rack is yellow in Inter, Heat amber in Saira.
  * 15. Rack:    data-material="rack" (proposals/rack.md). Every --rack-* value is defined in both themes; the rack block
  *               maps every neutral, hue and press token onto its --rack-* twin, comes after Device, sinks nothing, casts
- *               nothing (every raised or sunken step is a zero-offset 1px outline or empty), restates the focus ring and
+ *               nothing and outlines nothing (every raised or sunken step is empty), restates the focus ring and
  *               maps each data tint onto its own --rack-data-*-tint (a clip's fill, which check 5 holds its -text tone
  *               to 4.5:1 on, and its mark to 3:1, the clip's waveform); Blue 4, pink and monochrome are restated after it. Its yellow is only a fill: its
- *               links and focus ring are the ink, and a lit key's outline (--block-lift over the body) reaches 3:1 on the
- *               body and the panels, which carries the light fill there. Status words reach 4.5:1 on a Rack key, and
+ *               links and focus ring are the ink, and a key's fill parts from the body and the panels by 1.12:1, since no
+ *               outline carries it. Status words reach 4.5:1 on a Rack key, and
  *               under the hand. Check 5 runs every pair again under Rack.
  * 16. Heat:    data-material="heat" (proposals/heat.md). Every --heat-* value is defined in both themes; the heat block
  *               maps every neutral, hue and press token onto its --heat-* twin, comes after Rack, is square, sinks

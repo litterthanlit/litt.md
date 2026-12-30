@@ -980,7 +980,7 @@ export default function SliderPage() {
             title: "Track gain",
             code: "TrackFaderDemo",
             caption:
-              "Under Rack, the slider is a flat filled value bar inside a 1px outline: drag anywhere along the bar to set gain on the frame.",
+              "Under Rack, you paint tiles: drag anywhere along the bar to set gain, and the tiles stay where they are while you uncover them.",
           },
           heat: {
             demo: <TurboBoostDemo />,

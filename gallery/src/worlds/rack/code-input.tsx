@@ -18,7 +18,7 @@ export function CodeInputRackBody({ length, code, at, focused, disabled, error, 
     <div
       aria-hidden="true"
       data-body="rack"
-      className={"flex w-full flex-wrap transition-[gap] duration-200 ease-[steps(4,end)] motion-reduce:transition-none " + (verified ? "gap-0" : "gap-1")}
+      className={"flex w-full flex-wrap " + (verified ? "gap-0" : "gap-1")}
     >
       {Array.from({ length }, (_, i) => {
         const char = code[i] ?? "";

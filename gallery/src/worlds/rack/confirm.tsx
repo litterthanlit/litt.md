@@ -15,6 +15,13 @@ import type { ConfirmBodyProps } from "@/components/confirm";
 import { TILE_RUN } from "@/motion/tiles";
 
 /** Rack, the black panel, the yellow tile and the tiles it has uncovered. */
+/** The held button's fill: square tiles it uncovers, with dark words on them, and one green tile when it is done. */
+export const HOLD_RACK = {
+  band: "bg-transparent text-[var(--tile-ink)]",
+  done: "bg-[var(--tile-green-1)] text-[var(--tile-ink)]",
+  run: "bg-[image:var(--tile-run-mix)] bg-[length:auto_100%] forced-colors:bg-none",
+};
+
 export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
   const passed = useTransform(band, (v) => `inset(0 ${(1 - v) * 100}% 0 0)`);
   return (

@@ -9,7 +9,7 @@
  * - Forced colors keeps a real border on every key.
  */
 import type { PaginationBodyProps } from "@/components/pagination";
-import { TILE_ORDER, tileFill } from "@/motion/tiles";
+import { TILE_ORDER, tileFill, TILE_HOP } from "@/motion/tiles";
 
 const TOUCH = "pointer-coarse:h-control-md";
 /* A key: a fill in a 1px outline, the square-cornered one shape for what a hand touches. */
@@ -40,7 +40,7 @@ export function PaginationRackBody({ label, className, range, previous, next, pa
             <li
               aria-hidden="true"
               role="presentation"
-              className="absolute top-0 left-0 size-9 forced-color-adjust-none transition-transform duration-150 ease-[steps(4,end)] motion-reduce:transition-none pointer-coarse:size-11"
+              className={"absolute top-0 left-0 size-9 forced-color-adjust-none pointer-coarse:size-11 " + TILE_HOP}
               style={{ backgroundColor: tileFill(TILE_ORDER[(page - 1) % TILE_ORDER.length]!), transform: `translateX(${(page - first) * 100}%)` }}
             />
             {Array.from({ length: shown }, (_, i) => first + i).map((n) => (

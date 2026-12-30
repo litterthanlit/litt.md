@@ -4,6 +4,7 @@
  * places. The picture is decorative: the card says the name and the status.
  */
 import { useMemo } from "react";
+import type { ProjectCoverProps } from "@/components/list-cover";
 import { packTiles, Tile, tileDice, tilePlace, TILE_ORDER } from "@/motion/tiles";
 
 const COLS = 8, ROWS = 5;
@@ -14,7 +15,7 @@ const seedOf = (name: string) => {
   return Math.imul(n ^ (n >>> 15), 2246822507) >>> 0;
 };
 
-export function ProjectCoverRackBody({ seed, empty = false }: { seed: string; empty?: boolean }) {
+export function ProjectCoverRackBody({ name, seed = name, empty = name === "blank" }: ProjectCoverProps) {
   const tiles = useMemo(() => {
     const n = seedOf(seed), dice = tileDice(n);
     const first = n % TILE_ORDER.length, second = (first + 1 + (n >>> 8) % (TILE_ORDER.length - 1)) % TILE_ORDER.length;

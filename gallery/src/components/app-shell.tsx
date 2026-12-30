@@ -33,7 +33,7 @@
  *
  * Motion: none of its own outside Device's pointer. The sheet's is the Dialog's.
  */
-import { createContext, useContext, useEffect, useMemo, useState, type ComponentProps, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ComponentProps, type ComponentType, type CSSProperties, type ElementType, type MouseEvent, type ReactNode } from "react";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { byWorld, useDevice, useMaterial } from "@/motion";
 import { Button } from "@/components/button";
@@ -43,8 +43,7 @@ import { MenuIcon, XIcon } from "@/components/icons";
 import { useSound } from "@/motion/sound";
 import { SidebarDeviceRail } from "@/worlds/device/app-shell";
 import { SIDEBAR_HEAT } from "@/worlds/heat/app-shell";
-import { SIDEBAR_RACK, SidebarTileRack } from "@/worlds/rack/app-shell";
-import { ON_SCREEN } from "@/motion/tiles";
+import { SHELL_RACK, SIDEBAR_RACK, SidebarTileRack } from "@/worlds/rack/app-shell";
 
 /* Whether a link is drawn in the phone sheet or on the page's ground, and how to close the sheet. */
 const ShellContext = createContext<{ sheet: boolean; ground: boolean; close: () => void }>({ sheet: false, ground: false, close: () => {} });
@@ -92,6 +91,7 @@ export function AppShell({
   const framed = useFramed();
   const material = useMaterial();
   const device = material === "device";
+  const screen = byWorld<{ panel: string; words: CSSProperties } | null>(material, { press: null, rack: SHELL_RACK });
   const Rail = byWorld(material, { press: NoRail, device: SidebarDeviceRail });
   const PageArea = (mainLandmark ?? !framed) ? "main" : "div";
   const { compact } = useDevice();
@@ -111,7 +111,7 @@ export function AppShell({
         style={{ "--shell-height": viewportHeight } as CSSProperties}
       >
         {!compact && (
-          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r border-line bg-surface-1 in-[[data-material=rack]]:border-r-0 in-[[data-material=rack]]:bg-[var(--tile-screen)] in-[[data-material=device]]:bg-transparent in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-r-0")} style={material === "rack" && !ground ? ON_SCREEN : undefined}>
+          <div className={"shrink-0 max-sm:hidden " + (ground ? "w-52" : "w-60 border-r " + (screen?.panel ?? "border-line bg-surface-1") + " in-[[data-material=device]]:bg-transparent in-[[data-material=flat],[data-material=matte],[data-material=plain]]:border-r-0")} style={ground ? undefined : screen?.words}>
             <div className="sticky top-0 flex h-(--shell-height) flex-col">
               <div className={wordmarkRow + (ground ? " mt-2 px-8" : device ? " px-5" : " px-6")}>{wordmark}</div>
               <div className={"grid min-h-0 flex-1 content-start gap-6 overflow-y-auto pb-6 in-[[data-material=rack]]:pt-px " + (ground || device ? "px-5" : "px-3")}>
@@ -247,6 +247,7 @@ export function SidebarLink({ current = false, icon, as: Tag = "a", className = 
   const { sheet, ground, close } = useContext(ShellContext);
   const material = useMaterial();
   const own = byWorld<{ body: string; current: string; marks: ReactNode } | null>(material, { press: null, heat: SIDEBAR_HEAT, device: SIDEBAR_DEVICE, rack: SIDEBAR_RACK });
+  const Mark = byWorld<ComponentType<{ current: boolean }> | null>(material, { press: null, rack: SidebarTileRack });
   const { play } = useSound();
   return (
     <li>
@@ -273,7 +274,7 @@ export function SidebarLink({ current = false, icon, as: Tag = "a", className = 
         {...rest}
       >
         {current && own?.marks}
-        {material === "rack" && !icon && <SidebarTileRack current={current} />}
+        {Mark && !icon && <Mark current={current} />}
         {icon && <span className={"grid shrink-0 place-items-center [&>svg]:size-4 " + (current && material === "device" ? "text-fg" : "text-fg-subtle")}>{icon}</span>}
         <span className="matter-trim">{children}</span>
       </Tag>

@@ -52,7 +52,7 @@ export function DeploymentRackBody({ project, branch, domain, reason, state, at,
       </div>
 
       <div aria-hidden="true" className="@container relative overflow-hidden bg-[var(--tile-screen)] forced-colors:hidden" style={{ aspectRatio: `${COLS} / ${ROWS}` }}>
-        <div className="absolute inset-0 grid font-mono text-[2.2cqi] leading-none text-[var(--tile-quiet)]" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}>
+        <div className="absolute inset-0 grid font-mono text-[length:min(var(--type-h3-size),2.2cqi)] leading-none text-[var(--tile-quiet)]" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}>
           {Array.from({ length: COLS * ROWS }, (_, i) => {
             const col = i % COLS;
             const hot = building && col === edge;

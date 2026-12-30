@@ -87,7 +87,7 @@ function DeployWall({ titleId }: { titleId: string }) {
           {WALL.map((deploys, d) => (
             <span key={d} aria-hidden="true" className="flex flex-col-reverse" style={{ aspectRatio: `1 / ${TALLEST}` }} onPointerEnter={() => setDay(d)}>
               {deploys.map((k, i) => (
-                <Tile key={i} hue={DATA_TILE[PROJECTS[k]!.hue][0]} className={"aspect-square w-full shrink-0 shadow-[inset_0_-2px_0_var(--surface-1)] forced-colors:border " + (day === null || day === d ? "" : "opacity-20")} />
+                <Tile key={i} hue={DATA_TILE[PROJECTS[k]!.hue][0]} className={"aspect-square w-full shrink-0 border-b-2 border-surface-1 forced-colors:border " + (day === null || day === d ? "" : "opacity-20")} />
               ))}
             </span>
           ))}

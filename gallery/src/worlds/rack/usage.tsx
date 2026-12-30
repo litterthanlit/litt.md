@@ -89,4 +89,4 @@ export function UsageRackBody({ spend, compared, rack }: UsageBodyProps) {
 }
 
 /** The allowance's bar: Slider's square bar with an ink end, and the danger mark once the limit is near. */
-export const allowanceRackRail = { track: TILE_RUN.track, fill: TILE_RUN.blue, near: TILE_RUN.red };
+export const allowanceRackRail = { track: TILE_RUN.track, run: TILE_RUN.blue, near: TILE_RUN.red };

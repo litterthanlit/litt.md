@@ -4,4 +4,4 @@
  */
 import { TILE_RUN } from "@/motion/tiles";
 
-export const progressRackRail = { track: TILE_RUN.track, fill: TILE_RUN.blue };
+export const progressRackRail = { track: TILE_RUN.track, run: TILE_RUN.blue };

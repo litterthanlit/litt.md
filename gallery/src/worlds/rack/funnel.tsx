@@ -9,5 +9,5 @@ const HUES = [TILE_RUN.blue, TILE_RUN.pink, TILE_RUN.orange, TILE_RUN.lilac, TIL
 export const funnelRackRail = {
   track: TILE_RUN.track,
   /** The last step is what the funnel is for, so it is green. */
-  fill: (step: number, steps: number) => (step === steps - 1 ? TILE_RUN.green : HUES[step % HUES.length]!),
+  run: (step: number, steps: number) => (step === steps - 1 ? TILE_RUN.green : HUES[step % HUES.length]!),
 };

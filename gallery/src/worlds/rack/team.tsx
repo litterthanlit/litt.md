@@ -17,8 +17,8 @@ export function SeatsRackBody({ members, seats }: { members: Member[]; seats: nu
           const m = members[i];
           return (
             <li key={m?.id ?? i} className="@container grid aspect-square bg-slot shadow-[inset_0_0_0_1px_var(--canvas)] forced-colors:border">
-              {m && !m.invited && <Avatar name={m.name} className="size-full! *:size-full! *:size-full! **:text-[34cqi]! **:font-title" />}
-              {m?.invited && <span className="grid size-full place-items-center bg-block text-[34cqi] font-title text-fg-muted">{m.email.charAt(0).toUpperCase()}</span>}
+              {m && !m.invited && <Avatar name={m.name} className="size-full! *:size-full! *:size-full! **:text-[length:max(var(--type-caption-size),34cqi)]! **:font-title" />}
+              {m?.invited && <span className="grid size-full place-items-center bg-block text-[length:max(var(--type-caption-size),34cqi)] font-title text-fg-muted">{m.email.charAt(0).toUpperCase()}</span>}
             </li>
           );
         })}

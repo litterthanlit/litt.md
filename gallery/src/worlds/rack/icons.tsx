@@ -6,7 +6,7 @@
  */
 import type { SVGProps } from "react";
 import type { StepStatus } from "@/components/icons";
-import { tileFill, useTileBeat } from "@/motion/tiles";
+import { tileFill, useTileBeat, TILE_HOP } from "@/motion/tiles";
 
 const SPOTS = [[0, 0], [1, 0], [1, 1], [0, 1]] as const;
 
@@ -17,7 +17,7 @@ export function StatusIconRackBody({ status, size = 16, ...p }: Omit<SVGProps<SV
       {status === "running" ? (
         ([0, 1, 2, 1] as const).map((tone, i) => {
           const [x, y] = SPOTS[(i + beat) % 4]!;
-          return <rect key={i} width={7} height={7} className="transition-transform duration-150 ease-[steps(3,end)] motion-reduce:transition-none forced-colors:fill-[CanvasText]!" style={{ fill: tileFill("blue", tone), transform: `translate(${1 + x * 7}px, ${1 + y * 7}px)` }} />;
+          return <rect key={i} width={7} height={7} className={TILE_HOP + " forced-colors:fill-[CanvasText]!"} style={{ fill: tileFill("blue", tone), transform: `translate(${1 + x * 7}px, ${1 + y * 7}px)` }} />;
         })
       ) : status === "done" || status === "failed" ? (
         <rect x={1} y={1} width={14} height={14} className="forced-colors:fill-[CanvasText]!" style={{ fill: tileFill(status === "done" ? "green" : "red") }} />

@@ -6,14 +6,52 @@ To update an item, read the entries since your version, then reinstall it with `
 
 ## 2027-03-27 · Rack in tiles
 
-Four parts of Rack are drawn in plain, full-strength square tiles: a bigger tile means more, and a tile at work comes apart into four. The other worlds look the same.
+Rack is drawn again in plain, full-strength square tiles: a bigger tile means more, and a tile at work comes apart into four. Around them it is quiet: light panels, darker grey keys, black panels for what the machine says, and no outlines. The other worlds look the same: where they are named, only a shared file changed.
 
-- **changed** `usage`, `rack-usage`: In Rack the month is one field of tiles, a color for each model. Point at a tile or press a name to see what that model cost, and switch to last month on the same scale.
+- **changed** `usage`, `rack-usage`, `press-usage`, `flat-usage`, `device-usage`, `plain-usage`, `heat-usage`: In Rack the month is one field of tiles, a color for each model. Point at a tile or press a name to see what that model cost, and switch to last month on the same scale.
 - **changed** `context-meter`, `press-context-meter`, `flat-context-meter`, `device-context-meter`, `plain-context-meter`, `rack-context-meter`, `heat-context-meter`, `matte-context-meter`: In Rack the sources pile up as tiles in a black well, and what is added falls in from the top.
 - **changed** `plan`, `press-plan`, `flat-plan`, `device-plan`, `plain-plan`, `rack-plan`, `heat-plan`, `matte-plan`: In Rack the whole list always shows, so `defaultOpen` changes nothing there. Finished steps join into one block, and the running step is four tiles changing places.
 - **changed** `parallel-agents`, `press-parallel-agents`, `flat-parallel-agents`, `device-parallel-agents`, `plain-parallel-agents`, `rack-parallel-agents`, `heat-parallel-agents`, `matte-parallel-agents`: In Rack every agent is listed as four tiles with shapes of its own. `CalmCrew` no longer takes `world="rack"`.
 - **added** `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`: `tiles`, with `Tile`, `TileQuad`, `TileFace`, `packTiles` and `useTileBeat`.
-- **added** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: the `--tile-*` colors, set by Rack.
+- **added** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`: the `--tile-*` colors, set by Rack. Every `--rack-*` neutral changed, and its outlines and shades are empty, so every Rack part looks lighter and flatter. `--radius-surface` is 2px there.
+- **changed** `activity`, `press-activity`, `flat-activity`, `device-activity`, `plain-activity`, `rack-activity`, `heat-activity`, `matte-activity`: In Rack the day is a wall of tiles by the hour. Press an hour, or a kind, and the list keeps only that.
+- **changed** `app-shell`, `press-app-shell`, `flat-app-shell`, `device-app-shell`, `plain-app-shell`, `rack-app-shell`, `heat-app-shell`, `matte-app-shell`: In Rack the side panel is black, with a square before each link and a bright one on the page you are on.
+- **changed** `avatar`, `press-avatar`, `flat-avatar`, `device-avatar`, `plain-avatar`, `rack-avatar`, `heat-avatar`, `matte-avatar`: In Rack a person is a square, full-strength tile with their letters, and a team stands shoulder to shoulder.
+- **changed** `bar-list`, `press-bar-list`, `flat-bar-list`, `device-bar-list`, `plain-bar-list`, `rack-bar-list`, `heat-bar-list`, `matte-bar-list`: In Rack each bar is a run of square tiles.
+- **changed** `breakdown`, `rack-breakdown`: In Rack one tile is one part of the whole.
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: In Rack a key is a plain fill with no outline, and the spinner is four small tiles that change places.
+- **changed** `card-picker`, `press-card-picker`, `flat-card-picker`, `device-card-picker`, `plain-card-picker`, `rack-card-picker`, `heat-card-picker`, `matte-card-picker`: In Rack the chosen card is one bright tile.
+- **changed** `chart`, `rack-chart`, `press-chart`, `flat-chart`, `device-chart`, `plain-chart`, `heat-chart`, `matte-chart`: In Rack bars and stacks are square tiles.
+- **changed** `clip-launcher`, `rack-clip-launcher`: The clips are tiles on a black panel, and a playing one comes apart into four that jump on the beat.
+- **changed** `code-input`, `rack-code-input`: In Rack each digit lands as a tile. A right code turns green and closes up; a wrong one turns red.
+- **changed** `cohort-grid`, `rack-cohort-grid`: In Rack each cell is as full as the share still here.
+- **changed** `confirm`, `press-confirm`, `flat-confirm`, `device-confirm`, `plain-confirm`, `rack-confirm`, `heat-confirm`, `matte-confirm`: In Rack a yellow tile crosses a black panel and uncovers tiles, and a yes is all green. The held button fills the same way.
+- **changed** `dashboard`, `press-dashboard`, `flat-dashboard`, `device-dashboard`, `plain-dashboard`, `rack-dashboard`, `heat-dashboard`, `matte-dashboard`: In Rack one tile is one deploy, beside a black side panel, with no cards.
+- **changed** `deployment`, `press-deployment`, `flat-deployment`, `device-deployment`, `plain-deployment`, `rack-deployment`, `heat-deployment`, `matte-deployment`: In Rack the build's log runs across a black panel and leaves a check mark in tiles, or a red cross.
+- **changed** `device-rack`, `rack-device-rack`: The dials are stacks of tiles you pull up and down.
+- **changed** `distribution`, `rack-distribution`: In Rack the shares are squares, and the area of each is its share.
+- **changed** `file-drop`, `rack-file-drop`: In Rack the panel is black, and turns yellow while a file is over it.
+- **changed** `funnel`, `press-funnel`, `flat-funnel`, `device-funnel`, `plain-funnel`, `rack-funnel`, `heat-funnel`, `matte-funnel`: In Rack each step is a run of tiles in its own color.
+- **changed** `gauge`, `rack-gauge`: In Rack the arc is made of square tiles.
+- **changed** `heatmap`, `rack-heatmap`: In Rack a busier day is a bigger tile.
+- **changed** `icons`, `press-icons`, `flat-icons`, `device-icons`, `plain-icons`, `rack-icons`, `heat-icons`, `matte-icons`: In Rack a status is a tile: solid green when done, four that change places while it runs, red when it failed.
+- **changed** `legend`, `rack-legend`: In Rack each name has a full-strength tile.
+- **changed** `list`, `press-list`, `flat-list`, `device-list`, `plain-list`, `rack-list`, `heat-list`, `matte-list`: `ProjectCover` takes the project's name and whether it is empty.
+- **changed** `list-cover`, `press-list-cover`, `flat-list-cover`, `device-list-cover`, `plain-list-cover`, `rack-list-cover`, `heat-list-cover`, `matte-list-cover`: New `seed` and `empty`. In Rack every project draws its own cover in tiles, from its name.
+- **changed** `pagination`, `press-pagination`, `flat-pagination`, `device-pagination`, `plain-pagination`, `rack-pagination`, `heat-pagination`, `matte-pagination`: In Rack every page has a square, and one bright tile jumps to yours. A body also receives `page`, `pages` and `onPage`.
+- **changed** `progress`, `press-progress`, `flat-progress`, `plain-progress`, `rack-progress`, `matte-progress`: In Rack the bar is a run of square tiles.
+- **changed** `projects`, `press-projects`, `flat-projects`, `device-projects`, `plain-projects`, `rack-projects`, `heat-projects`, `matte-projects`: In Rack the covers are drawn in tiles, so `pictures` are not shown there; a project's own `image` still is.
+- **changed** `run-list`, `press-run-list`, `flat-run-list`, `device-run-list`, `plain-run-list`, `rack-run-list`, `heat-run-list`, `matte-run-list`: In Rack a run under way is a run of blue tiles.
+- **changed** `segmented`, `rack-segmented`: In Rack the chosen option is a bright tile, a color for each place.
+- **changed** `select`, `rack-select`: In Rack the list is a light panel with one bold edge.
+- **changed** `slider`, `rack-slider`: In Rack you uncover tiles, and an ink bar marks the value.
+- **changed** `sparkline`, `press-sparkline`, `flat-sparkline`, `device-sparkline`, `plain-sparkline`, `rack-sparkline`, `heat-sparkline`, `matte-sparkline`: In Rack a trend is a small skyline of tiles.
+- **changed** `states`, `press-states`, `flat-states`, `device-states`, `plain-states`, `rack-states`, `heat-states`, `matte-states`: In Rack a few bright tiles run over the grey blocks while something loads.
+- **changed** `step-sequencer`, `flat-step-sequencer`, `rack-step-sequencer`: In Rack the steps are square tiles on a black panel, and the one you hear swells.
+- **changed** `steps`, `rack-steps`: In Rack the steps are a flight of blocks: done ones close up in green, and the one you are on is tall.
+- **changed** `switch`, `rack-switch`: In Rack one tile hops between two places, yellow when it is on.
+- **changed** `tag`, `rack-tag`: In Rack a tag has no outline.
+- **changed** `team`, `press-team`, `flat-team`, `device-team`, `plain-team`, `rack-team`, `heat-team`, `matte-team`: In Rack every seat is a tile, and a seat left is an empty place.
 
 ## 2027-03-26 · Device, every part by hand
 

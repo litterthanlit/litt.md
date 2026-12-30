@@ -13,6 +13,7 @@
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
 import type { SwitchBodyProps } from "@/components/switch";
+import { TILE_HOP } from "@/motion/tiles";
 
 const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
@@ -40,7 +41,7 @@ export function SwitchRackBody({ shown, disabled, words, root: rootProps, classN
       <span
         aria-hidden="true"
         className={
-          "absolute top-0 left-0 size-6 transition-transform duration-150 ease-[steps(3,end)] motion-reduce:transition-none forced-color-adjust-none " +
+          "absolute top-0 left-0 size-6 forced-color-adjust-none " + TILE_HOP + " " +
           (shown ? "translate-x-6 " : "") +
           (disabled ? "bg-fg-disabled forced-colors:bg-[GrayText]" : shown ? "bg-accent forced-colors:bg-[Highlight]" : "bg-fg forced-colors:bg-[CanvasText]")
         }

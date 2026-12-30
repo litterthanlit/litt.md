@@ -14,7 +14,7 @@
  *   key is made of. Fun mode has no sink here, since a Rack key does not move.
  */
 import type { ButtonBodyProps, ButtonVariant } from "@/components/button";
-import { useTileBeat } from "@/motion/tiles";
+import { useTileBeat, TILE_HOP } from "@/motion/tiles";
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
@@ -73,7 +73,7 @@ export function SpinnerRackBody({ size }: { size: number }) {
     <svg data-body="rack" width={size} height={size} viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges">
       {[1, 0.6, 0.35, 0.6].map((opacity, i) => {
         const [x, y] = SPOTS[(i + beat) % 4]!;
-        return <rect key={i} width={7} height={7} opacity={opacity} className="transition-transform duration-150 ease-[steps(3,end)] motion-reduce:transition-none" style={{ transform: `translate(${1 + x * 7}px, ${1 + y * 7}px)` }} />;
+        return <rect key={i} width={7} height={7} opacity={opacity} className={TILE_HOP} style={{ transform: `translate(${1 + x * 7}px, ${1 + y * 7}px)` }} />;
       })}
     </svg>
   );

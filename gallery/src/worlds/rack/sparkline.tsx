@@ -8,10 +8,22 @@
  * - A baseline is one dashed line across the columns, at its own height.
  * - Nothing draws itself or fades in (Rack: things are there on the frame).
  */
-import type { SparklineBodyProps } from "@/components/sparkline";
+import type { SparklineBodyProps, SparklineHue } from "@/components/sparkline";
 
 const PITCH = 4; // the closest two columns stand
 const DASH = "3 3";
+
+/* The latest column in the caller's hue. */
+const LATEST: Record<SparklineHue, string> = {
+  blue: "fill-[var(--tile-blue-1)]",
+  amber: "fill-[var(--tile-orange-1)]",
+  teal: "fill-[var(--tile-green-1)]",
+  violet: "fill-[var(--tile-lilac-1)]",
+  rose: "fill-[var(--tile-pink-1)]",
+  sky: "fill-[var(--tile-mint-1)]",
+  bubblegum: "fill-[var(--tile-pink-0)]",
+  sun: "fill-[var(--tile-orange-2)]",
+};
 
 const MOST_BLOCKS = 12; // past this a day is too tall to count
 
@@ -54,7 +66,7 @@ const CLIP_MORE = "bg-[var(--tile-pink-1)]";
 
 /** Rack: a skyline of tiles, a column for each value, or blocks for a week that can be counted. */
 export function SparklineRackBody(props: SparklineBodyProps) {
-  const { boxRef, width, height, text, data, at, goal, hued, tone, days, className } = props;
+  const { boxRef, width, height, text, data, at, goal, hue, days, className } = props;
   const n = data.length;
   if (days?.length && n >= 2 * days.length && data.every((v) => Number.isInteger(v) && v >= 0 && v <= MOST_BLOCKS)) return <Blocks {...props} days={days} />;
 
@@ -80,7 +92,7 @@ export function SparklineRackBody(props: SparklineBodyProps) {
               <g key={c} data-bar={last ? "now" : undefined}>
                 {Array.from({ length: tall }, (_, j) => {
                   const top = line(rows - 1 - j);
-                  return <rect key={j} x={x} y={top} width={w} height={line(rows - j) - top - gap} className={(last ? (hued ? tone.tile : "fill-[var(--tile-blue-1)]") : "fill-slot-fill") + " forced-colors:fill-[CanvasText]"} />;
+                  return <rect key={j} x={x} y={top} width={w} height={line(rows - j) - top - gap} className={(last ? LATEST[hue ?? "blue"] : "fill-slot-fill") + " forced-colors:fill-[CanvasText]"} />;
                 })}
               </g>
             ))}

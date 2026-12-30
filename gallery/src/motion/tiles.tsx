@@ -107,7 +107,9 @@ export function Tile({ hue, tone = 1, fall = 0, wait = 0, className = "", style,
 }
 
 const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 1]] as const;
-const MOVE = "absolute top-0 left-0 size-1/2 transition-transform duration-150 ease-[steps(3,end)] motion-reduce:transition-none";
+/** How a tile moves: three hard steps, never a glide. Still with reduced motion. */
+export const TILE_HOP = "transition-transform duration-150 ease-[steps(3,end)] motion-reduce:transition-none";
+const MOVE = "absolute top-0 left-0 size-1/2 " + TILE_HOP;
 
 /** One square that comes apart into four. Open, the four stand apart and change places on each beat; shut, they are one square. */
 export function TileQuad({ hue, open, beat = 0, tones = [0, 1, 2, 1], tight = false, className = "size-full" }: { hue: TileHue; open: boolean; beat?: number; tones?: readonly [TileTone, TileTone, TileTone, TileTone]; tight?: boolean; className?: string }) {

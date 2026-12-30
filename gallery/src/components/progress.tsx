@@ -131,10 +131,10 @@ function ProgressBarBody({ label, max, share, known, reading }: ProgressBodyProp
   const sweep = useTransition("responsive");
   const material = useMaterial();
   const isDepth = material === "flat";
-  const rail = byWorld<{ track: string; fill: string } | null>(material, { press: null, rack: progressRackRail });
+  const rail = byWorld<{ track: string; run: string } | null>(material, { press: null, rack: progressRackRail });
   const slot = isDepth ? "bg-(--flat-track)" : "bg-slot";
   /* One series is the data colour, and a run of tiles in Rack. */
-  const fill = rail ? rail.fill : "bg-data-blue";
+  const fill = rail ? rail.run : "bg-data-blue";
 
   return (
     <div data-body={material} className="grid min-w-0 grid-cols-1 gap-2 pt-px pb-px">

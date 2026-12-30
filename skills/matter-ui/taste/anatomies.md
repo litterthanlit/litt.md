@@ -48,6 +48,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - The label sits over the figure and one line may sit under it. In Heat the figure is the big one and widens as it climbs.
 - Depth draws one big number under a smooth glass arc, with the label under the figure; it ignores `hue`, `ramp` and `ticks`. Heat draws a `redline`, and nothing else on it is red.
 - Props: `label`, `value`, `min`, `max`, `valueText`, `figure`, `caption`, `hue`, `limit`, `ramp`, `redline`, `size`, `ticks`.
+- Rack bends one arc of square tiles, filled from the start.
 
 ## Context meter
 **Loud:** the percent, as "62% of context".
@@ -81,6 +82,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Each state says itself in one word beside its mark, in every state (Building, Failed, Ready), so nothing rests on position or colour alone.
 - Logs is a ghost button, Cancel is secondary.
 - **Props:** none. The deploy and its build script sit at the top of the file; `useBuild` stands in for your build's stream.
+- Rack runs the build's own log across a black panel and draws a check mark in tiles behind it, a hue for each step. A failed build leaves a red cross. The sentence over it says the same news.
 
 ## Button
 **Loud:** the label.
@@ -123,6 +125,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - End labels are words, and only when the ends mean something.
 - Matte: a white slab in a tray is the handle and the reading, with a grip near its leading edge; no bead, line or end words (screen readers still hear them). A range is a slab between two grips.
 - Props: `label`, `value`, `onValueChange`, `range`, `format`.
+- Rack uncovers square tiles, three of a hue and then the next, with an ink bar at the value.
 
 ## Switch
 **Loud:** the setting's name.
@@ -130,6 +133,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - A description only when it changes what the switch means: grey, one line.
 - Disabled says why in words, never a faded row with no reason.
 - Props: `label`, `description`, `checked`, `onCheckedChange`, `disabled`.
+- Rack hops one square tile between two places: ink when off, yellow in a black box when on, with the word in the place it left.
 
 ## Menu
 **Loud:** the item under the pointer or focus, a soft fill. Nothing else is filled.
@@ -379,6 +383,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Previous and Next are quiet buttons. No row of page numbers.
 - At either end its button stays in place, disabled, so nothing shifts.
 - Props: `page`, `pageSize`, `total`, `onPageChange`, `label`.
+- Rack gives each page a square, and one bright tile jumps to yours. Past seven the squares follow you; a very narrow box keeps Previous and Next.
 
 ## Tag
 **Loud:** the word.
@@ -421,6 +426,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - The last digit completes it; nothing waits for a button.
 - A wrong code says so, keeps the digits and selects them, so typing again replaces them.
 - Props: `label`, `length`, `value`, `onValueChange`, `onComplete`.
+- Rack lands each digit as a tile. A wrong code turns them red, a right one green and closed up into one block.
 
 ## Option picker
 **Loud:** the chosen value, after its name ("Colour · Sand").
@@ -454,6 +460,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 - Done steps are grey with a tick, and link back. Later steps are grey.
 - On a phone it becomes the one sentence ("Step two of four · Shipping").
 - Props: `steps`, `current`, `onStepSelect`, `label`.
+- Rack builds a flight of blocks: done is green and closed up, now is tall and in ink, to come is low and grey.
 
 ## Tree
 **Loud:** the selected row.
@@ -471,6 +478,6 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Material per world
 - **Depth:** glass primary, cobalt, round.
-- **Rack:** grey, 2px corners. Yellow fills only the primary and a switch that is on. A single data series is drawn in ink; track clips keep their track tints. Never yellow data. When an edge you move lines up with another (a clip's start or end, two stacked dividers), one ink hairline (1px `--fg`, `CanvasText` in forced colors) runs the panel's height there, starting under a ruler so it cuts no words, and the value says "lined up". It is there or it is not, never fades, and never shows before you move something.
+- **Rack:** light panels on a grey page, 2px corners, black panels for what the machine says. Yellow fills only the primary and a switch that is on. Fills alone say what a thing is: no outlines and no shadows. Data is full-strength tiles, a single series in blue; a line stays ink. Never yellow data. When an edge you move lines up with another (a clip's start or end, two stacked dividers), one ink hairline (1px `--fg`, `CanvasText` in forced colors) runs the panel's height there, starting under a ruler so it cuts no words, and the value says "lined up". It is there or it is not, never fades, and never shows before you move something.
 - **Matte:** ink primary, corners 22 (panel), 14 (well), 10 (controls), held by a 0.5px ring.
 - **Heat:** black slab, cream words, amber, square corners.

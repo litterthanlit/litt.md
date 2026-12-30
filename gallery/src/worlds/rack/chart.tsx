@@ -144,7 +144,7 @@ export function ChartRackBody({ kind, width, height, text, g, labels, bars, trac
 /** A run of square tiles, as long as the value. */
 export const meterRackRail = {
   track: TILE_RUN.track,
-  fill: TILE_RUN.blue,
+  run: TILE_RUN.blue,
   end: "",
   /** A count of a few: a tile for each. */
   cells: "flex h-6 gap-0.5",

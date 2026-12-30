@@ -48,7 +48,7 @@ import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/mo
 import { CheckIcon, ChevronRightIcon, StatusIcon } from "@/components/icons";
 import { ConfirmDeviceBody, CoverDeviceBody } from "@/worlds/device/confirm";
 import { ConfirmFlatBody } from "@/worlds/flat/confirm";
-import { ConfirmRackBody } from "@/worlds/rack/confirm";
+import { ConfirmRackBody, HOLD_RACK } from "@/worlds/rack/confirm";
 import { ConfirmHeatBody } from "@/worlds/heat/confirm";
 import { ConfirmMatteBody } from "@/worlds/matte/confirm";
 
@@ -475,6 +475,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = material === "flat";
   /* Device: it is a key, so it stands on the key's skirt and sinks onto it while held. */
+  const tiles = byWorld<{ band: string; done: string; run: string } | null>(material, { press: null, rack: HOLD_RACK });
   const skirt = byWorld(material, { press: "", device: "matter-press shadow-(--key-lift) enabled:active:translate-y-(--press-sink) enabled:active:shadow-(--block-press) " });
   const { reduced } = useMotionDial();
   const hintId = useId();
@@ -552,10 +553,10 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
         <motion.span
           aria-hidden="true"
           data-part={depth ? "mark" : undefined}
-          className={"absolute inset-0 overflow-hidden bg-fg text-canvas in-[[data-material=rack]]:text-[var(--tile-ink)] " + (done ? "in-[[data-material=rack]]:bg-[var(--tile-green-1)]" : "in-[[data-material=rack]]:bg-transparent") + " rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"}
+          className={"absolute inset-0 overflow-hidden " + (tiles ? (done ? tiles.done : tiles.band) : "bg-fg text-canvas") + " rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"}
           style={{ x: outer }}
         >
-          <motion.span className={"absolute inset-0 grid place-items-center px-4" + (material === "rack" && !done ? " bg-[image:var(--tile-run-mix)] bg-[length:auto_100%] forced-colors:bg-none" : "")} style={{ x: inner }}>
+          <motion.span className={"absolute inset-0 grid place-items-center px-4" + (tiles && !done ? " " + tiles.run : "")} style={{ x: inner }}>
             <span className="truncate rtl:-scale-x-100">{done ? confirmedLabel : label}</span>
           </motion.span>
         </motion.span>

@@ -33,6 +33,7 @@ import {
   type ReactNode,
 } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { AVATAR_RACK_FILL } from "@/worlds/rack/avatar";
 import { AvatarMatteFace } from "@/worlds/matte/avatar";
 
 /** Whether someone is there. Leave it out for no dot. */
@@ -68,14 +69,6 @@ const EDGE: Record<Hue, string> = {
   violet:
     "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--data-violet)_24%,transparent),var(--highlight)]",
   rose: "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--data-rose)_24%,transparent),var(--highlight)]",
-};
-/* Rack: a person is a plain full-strength tile with their letters in dark ink. */
-const RACK_FILL: Record<Hue, string> = {
-  blue: "bg-[var(--tile-blue-1)] text-[var(--tile-ink)]",
-  amber: "bg-[var(--tile-orange-1)] text-[var(--tile-ink)]",
-  teal: "bg-[var(--tile-mint-1)] text-[var(--tile-ink)]",
-  violet: "bg-[var(--tile-lilac-1)] text-[var(--tile-ink)]",
-  rose: "bg-[var(--tile-pink-1)] text-[var(--tile-ink)]",
 };
 const PHOTO_EDGE = "shadow-[inset_0_0_0_1px_var(--line)]";
 
@@ -195,6 +188,7 @@ export function Avatar({
   const press = material === "press";
   const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none", rack: "rounded-none" });
   /* Matte and Rack mix the hash another way, so the sample team does not come out two of a colour. */
+  const rackFill = byWorld<Record<Hue, string> | null>(material, { press: null, rack: AVATAR_RACK_FILL });
   const seed = hashOf(name, byWorld(material, { press: 0, matte: 28, rack: 28 }));
   const tone = ORDER[seed % ORDER.length]!;
   /* A world may draw the face itself, from the name's hue and number. */
@@ -218,7 +212,7 @@ export function Avatar({
   const isCompany = company !== undefined && company !== null && company !== false;
   /* A mark on its own white, or grey initials: neither takes a hue. */
   const mark = isCompany && company !== true && !photo;
-  const fill = !isCompany ? (press ? PRESS_FILL : material === "rack" ? RACK_FILL : FILL)[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
+  const fill = !isCompany ? (press ? PRESS_FILL : (rackFill ?? FILL))[tone] : mark ? "bg-surface-1 text-fg" : "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] text-fg-muted";
 
   return (
     <span

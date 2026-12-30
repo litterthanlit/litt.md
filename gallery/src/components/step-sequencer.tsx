@@ -269,7 +269,7 @@ function RackBody({
                         aria-label={`${lane.name}, step ${i + 1}${on ? ", active" : ""}`}
                         onClick={() => toggleStep(lane.id, i)}
                         className={
-                          "relative grid aspect-square min-w-0 cursor-pointer transition-transform duration-75 ease-[steps(2,end)] hover:outline-2 hover:-outline-offset-2 hover:outline-[var(--tile-pale)] motion-reduce:transition-none pointer-coarse:min-h-control-md " +
+                          "relative grid aspect-square min-w-0 cursor-pointer hover:outline-2 hover:-outline-offset-2 hover:outline-[var(--tile-pale)] pointer-coarse:min-h-control-md " +
                           "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " +
                           /* The step being heard swells, and an empty one lights, so the beat walks across the grid. */
                           (on ? (isNow ? "z-1 scale-[1.18] motion-reduce:scale-100" : "") : isNow ? "bg-[var(--tile-now)]" : i % 8 < 4 ? "bg-[var(--tile-off)]" : "bg-[var(--tile-off-2)]")

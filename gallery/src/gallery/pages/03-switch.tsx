@@ -567,7 +567,7 @@ export default function SwitchPage() {
             title: "Session transport",
             code: "SessionSwitchesDemo",
             caption:
-              "Under Rack, Switch is a compact flat toggle key that cuts on and off in place on the frame — Metronome, Loop brace, and MIDI overdub.",
+              "Under Rack, Switch is one square tile that hops between two places: Metronome, Loop brace, and MIDI overdub.",
           },
         }}
       >
@@ -614,7 +614,7 @@ export default function SwitchPage() {
             demo: <TrackArmDemo />,
             title: "Device active",
             code: "TrackArmDemo",
-            caption: "Under Rack, a switch that is on lights in Live's warm yellow (--accent) inside its crisp 1px key outline.",
+            caption: "Under Rack, a switch that is on turns its tile yellow (--accent) and its box black.",
           },
         }}
       >

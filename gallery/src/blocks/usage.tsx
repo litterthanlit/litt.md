@@ -178,7 +178,7 @@ function AllowancePressBody({
   /* These parts are named in Depth's materials, so only Depth names them. */
   const depth = useMaterial() === "flat";
   const ends = byWorld(useMaterial(), { press: "999px", plain: "0px" });
-  const rail = byWorld<{ track: string; fill: string; near: string } | null>(useMaterial(), { press: null, rack: allowanceRackRail });
+  const rail = byWorld<{ track: string; run: string; near: string } | null>(useMaterial(), { press: null, rack: allowanceRackRail });
   const { reduced } = useMotionDial();
   const spring = useTransition("expressive");
   const titleId = useId();
@@ -251,7 +251,7 @@ function AllowancePressBody({
             className={rail ? rail.track : "relative w-full overflow-hidden rounded-pill bg-block h-2.5"}
           >
             {rail ? (
-              <span aria-hidden="true" className={nearLimit ? rail.near : rail.fill} style={{ width: `${pct}%` }} />
+              <span aria-hidden="true" className={nearLimit ? rail.near : rail.run} style={{ width: `${pct}%` }} />
             ) : (
             <motion.span
               aria-hidden="true"

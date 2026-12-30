@@ -192,13 +192,7 @@ const art: Record<CoverName, ReactNode> = {
   ),
 };
 
-/** A drawn cover that fills its parent, which should be relative and 8:5. Decorative, so screen readers skip it. */
-export function ProjectCover({
-  name,
-  seed,
-  empty = false,
-  className = "",
-}: {
+export type ProjectCoverProps = {
   /** Which cover to draw: dashboard, identity, landing, template, type, motion, refresh, system or blank. */
   name: CoverName;
   /** The project's name. Rack draws its cover in tiles from it, so each project has its own. */
@@ -207,9 +201,15 @@ export function ProjectCover({
   empty?: boolean;
   /** Extra classes for the SVG. */
   className?: string;
-}) {
-  const tiled = byWorld(useMaterial(), { press: false, rack: true });
-  if (tiled) return <ProjectCoverRackBody seed={seed ?? name} empty={empty || name === "blank"} />;
+};
+
+/** A drawn cover that fills its parent, which should be relative and 8:5. Decorative, so screen readers skip it. */
+export function ProjectCover(props: ProjectCoverProps) {
+  const Body = byWorld(useMaterial(), { press: PressProjectCover, rack: ProjectCoverRackBody });
+  return <Body {...props} />;
+}
+
+function PressProjectCover({ name, className = "" }: ProjectCoverProps) {
   return (
     <svg
       viewBox="0 0 320 200"
