@@ -1,11 +1,11 @@
 /**
  * Toast: custom, no Radix (skills/matter-ui/taste/anatomies.md, Toast). The loud thing is what happened, in one line,
- * with Undo and its key. No title, no description, no tone, no close button and no timer bar.
+ * with Undo and its key. No title, no description, no tone, no close button and, outside Device, no timer bar.
  *
  * - <Toaster> is a provider plus a portal. Mount it once around the part of the app that fires toasts; children call
  *   useToast(). A bare toast() also works and routes to the Toaster mounted last.
  * - `mark` says what happened ("done", "working", "failed", "needs-you") as a shape and colour before the words, in a body
- *   that draws one (Matte). The words still say it, and "needs-you" names the card "Needs you" and is spoken before
+ *   that draws one (Matte, Device). The words still say it, and "needs-you" names the card "Needs you" and is spoken before
  *   the message, unless the message says so itself. toast.error is "failed" unless told otherwise.
  * - `toast({ message, action })`: the message is one line (it wraps to two at most). The action is one small button, such as
  *   Undo; give it `keys: "⌘Z"` and the key shows beside the label and presses it while the toast is up (never from inside a
@@ -20,6 +20,8 @@
  *   clock, the drag, the announcing and the keys stay here. Depth is worlds/flat/toast.tsx: frosted glass with the words in
  *   ink and a ghost action. Matte is worlds/matte/toast.tsx: a white paper card. Device is worlds/device/toast.tsx: a plate
  *   of the body. Press, Plain, Rack and Heat draw the default body below in their own tokens.
+ * - Device draws the stack coming out of a slot (ToastDeviceFrame): a slip rises out of it from its full height,
+ *   goes back into it on a timeout, and carries a thin line for the time left to undo.
  * - Look: matter-glass (float shadow), rounded-surface, 360px, at least 72px tall and taller when its words wrap (WCAG 1.4.10
  *   and 1.4.12).
  * - Stack (the Toaster takes no props, only the app as children): the newest is in front. Older toasts sit behind, 8px and 16px up,
@@ -81,7 +83,7 @@ import { byWorld, useDevice, useFun, useMaterial, useOverlayRoot, useSheetOpen, 
 import { useMatteMotion } from "@/motion/deal";
 import { ToastHeatBody } from "@/worlds/heat/toast";
 import { ToastMatteBody } from "@/worlds/matte/toast";
-import { ToastDeviceBody } from "@/worlds/device/toast";
+import { ToastDeviceBody, ToastDeviceFrame } from "@/worlds/device/toast";
 import { ToastFlatBody } from "@/worlds/flat/toast";
 import { useDismissDrag, type DismissInfo } from "@/motion/drag";
 import { Button } from "@/components/button";
@@ -90,7 +92,7 @@ import { XCircleIcon } from "@/components/icons";
 export type ToastOptions = {
   /** What happened, in one line. It wraps to two lines at most. */
   message: ReactNode;
-  /** What happened, as a mark at the start, in a world that draws one (Matte): a green check ("done"), a blue half disc ("working"), a red cross ("failed") or a yellow triangle ("needs-you"). Without it a toast is plain; toast.error is "failed". The words still have to say it. */
+  /** What happened, as a mark at the start, in a world that draws one (Matte, Device): a green check ("done"), a blue half disc ("working"), a red cross ("failed") or a yellow triangle ("needs-you"). Without it a toast is plain; toast.error is "failed". The words still have to say it. */
   mark?: "done" | "working" | "failed" | "needs-you";
   /** One small button on the right, such as Undo. Pressing it runs onClick and dismisses the toast. `keys` ("⌘Z") shows the key beside the label and presses it from the keyboard while the toast is up. */
   action?: { label: string; onClick: () => void; keys?: string };
@@ -132,7 +134,22 @@ export type ToastBodyProps = {
   action?: { label: string; onClick: () => void; keys?: string };
   /** Runs the action, then dismisses. */
   onAction: () => void;
+  /** It is the newest toast. */
+  front?: boolean;
+  /** The stack is docked at the top edge. */
+  top?: boolean;
+  /** How long its clock runs in all, in ms, for a body that draws the time left. Not given for an error, which has none. */
+  life?: number;
+  /** The clock is stopped. */
+  idle?: boolean;
 };
+
+/** What a body may put round the whole stack: Device's slot. `shown` is true while a toast is up or leaving. */
+export type ToastFrameProps = { top: boolean; shown: boolean; children: ReactNode };
+
+function NoFrame({ children }: ToastFrameProps) {
+  return <>{children}</>;
+}
 
 /** The card of Press, Plain, Rack and Heat: glass in the world's tokens, one line and the action. */
 function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showContent, move, message, action, onAction }: ToastBodyProps) {
@@ -167,6 +184,8 @@ function ToastDefaultBody({ rootProps, place, fit, contentRef, wordsRef, showCon
 /* Stack geometry. A toast is at least MIN_HEIGHT tall, and is taken as that until it has been measured. */
 const MAX_VISIBLE = 3;
 const MIN_HEIGHT = 72;
+/* Far enough into Device's slot that a two-line toast is out of sight. */
+const SLOT_DEPTH = 104;
 const GAP = 8;
 const PEEK = 8;
 const SCALES = [1, 0.96, 0.92];
@@ -334,6 +353,10 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
   if (items.length === 0 ? docked !== sheetOpen : sheetOpen && !docked) setDocked(sheetOpen);
   const top = compact && docked;
   const regionRef = useRef<HTMLElement>(null);
+  const Frame = byWorld(useMaterial(), { press: NoFrame, device: ToastDeviceFrame });
+  /* True until the last toast has finished leaving. */
+  const [leaving, setLeaving] = useState(false);
+  if (items.length > 0 && !leaving) setLeaving(true);
   const returnFocus = useRef<HTMLElement | null>(null);
   const [hover, setHover] = useState(false);
   const [focusIn, setFocusIn] = useState(false);
@@ -480,7 +503,13 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
       }}
     >
       <div ref={live.status} role="status" aria-live="polite" aria-atomic="true" className="sr-only" />
-      <AnimatePresence onExitComplete={syncFocus}>
+      <Frame top={top} shown={leaving}>
+      <AnimatePresence
+        onExitComplete={() => {
+          setLeaving(false);
+          syncFocus();
+        }}
+      >
         {items.map((item, i) => {
           const depth = items.length - 1 - i;
           return (
@@ -502,6 +531,7 @@ function ToastRegion({ items, dismiss, place }: { items: ToastItem[]; dismiss: (
           );
         })}
       </AnimatePresence>
+      </Frame>
     </section>
   );
 }
@@ -557,8 +587,12 @@ function ToastView({
   const [held, setHeld] = useState(false);
 
   const away = depth >= visible;
-  /* Arrivals and timeouts come from, and go back to, the edge the stack is docked at. */
-  const edge = top ? -travel : travel;
+  /* Arrivals and timeouts come from, and go back to, the edge the stack is docked at. Device's come out of a slot
+     there, so they travel their own height, whole; under reduced motion they only appear. */
+  const slotted = material === "device";
+  const way = slotted && travel ? SLOT_DEPTH : travel;
+  const edge = top ? -way : way;
+  const whole = slotted && travel !== 0;
   const showContent = depth === 0 || expanded;
 
   /* A finger swipes a toast sideways, one to one. It is off for a mouse, which has Esc, except in fun
@@ -630,6 +664,10 @@ function ToastView({
       wordsRef={words}
       showContent={showContent}
       move={matte ? calm.menuIn : move}
+      front={depth === 0}
+      top={top}
+      life={item.error ? undefined : wanted}
+      idle={idle}
       message={item.message}
       mark={item.mark}
       action={item.action}
@@ -654,8 +692,8 @@ function ToastView({
           drag.onPointerDown(e);
           if (coarse) setHeld(true);
         },
-        initial: { opacity: 0, y: slot.y + edge, scale: matte ? calm.grow : 0.98 },
-        animate: { opacity: slot.opacity, y: slot.y, scale: slot.scale, transition: settled.current ? (matte ? calm.menuIn : move) : matte ? calm.menuIn : enter },
+        initial: { opacity: whole ? 1 : 0, y: slot.y + edge, scale: matte ? calm.grow : whole ? 1 : 0.98 },
+        animate: { opacity: slot.opacity, y: slot.y, scale: slot.scale, transition: settled.current || slotted ? (matte ? calm.menuIn : move) : matte ? calm.menuIn : enter },
         variants: {
           /* Read when the exit starts: a swipe carries on one more toast width from where the finger let go, a
              timeout drops (or, docked at the top, lifts) by the travel token on compact screens, and everywhere else
@@ -673,8 +711,10 @@ function ToastView({
               }
               return { opacity: 0, x: to, transition: drag.exit };
             }
-            return compact
-              ? { opacity: 0, y: slot.y + edge, transition: drag.exit }
+            /* The front one goes back into the slot. */
+            if (whole && depth === 0) return { y: slot.y + edge, transition: drag.exit };
+            return compact || slotted
+              ? { opacity: 0, y: slot.y + (slotted ? 0 : edge), transition: drag.exit }
               : { opacity: 0, x: travel, transition: drag.exit };
           },
         },
