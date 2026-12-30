@@ -663,7 +663,7 @@ const useWords = () => byWorld<RuleWords | null>(useMaterial(), { press: null, p
    it, instead of turning into a lozenge at the pill. A group's are the surface radius, or the control radius up to 4px past the rows' cap
    when that is rounder, so a group never holds rows rounder than itself. Below the pill both
    are as before. */
-const ROW_RADIUS = "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] in-[[data-material=flat]]:rounded-surface";
+const ROW_RADIUS = "rounded-[min(var(--radius-control),calc(var(--control-md)/2))] in-[[data-material=flat]]:rounded-surface in-[[data-material=matte]]:rounded-well";
 const GROUP_RADIUS = "rounded-[max(var(--radius-surface),min(var(--radius-control),calc(var(--control-md)/2+4px)))]";
 const FLAT_ROW = "shadow-[inset_0_0_0_1px_var(--line),var(--highlight)] in-[[data-material=flat],[data-material=matte]]:[box-shadow:none]";
 const ERROR_ROW = "shadow-[inset_0_0_0_1px_var(--danger),var(--highlight)]";

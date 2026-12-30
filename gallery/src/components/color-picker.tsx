@@ -20,7 +20,9 @@
  *   leaving it with anything else puts the last colour back.
  * - ColorPicker is Field's recessed field: a chip of the colour and the hex in ink, or "No colour" in grey. The panel
  *   opens in a Popover, a bottom sheet on a phone. A form gets the value through a hidden field named `name`.
- * - Motion: none. Colours change at once, because an eased colour would lag the hand.
+ * - Motion: none while a hand moves a handle, because an eased colour would lag it. In Matte a pressed swatch is different:
+ *   the ring goes to it, and both handles travel to where that colour is.
+ * - Matte: the hex field carries the chip, so the colour is not shown a second time beside it, and the hue line is thicker.
  */
 import {
   useId,
@@ -33,7 +35,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { useMaterial } from "@/motion";
+import { motion } from "motion/react";
+import { AT_ONCE, lastInput, useMaterial, useTransition } from "@/motion";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
 
@@ -248,6 +251,27 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
   if (shown !== hsv) setHsv(shown);
 
   const [draft, setDraft] = useState<string | null>(null); // the hex while it is being typed
+  const matte = useMaterial() === "matte";
+  const travel = useTransition("expressive");
+  /* Matte: the handles travel only after a swatch is pressed. A hand or a key moves them at once. */
+  const glides = useRef(false);
+  const areaHandle = useRef<HTMLSpanElement>(null);
+  const hueHandle = useRef<HTMLSpanElement>(null);
+  const stood = useRef(hsv);
+  useLayoutEffect(() => {
+    const old = stood.current;
+    stood.current = hsv;
+    if (!glides.current) return;
+    glides.current = false;
+    if (!travel.duration) return;
+    const ease = Array.isArray(travel.ease) ? `cubic-bezier(${travel.ease.join(", ")})` : "ease";
+    const from = (el: HTMLElement | null, x: number, y: number) => {
+      const track = el?.parentElement;
+      if (track) el.animate([{ transform: `translate(${x * track.offsetWidth}px, ${y * track.offsetHeight}px)` }, { transform: "none" }], { duration: Number(travel.duration) * 1000, easing: ease });
+    };
+    from(areaHandle.current, old.s - hsv.s, hsv.v - old.v);
+    from(hueHandle.current, (old.h - hsv.h) / 360, 0);
+  }, [hsv, travel]);
   const sInput = useRef<HTMLInputElement>(null);
   const dragging = useRef<"area" | "hue" | null>(null);
   const [ring, setRing] = useState<"area" | "hue" | null>(null); // which handle has keyboard focus, so its ring shows
@@ -387,6 +411,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         <input ref={sInput} className="sr-only" {...areaInput("s")} />
         <input className="sr-only" tabIndex={-1} aria-orientation="vertical" {...areaInput("v")} />
         <span
+          ref={areaHandle}
           aria-hidden="true"
           className={HANDLE + (ring === "area" ? HANDLE_FOCUS : "")}
           style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%`, backgroundColor: value, borderColor: WHITE }}
@@ -406,7 +431,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
       >
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-control forced-color-adjust-none"
+          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-control in-[[data-material=matte]]:h-3 in-[[data-material=matte]]:rounded-pill forced-color-adjust-none"
           style={{ backgroundImage: `linear-gradient(to right, ${hueStops})` }}
         />
         {/* A 24px target under a mouse and 44px for a finger. */}
@@ -425,6 +450,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
           onChange={(e) => set({ ...hsv, h: Number(e.target.value) })}
         />
         <span
+          ref={hueHandle}
           aria-hidden="true"
           className={HANDLE + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
           style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: pure, borderColor: WHITE }}
@@ -433,10 +459,12 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
 
       {/* The colour and its hex. */}
       <div className="mt-3 flex items-center gap-2.5">
-        <span aria-hidden="true" className={"relative size-10 shrink-0 forced-color-adjust-none " + SWATCH} style={{ backgroundColor: value }}>
-          <span className={HAIRLINE + SWATCH} />
-        </span>
-        <div className="relative min-w-0 flex-1 [&_input]:pl-7! [&_input]:font-mono [&_input]:uppercase in-[[data-material=plain]]:[&_input]:pl-4!">
+        {!matte && (
+          <span aria-hidden="true" className={"relative size-10 shrink-0 forced-color-adjust-none " + SWATCH} style={{ backgroundColor: value }}>
+            <span className={HAIRLINE + SWATCH} />
+          </span>
+        )}
+        <div className="relative min-w-0 flex-1 [&_input]:pl-7! [&_input]:font-mono [&_input]:uppercase in-[[data-material=plain]]:[&_input]:pl-4! in-[[data-material=matte]]:[&_input]:pl-14!">
           <Input
             aria-label="Hex"
             aria-invalid={draft !== null && !/^[0-9a-f]{0,6}$/i.test(draft)}
@@ -458,7 +486,12 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
               }
             }}
           />
-          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-body text-field-ink-subtle in-[[data-material=plain]]:left-0">
+          {matte && (
+            <span aria-hidden="true" className={"pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 forced-color-adjust-none " + ROUND} style={{ backgroundColor: value }}>
+              <span className={HAIRLINE + ROUND} />
+            </span>
+          )}
+          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-body text-field-ink-subtle in-[[data-material=plain]]:left-0 in-[[data-material=matte]]:left-10">
             #
           </span>
         </div>
@@ -482,15 +515,19 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
                     aria-label={`${sw.label}, ${hex}`}
                     onChange={() => {
                       setDraft(null);
+                      glides.current = matte && lastInput() !== "keyboard";
                       applyHex(hex);
                     }}
                   />
+                  {matte && hex === chosen && (
+                    <motion.span aria-hidden="true" layoutId={`${id}-ring`} transition={lastInput() === "keyboard" ? AT_ONCE : travel} className="pointer-events-none absolute -inset-1 rounded-pill border-2 border-fg forced-colors:border-[Highlight]" />
+                  )}
                   <span
                     aria-hidden="true"
                     className={
                       "relative block size-6 forced-color-adjust-none " +
                       ROUND +
-                      " peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-solid peer-checked:outline-fg " +
+                      (matte ? " " : " peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-solid peer-checked:outline-fg ") +
                       "peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-solid peer-focus-visible:outline-focus!"
                     }
                     style={{ backgroundColor: hex }}

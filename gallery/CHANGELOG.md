@@ -8,6 +8,8 @@ To update an item, read the entries since your version, then reinstall it with `
 
 In Matte a state is an icon and a word, titles and large numbers grow with their space, and lists have no lines. The other worlds look the same, except where an entry says so.
 
+- **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: In Matte the chosen day is one disc that goes from day to day, today has a dot, and a weekday is one letter.
+- **changed** `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`: In Matte a pressed swatch sends both handles to its color, one ring goes from swatch to swatch, and the hex field carries the color in place of a second square.
 - **changed** `table`, `press-table`, `flat-table`, `device-table`, `plain-table`, `rack-table`, `heat-table`, `matte-table`: In Matte no line is drawn between rows, the row under the pointer rests on a soft rounded bar, and the header keeps its line only while the rows are scrolled. A sort you make by hand walks every row to its new place.
 - **changed** `number-field`, `press-number-field`, `flat-number-field`, `device-number-field`, `plain-number-field`, `rack-number-field`, `heat-number-field`, `matte-number-field`: In Matte minus and plus stand in the field in sight, and a step settles the new number.
 - **changed** `input`, `press-input`, `flat-input`, `device-input`, `plain-input`, `rack-input`, `heat-input`, `matte-input`: In Matte the line under a field changes in one move when a mistake is found or fixed.
