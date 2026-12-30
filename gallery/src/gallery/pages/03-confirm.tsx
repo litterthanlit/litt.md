@@ -441,12 +441,12 @@ function CoveredDeleteDemo() {
   const [gone, setGone] = useState(false);
   return (
     <div className="grid w-full max-w-sm gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <div className="grid min-w-0 gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="grid gap-1">
           <p className="text-body font-title text-fg">take_20.wav</p>
           <p className="text-small text-fg-muted">{gone ? "Gone from Card A" : "47 seconds long"}</p>
         </div>
-        <Confirm key={round} method="cover" label={["Delete take", "Deleted"]} className="w-36! shrink-0" onConfirm={() => setGone(true)} />
+        <Confirm key={round} method="cover" label={["Delete take", "Deleted"]} className="w-36! max-w-full" onConfirm={() => setGone(true)} />
       </div>
       <Button
         size="sm"

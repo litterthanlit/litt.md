@@ -71,7 +71,7 @@ export function SegmentedDeviceBody({ label, name, value, options, disabled, cla
               <span
                 data-press={off ? "off" : undefined}
                 className={
-                  "matter-press relative mb-0.5 flex items-center justify-center [--dur-back:260ms] [--ease-back:cubic-bezier(0.3,1.6,0.5,1)] rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
+                  "matter-press relative mb-0.5 flex items-center justify-center motion-safe:[--dur-back:260ms] motion-safe:[--ease-back:cubic-bezier(0.3,1.6,0.5,1)] rounded-[calc(var(--radius-control)-2px)] font-title forced-colors:border " +
                   fit.key +
                   (off
                     ? " bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
