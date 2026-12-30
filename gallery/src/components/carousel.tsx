@@ -47,7 +47,8 @@ import {
   type RefObject,
 } from "react";
 import { animate, type AnimationPlaybackControls } from "motion/react";
-import { useFun, useMotionDial } from "@/motion";
+import { useFun, useMaterial, useMotionDial } from "@/motion";
+import { Roll } from "@/motion/change";
 import { Button } from "@/components/button";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 
@@ -550,6 +551,7 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const several = view.first !== view.last;
+  const matte = useMaterial() === "matte";
 
   /* A pressed button that has just been disabled hands its focus to the other one. The browser may already have
      dropped focus to the body when the button turned disabled, so the last press counts too. */
@@ -564,7 +566,7 @@ export function CarouselControls({ className = "" }: CarouselControlsProps) {
   return (
     <div className={"flex items-center justify-between gap-4 " + className}>
       <p aria-hidden="true" className="text-caption font-normal tabular-nums text-fg-subtle">
-        {view.total > 0 ? rangeText(view) : ""}
+        {view.total === 0 ? "" : matte ? <Roll>{rangeText(view)}</Roll> : rangeText(view)}
       </p>
       <div className="flex items-center gap-2">
         <Button icon={<ChevronLeftIcon className="rtl:-scale-x-100" />}

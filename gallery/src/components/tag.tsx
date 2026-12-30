@@ -62,6 +62,8 @@ const REMOVE =
   "relative -mr-1.5 ml-0.5 grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-muted " +
   "opacity-0 matter-press group-hover/tag:opacity-100 focus-visible:opacity-100 hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-0 focus-visible:outline-focus " +
+  /* Matte keeps the × in sight, quiet, so no tag has an empty end. */
+  "in-[[data-material=matte]]:ml-0 in-[[data-material=matte]]:text-fg-subtle in-[[data-material=matte]]:opacity-100 in-[[data-material=matte]]:hover:text-fg " +
   "pointer-coarse:-my-2.5 pointer-coarse:-mr-3.5 pointer-coarse:size-11 pointer-coarse:opacity-100 forced-colors:opacity-100";
 
 export type TagRemoveProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> & {

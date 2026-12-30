@@ -23,7 +23,7 @@
  */
 import { useEffect, useId, useRef, useState, type AriaAttributes, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { CardPickerPlainMark } from "@/worlds/plain/card-picker";
 
 /** One choice: a card. */
@@ -105,6 +105,9 @@ export function CardPicker<T extends string>({
   const invalid = !!ariaInvalid && ariaInvalid !== "false";
   /* A world with no card edge says which one is chosen with a mark of its own. */
   const Mark = byWorld<((props: { picked: boolean; off: boolean }) => ReactNode) | null>(material, { press: null, plain: CardPickerPlainMark });
+  /* Matte has one ring, and it goes from card to card. */
+  const glides = material === "matte";
+  const travel = useTransition("expressive");
   const pictures = options.some((o) => o.picture);
 
   return (
@@ -156,11 +159,21 @@ export function CardPicker<T extends string>({
                 data-edge=""
                 className={
                   "pointer-events-none absolute inset-0 rounded-surface " +
-                  (picked
+                  (glides && !(invalid && !picked)
+                    ? "border-0 forced-colors:border"
+                    : picked
                     ? "border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-fg")
                     : "border " + (invalid ? "border-danger" : "border-line"))
                 }
               />
+              {glides && picked && (
+                <motion.span
+                  aria-hidden="true"
+                  layoutId={off ? undefined : `${auto}-ring`}
+                  transition={lastInput() === "keyboard" ? AT_ONCE : travel}
+                  className={"pointer-events-none absolute inset-0 z-1 rounded-surface border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-[var(--cap)]")}
+                />
+              )}
               {pictures && (
                 <span
                   data-hook="picker-picture"

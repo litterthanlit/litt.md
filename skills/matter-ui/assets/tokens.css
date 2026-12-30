@@ -880,7 +880,7 @@
   --matte-slab: var(--surface-1);
   --matte-slab-grip: #858585;
   --matte-slab-edge: color-mix(in srgb, var(--fg) 18%, transparent);
-  --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --matte-tray-shade: 0 0 #0000;
   --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
   /* Accent: Blue 4, Matter's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
@@ -1592,7 +1592,7 @@
   --matte-slab: #3d3d3d;
   --matte-slab-grip: #a5a5a5;
   --matte-slab-edge: rgba(255, 255, 255, 0.06);
-  --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --matte-tray-shade: 0 0 #0000;
   --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
   --accent-blue: #0957fd;
@@ -2242,7 +2242,7 @@
     --matte-slab: #3d3d3d;
     --matte-slab-grip: #a5a5a5;
     --matte-slab-edge: rgba(255, 255, 255, 0.06);
-    --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    --matte-tray-shade: 0 0 #0000;
     --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
     --accent-blue: #0957fd;
@@ -2886,6 +2886,12 @@
 :root[data-material="matte"][data-material="matte"],
 [data-material="matte"][data-material="matte"] {
   --canvas: var(--background, var(--matte-ground));
+  /* What you hold or have chosen: a round cap (Pad, Curve editor, Time scrubber), the Slider's grip, a chosen card's ring.
+     One name, so a theme colors them all here. */
+  --matte-held: var(--matte-ink);
+  --matte-slab-grip: var(--matte-held);
+  --cap: var(--matte-held);
+  --cap-held: var(--cap);
   /* The card that fills (card.tsx, CardProgress): how its tint moves on to a new value, and how it clears. */
   --matte-card-fill-dur: 450ms;
   --matte-card-fill-ease: cubic-bezier(.2, .8, .3, 1);
@@ -3118,6 +3124,12 @@
     --matte-field-still: inset 0 0 0 1px var(--matte-field-off-edge);
     background-color: var(--matte-field, revert-layer);
     box-shadow: var(--matte-field-rest, revert-layer);
+  }
+  /* A rule reads as a sentence on one white bar: its words are fields whose edge shows when you reach for one. */
+  [data-material="matte"] [data-hook="rule-row"] .matter-field {
+    --matte-field: transparent;
+    --matte-field-edge: transparent;
+    --matte-field-edge-hover: color-mix(in srgb, var(--fg) 18%, transparent);
   }
   [data-material="matte"] .matter-field:hover {
     box-shadow: var(--matte-field-over, revert-layer);

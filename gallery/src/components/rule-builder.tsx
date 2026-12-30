@@ -774,7 +774,7 @@ function ConditionRow({ condition, index, count, held, handle, remove }: { condi
       role="group"
       aria-label={`Condition ${index + 1} of ${count}`}
       aria-describedby={error ? errorId : undefined}
-      className={"@container " + ROW_RADIUS + " forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW)}
+      className={"@container " + ROW_RADIUS + " in-[[data-material=matte]]:bg-surface-1 forced-colors:border " + (held ? HELD : error ? ERROR_ROW : FLAT_ROW)}
     >
       <div data-hook="rule-row" className={ROW}>
         {condition.locked ? (

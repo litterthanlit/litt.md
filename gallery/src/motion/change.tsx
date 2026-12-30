@@ -120,6 +120,12 @@ function grew(from: string, to: string): boolean {
   return at >= 0 && b[at]! > (a[at] ?? -1);
 }
 
+/** New digits settle into place: from below when the number grew, from above when it shrank. In a drag they only change. */
+export function settle(el: HTMLElement, from: string, to: string, last: number) {
+  if (performance.now() - last < DRAG_MS || lastInput() === "keyboard" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.animate([{ transform: `translateY(${grew(from, to) ? NUDGE : -NUDGE}em)`, opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: NUDGE_MS, easing: `cubic-bezier(${MATTE_EASE.join(", ")})` });
+}
+
 type Spot = { ch: string; x: number; y: number };
 type Before = { spots: Spot[]; left: number; room: number; at: number };
 /** One digit on its way: `was` is its old line where it stood, and `bend` takes it to its new one. */
@@ -191,11 +197,8 @@ export function QuietNumber({ value, said = value }: { value: string; said?: str
     const priorOf = (i: number) => (i < lead ? i : i - more >= lead ? i - more : -1);
 
     if (byHand(now)) {
-      if (now - old.at < DRAG_MS) return;
-      const from = `translateY(${grew(old.spots.map((s) => s.ch).join(""), value) ? NUDGE : -NUDGE}em)`;
-      spots.forEach(({ ch }, i) => {
-        if (old.spots[priorOf(i)]?.ch !== ch) shown[i]!.animate([{ transform: from, opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: NUDGE_MS, easing: `cubic-bezier(${MATTE_EASE.join(", ")})` });
-      });
+      const from = old.spots.map((s) => s.ch).join("");
+      spots.forEach(({ ch }, i) => void (old.spots[priorOf(i)]?.ch !== ch && settle(shown[i]!, from, value, old.at)));
       return;
     }
 

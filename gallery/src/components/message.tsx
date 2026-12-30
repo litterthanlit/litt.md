@@ -6,8 +6,7 @@
  *   ink, so the answer leads), in a
  *   measure of about 68ch, because the answer is the content and a box around long prose cramps it. The parts of a turn
  *   (thinking, a plan, tool calls, the answer, its actions) are children of one Message and sit --space-3 apart.
- * - The person's turn is a bubble on the right (Depth: a soft neutral one with ink words; Matte: --fg with --canvas
- *   text; the other worlds keep their raised bubble), padding --space-3 and --space-4, at most 80% of the column (85% on compact screens) and 32rem. No tail and
+ * - The person's turn is a bubble on the right (Depth: a soft neutral one with ink words; Matte: its grey well with ink words, so the answer reads first; the other worlds keep their raised bubble), padding --space-3 and --space-4, at most 80% of the column (85% on compact screens) and 32rem. No tail and
  *   no accent fill: the accent stays on Send. Its children are the text, which becomes the bubble, and any elements (such as
  *   the Composer's file chips), which sit above the bubble.
  * - Who is speaking: the side says it. Each turn is an `article` named by a heading that is visually hidden ("You", or the
@@ -373,7 +372,7 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
       data-hook="said"
       className={
         "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
-        "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas " +
+        "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=matte]]:bg-surface-3 in-[[data-material=matte]]:text-fg " +
         "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
         (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
       }
