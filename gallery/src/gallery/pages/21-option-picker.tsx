@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   group: "Commerce",
   verbs: ["select"],
   summary:
-    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colors are round swatches, and a value that is sold out stays pickable with a line across it.",
+    "One option of a product, with the chosen value written after its name. A few words are segments, a long list is a select, colors are round swatches, and a value that is sold out stays pickable with a line across it. In Device a sold-out segment has no key: it lies flat, its word struck through.",
   tiers: ["instant"],
 };
 
@@ -100,7 +100,7 @@ export default function OptionPickerPage() {
         title="An overshirt's color and size"
         tier="instant"
         code="OvershirtDemo"
-        caption="The chosen value is written after the option's name. Clay and XL are sold out: each keeps its place with a line across it, and choosing one adds the words sold out."
+        caption="The chosen value is written after the option's name. Clay and XL are sold out: each keeps its place, marked as sold out, and choosing one adds the words sold out."
       >
         <OvershirtDemo />
       </Stage>
