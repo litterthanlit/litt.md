@@ -1,46 +1,41 @@
 /**
- * Slide to confirm, the Rack body (proposals/rack.md): a track box with a flat key in it. Nothing slides for show; the
- * key goes where the hand takes it, one to one, and that is all that moves.
+ * Slide to confirm, the Rack body (proposals/rack.md): a black panel with one yellow tile in it. Nothing slides for show;
+ * the tile goes where the hand takes it, one to one, and that is all that moves.
  *
- * - The track is a box cut into the panel: --slot inside --slot-shade's 1px outline, at the control radius. The words sit
- *   in it at the small size in the ink and fade by the key's position. The part the key has passed fills as the slot's
- *   own fill (--slot-fill), a flat band behind the key that follows it.
- * - The key is a flat handle in the 1px outline of --block-lift, 48 wide and 4px in from the box, with three grip lines
- *   on its face (--fg-subtle). Held, its outline darkens to --block-press and its fill takes a step, on the frame, and it
- *   does not sink. Its corner is the box's less the 4px inset.
- * - Confirmed, the track lights in the ink (--fg) with the words and the check in --canvas, and the key goes --canvas
- *   with the check on it. Never the accent: this is one yes among many marks, R6 keeps the accent for the primary.
- * - A disabled track lies flat on --surface-2 with a --line hairline, and the key is --surface-2 with --fg-disabled words.
+ * - The words sit on the panel in pale ink and fade by the tile's position. The part the tile has passed fills with
+ *   square tiles, three of a hue and then the next (--tile-run-mix), which stand still while the hand uncovers them.
+ * - The yellow tile is the action, 48 wide and 4px in from the panel, with a chevron. Held, it turns to pale.
+ * - Confirmed, the whole panel is green with the words and the check in dark ink.
+ * - A disabled track lies flat on --surface-2 with --fg-disabled words.
  * - Forced colors: real borders, and Highlight for the passed part.
  * - The drag, the keys, the thresholds and the typing path are confirm.tsx's.
  */
-import { motion } from "motion/react";
+import { motion, useTransform } from "motion/react";
 import type { ConfirmBodyProps } from "@/components/confirm";
+import { TILE_RUN } from "@/motion/tiles";
 
-/** Rack, the track box: a slot, a flat key and the part it has passed. */
+/** Rack, the black panel, the yellow tile and the tiles it has uncovered. */
 export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, box, band, words, glyph, thumb, tail }: ConfirmBodyProps) {
-  const ink = done ? "text-canvas" : disabled ? "text-fg-subtle" : "text-fg"; // disabled words stay fg-subtle: they still say what it would do
-  const grip = "w-px " + (disabled ? "bg-line" : "bg-fg-subtle");
+  const passed = useTransform(band, (v) => `inset(0 ${(1 - v) * 100}% 0 0)`);
   return (
     <div
       ref={box}
       data-body="rack"
       data-no-drag=""
       className={
-        "relative isolate flex w-full items-center overflow-hidden rounded-control p-1 select-none transition-colors duration-(--dur-instant) ease-matter forced-colors:border " +
-        (done ? "bg-fg shadow-(--slot-shade) " : disabled ? "bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)] " : "bg-slot shadow-(--slot-shade) ") +
+        "relative isolate flex w-full items-center overflow-hidden rounded-control p-1 select-none forced-colors:border " +
+        (done ? "bg-[var(--tile-green-1)] " : disabled ? "bg-surface-2 " : "bg-[var(--tile-screen)] ") +
         track
       }
     >
-      {/* The passed part: a full-width band scaled from the start edge, so only a transform changes. It ends where the key's far edge does. */}
+      {!done && !disabled && (
+        <motion.span aria-hidden="true" className="pointer-events-none absolute inset-1 rtl:-scale-x-100" style={{ clipPath: passed }}>
+          <span className={TILE_RUN.mix} />
+        </motion.span>
+      )}
       <motion.span
         aria-hidden="true"
-        className={"pointer-events-none absolute inset-y-1 left-1 w-[calc(100%-0.5rem)] origin-left rtl:origin-right " + (disabled ? "bg-[color-mix(in_oklab,var(--fg)_8%,transparent)]" : "bg-slot-fill forced-colors:bg-[Highlight]")}
-        style={{ scaleX: band }}
-      />
-      <motion.span
-        aria-hidden="true"
-        className={"pointer-events-none absolute inset-0 grid place-items-center px-14 text-center text-small font-title " + ink}
+        className={"pointer-events-none absolute inset-0 grid place-items-center px-14 text-center text-small font-title " + (done ? "text-[var(--tile-ink)]" : disabled ? "text-fg-subtle" : "text-[var(--tile-pale)]")}
         style={{ opacity: done ? 1 : words }}
       >
         <span className="max-w-full min-w-0 truncate">{done ? confirmedLabel : label}</span>
@@ -48,26 +43,16 @@ export function ConfirmRackBody({ label, confirmedLabel, done, disabled, track, 
       <motion.button
         {...thumb}
         className={
-          "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-[calc(var(--radius-control)-4px)] [-webkit-tap-highlight-color:transparent] " +
-          "transition-[background-color,box-shadow] duration-(--dur-instant) ease-matter " +
-          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) forced-colors:border " +
-          (done ? "focus-visible:outline-canvas " : "focus-visible:outline-focus ") +
+          "relative grid h-full w-12 shrink-0 touch-none place-items-center rounded-none [-webkit-tap-highlight-color:transparent] " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-[var(--tile-ink)] forced-colors:border " +
           (disabled
-            ? "cursor-not-allowed bg-surface-2 text-fg-disabled shadow-[inset_0_0_0_1px_var(--line)]"
+            ? "cursor-not-allowed bg-surface-3 text-fg-disabled"
             : done
-              ? "cursor-default bg-canvas text-fg shadow-[inset_var(--block-lift)]"
-              : "cursor-grab bg-block text-fg shadow-[inset_var(--block-lift)] active:cursor-grabbing active:bg-(--block-hover) active:shadow-[inset_var(--block-press)]")
+              ? "cursor-default bg-transparent text-[var(--tile-ink)]"
+              : "cursor-grab bg-accent text-accent-fg active:cursor-grabbing")
         }
       >
-        {done ? (
-          glyph
-        ) : (
-          <span aria-hidden="true" className="flex h-4 items-stretch gap-1">
-            <span className={grip} />
-            <span className={grip} />
-            <span className={grip} />
-          </span>
-        )}
+        {glyph}
       </motion.button>
       {tail}
     </div>

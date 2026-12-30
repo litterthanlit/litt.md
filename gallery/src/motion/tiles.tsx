@@ -55,6 +55,7 @@ export const toneAt = (n: number) => Math.floor(tileDice(n * 7 + 3)() * 3) as Ti
 /** A bar cut into square tiles: the classes of its track, and of a fill in each hue. 24px high, so its tiles are square. */
 export const TILE_RUN = {
   track: "h-6 overflow-hidden bg-slot forced-colors:border",
+  mix: "block h-full bg-[image:var(--tile-run-mix)] forced-colors:bg-none forced-colors:bg-[Highlight]",
   blue: "block h-full bg-[image:var(--tile-run-blue)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
   pink: "block h-full bg-[image:var(--tile-run-pink)] forced-colors:bg-none forced-colors:bg-[CanvasText]",
   orange: "block h-full bg-[image:var(--tile-run-orange)] forced-colors:bg-none forced-colors:bg-[CanvasText]",

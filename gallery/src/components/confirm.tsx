@@ -548,14 +548,14 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
         }
       >
         <span className="truncate">{done ? confirmedLabel : label}</span>
-        {/* The fill: an ink band slid in from the start edge (mirrored right to left, its words mirrored back) under the button's own clip, its words held still, so only a transform changes. Rack turns a held key to ink with yellow words, so there the band is yellow and takes that ink for its words. */}
+        {/* The fill: an ink band slid in from the start edge (mirrored right to left, its words mirrored back) under the button's own clip, its words held still, so only a transform changes. Rack uncovers square tiles instead, with dark words on them, and a finished hold is one green tile. */}
         <motion.span
           aria-hidden="true"
           data-part={depth ? "mark" : undefined}
-          className="absolute inset-0 overflow-hidden bg-fg text-canvas in-[[data-material=rack]_button:active:not([aria-disabled])]:text-(--block) rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+          className={"absolute inset-0 overflow-hidden bg-fg text-canvas in-[[data-material=rack]]:text-[var(--tile-ink)] " + (done ? "in-[[data-material=rack]]:bg-[var(--tile-green-1)]" : "in-[[data-material=rack]]:bg-transparent") + " rtl:-scale-x-100 forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"}
           style={{ x: outer }}
         >
-          <motion.span className="absolute inset-0 grid place-items-center px-4" style={{ x: inner }}>
+          <motion.span className={"absolute inset-0 grid place-items-center px-4" + (material === "rack" && !done ? " bg-[image:var(--tile-run-mix)] bg-[length:auto_100%] forced-colors:bg-none" : "")} style={{ x: inner }}>
             <span className="truncate rtl:-scale-x-100">{done ? confirmedLabel : label}</span>
           </motion.span>
         </motion.span>

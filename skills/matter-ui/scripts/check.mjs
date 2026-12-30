@@ -1159,7 +1159,7 @@ console.log('Rack (data-material="rack")');
     if (!/var\(--focus\)/.test(ring) || /#|rgb/.test(ring)) rackFails.push(`rack: --focus-ring must restate the ring with var(--focus) (is "${ring}")`);
     for (const h of ["blue", "amber", "teal", "violet", "rose"])
       if (rack.get(`--data-${h}-tint`) !== `var(--rack-data-${h}-tint)`) rackFails.push(`rack: --data-${h}-tint must be var(--rack-data-${h}-tint), the clip's own fill`);
-    if (rack.get("--radius-control") !== "2px" || rack.get("--radius-surface") !== "6px") rackFails.push("rack: opens square, --radius-control 2px in --radius-surface 6px (control + 4)");
+    if (rack.get("--radius-control") !== "2px" || rack.get("--radius-surface") !== "2px") rackFails.push("rack: opens square, --radius-control and --radius-surface 2px");
   }
   for (const accent of ["blue", "pink", "mono"]) {
     const re = new RegExp(`:root\\[data-material="rack"\\]\\[data-accent="${accent}"\\],\\s*\\[data-material="rack"\\]\\[data-accent="${accent}"\\]\\s*\\{`);
@@ -1170,24 +1170,21 @@ console.log('Rack (data-material="rack")');
       for (const [k, v] of own) if (restated.get(k) !== v) rackFails.push(`rack ${accent}: ${k} is ${restated.get(k) ?? "missing"}, not ${v} as ${accent}'s own block`);
     }
   }
-  /* Nothing casts: every raised or sunken step is a zero-offset 1px outline, or empty. */
+  /* Nothing casts and nothing is outlined: every raised or sunken step is empty, and the fill says what a thing is. */
   const shadowNames = ["highlight", "tray-shade", "cut-shade", "block-lift", "block-press", "key-lift", "slot-shade", "slot-fill-shade", "plate-lift", "cap-lift", "cap-press"];
   for (const [theme, map] of [["light", rawLight], ["dark", rawDark]])
     for (const n of shadowNames) {
       const v = map.get(`--rack-${n}`) || "";
       for (const layer of splitLayers(v))
-        if (!/^(inset )?0 0 0 (0|1px) (transparent|rgba\([^)]*\))$/.test(layer)) rackFails.push(`${theme}: --rack-${n} layer "${layer}" is not a zero-offset 1px outline (nothing casts on a rack)`);
+        if (!/^(inset )?0 0 0 0 transparent$/.test(layer)) rackFails.push(`${theme}: --rack-${n} layer "${layer}" is not empty (a rack has no outlines and no shadows)`);
     }
-  /* The yellow is only a fill: words and the ring are the ink, and a lit key's outline carries it on the light body. */
+  /* The yellow is only a fill: words and the ring are the ink. A key has no outline, so its fill has to part from the page and the panel. */
   for (const [theme, map] of [["light", light], ["dark", dark]]) {
     if (map.get("--rack-accent-text") !== map.get("--rack-fg")) rackFails.push(`${theme}: --rack-accent-text must be the ink (--rack-fg); the yellow is only a fill`);
     if (map.get("--rack-focus") !== map.get("--rack-fg")) rackFails.push(`${theme}: --rack-focus must be the ink (--rack-fg)`);
-    const m = /^0 0 0 1px rgba\(0, 0, 0, ([\d.]+)\)$/.exec(map.get("--rack-block-lift") || "");
-    if (!m) { rackFails.push(`${theme}: --rack-block-lift must be one black 1px outline, 0 0 0 1px rgba(0, 0, 0, a)`); continue; }
     for (const bg of ["--rack-canvas", "--rack-surface-1"]) {
-      const edge = mixHex(map.get(bg), "#000000", +m[1]);
-      const r = ratio(edge, map.get(bg));
-      if (theme === "light" && r < 3) rackFails.push(`light: a key's outline on ${bg} is ${r.toFixed(2)}:1, needs 3:1 (it carries the yellow fill)`);
+      const r = ratio(map.get("--rack-block"), map.get(bg));
+      if (r < 1.12) rackFails.push(`${theme}: a key on ${bg} is ${r.toFixed(2)}:1, needs 1.12:1 (its fill is all that shows it)`);
     }
   }
   /* A status tone is also words on a Rack key (a danger button, a status tag, a delta): it reaches 4.5:1 on the key and on
@@ -1210,7 +1207,7 @@ console.log('Rack (data-material="rack")');
       const r = ratio(m, t);
       if (r < 3) rackFails.push(`${theme}: --rack-data-${h} on its clip is ${r.toFixed(2)}:1, needs 3:1 (a waveform in a clip)`);
     }
-  rackFails.length ? rackFails.forEach(fail) : ok(`rack: ${RACK_MAPPED.length} tokens mapped in both themes, after Device, Blue 4, pink and mono restated, 1px outlines and nothing cast, yellow only a fill`);
+  rackFails.length ? rackFails.forEach(fail) : ok(`rack: ${RACK_MAPPED.length} tokens mapped in both themes, after Device, Blue 4, pink and mono restated, no outlines and nothing cast, yellow only a fill`);
 }
 
 // 16. Heat ----------------------------------------------------------------
@@ -1250,7 +1247,7 @@ console.log('Heat (data-material="heat")');
       for (const [k, v] of own) if (restated.get(k) !== v) heatFails.push(`heat ${accent}: ${k} is ${restated.get(k) ?? "missing"}, not ${v} as ${accent}'s own block`);
     }
   }
-  /* Nothing casts: every raised or sunken step is a zero-offset 1px outline, or empty. */
+  /* Nothing casts and nothing is outlined: every raised or sunken step is empty, and the fill says what a thing is. */
   for (const [theme, map] of [["light", rawLight], ["dark", rawDark]])
     for (const n of ["highlight", "tray-shade", "cut-shade", "block-lift", "block-press", "key-lift", "slot-shade", "slot-fill-shade", "plate-lift", "cap-lift", "cap-press"])
       for (const layer of splitLayers(map.get(`--heat-${n}`) || ""))
