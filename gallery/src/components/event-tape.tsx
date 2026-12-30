@@ -136,7 +136,7 @@ function Sprockets() {
   return <span aria-hidden="true" className="block h-1.5 shrink-0" style={SPROCKETS} />;
 }
 
-/** A Device event log printed on tape: frames run past a fixed read head, and the frame under it is the one selected. */
+/** A Device event log printed on tape: frames run past a fixed read head, and the frame under it is the one selected. The tape can be pulled by hand, a frame at a time. */
 export function EventTape({
   title = "Event tape",
   entries: initialEntries = DEFAULT_EVENT_TAPE,
@@ -160,6 +160,8 @@ export function EventTape({
 
   const visible = entries.filter((e) => (filter === "all" ? true : e.kind === filter));
   const activeIdx = Math.max(0, visible.findIndex((e) => e.id === selectedId));
+  /* A hand on the tape: where it was taken, and the frame under the head then. It ratchets a frame at a time. */
+  const pull = useRef<{ x: number; idx: number; frame: number; moved: boolean } | null>(null);
   const active = visible[activeIdx];
   const waitingCount = entries.filter((e) => e.status === "waiting").length;
 
@@ -246,7 +248,28 @@ export function EventTape({
             aria-orientation="horizontal"
             aria-activedescendant={active ? `${uid}-opt-${active.id}` : undefined}
             onKeyDown={onTapeKeyDown}
-            className="rounded-control py-2 focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
+            onPointerDown={(e) => {
+              const frame = e.currentTarget.querySelector<HTMLElement>('[role="option"]')?.offsetWidth;
+              if (e.button === 0 && frame) pull.current = { x: e.clientX, idx: activeIdx, frame, moved: false };
+            }}
+            onPointerMove={(e) => {
+              const p = pull.current;
+              if (!p) return;
+              if (e.buttons === 0) return void (pull.current = null);
+              const by = e.clientX - p.x;
+              if (!p.moved && Math.abs(by) < 6) return;
+              if (!p.moved) e.currentTarget.setPointerCapture(e.pointerId);
+              p.moved = true;
+              const to = Math.max(0, Math.min(visible.length - 1, p.idx - Math.round(by / p.frame)));
+              if (to !== activeIdx) selectIndex(to);
+            }}
+            onPointerUp={() => {
+              /* Kept until the click that follows, so letting go of a pulled tape does not pick the frame under it. */
+              if (!pull.current?.moved) pull.current = null;
+              else setTimeout(() => (pull.current = null));
+            }}
+            onPointerCancel={() => (pull.current = null)}
+            className="cursor-grab touch-pan-y select-none rounded-control py-2 active:cursor-grabbing focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus"
           >
             {visible.length === 0 ? (
               <p className="m-0 px-3 py-6 text-center text-fg-muted">No events on this tape.</p>
@@ -269,7 +292,11 @@ export function EventTape({
                         id={`${uid}-opt-${entry.id}`}
                         role="option"
                         aria-selected={selected}
-                        onClick={() => (selected ? toggleExpanded() : selectIndex(idx))}
+                        onClick={() => {
+                          if (pull.current?.moved) return;
+                          if (selected) toggleExpanded();
+                          else selectIndex(idx);
+                        }}
                         style={{ width: `${FRAME_REM}rem` }}
                         className={
                           "grid shrink-0 cursor-pointer gap-1.5 border-r border-line px-2.5 py-2 text-small select-none first:border-l " +

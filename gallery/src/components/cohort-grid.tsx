@@ -153,6 +153,14 @@ const HUE: Record<CohortHue, readonly [string, string, string, string]> = {
 /** With no hue, under Depth and Matte: the world's sequential ramp (Depth's pale to deep blue, the Heatmap's). Every other world has none and draws teal's four steps. */
 const RAMP = ["bg-[color:var(--data-seq-1)]", "bg-[color:var(--data-seq-2)]", "bg-[color:var(--data-seq-3)]", "bg-[color:var(--data-seq-4)]"] as const;
 
+/** Device: the ink at four strengths over the empty dot, whatever hue is asked for. */
+const DEVICE_INK = [
+  "bg-[color-mix(in_oklab,var(--fg)_26%,transparent)]",
+  "bg-[color-mix(in_oklab,var(--fg)_46%,transparent)]",
+  "bg-[color-mix(in_oklab,var(--fg)_70%,transparent)]",
+  "bg-fg",
+] as const;
+
 const groupDigits = (n: number) => n.toLocaleString("en-GB", { maximumFractionDigits: 0 });
 const wholePercent = (n: number) => `${Math.round(n)}%`;
 const isValue = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
@@ -206,7 +214,11 @@ const sticky =
   "sticky left-0 z-10 bg-surface-1 pl-4 in-[[data-material=plain]]:pl-0 text-left after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line after:opacity-0 group-data-[scrolled=true]:after:opacity-100 in-[[data-material=device]]:group-data-[scrolled=false]:bg-transparent";
 const figures = "text-caption font-normal tabular-nums";
 
-function ValueCell({ value, fill, text, line, chars, shade }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number; shade?: { mix: number | null; cell: string } }) {
+/** Device: what a cell tells the grid when a pointer is on it, and how much its dot swells: most under the pointer,
+    a little along its cohort's row and its period's column. */
+type Swell = { scale: number; onPointerEnter: () => void };
+
+function ValueCell({ value, fill, text, line, chars, shade, swell }: { value: number | null | undefined; fill: string; text: string; line: string; chars: number; shade?: { mix: number | null; cell: string }; swell?: Swell }) {
   if (!isValue(value)) {
     return (
       <td className={bodyCell + " " + line}>
@@ -226,10 +238,10 @@ function ValueCell({ value, fill, text, line, chars, shade }: { value: number | 
     );
   }
   return (
-    <td className={bodyCell + " " + line}>
+    <td className={bodyCell + " " + line} onPointerEnter={swell?.onPointerEnter}>
       {/* The dot sits just before its number, and the number keeps the width of the grid's longest, so the dots line up too. */}
       <span className="flex items-center justify-end gap-2">
-        <span aria-hidden="true" data-cohort-mark="" className={"size-2 shrink-0 rounded-pill " + fill} />
+        <span aria-hidden="true" data-cohort-mark="" style={swell && swell.scale !== 1 ? { transform: `scale(${swell.scale})` } : undefined} className={"size-2 shrink-0 rounded-pill transition-transform duration-(--dur-instant) ease-matter " + fill} />
         <span className={figures + " text-right text-fg"} style={{ minWidth: `${chars}ch` }}>
           {text}
         </span>
@@ -267,9 +279,11 @@ export function CohortGrid({
   /* The four steps: the hue's mixes, or with no hue the world's ramp (Flat's), else teal's as before. */
   const material = useMaterial();
   const edge = byWorld(material, { press: "", matte: " in-[[data-material=matte]]:shadow-(--matte-shadow)" });
-  const ramp = byWorld(material, { press: HUE.teal, flat: RAMP, plain: RAMP });
+  const ramp = byWorld(material, { press: HUE.teal, device: DEVICE_INK, flat: RAMP, plain: RAMP });
   /* Plain's steps are its four strengths of ink whatever hue is asked for: one grey mixed four ways falls under 3:1. */
-  const fills = hue && byWorld(material, { press: true, plain: false }) ? HUE[hue] : ramp;
+  const fills = hue && byWorld(material, { press: true, device: false, plain: false }) ? HUE[hue] : ramp;
+  const device = byWorld(material, { press: false, device: true });
+  const [under, setUnder] = useState<{ row: string; p: number } | null>(null);
   const Body = byWorld<((props: CohortGridBodyProps) => ReactNode) | null>(material, { press: null, rack: CohortGridRackBody });
   const heat = byWorld<{ body: string; box: string; table: string; sticky: (scrolls: boolean) => string; line?: string; cell: string; mix: (t: number) => number; legend: string[] } | null>(material, { press: null, heat: COHORT_HEAT });
   const fillOf = (v: number) => {
@@ -326,7 +340,10 @@ export function CohortGrid({
       {headers.map((_, p) => {
         const v = cohort.values[p];
         const end = p === headers.length - 1 ? " pr-4" : "";
-        return <ValueCell key={p} value={v} fill={isValue(v) ? fillOf(v) : ""} text={isValue(v) ? fmt(v) : ""} line={line + end} chars={chars} shade={shadeOf(v, p)} />;
+        const swell = device
+          ? { scale: !under ? 1 : under.row === key ? (under.p === p ? 1.75 : 1.3) : under.p === p ? 1.3 : 1, onPointerEnter: () => setUnder({ row: key, p }) }
+          : undefined;
+        return <ValueCell key={p} swell={swell} value={v} fill={isValue(v) ? fillOf(v) : ""} text={isValue(v) ? fmt(v) : ""} line={line + end} chars={chars} shade={shadeOf(v, p)} />;
       })}
     </tr>
   );
@@ -349,7 +366,7 @@ export function CohortGrid({
           }
           data-body={heat?.body}
         >
-          <table className={"w-full min-w-max border-separate border-spacing-0 text-left text-small " + (heat?.table ?? "")}>
+          <table data-body={device ? "device" : undefined} onPointerLeave={() => setUnder(null)} className={"w-full min-w-max border-separate border-spacing-0 text-left text-small " + (heat?.table ?? "")}>
             <caption id={captionId} className="sr-only">
               {label}
             </caption>
@@ -362,7 +379,7 @@ export function CohortGrid({
                   {sizeLabel}
                 </th>
                 {headers.map((h, p) => (
-                  <th key={p} scope="col" className={headCell + " text-right" + (p === headers.length - 1 ? " pr-4" : "")}>
+                  <th key={p} scope="col" className={headCell + " text-right" + (p === headers.length - 1 ? " pr-4" : "") + (under?.p === p ? " text-fg!" : "")}>
                     {h}
                   </th>
                 ))}

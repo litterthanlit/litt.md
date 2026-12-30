@@ -3,17 +3,18 @@
  *
  * - 7-column frameless calendar grid: month title with sculpted prev/next micro-keycaps and a compact 
  *   next-run countdown along the top; zero-gap 7-column day cells (`gap-0` so no dead space between cells) where
- *   the selected day fills in Device's cobalt (`bg-select text-select-ink`) and days carrying scheduled
- *   agent runs show a tiny recessed lamp (orange strictly for gated/approval jobs, monochrome for automated runs).
+ *   the chosen day is an ink key and days carrying scheduled agent runs show a tiny recessed lamp (orange for a run
+ *   that waits for you or is running, ink for the rest).
  * - Selected day's run list: below a single 1px hairline sits every job scheduled for the chosen date with tabular
- *   24-hour clock times, All Geist job names, explicit mode words (`Auto` / `Ask` / `Paused`), and tactile `Run` /
- *   `Pause` micro-keycaps with Web Audio detents.
+ *   24-hour clock times, All Geist job names, explicit mode words (`Auto` / `Ask` / `Paused`), a status mark beside
+ *   the word while a run waits or works, and tactile `Run` / `Pause` micro-keycaps with Web Audio detents. A running
+ *   job's key stays down with a light at its lower edge, and pressing it again stops the run.
  * - Sound & R4: silent and still at rest. Day selection, month stepping, and Run/Pause toggles respond strictly to
  *   a hand and announce politely in a live status region.
  */
 import { useId, useState } from "react";
 import { useSound } from "@/motion/sound";
-import { ChevronLeftIcon, ChevronRightIcon } from "./icons";
+import { ChevronLeftIcon, ChevronRightIcon, StatusIcon, WarningIcon } from "./icons";
 
 export type ScheduledJobMode = "auto" | "ask" | "paused" | "running";
 
@@ -75,19 +76,17 @@ const MODE_WORD: Record<ScheduledJobMode, string> = {
 };
 
 const MICRO_KEY =
-  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-[calc(var(--radius-control)-4px)] " +
   "bg-block text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
   "matter-press " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 function JobLamp({ mode, selected = false }: { mode: ScheduledJobMode; selected?: boolean }) {
-  const tone = selected
-    ? "bg-select-ink"
-    : mode === "ask"
+  const tone = mode === "ask" || mode === "running"
       ? "bg-accent"
-      : mode === "running"
-        ? "bg-signal"
+      : selected
+        ? "bg-canvas"
         : mode === "auto"
           ? "bg-lamp-on"
           : "bg-lamp-off";
@@ -100,7 +99,7 @@ function JobLamp({ mode, selected = false }: { mode: ScheduledJobMode; selected?
   );
 }
 
-/** Frameless Device 7-column calendar and recurring agent cron scheduler with cobalt active day and countdown. */
+/** Frameless Device 7-column calendar and recurring agent cron scheduler, the chosen day an ink key. */
 export function ScheduleDeck({
   year: initialYear = 2026,
   month: initialMonth = 11,
@@ -212,7 +211,7 @@ export function ScheduleDeck({
             data-part="light"
             className={
               "inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " +
-              (hasRunning ? "bg-signal" : "bg-accent")
+              "bg-accent"
             }
           />
           <span>{hasRunning ? "Running" : countdown}</span>
@@ -255,10 +254,10 @@ export function ScheduleDeck({
                 aria-label={`${monthName} ${day}${jobsOnDay.length > 0 ? `, ${jobsOnDay.length} scheduled` : ""}`}
                 onClick={() => pickDay(day)}
                 className={
-                  "matter-target relative flex h-9 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control in-[[data-material=device]]:rounded-key text-caption tabular-nums select-none pointer-coarse:h-11 " +
+                  "matter-target relative flex h-9 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[calc(var(--radius-control)-2px)] text-caption tabular-nums select-none pointer-coarse:h-11 " +
                   "matter-press focus-visible:outline-(length:--focus-width) " +
                   (selected
-                    ? "bg-select font-title text-select-ink focus-visible:-outline-offset-[calc(var(--focus-width)+2px)] focus-visible:outline-current forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                    ? "bg-fg font-title text-canvas shadow-(--key-lift) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                     : isToday
                       ? "bg-surface-2 font-title text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-surface-3"
                       : "text-fg focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus hover:bg-surface-2")
@@ -297,27 +296,39 @@ export function ScheduleDeck({
                 role="listitem"
                 className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
               >
-                <div className="flex min-w-0 grow basis-32 items-center gap-2">
-                  <JobLamp mode={job.mode} />
+                <div className="flex min-w-0 grow basis-56 items-center gap-2">
                   <span className="shrink-0 font-mono text-caption tabular-nums text-fg-subtle">{job.time}</span>
                   <span className="min-w-0 truncate text-small font-title text-fg">{job.name}</span>
                 </div>
 
                 <div className="flex shrink-0 flex-wrap items-center gap-1.5 max-w-full">
-                  <span className="text-caption text-fg-subtle">{MODE_WORD[job.mode]}</span>
+                  <span className="inline-flex items-center gap-1.5 pe-1 text-caption text-fg-muted">
+                    {job.mode === "ask" && <WarningIcon size={14} className="shrink-0 text-warning-mark" />}
+                    {job.mode === "running" && <StatusIcon size={14} status="running" className="shrink-0 text-now-mark" />}
+                    {MODE_WORD[job.mode]}
+                  </span>
                   <button
                     type="button"
                     data-part="key"
                     onClick={() => triggerJob(job)}
                     className={
-                      "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-control in-[[data-material=device]]:rounded-key px-2.5 text-caption font-title shadow-(--key-lift) select-none pointer-coarse:h-11 " +
+                      "matter-target relative inline-flex h-7 cursor-pointer items-center rounded-[calc(var(--radius-control)-4px)] px-2.5 text-caption font-title text-fg select-none pointer-coarse:h-11 " +
                       "matter-press " +
                       "active:shadow-(--block-press) active:translate-y-(--press-sink) " +
                       "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
-                      (job.mode === "running" ? "bg-fg text-canvas" : "bg-block text-fg hover:bg-(--block-hover)")
+                      (job.mode === "running"
+                        ? "bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] pb-1 shadow-(--block-press) translate-y-(--press-depth)"
+                        : "bg-block shadow-(--key-lift) hover:bg-(--block-hover)")
                     }
                   >
                     {job.mode === "running" ? "Stop" : "Run"}
+                    {job.mode === "running" && (
+                      <span
+                        aria-hidden="true"
+                        data-part="light"
+                        className="pointer-events-none absolute bottom-1 left-1/2 h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]"
+                      />
+                    )}
                   </button>
                   <button
                     type="button"

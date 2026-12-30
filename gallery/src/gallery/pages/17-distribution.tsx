@@ -98,6 +98,12 @@ export default function DistributionPage() {
         tier="instant"
         code="BrowsersDemo"
         byWorld={{
+          device: {
+            demo: <BrowsersDemo />,
+            code: "BrowsersDemo",
+            caption:
+              "The biggest share is named large above one bar. The parts are the ink at its own strengths, biggest first, and Other is last and the palest. Point at a part or its entry: it stands out of the bar and the large figure reads it.",
+          },
           matte: {
             demo: <BrowsersDemo />,
             caption: "The biggest share is named large above one bar. Each part has its own color, biggest first; there are six browsers, so the four biggest keep their own and the other two fold into Other, which is always last and grey. Every value is written under the bar, and pointing at a part or arrowing along the bar says it again.",

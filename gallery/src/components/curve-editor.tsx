@@ -30,7 +30,7 @@
  */
 import { useId, useRef, useState, type ChangeEvent, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { motion, type Transition } from "motion/react";
-import { useMotionDial, useTransition } from "@/motion";
+import { useMaterial, useMotionDial, useTransition } from "@/motion";
 import { LIMITS } from "@/motion/rules";
 import { Button } from "@/components/button";
 import { PlayIcon } from "@/components/icons";
@@ -106,6 +106,18 @@ const point = (x: number, y: number) => `${(x * VIEW).toFixed(1)} ${(fromTop(y) 
 const pathOf = ([x1, y1, x2, y2]: CubicBezier) => `M${point(0, 0)}C${point(x1, y1)} ${point(x2, y2)} ${point(1, 1)}`;
 
 /* ----------------------------------------------------------------- styles */
+
+/* Device: the floor is a matrix of dots that swell round a cap while it is held, and the held cap lights: a hand is on
+   it. Two masked layers of bigger dots, one close and one wider, so nothing is measured and nothing animates. */
+const DOTS = "pointer-events-none absolute inset-0 bg-size-[16px_16px] forced-colors:hidden ";
+const REST_DOTS = DOTS + "bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_16%,transparent)_1px,transparent_1.5px)]";
+const SWELLS = [
+  { dot: "bg-[radial-gradient(circle,color-mix(in_oklab,var(--fg)_55%,transparent)_1.5px,transparent_2px)]", reach: 56 },
+  { dot: "bg-[radial-gradient(circle,var(--fg)_2.5px,transparent_3px)]", reach: 30 },
+];
+const HAND_LIGHT = "absolute inset-1.5 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:hidden";
+const swellsAt = (x: string, y: string) =>
+  SWELLS.map((s) => <span key={s.reach} aria-hidden="true" className={DOTS + s.dot} style={{ maskImage: `radial-gradient(circle ${s.reach}px at ${x} ${y}, black 40%, transparent)` }} />);
 
 const well = "relative w-full touch-none select-none overflow-hidden rounded-surface forced-colors:border ";
 /* Depth's ground is the well's own grey, so off paper the well is paper: white, with a soft lift. */
@@ -322,6 +334,7 @@ export function CurveEditor({
   };
 
   const [x1, y1, x2, y2] = value;
+  const device = useMaterial() === "device";
 
   return (
     <div className={["grid gap-2", className].join(" ")}>
@@ -358,6 +371,9 @@ export function CurveEditor({
             if (move(defaultMark)) commit(defaultMark);
           }}
         >
+          {device && !disabled && <span aria-hidden="true" className={REST_DOTS} />}
+          {device && !disabled && held !== null && swellsAt(along(clamp(value[held * 2], 0, 1)), along(fromTop(clamp(value[held * 2 + 1], Y_MIN, Y_MAX))))}
+
           <svg
             aria-hidden="true"
             focusable="false"
@@ -388,7 +404,9 @@ export function CurveEditor({
               aria-hidden="true"
               className={thumb + (disabled ? thumbOff : held === handle ? thumbHeld : thumbUp) + (keys === handle ? " outline-2 outline-offset-2 outline-focus" : "")}
               style={{ left: along(clamp(value[handle * 2], 0, 1)), top: along(fromTop(clamp(value[handle * 2 + 1], Y_MIN, Y_MAX))) }}
-            />
+            >
+              {device && held === handle && <span data-part="light" className={HAND_LIGHT} />}
+            </span>
           ))}
         </div>
       </div>

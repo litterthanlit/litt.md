@@ -443,7 +443,7 @@ function ChartCore({
                 are narrower than a finger, so a touch scrubs: the mark under the finger is the pinned one. */}
             <div
               aria-hidden="true"
-              className="absolute inset-y-0 right-0 touch-pan-y select-none"
+              className="absolute inset-y-0 right-0 touch-pan-y select-none in-[[data-material=device]]:cursor-crosshair"
               style={{ left: g.left }}
               onPointerMove={(e) => {
                 const i = indexAt(e.clientX);
@@ -1042,6 +1042,8 @@ const METER_FILL: Record<ChartHue, string> = {
 };
 
 const TRACK = "bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-slot";
+/** Device cuts the rail into the body: a groove with the ink lying in it. */
+const GROOVE = " in-[[data-material=device]]:h-1.5 in-[[data-material=device]]:bg-slot in-[[data-material=device]]:shadow-(--slot-shade) forced-colors:in-[[data-material=device]]:border";
 
 /** A world's own rail: the classes of its track, its fill and the end of the fill, and of the cells when it is split into steps. */
 type MeterRail = { track: string; fill: string; end: string; cells: string; cell: string; full: string };
@@ -1056,7 +1058,9 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const limit = warns ? limitOf(value, max) : null;
   const left = warns ? limitWords(value, max) : null;
   const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");
-  const fill = limit ? LIMIT_FILL[limit] : hue ? METER_FILL[hue] : "bg-fg";
+  /* Device takes no hue: the rail's label says what it measures. */
+  const hued = byWorld(useMaterial(), { press: true, device: false });
+  const fill = limit ? LIMIT_FILL[limit] : hue && hued ? METER_FILL[hue] : "bg-fg";
   const rail = byWorld<MeterRail | null>(useMaterial(), { press: null, rack: meterRackRail });
   const count = steps && steps > 1 ? Math.round(steps) : 0;
   const filled = Math.round((percent / 100) * count);
@@ -1109,7 +1113,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
           aria-valuenow={value}
           aria-valuetext={spoken}
           data-body={rail ? "rack" : undefined}
-          className={count ? (rail ? rail.cells : "flex h-1 gap-0.5") : rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK}
+          className={count ? (rail ? rail.cells : "flex h-1 gap-0.5 in-[[data-material=device]]:h-1.5") : rail ? rail.track : "h-1 overflow-hidden rounded-control " + TRACK + GROOVE}
         >
           {count ? (
             Array.from({ length: count }, (_, i) => (
@@ -1118,7 +1122,7 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
                 ref={(el) => {
                   segments.current[i] = el;
                 }}
-                className={rail ? (i < filled ? rail.full : rail.cell) : "h-full flex-1 rounded-control " + (i < filled ? fill : TRACK)}
+                className={rail ? (i < filled ? rail.full : rail.cell) : "h-full flex-1 rounded-control " + (i < filled ? fill : TRACK + " in-[[data-material=device]]:bg-slot in-[[data-material=device]]:shadow-(--slot-shade) forced-colors:in-[[data-material=device]]:border")}
               />
             ))
           ) : rail ? (
