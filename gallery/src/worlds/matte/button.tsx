@@ -11,10 +11,18 @@
  * - A disabled button is a flat quiet fill inside a 1px --line-strong ring, with no shadow. Its words sit between the
  *   muted grey and --fg-disabled: paler than any enabled key's, and still read at 3:1 or better. A disabled ghost is
  *   still words alone, only quieter.
+ * - Copy button: the command on a white sheet, and the white key that copies it. Once copied, the command moves up and
+ *   "Ready to paste" comes from under it, then the command comes back the same way. In the key the mark and
+ *   its word do exactly that too, at the same moment: Copy moves up, and a green check and Copied come from under it. Two
+ *   things that change together change alike, so the one line of motion/copied.tsx stays for a copy button that stands alone.
+ *   The sheet and the key keep their size. Reduced motion only swaps the words and the mark.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
  */
-import type { ButtonBodyProps, ButtonSize, ButtonVariant } from "@/components/button";
+import { useEffect, useRef } from "react";
+import type { ButtonBodyProps, ButtonSize, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
+import { Roll } from "@/motion/change";
+import { CopyMark } from "@/motion/copied";
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
@@ -58,5 +66,48 @@ export function ButtonMatteBody({ variant, size, iconOnly, className, fun, child
     >
       {children}
     </button>
+  );
+}
+
+/* The mark and the word in the copy key. */
+const keyWords = "col-start-1 row-start-1 flex items-center justify-center gap-control";
+
+export function CopyButtonMatteBody({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
+  const line = useRef<HTMLSpanElement>(null);
+  const was = useRef(state);
+  /* A copy that failed selects the command, to copy by hand. */
+  useEffect(() => {
+    if (state === was.current) return;
+    was.current = state;
+    if (state === "failed" && line.current) window.getSelection()?.selectAllChildren(line.current);
+  }, [state]);
+  const done = state === "copied";
+  return (
+    <span data-body="matte" className={"inline-flex w-full max-w-lg " + className}>
+      <span className="matter-paper flex min-h-14 w-full min-w-0 items-center gap-3 rounded-surface py-2 ps-4 pe-2 text-fg forced-colors:border">
+        <span className="grid min-w-0 flex-1 items-center text-small font-normal">
+          {/* Holds the command's room while other words stand there, so a long command never changes the sheet's height. */}
+          <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-mono [overflow-wrap:anywhere]">{shown}</span>
+          <span className="col-start-1 row-start-1 min-w-0">
+            <Roll id={done ? "copied" : "command"} className="w-full">{done ? <span aria-hidden="true">Ready to paste</span> : <span ref={line} className="block font-mono [overflow-wrap:anywhere]">{shown}</span>}</Roll>
+          </span>
+        </span>
+        <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-[calc(var(--radius-surface)-8px)] ${variants.secondary}`}>
+          <span className="grid">
+            {/* Holds the room of the wider word, so the key keeps its size and Copy stands in its middle. */}
+            <span aria-hidden="true" className={`invisible ${keyWords}`}>
+              <CopyMark done />
+              Copied
+            </span>
+            <Roll id={done ? "copied" : "copy"} className="col-start-1 row-start-1 w-full">
+              <span className={keyWords}>
+                <CopyMark done={done} />
+                {done ? "Copied" : "Copy"}
+              </span>
+            </Roll>
+          </span>
+        </button>
+      </span>
+    </span>
   );
 }

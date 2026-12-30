@@ -17,9 +17,13 @@ export const meta: PageMeta = {
   summaryByWorld: {
     rack: "How full the context window is, and what filled it. The percent is the one figure, over a row of clips with a colour for each part, and each name stands beside its colour's square. Past 90% it says Nearly full beside an amber triangle.",
     matte:
-      "How full the context window is, and what filled it. The percent is the one figure, over one low bar with a color for each part. Point at a part and the figure becomes its share. Past 90% it says Nearly full beside an amber triangle.",
+      "How full the context window is, and what filled it. The percent is the one figure, over a bar of colored blocks, with each part's name and share under it. Past 90% it says Nearly full beside an amber triangle.",
   },
   tiers: ["instant"],
+  movesByWorld: {
+    matte:
+      "The block you point at comes up 8px on the responsive spring, and the percent turns to its share, digit by digit. When the sources change the blocks press together or spread on the expressive spring. An arrow key changes both at once, and so does reduced motion.",
+  },
   mechanism:
     "The percent and the words change in place as tokens arrive, with no entrance. You pass the sources, so it never changes on its own.",
 };
@@ -51,7 +55,7 @@ export const docs: PageDocs = {
   a11yByWorld: {
     matte: [
       "The names are a list with one Tab stop, and each is read with its share (\"Files, 34%\"). The bar says the same again, so it is hidden from screen readers.",
-      "Every color stands beside its name. In forced colors the bar is drawn in the text color, with a gap between the parts.",
+      "Every color stands beside its name and share. In forced colors the bar is drawn in the text color, with a gap between the parts.",
       "On a finger a name is 44px tall, and a part you touch stays up until you touch somewhere else.",
     ],
   },
@@ -101,7 +105,7 @@ const FULL = [
 
 function FullDemo() {
   const [sources, setSources] = useState(FULL);
-  /* Matte asks "Sum it up?", so there it has something to call. */
+  /* Matte asks "Sum it up", so there it has something to call. */
   const matte = useMaterial() === "matte";
   return <ContextMeter limit={1000000} sources={sources} onCompact={matte ? () => setSources((all) => all.map((s) => ({ ...s, tokens: Math.round(s.tokens * 0.35) }))) : undefined} />;
 }

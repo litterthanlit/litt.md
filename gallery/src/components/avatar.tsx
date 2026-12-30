@@ -4,6 +4,7 @@
  *
  * - The loud thing is the face: a picture when `src` is given (and loads), else the initials of `name` on a colour the
  *   name picks, the same one everywhere (one of the five data hues, by a hash). Nothing else is drawn at rest.
+ * - Matte (worlds/matte/avatar.tsx) paints a small bright picture from the name in that colour, in place of the initials.
  * - A company (`company`) is not given a person's colour: its mark sits on the paper's white inside a hairline, and one with
  *   no mark is its initials in grey. A photo in `src` still comes first.
  * - Shape: a circle (rounded-pill, which is round in Depth and Matte and the world's own pill elsewhere). Three sizes: sm 24,
@@ -27,10 +28,12 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentType,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
 import { byWorld, useMaterial } from "@/motion";
+import { AvatarMatteFace } from "@/worlds/matte/avatar";
 
 /** Whether someone is there. Leave it out for no dot. */
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
@@ -71,6 +74,7 @@ const PHOTO_EDGE = "shadow-[inset_0_0_0_1px_var(--line)]";
 const ORDER: Hue[] = ["blue", "amber", "teal", "violet", "rose"];
 
 const BOX: Record<Size, string> = { sm: "size-6", md: "size-8", lg: "size-11" };
+const SIDE: Record<Size, number> = { sm: 24, md: 32, lg: 44 };
 const BOX_MIN: Record<Size, string> = {
   sm: "h-6 min-w-6",
   md: "h-8 min-w-8",
@@ -123,7 +127,7 @@ const DOT_FILL: Record<AvatarStatus, string> = {
 
 const MAX_SHOWN = 3;
 
-/** A 32-bit hash of a name: FNV-1a with a final mix. Case and outer spaces do not matter. */
+/** A 32-bit hash of a name, which also picks its hue, so the five come out about evenly: FNV-1a with a final mix. Case and outer spaces do not matter. */
 function hashOf(name: string, seed: number): number {
   let h = (2166136261 ^ seed) >>> 0;
   for (const ch of name.trim().toLowerCase()) {
@@ -135,9 +139,6 @@ function hashOf(name: string, seed: number): number {
   h ^= h >>> 13;
   return h >>> 0;
 }
-
-/** A stable hue for a name, so the five hues come out about evenly. */
-const hueOf = (name: string, seed: number): Hue => ORDER[hashOf(name, seed) % ORDER.length];
 
 /** The first letter of the first two words that have one. "@stripe.com" is S and "Ines Duarte" is ID. */
 function initialsOf(name: string): string {
@@ -158,7 +159,7 @@ const nameOf = (name: string, status?: AvatarStatus) =>
 const GroupContext = createContext<{ size: Size } | null>(null);
 
 export type AvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
-  /** Who or what it is, such as "Ines Duarte" or "Stripe". It makes the initials and their colour, and it names the avatar for a screen reader. */
+  /** Who or what it is, such as "Ines Duarte" or "Stripe". It makes the initials and their colour, or Matte's painting, and it names the avatar for a screen reader. */
   name: string;
   /** A photo or a logo. If it is missing or fails to load, the initials show instead. */
   src?: string;
@@ -186,7 +187,10 @@ export function Avatar({
   const press = material === "press";
   const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none" });
   /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
-  const tone = hueOf(name, byWorld(material, { press: 0, matte: 28 }));
+  const seed = hashOf(name, byWorld(material, { press: 0, matte: 28 }));
+  const tone = ORDER[seed % ORDER.length]!;
+  /* A world may draw the face itself, from the name's hue and number. */
+  const Painting = byWorld<ComponentType<{ hue: Hue; seed: number; size: number }> | null>(material, { press: null, matte: AvatarMatteFace });
   /* A photo that failed stays failed until the address changes. */
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const photo = src !== undefined && src !== "" && failed !== src;
@@ -237,6 +241,8 @@ export function Avatar({
           />
         ) : mark ? (
           <span className="grid size-1/2 place-items-center [&>svg]:size-full">{company}</span>
+        ) : Painting && !isCompany ? (
+          <Painting hue={tone} seed={seed} size={SIDE[size]} />
         ) : (
           <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}

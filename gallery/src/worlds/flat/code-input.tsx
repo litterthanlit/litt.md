@@ -5,7 +5,7 @@
 import { motion } from "motion/react";
 import { useEffect, useRef } from "react";
 import type { CodeInputBodyProps } from "@/components/code-input";
-import { AT_ONCE, lastInput, useTransition } from "@/motion";
+import { AT_ONCE, lastInput, useMaterial, useTransition } from "@/motion";
 
 /** A digit that did not come from a key arrives; a typed one is simply there. */
 export function CodeInputFlatBody({ length, code, at, focused, disabled, error, selected, verified }: CodeInputBodyProps) {
@@ -15,6 +15,7 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
   useEffect(() => {
     mounted.current = true;
   }, []);
+  const matte = useMaterial() === "matte";
   const byKey = lastInput() === "keyboard";
   return (
     <div aria-hidden="true" data-body="flat" data-depth-part="code-input" data-disabled={disabled || undefined} data-error={error || undefined} className="flex w-full flex-wrap gap-2">
@@ -43,9 +44,9 @@ export function CodeInputFlatBody({ length, code, at, focused, disabled, error, 
               <motion.span
                 key={char + i}
                 data-selected={selected || undefined}
-                initial={mounted.current && !byKey ? { scale: 0.9 } : false}
-                animate={{ scale: 1 }}
-                transition={byKey ? AT_ONCE : arrive}
+                initial={mounted.current && !byKey ? (matte ? { y: 5, opacity: 0.4 } : { scale: 0.9 }) : false}
+                animate={matte ? { y: 0, opacity: 1 } : { scale: 1 }}
+                transition={byKey ? AT_ONCE : matte ? { ...arrive, delay: i * 0.03 } : arrive}
                 className={
                   "block px-1 leading-7 " +
                   /* status-ok: the field's verified state */

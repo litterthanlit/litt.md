@@ -252,13 +252,16 @@ function layout(width: number, height: number, labels: string[], series: ChartSe
 }
 
 /** The large value over the plot. `pointed`: it is the category under the pointer or the keys, not the latest. `several`: the first of several series, not all there is. */
-export type ChartFigureProps = { value: string; at: string; pointed: boolean; several: boolean };
+export type ChartFigureProps = { value: string; /** The first series' name, when there are several. */ of?: string; at: string; pointed: boolean; several: boolean };
 
-function PressFigure({ value, at }: ChartFigureProps) {
+function PressFigure({ value, of, at }: ChartFigureProps) {
   return (
-    <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2">
-      <span className="text-figure-lg tabular-nums text-fg">{value}</span>
-      <span className="text-small text-fg-subtle">{at}</span>
+    <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2 in-[[data-material=matte]]:@container">
+      <span className="text-figure-lg in-[[data-material=matte]]:text-[length:var(--matte-figure-size)]! in-[[data-material=matte]]:leading-[1.1]! tabular-nums text-fg">{value}</span>
+      <span className="text-small text-fg-subtle">
+        {of && <span className="hidden in-[[data-material=matte]]:inline">{of}, </span>}
+        {at}
+      </span>
     </p>
   );
 }
@@ -404,7 +407,7 @@ function ChartCore({
     <div data-chart={kind} data-body={body} className={"w-full min-w-0 " + className}>
       <div className={"grid gap-1 " + (body === "device" && !many ? "-mb-2" : "mb-4")}>
         <span className={body === "device" ? "text-body text-fg-muted" : "text-small text-fg-subtle"}>{label}</span>
-        {large !== null && <Figure value={fmt(large)} at={labels[shown!]!} pointed={active !== null} several={many && !stacked} />}
+        {large !== null && <Figure value={fmt(large)} at={labels[shown!]!} of={many && !stacked ? series[0]!.name : undefined} pointed={active !== null} several={many && !stacked} />}
       </div>
       {many && !named && <Legend series={series} kind={kind} paint={paint} />}
       <div ref={boxRef} className="relative isolate w-full" style={{ height }}>

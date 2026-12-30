@@ -19,6 +19,7 @@
  *   arrow keys scroll it. When there is not, it adds no tab stop.
  * - The first column stays in place while the rest scroll sideways, on the region's ground, with a hairline at its end
  *   once cells have passed under it.
+ * - In Matte nothing is drawn between rows, and a sort by hand walks every row to its new place (worlds/matte/table.tsx).
  * - Sticky header: it sticks inside the region, so give the Table a max height (max-h-96) and the rows scroll under it.
  * - Sorting is a small, accessible step, not a data layer: the header says which way it is sorted and reports the
  *   press; you sort your rows and pass them back.
@@ -32,10 +33,12 @@ import {
   useState,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
-import { byWorld, useMaterial } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useMaterial, useTransition } from "@/motion";
 import { tableDeviceDress } from "@/worlds/device/table";
+import { tableMatteDress } from "@/worlds/matte/table";
 import { tableHeatDress } from "@/worlds/heat/table";
 import { tableRackDress } from "@/worlds/rack/table";
 import { tablePlainDress } from "@/worlds/plain/table";
@@ -170,6 +173,32 @@ const HEAD = "sticky top-0 z-10 h-control-md whitespace-nowrap";
 /* The first column stays put while the others scroll, with a hairline at its end once they pass under it. */
 const PIN = "sticky! left-0 in-data-aside:after:absolute in-data-aside:after:inset-y-0 in-data-aside:after:right-0 in-data-aside:after:w-px in-data-aside:after:bg-line forced-colors:in-data-aside:after:bg-[CanvasText]";
 
+/** Past this many rows a sort is too much to follow, and is drawn at once. */
+const WALK_ROWS = 60;
+
+/** Matte's one moment: when the same rows come back in another order, each walks from where it stood to its new place. */
+function useWalk(body: RefObject<HTMLTableSectionElement | null>, rows: readonly TableRowData[], on: boolean) {
+  const move = useTransition("expressive");
+  const stood = useRef(new Map<string, number>());
+  const order = rows.map((r) => r.id).join("\n");
+  useLayoutEffect(() => {
+    const old = stood.current;
+    const trs = [...(body.current?.rows ?? [])];
+    const now = new Map(rows.map((r, i) => [r.id, trs[i]?.offsetTop ?? 0]));
+    stood.current = now;
+    if (!on || lastInput() === "keyboard" || move === AT_ONCE || !move.duration || rows.length > WALK_ROWS) return;
+    /* Another page or a filter brings other rows: they are simply there. */
+    if (old.size !== now.size || rows.some((r) => !old.has(r.id))) return;
+    const ease = Array.isArray(move.ease) ? `cubic-bezier(${move.ease.join(", ")})` : "ease";
+    const walks = rows.flatMap((r, i) => {
+      const from = old.get(r.id)! - now.get(r.id)!;
+      return from ? [trs[i]!.animate([{ transform: `translateY(${from}px)` }, { transform: "none" }], { duration: Number(move.duration) * 1000, easing: ease })] : [];
+    });
+    return () => walks.forEach((w) => w.cancel());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order]);
+}
+
 /** A table of rows and columns, in its own scroll region. */
 export function Table<R extends TableRowData = TableRowData>({
   "aria-label": label,
@@ -188,7 +217,9 @@ export function Table<R extends TableRowData = TableRowData>({
   /* Cells are under the first column only while the region is scrolled sideways. */
   const [aside, setAside] = useState(false);
   const material = useMaterial();
-  const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress, plain: tablePlainDress });
+  const dress = byWorld(material, { press: pressDress, flat: tableFlatDress, device: tableDeviceDress, rack: tableRackDress, heat: tableHeatDress, plain: tablePlainDress, matte: tableMatteDress });
+  const body = useRef<HTMLTableSectionElement>(null);
+  useWalk(body, rows, material === "matte");
 
   /* The region scrolls, and takes focus, only while there is something to scroll: a column that lands on part of a pixel
      would otherwise let a finger nudge a table that fits. Until it has been measured it can scroll, so nothing is cut off
@@ -271,7 +302,7 @@ export function Table<R extends TableRowData = TableRowData>({
                 >
                   <span>{column.label}</span>
                   {/* Depth shows an arrow only on the sorted column; an unsorted one appears under the hand. */}
-                  <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100 in-[[data-material=plain]]:pointer-fine:opacity-0 in-[[data-material=plain]]:group-hover/sort:opacity-100 in-[[data-material=plain]]:group-focus-visible/sort:opacity-100" />
+                  <SortIcon direction={sorted} resting="in-[[data-material=flat]]:opacity-0 in-[[data-material=flat]]:group-hover/sort:opacity-100 in-[[data-material=flat]]:group-focus-visible/sort:opacity-100 in-[[data-material=plain]]:pointer-fine:opacity-0 in-[[data-material=plain]]:group-hover/sort:opacity-100 in-[[data-material=plain]]:group-focus-visible/sort:opacity-100 in-[[data-material=matte]]:pointer-fine:opacity-0 in-[[data-material=matte]]:group-hover/sort:opacity-100 in-[[data-material=matte]]:group-focus-visible/sort:opacity-100" />
                 </button>
               );
               return (
@@ -283,7 +314,7 @@ export function Table<R extends TableRowData = TableRowData>({
           </tr>
         </thead>
         {/* The last row keeps no line under it: the region's own hairline closes the table. */}
-        <tbody className="[&>tr:last-child>*]:border-b-0">
+        <tbody ref={body} className="[&>tr:last-child>*]:border-b-0">
           {rows.map((row) => (
             <tr
               key={row.id}

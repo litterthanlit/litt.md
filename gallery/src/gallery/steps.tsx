@@ -1,5 +1,7 @@
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
+import { useMaterial } from "@/motion";
+import { CopyMark } from "@/motion/copied";
 import { CopyStatus, useCopy } from "./docs/copy";
 import { SETUP_WORDS, setupCommand } from "./docs/copy-prompt";
 import { materialOf, type Material } from "./look";
@@ -15,12 +17,13 @@ export function toStart() {
 /** A line to paste: the text in the mono, scrolling sideways if it must, and a copy button beside it, never over it. */
 export function Paste({ text, label }: { text: string; label: string }) {
   const [state, copy] = useCopy();
+  const matte = useMaterial() === "matte";
   return (
     <div className="flex min-w-0 items-center gap-2 rounded-surface bg-surface-2 py-2 pr-2 pl-4 shadow-[inset_0_0_0_1px_var(--line)]">
       <pre tabIndex={0} role="group" aria-label={label} className="min-w-0 flex-1 overflow-x-auto py-1 font-mono text-small text-fg focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus">
         <code>{text}</code>
       </pre>
-      <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label={`Copy: ${label}`} onClick={() => copy(text)} />
+      <Button icon={matte ? <CopyMark done={state === "copied"} /> : state === "copied" ? <CheckIcon /> : <CopyIcon />} variant="ghost" size="sm" aria-label={`Copy: ${label}`} onClick={() => copy(text)} />
       <CopyStatus state={state} />
     </div>
   );

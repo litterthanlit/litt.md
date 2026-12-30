@@ -13,7 +13,7 @@ export const meta: PageMeta = {
   summary:
     "One project told as a page: where it sits, the title in two inks, a wide hero image, the facts in a row, the story with its labels in a narrow left column, the series in a carousel, the details in a grid and the next project as one linked card. Every image opens the lightbox on itself and the lightbox runs through them all in page order; the carousel follows it, so closing lands on the right slide. Opening the lightbox is the page's one expressive moment.",
   summaryByWorld: {
-    matte: "One project told as a page, the work first: a large picture, the title with its two lines beside it, the other pictures on an uneven grid, then the story, the facts and the next project in plain type. Every picture opens the lightbox on itself.",
+    matte: "One project told as a page, the work first: a large picture, the title with its sentence under it, the other pictures on an uneven grid, then the story, the facts and the next project in plain type. Every picture opens the lightbox on itself.",
   },
   tiers: ["instant", "responsive", "expressive"],
   block: "case-study",

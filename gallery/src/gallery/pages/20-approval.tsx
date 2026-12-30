@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Approval, type ApprovalAnswer } from "@/components/approval";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { BUILDER } from "../crew-task";
@@ -46,13 +46,33 @@ const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
 };
 
 const RISKY = { command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" };
-/* Matte asks in plain words and says what it may touch in chips. */
+/* Matte asks in plain words and says what it may touch. */
 const RISKY_MATTE = { command: "npm run db:migrate", question: "Update the database?", touches: [{ label: "Production", risk: true }, { label: "Can't be undone" }] };
+
+/** Plays the command once it is allowed. Replace it with how far yours has got. */
+function useCommand(allowed: boolean) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (!allowed) return setProgress(0);
+    const timer = window.setInterval(() => setProgress((p) => Math.min(1, p + 0.05)), 90);
+    return () => window.clearInterval(timer);
+  }, [allowed]);
+  return progress;
+}
 
 function ApprovalDemo() {
   const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
-  const request = useMaterial() === "matte" ? RISKY_MATTE : RISKY;
-  return <Approval request={request} agent={BUILDER} answer={answer} onAnswer={setAnswer} />;
+  const progress = useCommand(answer === "once" || answer === "always");
+  const matte = useMaterial() === "matte";
+  return (
+    <Approval
+      request={matte ? RISKY_MATTE : RISKY}
+      agent={BUILDER}
+      answer={answer}
+      run={matte ? { progress, now: "Updating the database", done: "Database updated" } : undefined}
+      onAnswer={setAnswer}
+    />
+  );
 }
 
 function SafeDemo() {
@@ -76,7 +96,7 @@ export default function ApprovalPage() {
   const matte = useMaterial() === "matte";
   return (
     <Page meta={meta} docs={docs} tile={<ApprovalTile />}>
-      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with the exact command under it. The chips say what a yes may touch, and the red dot marks the risky one. Try Allow once, then Undo." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
+      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with who wants to run which command under it. The yellow triangle marks what a yes puts at risk. Try Allow once: the triangle becomes a disc that fills, then a check, and Undo is there until it is done." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
         <ApprovalDemo />
       </Stage>
       <Stage title="A safe one" code="SafeDemo" caption="Safe commands show who asked without a warning.">

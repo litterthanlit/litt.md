@@ -197,7 +197,7 @@ export function MotionPanel() {
         <ul className="grid gap-2">
           {checks.map((c) => (
             <li key={c.text} className="flex items-start gap-2 text-small">
-              <Tag status={c.ok ? "success" : "warning"}>{c.ok ? "Fits" : "Change"}</Tag>
+              <Tag status={c.ok ? "success" : "warning"} className="in-[[data-material=matte]]:min-w-18">{c.ok ? "Fits" : "Change"}</Tag>
               <span className={"pt-0.5 " + (c.ok ? "text-fg-subtle" : "text-fg-muted")}>{c.text}</span>
             </li>
           ))}

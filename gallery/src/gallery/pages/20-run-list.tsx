@@ -13,6 +13,9 @@ export const meta: PageMeta = {
   summary:
     "An agent's runs for a sidebar or an inbox: a mark, the title in ink and one grey line for each. The run that needs you comes first, its title at the title weight, and says so in a word; a failed run says Failed. A running run has a thin line under its row, and its percent shows when you point at it. Stop or Archive shows on hover or focus, and the open run is lifted. The filter is All or Needs you, with no counts and no times.",
   tiers: ["instant"],
+  movesByWorld: {
+    matte: "A run that comes to need you climbs to the top on the expressive spring, and the others make room. Answered, it goes back to its place. Under reduced motion every row takes its new place at once.",
+  },
   mechanism: "Nothing here moves on its own: a run the agent changes takes its new place at once. Colors fade on the instant tier, and the lifted row and the progress line change without gliding.",
 };
 

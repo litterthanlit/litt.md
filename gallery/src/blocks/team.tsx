@@ -9,11 +9,11 @@
  * one accent fill on the page, and Send invites the one in the dialog. Render it inside your app's shell (the dashboard
  * block's AppShell, for one), and mount the Toaster once near your root.
  *
- * Under Matte it is a page of its own (worlds/matte/team.tsx): the count of people in words over one card of rows that
- * open in place, with the open invites under it. The data, the invite dialog and what removing does are the ones here.
+ * Under Matte it is a page of its own (worlds/matte/team.tsx): one list with no lines, where a role opens a
+ * menu with the address, the roles and Remove. The data, the invite dialog and what removing does are the ones here.
  */
 import { FieldErrorWords } from "@/components/input";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type ComponentType, type FormEvent } from "react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
 import { Meter } from "@/components/chart";
@@ -27,7 +27,7 @@ import { toast } from "@/components/toast";
 import { TokenInput } from "@/components/token-input";
 import { Heading } from "@/components/framed";
 import { byWorld, useMaterial } from "@/motion";
-import { TeamMatteBody } from "@/worlds/matte/team";
+import { InviteFaces, TeamMatteBody } from "@/worlds/matte/team";
 import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
@@ -68,6 +68,9 @@ export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft
   const [emails, setEmails] = useState<string[]>([]);
   const [role, setRole] = useState<Exclude<Role, "owner">>("editor");
   const [error, setError] = useState<string | null>(null);
+  /* Matte shows who is about to come: a face for each address, and one that changes as you type the next. */
+  const [typed, setTyped] = useState("");
+  const Faces = byWorld<ComponentType<{ emails: string[]; typed: string }> | null>(useMaterial(), { press: null, matte: InviteFaces });
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -84,12 +87,13 @@ export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft
           setEmails([]);
           setRole("editor");
           setError(null);
+          setTyped("");
         }
         setOpen(o);
       };
   return (
     <>
-      <Button onClick={() => changeOpen(true)} variant="primary" size={large ? "lg" : "sm"} icon={large ? undefined : <PlusIcon />}>
+      <Button onClick={() => changeOpen(true)} variant="primary" size={large ? "md" : "sm"} icon={large ? undefined : <PlusIcon />}>
         Invite
       </Button>
       <Dialog
@@ -105,13 +109,15 @@ export function InviteDialog({ seatsLeft, onInvite, large = false }: { seatsLeft
       >
         Each one gets an email with a link that joins the studio.
         <form id={formId} noValidate onSubmit={submit} className="grid gap-6">
-          <div className="grid gap-1">
+          <div className="grid gap-1" onInput={(e) => e.target instanceof HTMLInputElement && setTyped(e.target.value)}>
+            {Faces && <Faces emails={emails} typed={typed} />}
             <TokenInput
               id={emailsId}
               label="Email addresses"
               value={emails}
               onValueChange={(next) => {
                 setEmails(next);
+                setTyped("");
                 /* Gone once the list is one that would send. */
                 if (error && next.length && next.length <= seatsLeft) setError(null);
               }}

@@ -1,7 +1,7 @@
 /**
  * Switch, Matte's body: a 42 by 26 track that is the ink when on (a fill, never an outline) and a soft grey (12% ink)
- * when off, with a 20px white thumb held by a hairline ring and a small drop. The thumb crosses 16px on 160ms
- * cubic-bezier(.23,1,.32,1); under a finger it follows one to one. Dark mode takes the thumb
+ * when off, with a 20px white thumb held by a hairline ring and a small drop. The thumb crosses 16px on
+ * Matte's one curve, 400ms, while the colors change in 160ms; under a finger it follows one to one. Dark mode takes the thumb
  * to --matte-on-ink when on, so it stays a mark on the light ink. Drag, keys and the row are the contract's (switch.tsx).
  */
 import * as SwitchPrimitive from "@radix-ui/react-switch";
@@ -18,16 +18,15 @@ const on = "bg-fg forced-colors:bg-[Highlight]";
 
 const thumb =
   "pointer-events-none absolute top-[3px] left-[3px] size-[20px] rounded-pill " +
-  "shadow-[0_0_3px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.1)] " +
-  "transition-[translate,background-color] duration-(--dur-instant) ease-matter motion-reduce:transition-none forced-colors:border";
+  "shadow-[0_0_3px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.1)] forced-colors:border";
 
-export function SwitchMatteBody({ shown, dragging, x, motion, root, className }: SwitchBodyProps) {
+export function SwitchMatteBody({ shown, x, motion, root, className }: SwitchBodyProps) {
   return (
     <SwitchPrimitive.Root {...root} data-body="matte" className={track + " " + (shown ? on : off) + className}>
       <SwitchPrimitive.Thumb
         className={thumb + (shown ? " bg-(--matte-on-ink) forced-colors:bg-[Canvas]" : " bg-(--matte-knob-off) forced-colors:bg-[CanvasText]")}
-        /* Under a finger the thumb follows 1:1; otherwise the classes' 160ms ease carries it. */
-        style={dragging ? { ...motion, translate: `${x} 0` } : { translate: `${x} 0` }}
+        /* The contract's crossing: the responsive tier for the place, the instant one for the color, and 1:1 under a finger. */
+        style={{ ...motion, translate: `${x} 0` }}
       />
     </SwitchPrimitive.Root>
   );

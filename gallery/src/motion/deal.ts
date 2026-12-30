@@ -437,29 +437,41 @@ export function useOverlayMotion(): OverlayMotion {
 }
 
 /**
- * Matte's overlay motion (the reference sheet's: "menus open in 180, panels move in 300"): one ease,
- * cubic-bezier(.23, 1, .32, 1), no spring and no bounce. A menu, a popover or a tooltip scales from MATTE_GROW and fades in 180ms
- * from the side of its trigger; a dialog or a command menu takes 300ms from its opener. Exits take 0.75 of that. Reduced
- * motion shows every state at once. The durations are the calm menu and panel tokens in tokens.css (180 and 300).
+ * Matte's motion: one curve, MATTE_EASE over 400ms (Nick, 2026-12-27), with no bounce. It is away at once and most of the
+ * way there in the first tenth of a second, and the rest is a long soft landing. A menu, a popover or a tooltip scales from
+ * MATTE_GROW and fades from the side of its trigger; a dialog or a command menu does it from its opener. What changes place
+ * takes `move` (useTransition gives a switch's, a tab's or a segment's the same), and a digit or a word that changes where it stands takes `swapIn` and `swapOut`. Exits take 0.75 of the time.
+ * Reduced motion shows every state at once. The durations are the menu and panel tokens in tokens.css, whose tiers are
+ * the same curve.
  */
-export const MATTE_EASE = [0.23, 1, 0.32, 1] as const;
+export const MATTE_EASE = [0.2, 0.8, 0, 1] as const;
+export const MATTE_MS = 400;
 export const MATTE_GROW = 0.97;
 export type CalmMotion = {
   grow: number;
   reduced: boolean;
-  /** Menus, popovers and tooltips: 180ms in, 135ms out. */
+  /** Menus, popovers and tooltips. */
   menuIn: Transition;
   menuOut: Transition;
-  /** Dialogs and the command menu: 300ms in, 225ms out. */
+  /** Dialogs and the command menu. */
   panelIn: Transition;
   panelOut: Transition;
   /** The scrim: it fades with the panel. */
   scrim: Transition;
+  /** A thing that changes place, such as a block that walks to another stack. */
+  move: Transition;
+  /** A digit or a word that changes where it stands. */
+  swapIn: Transition;
+  swapOut: Transition;
+  /** The same, but later by this many ms. With reduced motion nothing waits. */
+  after: (transition: Transition, ms: number) => Transition;
 };
 export function useMatteMotion(): CalmMotion {
   const { reduced } = useMotionDial();
   const tween = (ms: number): Transition => (reduced ? { duration: 0 } : { type: "tween", duration: ms / 1000, ease: [...MATTE_EASE] });
-  return { grow: MATTE_GROW, reduced, menuIn: tween(180), menuOut: tween(135), panelIn: tween(300), panelOut: tween(225), scrim: tween(300) };
+  const come = tween(MATTE_MS);
+  const go = tween(MATTE_MS * 0.75);
+  return { grow: MATTE_GROW, reduced, menuIn: come, menuOut: go, panelIn: come, panelOut: go, scrim: come, move: come, swapIn: come, swapOut: go, after: (transition, ms) => (reduced ? transition : { ...transition, delay: ms / 1000 }) };
 }
 
 /* The last press on something that opens things: where it was and when. */

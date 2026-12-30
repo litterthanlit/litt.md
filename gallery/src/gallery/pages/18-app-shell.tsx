@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Card, CardBody, CardDescription, CardTitle } from "@/components/card";
-import { FolderIcon, SettingsIcon, UserIcon } from "@/components/icons";
+import { FolderIcon, HomeIcon, SettingsIcon, UserIcon } from "@/components/icons";
 import { DatabaseIcon, FileIcon } from "@/components/icons";
 import { Framed } from "@/components/framed";
 import { DeviceProvider } from "@/motion";
@@ -120,8 +120,8 @@ function Frame({ label, className = "", children }: { label: string; className?:
   );
 }
 
-const ICONS: Record<PageName, ReactNode | undefined> = {
-  Overview: undefined,
+const ICONS: Record<PageName, ReactNode> = {
+  Overview: <HomeIcon />,
   Projects: <FolderIcon />,
   Clients: <UserIcon />,
   Settings: <SettingsIcon />,

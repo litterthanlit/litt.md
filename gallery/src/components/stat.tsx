@@ -47,6 +47,7 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { ArrowDownIcon, ArrowUpIcon, MARK_TEXT, StatusDot, type StatusTone } from "@/components/icons";
 import { byWorld, useExit, useFun, useFunValue, useMaterial, useTransition, useTravel } from "@/motion";
+import { QuietNumber } from "@/motion/change";
 import { StatFlatBody } from "@/worlds/flat/stat";
 import { StatDeviceBody } from "@/worlds/device/stat";
 import { StatRackBody } from "@/worlds/rack/stat";
@@ -229,15 +230,30 @@ export type RollingNumberProps = {
 /**
  * A number whose changed digits roll to the new value: up when it rises, down when it falls. Only the characters that
  * differ move, each on the responsive tier: the old one leaves half of the travel token and fades, the new one comes in
- * from the other side, in a cell that clips them. The first render does not roll, and reduced motion changes the digits at
+ * from the other side, in a cell that clips them. Under Matte the digits that differ bend into the next (QuietNumber, motion/change.tsx). The first render does not roll, and reduced motion changes the digits at
  * once. Screen readers get the whole formatted figure as text and a change is not announced: put it in a live region
  * yourself if it should be.
  */
 export function RollingNumber({ value, format, locale = "en-GB", className = "" }: RollingNumberProps) {
+  const Body = byWorld(useMaterial(), { press: RollingDigits, matte: QuietDigits });
+  return <Body value={value} text={new Intl.NumberFormat(locale, format).format(value)} className={className} />;
+}
+
+type DigitsProps = { value: number; text: string; className: string };
+
+/** Matte: every digit is one line, and the ones that differ bend into the next. */
+function QuietDigits({ text, className }: DigitsProps) {
+  return (
+    <span className={"inline-flex tabular-nums " + className}>
+      <QuietNumber value={text} />
+    </span>
+  );
+}
+
+function RollingDigits({ value, text, className }: DigitsProps) {
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
-  const text = new Intl.NumberFormat(locale, format).format(value);
 
   /* Which way the last change went: 1 when it rose, -1 when it fell. Set while rendering, so the new digits and the
      leaving ones both know it in the same render. */

@@ -664,11 +664,11 @@ function Work({ view, stopped, phone, chosen, choose }: { view: View; stopped: b
 /** The question: what it asks, one sentence, the command it will run, and two buttons. */
 function Question({ run, say }: { run: Chat; say: string }) {
   const id = useId();
-  const button = "h-auto! min-h-control-lg w-full px-3! py-2 whitespace-normal! in-[[data-material=plain]]:px-0!";
+  const button = "h-auto! min-h-control-lg in-[[data-material=matte]]:min-h-11! w-full px-3! py-2 whitespace-normal! in-[[data-material=plain]]:px-0!";
   return (
     <div role="group" aria-labelledby={id} tabIndex={-1} data-spot="ask" className="grid gap-5 pt-1 pb-2 outline-none">
       <div className="grid gap-2 wrap-anywhere">
-        <h3 id={id} className="m-0 text-figure font-title! text-fg">
+        <h3 id={id} className="m-0 text-figure in-[[data-material=matte]]:text-[length:1.25rem]! in-[[data-material=matte]]:leading-7! font-title! text-fg">
           {QUESTION}
         </h3>
         <p className="m-0 text-body text-fg-muted">{say}</p>
@@ -1062,7 +1062,6 @@ function Ground({ run, ui, setUi, shown, className, children }: Pick<ScreenProps
 /* ---------------------------------------------------------------- the runs */
 
 const AMBER_DOTS = {
-  tint: "",
   Mark: ({ status }: { status: RunRowStatus }) => (
     <span aria-hidden="true" className={"size-2 shrink-0 rounded-pill " + (status === "needs" ? "bg-data-amber forced-colors:bg-[CanvasText]" : "")} />
   ),
@@ -1077,14 +1076,14 @@ function RunRows({ run, onPick }: { run: Chat; onPick: () => void }) {
     <ul role="list" className="m-0 grid list-none p-0">
       {[halo, ...STUDIO]
         .sort((a, b) => Number(needs(b)) - Number(needs(a)))
-        .map((r, at) => (
+        .map((r) => (
           <li key={r.title}>
             <button
               data-spot={r === halo ? "run" : undefined}
               type="button"
               aria-current={r === halo ? "true" : undefined}
               onClick={onPick}
-              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + RING + (at === 0 && needs(r) ? look.tint : "")}
+              className={"matter-press flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-control py-2 text-start " + RING}
             >
               <look.Mark status={r.status} />
               <span className="grid min-w-0 wrap-anywhere">
@@ -1332,7 +1331,7 @@ function Phone(screen: ScreenProps) {
       {ui.runs && (
         <div className={"min-h-0 flex-1 overflow-y-auto bg-canvas pb-4 in-[[data-material=device],[data-material=matte]]:bg-surface-1 " + SIDE}>
           <div className="flex items-start justify-between gap-3 pt-[max(1.5rem,env(safe-area-inset-top))] pb-3">
-            <h3 className="m-0 min-w-0 pt-1 text-figure font-title! text-fg">{needing([haloRun(run), ...STUDIO])}</h3>
+            <h3 className="m-0 min-w-0 pt-1 text-figure in-[[data-material=matte]]:text-[length:1.25rem]! in-[[data-material=matte]]:leading-7! font-title! text-fg">{needing([haloRun(run), ...STUDIO])}</h3>
             <Button variant="ghost" icon={<XIcon />} aria-label="Close runs" className="-me-[min(0.75rem,12px)]" onClick={closeRuns} />
           </div>
           <RunRows run={run} onPick={closeRuns} />

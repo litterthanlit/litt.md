@@ -35,6 +35,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ComponentProps,
   type CSSProperties, type KeyboardEvent, type MouseEventHandler, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { animate } from "motion/react";
+import { NumberFieldMatteBody } from "@/worlds/matte/number-field";
 import { NumberFieldPlainBody } from "@/worlds/plain/number-field";
 import { byWorld, useFun, useMaterial } from "@/motion";
 import { MinusIcon, PlusIcon, XCircleIcon } from "@/components/icons";
@@ -387,7 +388,7 @@ export function NumberField({
   };
 
   const material = useMaterial();
-  const Body = byWorld(material, { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody, plain: NumberFieldPlainBody });
+  const Body = byWorld(material, { press: PressBody, flat: NumberFieldFlatBody, device: NumberFieldDeviceBody, rack: NumberFieldRackBody, heat: NumberFieldHeatBody, plain: NumberFieldPlainBody, matte: NumberFieldMatteBody });
   const valueText = value === null ? undefined : `${show(value)}${unitText}`;
   const invalid = !!note || !!ariaInvalid;
 

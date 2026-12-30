@@ -1211,7 +1211,7 @@ const COPY = {
   /* The data-color step (v0.11). Each entry is owned by the agent that builds the item; keep the order. */
   avatar: {
     title: "Avatar",
-    description: "A face for a person, a client or a company, in three sizes: a photo, or initials on the tint of one of the five data hues, picked from the name so the same name always gets the same color. A status dot shows only when you say whether they are there, and its word is in the avatar's name. A stack shows three faces and a +N circle, and its label has every name.",
+    description: "A face for a person, a client or a company, in three sizes: a photo, or initials on the tint of one of the five data hues, picked from the name so the same name always gets the same color. In Matte it is a small bright painting made from the name. A status dot shows only when you say whether they are there, and its word is in the avatar's name. A stack shows three faces and a +N circle, and its label has every name.",
     docs: "Import Avatar and AvatarGroup from components/matter/avatar. Pass a name: the initials and the color come from it. Set status (online, away, busy or offline) only when presence matters. Set aria-hidden when the name is written beside the avatar. AvatarGroup shows the first three of the Avatars you pass and counts the rest from total.",
   },
   callout: {
@@ -1493,7 +1493,7 @@ const COPY = {
   /* Screens and blocks (src/gallery/sections.ts). The docs line says where the sample data is, because that is the first thing to change. */
   dashboard: {
     title: "Dashboard block",
-    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. Under Matte it is a quiet page: a card for what didn't go live, this week's deploys as one number over its seven days, and the latest builds. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
+    description: "A deploy dashboard as one screen: an app shell with a full-height sidebar, four number tiles, a chart of deploys per day and a table of recent deploys with its pagination. On a phone the sidebar becomes a top bar and its nav opens in the bottom sheet. Under Depth it is what the studio's agents spend instead: a figure over a chart you brush by hand, the models, the monthly cap and the invoices. Under Matte it is a quiet page: a card for what didn't go live, this week's deploys as one number over a block for each, stacked by day or by project, and the latest builds. The file also exports Growth (twelve weeks of sign-ups, the funnel and retention) and Insights (inbox and build panels in the data colors).",
     docs: "Import Dashboard from components/matter-blocks/dashboard and render it as a whole page; under Depth set data-material=\"flat\" on <html>, render it full-bleed and pass headingAs=\"h1\" and topActions. The sample deploys and the sidebar links sit at the top of the file, and Depth's and Matte's sample data at the top of their own bodies: replace them with your data and your routes. Growth and Insights are exported from the same file and each is a whole view.",
   },
   usage: {
@@ -1543,27 +1543,27 @@ const COPY = {
   },
   projects: {
     title: "Projects block",
-    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the cards, or the rows, with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one card of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
+    description: "A studio's projects as one screen: a title with the count, a toolbar with the status filters, a search, a list or grid switch, then the cards, or the rows, with a row that makes a new project. Every empty case says why and offers the way back. Under Matte it is the count in words over one list of rows with a picture each, search behind an icon, and Select for archiving with Undo.",
     docs: "Import Projects from components/matter-blocks/projects and render it inside your app's shell. The sample projects sit at the top of the file in the list's Project shape; give each one an href to make its row a link. Mount the Toaster once near your root: Matte's archive is undone from it. Pass pictures, or give a project an image, to show a picture on Matte's rows in place of the drawn cover.",
   },
   settings: {
     title: "Settings block",
-    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog. Under Matte it has no form and no Save: rows on white cards that save as they change, with Name and Email edited in their own row.",
+    description: "An account's settings as one screen: the profile, the notifications and the appearance, Save and Cancel, and deleting the studio apart, behind a dialog that asks for its name. A failed save lists what to fix on top and takes focus, and a good one says so in the same place. Under Depth it is rows instead: grey section labels, the name of each setting in ink with its switch at the end, and Change and Delete that appear on hover or focus and open a dialog. Under Matte it has no form and no Save: names and values that save as they change, with Name and Email typed where they stand.",
     docs: "Import Settings from components/matter-blocks/settings and render it inside your app's shell, with the Toaster mounted once near your root. The saved values sit at the top of the file, and useSave stands in for your request. Under Matte, the save in bodies/settings.matte is where each change goes.",
   },
   team: {
     title: "Team block",
-    description: "A studio's people as one screen: the seats as a meter, and a table with each person's role to change in place, open invites, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses, and a removal is undone from its toast. Under Matte it is the count of people in words over one card of rows that open in place, with the open invites under it.",
+    description: "A studio's people as one screen: the seats as a meter, and a table with each person's role to change in place, open invites, when they were last active and a menu of actions. Invite opens a dialog that takes several addresses, and a removal is undone from its toast. Under Matte it is one list with no lines: each role opens a menu with the address, the roles and Remove, and an invite is a row like the rest.",
     docs: "Import Team from components/matter-blocks/team and render it inside your app's shell, with the Toaster mounted once near your root. The members and the seat count sit at the top of the file; setRole, remove and invite are where your requests go. Matte's body brings its own Send again and Sent: point that at your request too.",
   },
   activity: {
     title: "Activity block",
-    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is Today as the heading, a quiet Everything menu for the filter, plain sentences on a white page with lines between the rows, See why on a failed deploy, and the time shown on the row you point at or focus, and always on touch.",
+    description: "A studio's activity as one feed: a filter by kind, then the events grouped by day, each one sentence with who and what in the foreground and the time in the mono. A deploy says how it ended in a tag, and Show earlier adds the day before below. Under Matte it is plain sentences on a white page with no lines, a quiet Everything menu for the filter, why a deploy failed with its log under See log, and the time shown on the row you point at or focus, and always on touch.",
     docs: "Import Activity from components/matter-blocks/activity and render it inside your app's shell. The sample days sit at the top of the file, newest first; Show earlier is where your next page loads.",
   },
   deployment: {
     title: "Deployment block",
-    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place. Under Matte the title is the news (Halo site is live, or didn't go live and why), with one thin line while it builds and one button that is Cancel, then Visit site or Try again.",
+    description: "Where one deploy is, as one small object: the project and its commit, the step names as the progress (past in ink, the current at weight, the rest grey, no bars), the state in one word beside its mark (Building, Failed, Ready), Logs as a ghost button that opens the build log and Cancel as a secondary one. When it is live, Redeploy and Visit site take Cancel's place. Under Matte the project has its state beside it as a mark and a word, with one low bar while it builds and one button that is Cancel, then Visit site or Try again.",
     docs: "Import Deployment from components/matter-blocks/deployment and render it inside your app's shell. The deploy, its steps and the build script sit at the top of the file; replace useBuild with your build's stream, and point visit at your site.",
   },
   "sign-in": {
@@ -1777,7 +1777,7 @@ function build(demos = []) {
     if (!m) fail(`${rel(f)}: a body is src/worlds/<world>/<part>.tsx`);
     if (!stems.includes(m[2]) && !blockNames.includes(m[2])) fail(`${rel(f)}: no component or block "${m[2]}" for this body to belong to`);
   }
-  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts", "light.tsx"].map((f) => path.join(motionDir, f));
+  const motionFiles = ["index.tsx", "spring.ts", "tokens.ts", "rules.ts", "device.ts", "drag.ts", "deal.ts", "hand.ts", "fun.tsx", "sound.ts", "words.ts", "light.tsx", "change.tsx", "line.ts", "copied.tsx"].map((f) => path.join(motionDir, f));
   for (const f of motionFiles) if (!fs.existsSync(f)) fail(`${rel(f)} is missing`);
   // A block is named after the page that shows it, so its name finds that page, and never after a component.
   const blockFiles = blockNames.map((b) => path.join(blocksDir, `${b}.tsx`));

@@ -7,6 +7,8 @@
  *   Esc denies while the question waits; answering ends the shortcut.
  * - Answering swaps only the action row for the outcome and Undo in the same grid cell, so nothing below moves. The
  *   question stays, muted, so the card still says what was decided. Undo takes focus after a local decision.
+ * - Pass `run` to follow the command after a yes. Matte's title then says what is happening and what happened, its mark
+ *   fills and turns into a check, and Undo leaves once it is done. The other worlds announce the end and look the same.
  * - The caller owns the answer: pass `answer` and handle `onAnswer`, which gets null from Undo.
  * - Press, here: a recessed tray (--tray, --tray-shade) holds the question in a cut-in field (--cut, --cut-shade) and the
  *   keys under it are the world's Buttons, which sink --press-depth. Depth, worlds/flat/approval.tsx: the same card on one
@@ -32,8 +34,8 @@ export type ApprovalAnswer = "deny" | "always" | "once";
 export type ApprovalProps = {
   /**
    * The command, optional location, risk and question. Use {command} in a custom question. Matte keeps a question without
-   * it as the title, with the command on its own line, and draws `touches` as small chips: up to three short words on
-   * what saying yes may touch, the risky one marked with `risk` ("Production", "Can't be undone").
+   * it as the title, with the command in a sentence under it, and says `touches`: up to three short words on what saying
+   * yes may touch, the one marked with `risk` beside a yellow triangle ("Production", "Can't be undone").
    */
   request: {
     command: string;
@@ -46,6 +48,11 @@ export type ApprovalProps = {
   agent: CrewAgent;
   /** The answer given, or null while it waits. */
   answer: ApprovalAnswer | null;
+  /**
+   * How the allowed command is going: `progress` from 0 to 1, and the title while it runs ("Updating the database") and
+   * once it has ("Database updated"). Matte draws it, and takes Undo away at 1. Leave it out when you can't tell.
+   */
+  run?: { progress: number; now: string; done: string };
   /** Called with the answer, and with null by Undo. */
   onAnswer?: (answer: ApprovalAnswer | null) => void;
   /** Extra classes on the card. */
@@ -73,6 +80,8 @@ export type ApprovalBodyProps = {
   answer: ApprovalAnswer | null;
   /** The decided outcome in words ("Allowed once"); a placeholder while waiting. */
   outcome: string;
+  /** How the allowed command is going, once there is a yes. */
+  run: ApprovalProps["run"];
   /** Goes on Allow once while it waits. */
   allowRef: Ref<HTMLButtonElement> | null;
   /** Goes on Undo once answered, so Undo takes focus. */
@@ -86,7 +95,7 @@ export type ApprovalBodyProps = {
 const OUTCOME: Record<ApprovalAnswer, string> = { once: "Allowed once", always: "Always allowed", deny: "Denied" };
 
 /** An agent asking before it runs a command. The caller owns the answer. */
-export function Approval({ request: { command, where, risk, question, touches }, agent, answer, onAnswer, className = "" }: ApprovalProps) {
+export function Approval({ request: { command, where, risk, question, touches }, agent, answer, run, onAnswer, className = "" }: ApprovalProps) {
   const Body = byWorld(useMaterial(), { press: ApprovalPressBody, flat: ApprovalFlatBody, matte: ApprovalMatteBody });
   const riskId = useId();
   const focusTarget = useRef<HTMLButtonElement>(null);
@@ -98,6 +107,14 @@ export function Approval({ request: { command, where, risk, question, touches },
     pending.current = false;
     focusTarget.current?.focus({ preventScroll: true });
   }, [answer]);
+
+  /* Matte takes Undo away once the command has run, so a keyboard that was on it lands on the card. */
+  const going = answer && answer !== "deny" ? run : undefined;
+  const ran = !!going && going.progress >= 1;
+  useLayoutEffect(() => {
+    const undo = focusTarget.current;
+    if (ran && undo && document.activeElement === undo && undo.closest("[data-settled]")) undo.closest<HTMLElement>("[role=group]")?.focus({ preventScroll: true });
+  }, [ran]);
 
   function decide(next: ApprovalAnswer | null) {
     pending.current = true;
@@ -136,11 +153,12 @@ export function Approval({ request: { command, where, risk, question, touches },
       touches={touches?.slice(0, 3) ?? []}
       answer={answer}
       outcome={OUTCOME[answer ?? "always"]}
+      run={going}
       allowRef={answer ? null : focusTarget}
       undoRef={answer ? focusTarget : null}
       decide={decide}
       onKeyDown={onKeyDown}
-      status={<span role="status" className="sr-only">{answer ? `${OUTCOME[answer]} · ${command}` : ""}</span>}
+      status={<span role="status" className="sr-only">{answer ? (ran ? going.done : `${OUTCOME[answer]} · ${command}`) : ""}</span>}
     />
   );
 }

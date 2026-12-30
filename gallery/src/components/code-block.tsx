@@ -32,7 +32,7 @@
  * - Focus: the scroller and the Copy button both draw the 2px focus ring inside themselves, so an outer ring never runs
  *   past the well's edge.
  * - Forced colors: the well takes a real border, since its grey fill is dropped.
- * - Motion: none. The copy icon swaps at once.
+ * - Motion: none. The copy icon swaps at once. In Matte the copy mark becomes the check in one line (motion/copied.tsx).
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type CSSProperties } from "react";
 import { highlight } from "sugar-high";
@@ -40,6 +40,7 @@ import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Tooltip } from "@/components/tooltip";
 import { byWorld, useDevice, useMaterial } from "@/motion";
+import { CopyMark } from "@/motion/copied";
 import { CodeBlockMatteLines } from "@/worlds/matte/code-block";
 
 export type CodeBlockProps = {
@@ -261,7 +262,7 @@ export function CodeBlock({
         >
           <Tooltip content={state === "copied" ? "Copied" : "Copy"}>
             <Button
-              icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
+              icon={material === "matte" ? <CopyMark done={state === "copied"} /> : state === "copied" ? <CheckIcon /> : <CopyIcon />}
               variant="ghost"
               size="sm"
               aria-label={label || filename ? `Copy ${name}` : "Copy code"}

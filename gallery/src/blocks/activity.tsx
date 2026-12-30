@@ -9,8 +9,8 @@
  * with nothing in it says so. Nothing in the view is accent filled, and nothing moves on its own. Render it inside
  * your app's shell (the dashboard block's AppShell, for one).
  *
- * Matte draws it another way from the same feed (worlds/matte/activity.tsx): Today as the heading, a quiet menu for the
- * filter, plain sentences on a white page with lines between them, and the time on the row in hand.
+ * Matte draws it another way from the same feed (worlds/matte/activity.tsx): a quiet menu for the filter, plain
+ * sentences on a white page with no lines between them, and the time on the row in hand.
  */
 import { useId, useState } from "react";
 import { Avatar } from "@/components/avatar";
@@ -36,7 +36,7 @@ export type ActivityEvent = {
   what: string;
   /** The same news as the rest of one plain sentence after a first name, as Matte says it: "put Halo site live". */
   plain: string;
-  /** Why a deploy failed, in a sentence, and the line of its log that shows it. Matte opens them under See why. */
+  /** Why a deploy failed, in a sentence, and the line of its log that shows it. Matte shows the reason, and the line under See log. */
   why?: { reason: string; log: string };
   /** More about it, on a second line: a comment's words, a branch. */
   detail?: string;

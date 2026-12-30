@@ -56,7 +56,7 @@ import { byWorld, useFun, useDevice, useMaterial, useMotionDial, useTransition }
 import { ButtonFlatBody, CopyButtonFlatBody } from "@/worlds/flat/button";
 import { ButtonDeviceBody, CopyButtonDeviceBody } from "@/worlds/device/button";
 import { ButtonPlainBody } from "@/worlds/plain/button";
-import { ButtonMatteBody } from "@/worlds/matte/button";
+import { ButtonMatteBody, CopyButtonMatteBody } from "@/worlds/matte/button";
 import { ButtonRackBody } from "@/worlds/rack/button";
 import { ButtonHeatBody } from "@/worlds/heat/button";
 import { CopyIcon } from "./icons";
@@ -315,10 +315,11 @@ export function Spinner({
  * Copy button: a key that copies a command, and the line that shows it (proposals/device-studies.md, Copy button; the
  * Flat studies, Copy button). In Device and Flat (components.md, "Copy button").
  *
- * - One contract, two bodies: this file is the contract (the clipboard, the state, the hold and the status) and
+ * - One contract, a body for each world that needs one: this file is the contract (the clipboard, the state, the hold and the status) and
  *   Device's Silver body (CopyButtonPressBody, below, the default). the Flat body (worlds/flat/button.tsx) is Flat's: the command in a white
  *   pill and an ink circle that copies it, the line swapping to "Copied to clipboard" (byWorld). Device's,
  *   the Device body (worlds/device/button.tsx) draws this body on its Silver finish and a white field with a blue key on Screen.
+ *   Matte's (worlds/matte/button.tsx) is a white sheet, and the key's mark and word become a check and Copied in one line.
  *
  * - Anatomy: a key (2.9em square: its face --block, its skirt and rim --key-lift) beside a well (--field,
  *   --field-ink, --field-shade) that shows the command in the mono, after a prompt in --field-ink-subtle. The key is
@@ -644,7 +645,7 @@ export function CopyButton({ text, label = "Copy command", command, rehearse, cl
     latestCopied.current(false);
   }, [rehearse]);
 
-  const Body = byWorld(useMaterial(), { press: CopyButtonPressBody, flat: CopyButtonFlatBody, device: CopyButtonDeviceBody, rack: CopyButtonPressBody, heat: CopyButtonPressBody, plain: CopyButtonPressBody, matte: CopyButtonPressBody });
+  const Body = byWorld(useMaterial(), { press: CopyButtonPressBody, flat: CopyButtonFlatBody, device: CopyButtonDeviceBody, rack: CopyButtonPressBody, heat: CopyButtonPressBody, plain: CopyButtonPressBody, matte: CopyButtonMatteBody });
   return (
     <>
       <Body label={label} shown={command ?? text} state={state} onPress={press} className={className} />

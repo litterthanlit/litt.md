@@ -14,7 +14,7 @@
  * happens. Delete asks for the studio's name too.
  *
  * Under Matte it is a page of its own (worlds/matte/settings.tsx): no form and no Save, each change is saved as it is
- * made, and Name and Email are edited in their own row. The data and the delete dialog are the ones here.
+ * made, and Name and Email are typed where they stand. The data and the delete dialog are the ones here.
  */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode, type FocusEvent } from "react";
 import { Button } from "@/components/button";

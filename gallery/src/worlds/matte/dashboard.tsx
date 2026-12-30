@@ -4,33 +4,44 @@
  * - The card that needs you is there only while something is wrong. "See why" opens the reason where it stands and
  *   becomes "Try again"; while the build runs its row says Building, and once it is live the card goes, focus moves to
  *   "Latest" and the news is said once.
- * - One number: this week's deploys over its seven days. Point at a day, arrow to it or touch it and its count takes the
- *   big figure's place. The figure, the words under it and the bars are all counted from WEEK.
- * - Latest: rows on the ground, a hairline between them.
+ * - One number: this week's deploys, over one block for each of them, in its project's color. By day and By project stand
+ *   the same blocks in other places, so they walk there and none comes or goes. Point at a day or a project, arrow to it or
+ *   touch it: its count takes the figure's place and the other blocks step back. All of it is counted from PROJECTS.
+ * - Latest: rows on the ground, with space between them and no lines.
  *
- * Nothing animates. Replace the data at the top with yours.
+ * The blocks are the one thing that moves (`move`, motion/deal.ts); after a key, and with reduced motion, they are there at
+ * once. Replace the data at the top with yours.
  */
 import type { DashboardProps } from "@/blocks/dashboard";
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { motion } from "motion/react";
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
 import { Button } from "@/components/button";
 import { Heading } from "@/components/framed";
-import { ArrowDownIcon, ArrowUpIcon, StatusDot, type StatusTone } from "@/components/icons";
+import { Segmented } from "@/components/segmented";
+import { Tag } from "@/components/tag";
+import { ArrowDownIcon, ArrowUpIcon, type StatusTone } from "@/components/icons";
+import { AT_ONCE, lastInput } from "@/motion";
+import { QuietNumber } from "@/motion/change";
+import { useMatteMotion } from "@/motion/deal";
 
-/** The last seven days' deploys, oldest first. The last one is today. */
-const WEEK = [
-  { day: "Friday", short: "Fri", deploys: 9 },
-  { day: "Saturday", short: "Sat", deploys: 3 },
-  { day: "Sunday", short: "Sun", deploys: 1 },
-  { day: "Monday", short: "Mon", deploys: 6 },
-  { day: "Tuesday", short: "Tue", deploys: 8 },
-  { day: "Wednesday", short: "Wed", deploys: 7 },
-  { day: "Thursday", short: "Thu", deploys: 4 },
+/** The last seven days, oldest first. The last one is today. */
+const DAYS = [["Friday", "Fri"], ["Saturday", "Sat"], ["Sunday", "Sun"], ["Monday", "Mon"], ["Tuesday", "Tue"], ["Wednesday", "Wed"], ["Thursday", "Thu"]] as const;
+const TODAY = DAYS.length - 1;
+
+type Project = { id: string; name: string; fill: string; days: number[] };
+
+/** This week's deploys by project, most first: its color, and how many on each of the seven days. */
+const PROJECTS: Project[] = [
+  { id: "halo", name: "Halo site", fill: "bg-data-sky", days: [4, 1, 0, 2, 3, 2, 2] },
+  { id: "northwind", name: "Northwind", fill: "bg-data-violet", days: [3, 0, 0, 2, 3, 2, 1] },
+  { id: "atlas", name: "Atlas portfolio", fill: "bg-data-bubblegum", days: [1, 2, 1, 1, 1, 2, 0] },
+  { id: "lumen", name: "Lumen docs", fill: "bg-data-amber", days: [1, 0, 0, 1, 1, 1, 1] },
 ];
 const LAST_WEEK = 34;
 
 /** The build that failed, and the line of its log that says why. */
-const FAILED = { project: "Lumen docs", reason: "The image host didn't answer.", log: "install.png timed out after 10s" };
+const FAILED = { id: "lumen", project: "Lumen docs", reason: "The image host didn't answer.", log: "install.png timed out after 10s" };
 
 const LATEST = [
   { project: "Halo site", state: "Live", when: "2 minutes ago" },
@@ -81,8 +92,8 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
     if (fix === "live" && moveFocus.current) latest.current?.focus();
   }, [fix]);
 
-  /* The second try, once live, is one more deploy today. */
-  const week = fix === "live" ? WEEK.map((d, i) => (i === WEEK.length - 1 ? { ...d, deploys: d.deploys + 1 } : d)) : WEEK;
+  /* The second try, once live, is one more deploy of its project. */
+  const projects = fix === "live" ? PROJECTS.map((p) => (p.id === FAILED.id ? { ...p, days: p.days.map((n, day) => (day === TODAY ? n + 1 : n)) } : p)) : PROJECTS;
   const rows = fix === "building" || fix === "live" ? [{ project: FAILED.project, state: fix === "live" ? "Live" : "Building", when: "just now" }, ...LATEST] : LATEST;
 
   const press = () => {
@@ -150,7 +161,7 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
           </div>
         )}
 
-        <Week label={label} week={week} />
+        <Deploys label={label} projects={projects} />
 
         <div className="min-w-0 px-2 pt-2 @min-[28rem]:px-6 @min-[28rem]:pt-4 @min-[36rem]:px-8">
           <Heading level={2} className="pb-2 text-small font-normal text-fg-muted">
@@ -160,11 +171,11 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
           </Heading>
           <ul aria-label={`${label} latest`}>
             {rows.map((r) => (
-              <li key={r.project} className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-line py-4 first:border-t-0">
+              <li key={r.project} className="flex flex-wrap items-center justify-between gap-x-4 @max-[28rem]:flex-col @max-[28rem]:items-start py-2.5">
                 <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{r.project}</span>
-                <span className="flex items-center gap-2 text-small text-fg-muted">
-                  <StatusDot tone={DOT[r.state] ?? "neutral"} />
-                  {r.state}, {r.when}
+                <span className="flex flex-wrap items-center gap-x-5 gap-y-1 text-small text-fg-muted">
+                  {r.when}
+                  <Tag status={DOT[r.state] ?? "neutral"} className="min-w-20">{r.state}</Tag>
                 </span>
               </li>
             ))}
@@ -175,137 +186,229 @@ export function DashboardMatteBody({ label = "Studio", viewportHeight, className
   );
 }
 
-/** The week's card: the big figure, what it counts, and a button for each day. */
-function Week({ label, week }: { label: string; week: typeof WEEK }) {
-  const today = week.length - 1;
-  const total = week.reduce((sum, d) => sum + d.deploys, 0);
-  const most = Math.max(1, ...week.map((d) => d.deploys));
-  /* The day being looked at, or null for the whole week. */
-  const [day, setDay] = useState<number | null>(null);
-  const [stop, setStop] = useState(today);
+type By = "day" | "project";
+type Block = { id: string; fill: string; project: number; day: number; up: number; along: number };
+
+/** One block for each deploy: which project and day it is, and its place in each of the two stacks. */
+function blocksOf(projects: Project[]): Block[] {
+  const inDay = DAYS.map(() => 0);
+  return projects.flatMap((p, project) => {
+    let along = 0;
+    return p.days.flatMap((n, day) => Array.from({ length: n }, (_, k) => ({ id: `${p.id}-${day}-${k}`, fill: p.fill, project, day, up: inDay[day]!++, along: along++ })));
+  });
+}
+const most = (counts: number[]) => Math.max(1, ...counts);
+
+/** A block's height, the gap to the next and its widest, in px. A row's name stands NAME above its blocks. */
+const BLOCK = 16;
+const GAP = 3;
+const WIDEST = 40;
+const NAME = 6;
+const CORNER = 4;
+const BETWEEN = 16;
+
+/** The week's card: the big figure, what it counts, and its blocks by day or by project. */
+function Deploys({ label, projects }: { label: string; projects: Project[] }) {
+  const { move, menuIn, after } = useMatteMotion();
+  const [by, setBy] = useState<By>("day");
+  /* The day or project being looked at, or null for the whole week. */
+  const [on, setOn] = useState<number | null>(null);
+  const [stop, setStop] = useState(TODAY);
+  /* The room the blocks have, and how tall a line of small text is, so the drawing follows the reader's text size. */
+  const [room, setRoom] = useState({ width: 0, line: 18 });
+  const [still, setStill] = useState(true);
   const group = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const when = (i: number) => (i === today ? "today" : `on ${week[i]!.day}`);
-  const count = day === null ? total : week[day]!.deploys;
-  const words = `${deploys(count)} ${day === null ? "this week" : when(day)}`;
-
-  /* The day wearing the keyboard's ring keeps its count when a pointer passes over the others. */
-  const ringed = () => {
-    const i = buttons.current.findIndex((b) => b?.matches(":focus-visible"));
-    return i < 0 ? null : i;
-  };
+  useLayoutEffect(() => {
+    const box = group.current!;
+    const measure = () => {
+      setStill(true); // a card that is resized does not walk
+      setRoom({ width: box.clientWidth, line: line.current!.offsetHeight });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    watch.observe(line.current!);
+    return () => watch.disconnect();
+  }, []);
 
   /* A finger leaves its day up until it touches somewhere else. */
   useEffect(() => {
-    if (day === null) return;
+    if (on === null) return;
     const away = (e: PointerEvent) => {
-      if (!group.current?.contains(e.target as Node)) setDay(null);
+      if (!group.current?.contains(e.target as Node)) setOn(null);
     };
     document.addEventListener("pointerdown", away, true);
     return () => document.removeEventListener("pointerdown", away, true);
-  }, [day]);
+  }, [on]);
 
-  /* A finger scrubs across the days: the pointer stays with the button first touched, so ask what is under it. */
+  const blocks = blocksOf(projects);
+  const perDay = DAYS.map((_, day) => blocks.filter((b) => b.day === day).length);
+  const perProject = projects.map((_, project) => blocks.filter((b) => b.project === project).length);
+  const counts = by === "day" ? perDay : perProject;
+  const total = blocks.length;
+  const count = on === null ? total : counts[on]!;
+  const when = (day: number) => (day === TODAY ? "today" : `on ${DAYS[day]![0]}`);
+  const words = `${deploys(count)} ${on === null ? "this week" : by === "day" ? when(on) : `of ${projects[on]!.name}`}`;
+
+  /* Both ways take the taller one's height, so nothing under the card moves when they change. */
+  const column = room.width / DAYS.length;
+  const width = Math.min(WIDEST, room.width / most(perProject) - GAP);
+  const row = room.line + NAME + BLOCK + BETWEEN;
+  const tall = Math.max(most(perDay) * (BLOCK + GAP) + 12 + room.line, projects.length * row - BETWEEN);
+  const place = (b: Block) =>
+    by === "day"
+      ? { x: b.day * column + (column - width) / 2, y: tall - room.line - 12 - BLOCK - b.up * (BLOCK + GAP) }
+      : { x: b.along * (width + GAP), y: b.project * row + room.line + NAME };
+  /* Seven names side by side need about two and a half lines' width each. With less they are one letter. */
+  const short = column < room.line * 2.1;
+
+  const change = (next: By) => {
+    setOn(null);
+    setStop(next === "day" ? TODAY : 0);
+    setStill(lastInput() === "keyboard");
+    setBy(next);
+  };
+  /* The one wearing the keyboard's ring keeps its count when a pointer passes over the others. */
+  const ringed = () => {
+    const at = buttons.current.findIndex((b) => b?.matches(":focus-visible"));
+    return at < 0 ? null : at;
+  };
+  /* A finger scrubs: the pointer stays with the button first touched, so ask what is under it. */
   const scrub = (e: ReactPointerEvent) => {
     if (e.pointerType !== "touch" || !e.buttons) return;
-    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-day]");
-    if (under && group.current?.contains(under)) setDay(Number(under.dataset.day));
+    const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-at]");
+    if (under && group.current?.contains(under)) setOn(Number(under.dataset.at));
   };
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (e: KeyboardEvent) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === "Escape") return setDay(null);
-    const at = buttons.current.findIndex((b) => b === document.activeElement);
-    const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight";
-    const back = forward === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
-    const to = e.key === forward || e.key === "ArrowDown" ? at + 1 : e.key === back || e.key === "ArrowUp" ? at - 1 : e.key === "Home" ? 0 : e.key === "End" ? today : null;
-    if (at < 0 || to === null) return;
+    if (e.key === "Escape" && on !== null) {
+      e.stopPropagation();
+      return setOn(null);
+    }
+    const at = buttons.current.findIndex((b) => b && b === document.activeElement);
+    const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: counts.length - 1 }[e.key];
+    if (at < 0 || to === undefined) return;
     e.preventDefault();
-    buttons.current[Math.max(0, Math.min(today, to))]?.focus();
+    buttons.current[Math.max(0, Math.min(counts.length - 1, to))]?.focus();
   };
 
   return (
-    <div className="matter-paper rounded-surface">
-      <div className="grid grid-cols-1 gap-8 p-6 @min-[36rem]:p-8 @min-[48rem]:grid-cols-[17rem_minmax(0,1fr)] @min-[48rem]:gap-12">
-        <p className="flex min-w-0 flex-col justify-between gap-3">
-          <span className="text-figure-lg text-[length:min(5rem,40cqi)]! leading-none! tracking-[-0.04em]! tabular-nums text-fg @min-[48rem]:text-[length:6.5rem]!">{count}</span>
-          <span className="grid gap-1">
-            {/* The longest wording is laid out unseen, so the days hold still while the words change. */}
-            <span className="grid text-h3 text-fg *:[grid-area:1/1]">
-              <span>{words}</span>
-              <span aria-hidden="true" className="invisible">deploys on Wednesday</span>
+    <div className="matter-paper @container rounded-surface">
+      <div className="grid grid-cols-1 gap-8 p-6 @min-[36rem]:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-5">
+          <p className="grid min-w-0 gap-1">
+            <span className="text-figure-lg text-[length:var(--matte-figure-lg-size)]! leading-[1.1]! tabular-nums text-fg">
+              <QuietNumber value={String(count)} />
             </span>
+            <span className="text-body text-fg [overflow-wrap:anywhere]">{words}</span>
             {/* More deploys is the good way here. */}
-            <span className={"flex items-center gap-1.5 text-body text-fg-muted " + (day === null ? "" : "invisible")}>
+            <span className={"flex items-center gap-1.5 text-small text-fg-muted " + (on === null ? "" : "invisible")}>
               {total > LAST_WEEK ? <ArrowUpIcon size={14} aria-hidden="true" className="shrink-0 text-success-mark" /> : total < LAST_WEEK ? <ArrowDownIcon size={14} aria-hidden="true" className="shrink-0 text-danger-mark" /> : null}
               {against(total, LAST_WEEK)}
             </span>
-          </span>
-        </p>
+          </p>
+          <Segmented
+            label="Group the deploys"
+            value={by}
+            onValueChange={change}
+            options={[
+              { value: "day", label: "By day" },
+              { value: "project", label: "By project" },
+            ]}
+          />
+        </div>
 
-        <div className="@container min-w-0">
+        <div className="relative">
+          <span ref={line} aria-hidden="true" className="invisible absolute text-small">Fri</span>
           <div
             ref={group}
             role="group"
-            aria-label={`${label} deploys by day`}
+            aria-label={`${label} deploys by ${by}`}
             onKeyDown={onKeyDown}
-            /* Pressing another day moves focus there: that day is already up. */
+            /* Pressing another one moves focus there: that one is already up. */
             onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setDay(null);
+              if (!e.currentTarget.contains(e.relatedTarget)) setOn(null);
             }}
             onPointerMove={scrub}
             onPointerLeave={(e) => {
-              if (e.pointerType !== "touch") setDay(ringed());
+              if (e.pointerType !== "touch") setOn(ringed());
             }}
-            className="-mx-1.5 flex h-[9.5rem] @max-[18rem]:-mx-0.5 touch-pan-y select-none @max-[14rem]:h-auto @max-[14rem]:flex-col @min-[28rem]:h-[17.5rem]"
+            className={"grid touch-pan-y select-none " + (by === "day" ? "grid-cols-7" : "grid-cols-1")}
+            style={{ height: tall, rowGap: by === "day" ? 0 : BETWEEN }}
           >
-            {week.map((d, i) => (
+            {counts.map((n, i) => (
               <button
-                key={d.day}
+                key={by + i}
                 ref={(el) => {
                   buttons.current[i] = el;
                 }}
                 type="button"
-                data-day={i}
-                tabIndex={i === stop ? 0 : -1}
-                aria-label={`${d.deploys} ${deploys(d.deploys)} ${when(i)}`}
+                data-at={i}
+                tabIndex={i === Math.min(stop, counts.length - 1) ? 0 : -1}
+                aria-label={`${n} ${deploys(n)} ${by === "day" ? when(i) : `of ${projects[i]!.name}`}`}
                 onPointerEnter={(e) => {
-                  if (e.pointerType !== "touch") setDay(i);
+                  if (e.pointerType !== "touch") setOn(i);
                 }}
                 onPointerDown={(e) => {
-                  if (e.pointerType === "touch") setDay((was) => (was === i ? null : i));
+                  if (e.pointerType === "touch") setOn((was) => (was === i ? null : i));
                 }}
                 onFocus={(e) => {
                   setStop(i);
-                  if (e.currentTarget.matches(":focus-visible")) setDay(i);
+                  if (e.currentTarget.matches(":focus-visible")) setOn(i);
                 }}
-                className="group flex min-w-0 flex-1 flex-col items-center gap-3 rounded-control px-1.5 @max-[18rem]:px-0.5 [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus @max-[14rem]:flex-row @max-[14rem]:py-1 @max-[14rem]:pointer-coarse:min-h-control-md"
+                className={
+                  "flex min-w-0 rounded-control text-small [-webkit-tap-highlight-color:transparent] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+                  (by === "day" ? "items-end justify-center" : "items-start justify-between gap-3") +
+                  (on === i || (by === "day" && i === TODAY) ? " text-fg" : " text-fg-muted")
+                }
               >
-                <span aria-hidden="true" className="flex w-full flex-1 items-end justify-center @max-[14rem]:order-2 @max-[14rem]:justify-start">
-                  <span
-                    style={{ "--share": `${(d.deploys / most) * 100}%` } as CSSProperties}
-                    className={
-                      "block h-(--share) w-full max-w-14 rounded-control @max-[14rem]:h-3 @max-[14rem]:w-(--share) @max-[14rem]:max-w-none forced-colors:border forced-colors:border-[CanvasText] " +
-                      (i === today
-                        ? "bg-fg forced-colors:bg-[CanvasText]"
-                        : day === i
-                          ? "bg-[color-mix(in_oklab,var(--fg)_32%,transparent)] forced-colors:bg-[Highlight]"
-                          : "bg-[color-mix(in_oklab,var(--fg)_13%,transparent)] forced-colors:bg-[Canvas]")
-                    }
-                  />
-                </span>
-                <span
-                  aria-hidden="true"
-                  className={"whitespace-nowrap text-small @max-[14rem]:order-1 @max-[14rem]:w-[3.5em] @max-[14rem]:shrink-0 @max-[14rem]:text-start " + (i === today || day === i ? "text-fg" : "text-fg-muted")}
-                >
-                  {i === today ? "Today" : d.short}
-                </span>
+                <span aria-hidden="true" className="whitespace-nowrap">{by === "project" ? projects[i]!.name : ((name) => (short ? name[0] : name))(i === TODAY ? "Today" : DAYS[i]![1])}</span>
+                {by === "project" && (
+                  <span aria-hidden="true" className="tabular-nums">
+                    <QuietNumber value={String(n)} />
+                  </span>
+                )}
               </button>
             ))}
           </div>
+          {room.width > 0 && (
+            /* Clipped, or the browser still counts where the blocks stood before the card got narrower, and the page scrolls. */
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-clip">
+              {blocks.map((b, n) => {
+                const off = on !== null && (by === "day" ? b.day : b.project) !== on;
+                const walk = still ? AT_ONCE : after(move, n * STAGGER);
+                const go = { ...walk, opacity: menuIn };
+                return (
+                  <motion.span
+                    key={b.id}
+                    initial={{ ...place(b), opacity: 0 }}
+                    animate={{ ...place(b), opacity: off ? 0.25 : 1 }}
+                    transition={go}
+                    style={{ width, height: BLOCK, borderRadius: CORNER }}
+                    className={"absolute top-0 left-0 forced-colors:border " + b.fill}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
+
+        {/* By project each row says its own name. The list keeps its room, so the card keeps its height. */}
+        <ul className={"-mt-2 flex flex-wrap gap-x-5 gap-y-1 text-small text-fg-muted " + (by === "project" ? "invisible" : "")}>
+          {projects.map((p) => (
+            <li key={p.id} className="flex items-center gap-2">
+              <span aria-hidden="true" className={"size-2.5 forced-colors:border " + p.fill} style={{ borderRadius: CORNER - 1 }} />
+              {p.name}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 }
+
+/** In ms: the pause between two blocks setting out. */
+const STAGGER = 4;

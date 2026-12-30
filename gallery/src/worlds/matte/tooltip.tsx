@@ -4,7 +4,7 @@
  * most; a key is a keycap of its own on the ink, a step quieter. It waits as tooltip.tsx says (the reference's
  * labels wait 350ms; Matter's hover intent is 500ms, kept so every world waits alike).
  *
- * - It grows from the trigger's side over 180ms of cubic-bezier(.23, 1, .32, 1): from 0.97 and a 3px nudge toward the
+ * - It grows from the trigger's side over 400ms of cubic-bezier(.2, .8, 0, 1): from 0.97 and a 3px nudge toward the
  *   trigger, fading in, with its transform-origin on the trigger (Radix's). A tooltip opened by keyboard focus, or
  *   inside the skip window, appears in place. The exit is quicker (135ms). Reduced motion shows and hides it at once.
  */

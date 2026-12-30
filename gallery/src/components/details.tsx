@@ -26,7 +26,8 @@
  *   coarse pointer, and pulls into the row with negative margins so the row keeps its height.
  * - Semantics: a description list. Each label is a term and its value the description, so a screen reader reads
  *   "Region, fra1". The card links nowhere, so it has no hover and no focus stop of its own.
- * - Motion: none. A value that changes just changes, and the copy icon swaps at once.
+ * - Motion: none. A value that changes just changes, and the copy icon swaps at once. In Matte the copy mark becomes the
+ *   check in one line (motion/copied.tsx).
  * - Flat: no rules between rows or under the header, and the card casts the float shadow in place of its hairline.
  */
 import {
@@ -43,6 +44,8 @@ import {
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
 import { Skeleton } from "@/components/states";
+import { useMaterial } from "@/motion";
+import { CopyMark } from "@/motion/copied";
 
 /** Rows put each label beside its value; grid puts it above, in columns. */
 export type DetailsLayout = "rows" | "grid";
@@ -218,6 +221,7 @@ export type DetailsItemProps = {
 export function DetailsItem({ label, children, mono = false, copy, wide = false, empty = "Not set", className = "" }: DetailsItemProps) {
   const { layout, loading } = useContext(DetailsContext);
   const [state, copyText] = useCopy();
+  const material = useMaterial();
   const missing = children === undefined || children === null || children === false || children === "";
 
   let value: ReactNode;
@@ -239,11 +243,11 @@ export function DetailsItem({ label, children, mono = false, copy, wide = false,
     <div className={`${ITEM[layout]} ${layout === "grid" && wide ? "col-span-full" : ""} ${className}`}>
       <dt className="text-small text-fg-subtle">{label}</dt>
       <dd className="m-0 flex min-w-0 items-baseline gap-2 text-body text-fg">
-        <div className={"min-w-0 grow [overflow-wrap:anywhere] " + (mono && !missing ? "font-mono text-small font-normal" : "")}>
+        <div className={"min-w-0 grow in-[[data-material=matte]]:grow-0 [overflow-wrap:anywhere] " + (mono && !missing ? "font-mono text-small font-normal" : "")}>
           {value}
         </div>
         {copy !== undefined && !loading && (
-          <Button icon={state === "copied" ? <CheckIcon /> : <CopyIcon />}
+          <Button icon={material === "matte" ? <CopyMark done={state === "copied"} /> : state === "copied" ? <CheckIcon /> : <CopyIcon />}
             variant="ghost"
             size="sm"
             aria-label={`Copy ${label}`}
