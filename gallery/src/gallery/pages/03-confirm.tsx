@@ -436,9 +436,38 @@ function HoldDemo() {
   );
 }
 
+function CoveredDeleteDemo() {
+  const [round, setRound] = useState(0);
+  const [gone, setGone] = useState(false);
+  return (
+    <div className="grid w-full max-w-sm gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="grid min-w-0 gap-1">
+          <p className="text-body font-title text-fg">take_20.wav</p>
+          <p className="text-small text-fg-muted">{gone ? "Gone from Card A" : "47 seconds long"}</p>
+        </div>
+        <Confirm key={round} method="cover" label={["Delete take", "Deleted"]} className="w-36! shrink-0" onConfirm={() => setGone(true)} />
+      </div>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="justify-self-end"
+        disabled={!gone}
+        onClick={() => {
+          setRound((r) => r + 1);
+          setGone(false);
+        }}
+      >
+        Reset
+      </Button>
+    </div>
+  );
+}
+
 export default function ConfirmPage() {
   const [round, reset] = useReplay();
-  const matte = useMaterial() === "matte";
+  const material = useMaterial();
+  const matte = material === "matte";
   const tried = matte ? PUBLISH : "Slide to publish Atelier Nord";
   return (
     <Page meta={meta} docs={docs} study={study}>
@@ -510,6 +539,17 @@ export default function ConfirmPage() {
           caption="A slide that deletes says so with danger: the slab is red and pulls the red across the track, and the words over it turn white, so they read the whole way. Every other slide stays as it was."
         >
           <DeleteDemo />
+        </Stage>
+      )}
+
+      {material === "device" && (
+        <Stage
+          title="Delete, under a cover"
+          tier="responsive"
+          code="CoveredDeleteDemo"
+          caption="method=&quot;cover&quot; keeps a red key under a clear cover. The first press lifts the cover, the second one deletes. Do nothing and the cover falls shut after four seconds; Escape shuts it at once, and so does moving focus away. A double click only opens it. The words on the key say which press comes next."
+        >
+          <CoveredDeleteDemo />
         </Stage>
       )}
 

@@ -15,9 +15,11 @@
  *   Reduced motion puts it home at once. Fun mode's throw and pop come through the contract and leave the rest as it is.
  * - Forced colors drops shadows and fills, so the well and the key get real borders and the light is a system highlight.
  */
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion, useTransform } from "motion/react";
 import type { ConfirmBodyProps } from "@/components/confirm";
+import { StatusIcon } from "@/components/icons";
+import { useSound } from "@/motion/sound";
 
 const ring = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
@@ -81,6 +83,94 @@ export function ConfirmDeviceBody({ label, confirmedLabel, done, disabled, size,
         {glyph}
       </motion.button>
       {tail}
+    </div>
+  );
+}
+
+/** How long the cover stands open when nothing is pressed. */
+const OPEN_MS = 4000;
+/** A second press sooner than this is the end of a double click, not a yes. */
+const GUARD_MS = 350;
+
+/**
+ * Two presses, for something that cannot be brought back (`method="cover"`): a red key under a clear cover. The first
+ * press lifts the cover and says what the next one does, the second one does it. The cover falls shut by itself, on
+ * Escape, and when focus leaves. The key's name says which press this is, so it reads the same without sight.
+ */
+export function CoverDeviceBody({ label, happened = "Done", onConfirm, disabled = false, className = "" }: { label: string; happened?: string; onConfirm?: () => void; disabled?: boolean; className?: string }) {
+  const [is, set] = useState<"shut" | "open" | "done">("shut");
+  const since = useRef(0);
+  const { play } = useSound();
+  useEffect(() => {
+    if (is !== "open") return;
+    const timer = setTimeout(() => set("shut"), OPEN_MS);
+    return () => clearTimeout(timer);
+  }, [is]);
+  const press = () => {
+    if (is === "shut") {
+      play("notch");
+      since.current = performance.now();
+      set("open");
+    } else if (is === "open" && performance.now() - since.current > GUARD_MS) {
+      play("key-down");
+      set("done");
+      onConfirm?.();
+    }
+  };
+  const open = is === "open";
+  return (
+    <div className={"w-full " + className}>
+      <button
+        type="button"
+        data-body="device"
+        data-part="well"
+        disabled={disabled}
+        aria-disabled={is === "done" || undefined}
+        aria-label={open ? `${label}, press again to confirm` : is === "done" ? happened : label}
+        onClick={press}
+        onBlur={() => open && set("shut")}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !open) return;
+          e.preventDefault();
+          e.stopPropagation();
+          set("shut");
+        }}
+        className={
+          "group relative isolate block h-13 w-full rounded-control bg-tray shadow-(--tray-shade) [perspective:22rem] select-none [-webkit-tap-highlight-color:transparent] pointer-coarse:h-14 " +
+          "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
+          (disabled ? "cursor-not-allowed" : is === "done" ? "cursor-default" : "cursor-pointer")
+        }
+      >
+        <span
+          data-part="key"
+          className={
+            "absolute inset-x-1 top-1 bottom-1.5 grid place-items-center rounded-[calc(var(--radius-control)-4px)] px-4 text-body font-title " +
+            (disabled
+              ? "bg-surface-2 text-fg-subtle"
+              : is === "done"
+                ? "translate-y-(--press-depth) bg-tray text-fg shadow-(--block-press)"
+                : "bg-danger text-danger-fg shadow-(--key-lift) " + (open ? "group-active:translate-y-(--press-depth) group-active:shadow-(--block-press)" : ""))
+          }
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            {is === "done" && <StatusIcon status="done" className="shrink-0 text-done-mark" />}
+            <span className="truncate">{is === "done" ? happened : open ? "Press again" : label}</span>
+          </span>
+        </span>
+        {is !== "done" && !disabled && (
+          <span
+            aria-hidden="true"
+            className={
+              "absolute inset-px origin-top rounded-control border border-[color-mix(in_oklab,white_50%,transparent)] bg-linear-to-b from-[color-mix(in_oklab,white_42%,transparent)] to-[color-mix(in_oklab,white_12%,transparent)] shadow-(--key-lift) " +
+              "transition-transform duration-(--dur-responsive) ease-responsive motion-reduce:transition-none forced-colors:hidden " +
+              (open ? "[transform:rotateX(112deg)]" : "group-active:[transform:rotateX(14deg)]")
+            }
+          >
+            <span className="absolute bottom-1 left-1/2 h-0.75 w-7 -translate-x-1/2 rounded-pill bg-[color-mix(in_oklab,black_35%,transparent)]" />
+          </span>
+        )}
+      </button>
+      <span role="status" className="sr-only">{open ? "Press again to confirm. It closes by itself." : is === "done" ? happened : ""}</span>
     </div>
   );
 }

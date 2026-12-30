@@ -3,8 +3,8 @@
  *
  * - The groove (`data-part="slot"`: --tray, --tray-shade) runs under the names with a dot per step. An ink line fills it
  *   up to where you are, and the dots it has passed turn to the canvas over it.
- * - The key (`data-part="cap"`: --cap, --key-lift) sits under the current name with its light on
- *   (`data-part="light"`). It slides along the groove on the responsive tier when the step changes; reduced motion puts
+ * - The key (`data-part="cap"`: --cap, --key-lift) sits under the current name, with the ink bar
+ *   every chosen key wears. It slides along the groove on the responsive tier when the step changes; reduced motion puts
  *   it there at once. A finished flow fills the groove and the key is gone.
  * - The current name is ink at the title weight, done ones are grey with a tick and are buttons when the flow lets
  *   someone go back, and later ones are grey.
@@ -106,7 +106,7 @@ export function StepsDeviceBody({ steps, current, label, className, stateOf, sai
         {!finished && (
           <span className={"absolute inset-y-0 left-0 flex items-center justify-center " + slide} style={{ width: `${100 / n}%`, translate: `${at * 100}% 0` }}>
             <span data-part="cap" className="grid h-4 w-9 place-items-center rounded-pill bg-cap shadow-(--key-lift) forced-colors:border">
-              <span data-part="light" className="h-1 w-3.5 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] forced-colors:bg-[Highlight]" />
+              <span className="h-0.5 w-3.5 rounded-pill bg-fg forced-colors:bg-[Highlight]" />
             </span>
           </span>
         )}

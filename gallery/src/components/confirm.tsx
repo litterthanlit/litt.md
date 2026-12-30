@@ -46,7 +46,7 @@ import { animate, motion, useMotionValue, useTransform, type AnimationPlaybackCo
 import { ConfirmPlainBody } from "@/worlds/plain/confirm";
 import { byWorld, useFun, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { CheckIcon, ChevronRightIcon, StatusIcon } from "@/components/icons";
-import { ConfirmDeviceBody } from "@/worlds/device/confirm";
+import { ConfirmDeviceBody, CoverDeviceBody } from "@/worlds/device/confirm";
 import { ConfirmFlatBody } from "@/worlds/flat/confirm";
 import { ConfirmRackBody } from "@/worlds/rack/confirm";
 import { ConfirmHeatBody } from "@/worlds/heat/confirm";
@@ -62,9 +62,10 @@ export type ConfirmProps = {
   /**
    * The gesture. `slide` (the default) slides along a track, for a finger on a phone. `hold` fills a button
    * while it is pressed and let go early runs it back, for a mouse or a desktop. Both confirm once, and a key press
-   * (slide) or a held key (hold) confirms too.
+   * (slide) or a held key (hold) confirms too. `cover` is for something that cannot be brought back: Device draws a red
+   * key under a clear cover, the first press lifts it and the second confirms. The other worlds use `hold` for it.
    */
-  method?: "slide" | "hold";
+  method?: "slide" | "hold" | "cover";
   /** The slide deletes something. A world may draw it in its red (Matte fills the track); the words name what is deleted. */
   danger?: boolean;
   /** Makes it unavailable: muted, skipped by Tab, and ignoring the pointer. */
@@ -570,11 +571,12 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
 }
 
 /**
- * A deliberate yes to a weighty action, never a deletion. `method` picks the gesture: slide to the end of a
- * track, or hold a button until it fills.
+ * A deliberate yes to a weighty action. `method` picks the gesture: slide to the end of a track, hold a button until it
+ * fills, or lift a cover and press.
  */
 export function Confirm({ method = "slide", label, ...rest }: ConfirmProps) {
   const [ask, happened] = typeof label === "string" ? [label] : label;
-  const Gesture = method === "hold" ? HoldConfirm : SlideConfirm;
+  const Cover = byWorld(useMaterial(), { press: HoldConfirm, device: CoverDeviceBody });
+  const Gesture = method === "cover" ? Cover : method === "hold" ? HoldConfirm : SlideConfirm;
   return <Gesture {...rest} label={ask} happened={happened} />;
 }
