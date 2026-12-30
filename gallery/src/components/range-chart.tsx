@@ -54,8 +54,9 @@
  *   and the system highlight, the raised segment a 2px border.
  * - Data that changes: `bars` may be a new array on every render. When their number changes (7 days to 90), the edges
  *   are seated on the range at once, with no animation.
- * - Worlds: one chart, two dresses (RangeChartDress). Press's is above and every world but Depth wears it. Depth's is
+ * - Worlds: one chart, a dress per world that wants one (RangeChartDress). Press's is above. Depth's is
  *   worlds/flat/range-chart.tsx: blue bars with grey ones outside the range, and the Slider's glass tube and beads.
+ *   Device's is worlds/device/range-chart.tsx: the Slider's groove and caps, and bars that swell under the pointer.
  */
 import { CHIP } from "@/worlds/matte/tooltip";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
@@ -65,6 +66,7 @@ import { RollingNumber } from "@/components/stat";
 import { byWorld, useDevice, useFun, useFunGrab, useMaterial, useTransition } from "@/motion";
 import { RANGE_CHART_HEAT_BAR } from "@/worlds/heat/range-chart";
 import { snap, useHand, useSettle } from "@/motion/hand";
+import { rangeChartDeviceDress } from "@/worlds/device/range-chart";
 import { rangeChartFlatDress } from "@/worlds/flat/range-chart";
 
 /** What a world dresses: the class strings each part of the chart takes, and how wide and how round a bar is. Every string is written out whole, because Tailwind only builds classes it can read. Press's is below. */
@@ -75,6 +77,12 @@ export type RangeChartDress = {
   round: boolean;
   /** A bar in the range, the same bar while the pointer is on another, the bar under the pointer, and a bar outside the range. */
   bar: { on: string; dimmed: string; hovered: string; out: string };
+  /** How much wider the bar under the pointer stands, then its neighbour and the one past that. */
+  swell?: [number, number, number];
+  /** Lights the grip of a held cap, as a hardware lamp. */
+  lit?: string;
+  /** The block behind the segment that matches the range. Press's raised block without it. */
+  segment?: string;
   /** The rail, and the part of it the range fills. */
   rail: string;
   fill: string;
@@ -332,7 +340,7 @@ function Cap({ x, edge, held, disabled, faceRef, dress }: { x: MotionValue<numbe
             (disabled ? "rounded-[calc(var(--radius-control)-2px)] bg-surface-2 shadow-[inset_0_0_0_1px_var(--line)]" : held ? dress.cap.held : dress.cap.face)
           }
         >
-          <span className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 " + (disabled ? "bg-line" : dress.grip)} />
+          <span data-part={held && dress.lit ? "light" : undefined} className={"absolute inset-y-2 left-1/2 w-px -translate-x-1/2 " + (disabled ? "bg-line" : dress.grip) + (held && !disabled && dress.lit ? " " + dress.lit : "")} />
         </span>
       </span>
     </motion.span>
@@ -370,7 +378,7 @@ export function RangeChart({
   const [plotRef, plotW] = useWidth();
   const material = useMaterial();
   /* Matte keeps Press's rail: byWorld would hand it Depth's glass. */
-  const dress = byWorld(material, { press: pressDress, flat: rangeChartFlatDress, heat: { ...pressDress, bar: { ...pressDress.bar, ...RANGE_CHART_HEAT_BAR } }, matte: matteDress });
+  const dress = byWorld(material, { press: pressDress, device: rangeChartDeviceDress, flat: rangeChartFlatDress, heat: { ...pressDress, bar: { ...pressDress.bar, ...RANGE_CHART_HEAT_BAR } }, matte: matteDress });
   const geo = useMemo(() => plan(plotW, values, dress.barMax), [plotW, values, dress.barMax]);
   const segs = useMemo(() => segmentsOf(segments, prefix, n), [segments, prefix, n]);
   const starts = useMemo(() => segs.map((s) => s.start), [segs]);
@@ -742,7 +750,7 @@ export function RangeChart({
                         layoutId="segment"
                         transition={glide}
                         aria-hidden="true"
-                        className="absolute inset-0 -z-1 rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--block-lift) forced-colors:border-2"
+                        className={"absolute inset-0 -z-1 rounded-[calc(var(--radius-control)-2px)] forced-colors:border-2 " + (dress.segment ?? "bg-block shadow-(--block-lift)")}
                       />
                     )}
                     {/* The padding is inside the container, so the queries measure the whole segment and a narrow one
@@ -822,6 +830,7 @@ export function RangeChart({
               const on = lit(k, shown);
               const isHover = hovered === k && !held && !disabled;
               const dimmedByHover = hovered !== null && !held && !disabled && !isHover;
+              const wide = dress.swell && hovered !== null && !held && !disabled ? dress.swell[Math.abs(k - hovered)] : undefined;
               return (
                 <rect
                   key={k}
@@ -833,9 +842,9 @@ export function RangeChart({
                   width={geo.barW}
                   height={hp}
                   rx={dress.round ? Math.min(geo.barW, hp) / 2 : undefined}
-                  style={FROM_BASE}
+                  style={wide ? { ...FROM_BASE, transform: `scaleX(${wide})` } : FROM_BASE}
                   className={
-                    "transition-[fill] duration-(--dur-instant) ease-matter " +
+                    (dress.swell ? "transition-[fill,transform]" : "transition-[fill]") + " duration-(--dur-instant) ease-matter " +
                     (isHover
                       ? dress.bar.hovered + " forced-colors:fill-[Highlight]"
                       : on
