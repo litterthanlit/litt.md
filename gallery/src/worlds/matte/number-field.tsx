@@ -35,12 +35,12 @@ export function NumberFieldMatteBody({ sz, invalid, disabled, unit, input, input
   const chars = Math.max(2, text.length || String(input.placeholder ?? "").length);
   return (
     <div data-body="matte" data-invalid={invalid ? "" : undefined} data-disabled={disabled ? "" : undefined} className={field + " " + sz.field} onClick={onFieldClick}>
-      <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+      <span className="flex min-w-0 flex-1 items-baseline gap-1">
         <input
           ref={inputRef}
           {...input}
           style={{ ...input.style, "--nf-chars": `calc(${chars}ch + 2px + 0.5rem)` } as CSSProperties}
-          className={"field-sizing-content in-data-[hook=rule-row]:min-w-6 not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-[calc(1ch+0.5rem)] max-w-[calc(100%+0.5rem)] bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
+          className={"field-sizing-content not-supports-[field-sizing:content]:w-(--nf-chars) -mx-1 min-h-6 min-w-6 max-w-[calc(100%+0.5rem)] bg-transparent px-1 font-normal tabular-nums outline-none disabled:cursor-not-allowed " + type}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 " + (disabled ? "text-fg-disabled " : "text-fg-subtle ") + type}>
