@@ -6,7 +6,7 @@
  *   away. At that pitch a 32px box has seven rows and a 24px box five, enough to keep the
  *   line's shape (the Chart's 6px loses it).
  * - The trend is one lit dot in every column, at the line's height there, and the dots between two columns where the
- *   line climbs or falls more than a dot, so the trace never breaks. It is the well's ink, with a `hue` or not:
+ *   line climbs or falls more than a dot, so the trace never breaks. It is the well's ink at 60%, with a `hue` or not:
  *   under Device's color rule (plans/024) a chart is the ink, never a hue. The dots are
  *   `data-part="matrix"`.
  * - Today is the strongest mark: the latest column's dot is full strength, with the dot above and the dot below it lit
@@ -25,6 +25,7 @@ const PITCH = 4; // a dot and the gap after it
 const DOT = 1.25; // a dot's radius
 const PAD_X = 10; // between the well's end and the matrix, which round corners curve away from
 const PAD_Y = 2; // between the well's top or bottom and the matrix
+const TRACE = 0.6;
 const BASELINE = 0.3;
 const FILL = 0.4; // the column under the finger
 const SWELL = 0.8; // how much the dot under the finger grows
@@ -84,7 +85,7 @@ export function SparklineDeviceBody({ boxRef, width, height, text, data, points,
       const r = rowOf(t);
       const from = prev === null ? r : r > prev ? prev + 1 : r < prev ? prev - 1 : r;
       prev = r;
-      for (let q = Math.min(from, r); q <= Math.max(from, r); q++) light(c, q, 1, "line");
+      for (let q = Math.min(from, r); q <= Math.max(from, r); q++) light(c, q, TRACE, "line");
     }
     if (under !== null) {
       const top = rowOf(at(data[active!]!));
