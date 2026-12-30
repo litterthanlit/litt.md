@@ -135,11 +135,11 @@ const SOLID_PANEL = "[--glass-bg:var(--surface-1)] ";
 const EDGE = "forced-colors:border ";
 
 /** Plain: the panel is square; its ring and lack of shadow or blur come from the tokens. */
-const PLAIN_PANEL = "in-[[data-material=plain]]:rounded-none ";
+const PLAIN_PANEL = "";
 
 const SCRIM =
   "absolute inset-0 bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)] " +
-  "in-[[data-material=plain]]:bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] in-[[data-material=plain]]:backdrop-blur-none";
+  "in-[[data-material=plain]]:bg-[color-mix(in_oklab,var(--fg)_24%,transparent)] in-[[data-material=plain]]:backdrop-blur-none";
 
 export type DialogSheetProps = {
   /** Whether the sheet is shown. It drives the rise and the exit, so keep rendering the sheet and flip this. */
@@ -258,7 +258,7 @@ function SheetLayer({ onDismiss, onOpenAutoFocus, onCloseAutoFocus, described = 
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute top-2 in-[[data-material=heat]]:top-3.5 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:h-px in-[[data-material=plain]]:rounded-none in-[[data-material=plain]]:bg-line-control"
+            className="pointer-events-none absolute top-2 in-[[data-material=heat]]:top-3.5 left-1/2 h-1 w-8 -translate-x-1/2 rounded-pill bg-line-strong in-[[data-material=plain]]:bg-surface-3"
           />
           {byWorld(material, { press: null, heat: <HeatEdge /> })}
           {children}

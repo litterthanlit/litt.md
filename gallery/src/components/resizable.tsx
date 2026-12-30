@@ -366,7 +366,7 @@ export function ResizableHandle({ label = "Resize", className = "" }: ResizableH
         reset(before);
       }}
       className={[
-        "relative z-10 shrink-0 touch-none bg-line [-webkit-tap-highlight-color:transparent]",
+        "relative z-10 shrink-0 touch-none bg-line in-[[data-material=plain]]:bg-surface-3 [-webkit-tap-highlight-color:transparent]",
         /* Flat: no line; a small grey grip pill stands at the middle of the handle. */
         "in-[[data-material=flat],[data-material=matte]]:bg-transparent in-[[data-material=flat],[data-material=matte]]:hover:bg-transparent in-[[data-material=flat],[data-material=matte]]:data-[dragging]:bg-transparent in-[[data-material=flat],[data-material=matte]]:after:absolute in-[[data-material=flat],[data-material=matte]]:after:top-1/2 in-[[data-material=flat],[data-material=matte]]:after:left-1/2 in-[[data-material=flat],[data-material=matte]]:after:-translate-1/2 in-[[data-material=flat],[data-material=matte]]:after:rounded-pill in-[[data-material=flat],[data-material=matte]]:after:bg-line-strong in-[[data-material=flat],[data-material=matte]]:hover:after:bg-fg-subtle in-[[data-material=flat],[data-material=matte]]:data-[dragging]:after:bg-fg-subtle",
         "transition-[background-color] duration-(--dur-instant) ease-matter hover:bg-line-strong data-[dragging]:bg-fg-subtle",

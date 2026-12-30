@@ -191,7 +191,7 @@ export function OptionPicker({
     );
   }
 
-  const corner = material === "heat" || material === "plain" ? "rounded-none" : material === "rack" ? "rounded-[2px]" : "rounded-pill"; // matter-allow: Rack's 2px swatch corner
+  const corner = material === "heat" ? "rounded-none" : material === "rack" ? "rounded-[2px]" : "rounded-pill"; // matter-allow: Rack's 2px swatch corner
   return (
     <fieldset className={"m-0 min-w-0 border-0 p-0 " + className}>
       <legend className="mb-2 p-0 text-small text-fg-muted">

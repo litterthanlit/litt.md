@@ -4,7 +4,7 @@
  * - Every word is at the title weight, which says it can be pressed; the chosen one is --fg, the others --fg-muted and
  *   come to --fg under the hand. Nothing else is drawn. Space parts the row from what it shows.
  * - The row steps back by a word's side room, so the first word sits flush with the page's edge.
- * - Disabled is struck through in --fg-disabled, so it is not only paler. Forced colors underlines the chosen word.
+ * - Disabled is pale and light, and takes no press. Forced colors underlines the chosen word.
  * - The contract (value, the roles, roving focus, arrow keys) is tabs.tsx's. Nothing glides.
  */
 import * as TabsPrimitive from "@radix-ui/react-tabs";
@@ -24,7 +24,7 @@ export function TabsListPlainBody({ className, rootProps }: TabsListBodyProps) {
 const trigger =
   "matter-target relative inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap select-none font-title " +
   "text-fg-muted enabled:hover:text-fg data-[state=active]:cursor-default data-[state=active]:text-fg " +
-  "[-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:text-fg-disabled disabled:line-through " +
+  "[-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "forced-colors:data-[state=active]:underline forced-colors:data-[state=active]:decoration-2 forced-colors:data-[state=active]:underline-offset-4 " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus";
 

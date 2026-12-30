@@ -153,7 +153,7 @@ const say = (hex: string) => `${describeColor(hex)}, ${hex}`;
 
 /* Round, except where the world is square. */
 const ROUND =
-  "rounded-pill in-[[data-material=rack]]:rounded-control in-[[data-material=heat]]:rounded-none in-[[data-material=plain]]:rounded-none";
+  "rounded-pill in-[[data-material=rack]]:rounded-control in-[[data-material=heat]]:rounded-none in-[[data-material=plain]]:rounded-pill";
 
 /* A handle: a white ring filled with the colour, with a hairline outside so it holds on a white corner. */
 const HANDLE =
@@ -200,10 +200,7 @@ const FIELD =
   "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:focus-visible:shadow-(--focus-ring) " +
   "in-[[data-material=flat],[data-material=matte]]:aria-invalid:shadow-[0_0_0_2px_var(--canvas),0_0_0_4px_var(--danger)] " +
   /* Plain's text field is not drawn from the field tokens, so the trigger follows it by name. */
-  "in-[[data-material=plain]]:border-b in-[[data-material=plain]]:border-line-control in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:px-0 in-[[data-material=plain]]:shadow-none " +
-  "in-[[data-material=plain]]:focus-visible:border-b-2 in-[[data-material=plain]]:focus-visible:border-focus in-[[data-material=plain]]:focus-visible:shadow-none " +
-  "in-[[data-material=plain]]:aria-invalid:border-b-2 in-[[data-material=plain]]:aria-invalid:border-danger in-[[data-material=plain]]:aria-invalid:shadow-none " +
-  "in-[[data-material=plain]]:disabled:border-b in-[[data-material=plain]]:disabled:border-line in-[[data-material=plain]]:disabled:bg-transparent in-[[data-material=plain]]:disabled:shadow-none " +
+  "in-[[data-material=plain]]:bg-(--shape) in-[[data-material=plain]]:shadow-none in-[[data-material=plain]]:focus-visible:shadow-(--focus-ring) in-[[data-material=plain]]:aria-invalid:bg-(--shape-wrong) in-[[data-material=plain]]:aria-invalid:shadow-none " +
   "forced-colors:border forced-colors:focus-visible:outline-(length:--focus-width) forced-colors:focus-visible:outline-solid forced-colors:focus-visible:outline-offset-(--focus-gap)";
 
 /* ----------------------------------------------------------------- the panel */
@@ -483,7 +480,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
             <span className={HAIRLINE + SWATCH} />
           </span>
         )}
-        <div className="relative min-w-0 flex-1 [&_input]:pl-7! [&_input]:font-mono [&_input]:uppercase in-[[data-material=plain]]:[&_input]:pl-4! in-[[data-material=matte]]:[&_input]:pl-14!">
+        <div className="relative min-w-0 flex-1 [&_input]:pl-7! [&_input]:font-mono [&_input]:uppercase in-[[data-material=matte]]:[&_input]:pl-14!">
           <Input
             aria-label="Hex"
             aria-invalid={draft !== null && !/^[0-9a-f]{0,6}$/i.test(draft)}
@@ -510,7 +507,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
               <span className={HAIRLINE + ROUND} />
             </span>
           )}
-          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-body text-field-ink-subtle in-[[data-material=plain]]:left-0 in-[[data-material=matte]]:left-10">
+          <span aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 font-mono text-body text-field-ink-subtle in-[[data-material=matte]]:left-10">
             #
           </span>
         </div>
@@ -606,7 +603,6 @@ export function ColorPicker({
   "aria-invalid": invalid,
   className = "",
 }: ColorPickerProps) {
-  const plain = useMaterial() === "plain";
   const [inner, setInner] = useState<string | null>(() => (defaultValue ? parseHex(defaultValue) : null));
   const value = valueProp === undefined ? inner : valueProp ? parseHex(valueProp) : null;
   const [open, setOpen] = useState(false);
@@ -641,7 +637,7 @@ export function ColorPicker({
               aria-labelledby={`${labelId} ${valueId}`}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
-              className={FIELD + (plain ? " matter-rule" : " matter-edge")}
+              className={FIELD + " matter-edge"}
             >
               {value ? (
                 <>

@@ -1,7 +1,7 @@
 /**
  * Legend, the Plain body: each series is its name in ink with a square swatch in its hue, on the page.
  *
- * - No tray, no fill, no corner. A link's answer under the hand: the name takes an underline.
+ * - No tray, no fill, no corner. A hidden name comes to the ink under the hand.
  * - A shown series is a filled 8px square and its word in --fg; a hidden one is the square as a 1px outline and the word in
  *   --fg-muted, so only color changes and the weight never does.
  * - Blue, the first series, is the ink itself, as the chart draws it, and rose, the fifth, takes the strength blue leaves free.
@@ -66,7 +66,7 @@ export function LegendPlainBody({ label, items, lines, className, noteId, note, 
                 <rect x={0.5} y={0.5} width={7} height={7} className={shown ? LINE[hue] + " " + FILL[hue] + " forced-colors:fill-[CanvasText]" : "fill-none stroke-fg-muted"} />
               </svg>
             )}
-            <span className={"matter-trim underline-offset-4 group-hover:underline " + (shown ? "text-fg" : "text-fg-muted")}>{item.name}</span>
+            <span className={"matter-trim " + (shown ? "text-fg" : "text-fg-muted group-hover:text-fg")}>{item.name}</span>
             {item.value !== undefined && <span className="matter-trim tabular-nums text-fg-muted">{item.value}</span>}
           </button>
         );

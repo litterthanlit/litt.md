@@ -182,7 +182,7 @@ function ApprovalPressBody({
       onKeyDown={onKeyDown}
       className={"@container grid w-full min-w-0 max-w-md gap-2 rounded-surface bg-tray p-2 in-[[data-material=plain]]:p-0 text-fg wrap-anywhere shadow-(--tray-shade) forced-colors:border " + className}
     >
-      <div className="min-w-0 rounded-control bg-cut px-3 in-[[data-material=plain]]:px-0 py-2.5 shadow-(--cut-shade) forced-colors:border">
+      <div className="min-w-0 rounded-control bg-cut px-3 in-[[data-material=plain]]:bg-transparent in-[[data-material=plain]]:px-0 py-2.5 shadow-(--cut-shade) forced-colors:border">
         <h3 className={"m-0 min-w-0 text-h4 font-label! transition-colors duration-(--dur-instant) ease-matter " + (answer ? "text-fg-muted" : "")}>
           {before}<code className="font-mono">{command}</code>{after}
         </h3>

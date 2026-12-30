@@ -923,7 +923,7 @@ function LineField({ run, ui, setUi, quiet = false, onFocus }: FieldProps) {
         }}
       />
       {/* Device's key is a raised one, so it stands inside the field's outline and not across it. */}
-      <div className="absolute end-0 bottom-0 in-[[data-material=heat]]:end-1.5 in-[[data-material=heat]]:bottom-1.5 in-[[data-material=device]]:end-1 in-[[data-material=device]]:bottom-1 in-[[data-material=device]]:[&_button]:size-9!">
+      <div className="absolute end-0 bottom-0 in-[[data-material=plain]]:end-3.5 in-[[data-material=heat]]:end-1.5 in-[[data-material=heat]]:bottom-1.5 in-[[data-material=device]]:end-1 in-[[data-material=device]]:bottom-1 in-[[data-material=device]]:[&_button]:size-9!">
         <Button
           type="button"
           variant={streaming ? "secondary" : ready && !quiet ? "primary" : "ghost"}

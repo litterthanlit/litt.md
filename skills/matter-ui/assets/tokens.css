@@ -598,18 +598,18 @@
   --device-body-line-strong: #b9bdc4;
 
   /* Plain's values (data-material="plain", below; proposals/plain.md): only words. Near-white paper, ink
-     and one grey, a line where you type and between rows, no fills, nothing raised, nothing lit, nothing moving. */
-  --plain-canvas: #fcfcfc;
-  --plain-well: #fcfcfc;
-  --plain-surface-1: #fcfcfc;
+     and one grey, one pale shape where your hand goes, no lines, nothing raised, nothing lit, nothing moving. */
+  --plain-canvas: #ffffff;
+  --plain-well: #ffffff;
+  --plain-surface-1: #ffffff;
   --plain-surface-2: #f4f4f4;
-  --plain-surface-3: #efefef;
+  --plain-surface-3: #ebebeb;
   --plain-line: #e7e7e7;
   --plain-line-strong: #c4c4c4;
   --plain-line-control: #8a8a8a;
   --plain-fg: #171717;
-  --plain-fg-muted: #6b6b6b;
-  --plain-fg-subtle: #6b6b6b;
+  --plain-fg-muted: #666666;
+  --plain-fg-subtle: #666666;
   --plain-fg-disabled: #9a9a9a;
   --plain-info: #1d55c4;
   --plain-warning: #171717;
@@ -636,10 +636,10 @@
   --plain-data-violet-text: #5f5f5f;
   --plain-data-rose: #565656;
   --plain-data-rose-text: #565656;
-  /* Plain's own accent is the ink: no blue on the page, a link is ink over a thin grey underline. */
+  /* Plain's own accent is the ink: no blue on the page, a link is ink on the pale shape. */
   --plain-accent: #171717;
   --plain-accent-hover: #000000;
-  --plain-accent-fg: #fcfcfc;
+  --plain-accent-fg: #ffffff;
   --plain-accent-tint: #efefef;
   --plain-accent-text: #171717;
   --plain-focus: #171717;
@@ -1333,8 +1333,8 @@
   --plain-canvas: #0e0e0e;
   --plain-well: #0e0e0e;
   --plain-surface-1: #0e0e0e;
-  --plain-surface-2: #191919;
-  --plain-surface-3: #1f1f1f;
+  --plain-surface-2: #1a1a1a;
+  --plain-surface-3: #242424;
   --plain-line: #262626;
   --plain-line-strong: #474747;
   --plain-line-control: #707070;
@@ -1983,8 +1983,8 @@
     --plain-canvas: #0e0e0e;
     --plain-well: #0e0e0e;
     --plain-surface-1: #0e0e0e;
-    --plain-surface-2: #191919;
-    --plain-surface-3: #1f1f1f;
+    --plain-surface-2: #1a1a1a;
+    --plain-surface-3: #242424;
     --plain-line: #262626;
     --plain-line-strong: #474747;
     --plain-line-control: #707070;
@@ -3105,11 +3105,6 @@
   /* A boxed field takes .matter-edge, one that is a line takes .matter-rule. An error keeps its red edge. */
   :root[data-hand="pointer"] :is(.matter-edge, .matter-rule):is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus, [role="combobox"][data-state="open"]), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
     --rule: var(--field-firm);
-    --plain-rule: var(--field-firm);
-  }
-  /* A line drawn as the field's own border (Plain's colour field and code cells). */
-  :root[data-hand="pointer"] .matter-rule:is(:focus, [data-state="open"], [data-current]):not([aria-invalid="true"], [data-error-cell]) {
-    border-bottom-color: var(--field-firm);
   }
   :root[data-hand="pointer"] .matter-edge:is(:focus, :has(input:focus, textarea:focus, [role="combobox"]:focus, [role="combobox"][data-state="open"]), [data-state="open"], [data-current]):not([aria-invalid="true"], [data-invalid], [data-error-cell], :has([aria-invalid="true"])) {
     outline: 1px solid var(--field-firm);
@@ -3493,7 +3488,12 @@
   --surface-1: var(--plain-surface-1);
   --surface-2: var(--plain-surface-2);
   --surface-3: var(--plain-surface-3);
-  --line: var(--plain-line);
+  /* No line is drawn anywhere: space parts things. More contrast, asked for by the reader, brings them back. */
+  --line: transparent;
+  /* The one shape: a pale fill that says your hand goes here. Held is one step darker, wrong is the danger's tint. */
+  --shape: var(--plain-surface-2);
+  --shape-held: var(--plain-surface-3);
+  --shape-wrong: color-mix(in oklab, var(--danger) 10%, var(--canvas));
   --line-strong: var(--plain-line-strong);
   --line-control: var(--plain-line-control);
   --fg: var(--plain-fg);
@@ -3538,17 +3538,17 @@
   /* The system's own face, the one a page with no stylesheet asks for. */
   --font-sans: var(--font-choice, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
 
-  /* Square, as a page is: the Customize shapes still override it. */
-  --radius-control: 0px;
-  --radius-surface: 0px;
+  /* Soft corners on the few shapes there are: the Customize shapes still override it. */
+  --radius-control: 12px;
+  --radius-surface: 16px;
   --radius-pill: 999px;
-  --radius-panel: 0px;
-  --radius-well: 0px;
+  --radius-panel: 20px;
+  --radius-well: 12px;
 
-  /* Nothing floats: an overlay is the page again, parted by space and one hairline. */
-  --glass-bg: var(--canvas);
-  --glass-bg-solid: var(--canvas);
-  --glass-border: var(--line-strong);
+  /* Nothing floats: an overlay is a flat sheet of the pale shape. */
+  --glass-bg: var(--surface-2);
+  --glass-bg-solid: var(--surface-2);
+  --glass-border: var(--line);
   --glass-blur: 0px;
   --glass-saturate: 100%;
   --shadow-tooltip: 0 0 0 0 transparent;
@@ -3561,13 +3561,13 @@
   --highlight: inset 0 0 0 0 transparent;
   --tray: transparent;
   --tray-shade: inset 0 0 0 0 transparent;
-  --cut: var(--canvas);
+  --cut: var(--shape);
   --cut-shade: inset 0 0 0 0 transparent;
   --block: var(--canvas);
   --block-lift: inset 0 0 0 0 transparent;
   --block-press: inset 0 0 0 0 transparent;
   --key-lift: inset 0 0 0 0 transparent;
-  --slot: var(--line);
+  --slot: var(--surface-3);
   --slot-shade: inset 0 0 0 0 transparent;
   --slot-fill: var(--fg);
   --slot-fill-shade: inset 0 0 0 0 transparent;
@@ -3577,8 +3577,6 @@
   --cap-lift: inset 0 0 0 0 transparent;
   --cap-press: inset 0 0 0 0 transparent;
   --cap-grip: var(--canvas);
-  /* The thin grey line under a link or a word with no sign of its own. */
-  --underline: color-mix(in oklab, var(--fg) 30%, var(--canvas));
   --press-depth: 0px;
   --dur-down: 0ms;
   --ease-down: var(--ease-out);
@@ -3590,10 +3588,12 @@
   --focus-gap: 2px;
   --selection: color-mix(in oklab, var(--focus-tone) 20%, var(--canvas));
   --selection-ink: var(--fg);
-  --field-firm: var(--fg);
+  --field-firm: transparent;
+  --field: var(--shape);
+  --field-line: transparent;
   --caret: var(--fg);
   --block-wall: 0px;
-  --block-hover: color-mix(in oklab, var(--block), var(--fg) 4%);
+  --block-hover: var(--shape);
 
   /* Still: a page changes in place, at once, as reduced motion has it everywhere. The motion check reads the locked
      tiers without this block and holds it to zeroing every one (check 14). */
@@ -4294,19 +4294,20 @@ textarea { border-radius: var(--radius-control); }
     outline: var(--focus-width) solid var(--focus);
     outline-offset: var(--focus-gap);
   }
-  /* Plain underlines a link inside running text, as a page does (proposals/plain.md), so it never rests on color
-     alone (WCAG 1.4.1). A link that stands alone, a nav row or a list of results, is left as its words. One
-     attribute's weight, enough to beat a reset's bare `a`; in the base layer, so a utility still wins. */
-  :where([data-material="plain"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link {
+  /* A link in a sentence stands on the pale shape at the title weight, so it never rests on color alone (WCAG 1.4.1).
+     In a table it is the row's own name, and a link that stands alone is left as its words. */
+  :where([data-material="plain"]) :is(p, dd, figcaption, blockquote, td, th, caption) a:any-link {
     color: var(--fg);
-    text-decoration-line: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--underline);
-    text-underline-offset: 0.25em;
+    font-weight: var(--weight-title);
   }
-  :where([data-material="plain"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link:hover {
-    text-decoration-color: currentColor;
+  :where([data-material="plain"]) :is(p, dd, figcaption, blockquote) a:any-link {
+    padding: 0.1em 0.35em;
+    border-radius: 6px;
+    background: var(--shape);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
+  :where([data-material="plain"]) :is(p, dd, figcaption, blockquote) a:any-link:hover { background: var(--shape-held); }
   /* Device's link is the ink (--accent-text is its --fg, plans/024), so in running text it is underlined, as Plain's
      is: orange is a hand on it, never words. */
   :where([data-material="device"]) :is(p, dd, td, th, figcaption, blockquote, caption) a:any-link {
@@ -4571,11 +4572,9 @@ textarea { border-radius: var(--radius-control); }
     color: var(--rack-press-ink) !important;
   }
 
-  /* Plain: a line under the words, thicker while they are held. */
+  /* Plain: the words fade while they are held. */
   :where([data-material="plain"] :is(.matter-press, .matter-target:is(button, [role="tab"], [role="switch"], [role="radio"], [role="menuitemradio"], [role="menuitemcheckbox"])):not(:disabled, [aria-disabled="true"], [data-loading], [data-press="off"]):not([data-material="plain"] [data-material]:not([data-material="plain"]) *)):active {
-    text-decoration-line: underline;
-    text-decoration-thickness: 3px !important;
-    text-underline-offset: 0.25em;
+    opacity: 0.55;
   }
 
   /* Heat: a slab enters from the left and leaves by the right, and the words on it turn to its ink. */
@@ -4823,14 +4822,14 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-from] + [data-from="user"] {
   margin-top: -1rem;
 }
-/* A person is their initials in grey: no disc, no colour, no edge. A photo is square with its hairline. A stack is the
+/* A person is their initials in grey: no disc, no colour, no edge. A photo is a circle with none either. A stack is the
    initials side by side, one short space apart, so they read as one line of people. A presence mark stands at the foot of
    its own letters; on a photo it keeps its corner, with the photo cut 2px round it. */
 [data-material="plain"] [data-depth-part="avatar"],
 [data-material="plain"] [data-depth-part="avatar"] > span,
 [data-material="plain"] [data-avatar-edge],
 [data-material="plain"] [data-avatar-group] > span {
-  border-radius: 0;
+  border-radius: 999px;
 }
 [data-material="plain"] [data-depth-part="avatar"] > span:not([data-avatar-dot]) {
   background: none;
@@ -4845,7 +4844,7 @@ textarea { border-radius: var(--radius-control); }
   box-shadow: none;
 }
 [data-material="plain"] [data-avatar-media] [data-avatar-edge] {
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: none;
 }
 [data-material="plain"] [data-depth-part="avatar"] .matter-trim {
   padding-right: 0;
@@ -4867,7 +4866,7 @@ textarea { border-radius: var(--radius-control); }
   grid-auto-flow: column;
   align-content: center;
   justify-content: center;
-  column-gap: 2px;
+  column-gap: 4px;
 }
 [data-material="plain"] [data-depth-part="avatar"]:not([data-avatar-media]) > span {
   position: relative;
@@ -4900,29 +4899,18 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] :has(> [data-hook="product-price"]) > p {
   flex-basis: 100%;
 }
-/* Combobox: its field is Input's line, and a row under the hand or chosen is ink and heavier, never filled. */
+/* Combobox: its field is Input's pale shape, and a row under the hand or chosen is ink on the page's own white. */
 [data-material="plain"] [data-combobox-field] {
-  --plain-rule: var(--line-control);
-  --plain-rule-w: 1px;
-  border-radius: 0;
-  background: linear-gradient(var(--plain-rule), var(--plain-rule)) bottom / 100% var(--plain-rule-w) no-repeat;
+  background: var(--shape);
   box-shadow: inset 0 0 0 0 transparent;
 }
+[data-material="plain"] [data-combobox-field]:is(:hover, :focus-within) { background: var(--shape-held); }
 [data-material="plain"] [data-combobox-field]:has(input:focus-visible) {
-  --plain-rule: var(--focus);
-  --plain-rule-w: 2px;
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-gap);
 }
-[data-material="plain"] [data-combobox-field][data-invalid] {
-  --plain-rule: var(--danger);
-  --plain-rule-w: 2px;
-}
-[data-material="plain"] [data-combobox-field][data-disabled] {
-  --plain-rule: var(--line);
-}
-[data-material="plain"] [data-combobox-field] input {
-  padding-inline-start: 0;
-}
-/* Each cross stands by its own word, and more space parts one word from the next. */
+[data-material="plain"] [data-combobox-field][data-invalid] { background: var(--shape-wrong); }
+[data-material="plain"] [data-combobox-field][data-disabled] { background: var(--shape); }
 [data-material="plain"] [data-combobox-field] > div {
   column-gap: 1rem;
 }
@@ -4934,8 +4922,8 @@ textarea { border-radius: var(--radius-control); }
   background: transparent;
   box-shadow: inset 0 0 0 2px var(--focus);
 }
-/* Rule builder: the rule is a sentence. No frames, fills or rails; the join has its own column and each value is
-   underlined in ink. The handle and the cross show when the line is pointed at. */
+/* Rule builder: the rule is a sentence. No frames, fills or rails; the join has its own column and each value
+   stands on the pale shape. The handle and the cross show when the line is pointed at. */
 [data-material="plain"] [data-hook="rule-lead"] {
   font-size: var(--type-h4-size);
   line-height: var(--type-h4-leading);
@@ -4999,7 +4987,7 @@ textarea { border-radius: var(--radius-control); }
     opacity: 0;
   }
 }
-/* A value you can change is a word with an ink line under it; the field's name is ink and the operator grey. */
+/* A value you can change is a word on the pale shape; the field's name is ink and the operator grey. */
 [data-material="plain"] [data-hook="rule-row"] :is([role="combobox"]:not(input), input) {
   width: auto;
   height: 2.5rem;
@@ -5030,9 +5018,14 @@ textarea { border-radius: var(--radius-control); }
   margin-inline-end: 0.125rem;
   color: var(--fg);
 }
-[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] [role="combobox"]:not(input) {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] :is([role="combobox"]:not(input), input:not([role="combobox"])) {
+  height: 1.875rem;
+  padding-inline: 0.625rem;
+  border-radius: 8px;
+  background: var(--shape);
+}
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] :is([role="combobox"]:not(input), input:not([role="combobox"])):is(:hover, :focus, [data-state="open"]) {
+  background: var(--shape-held);
 }
 [data-material="plain"] [data-hook="rule-row"] > p {
   padding-inline: 0;
@@ -5042,32 +5035,24 @@ textarea { border-radius: var(--radius-control); }
   order: 1;
 }
 [data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] input:not([role="combobox"]) {
-  --plain-rule: var(--fg);
-  /* An empty number still has a line to press. */
+  /* An empty number still has a shape to press. */
   min-width: 1.5rem;
-  height: 1.75rem;
-  margin-top: -2px;
-  background-position: 0 calc(100% - 0.25rem);
 }
 /* Several values are words in the line, each with its cross. */
 [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] {
   width: auto;
-  min-height: 2.5rem;
-  padding-block: 0;
-  --plain-rule-w: 0px;
+  min-height: 1.875rem;
+  padding: 0 0.625rem;
+  border-radius: 8px;
 }
+[data-material="plain"] [data-hook="rule-row"] [data-hook="rule-value"] [data-combobox-field] input { height: 1.875rem; }
 /* The words open the list; the sentence needs no chevron. */
 [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] > button {
   display: none;
 }
-[data-material="plain"] [data-hook="rule-value"] [data-combobox-field]:has(input:focus-visible) {
-  --plain-rule-w: 2px;
-}
 [data-material="plain"] [data-hook="rule-value"] [data-combobox-field] [data-body="plain"] {
   color: var(--fg);
   font-size: var(--type-body-size);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
 }
 [data-material="plain"] [data-hook="rule-list"] ~ div {
   padding-inline-start: var(--rule-indent, 2.75rem);
@@ -5155,25 +5140,6 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] [data-hook="answer"] {
   color: var(--fg);
 }
-/* An action bar is one line of words under a hairline: the count at the start, the actions at the end. It keeps the
-   page's ground, because the list scrolls under it. */
-[data-material="plain"] [data-depth-float="action-bar"] {
-  width: 100%;
-  padding-inline: 0;
-}
-[data-material="plain"] [data-depth-float="action-bar"]::before {
-  box-shadow: inset 0 1px 0 var(--line-strong);
-}
-[data-material="plain"] [data-hook="action-bar-actions"] {
-  flex-grow: 0;
-  justify-content: flex-end;
-  margin-inline: auto 0;
-}
-/* Its cross ends where the line does. */
-[data-material="plain"] [data-hook="action-bar-actions"] > :last-child {
-  width: 2rem;
-  margin-inline-end: -0.5rem;
-}
 /* A tuning panel set in the page is rows on the page, parted by their lines. Only one that floats over the page keeps
    the line round it. */
 [data-material="plain"] [data-hook="inspector"]:not([data-floating] *)::before {
@@ -5190,16 +5156,12 @@ textarea { border-radius: var(--radius-control); }
   background: transparent;
   box-shadow: inset 0 0 0 0 transparent;
 }
-/* Card picker: rows, not cards. A hairline parts them, and the chosen one is heavier with a check at its end. */
+/* Card picker: rows, not cards. Space parts them, and the chosen one is heavier with a check at its end. */
 [data-material="plain"] [data-hook="picker-card"] {
   padding-inline: 0;
   background: transparent;
 }
 [data-material="plain"] [data-hook="picker-card"] > [data-edge] {
-  border-width: 0 0 1px;
-  border-color: var(--line);
-}
-[data-material="plain"] [data-hook="picker-card"]:last-child > [data-edge] {
   border-width: 0;
 }
 [data-material="plain"] [data-hook="picker-card"]:has(input[aria-invalid="true"]) > [data-edge] {
@@ -5219,29 +5181,17 @@ textarea { border-radius: var(--radius-control); }
   margin-inline: 0;
   margin-bottom: 0;
 }
-/* The usage bar has square ends, as every line here. */
-[data-material="plain"] [data-hook="usage-bar"] {
-  border-radius: 0;
-}
-/* The booking calendar is square like the main one: the same chosen square, and no unseen pill pushing words in. */
-[data-material="plain"] [data-depth-part="booking-calendar"] button {
-  border-radius: 0;
-}
 [data-material="plain"] [data-hook="booking-change"] {
-  padding-inline: 0;
-  text-decoration: underline;
-  text-decoration-color: var(--underline);
-  text-underline-offset: 0.3em;
+  background: var(--shape);
 }
 [data-material="plain"] [data-depth-part="booking-calendar"] [data-book] {
-  background: transparent;
-  color: var(--fg);
-  text-decoration: underline 2px;
-  text-underline-offset: 0.4em;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--canvas);
 }
 [data-material="plain"] [data-depth-part="booking-calendar"] [data-book]:disabled {
+  background: var(--shape);
   color: var(--fg-disabled);
-  text-decoration-line: none;
 }
 /* The calendar's month sits in the middle of its panel. */
 [data-material="plain"] [data-hook="calendar"] {
@@ -5252,6 +5202,19 @@ textarea { border-radius: var(--radius-control); }
 [data-material="plain"] :has(> table + hr) > table tbody tr:last-child > *,
 [data-material="plain"] :has(+ hr) > table tbody tr:last-child > * {
   border-bottom-width: 0;
+}
+/* A sheet that floats is the pale shape itself, so what you press inside it is the page's white. A dialog and the
+   site's header are the page again, and keep the pale shape. */
+[data-material="plain"] .matter-glass:not(header, .sticky, [class~="[--glass-bg:var(--surface-1)]"], [data-hook="inspector"]:not([data-floating] *)) {
+  --shape: var(--canvas);
+  --shape-held: var(--surface-3);
+  --cut: var(--canvas);
+  --field: var(--canvas);
+}
+[data-material="plain"] :is(header, .sticky).matter-glass { --glass-bg: var(--canvas); }
+/* Nothing is underlined. With forced colors the shapes are gone, so there the lines stay. */
+@media not (forced-colors: active) {
+  [data-material="plain"] :is(a, button, label):not([role="tab"]:disabled, .line-through) { text-decoration-line: none; }
 }
 /* Rack's booking calendar: its keys are Rack's Button, and Book is the one lit key. A press still turns a key to ink. */
 [data-material="rack"] [data-depth-part="booking-calendar"] button:not([data-iso]) {

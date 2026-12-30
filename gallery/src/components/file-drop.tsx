@@ -220,7 +220,7 @@ export function FileDrop({ label, accept, maxSize, multiple = true, onFiles, dis
       className={
         "matter-target relative inline-block cursor-pointer rounded-control font-title underline underline-offset-4 " +
         "decoration-[color-mix(in_oklab,var(--fg)_30%,transparent)] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
-        "pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:no-underline"
+        "pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:no-underline in-[[data-material=plain]]:rounded-pill in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:px-3 in-[[data-material=plain]]:py-0.5"
       }
     >
       {words}
@@ -309,10 +309,10 @@ function PressWell({ area, dragging, disabled, children }: FileDropBodyProps) {
       data-body="press"
       className={
         WELL +
-        "rounded-surface -outline-offset-2 " +
+        "rounded-surface -outline-offset-2 in-[[data-material=plain]]:outline-0 in-[[data-material=plain]]:py-9 " +
         (dragging
-          ? "cursor-pointer bg-tray outline-2 outline-solid outline-fg forced-colors:outline-[Highlight]"
-          : "outline-1 outline-dashed " + (disabled ? "cursor-not-allowed outline-line" : "cursor-pointer outline-line-control"))
+          ? "cursor-pointer bg-tray in-[[data-material=plain]]:bg-(--shape-held) outline-2 outline-solid outline-fg forced-colors:outline-[Highlight]"
+          : "outline-1 outline-dashed in-[[data-material=plain]]:bg-(--shape) " + (disabled ? "cursor-not-allowed outline-line" : "cursor-pointer outline-line-control"))
       }
     >
       {children}

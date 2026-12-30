@@ -189,7 +189,7 @@ function Sheet({ open, title, children }: { open: boolean; title?: string; child
       }}
       described={false}
       contentRef={panel}
-      className={(overFloating ? "[--glass-bg:var(--surface-2)] [--glass-shadow:var(--shadow-float)] in-[[data-material=plain]]:[--glass-bg:var(--canvas)] " : "") + FLAT_PANEL}
+      className={(overFloating ? "[--glass-bg:var(--surface-2)] [--glass-shadow:var(--shadow-float)] in-[[data-material=plain]]:[--glass-bg:var(--surface-3)] in-[[data-material=plain]]:[--glass-shadow:none] " : "") + FLAT_PANEL}
     >
       <SheetParts title={title} onFloating={setOverFloating}>
         {children}
@@ -293,7 +293,7 @@ function Surface({ title, align, children }: { title?: string; align: "start" | 
     "relative z-50 max-w-(--radix-popover-content-available-width) rounded-surface p-1 outline-none " +
     "origin-(--radix-popover-content-transform-origin) data-[state=closed]:pointer-events-none " +
     "w-80" +
-    (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-canvas in-[[data-material=plain]]:shadow-[0_0_0_1px_var(--line-control)]" : " matter-glass " + FLAT_PANEL);
+    (flat ? " bg-surface-2 shadow-float in-[[data-material=flat],[data-material=matte]]:bg-surface-1 in-[[data-material=plain]]:bg-surface-3 in-[[data-material=plain]]:shadow-none" : " matter-glass " + FLAT_PANEL);
 
   return (
     <RadixPopover.Content

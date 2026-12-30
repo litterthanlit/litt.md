@@ -543,7 +543,7 @@ function HoldConfirm({ label, onConfirm, disabled = false, className = "", happe
         className={
           "matter-target relative isolate grid h-control-md w-full touch-none place-items-center overflow-hidden rounded-control px-4 text-body font-title select-none pointer-coarse:h-control-lg " +
           "[-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border " +
-          "in-[[data-material=plain]]:[&>span:first-child]:underline in-[[data-material=plain]]:[&>span:first-child]:underline-offset-[0.4em] " +
+          "in-[[data-material=plain]]:rounded-pill in-[[data-material=plain]]:bg-(--shape) " +
           (disabled || done ? "" : skirt) +
           (disabled ? "cursor-not-allowed bg-surface-2 text-fg-subtle" : "bg-block text-fg " + (done ? "cursor-default" : "cursor-pointer"))
         }

@@ -929,7 +929,7 @@ const opener =
   "enabled:cursor-pointer enabled:hover:text-fg data-[state=open]:text-fg disabled:cursor-not-allowed disabled:text-fg-disabled " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   /* Plain: the sign ends the line, where a Select has its chevron, so the date starts under its label. */
-  "in-[[data-material=plain]]:start-auto in-[[data-material=plain]]:end-0 in-[[data-material=plain]]:justify-items-end";
+  "in-[[data-material=plain]]:start-auto in-[[data-material=plain]]:end-0";
 
 /**
  * A form field for a day or a range: the date in words, typed or picked from a Calendar in a popover (a bottom sheet on a
@@ -1023,7 +1023,7 @@ export function DatePicker<M extends CalendarMode = "single">({
   return (
     <div className={"min-w-0 " + className}>
       <FieldFrame id={id} labelId={`${id}-label`} noteId={noteId} label={label} note={note} error={note} disabled={disabled}>
-        <div data-date-field="" className="relative [--date-start:2.75rem] in-[[data-material=plain]]:[--date-start:0px] in-[[data-material=plain]]:[&_input]:pe-8">
+        <div data-date-field="" className="relative [--date-start:2.75rem] in-[[data-material=plain]]:[--date-start:0.875rem] in-[[data-material=plain]]:[&_input]:pe-11">
           <Input
             id={id}
             value={text}
@@ -1575,6 +1575,8 @@ export function BookingCalendar({
                                 : "bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]"
                               : chosen
                               ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText] " +
+                                /* Plain: the chosen time is the pale shape; the one black pill is Book. */
+                                "in-[[data-material=plain]]:bg-(--shape) in-[[data-material=plain]]:text-fg in-[[data-material=plain]]:font-title " +
                                 /* Device: the chosen key stays down with an ink bar; the ink key is the one that books. */
                                 "in-[[data-material=device]]:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] in-[[data-material=device]]:text-fg in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:shadow-(--block-press) " +
                                 "in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:bottom-1 in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:h-0.5 in-[[data-material=device]]:after:w-3.5 in-[[data-material=device]]:after:-translate-x-1/2 in-[[data-material=device]]:after:rounded-pill in-[[data-material=device]]:after:bg-current"

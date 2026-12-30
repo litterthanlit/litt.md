@@ -17,8 +17,8 @@ function RulePlainJoin({ join, disabled, onJoinChange }: { join: RuleBuilderJoin
       aria-label={`Joined with ${join}. Change to ${next}`}
       onClick={() => onJoinChange(next)}
       className={
-        "matter-target relative cursor-pointer bg-transparent text-body text-fg-muted underline decoration-(--underline) decoration-1 underline-offset-[0.3em] " +
-        "matter-press hover:text-fg disabled:cursor-not-allowed disabled:no-underline " +
+        "matter-target relative cursor-pointer bg-transparent text-body text-fg-muted " +
+        "matter-press rounded-control hover:text-fg disabled:cursor-not-allowed " +
         "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-4 focus-visible:outline-focus"
       }
     >

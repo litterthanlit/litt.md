@@ -1,31 +1,27 @@
 /**
- * Input, Plain's body (proposals/plain.md, No UI): one line under what you type, and nothing else drawn.
+ * Input, Plain's body: one pale shape to type on, and nothing else drawn.
  *
- * - The field has no fill, no frame and no side padding: the typed text lines up with its label and the page. Its one
- *   mark is a 1px --line-control rule along its foot, which says "write here" the way an underline says "press here".
- * - Focus thickens the rule to 2px in --focus; an error draws it 2px in --danger, and the words under the field say
- *   it too, so it never rests on color alone. Disabled thins the rule to --line and the words to --fg-disabled.
+ * - The shape says "write here", as it says "press here" under a quiet button. No line, no edge, no shade.
+ * - The hand, and the cursor in it, take the shape one step darker; the keyboard also gets the --focus outline.
+ * - An error tints the shape, and the words under the field say it too, so it never rests on color alone. Disabled
+ *   pales the words.
  * - The label is words above in --fg at the text weight, the hint grey words below (--fg-subtle), the error --danger.
- * - A textarea is the same: one rule under the last line.
- * - The rule is a 1px background along the foot (--plain-rule, --plain-rule-w), so it never moves the text; forced colors
- *   draws a real bottom border there too.
+ * - Forced colors draw a real border, since they drop the fill.
  */
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
 const field =
-  "matter-rule w-full min-w-0 rounded-none bg-transparent px-0 font-normal text-field-ink placeholder:text-field-ink-subtle " +
-  "pointer-coarse:text-(length:--control-text-lg) " +
-  "bg-[linear-gradient(var(--plain-rule),var(--plain-rule))] bg-[length:100%_var(--plain-rule-w)] bg-bottom bg-no-repeat [--plain-rule:var(--line-control)] [--plain-rule-w:1px] " +
-  "focus-visible:outline-none focus-visible:[--plain-rule:var(--focus)] focus-visible:[--plain-rule-w:2px] " +
-  "aria-invalid:[--plain-rule:var(--danger)] aria-invalid:[--plain-rule-w:2px] " +
-  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled disabled:[--plain-rule:var(--line)] " +
-  "forced-colors:border-b forced-colors:focus-visible:border-b-2";
+  "matter-edge w-full min-w-0 rounded-control bg-(--shape) px-3.5 font-normal text-field-ink placeholder:text-field-ink-subtle " +
+  "pointer-coarse:text-(length:--control-text-lg) enabled:hover:bg-(--shape-held) focus:bg-(--shape-held) " +
+  "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus " +
+  "aria-invalid:bg-(--shape-wrong)! " +
+  "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:placeholder:text-fg-disabled forced-colors:border";
 
 const inputLook = "h-control-md text-body";
 
-const textareaLook = "py-2 text-body";
+const textareaLook = "py-2.5 text-body";
 
-/** Plain, the line under what you type. */
+/** Plain, one pale shape to type on. */
 export function InputPlainBody({ className, control }: InputBodyProps) {
   return (
     <input
@@ -36,7 +32,7 @@ export function InputPlainBody({ className, control }: InputBodyProps) {
   );
 }
 
-/** Plain, the same line under the last line of a longer text. */
+/** Plain, the same shape for a longer text. */
 export function TextareaPlainBody({ className, control }: TextareaBodyProps) {
   return (
     <textarea
@@ -47,10 +43,10 @@ export function TextareaPlainBody({ className, control }: TextareaBodyProps) {
   );
 }
 
-/** Plain, the label above in the text weight, the hint or the error under it, all flush with the typed text. */
+/** Plain, the label above in the text weight, the hint or the error under it, flush with the shape. */
 export function FieldPlainBody({ id, labelId, noteId, label, note, error, disabled, children }: FieldBodyProps) {
   return (
-    <div data-body="plain" className="grid content-start gap-1">
+    <div data-body="plain" className="grid content-start gap-2">
       <label id={labelId} htmlFor={id} className={"text-small " + (disabled ? "text-fg-disabled" : "text-fg")}>
         {label}
       </label>

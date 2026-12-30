@@ -213,7 +213,7 @@ const ONE_FIELD = "h-control-md";
 /* Several values: the Tags sit as far in from the side as a 24px Tag sits from the top of a 44px field (10px), so a
    Tag's corner nests in the field's at any radius, and the field grows by whole rows of Tags. The chevron cancels the
    padding to fill the field's height and keeps the control padding from the right edge. */
-const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-0 py-2";
+const MANY_FIELD = "min-h-control-md px-2.5 in-[[data-material=plain]]:px-3.5 py-2";
 
 /* Device: the opener is a small key in the field, and it stays down with its light while the list is open. In every
    other world the span draws nothing of its own. */
@@ -228,7 +228,7 @@ const DEVICE_LIGHT =
 
 const CHEVRON =
   "in-[[data-material=device]]:pr-1.5 in-[[data-material=device]]:pl-1.5 " +
-  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-0 text-field-ink-subtle outline-none " +
+  "grid shrink-0 cursor-pointer place-items-center self-stretch pl-control pr-control-pad-md in-[[data-material=plain]]:pr-3.5 text-field-ink-subtle outline-none " +
   "[-webkit-tap-highlight-color:transparent] matter-press hover:text-field-ink " +
   "disabled:cursor-not-allowed disabled:text-fg-disabled disabled:hover:text-fg-disabled " +
   /* Rack: the square key Select has, in the same place. */
@@ -628,7 +628,7 @@ export function Combobox<Multiple extends boolean = false>({
               aria-expanded={open}
               aria-controls={open ? listId : undefined}
               disabled={disabled}
-              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:mr-0 in-[[data-material=rack]]:-my-1 in-[[data-material=rack]]:-mr-1.5" : "")}
+              className={CHEVRON + (many ? " -my-2 -mr-2.5 in-[[data-material=plain]]:-mr-3.5 in-[[data-material=rack]]:-my-1 in-[[data-material=rack]]:-mr-1.5" : "")}
               onMouseDown={holdFocus}
               onClick={() => {
                 if (open) return closeList();
