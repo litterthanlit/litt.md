@@ -160,6 +160,22 @@ const HANDLE =
   " ";
 const HANDLE_FOCUS = "outline-2 outline-solid outline-focus";
 
+/* Device: the hue runs in a groove cut for it and its handle is a small cap with a grip line; a swatch is a small key,
+   and the chosen one stays down with an ink bar under it. */
+const DEVICE_SLOT =
+  "absolute inset-x-0 top-1/2 hidden h-4 -translate-y-1/2 rounded-pill bg-tray shadow-(--tray-shade) in-[[data-material=device]]:block forced-colors:border";
+const DEVICE_STRIP = " in-[[data-material=device]]:inset-x-1 in-[[data-material=device]]:h-2 in-[[data-material=device]]:rounded-pill";
+const DEVICE_CAP =
+  "in-[[data-material=device]]:h-6 in-[[data-material=device]]:w-3.5 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-6px)] in-[[data-material=device]]:border-0 " +
+  "in-[[data-material=device]]:bg-cap! in-[[data-material=device]]:shadow-(--key-lift) in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:inset-y-1.5 " +
+  "in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:w-px in-[[data-material=device]]:after:bg-[color-mix(in_oklab,var(--fg)_35%,transparent)] forced-colors:in-[[data-material=device]]:border ";
+const DEVICE_SWATCH =
+  " in-[[data-material=device]]:size-7 in-[[data-material=device]]:rounded-[calc(var(--radius-control)-4px)] in-[[data-material=device]]:shadow-(--key-lift) " +
+  "in-[[data-material=device]]:transition-[translate] in-[[data-material=device]]:duration-(--dur-instant) in-[[data-material=device]]:ease-matter " +
+  "in-[[data-material=device]]:peer-checked:translate-y-(--press-depth) in-[[data-material=device]]:peer-checked:shadow-(--block-press) in-[[data-material=device]]:peer-checked:outline-0";
+const DEVICE_BAR =
+  "pointer-events-none absolute -bottom-2 left-1/2 hidden h-0.5 w-3.5 -translate-x-1/2 rounded-pill bg-fg in-[[data-material=device]]:peer-checked:block forced-colors:bg-[Highlight]";
+
 /* A hairline over the user's colour, so white still has an edge on a light surface and black on a dark one. It takes
    the corner of what it lies on. */
 const HAIRLINE = "pointer-events-none absolute inset-0 shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--fg)_14%,transparent)] ";
@@ -404,9 +420,10 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         onPointerCancel={release}
         onLostPointerCapture={release}
       >
+        <span aria-hidden="true" data-part="slot" className={DEVICE_SLOT} />
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-control forced-color-adjust-none"
+          className={"absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-control forced-color-adjust-none" + DEVICE_STRIP}
           style={{ backgroundImage: `linear-gradient(to right, ${hueStops})` }}
         />
         {/* A 24px target under a mouse and 44px for a finger. */}
@@ -426,7 +443,8 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         />
         <span
           aria-hidden="true"
-          className={HANDLE + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
+          data-part="cap"
+          className={HANDLE + DEVICE_CAP + "top-1/2 " + (ring === "hue" ? HANDLE_FOCUS : "")}
           style={{ left: `${(hsv.h / 360) * 100}%`, backgroundColor: pure, borderColor: WHITE }}
         />
       </div>
@@ -468,7 +486,7 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
         <fieldset className="m-0 mt-3 min-w-0 border-0 p-0">
           <legend className="sr-only">Swatches</legend>
           {/* A finger's 44px targets must not overlap, so the rounds stand further apart under one. */}
-          <div className="flex flex-wrap gap-2 p-0.5 pointer-coarse:gap-5 pointer-coarse:py-2.5">
+          <div className="flex flex-wrap gap-2 p-0.5 pointer-coarse:gap-5 pointer-coarse:py-2.5 in-[[data-material=device]]:pb-2.5">
             {swatches.map((sw) => {
               const hex = parseHex(sw.value);
               if (!hex) return null;
@@ -490,13 +508,15 @@ function Panel({ label, value: chosen, onPick, swatches, className = "" }: Panel
                     className={
                       "relative block size-6 forced-color-adjust-none " +
                       ROUND +
+                      DEVICE_SWATCH +
                       " peer-checked:outline-2 peer-checked:outline-offset-2 peer-checked:outline-solid peer-checked:outline-fg " +
                       "peer-focus-visible:outline-(length:--focus-width) peer-focus-visible:outline-offset-(--focus-gap) peer-focus-visible:outline-solid peer-focus-visible:outline-focus!"
                     }
                     style={{ backgroundColor: hex }}
                   >
-                    <span className={HAIRLINE + ROUND} />
+                    <span className={HAIRLINE + ROUND + " in-[[data-material=device]]:rounded-[inherit]"} />
                   </span>
+                  <span aria-hidden="true" className={DEVICE_BAR} />
                 </label>
               );
             })}
