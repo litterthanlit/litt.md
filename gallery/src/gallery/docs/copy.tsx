@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { CheckIcon, CopyIcon } from "@/components/icons";
+import { useMaterial } from "@/motion/deal";
+import { CopyMark, CopyWord } from "@/motion/copied";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -87,6 +89,15 @@ export function CopyStatus({ state }: { state: CopyState }) {
 export function CopyButton({ text, children, variant = "secondary", icon = <CopyIcon />, label }: { text: string; children: string; variant?: "secondary" | "ghost"; icon?: ReactNode; /** The accessible name, where several buttons show the same words. Start it with those words. */ label?: string }) {
   const [state, copy] = useCopy();
   const copied = state === "copied";
+  if (useMaterial() === "matte")
+    return (
+      <>
+        <Button size="sm" variant={variant} icon={<CopyMark done={copied} />} aria-label={label} onClick={() => copy(text)}>
+          <CopyWord done={copied}>{children}</CopyWord>
+        </Button>
+        <CopyStatus state={state} />
+      </>
+    );
   return (
     <>
       <Button size="sm" variant={variant} icon={copied ? <CheckIcon /> : icon} aria-label={label} onClick={() => copy(text)}>

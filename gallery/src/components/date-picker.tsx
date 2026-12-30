@@ -35,6 +35,8 @@
  *   tier, because a hand paged it; nothing else moves. Reduced motion changes the month at once.
  * - In the picker the Calendar sits in a Popover (a bottom sheet on a phone) named by its button ("Calendar for Launch date"). Focus lands on the
  *   tab-stop day; a pick closes it (in a range, the second day) and focus goes back to the calendar button.
+ * - Matte: today has a dot in the color of what you hold, a weekday is one letter, and the chosen day is one disc that
+ *   goes from day to day. A range keeps its two ends still, so the days between them can follow the pointer.
  * - A form gets the value through a hidden field named `name`, or `name-start` and `name-end` for a range.
  */
 import {
@@ -56,7 +58,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
-import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
+import { byWorld, lastInput, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
 import { CALENDAR_DEVICE } from "@/worlds/device/date-picker";
@@ -64,6 +66,7 @@ import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
 import { Popover } from "@/components/popover";
+import { Roll } from "@/motion/change";
 
 /* ------------------------------------------------------------- date math */
 
@@ -623,6 +626,9 @@ export function Calendar<M extends CalendarMode = "single">({
     out: (d: 1 | -1) => ({ opacity: 0, x: -d * (travel / 4), transition: exit }),
   };
 
+  const matte = useMaterial() === "matte";
+  /* Matte: the day the disc stood under last, so the next one can start from there. */
+  const disc = useRef<Stood | null>(null);
   const nav = "pointer-coarse:h-control-md pointer-coarse:w-control-md";
 
   return (
@@ -667,18 +673,22 @@ export function Calendar<M extends CalendarMode = "single">({
         <span id={titleId} aria-live="polite" aria-atomic="true" className="sr-only">
           {title}
         </span>
-        <div aria-hidden="true" className="relative flex-1">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span
-              key={month}
-              className="block truncate text-body font-title text-fg"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: enter }}
-              exit={{ opacity: 0, transition: exit }}
-            >
-              {title}
-            </motion.span>
-          </AnimatePresence>
+        <div aria-hidden="true" className="relative flex-1 text-body">
+          {matte ? (
+            <Roll className="w-full font-title text-fg">{title}</Roll>
+          ) : (
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                key={month}
+                className="block truncate text-body font-title text-fg"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: enter }}
+                exit={{ opacity: 0, transition: exit }}
+              >
+                {title}
+              </motion.span>
+            </AnimatePresence>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <Button icon={<ChevronLeftIcon />}
@@ -729,6 +739,7 @@ export function Calendar<M extends CalendarMode = "single">({
               onHover={pending ? setHover : undefined}
               held={drag?.which}
               uid={uid}
+              disc={matte && !range ? disc : undefined}
             />
           </AnimatePresence>
         </div>
@@ -737,8 +748,9 @@ export function Calendar<M extends CalendarMode = "single">({
   );
 }
 
-/** A weekday over its column: two letters where three would run into the next, as with large text on a phone. */
+/** A weekday over its column: two letters where three would run into the next, as with large text on a phone. One in Matte. */
 function Weekday({ name }: { name: string }) {
+  if (useMaterial() === "matte") return name.slice(0, 1);
   return (
     <span className="whitespace-nowrap">
       {name.slice(0, 2)}
@@ -760,10 +772,11 @@ type MonthRowsProps = {
   /** The end of the chosen days that a finger holds. */
   held?: "start" | "end";
   uid: string;
+  disc?: { current: Stood | null };
 };
 
 /** One month's six weeks. It forwards its ref, because AnimatePresence's popLayout measures the leaving month. */
-function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick, onHover, held, uid }: MonthRowsProps) {
+function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick, onHover, held, uid, disc }: MonthRowsProps) {
   const present = useIsPresent();
   const device = byWorld<CalendarLook | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
   /* The first and last chosen day in this month, which wear the keys. */
@@ -791,7 +804,7 @@ function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick,
             {week.map((d) => {
               /* Each end keeps its own key, so it slides when moved; a lone day is the start. */
               const end = d.filled ? (ends.length > 1 && d.date === ends[ends.length - 1]!.date ? "end" : "start") : null;
-              return <DayCell key={d.date} day={d} tabStop={d.date === focus} autoFocus={autoFocus} onPick={onPick} onHover={onHover} keyId={end ? `${uid}-${month}-${end}` : undefined} held={!!end && (held === end || (!!held && ends.length === 1))} />;
+              return <DayCell key={d.date} day={d} tabStop={d.date === focus} autoFocus={autoFocus} onPick={onPick} onHover={onHover} disc={disc} keyId={end ? `${uid}-${month}-${end}` : undefined} held={!!end && (held === end || (!!held && ends.length === 1))} />;
             })}
           </div>
         );
@@ -803,9 +816,31 @@ function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick,
 const BAND: Record<Day["band"], string> = {
   none: "",
   mid: "",
-  start: "rounded-l-control",
-  end: "rounded-r-control",
+  start: "rounded-l-control in-[[data-material=matte]]:rounded-l-pill",
+  end: "rounded-r-control in-[[data-material=matte]]:rounded-r-pill",
 };
+
+/** Where the disc stood: its month and its place in the month's grid. */
+type Stood = { month: string; x: number; y: number };
+
+/** Matte's chosen day: a disc of ink that comes from the day it stood under before, in the same month. */
+function Disc({ month, stood }: { month: string; stood?: { current: Stood | null } }) {
+  const self = useRef<HTMLSpanElement>(null);
+  const travel = useTransition("expressive");
+  const how = useRef(travel);
+  how.current = travel;
+  useLayoutEffect(() => {
+    const cell = self.current?.parentElement;
+    if (!cell || !stood) return;
+    const old = stood.current;
+    const now = { month, x: cell.offsetLeft, y: cell.offsetTop };
+    stood.current = now;
+    const { duration, ease } = how.current;
+    if (old?.month !== month || (old.x === now.x && old.y === now.y) || !duration || lastInput() === "keyboard") return;
+    self.current!.animate([{ transform: `translate(${old.x - now.x}px, ${old.y - now.y}px)` }, { transform: "none" }], { duration: Number(duration) * 1000, easing: Array.isArray(ease) ? `cubic-bezier(${ease.join(", ")})` : "ease" });
+  }, [month, stood]);
+  return <span ref={self} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-pill bg-fg forced-color-adjust-none forced-colors:bg-[Highlight]" />;
+}
 
 function DayCell({
   day,
@@ -815,6 +850,7 @@ function DayCell({
   onHover,
   keyId,
   held = false,
+  disc,
 }: {
   keyId?: string;
   held?: boolean;
@@ -823,10 +859,14 @@ function DayCell({
   autoFocus: boolean;
   onPick: (date: string) => void;
   onHover?: (date: string) => void;
+  /** Matte, one day: where the disc stood last. */
+  disc?: { current: Stood | null };
 }) {
   const number = FMT.day.format(asUtc(day.date));
-  const heat = byWorld<{ chosen: string } | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
-  const device = byWorld<CalendarLook | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
+  const material = useMaterial();
+  const matte = material === "matte";
+  const heat = byWorld<{ chosen: string } | null>(material, { press: null, heat: CALENDAR_HEAT });
+  const device = byWorld<CalendarLook | null>(material, { press: null, device: CALENDAR_DEVICE });
   if (!day.inMonth) {
     /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
        control's is. Depth leaves the cell blank. */
@@ -845,11 +885,11 @@ function DayCell({
         ? "text-fg-disabled"
         : "text-fg " + (day.band === "none" ? HOVER : "")
     : day.filled
-    ? heat ? heat.chosen : "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
+    ? matte ? "z-1 text-canvas forced-colors:[forced-color-adjust:none] forced-colors:text-[HighlightText]" : heat ? heat.chosen : "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
     : day.disabled
       ? "text-fg-disabled"
       : "text-fg " + HOVER;
-  /* Today: Depth and Matte say it with weight in ink; the other worlds keep a hairline ring. */
+  /* Today: Depth says it with weight in ink, Matte adds a dot; the other worlds keep a hairline ring. */
   const today = device
     ? day.today && !day.filled ? "font-label after:absolute after:bottom-1.5 after:size-1 after:rounded-pill after:bg-current" : ""
     : day.today && !day.filled ? "shadow-[inset_0_0_0_1px_var(--line-strong)] in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:font-label" : "";
@@ -857,6 +897,9 @@ function DayCell({
     <div role="gridcell" aria-selected={day.selected} className={"relative " + CELL}>
       {!device && day.band !== "none" && (
         <span aria-hidden="true" className={"absolute inset-0 bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 " + BAND[day.band]} />
+      )}
+      {matte && day.filled && (
+        <Disc month={monthOf(day.date)} stood={disc} />
       )}
       <button
         type="button"
@@ -871,6 +914,7 @@ function DayCell({
         className={[dayBase, look, day.disabled ? "cursor-not-allowed" : day.filled && device ? "touch-none cursor-grab" : "cursor-pointer", today].join(" ")}
       >
         {device && keyId ? <device.DayKey id={keyId} number={number} held={held} /> : number}
+        {matte && day.today && !day.filled && <span aria-hidden="true" className="absolute bottom-1 size-1 rounded-pill bg-cap forced-colors:bg-[CanvasText]" />}
       </button>
     </div>
   );

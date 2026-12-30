@@ -14,8 +14,8 @@
  * - Actions: Stop on a running row and Archive on a finished one (done, failed, stopped) are ghost icon buttons in a
  *   Tooltip, named with the row ("Stop Fix the Halo build"), at the row's end. They show on hover or focus, and always on a
  *   coarse pointer at 44px. A run that needs you has none: you answer it in the run. Without `onAction` there are none.
- * - A world may add to this (RunListLook, from the body): Matte tints the first run that needs you, draws the progress line
- *   in the working mark's blue, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
+ * - A world may add to this (RunListLook, from the body): Matte writes how far a run is in its grey line in place of the thin
+ *   line, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
  *   at the row's end or under its words where the list is narrow. Right moves to it before Archive.
  * - Heat fills the row that needs you and, with `onAllow`, puts an Allow button on it: Right reaches it, and so does Tab.
  * - Device keeps the open run down like a chosen key, with an ink bar at its edge, and draws the progress line as a tape in a
@@ -29,11 +29,12 @@
  *   "Import the Cosmos catalog is done" when a run changes into one of those, never on the first render and never for a run
  *   that only appears.
  * - Empty: one grey line, "No runs yet.", or "No runs need you." under the Needs you filter.
- * - Motion: colors fade on the instant tier and a mark swaps at once. Nothing glides and nothing arrives.
+ * - Motion: colors fade on the instant tier and a mark swaps at once. Rows take their new places at once, but in Matte,
+ *   where a run that comes to need you climbs to the top and the others make room.
  * - Touch: actions always show and grow to 44px; a pressed row takes the hover fill.
  * - Forced colors: the lifted row keeps a border and takes Highlight, and its words and mark HighlightText.
  */
-import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ElementType, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { ArchiveIcon, StatusIcon, StopIcon, WarningIcon, type StepStatus } from "@/components/icons";
 import { Segmented } from "@/components/segmented";
@@ -87,15 +88,15 @@ export type RunListProps = {
 export type RunListLook = {
   /** The list's own element. */
   Root: (props: ComponentProps<"div">) => ReactNode;
-  /** A fill behind the first run that needs you. */
-  tint?: string;
+  /** One row's place in the list. Matte's glides to a new one. */
+  Item: ElementType<{ className: string; "data-body"?: string; "data-needs-you"?: ""; children: ReactNode }>;
   /** A failed run with a `detail` says only that, and a `retryable` one offers Try again. */
   failedSaysWhy?: boolean;
-  /** The fill of a running run's thin line. */
-  progress?: string;
+  /** How far a running run is stands in its grey line ("Running, 45%"), with no thin line under the row. */
+  saysPercent?: boolean;
 };
 
-const PLAIN_LOOK: RunListLook = { Root: (props) => <div {...props} /> };
+const PLAIN_LOOK: RunListLook = { Root: (props) => <div {...props} />, Item: "li" };
 
 /* ----------------------------------------------------------------- the one table */
 
@@ -303,20 +304,20 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
   } else {
     body = (
       <ul role="list" aria-labelledby={labelId} className="@container/list relative isolate m-0 grid list-none p-0">
-        {order.map((run, at) => {
+        {order.map((run) => {
           const look = STATUS[run.status];
           const selected = run.id === selectedId;
           const action = handlerFor(look.action);
           const percent = percentOf(run);
           const why = world.failedSaysWhy && run.status === "failed" && !!run.detail;
           const retry = !!(world.failedSaysWhy && run.status === "failed" && run.retryable && onAction);
-          const tinted = at === 0 && look.needsYou && world.tint;
+          const inLine = !!world.saysPercent && percent !== null;
           const needs = !!heat && look.needsYou;
           const allow = needs && !!onAllow;
           const describedBy = percent === null ? undefined : `${id}-${run.id}-percent`;
           const lit = selected ? " forced-colors:[forced-color-adjust:none] forced-colors:text-[HighlightText] forced-colors:**:text-[HighlightText]" : "";
           /* Press gives the room through the row's padding instead (ROOM_ON_REACH). */
-          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null ? OVER_ACTION : OVER_BOTH) : percent === null ? "" : OVER_PERCENT;
+          const over = allow || retry || material === "press" ? "" : onAction ? (percent === null || inLine ? OVER_ACTION : OVER_BOTH) : percent === null || inLine ? "" : OVER_PERCENT;
           const shared = {
             ref: keep(rows.current, run.id),
             "data-run-row": "",
@@ -326,7 +327,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
             onClick: () => onSelect?.(run),
             onFocus: () => setActive(run.id),
             onKeyDown: (e: KeyboardEvent<HTMLElement>) => onRowKey(e, run),
-            className: ROW + (percent === null ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : "") + STACK + (action ? STACK_ACTION : ""),
+            className: ROW + (percent === null || inLine ? COLS : COLS_PERCENT) + (allow ? " pr-24" : retry ? " basis-full @[22rem]:basis-0 @[22rem]:grow" : onAction ? " " + (material === "press" ? ROOM_ON_REACH : ROOM) : "") + (selected ? "" : " hover:bg-[color-mix(in_oklab,var(--fg)_5%,transparent)]") + (needs ? " " + heat.needsRow : "") + (heat ? " rounded-none" : "") + STACK + (action ? STACK_ACTION : ""),
           };
           const content = (
             <>
@@ -334,21 +335,22 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                 {look.needsYou ? <WarningIcon /> : <StatusIcon status={look.mark} />}
               </span>
               <span className={"grid min-w-0" + STACK_WORDS}>
-                <span className={"relative truncate text-small" + (action && percent !== null ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
+                <span className={"relative truncate text-small" + (action && percent !== null && !inLine ? WRAP_ON_TOUCH : "") + FULL_WORDS + " transition-colors duration-(--dur-instant) ease-matter " + look.titleTone + lit + over}>
                   {run.title}
                   {look.hidden && <span className="sr-only">, {look.hidden.toLowerCase()}</span>}
                 </span>
-                {(look.word || run.detail) && (
+                {(look.word || run.detail || inLine) && (
                   <span className={"relative line-clamp-2 min-w-0 text-caption font-normal text-fg-subtle [overflow-wrap:anywhere]" + FULL_WORDS + lit}>
                     <Pause />
                     {look.word && <span className={look.needsYou ? "text-fg" : why ? "sr-only" : ""}>{look.word}</span>}
                     {look.word && run.detail && !why && <span aria-hidden="true"> · </span>}
                     {look.word && run.detail && <Pause />}
                     {run.detail}
+                    {inLine && <span aria-hidden="true">{run.detail ? ", " : "Running, "}{percent}%</span>}
                   </span>
                 )}
               </span>
-              {percent !== null && (
+              {percent !== null && !inLine && (
                 <span aria-hidden="true" className={"self-center text-right text-caption pointer-fine:w-8 font-normal tabular-nums text-fg-subtle opacity-0 transition-opacity duration-(--dur-instant) ease-matter group-hover/run:opacity-100 group-focus-within/run:opacity-100 pointer-coarse:opacity-100 group-data-coarse/runs:opacity-100" + (material === "press" ? PERCENT_ON_REACH : "") + PERCENT_UNDER + lit}>
                   {percent}%
                 </span>
@@ -357,7 +359,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
           );
           return (
             /* Try again sits at the row's end, or under its words where the list is narrow. */
-            <li key={run.id} data-body={heat?.body} className={"group/run relative" + (needs ? " " + heat.needsItem : "") + (retry ? " @container flex flex-wrap items-center " + ROOM : "")}>
+            <world.Item key={run.id} data-body={heat?.body} data-needs-you={look.needsYou ? "" : undefined} className={"group/run relative" + (needs ? " " + heat.needsItem : "") + (retry ? " @container flex flex-wrap items-center " + ROOM : "")}>
               {selected && (
                 <span
                   aria-hidden="true"
@@ -372,7 +374,6 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   }
                 />
               )}
-              {tinted && <span aria-hidden="true" className={"absolute inset-0 rounded-[calc(var(--radius-surface)-4px)] " + tinted} />}
               {run.href ? (
                 <a href={run.href} {...shared}>
                   {content}
@@ -405,15 +406,17 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   <span id={describedBy} className="sr-only">
                     {percent} percent
                   </span>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none in-[[data-material=device]]:h-1 in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--slot-shade) bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
-                    <span data-hook="run-fill" className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
-                    {/* Device's tape has a red head, where the work is now. */}
-                    {material === "device" && (
-                      <span className="absolute inset-0 transition-transform duration-(--dur-instant) ease-matter forced-colors:hidden" style={{ transform: `translateX(${percent - 100}%)` }}>
-                        <span className="absolute inset-y-0 right-0 w-1 rounded-pill bg-signal" />
-                      </span>
-                    )}
-                  </span>
+                  {!inLine && (
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none in-[[data-material=device]]:h-1 in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--slot-shade) bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
+                      <span data-hook="run-fill" className={"block h-full origin-left bg-fg-muted transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
+                      {/* Device's tape has a red head, where the work is now. */}
+                      {material === "device" && (
+                        <span className="absolute inset-0 transition-transform duration-(--dur-instant) ease-matter forced-colors:hidden" style={{ transform: `translateX(${percent - 100}%)` }}>
+                          <span className="absolute inset-y-0 right-0 w-1 rounded-pill bg-signal" />
+                        </span>
+                      )}
+                    </span>
+                  )}
                 </>
               )}
               {allow && (
@@ -452,7 +455,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   </Tooltip>
                 </span>
               )}
-            </li>
+            </world.Item>
           );
         })}
       </ul>

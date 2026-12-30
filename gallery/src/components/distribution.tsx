@@ -12,7 +12,7 @@
  *   can say the share: `(value, total) => \`${value} GB\``. The default is the share as a whole percent.
  * - There is no donut, no hover state and no entrance: the bar is there on the first frame.
  * - Rest: the bar and its legend.
- * - Matte paints the parts in the data colours in order instead, and pointing at the bar, dragging on it or arrowing
+ * - Matte paints the parts in the data colours in order instead, Other in grey, and pointing at the bar, dragging on it or arrowing
  *   along it says a part and its share (worlds/matte/tooltip.tsx).
  * - Forced colors gives each part a border, so the parts stay apart.
  * - Accessibility: the group is named by the label. The bar is hidden from screen readers because the legend, a list,
@@ -125,8 +125,8 @@ export function Distribution({ label, parts, format, className = "" }: Distribut
           {label}
         </span>
         {/* In a narrow box the name drops under the figure. The figure itself wraps only when it is alone and still too wide. */}
-        <p className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-          <span className="min-w-0 text-figure-lg tabular-nums text-fg wrap-anywhere">{fmt(read.value)}</span>
+        <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 in-[[data-material=matte]]:@container">
+          <span className="min-w-0 text-figure-lg in-[[data-material=matte]]:text-[length:var(--matte-figure-size)]! in-[[data-material=matte]]:leading-[1.1]! tabular-nums text-fg wrap-anywhere">{fmt(read.value)}</span>
           <span className="min-w-0 text-body text-fg [overflow-wrap:anywhere]">{read.name}</span>
         </p>
       </div>

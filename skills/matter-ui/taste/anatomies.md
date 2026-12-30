@@ -6,7 +6,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 
 ## Crew
 **Loud:** the agent that needs you.
-- What needs you goes first, on the paper itself, with no fill (Matte: a pale yellow tint behind the first one only): its question and its own Deny / Allow.
+- What needs you goes first, on the paper itself, with no fill: its question and its own Deny / Allow.
 - Two or more asking stack, oldest first, split by a hairline. Only the first Allow is primary.
 - Depth lists the others with each agent's own mark, and folds them only when there are more than five.
 - Elsewhere the others fold into one grey line under a hairline ("Three others working"). It opens to their rows: status mark, name in ink, activity in grey. No times.
@@ -52,7 +52,7 @@ Three habits hold across every part. A count is said in words inside a sentence 
 **Loud:** the percent, as "62% of context".
 - The words under it say what fills it, in grey ("Files 38% · Conversation 16% · Tools 8%"). No bar and no edge line: either would say the figure a second time.
 - Rack draws the parts as the Breakdown's row of coloured clips, with a colour square and a share beside each name.
-- Matte draws the parts as one low bar with a line of names, and writes no amounts: the bar says what filled it, and pointing at a part turns the figure into its share.
+- Matte draws the parts as a bar of blocks, 28px high, in up to four data colours, and names each part under it with its amount. Point at a part and its block comes up while the figure turns to its share.
 - Depth draws a glass ring with a list that adds up to its total.
 - Compact appears on demand.
 - Props: `sources`, `limit`, `onCompact`.

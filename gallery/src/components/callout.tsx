@@ -22,7 +22,8 @@
  */
 import { useId, useRef, type HTMLAttributes, type ReactNode } from "react";
 import { Button } from "@/components/button";
-import { CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, XIcon } from "@/components/icons";
+import { CheckCircleIcon, InfoIcon, StatusIcon, WarningIcon, XCircleIcon, XIcon } from "@/components/icons";
+import { byWorld, useMaterial } from "@/motion";
 
 /** Neutral for information. Success, warning and danger colour the mark (never the words) and add a hidden word before the sentence. */
 export type CalloutTone = "neutral" | "success" | "warning" | "danger";
@@ -41,6 +42,8 @@ const ICON: Record<CalloutTone, ReactNode> = {
   warning: <WarningIcon />,
   danger: <XCircleIcon />,
 };
+/** Matte draws a good or a bad end with the marks its states have everywhere else. */
+const MATTE_ICON: Record<CalloutTone, ReactNode> = { ...ICON, success: <StatusIcon status="done" />, danger: <StatusIcon status="failed" /> };
 
 const COLOR: Record<CalloutTone, string> = {
   neutral: "text-fg-subtle",
@@ -90,10 +93,11 @@ export function Callout({ tone = "neutral", title, children, action, onDismiss, 
   const id = useId();
   const titleId = `${id}-title`;
   const box = useRef<HTMLDivElement>(null);
+  const icons = byWorld(useMaterial(), { press: ICON, matte: MATTE_ICON });
   return (
     <div ref={box} role={ROLE[tone]} className={"flex items-start gap-2.5 text-body " + className} {...rest}>
       <span aria-hidden="true" className={`flex h-[1lh] shrink-0 items-center [&>svg]:size-4 ${COLOR[tone]}`}>
-        {ICON[tone]}
+        {icons[tone]}
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-fg">

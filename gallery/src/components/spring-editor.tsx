@@ -456,8 +456,8 @@ export function SpringEditor({
         <ul className="grid gap-2" aria-label={`Against the ${tier} tier`}>
           {rules.map((r) => (
             <li key={r.text} className="flex items-start gap-2 text-small">
-              <Tag status={r.ok ? "success" : "warning"}>{r.ok ? "Fits" : "Change"}</Tag>
-              <span className={"pt-0.5 " + (r.ok ? "text-fg-subtle" : "text-fg-muted")}>{r.text}</span>
+              <Tag status={r.ok ? "success" : "warning"} className="in-[[data-material=matte]]:min-w-18">{r.ok ? "Fits" : "Change"}</Tag>
+              <span className={"pt-0.5 in-[[data-material=matte]]:pt-1 " + (r.ok ? "text-fg-subtle" : "text-fg-muted")}>{r.text}</span>
             </li>
           ))}
         </ul>

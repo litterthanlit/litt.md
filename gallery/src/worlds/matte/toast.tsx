@@ -3,7 +3,7 @@
  * floating shadow (a 0.5px ring, a glow along its top edge, a soft fall), never an ink pill. What happened is one line
  * of words in the title weight, after a mark that says what happened when it has one, and one action, the ink key at its smallest, with its key hint inside. No title, no close
  * button and no timer bar.
- * - Enters and leaves on 180ms of cubic-bezier(.23, 1, .32, 1), scaling from 0.97 as it fades. The stack, the clock,
+ * - Enters and leaves on 400ms of cubic-bezier(.2, .8, 0, 1), scaling from 0.97 as it fades. The stack, the clock,
  *   the drag and the announcing are toast.tsx's.
  */
 import { motion } from "motion/react";

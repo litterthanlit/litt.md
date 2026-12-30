@@ -7,6 +7,7 @@
  * The contract (props, ids, aria-invalid, aria-describedby) is input.tsx's.
  */
 import type { ReactNode } from "react";
+import { Roll } from "@/motion/change";
 import { StatusIcon } from "@/components/icons";
 import type { FieldBodyProps, InputBodyProps, TextareaBodyProps } from "@/components/input";
 
@@ -71,7 +72,8 @@ export function FieldMatteBody({ id, labelId, noteId, label, note, error, disabl
       {children}
       {note && (
         <p id={noteId} className={"text-small " + (error ? "text-danger" : "text-fg-subtle")}>
-          {error ? <FieldErrorMatteBody>{note}</FieldErrorMatteBody> : note}
+          {/* The help words give way to what is wrong, and come back once it is put right. */}
+          <Roll id={error ? "error" : "note"}>{error ? <FieldErrorMatteBody>{note}</FieldErrorMatteBody> : note}</Roll>
         </p>
       )}
     </div>

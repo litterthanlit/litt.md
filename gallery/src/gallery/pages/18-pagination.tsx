@@ -76,7 +76,7 @@ const DEPLOYS: Deploy[] = Array.from({ length: 23 }, (_, i) => ({
 }));
 /** A state as people read it: "Ready". */
 const word = (state: string) => state[0]!.toUpperCase() + state.slice(1);
-const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "neutral", failed: "danger" };
+const TONE: Record<Deploy["status"], TagStatus> = { ready: "success", building: "info", failed: "danger" };
 
 function DeploysDemo() {
   const plain = useMaterial() === "plain";

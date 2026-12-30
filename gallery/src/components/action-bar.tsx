@@ -26,6 +26,7 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { Button } from "@/components/button";
 import { XIcon } from "@/components/icons";
 import { AT_ONCE, lastInput, useExit, useMaterial, useTransition, useTravel } from "@/motion";
+import { Roll } from "@/motion/change";
 import { inWords, sentence } from "@/motion/words";
 
 export type ActionBarProps = {
@@ -126,6 +127,7 @@ function Bar({
   const enter = useTransition("responsive");
   const exit = useExit("responsive");
   const travel = useTravel();
+  const matte = useMaterial() === "matte";
   const present = useIsPresent();
   /* Device's actions are keys on the plate, not words (the danger one is already its own). */
   const device = useMaterial() === "device";
@@ -204,7 +206,7 @@ function Bar({
       exit="gone"
     >
       <span data-count="" className="me-auto min-w-0 text-small font-title text-fg tabular-nums">
-        {phrase}
+        {matte ? <Roll id={phrase}>{phrase}</Roll> : phrase}
       </span>
       <div data-hook="action-bar-actions" className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1 @max-[26rem]:gap-0 in-[[data-material=device]]:gap-2!">
         {actions}

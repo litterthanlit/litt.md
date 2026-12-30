@@ -703,7 +703,7 @@ const checkSpring = (tier, where, get, world) => {
 };
 for (const tier of ["responsive", "expressive"]) springTime[tier] = checkSpring(tier, "", tok);
 /* Each world's own block (:root[data-material="x"], [data-material="x"] { … }). A world that sets a tier's spring,
-   settle or linear() sets all three, keeps the :root visual time (so the exits stay right), and is named in the
+   settle or linear() sets all three, restates its exit when its visual time is not :root's, and is named in the
    reduced-motion block, or its settle would beat the zeros on <html>. */
 const worldSprings = [];
 for (const w of rootCss.matchAll(/:root\[data-material="(\w+)"\],\s*\[data-material="\1"\]\s*\{([^}]*)\}/g)) {
@@ -715,7 +715,11 @@ for (const w of rootCss.matchAll(/:root\[data-material="(\w+)"\],\s*\[data-mater
     const where = `${world}'s `;
     if (set.length < 3) { motionFails.push(`tokens.css: ${where}block sets ${set.join(", ")} but not all of --spring-${tier}, --dur-${tier} and --ease-${tier}`); continue; }
     const time = checkSpring(tier, where, own, world);
-    if (time !== undefined && time !== springTime[tier]) motionFails.push(`tokens.css: ${where}--spring-${tier} visual time ${time}ms is not :root's ${springTime[tier]}ms, so --dur-exit-${tier} would be wrong`);
+    if (time !== undefined && time !== springTime[tier]) {
+      const want = Math.round(time * exit);
+      const has = ms(own(`--dur-exit-${tier}`) || "");
+      if (!(Math.abs(has - want) <= 1)) motionFails.push(`tokens.css: ${where}--spring-${tier} visual time ${time}ms is not :root's ${springTime[tier]}ms, so its block must set --dur-exit-${tier} to ${want}ms`);
+    }
     const named = new RegExp(`(?:^|,)\\s*\\[data-material="${world}"\\]\\s*(?:,|\\{)`, "m").test(reducedBlock) && reducedBlock.includes(`:root[data-material="${world}"]`);
     if (!named) motionFails.push(`tokens.css: ${where}block sets --dur-${tier}, but the reduced-motion block does not name :root[data-material="${world}"], [data-material="${world}"]`);
     worldSprings.push(`${world} ${own(`--spring-${tier}`)}`);
@@ -1306,7 +1310,7 @@ console.log("Sound (Device's voice)");
 console.log('Matte (data-material="matte")');
 {
   const matteFails = [];
-  const NAMES = ["ground", "paper", "well", "hairline", "line-strong", "line-control", "ink", "on-ink", "text", "muted", "disabled", "icon", "ok", "warn", "bad", "focus", "link",
+  const NAMES = ["ground", "paper", "well", "hairline", "line-strong", "line-control", "ink", "on-ink", "text", "muted", "quiet", "disabled", "icon", "ok", "warn", "bad", "focus", "link",
     "sky", "sky-text", "violet", "violet-text", "gum", "gum-text", "pink-text", "amber", "amber-text", "tint-strength", "ring", "key-ring", "ink-ring", "key-white-a", "key-white-b", "key-hi", "key-lo",
     "glow", "ink-glow", "drop-1", "drop-2", "drop-key", "pop", "backdrop"];
   for (const n of NAMES) for (const [theme, map] of [["light", light], ["dark", dark]]) if (!map.has(`--matte-${n}`)) matteFails.push(`${theme}: --matte-${n} is missing`);
@@ -1319,7 +1323,7 @@ console.log('Matte (data-material="matte")');
     if (baseAt < 0 || matteAt < baseAt) matteFails.push("the calm block must come after the Flat-like base it shares (the block that opens :root[data-material=matte])");
     /* The shadcn bridge: each Matter token falls back to a standard shadcn variable, then to the calm value, in the calm block alone. */
     const BRIDGE = { "--canvas": ["background", "ground"], "--well": ["background", "ground"], "--surface-1": ["card", "paper"], "--line": ["border", "hairline"], "--fg": ["foreground", "ink"],
-      "--fg-muted": ["muted-foreground", "muted"], "--fg-subtle": ["muted-foreground", "muted"], "--focus": ["ring", "focus"], "--matte-accent": ["primary", "ink"], "--matte-on-accent": ["primary-foreground", "on-ink"] };
+      "--fg-muted": ["muted-foreground", "muted"], "--fg-subtle": ["muted-foreground", "muted"], "--fg-quiet": ["muted-foreground", "quiet"], "--focus": ["ring", "focus"], "--matte-accent": ["primary", "ink"], "--matte-on-accent": ["primary-foreground", "on-ink"] };
     for (const [k, [shad, own]] of Object.entries(BRIDGE)) if (q.get(k) !== `var(--${shad}, var(--matte-${own}))`) matteFails.push(`the calm block maps ${k} to ${q.get(k) ?? "nothing"}, not var(--${shad}, var(--matte-${own}))`);
     if (q.get("--radius-control") !== "var(--radius, 10px)" || q.get("--radius-surface") !== "calc(var(--radius, 10px) + 12px)") matteFails.push("matte: --radius-control must be var(--radius, 10px) and --radius-surface calc(var(--radius, 10px) + 12px) (10px and 22px, a 12px gap)");
     for (const n of ["surface-2", "surface-3", "line-strong", "line-control", "fg-disabled", "success", "warning", "danger"]) {
@@ -1331,12 +1335,13 @@ console.log('Matte (data-material="matte")');
     if (q.get("--accent-text") !== "var(--matte-link)") matteFails.push("matte: --accent-text (links) must be var(--matte-link)");
     if (q.get("--press-scale") !== "0.98") matteFails.push("matte: --press-scale must be 0.98 (a lit key does not shrink, its shadow closes)");
     if (q.get("--dur-instant") !== "var(--matte-dur-press)") matteFails.push("matte: --dur-instant must be var(--matte-dur-press)");
-    for (const [n, want, max] of [["--matte-dur-press", 160, 240], ["--matte-dur-menu", 180, 240], ["--matte-dur-panel", 300, 600]]) {
+    for (const [n, want, max] of [["--matte-dur-press", 160, 240], ["--matte-dur-menu", 400, 600], ["--matte-dur-panel", 400, 600]]) {
       const v = ms(q.get(n) || "");
       if (v !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}ms`);
       else if (v > max) matteFails.push(`matte: ${n} ${v}ms is over its tier's ${max}ms`);
     }
-    for (const n of ["spring-expressive", "dur-expressive", "ease-expressive"]) if (q.get(`--${n}`) ?.replace(/\s+/g, "") !== tok(`--${n}`)?.replace(/\s+/g, "")) matteFails.push(`matte: --${n} is ${q.get(`--${n}`) ?? "unset"}, not :root's (calm lands without Flat's extra bounce)`);
+    /* The spring that follows Matte's one curve, cubic-bezier(0.2, 0.8, 0, 1) over 400ms (Nick, 2026-12-27). */
+    for (const [n, want] of [["--spring-responsive", "140ms 0"], ["--spring-expressive", "140ms 0"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
     if (tok("--ease-out")?.replace(/\s+/g, "") !== "cubic-bezier(0.23,1,0.32,1)") matteFails.push("tokens.css: --ease-out is not cubic-bezier(.23, 1, .32, 1), the calm ease");
     for (const [n, want] of [["--matte-w-body", "380"], ["--matte-w-title", "450"], ["--matte-w-figure", "380"]]) if (q.get(n) !== want) matteFails.push(`matte: ${n} is ${q.get(n) ?? "unset"}, must be ${want}`);
     if (q.get("--type-figure-weight") !== "var(--matte-w-figure)") matteFails.push(`matte: --type-figure-weight is ${q.get("--type-figure-weight") ?? "unset"}, must be var(--matte-w-figure), so an install draws the figure the gallery shows`);
@@ -1367,7 +1372,7 @@ console.log('Matte (data-material="matte")');
 
   /* WCAG 2 contrast on calm's own tokens, per theme. Printed as a table; a failing value is nudged in tokens.css, never the pair here. */
   const PAIRS = [
-    ["text", ["paper", "ground", "well"], 4.5, "body words"], ["muted", ["paper", "ground", "well"], 4.5, "secondary words"], ["icon", ["paper"], 3, "an icon"],
+    ["text", ["paper", "ground", "well"], 4.5, "body words"], ["muted", ["paper", "ground", "well"], 4.5, "secondary words"], ["quiet", ["paper"], 4.5, "the line under a page's title"], ["icon", ["paper"], 3, "an icon"],
     ["ok", ["paper"], 4.5, "a good result's word"], ["bad", ["paper"], 4.5, "an error's word"], ["warn", ["paper"], 4.5, "a needs-you word"], ["link", ["paper"], 4.5, "a link"],
     ["ink", ["paper", "ground", "well"], 4.5, "titles and figures"], ["focus", ["paper", "ground", "well"], 3, "the focus ring"], ["line-control", ["paper", "ground", "well"], 3, "an off control's edge"],
     ["on-ink", ["ink"], 4.5, "words on the primary key"],

@@ -46,21 +46,33 @@ const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
 };
 
 const RISKY = { command: "npm run db:migrate", where: "checkout-service", risk: "Changes the database" };
-/* Matte asks in plain words and says what it may touch in chips. */
+/* Matte asks in plain words and says what it may touch. */
 const RISKY_MATTE = { command: "npm run db:migrate", question: "Update the database?", touches: [{ label: "Production", risk: true }, { label: "Can't be undone" }] };
+
+/** Plays the command once it is allowed. Replace it with how far yours has got. */
+function useCommand(allowed: boolean) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (!allowed) return setProgress(0);
+    const timer = window.setInterval(() => setProgress((p) => Math.min(1, p + 0.05)), 90);
+    return () => window.clearInterval(timer);
+  }, [allowed]);
+  return progress;
+}
 
 function ApprovalDemo() {
   const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
-  const request = useMaterial() === "matte" ? RISKY_MATTE : RISKY;
-  /* The command takes a few seconds here. Device's card says Running until it is over. */
-  const [running, setRunning] = useState(true);
-  useEffect(() => {
-    if (!answer || answer === "deny") return;
-    setRunning(true);
-    const done = setTimeout(() => setRunning(false), 4000);
-    return () => clearTimeout(done);
-  }, [answer]);
-  return <Approval request={request} agent={BUILDER} answer={answer} running={running} onAnswer={setAnswer} />;
+  const progress = useCommand(answer === "once" || answer === "always");
+  const material = useMaterial();
+  return (
+    <Approval
+      request={material === "matte" ? RISKY_MATTE : RISKY}
+      agent={BUILDER}
+      answer={answer}
+      run={material === "matte" || material === "device" ? { progress, now: "Updating the database", done: "Database updated" } : undefined}
+      onAnswer={setAnswer}
+    />
+  );
 }
 
 function SafeDemo() {
@@ -86,7 +98,7 @@ export default function ApprovalPage() {
   const device = material === "device";
   return (
     <Page meta={meta} docs={docs} tile={<ApprovalTile />}>
-      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with the exact command under it. The chips say what a yes may touch, and the red dot marks the risky one. Try Allow once, then Undo." : device ? "The yellow triangle marks the risk. Press Allow once: the key stays down with its light while the command runs, then the card reads Done. Undo takes the answer back." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
+      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with who wants to run which command under it. The yellow triangle marks what a yes puts at risk. Try Allow once: the triangle becomes a disc that fills, then a check, and Undo is there until it is done." : device ? "The yellow triangle marks the risk. Press Allow once: the key stays down with its light while the command runs, then the card reads Done. Undo takes the answer back." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
         <ApprovalDemo />
       </Stage>
       <Stage title="A safe one" code="SafeDemo" caption="Safe commands show who asked without a warning.">

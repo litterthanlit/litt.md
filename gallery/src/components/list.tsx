@@ -20,7 +20,6 @@
  *   the chips and tags.
  */
 import { CheckIcon } from "@/components/icons";
-import { TAG_TRAY } from "@/worlds/matte/tag";
 import { LIST_HEAT } from "@/worlds/heat/list";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -287,8 +286,8 @@ function ProjectPickBox({ name, checked, onCheckedChange }: ProjectPickProps) {
  * checkbox sits above it.
  */
 export function ProjectCard({ project, selected = false, onSelectedChange, onOpen, className = "" }: ProjectCardProps) {
-  /* Matte holds the status and the tags as white chips in one tray; a status alone needs none. */
-  const tray = byWorld(useMaterial(), { press: "", matte: project.tags?.length ? `mx-1 mb-1 gap-1.5 ${TAG_TRAY} [&>[data-body=matte]]:bg-(--matte-chosen-a) [&>[data-body=matte]]:shadow-(--matte-key-shadow)` : "" });
+  /* In Matte the status has no box, so it stands further from the labels than they do from each other. */
+  const row = byWorld(useMaterial(), { press: "gap-2", matte: "gap-1.5 [&>:first-child:not(:last-child)]:me-2" });
   const Pick = byWorld(useMaterial(), { press: ProjectPickBox, device: ProjectPickDeviceBody });
   /* A box that nothing listens to could not be ticked, so there is none. */
   const select = onSelectedChange && <Pick name={project.name} checked={selected} onCheckedChange={onSelectedChange} />;
@@ -334,9 +333,7 @@ export function ProjectCard({ project, selected = false, onSelectedChange, onOpe
         <h3 className="truncate text-body font-title text-fg">{project.name}</h3>
         {project.description && <p className="truncate text-small text-fg-subtle">{project.description}</p>}
       </div>
-      {/* The tray sits low in the card and needs its own air above. */}
-      {tray && <div className="h-3 shrink-0" />}
-      <div className={"mt-auto flex flex-wrap " + (tray || "gap-2 px-3 in-[[data-material=plain]]:gap-x-4 in-[[data-material=plain]]:px-0 pt-4 pb-3")}>
+      <div className={"mt-auto flex flex-wrap " + row + " px-3 in-[[data-material=plain]]:gap-x-4 in-[[data-material=plain]]:px-0 pt-4 pb-3"}>
         <StatusTag status={project.status} />
         {project.tags?.map((t) => (
           <ProjectTag key={t}>{t}</ProjectTag>

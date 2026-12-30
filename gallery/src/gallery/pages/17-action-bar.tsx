@@ -103,8 +103,8 @@ function PicturesDemo() {
               <img src={p.src} srcSet={p.srcSet} sizes="132px" alt="" width={p.width} height={p.height} className="size-full object-cover" />
               {on && (
                 <>
-                  <span aria-hidden="true" className="absolute inset-0 rounded-well border-3 border-fg" />
-                  <span aria-hidden="true" className="absolute top-2 right-2 grid size-5 place-items-center rounded-pill in-[[data-material=heat]]:rounded-none bg-fg text-canvas [&>svg]:size-3">
+                  <span aria-hidden="true" className="absolute inset-0 rounded-well border-3 border-fg in-[[data-material=matte]]:border-[var(--cap)]" />
+                  <span aria-hidden="true" className="absolute top-2 right-2 grid size-5 place-items-center rounded-pill in-[[data-material=heat]]:rounded-none bg-fg text-canvas in-[[data-material=matte]]:bg-[var(--cap)] [&>svg]:size-3">
                     <CheckIcon />
                   </span>
                 </>

@@ -32,6 +32,12 @@
   --weight-title: 500;         /* titles: display, h1 to h4, a lockup's title, buttons, tabs, b and strong */
   --weight-label: 600;         /* the few words that must be loudest: a figure, the digits you type, Depth's headings; never the small words */
 
+  /* Matte's large sizes, in this one place. Each grows with the box it stands in (cqi) between two ends. */
+  --matte-title-size: clamp(1.5rem, 0.25rem + 5.9cqi, 2.25rem); /* a page's title: 24px on a phone, up to 36px */
+  --matte-section-size: 1.125rem;  /* a dialog's title, and a section's inside a form: 18px. A form's or a card's one headline is text-h2, 24px */
+  --matte-figure-size: clamp(1.75rem, 1.25rem + 2cqi, 2.5rem); /* the one number of a card or a chart: 28 to 40px */
+  --matte-figure-lg-size: clamp(1.75rem, 0.9rem + 3.6cqi, 3rem); /* the one number of a whole screen: 28 to 48px */
+
   /* Type scale (R9): each step carries its size, a line height in rem (whole pixels at the default 16px, and it
      grows with the reader's text size) and its tracking, tightest at the top. Display and h1 are the ceiling at 18:
      nothing is set larger. h2 to h4 share one style on purpose; below the page title, rank comes from weight, ink and
@@ -812,6 +818,7 @@
   --matte-on-ink: #ffffff;
   --matte-text: #3d3d3d;
   --matte-muted: #656565;
+  --matte-quiet: #757575; /* the line under a page's title, on paper only */
   --matte-disabled: #b3b3b3;
   --matte-icon: #8b9292;
   --matte-ok: #047857;
@@ -873,7 +880,7 @@
   --matte-slab: var(--surface-1);
   --matte-slab-grip: #858585;
   --matte-slab-edge: color-mix(in srgb, var(--fg) 18%, transparent);
-  --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --matte-tray-shade: 0 0 #0000;
   --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
   /* Accent: Blue 4, Matter's own (v1.0), a bright cobalt that still carries white past 5.5:1, a cool light on the
@@ -1527,6 +1534,7 @@
   --matte-on-ink: #141414;
   --matte-text: #d6d6d6;
   --matte-muted: #b8b8b8;
+  --matte-quiet: #8f8f8f;
   --matte-disabled: #5a5a5a;
   --matte-icon: #6d7272;
   --matte-ok: #3ec58f;
@@ -1584,7 +1592,7 @@
   --matte-slab: #3d3d3d;
   --matte-slab-grip: #a5a5a5;
   --matte-slab-edge: rgba(255, 255, 255, 0.06);
-  --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+  --matte-tray-shade: 0 0 #0000;
   --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
   --accent-blue: #0957fd;
@@ -2176,6 +2184,7 @@
     --matte-on-ink: #141414;
     --matte-text: #d6d6d6;
     --matte-muted: #b8b8b8;
+    --matte-quiet: #8f8f8f;
     --matte-disabled: #5a5a5a;
     --matte-icon: #6d7272;
     --matte-ok: #3ec58f;
@@ -2233,7 +2242,7 @@
     --matte-slab: #3d3d3d;
     --matte-slab-grip: #a5a5a5;
     --matte-slab-edge: rgba(255, 255, 255, 0.06);
-    --matte-tray-shade: inset 0 0 0 0.5px var(--matte-slab-edge), inset 0 1px 2px rgba(0, 0, 0, 0.05);
+    --matte-tray-shade: 0 0 #0000;
     --matte-slab-lift: 0 0 0 0.5px var(--matte-slab-edge), 0 1px 2px rgba(0, 0, 0, 0.12);
 
     --accent-blue: #0957fd;
@@ -2877,6 +2886,12 @@
 :root[data-material="matte"][data-material="matte"],
 [data-material="matte"][data-material="matte"] {
   --canvas: var(--background, var(--matte-ground));
+  /* What you hold or have chosen: a round cap (Pad, Curve editor, Time scrubber), the Slider's grip, a chosen card's ring.
+     One name, so a theme colors them all here. */
+  --matte-held: var(--matte-ink);
+  --matte-slab-grip: var(--matte-held);
+  --cap: var(--matte-held);
+  --cap-held: var(--cap);
   /* The card that fills (card.tsx, CardProgress): how its tint moves on to a new value, and how it clears. */
   --matte-card-fill-dur: 450ms;
   --matte-card-fill-ease: cubic-bezier(.2, .8, .3, 1);
@@ -2898,6 +2913,7 @@
   --fg: var(--foreground, var(--matte-ink));
   --fg-muted: var(--muted-foreground, var(--matte-muted));
   --fg-subtle: var(--muted-foreground, var(--matte-muted));
+  --fg-quiet: var(--muted-foreground, var(--matte-quiet));
   --fg-disabled: var(--matte-disabled);
   --success: var(--matte-ok);
   --warning: var(--matte-warn);
@@ -3011,24 +3027,35 @@
   --type-figure-tracking: -0.03em;
   --type-figure-weight: var(--matte-w-figure);
   --type-figure-lg-size: 3rem;     /* 48 */
-  /* Motion: the reference's ease is --ease-out already. A press and a toggle take 160ms, a menu 180ms and a panel 300ms
-     (tokens, for the parts that draw them); the expressive tier lands without bounce, 0.12 as everywhere but Flat. */
+  /* Motion: one curve, cubic-bezier(0.2, 0.8, 0, 1) over 400ms (Nick, 2026-12-27): away at once, then a long soft landing.
+     Menus, panels and what changes place take it as it is (gallery/src/motion/deal.ts, MATTE_EASE). Both tiers
+     are the same curve, sampled as linear(), so a switch and a tab move as a menu does; the two springs are the ones that
+     follow it, for a dial that asks for a spring. A colour changes in 160ms. */
   --matte-dur-press: 160ms;
-  --matte-dur-menu: 180ms;
-  --matte-dur-panel: 300ms;
+  --matte-dur-menu: 400ms;
+  --matte-dur-panel: 400ms;
   --dur-instant: var(--matte-dur-press);
   --dur-down: 60ms;
   --ease-down: var(--ease-out);
-  --dur-back: 420ms;
-  --ease-back: cubic-bezier(0.2, 0.8, 0.3, 1);
+  --dur-back: 400ms;
+  --ease-back: cubic-bezier(0.2, 0.8, 0, 1);
   --press-scale: 0.98;
-  --spring-expressive: 350ms 0.12;
-  --dur-expressive: 529ms;
-  --ease-expressive: linear(0, 0.0216, 0.0673, 0.1514, 0.2238, 0.2991, 0.3741, 0.4465, 0.5149, 0.5982,
-                       0.6541, 0.7044, 0.7492, 0.7885, 0.8229, 0.8617, 0.886, 0.9067, 0.9242, 0.939,
-                       0.9549, 0.9644, 0.9723, 0.9787, 0.9839, 0.9881, 0.9923, 0.9947, 0.9966, 0.998,
-                       0.9991, 0.9998, 1.0005, 1.0009, 1.0011, 1.0012, 1.0012, 1.0012, 1.0012, 1.0011,
+  --spring-responsive: 140ms 0;
+  --dur-responsive: 400ms;
+  --ease-responsive: linear(0, 0.1057, 0.2244, 0.3569, 0.4938, 0.6111, 0.6965, 0.7565, 0.8, 0.8329,
+                       0.8587, 0.8795, 0.8965, 0.9107, 0.9227, 0.933, 0.9419, 0.9496, 0.9563, 0.9621,
+                       0.9672, 0.9718, 0.9757, 0.9793, 0.9824, 0.9851, 0.9875, 0.9896, 0.9914, 0.9931,
+                       0.9944, 0.9956, 0.9967, 0.9975, 0.9982, 0.9988, 0.9993, 0.9996, 0.9998, 1,
                        1);
+  --dur-exit-responsive: 105ms;
+  --spring-expressive: 140ms 0;
+  --dur-expressive: 400ms;
+  --ease-expressive: linear(0, 0.1057, 0.2244, 0.3569, 0.4938, 0.6111, 0.6965, 0.7565, 0.8, 0.8329,
+                       0.8587, 0.8795, 0.8965, 0.9107, 0.9227, 0.933, 0.9419, 0.9496, 0.9563, 0.9621,
+                       0.9672, 0.9718, 0.9757, 0.9793, 0.9824, 0.9851, 0.9875, 0.9896, 0.9914, 0.9931,
+                       0.9944, 0.9956, 0.9967, 0.9975, 0.9982, 0.9988, 0.9993, 0.9996, 0.9998, 1,
+                       1);
+  --dur-exit-expressive: 105ms;
 }
 
 /* The accent swap: one token, --matte-accent, which is the ink until it is set. data-accent="blue" or "pink" (or any
@@ -3097,6 +3124,12 @@
     --matte-field-still: inset 0 0 0 1px var(--matte-field-off-edge);
     background-color: var(--matte-field, revert-layer);
     box-shadow: var(--matte-field-rest, revert-layer);
+  }
+  /* A rule reads as a sentence on one white bar: its words are fields whose edge shows when you reach for one. */
+  [data-material="matte"] [data-hook="rule-row"] .matter-field {
+    --matte-field: transparent;
+    --matte-field-edge: transparent;
+    --matte-field-edge-hover: color-mix(in srgb, var(--fg) 18%, transparent);
   }
   [data-material="matte"] .matter-field:hover {
     box-shadow: var(--matte-field-over, revert-layer);
@@ -4157,6 +4190,7 @@
 [data-material="heat"] {
     --fg-muted: var(--fg);
     --fg-subtle: var(--fg);
+    --fg-quiet: var(--fg);
     --line: var(--line-control);
     --line-strong: var(--line-control);
     --glass-bg: var(--glass-bg-solid);

@@ -20,7 +20,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useStat
 import { MotionConfig, MotionConfigContext, useReducedMotion, type Transition } from "motion/react";
 import { toCss, type Spring } from "./spring";
 import { readLocked, surfaceRadius, type Dial, type Locked } from "./tokens";
-import { useMaterial } from "./deal";
+import { MATTE_EASE, MATTE_MS, useMaterial } from "./deal";
 
 export { surfaceRadius, type Dial };
 export { countText, FUN_SPRINGS, FunMode, honestCount, useFun, useFunGrab, useFunValue, type FunGrab, type FunMotion, type FunValue } from "./fun";
@@ -321,13 +321,18 @@ export function StillMotion({ active = true, children }: { active?: boolean; chi
 /** No motion: the transition for a change a key made (lastInput() is "keyboard"), which is drawn at once. */
 export const AT_ONCE: Transition = { duration: 0 };
 
-/** The enter transition for a tier. Pass it to a motion component's `transition`. */
+/* Matte has one curve for whatever moves, not a spring a tier, until the Playground's dial asks for its own spring. */
+const matteCurve = (ms: number): Transition => ({ type: "tween", duration: ms / 1000, ease: [...MATTE_EASE] });
+
+/** The enter transition for a tier. Pass it to a motion component's `transition`. In Matte both springs are its one curve. */
 export function useTransition(tier: Tier): Transition {
   const { dial, locked, slow, reduced, tuning } = useMotionDial();
+  const world = useMaterial();
   if (reduced) return { duration: 0 };
   const k = tuning ? slow : 1;
   if (tier === "instant") return { type: "tween", duration: (dial.instant / 1000) * k, ease: locked.easeOut };
   const sp = dial[tier];
+  if (world === "matte" && sp === locked.dial[tier]) return matteCurve(MATTE_MS * k);
   return { type: "spring", visualDuration: sp.time * k, bounce: sp.bounce };
 }
 
@@ -341,8 +346,10 @@ export function usePanelEnter(tier: "expressive" | "responsive") {
 /** The exit transition for a tier: quicker than the enter, a plain ease-out tween, never a bounce. */
 export function useExit(tier: Tier): Transition {
   const { dial, locked, slow, reduced, tuning } = useMotionDial();
+  const world = useMaterial();
   if (reduced) return { duration: 0 };
   const k = tuning ? slow : 1;
+  if (world === "matte" && tier !== "instant" && dial[tier] === locked.dial[tier]) return matteCurve(MATTE_MS * dial.exit * k);
   const base = tier === "instant" ? dial.instant / 1000 : dial[tier].time;
   return { type: "tween", duration: base * dial.exit * k, ease: locked.easeOut };
 }

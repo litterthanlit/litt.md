@@ -2,7 +2,7 @@
  * Case study, the Matte body: the work first.
  *
  * - The first picture is large, edge to edge inside a 16px margin (12px on a phone).
- * - Then the title at left and two lines at right, and the other pictures on an uneven grid: a wide one beside a narrow
+ * - Then the title with its sentence under it, and the other pictures on an uneven grid: a wide one beside a narrow
  *   one, turning about each row. A picture left over takes the row.
  * - The story, the facts and the next project follow, in plain type on the page.
  *
@@ -56,8 +56,8 @@ export function CaseStudyMatteBody({ pictures = PAIRED }: CaseStudyProps) {
     <article ref={page} data-body="matte" className="@container grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-10 p-3 @min-[40rem]:p-4">
       {hero && shot(hero, 0, HERO_SHAPE, "(min-width: 40rem) 100vw, 195vw", true)}
 
-      <header className={column + " grid gap-5 @min-[48rem]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] @min-[48rem]:items-end @min-[48rem]:gap-16 @min-[48rem]:py-2"}>
-        <Heading level={1} className="text-figure-lg text-[length:min(2.5rem,13cqi)]! leading-[1.05]! text-fg [overflow-wrap:anywhere] @min-[40rem]:text-[length:3.5rem]!">
+      <header className={column + " grid gap-2"}>
+        <Heading level={1} className="text-figure-lg text-[length:var(--matte-title-size)]! leading-[1.1]! text-fg [overflow-wrap:anywhere]">
           {PROJECT.name}
         </Heading>
         <p className="text-body text-fg-muted">

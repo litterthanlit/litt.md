@@ -1,7 +1,7 @@
 /**
- * File drop, Matte's bodies: the dashed well at the surface corner, rows on a hairline, and a mark at the start of each
+ * File drop, Matte's bodies: the dashed well at the surface corner, rows with no lines, and a mark at the start of each
  * row that says where its file is: a blue half disc while it goes up, a green check once it is in, a red cross when it
- * failed, with why in red words and Retry. A file turned away draws the well's edge red. The contract is file-drop.tsx's.
+ * failed, with why in grey words and Retry. A file turned away draws the well's edge red. The contract is file-drop.tsx's.
  */
 import type { ReactNode } from "react";
 import type { FileDropBodyProps, FileRowBodyProps } from "@/components/file-drop";
@@ -35,18 +35,17 @@ const MARK = {
   failed: { status: "failed", ink: "text-danger-mark" },
 } as const;
 
-/** Matte: a row on a hairline, its file's mark at the start. A row for a file turned away has no state and no mark. */
+/** Matte: a row with no line under it, its file's mark at the start. A row for a file turned away has no state and no mark. */
 export function FileRowMatteBody({ className, state, children }: FileRowBodyProps) {
   return (
-    <li data-body="matte" className={className + " relative border-b border-line" + (state ? " pl-6.5" : "") + (state === "failed" ? " gap-y-0!" : "")}>
+    <li data-body="matte" className={className + " relative" + (state ? " pl-6.5" : "") + (state === "failed" ? " gap-y-0!" : "")}>
       {state && <StatusIcon status={MARK[state].status} aria-hidden="true" data-file-state={state} className={"absolute top-1/2 left-0 -translate-y-1/2 " + MARK[state].ink} />}
       {children}
     </li>
   );
 }
 
-/** Matte: why a row's file failed, in red words. The row's own cross is its mark, so there is no second one. */
+/** Matte: why a row's file failed, in grey words. The row's own cross is its mark, so there is no second one. */
 export function FileRowWhyMatteBody({ children }: { children: ReactNode }) {
-  /* status-ok: a field's validation note */
-  return <p data-body="matte" className="col-span-2 min-w-0 text-small text-danger">{children}</p>;
+  return <p data-body="matte" className="col-span-2 min-w-0 text-small text-fg-muted">{children}</p>;
 }

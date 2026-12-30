@@ -698,7 +698,7 @@ export function RangeChart({
           <span id={labelId} className={"text-small font-title " + (disabled ? "text-fg-disabled" : "text-fg")}>
             {label}
           </span>
-          <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2 text-display tabular-nums">
+          <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2 text-display tabular-nums in-[[data-material=matte]]:text-[length:var(--matte-figure-size)]! in-[[data-material=matte]]:leading-[1.1]!">
             <span className="inline-flex">
               <RollingNumber value={Math.max(0, Math.round(total))} locale={locale} format={format} className={disabled ? "text-fg-subtle" : "text-fg"} />
             </span>
@@ -872,7 +872,8 @@ export function RangeChart({
                 style={{ x: a, scaleX: fillScale }}
               />
             </span>
-            {anchorsPx.map((px, i) => (
+            {/* The rail's own start needs no mark. */}
+            {anchorsPx.filter((px) => px > 0).map((px, i) => (
               <span key={i} aria-hidden="true" className="absolute top-1/2 mt-1.5 h-1 w-px bg-notch" style={{ left: px }} />
             ))}
             <Cap x={a} edge="from" held={held === "start" || held === "both"} disabled={disabled} faceRef={faceA} dress={dress} />

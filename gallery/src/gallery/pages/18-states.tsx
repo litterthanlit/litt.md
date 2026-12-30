@@ -638,7 +638,7 @@ export default function StatesPage() {
           matte: {
             demo: <EmptyDemo key={emptyKey} />,
             caption:
-              "Three quiet blocks hold the place of what will be there, one sentence says what that is, and one action makes it appear. Import from Framer fills the list, and the row appears at once, because this state does not move.",
+              "One line says what is missing, one sentence says what will be there, and one action makes it appear, all in the middle. Import from Framer fills the list, and the row appears at once, because this state does not move.",
           },
         }}
         caption="Empty says what will appear in one sentence and gives one action to make it appear. It is left-aligned, with no illustration. Import from Framer fills the list, and the row appears at once, because this state does not move."

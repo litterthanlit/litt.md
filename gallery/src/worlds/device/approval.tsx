@@ -4,7 +4,7 @@
  * - The yes key is the only ink key and the only tall one. Deny is a white key, Always allow a flat label.
  * - Answering moves nothing: the chosen answer stays down where it stands and says what was decided, the other keys leave
  *   their places empty, and Undo takes the far end. Yes holds a small orange light (`data-part="light"`) while what it
- *   allowed is on; with `running={false}` the light goes out and the line reads Done.
+ *   allowed is on; once `run` reaches 1 the light goes out and the line reads Done.
  * - While it runs, and once it has, the state is the same mark and word as everywhere else.
  */
 import { Button } from "@/components/button";
@@ -20,8 +20,9 @@ const LIGHT =
 const DOWN = "relative col-start-1 row-start-1 flex translate-y-(--press-depth) items-center justify-center rounded-key px-4 text-small font-title whitespace-nowrap shadow-(--block-press) forced-colors:border-2";
 
 export function ApprovalDeviceBody({
-  className, label, before, command, after, risk, riskId, agentLabel, answer, outcome, running, allowRef, undoRef, decide, onKeyDown, status,
+  className, label, before, command, after, risk, riskId, agentLabel, answer, outcome, run, allowRef, undoRef, decide, onKeyDown, status,
 }: ApprovalBodyProps) {
+  const running = run && run.progress < 1;
   const description = risk ? riskId : undefined;
   const yes = answer === "once" || answer === "always";
   return (

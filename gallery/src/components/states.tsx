@@ -19,7 +19,7 @@
  *   rounded-surface (a card) or rounded-pill (an avatar), concentric as everywhere.
  */
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
-import { AlertIcon } from "./icons";
+import { AlertIcon, StatusIcon } from "./icons";
 import { byWorld, useMaterial } from "@/motion";
 import { StateArt } from "@/worlds/matte/states";
 import { SkeletonDeviceBody } from "@/worlds/device/states";
@@ -33,9 +33,9 @@ function usePanel(bare: boolean) {
   return bare ? "" : PANEL + " " + edge;
 }
 
-/** The drawing over a whole empty or error screen: only Matte has one, and a bare state (inside another box) has none. */
+/** The drawing over a whole search or error screen: only Matte has one, and a bare state (inside another box) has none. */
 function useArt(bare: boolean) {
-  const Art = byWorld<((props: { kind: "new" | "search" | "error" }) => ReactNode) | null>(useMaterial(), { press: null, matte: StateArt });
+  const Art = byWorld<((props: { kind: "search" | "error" }) => ReactNode) | null>(useMaterial(), { press: null, matte: StateArt });
   return bare ? null : Art;
 }
 
@@ -50,7 +50,7 @@ export type EmptyProps = HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   /** The one action that makes it appear, usually a Button. A ghost button needs -ml-control-pad-sm so its label lines up with the text. */
   action?: ReactNode;
-  /** A search or filter found nothing, not that there is nothing yet. Matte draws the two differently. */
+  /** A search or filter found nothing, not that there is nothing yet. Matte draws faded rows over it, and sets a first empty screen in the middle. */
   search?: boolean;
   /** Drops the fill, hairline and padding, for a container that already draws its own box. */
   bare?: boolean;
@@ -65,18 +65,20 @@ export type EmptyProps = HTMLAttributes<HTMLDivElement> & {
 export function Empty({ title, children, action, bare = false, search = false, className = "", ...rest }: EmptyProps) {
   const Art = useArt(bare);
   const panel = usePanel(bare);
+  /* Matte sets a first empty screen in the middle and close together: what is missing, one line and one button. */
+  const middle = byWorld(useMaterial(), { press: false, matte: !bare && !search });
   return (
     <div
       data-depth-part="states"
       data-states-kind="empty"
       data-hook={bare ? undefined : "panel"}
       data-bare={bare ? "" : undefined}
-      className={"grid grid-cols-[minmax(0,1fr)] justify-items-start gap-6 " + panel + className}
+      className={"grid grid-cols-[minmax(0,1fr)] " + (middle ? "justify-items-center gap-5 text-center " : "justify-items-start gap-6 ") + panel + className}
       {...rest}
     >
-      {Art && <Art kind={search ? "search" : "new"} />}
+      {Art && search && <Art kind="search" />}
       <div className="grid max-w-(--measure) gap-1">
-        {title && <p className="text-body font-title text-fg-muted in-[[data-material=device]]:text-fg">{title}</p>}
+        {title && <p className={"text-body font-title " + (middle ? "text-fg" : "text-fg-muted in-[[data-material=device]]:text-fg")}>{title}</p>}
         <p className={"text-pretty " + (title ? "text-small text-fg-subtle in-[[data-material=device]]:text-fg-muted" : "text-body text-fg-muted")}>{children}</p>
       </div>
       {action}
@@ -209,13 +211,14 @@ export type ErrorStateProps = HTMLAttributes<HTMLDivElement> & {
  * say it too. It is a role="alert", so it is announced when it appears; pass role="status" if it is not urgent.
  */
 export function ErrorState({ title, children, action, bare = false, className = "", ...rest }: ErrorStateProps) {
+  const mark = byWorld(useMaterial(), { press: <AlertIcon />, matte: <StatusIcon status="failed" /> });
   const Art = useArt(bare);
   const panel = usePanel(bare);
   const message = (
     <>
       {/* The wrapper takes the title's line height, so the 16px icon centres on the first line. */}
       <span className="grid h-lh shrink-0 place-items-center text-body text-danger-mark">
-        <AlertIcon />
+        {mark}
       </span>
       <div className="grid min-w-0 max-w-(--measure) justify-items-start gap-6">
         <div className="grid gap-1">

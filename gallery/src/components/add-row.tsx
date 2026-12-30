@@ -110,7 +110,7 @@ export function AddRow({ label, first, empty = false, hint, onAdd, className = "
   // Every sentence the line can hold sits in one cell, so it is as tall as the longest before and after the row opens.
   const cell = "m-0 text-pretty [grid-area:1/1] ";
   return (
-    <li {...rest} data-body={material} data-add-row="" className={"grid min-w-0 list-none " + (empty ? "" : "border-t border-line ") + className}>
+    <li {...rest} data-body={material} data-add-row="" className={"grid min-w-0 list-none " + (empty ? "" : "border-t border-line in-[[data-material=matte]]:border-t-0 ") + className}>
       {/* Both are always here, in one cell: the one that is off is unseen, out of reach and out of the accessibility tree,
           and still holds its room. */}
       <button

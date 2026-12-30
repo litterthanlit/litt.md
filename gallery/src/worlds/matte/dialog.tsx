@@ -2,11 +2,11 @@
  * Dialog, Matte's body: white paper at the 22px card corner, held by a 0.5px ring, a glow along its top edge and a
  * soft ambient shadow (--matte-modal-shadow), never a border. A dim scrim sits behind it and softens what is under it.
  *
- * - The title is the reading step in the title weight (450), the description and body are 380 in the ink's quieter
+ * - The title is 18px (--matte-section-size) in the title weight (450), the description and body are 380 in the ink's quieter
  *   greys. The footer is right-aligned, 12px apart: the ink key last (the primary), the white key before it. A destructive
  *   confirm is the one red fill (Button's danger in a data-dialog-footer), and the dialog's words say what it will do:
  *   "Delete Halo site?" with "This permanently deletes the project, its 14 pages and 6 published versions."
- * - Motion: it opens from its opener on 300ms of cubic-bezier(.23, 1, .32, 1), scaling up from 0.97 as it fades in, with
+ * - Motion: it opens from its opener on 400ms of cubic-bezier(.2, .8, 0, 1), scaling up from 0.97 as it fades in, with
  *   its transform-origin on the button that was pressed (useGrowFrom); the scrim fades with it. The exit takes three
  *   quarters of that. The right-hand sheet slides its travel on the same curve. Reduced motion shows and hides it at once.
  * - Focus, the focus trap, Esc, aria and the phone sheet are dialog.tsx's: this file draws, it does not behave.
@@ -52,8 +52,8 @@ export function DialogMattePanel({ sheet, grows: _grows, switches: _switches, cl
 export function DialogMatteSlots({ title, description, footer, sheet, compact, hasBody, children }: DialogSlotsProps) {
   return (
     <>
-      <div className="grid content-start gap-1 pt-6 pr-4 pl-6" style={{ gridArea: "head" }}>
-        <RadixDialog.Title data-decision-title="" className="text-reading font-title text-fg text-balance">
+      <div className="grid content-start gap-1 ps-6 pe-4 pt-6" style={{ gridArea: "head" }}>
+        <RadixDialog.Title data-decision-title="" className="text-h2 text-[length:var(--matte-section-size)]! leading-6! font-title text-fg text-balance">
           {title}
         </RadixDialog.Title>
         {description && (

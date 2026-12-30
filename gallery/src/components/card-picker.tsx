@@ -23,7 +23,7 @@
  */
 import { useEffect, useId, useRef, useState, type AriaAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { byWorld, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { AT_ONCE, byWorld, lastInput, useMaterial, useMotionDial, useTransition } from "@/motion";
 import { useSound } from "@/motion/sound";
 import { CardPickerPlainMark } from "@/worlds/plain/card-picker";
 
@@ -105,6 +105,9 @@ export function CardPicker<T extends string>({
   const invalid = !!ariaInvalid && ariaInvalid !== "false";
   /* A world with no card edge says which one is chosen with a mark of its own. */
   const Mark = byWorld<((props: { picked: boolean; off: boolean }) => ReactNode) | null>(material, { press: null, plain: CardPickerPlainMark });
+  /* Matte has one ring, and it goes from card to card. */
+  const glides = material === "matte";
+  const travel = useTransition("expressive");
   const pictures = options.some((o) => o.picture);
 
   return (
@@ -159,10 +162,23 @@ export function CardPicker<T extends string>({
                   "pointer-events-none absolute inset-0 " +
                   (device
                     ? "rounded-control " + (invalid ? "border border-danger" : picked ? "forced-colors:border-2 forced-colors:border-[Highlight]" : "")
-                    : "rounded-surface " + (picked ? "border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-fg") : "border " + (invalid ? "border-danger" : "border-line")))
+                    : "rounded-surface " +
+                      (glides && !(invalid && !picked)
+                        ? "border-0 forced-colors:border"
+                        : picked
+                          ? "border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-fg")
+                          : "border " + (invalid ? "border-danger" : "border-line")))
                 }
               />
               {device && picked && <span aria-hidden="true" className={"absolute bottom-1 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-pill forced-colors:bg-[Highlight] " + (off ? "bg-fg-disabled" : "bg-fg")} />}
+              {glides && picked && (
+                <motion.span
+                  aria-hidden="true"
+                  layoutId={off ? undefined : `${auto}-ring`}
+                  transition={lastInput() === "keyboard" ? AT_ONCE : travel}
+                  className={"pointer-events-none absolute inset-0 z-1 rounded-surface border-2 forced-colors:border-[Highlight] " + (off ? "border-fg-disabled" : "border-[var(--cap)]")}
+                />
+              )}
               {pictures && (
                 <span
                   data-hook="picker-picture"
