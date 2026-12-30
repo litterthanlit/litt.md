@@ -1,22 +1,23 @@
 /**
  * ContextMeter, the Device body: a frameless context-window instrument. A bar of 24 monochrome segments in one well
  * shows the live total fill, an 85% high-water mark and the selected source in cobalt (`bg-select`). The percent and the
- * free room are plain words above it.
+ * free room are plain words above it; the chosen source's segments stand up, and a hand on the bar chooses by it.
  *
  * - The sources are a keyboard-navigable listbox (one tab stop): choosing one lights its share of the meter and says
  *   its tokens (`notch` detent). The percent is the standing tabular figure in the header.
  * - Compact is one hardware key (`key-down` detent) in the footer, shown when `onCompact` is passed.
  * - Colour rule: monochrome ink and hairlines, cobalt strictly on the selected source, signal red strictly in the
- *   ceiling lamp and the segments past 85%. Zero data hues, zero motion on load (R4).
+ *   segments past 85%, where a warning mark also says so. Zero data hues, zero motion on load (R4).
  */
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { WarningIcon } from "@/components/icons";
 import { useSound } from "@/motion/sound";
 import type { ContextMeterBodyProps } from "@/components/context-meter";
 
 const SEGMENTS = 24;
 
 const MICRO_KEY =
-  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control " +
   "bg-block px-2.5 text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 " +
   "matter-press " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
@@ -60,6 +61,17 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
     setLive(`${item.name}: ${(item.tokens / 1000).toFixed(1)}k tokens.`);
   }
 
+  /* The source a segment belongs to, by where its middle falls in the running total. */
+  function pick(e: PointerEvent<HTMLDivElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = Math.floor(((e.clientX - box.left) / box.width) * SEGMENTS);
+    if (at < 0 || at >= filledSegments) return;
+    const tokens = ((at + 0.5) / SEGMENTS) * limit;
+    let sum = 0;
+    const i = sources.findIndex((s) => (sum += s.tokens) >= tokens);
+    if (i >= 0 && i !== activeIdx) selectIdx(i);
+  }
+
   function compactNow() {
     play("key-down");
     onCompact?.();
@@ -87,19 +99,9 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
     <div data-body="device" className={"grid w-full max-w-md min-w-0 gap-3 text-fg " + className}>
       {/* Top hairline bar: title + standing tabular figure */}
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2.5">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            data-part="light"
-            className={
-              "inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " +
-              (high ? "bg-signal" : "bg-lamp-on")
-            }
-          />
-          <span id={`${uid}-title`} className="text-small font-title text-fg">
-            {title}
-          </span>
-        </div>
+        <span id={`${uid}-title`} className="text-body font-title text-fg">
+          {title}
+        </span>
         <div className="flex items-baseline gap-1 tabular-nums">
           <span className="text-h3 font-title text-fg">{totalK.toFixed(1)}k</span>
           <span className="text-caption text-fg-subtle">/ {ceiling}</span>
@@ -107,16 +109,23 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
       </div>
 
       <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-2 text-caption tabular-nums">
-          <span className="truncate font-title text-fg">
-            {pct}% used{high ? " · High" : ""}
+        <div className="flex items-center justify-between gap-2 text-small tabular-nums">
+          <span className="flex min-w-0 items-center gap-2 font-title text-fg">
+            {/* Past the line, the window says so with a warning mark and a word. */}
+            {high && <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />}
+            <span className="truncate">
+              {pct}% used{high ? " · High" : ""}
+            </span>
           </span>
-          <span className="shrink-0 font-mono text-fg-muted">{freeK.toFixed(1)}k free</span>
+          <span className="shrink-0 text-fg-muted">{freeK.toFixed(1)}k free</span>
         </div>
 
         {/* The meter's own well. */}
         <div data-part="well" className="rounded-control bg-tray p-1.5 shadow-(--tray-shade) forced-colors:border">
+          {/* The selected source's segments stand up out of the row, and pointing at a segment selects its source. */}
           <div
+            onPointerDown={pick}
+            onPointerMove={pick}
             role="meter"
             aria-label={title}
             aria-valuemin={0}
@@ -133,7 +142,8 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
                 <span
                   key={i}
                   aria-hidden="true"
-                  className="block h-5 rounded-none"
+                  data-seg={i}
+                  className={"block h-5 rounded-none transition-[scale] duration-(--dur-responsive) ease-responsive motion-reduce:transition-none " + (inActive ? "scale-y-135" : "")}
                   style={{
                     backgroundColor: inActive
                       ? "var(--select)"
@@ -171,7 +181,7 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
               aria-selected={selectedRow}
               onClick={() => selectIdx(idx)}
               className={
-                "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
+                "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
                 "matter-press " +
                 (selectedRow
                   ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
@@ -190,14 +200,9 @@ export function ContextMeterDeviceBody({ title, sources, limit, used, share, nea
       </div>
 
       {onCompact && (
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5">
-          <span className="truncate text-caption text-fg-subtle">Reclaim headroom</span>
-          <div className="flex items-center gap-1.5">
-            <button type="button" data-part="key" onClick={compactNow} className={MICRO_KEY}>
-              Compact
-            </button>
-          </div>
-        </div>
+        <button type="button" data-part="key" onClick={compactNow} className={MICRO_KEY + " justify-self-end"}>
+          Compact
+        </button>
       )}
 
       <span role="status" aria-live="polite" className="sr-only">

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Approval, type ApprovalAnswer } from "@/components/approval";
 import { Page, Stage, type PageDocs, type PageMeta } from "../kit";
 import { BUILDER } from "../crew-task";
@@ -52,7 +52,15 @@ const RISKY_MATTE = { command: "npm run db:migrate", question: "Update the datab
 function ApprovalDemo() {
   const [answer, setAnswer] = useState<ApprovalAnswer | null>(null);
   const request = useMaterial() === "matte" ? RISKY_MATTE : RISKY;
-  return <Approval request={request} agent={BUILDER} answer={answer} onAnswer={setAnswer} />;
+  /* The command takes a few seconds here. Device's card says Running until it is over. */
+  const [running, setRunning] = useState(true);
+  useEffect(() => {
+    if (!answer || answer === "deny") return;
+    setRunning(true);
+    const done = setTimeout(() => setRunning(false), 4000);
+    return () => clearTimeout(done);
+  }, [answer]);
+  return <Approval request={request} agent={BUILDER} answer={answer} running={running} onAnswer={setAnswer} />;
 }
 
 function SafeDemo() {
@@ -73,10 +81,12 @@ function ApprovalTile() {
 }
 
 export default function ApprovalPage() {
-  const matte = useMaterial() === "matte";
+  const material = useMaterial();
+  const matte = material === "matte";
+  const device = material === "device";
   return (
     <Page meta={meta} docs={docs} tile={<ApprovalTile />}>
-      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with the exact command under it. The chips say what a yes may touch, and the red dot marks the risky one. Try Allow once, then Undo." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
+      <Stage title="A risky command" tier="instant" code="ApprovalDemo" caption={matte ? "The question is in plain words, with the exact command under it. The chips say what a yes may touch, and the red dot marks the risky one. Try Allow once, then Undo." : device ? "The yellow triangle marks the risk. Press Allow once: the key stays down with its light while the command runs, then the card reads Done. Undo takes the answer back." : "The amber triangle marks the risk. Try Allow once, then Undo."}>
         <ApprovalDemo />
       </Stage>
       <Stage title="A safe one" code="SafeDemo" caption="Safe commands show who asked without a warning.">

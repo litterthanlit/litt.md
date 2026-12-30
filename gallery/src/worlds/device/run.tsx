@@ -2,7 +2,7 @@
  * Run, the Device body: the steps as rows on the body, the one it is on in full ink.
  *
  * - A head with "Run", the steps' count in grey and one key: Stop while the run works (Escape presses it), Steps once
- *   there is an answer to fold them behind. A hairline, then the answer and the rows.
+ *   there is an answer to fold them behind; open, Steps stays down over an ink bar. A hairline, then the answer and the rows.
  * - A finished step goes quiet behind a green check. The last row says where the run is: a blue half disc at work, a
  *   yellow triangle when it needs you, a red cross, a dashed or an empty ring. A state with no mark of its own to say it
  *   (needs you, didn't finish, stopped, queued) is also a word in the head.
@@ -11,6 +11,13 @@
 import type { RunBodyProps } from "@/components/run";
 import { Button } from "@/components/button";
 import { StatusIcon, WarningIcon, type StepStatus } from "@/components/icons";
+
+/* The ink bar under a latched key's word. */
+const BAR = "pointer-events-none absolute -bottom-1.5 left-1/2 h-0.5 w-3.5 -translate-x-1/2 rounded-pill bg-fg forced-colors:bg-[Highlight]";
+/* Device's latched key, on a Button: its face and words sit the whole press down, the face a step darker. */
+const LATCH =
+  "[--key:color-mix(in_oklab,var(--block),var(--tray)_55%)]! [--key-edge:var(--block-press),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]! " +
+  "[&>[data-part=key]]:translate-y-(--press-depth)! [&>[data-part=key]+span]:translate-y-(--press-depth)!";
 
 const LAST: Record<Exclude<RunBodyProps["state"], "waiting">, { mark: StepStatus; tone: string }> = {
   queued: { mark: "pending", tone: "text-fg-subtle" },
@@ -34,8 +41,12 @@ export function RunDeviceBody({ steps, answer, state, word, open, toggle, listId
           {!quietState && <span className="ms-2 text-fg-muted">{word}</span>}
         </p>
         {steps.length > 0 && answer && (
-          <Button size="sm" variant="secondary" type="button" aria-expanded={open} aria-controls={listId} onClick={toggle}>
-            {open ? "Hide steps" : "Steps"}
+          <Button size="sm" variant="secondary" type="button" aria-expanded={open} aria-controls={listId} onClick={toggle} className={open ? LATCH : ""}>
+            {/* The word stays; open, the key stays down over its ink bar. */}
+            <span className="relative">
+              Steps
+              {open && <span aria-hidden="true" className={BAR} />}
+            </span>
           </Button>
         )}
         {onStop && (

@@ -1,26 +1,36 @@
 /**
  * FileChanges, the Device body: a frameless multi-file review on the hardware.
  *
- * - Frameless hairlines: the title, the aggregate +/- counts and a recessed lamp along the top; a keyboard-navigable
+ * - Frameless hairlines: the title and the aggregate +/- counts along the top, with the state as its mark and a word; a keyboard-navigable
  *   file list (`gap-0`) wearing Device's cobalt selection bar (`bg-select text-select-ink`); the selected file's diff in
  *   mono, parted by hairlines; sculpted keys beside a readout at the foot.
- * - Colour rule: monochrome surfaces and ink, mono for paths and diff lines, cobalt strictly on the selected row, orange
- *   strictly inside the tiny waiting lamp. Every state is also spoken in words.
+ * - Colour rule: monochrome surfaces and ink, mono for paths and diff lines, cobalt strictly on the selected row, and
+ *   colour otherwise only in the state marks. Keep all is the one ink key.
  * - Sound and R4: silent and still at rest. Stepping through files (`notch`) and the keys (`key-down`) answer a real
  *   hand and say it once in a polite status.
  */
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useSound } from "@/motion/sound";
 import type { FileChangesBodyProps } from "@/components/file-changes";
+import { StatusIcon, WarningIcon } from "@/components/icons";
 
 const KEY =
-  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control in-[[data-material=device]]:rounded-key " +
+  "matter-target relative inline-flex h-7 cursor-pointer items-center justify-center rounded-control " +
   "bg-block px-2.5 text-caption font-title text-fg shadow-(--key-lift) select-none pointer-coarse:h-11 pointer-coarse:min-w-11 " +
   "matter-press " +
   "hover:bg-(--block-hover) active:shadow-(--block-press) active:translate-y-(--press-sink) " +
   "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border";
 
 const WORD = { kept: "Kept", undone: "Undone", pending: "Waiting" } as const;
+
+/* The same marks as a run: yellow waits on you, green is kept, the dashed circle was undone. */
+function Mark({ state, lit = false }: { state: keyof typeof WORD; lit?: boolean }) {
+  return state === "pending" ? (
+    <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
+  ) : (
+    <StatusIcon status={state === "kept" ? "done" : "skipped"} className={"shrink-0 forced-colors:text-[CanvasText] " + (lit ? "text-select-ink" : state === "kept" ? "text-done-mark" : "text-fg-muted")} />
+  );
+}
 
 /** Device: hairline rows with a cobalt selection, the selected diff in mono, each line marked by its sign, and keys with a readout. */
 export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" }: FileChangesBodyProps) {
@@ -66,16 +76,21 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
 
   return (
     <div data-body="device" className={"grid w-full max-w-xl min-w-0 gap-3 text-fg " + className}>
-      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-line pb-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" data-part="light" className={"inline-block size-1.5 shrink-0 rounded-pill forced-colors:border " + (pending.length ? "bg-accent" : "bg-lamp-on")} />
-          <span id={`${uid}-title`} className="truncate text-small font-title text-fg">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line pb-2.5">
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span id={`${uid}-title`} className="truncate text-body font-title text-fg">
             {rows.length} {rows.length === 1 ? "file" : "files"} changed
           </span>
-        </div>
-        <span className="shrink-0 text-caption tabular-nums text-fg-subtle">
-          +{review.added} -{review.removed} · {status}
+          <span className="shrink-0 text-small tabular-nums text-fg-muted">
+            +{review.added} -{review.removed}
+          </span>
         </span>
+        {rows.length > 0 && (
+          <span className="flex shrink-0 items-center gap-2 text-small text-fg">
+            <Mark state={pending.length ? "pending" : review.undone && !review.kept ? "undone" : "kept"} />
+            {status}
+          </span>
+        )}
       </div>
 
       {rows.length === 0 ? (
@@ -100,14 +115,20 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
                 aria-selected={selected}
                 onClick={() => select(i)}
                 className={
-                  "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control in-[[data-material=device]]:rounded-key px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
+                  "flex min-h-9 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-control px-2.5 py-1.5 select-none pointer-coarse:min-h-11 " +
                   "matter-press " +
                   (selected ? "bg-select text-select-ink forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]" : "text-fg hover:bg-surface-2")
                 }
               >
                 <span className={"min-w-0 truncate font-mono text-caption " + (selected ? "font-title text-select-ink" : "text-fg")}>{r.change.path}</span>
-                <span className={"shrink-0 font-mono text-caption tabular-nums " + (selected ? "text-select-ink" : "text-fg-subtle")}>
-                  {r.state !== "pending" && <span className="mr-2 font-sans">{WORD[r.state]}</span>}+{r.added} -{r.removed}
+                <span className={"flex shrink-0 items-center font-mono text-caption tabular-nums whitespace-pre " + (selected ? "text-select-ink" : "text-fg-subtle")}>
+                  {r.state !== "pending" && (
+                    <span className="me-3 inline-flex items-center gap-1.5 font-sans">
+                      <Mark state={r.state} lit={selected} />
+                      {WORD[r.state]}
+                    </span>
+                  )}
+                  +{r.added} -{r.removed}
                 </span>
               </div>
             );
@@ -157,10 +178,9 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
                 type="button"
                 data-part="key"
                 onClick={() => decide(pending, "kept", `Kept ${pending.length} ${pending.length === 1 ? "file" : "files"}.`)}
-                className={quiet ? KEY : "matter-target relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control in-[[data-material=device]]:rounded-key bg-fg px-3 text-caption font-title text-canvas shadow-(--key-lift) select-none pointer-coarse:h-11 matter-press active:shadow-(--block-press) active:translate-y-(--press-sink) focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus forced-colors:border"}
+                className={quiet ? KEY : KEY.replace("bg-block ", "bg-fg ").replace("text-fg ", "text-canvas ").replace("hover:bg-(--block-hover) ", "")}
               >
-                {!quiet && <span aria-hidden="true" data-part="light" className="inline-block size-1.5 shrink-0 rounded-pill bg-accent forced-colors:border" />}
-                <span>Keep all</span>
+                Keep all
               </button>
               <button type="button" data-part="key" onClick={() => decide(pending, "undone", `Undid ${pending.length} ${pending.length === 1 ? "file" : "files"}.`)} className={KEY}>
                 Undo all

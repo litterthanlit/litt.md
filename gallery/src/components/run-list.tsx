@@ -18,6 +18,8 @@
  *   in the working mark's blue, shows a failed run's why without "Failed ·", and offers Try again on one marked `retryable`,
  *   at the row's end or under its words where the list is narrow. Right moves to it before Archive.
  * - Heat fills the row that needs you and, with `onAllow`, puts an Allow button on it: Right reaches it, and so does Tab.
+ * - Device keeps the open run down like a chosen key, with an ink bar at its edge, and draws the progress line as a tape in a
+ *   groove with a red head.
  * - Selected is lifted: the raised block (--block, --block-lift) behind the row, with aria-current. Hover is a faint fill.
  *   A row is a link (`href`) or a button.
  * - Keys: the rows take one Tab stop with a roving focus (the run last focused, else the selected, else the first). Up and Down
@@ -357,7 +359,18 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
             /* Try again sits at the row's end, or under its words where the list is narrow. */
             <li key={run.id} data-body={heat?.body} className={"group/run relative" + (needs ? " " + heat.needsItem : "") + (retry ? " @container flex flex-wrap items-center " + ROOM : "")}>
               {selected && (
-                <span aria-hidden="true" className={"absolute inset-0 " + (heat ? (needs ? heat.selectedNeeds : heat.selected) : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")} />
+                <span
+                  aria-hidden="true"
+                  className={
+                    "absolute inset-0 " +
+                    (heat
+                      ? needs ? heat.selectedNeeds : heat.selected
+                      : material === "device"
+                        ? /* The open run is the key that stays down, with its ink bar. */
+                          "rounded-control bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] shadow-(--block-press) before:absolute before:top-1/2 before:left-1 before:h-4 before:w-0.75 before:-translate-y-1/2 before:rounded-pill before:bg-fg forced-colors:border forced-colors:bg-[Highlight]"
+                        : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")
+                  }
+                />
               )}
               {tinted && <span aria-hidden="true" className={"absolute inset-0 rounded-[calc(var(--radius-surface)-4px)] " + tinted} />}
               {run.href ? (
@@ -392,8 +405,14 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                   <span id={describedBy} className="sr-only">
                     {percent} percent
                   </span>
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-3 bottom-1 z-2 @max-[13rem]/list:inset-x-4 h-0.5 overflow-hidden rounded-pill in-[[data-material=heat]]:rounded-none in-[[data-material=device]]:h-1 in-[[data-material=device]]:bg-tray in-[[data-material=device]]:shadow-(--slot-shade) bg-[color-mix(in_oklab,var(--fg)_12%,transparent)] forced-colors:border">
                     <span data-hook="run-fill" className={"block h-full origin-left " + (world.progress ?? "bg-fg-muted") + " transition-transform duration-(--dur-instant) ease-matter forced-colors:bg-[CanvasText]"} style={{ transform: `scaleX(${percent / 100})` }} />
+                    {/* Device's tape has a red head, where the work is now. */}
+                    {material === "device" && (
+                      <span className="absolute inset-0 transition-transform duration-(--dur-instant) ease-matter forced-colors:hidden" style={{ transform: `translateX(${percent - 100}%)` }}>
+                        <span className="absolute inset-y-0 right-0 w-1 rounded-pill bg-signal" />
+                      </span>
+                    )}
                   </span>
                 </>
               )}

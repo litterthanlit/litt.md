@@ -34,6 +34,8 @@
  *   while the agent answers, and a polite live region says when a turn starts and ends, never the words.
  * - Motion: a turn never animates in, and nothing moves while text streams: there is no caret, no fade per word and
  *   no shimmer. The Jump button fades on the responsive tier. The actions' reveal is a color-family fade on the instant tier.
+ * - Device: the bubble is a plate with a tight lift and a new one of yours comes up into place; a stopped turn shows the failed
+ *   mark before its words, and Copy stays down while it says Copied.
  * - Phones: the bubble is 85% wide on compact screens, the actions, the Retry and the Jump button are 44px on
  *   coarse pointers, and the actions are always visible there. Both signals come from useDevice, so
  *   <DeviceProvider mode="phone"> previews them with a mouse.
@@ -57,11 +59,16 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
-import { ArrowDownIcon, CheckIcon, CopyIcon, EditIcon, RetryIcon } from "@/components/icons";
+import { ArrowDownIcon, CheckIcon, CopyIcon, EditIcon, RetryIcon, StatusIcon } from "@/components/icons";
 import { Textarea } from "@/components/input";
 import { Tooltip } from "@/components/tooltip";
-import { byWorld, useDevice, useExit, useMaterial, useTransition } from "@/motion";
+import { byWorld, useDevice, useExit, useMaterial, useTransition, useTravel } from "@/motion";
 import { MessageMatteTurn } from "@/worlds/matte/message";
+
+/* Device's latched key, on a Button: its face and words sit the whole press down, the face a step darker. */
+const LATCH =
+  "[--key:color-mix(in_oklab,var(--block),var(--tray)_55%)]! [--key-edge:var(--block-press),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]! " +
+  "[&>[data-part=key]]:translate-y-(--press-depth)! [&>[data-part=key]+span]:translate-y-(--press-depth)!";
 
 /* ----------------------------------------------------------------- conversation */
 
@@ -368,18 +375,27 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
     setEditing(open);
   };
 
+  /* Device: what you send comes up into place from the composer below. History stands where it is. */
+  const lands = fresh && material === "device";
+  const travel = useTravel();
+  const enter = useTransition("responsive");
   const bubble = text.length > 0 && (
-    <div
+    <motion.div
+      initial={lands && travel > 0 ? { opacity: 0, y: travel } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={enter}
       data-hook="said"
       className={
         "matter-raised px-4 py-3 text-body text-fg whitespace-pre-wrap [overflow-wrap:anywhere] " +
+        /* Device: a plate of the body with a tight lift, not a soft cloud under it. */
+        "in-[[data-material=device]]:rounded-surface in-[[data-material=device]]:shadow-(--block-lift) in-[[data-material=device]]:forced-colors:border " +
         "in-[[data-material=flat]]:rounded-surface in-[[data-material=flat]]:bg-(--flat-bubble) in-[[data-material=matte]]:bg-fg in-[[data-material=matte]]:text-canvas " +
         "in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:forced-colors:border " +
         (compact ? "max-w-[min(85%,32rem)]" : "max-w-[min(80%,32rem)]")
       }
     >
       {text}
-    </div>
+    </motion.div>
   );
 
   return (
@@ -450,6 +466,7 @@ export function Message({ from = "agent", name, streaming = false, error, stoppe
               {failed && (
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {/* status-ok: the approved anatomy says an error is one line of red words, in place of the actions. */}
+                  {material === "device" && <StatusIcon status="failed" className="-me-1 shrink-0 text-danger-mark forced-colors:text-[CanvasText]" />}
                   <p role={conversation ? undefined : "alert"} className={"min-w-0 text-small " + (stopped && material === "matte" ? "text-fg-muted" : "text-danger")}>
                     {words}
                   </p>
@@ -619,6 +636,9 @@ export function MessageActions({ copyText, onRetry, onRate, label = "Message act
     }, COPIED_FOR);
   }
 
+  /* Device keeps Copy down while it says so. */
+  const held = useMaterial() === "device" && copied;
+
   /* A streaming or stopped turn has no actions. */
   if (quiet) return null;
 
@@ -640,7 +660,7 @@ export function MessageActions({ copyText, onRetry, onRate, label = "Message act
     >
       {copyText !== undefined && (
         <Tooltip content={copied ? "Copied" : "Copy"}>
-          <Button icon={copied ? <CheckIcon /> : <CopyIcon />} size="sm" variant="ghost" aria-label="Copy" onClick={copy} />
+          <Button icon={copied ? <CheckIcon /> : <CopyIcon />} size="sm" variant={held ? "secondary" : "ghost"} aria-label="Copy" className={held ? LATCH : ""} onClick={copy} />
         </Tooltip>
       )}
       {onRetry && (
