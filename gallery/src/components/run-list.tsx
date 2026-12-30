@@ -367,7 +367,7 @@ export function RunList({ runs, selectedId, onSelect, onAction, onAllow, label =
                       ? needs ? heat.selectedNeeds : heat.selected
                       : material === "device"
                         ? /* The open run is the key that stays down, with its ink bar. */
-                          "rounded-control bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] shadow-(--block-press) before:absolute before:top-1/2 before:left-0 before:h-4 before:w-0.75 before:-translate-y-1/2 before:rounded-pill before:bg-fg forced-colors:border forced-colors:bg-[Highlight]"
+                          "rounded-control bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] shadow-(--block-press) before:absolute before:top-1/2 before:left-1 before:h-4 before:w-0.75 before:-translate-y-1/2 before:rounded-pill before:bg-fg forced-colors:border forced-colors:bg-[Highlight]"
                         : "rounded-[calc(var(--radius-surface)-4px)] bg-block shadow-(--block-lift) forced-colors:border forced-colors:bg-[Highlight]")
                   }
                 />

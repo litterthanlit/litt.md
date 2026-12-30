@@ -24,11 +24,11 @@ const KEY =
 const WORD = { kept: "Kept", undone: "Undone", pending: "Waiting" } as const;
 
 /* The same marks as a run: yellow waits on you, green is kept, the dashed circle was undone. */
-function Mark({ state }: { state: keyof typeof WORD }) {
+function Mark({ state, lit = false }: { state: keyof typeof WORD; lit?: boolean }) {
   return state === "pending" ? (
     <WarningIcon className="shrink-0 text-warning-mark forced-colors:text-[CanvasText]" />
   ) : (
-    <StatusIcon status={state === "kept" ? "done" : "skipped"} className={"shrink-0 forced-colors:text-[CanvasText] " + (state === "kept" ? "text-done-mark" : "text-fg-muted")} />
+    <StatusIcon status={state === "kept" ? "done" : "skipped"} className={"shrink-0 forced-colors:text-[CanvasText] " + (lit ? "text-select-ink" : state === "kept" ? "text-done-mark" : "text-fg-muted")} />
   );
 }
 
@@ -121,10 +121,10 @@ export function FileChangesDeviceBody({ review, onDecide, quiet, className = "" 
                 }
               >
                 <span className={"min-w-0 truncate font-mono text-caption " + (selected ? "font-title text-select-ink" : "text-fg")}>{r.change.path}</span>
-                <span className={"shrink-0 font-mono text-caption tabular-nums " + (selected ? "text-select-ink" : "text-fg-subtle")}>
+                <span className={"flex shrink-0 items-center font-mono text-caption tabular-nums whitespace-pre " + (selected ? "text-select-ink" : "text-fg-subtle")}>
                   {r.state !== "pending" && (
                     <span className="me-3 inline-flex items-center gap-1.5 font-sans">
-                      <Mark state={r.state} />
+                      <Mark state={r.state} lit={selected} />
                       {WORD[r.state]}
                     </span>
                   )}

@@ -100,7 +100,7 @@ export function ComposerDeviceBody({ className, disabled, big, chips, label, are
                     className={listening ? LATCH : ""}
                     onClick={listening ? voice.onDone : voice.onStart}
                   />
-                  {listening && <span aria-hidden="true" data-part="light" className={LIGHT + " bottom-0.5!"} />}
+                  {listening && <span aria-hidden="true" data-part="light" className={LIGHT} />}
                 </span>
               )}
               {tools}
@@ -131,7 +131,7 @@ export function ComposerDeviceBody({ className, disabled, big, chips, label, are
 }
 
 const REMOVE =
-  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-control text-fg-subtle " +
+  "relative grid size-6 shrink-0 cursor-pointer place-items-center rounded-[calc(var(--radius-control)-4px)] text-fg-subtle " +
   "hover:bg-surface-2 hover:text-fg " +
   "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus " +
   "matter-target forced-colors:border";
@@ -143,7 +143,7 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
       data-body="device"
       style={steps}
       className={[
-        "inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-control border border-line bg-surface-1 pl-2.5 font-normal text-fg forced-colors:border",
+        "relative inline-flex h-8 max-w-full min-w-0 items-center gap-2 overflow-hidden rounded-control border border-line bg-surface-1 pl-2.5 font-normal text-fg forced-colors:border",
         onRemove ? "pr-1" : "pr-2.5",
         className,
       ].join(" ")}
@@ -173,6 +173,12 @@ export function FileChipDeviceBody({ name, sizeText, uploading, percent, onRemov
         >
           <XIcon />
         </button>
+      )}
+      {/* The upload runs along a groove cut into the chip's lower edge. */}
+      {uploading && (
+        <span aria-hidden="true" data-part="slot" className="pointer-events-none absolute inset-x-2 bottom-0.5 h-0.75 overflow-hidden rounded-pill bg-tray shadow-(--slot-shade)">
+          <span className="block h-full origin-left bg-fg transition-transform duration-(--dur-responsive) ease-responsive rtl:origin-right motion-reduce:transition-none forced-colors:bg-[CanvasText]" style={{ transform: `scaleX(${percent / 100})` }} />
+        </span>
       )}
     </span>
   );

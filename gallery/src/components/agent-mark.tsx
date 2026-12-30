@@ -6,8 +6,8 @@
  *
  * - A phase is a state: reasoning and planning move as thinking does, the other five as working does. It says what the
  *   agent is doing; the words for it (a sentence, "3 of 8") belong beside the mark, in your own row, and the steps are a Plan.
- * - Device prints the same glyph in ink dots: the colours are Depth's, so Device keeps only the state marks (a yellow
- *   dot, a green check, a red cross).
+ * - Device prints the same glyph in ink dots: the colours are Depth's, so Device keeps only the state marks, in the
+ *   glyph's corner (a yellow triangle, a green check, a red cross).
  * - Eight agents, eight glyphs, eight colours from a traditional Japanese palette (Vesper / Ruri, Oriel / Sumire,
  *   Rill / Shu, Admiral / Wakatake, Crocus / Asagi, Moss / Moegi, Dawn / Yamabuki, Equinox / Tsutsuji). Each agent's
  *   colour only ever marks that agent; Beni is reserved for sorry.

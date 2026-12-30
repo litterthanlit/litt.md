@@ -146,7 +146,7 @@ export function CheckpointsDeviceBody({ checkpoints = CHECKPOINTS, onRewind, onR
                     (major ? "h-4 " : "h-2 ") +
                     (x <= pick + 0.5 ? "bg-fg" : "bg-[color-mix(in_oklab,var(--fg)_28%,transparent)]")
                   }
-                  style={{ scale: `1 ${1 + near * 0.6}` }}
+                  style={{ scale: `1 ${1 + near * 0.9}` }}
                 />
               </span>
             );

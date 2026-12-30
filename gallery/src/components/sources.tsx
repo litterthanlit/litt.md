@@ -374,7 +374,7 @@ function Mark({ source, store, className }: { source: ParsedSource; store: Light
             onPointerLeave={() => store.release("hovered", id, "mark")}
             onFocus={() => store.point("focused", id, "mark")}
             onBlur={() => store.release("focused", id, "mark")}
-            className={MARK_LINK + " " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
+            className={MARK_LINK + " in-[[data-material=device]]:me-0 " + markInk(lit) + " " + MARK_HIT + " " + FOCUS}
           >
             <span aria-hidden="true" className={look}>{n}</span>
             <span id={describedBy} className="sr-only">

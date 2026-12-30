@@ -36,7 +36,7 @@ export function PlanDeviceBody({ label, steps, count, open, toggle, listId, labe
             <span aria-hidden="true"> · </span>
             {count}
           </span>
-          <ChevronRightIcon className={"ms-auto shrink-0 text-fg-muted transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "rotate-0")} />
+          <ChevronRightIcon className={"ms-2 shrink-0 text-fg-muted transition-[rotate] duration-(--dur-instant) ease-matter " + (open ? "rotate-90" : "rotate-0")} />
         </span>
         <span aria-hidden="true" className="flex h-4 items-center">
           {steps.map((s, i) => (
