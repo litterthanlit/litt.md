@@ -7,7 +7,8 @@
  * in the view would be a primary button, and this view has none. Depth draws another screen from the same props: what the
  * studio's agents spend (worlds/flat/dashboard.tsx). Device draws the same deploys on one plate, with no cards
  * (worlds/device/dashboard.tsx). Matte draws one too: what needs you, one number and the latest
- * builds (worlds/matte/dashboard.tsx).
+ * builds (worlds/matte/dashboard.tsx). Rack stacks one tile for each deploy beside a black side panel
+ * (worlds/rack/dashboard.tsx).
  */
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { AppShell, SidebarLink, SidebarNav } from "@/components/app-shell";
@@ -23,6 +24,7 @@ import { byWorld, useMaterial } from "@/motion";
 import { DashboardDeviceBody } from "@/worlds/device/dashboard";
 import { DashboardFlatBody } from "@/worlds/flat/dashboard";
 import { DashboardMatteBody } from "@/worlds/matte/dashboard";
+import { DashboardRackBody } from "@/worlds/rack/dashboard";
 import { type Cohort, CohortGrid } from "@/components/cohort-grid";
 import { Funnel } from "@/components/funnel";
 import { Legend } from "@/components/legend";
@@ -636,6 +638,6 @@ export type DashboardProps = {
 
 /** The studio's dashboard. Depth draws what its agents spend, brushed by hand; Matte draws what needs you and one number; every other world draws the deploy dashboard. */
 export function Dashboard(props: DashboardProps) {
-  const Body = byWorld(useMaterial(), { press: PressDashboard, device: DashboardDeviceBody, flat: DashboardFlatBody, matte: DashboardMatteBody });
+  const Body = byWorld(useMaterial(), { press: PressDashboard, device: DashboardDeviceBody, flat: DashboardFlatBody, matte: DashboardMatteBody, rack: DashboardRackBody });
   return <Body {...props} />;
 }

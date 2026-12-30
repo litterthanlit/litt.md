@@ -91,6 +91,8 @@ function ProjectsViews({ pictures }: ProjectsProps) {
   const { projects, found, query, setQuery, selected, setSelected, archive, add } = useProjects();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [view, setView] = useState("grid");
+  /* Rack draws every project's cover in tiles, from its name. A project's own `image` still comes first. */
+  const tiled = useMaterial() === "rack";
 
   const shown = found.filter((p) => matchesFilter(p, filter));
   const live = projects.filter((p) => p.status === "live").length;
@@ -105,7 +107,7 @@ function ProjectsViews({ pictures }: ProjectsProps) {
   return (
     <div className="@container mx-auto grid w-full max-w-5xl grid-cols-1 gap-8">
       <header className="grid gap-1">
-        <Heading level={1} className="text-h1 text-fg in-[[data-material=device]]:text-figure in-[[data-material=device]]:leading-tight">Projects</Heading>
+        <Heading level={1} className="text-h1 text-fg in-[[data-material=device],[data-material=rack]]:text-figure in-[[data-material=device],[data-material=rack]]:leading-tight">Projects</Heading>
         <p className="text-body text-fg-muted">
           {count(projects.length, "project")}, {count(live, "live", "live").toLowerCase()}.
         </p>
@@ -141,7 +143,7 @@ function ProjectsViews({ pictures }: ProjectsProps) {
           <NoMatch query={query} onClear={() => setQuery("")} />
         ) : view === "grid" ? (
           <ProjectGrid
-            projects={found.map((p) => ({ ...p, image: p.image ?? pictures?.[p.id] }))}
+            projects={found.map((p) => ({ ...p, image: p.image ?? (tiled ? undefined : pictures?.[p.id]) }))}
             filter={filter}
             selectedIds={selected}
             onSelectedChange={(id, on) => setSelected((s) => (on ? [...s, id] : s.filter((x) => x !== id)))}
@@ -173,7 +175,7 @@ function ProjectsViews({ pictures }: ProjectsProps) {
 export type ProjectPictures = Partial<Record<string, NonNullable<Project["image"]>>>;
 
 export type ProjectsProps = {
-  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. The grid's cards show them, and Matte's rows. */
+  /** A picture for each row, by project id, in place of its drawn cover. A project's own `image` comes first. The grid's cards show them, and Matte's rows; Rack draws its covers in tiles. */
   pictures?: ProjectPictures;
 };
 

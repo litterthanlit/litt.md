@@ -194,8 +194,8 @@ export function Avatar({
   const material = useMaterial();
   const press = material === "press";
   const face = byWorld(material, { press: "rounded-pill", heat: "rounded-none", rack: "rounded-none" });
-  /* Matte mixes the hash another way, so the sample team does not come out two of a colour. */
-  const seed = hashOf(name, byWorld(material, { press: 0, matte: 28 }));
+  /* Matte and Rack mix the hash another way, so the sample team does not come out two of a colour. */
+  const seed = hashOf(name, byWorld(material, { press: 0, matte: 28, rack: 28 }));
   const tone = ORDER[seed % ORDER.length]!;
   /* A world may draw the face itself, from the name's hue and number. */
   const Painting = byWorld<ComponentType<{ hue: Hue; seed: number; size: number }> | null>(material, { press: null, matte: AvatarMatteFace });
@@ -252,7 +252,7 @@ export function Avatar({
         ) : Painting && !isCompany ? (
           <Painting hue={tone} seed={seed} size={SIDE[size]} />
         ) : (
-          <span className={`matter-trim ${press ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
+          <span className={`matter-trim ${press || material === "rack" ? "font-title" : "font-normal"} ${UNCOVER} ${TEXT[size]}`}>
             {initialsOf(name)}
           </span>
         )}

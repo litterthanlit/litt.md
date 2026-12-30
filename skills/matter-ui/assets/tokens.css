@@ -3842,6 +3842,7 @@
   --tile-ink: #0b0b0c;
   --tile-pale: #f3f3f0;
   --tile-dim: #b5b5b0;
+  --tile-quiet: #85857f;
   /* The black panel the tiles stand in, and its dark empty cell. */
   --tile-screen: #0c0c0d;
   --tile-off: #2c2c2e;

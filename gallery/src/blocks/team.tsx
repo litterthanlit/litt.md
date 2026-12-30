@@ -9,7 +9,7 @@
  * one accent fill on the page, and Send invites the one in the dialog. Render it inside your app's shell (the dashboard
  * block's AppShell, for one), and mount the Toaster once near your root.
  *
- * Under Matte it is a page of its own (worlds/matte/team.tsx): one list with no lines, where a role opens a
+ * Under Rack every seat is a tile (worlds/rack/team.tsx). Under Matte it is a page of its own (worlds/matte/team.tsx): one list with no lines, where a role opens a
  * menu with the address, the roles and Remove. The data, the invite dialog and what removing does are the ones here.
  */
 import { FieldErrorWords } from "@/components/input";
@@ -28,6 +28,7 @@ import { TokenInput } from "@/components/token-input";
 import { Heading } from "@/components/framed";
 import { byWorld, useMaterial } from "@/motion";
 import { InviteFaces, TeamMatteBody } from "@/worlds/matte/team";
+import { SeatsRackBody } from "@/worlds/rack/team";
 import { inWords, sentence } from "@/motion/words";
 
 /* ----------------------------------------------------------------- data */
@@ -176,16 +177,22 @@ export function useTeam() {
 
 /* ----------------------------------------------------------------- the screen */
 
+/** The seats: one meter, or under Rack a tile for each person and an empty place for each seat left. */
+function SeatsMeter({ members, seats }: { members: Member[]; seats: number }) {
+  return <Meter label="Seats" value={members.length} max={seats} valueText={`${members.length} of ${seats}`} steps={seats} className="max-w-sm" />;
+}
+
 function TeamTable() {
   const { members, setRole, remove, invite } = useTeam();
   const people = members.filter((m) => !m.invited).length;
   const invites = members.length - people;
+  const Seats = byWorld(useMaterial(), { press: SeatsMeter, rack: SeatsRackBody });
 
   return (
     <div className="@container grid w-full grid-cols-1 gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
-          <Heading level={1} className="text-h1 text-fg in-[[data-material=device]]:text-figure in-[[data-material=device]]:leading-tight">Team</Heading>
+          <Heading level={1} className="text-h1 text-fg in-[[data-material=device],[data-material=rack]]:text-figure in-[[data-material=device],[data-material=rack]]:leading-tight">Team</Heading>
           <p className="text-body text-fg-muted">
             {count(people, "person", "people")}
             {invites ? ` and ${count(invites, "open invite").toLowerCase()}` : ""}.
@@ -194,7 +201,7 @@ function TeamTable() {
         <InviteDialog seatsLeft={SEATS - members.length} onInvite={invite} />
       </header>
 
-      <Meter label="Seats" value={members.length} max={SEATS} valueText={`${members.length} of ${SEATS}`} steps={SEATS} className="max-w-sm" />
+      <Seats members={members} seats={SEATS} />
 
       <Table aria-label="Team members"
     columns={[
