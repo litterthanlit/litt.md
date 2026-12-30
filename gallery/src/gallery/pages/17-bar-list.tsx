@@ -351,24 +351,24 @@ export default function BarListPage() {
           rack: {
             demo: <ShortcutsDemo />,
             caption:
-              "Each row is a key cap, a name, a square rail and a count. The rail is the Meter's: gray up to the row's share of the largest count, with a short ink line where it ends. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a key cap, a name, a square rail and a count. The rail is the Meter's: gray up to the row's share of the largest count, with a short ink line where it ends. The key caps sit in a lead column up to 48px wide, so two fit. Every run starts and ends at the same place, and the counts line up on their right edge.",
           },
           flat: {
             demo: <MostReadDemo />,
             title: "Most-read posts",
             code: "MostReadDemo",
             caption:
-              "Each row is a post, a 4px rail and a count of reads this week. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count reads and nothing else. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a post, a 4px rail and a count of reads this week. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count reads and nothing else. Every run starts and ends at the same place, and the counts line up on their right edge.",
           },
           device: {
             demo: <RecorderKeysDemo />,
             title: "Most-used keys",
             code: "RecorderKeysDemo",
             caption:
-              "Each row is a key cap, a name, a 4px rail and a count of presses this week. The rail is the Meter's: a quiet track with the fill in the ink, as wide as the row's share of the largest count. No hue, because on Device color is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a key cap, a name, a run of dots and a count of presses this week. The dots are lit as far as the row's share of the largest count, and swell under a pointer. No hue, because on Device color is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every run starts and ends at the same place, and the counts line up on their right edge.",
           },
         }}
-        caption="Each row is a key cap, a name, a 4px rail and a count. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count presses and nothing else. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge."
+        caption="Each row is a key cap, a name, a 4px rail and a count. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count presses and nothing else. The key caps sit in a lead column up to 48px wide, so two fit. Every run starts and ends at the same place, and the counts line up on their right edge."
       >
         <ShortcutsDemo />
       </Stage>
@@ -388,7 +388,7 @@ export default function BarListPage() {
             title: "Scenes by takes kept",
             code: "ScenesDemo",
             caption:
-              "The bars are the ink. A small slate leads each row. The change since last week is a word and a number at the caption size, and the word says whether it is good news, so it never rests on a color. A hidden good news or bad news says it for screen readers. One row has no news.",
+              "The lit dots are the ink. A small slate leads each row. The change since last week is a word and a number at the caption size, and the word says whether it is good news, so it never rests on a color. A hidden good news or bad news says it for screen readers. One row has no news.",
           },
         }}
         caption="With no hue the bars are the foreground, the quiet default. A small repo icon leads each row. The change is a word and a number at the caption size. Green is for news that is good and red for news that is bad, whichever way the number went, so a fall in commits on a repo you care about is red. A hidden good news or bad news says it for screen readers. One row has no news and stays gray."
@@ -420,7 +420,7 @@ export default function BarListPage() {
             title: "A card by kind",
             code: "CardKindsDemo",
             caption:
-              "What fills Card A, kind by kind. On Device a kind takes no hue: the rails are the ink and the words name each kind. The rails are drawn against the whole 128 GB, so the empty track is the free space.",
+              "What fills Card A, kind by kind. On Device a kind takes no hue: the dots are the ink and the words name each kind. They are lit against the whole 128 GB, so the unlit dots are the free space.",
           },
         }}
         caption="When the rows are kinds rather than one measure, each row can keep its own hue, the one that kind has everywhere on the page: video in violet, images in rose. The rails are drawn against the whole plan, so the empty track is the free space. One hue per kind, and the words and the numbers stay neutral."

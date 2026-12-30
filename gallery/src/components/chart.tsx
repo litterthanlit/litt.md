@@ -1058,7 +1058,9 @@ export function Meter({ label, value, max = 100, valueText, hue, target, targetT
   const limit = warns ? limitOf(value, max) : null;
   const left = warns ? limitWords(value, max) : null;
   const reading = (valueText ?? `${Math.round(percent)}%`) + (left ? `, ${left}` : "");
-  const fill = limit ? LIMIT_FILL[limit] : hue ? METER_FILL[hue] : "bg-fg";
+  /* Device takes no hue: the rail's label says what it measures. */
+  const hued = byWorld(useMaterial(), { press: true, device: false });
+  const fill = limit ? LIMIT_FILL[limit] : hue && hued ? METER_FILL[hue] : "bg-fg";
   const rail = byWorld<MeterRail | null>(useMaterial(), { press: null, rack: meterRackRail });
   const count = steps && steps > 1 ? Math.round(steps) : 0;
   const filled = Math.round((percent / 100) * count);
