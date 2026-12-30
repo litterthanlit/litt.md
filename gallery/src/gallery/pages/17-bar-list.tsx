@@ -351,14 +351,14 @@ export default function BarListPage() {
           rack: {
             demo: <ShortcutsDemo />,
             caption:
-              "Each row is a key cap, a name, a square rail and a count. The rail is the Meter's: gray up to the row's share of the largest count, with a short ink line where it ends. The key caps sit in a lead column up to 48px wide, so two fit. Every run starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a key cap, a name, a square rail and a count. The rail is the Meter's: gray up to the row's share of the largest count, with a short ink line where it ends. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge.",
           },
           flat: {
             demo: <MostReadDemo />,
             title: "Most-read posts",
             code: "MostReadDemo",
             caption:
-              "Each row is a post, a 4px rail and a count of reads this week. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count reads and nothing else. Every run starts and ends at the same place, and the counts line up on their right edge.",
+              "Each row is a post, a 4px rail and a count of reads this week. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count reads and nothing else. Every bar starts and ends at the same place, and the counts line up on their right edge.",
           },
           device: {
             demo: <RecorderKeysDemo />,
@@ -368,7 +368,7 @@ export default function BarListPage() {
               "Each row is a key cap, a name, a run of dots and a count of presses this week. The dots are lit as far as the row's share of the largest count, and swell under a pointer. No hue, because on Device color is a signal and a count is not one. The key caps sit in a lead column up to 48px wide, so two fit. Every run starts and ends at the same place, and the counts line up on their right edge.",
           },
         }}
-        caption="Each row is a key cap, a name, a 4px rail and a count. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count presses and nothing else. The key caps sit in a lead column up to 48px wide, so two fit. Every run starts and ends at the same place, and the counts line up on their right edge."
+        caption="Each row is a key cap, a name, a 4px rail and a count. The rail is the Meter's: a quiet track with the fill in the blue mark tone, as wide as the row's share of the largest count. Blue says these bars count presses and nothing else. The key caps sit in a lead column up to 48px wide, so two fit. Every bar starts and ends at the same place, and the counts line up on their right edge."
       >
         <ShortcutsDemo />
       </Stage>

@@ -444,7 +444,7 @@ export default function SparklinePage() {
         caption={
           press
             ? "Four numbers in one tray, and the pressed one is a white key. Its change, its days and its line show under the tray. Point at the line, touch it or arrow along it to read a day."
-            : "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no delta. Deploys are blue and uptime is teal, because each color names one quantity. The build time stays in the foreground, with a dashed line at its 45 s goal. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Point along a line and the dots answer with that day."
+            : "Three of the four tiles carry a trend in the Stat's trend slot. It sits at the foot of the tile, so the lines stay level even though the uptime tile has no delta. Deploys are blue and uptime is teal, because each color names one quantity. The build time stays in the foreground, with a dashed line at its 45 s goal. The dot on the latest day is the strongest mark, as in the line chart. The figure above each line is the exact reading, because a sparkline shows shape, not values. Nothing moves."
         }
       >
         <BesideAFigureDemo />
@@ -525,7 +525,7 @@ export default function SparklinePage() {
               "The same takes per day twice. The quiet default is the ink, its latest dot marked, right when the line is the only series in view. Device's charts take no hue, so a line given one is drawn in the ink and reads the same: the shape carries it either way.",
           },
         }}
-        caption="The same page views twice. The quiet default is the ink, its latest dot marked, right when the line is the only series in view. A hue is for when the color says which quantity this is elsewhere on the page. The line takes the hue's mark tone and the dot its stronger text tone. The shape is the same either way."
+        caption="The same page views twice. The quiet default is the foreground at 55% with a full-strength dot, right when the line is the only series in view. A hue is for when the color says which quantity this is elsewhere on the page. The line takes the hue's mark tone and the dot its stronger text tone. The shape is the same either way."
       >
         <QuietAndHueDemo />
       </Stage>

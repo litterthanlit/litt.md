@@ -190,7 +190,7 @@ export function Breakdown({ label, items, total, totalText, formatValue, unit, l
   const { parts, problems } = byWorld(material, {
     press: () => plan(items, label, 5),
     device: () => {
-      const made = plan(items.map((item) => ({ ...item, hue: undefined })), label, 5, DEVICE_INK.rose);
+      const made = plan(items.map((item) => ({ ...item, hue: undefined })), label, items.length > 5 ? 4 : 5, DEVICE_INK.rose);
       return { ...made, parts: made.parts.map((p) => (p.hue ? { ...p, fill: DEVICE_INK[p.hue] } : p)) };
     },
     flat: () => plan(items, label, 8),
