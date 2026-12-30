@@ -138,7 +138,7 @@ function Wheel({ step, disabled }: { step: SelectTriggerBodyProps["step"]; disab
       }}
       onPointerCancel={letGo}
       className={
-        "group/wheel absolute inset-y-1 right-1.5 w-5 cursor-ns-resize touch-none overflow-hidden rounded-[calc(var(--radius-control)-4px)] bg-cap shadow-[0_0_0_1px_color-mix(in_oklab,black_32%,transparent)] " +
+        "group/wheel absolute inset-y-1 right-1.5 w-5 cursor-ns-resize touch-none overflow-hidden rounded-[calc(var(--radius-control)-4px)] bg-cap shadow-[0_0_0_1px_color-mix(in_oklab,black_32%,transparent)] active:brightness-90 " +
         "pointer-coarse:w-9 [-webkit-tap-highlight-color:transparent] disabled:cursor-not-allowed disabled:opacity-50 forced-colors:border " +
         "in-[[data-part=well]_[data-part=well]]:hidden"
       }

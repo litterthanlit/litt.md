@@ -563,7 +563,7 @@ export default function ConfirmPage() {
         <HoldDemo />
       </Stage>
 
-      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={[{ name: "label", type: "text" }, "method", "disabled"]} />
+      <TryIt of="Confirm" component={Confirm} key={tried} props={{ label: tried, className: "max-w-sm" }} controls={[{ name: "label", type: "text" }, { name: "method", options: material === "device" ? ["slide", "hold", "cover"] : ["slide", "hold"] }, "disabled"]} />
     </Page>
   );
 }
