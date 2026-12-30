@@ -79,7 +79,16 @@ export async function openVariants(pg) {
   }
   await openProps(pg);
   /* Clicking a below-the-fold Variants, Try it or Feel button scrolls the window down; return to top so page audits read the resting top-of-page layout (matching targets.mjs). */
-  await pg.evaluate(() => window.scrollTo(0, 0));
+  /* The page glides there (kit.tsx, useReveal), and on a busy machine the glide can outlast one scrollTo, so this asks
+     until the page has stayed at the top for 200ms. */
+  await pg.evaluate(async () => {
+    const until = performance.now() + 5000;
+    for (let still = 0; still < 2 && performance.now() < until; ) {
+      window.scrollTo(0, 0);
+      await new Promise((done) => setTimeout(done, 100));
+      still = scrollY === 0 ? still + 1 : 0;
+    }
+  });
 }
 
 /**
