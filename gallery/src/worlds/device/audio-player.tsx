@@ -16,7 +16,7 @@ import { fmtTime, type AudioPlayerBodyProps } from "@/components/audio-player";
 
 const BARS = 56;
 /** How far either side of the head (as a share of the clip) the wave swells. */
-const REACH = 0.045;
+const REACH = 0.055;
 
 /** A seeded value in [0, 1), so a clip's waveform is stable across renders. */
 function hash(n: number, salt: number) {
