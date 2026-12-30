@@ -1,6 +1,6 @@
 {
   "$comment": "Written by scripts/gen-registry.mjs. What each registry item installs, hashed, and the release that last changed it. Commit it with the change.",
-  "latest": "2027.03.23",
+  "latest": "2027.03.24",
   "items": {
     "accordion": {
       "version": "2027.02.24",
@@ -147,8 +147,8 @@
       "hash": "79566ba95306ffe8"
     },
     "command-menu": {
-      "version": "2027.03.21",
-      "hash": "c9d3094ca35d041a"
+      "version": "2027.03.24",
+      "hash": "eba387871bb56f9e"
     },
     "composer": {
       "version": "2027.03.21",
@@ -351,8 +351,8 @@
       "hash": "91275ea25926b3a3"
     },
     "device-command-menu": {
-      "version": "2027.03.21",
-      "hash": "378251b4c74f0acd"
+      "version": "2027.03.24",
+      "hash": "5cc736de33e5786c"
     },
     "device-composer": {
       "version": "2027.03.21",
@@ -871,8 +871,8 @@
       "hash": "65802602bba8f645"
     },
     "flat-command-menu": {
-      "version": "2027.03.21",
-      "hash": "378251b4c74f0acd"
+      "version": "2027.03.24",
+      "hash": "5cc736de33e5786c"
     },
     "flat-composer": {
       "version": "2027.03.21",
@@ -1379,8 +1379,8 @@
       "hash": "8fc28c6742018336"
     },
     "heat-command-menu": {
-      "version": "2027.03.21",
-      "hash": "f5c6c18aa93cdfbd"
+      "version": "2027.03.24",
+      "hash": "af777c7020c2c4cc"
     },
     "heat-composer": {
       "version": "2027.03.21",
@@ -2375,8 +2375,8 @@
       "hash": "c1bd742fab665e59"
     },
     "plain-command-menu": {
-      "version": "2027.03.21",
-      "hash": "378251b4c74f0acd"
+      "version": "2027.03.24",
+      "hash": "5cc736de33e5786c"
     },
     "plain-composer": {
       "version": "2027.03.21",
@@ -2827,8 +2827,8 @@
       "hash": "91275ea25926b3a3"
     },
     "press-command-menu": {
-      "version": "2027.03.21",
-      "hash": "378251b4c74f0acd"
+      "version": "2027.03.24",
+      "hash": "5cc736de33e5786c"
     },
     "press-composer": {
       "version": "2027.03.21",
@@ -3303,8 +3303,8 @@
       "hash": "91275ea25926b3a3"
     },
     "rack-command-menu": {
-      "version": "2027.03.21",
-      "hash": "378251b4c74f0acd"
+      "version": "2027.03.24",
+      "hash": "5cc736de33e5786c"
     },
     "rack-composer": {
       "version": "2027.03.21",
