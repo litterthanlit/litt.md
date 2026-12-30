@@ -55,6 +55,7 @@ import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useIsPresent, type Variants } from "motion/react";
 import { byWorld, useMaterial, useExit, useMotionDial, useTransition, useTravel } from "@/motion";
 import { CALENDAR_HEAT } from "@/worlds/heat/date-picker";
+import { CALENDAR_DEVICE, useSpanDrag } from "@/worlds/device/date-picker";
 import { Button } from "@/components/button";
 import { CalendarIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { FieldFrame, Input, selectOnEnter } from "@/components/input";
@@ -190,6 +191,14 @@ function fieldText(value: unknown, today: string | null): string | null {
   if (!start || !end) return null;
   if (start === end) return inWords(start, today);
   return `${inWords(start, today)} to ${inWords(end, today)}`;
+}
+
+/** A range as a person says it: "8 to 17 December", or "28 Dec to 3 Jan" across months. */
+function spanWords(start: string, end: string): string {
+  const long = (d: string) => `${FMT.day.format(asUtc(d))} ${FMT.month.formatToParts(asUtc(d)).find((p) => p.type === "month")!.value}`;
+  if (start === end) return long(start);
+  if (monthOf(start) === monthOf(end)) return `${FMT.day.format(asUtc(start))} to ${long(end)}`;
+  return `${long(start).replace(/ (\w{3})\w*$/, " $1")} to ${long(end).replace(/ (\w{3})\w*$/, " $1")}`;
 }
 
 /* --------------------------------------------------------------- typing */
@@ -391,11 +400,13 @@ export function Calendar<M extends CalendarMode = "single">({
   const exit = useExit("responsive");
   const travel = useTravel();
   const titleId = useId();
-  const body = byWorld<string | undefined>(useMaterial(), { press: undefined, heat: "heat" });
+  const body = byWorld<string | undefined>(useMaterial(), { press: undefined, heat: "heat", device: "device" });
+  const device = byWorld<typeof CALENDAR_DEVICE | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
+  const uid = useId();
 
   const [inner, setInner] = useState<CalendarValue<M> | null>(defaultValue);
   const value = valueProp === undefined ? inner : valueProp;
-  const picked = readValue(value);
+  const stored = readValue(value);
 
   /* The first end of a range while the second is being chosen. Nothing is reported until both are picked. */
   const [pending, setPending] = useState<string | null>(null);
@@ -404,17 +415,17 @@ export function Calendar<M extends CalendarMode = "single">({
   /* The tab stop. It follows the value when the value changes from outside (a preset, a parent), and stays where it
      is when the change came from a pick here, so a range picked across two months keeps showing the second. */
   const [chosen, setChosen] = useState<string | null>(null);
-  const key = `${picked.start}/${picked.end}`;
+  const key = `${stored.start}/${stored.end}`;
   const [seen, setSeen] = useState(key);
   const [own, setOwn] = useState<string | null>(null);
   if (seen !== key) {
     setSeen(key);
     if (key !== own) {
-      setChosen(picked.start);
+      setChosen(stored.start);
       setPending(null);
     }
   }
-  const focus = clampDay(chosen ?? picked.start ?? today ?? new Date().toISOString().slice(0, 10), min, max);
+  const focus = clampDay(chosen ?? stored.start ?? today ?? new Date().toISOString().slice(0, 10), min, max);
   const month = monthOf(focus);
 
   /* Which way time moved, derived while rendering so the new month gets it in the same pass. */
@@ -428,6 +439,18 @@ export function Calendar<M extends CalendarMode = "single">({
   const canPrev = !min || monthOf(min) < month;
   const canNext = !max || monthOf(max) > month;
   const blocked = (date: string) => (min != null && date < min) || (max != null && date > max) || !!isDisabled?.(date);
+  const { drag, handlers } = useSpanDrag({
+    on: !!device && !pending,
+    picked: stored,
+    range,
+    blocked,
+    commit: (next) => {
+      setChosen(next.start === stored.start ? next.end : next.start);
+      commit((range ? next : next.start) as CalendarValue<M>);
+    },
+  });
+  /* While a key is dragged the calendar shows where it is; the value changes when it is let go. */
+  const picked: { start: string | null; end: string | null } = drag ?? stored;
 
   const root = useRef<HTMLDivElement | null>(null);
   const prevButton = useRef<HTMLButtonElement | null>(null);
@@ -572,6 +595,7 @@ export function Calendar<M extends CalendarMode = "single">({
           })}
         </div>
       )}
+      {device && range && picked.start && picked.end && !pending && <device.SpanWords words={spanWords(picked.start, picked.end)} days={toDays(picked.end) - toDays(picked.start) + 1} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* The grid's name, and a polite live region, so paging is announced. The animated title is only seen. */}
         <span id={titleId} aria-live="polite" aria-atomic="true" className="sr-only">
@@ -612,7 +636,7 @@ export function Calendar<M extends CalendarMode = "single">({
         </div>
       </div>
 
-      <div role="grid" aria-labelledby={titleId} onKeyDown={onKeyDown} onPointerLeave={() => setHover(null)} className="grid gap-1">
+      <div role="grid" aria-labelledby={titleId} onKeyDown={onKeyDown} onPointerLeave={() => setHover(null)} {...handlers} className="grid gap-1">
         <div role="row" className={ROW}>
           {weekdays.map((w) => (
             <div
@@ -637,6 +661,8 @@ export function Calendar<M extends CalendarMode = "single">({
               autoFocus={inPicker}
               onPick={pick}
               onHover={pending ? setHover : undefined}
+              held={drag?.which}
+              uid={uid}
             />
           </AnimatePresence>
         </div>
@@ -665,11 +691,17 @@ type MonthRowsProps = {
   autoFocus: boolean;
   onPick: (date: string) => void;
   onHover?: (date: string) => void;
+  /** The end of the chosen days that a finger holds. */
+  held?: "start" | "end";
+  uid: string;
 };
 
 /** One month's six weeks. It forwards its ref, because AnimatePresence's popLayout measures the leaving month. */
-function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick, onHover }: MonthRowsProps) {
+function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick, onHover, held, uid }: MonthRowsProps) {
   const present = useIsPresent();
+  const device = byWorld<typeof CALENDAR_DEVICE | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
+  /* The first and last chosen day in this month, which wear the keys. */
+  const ends = weeks.flat().filter((d) => d.filled);
   return (
     <motion.div
       ref={ref}
@@ -683,13 +715,21 @@ function MonthRows({ ref, month, weeks, focus, dir, variants, autoFocus, onPick,
       inert={!present}
       className="grid gap-1"
     >
-      {weeks.map((week) => (
-        <div key={week[0]!.date} role="row" className={ROW}>
-          {week.map((d) => (
-            <DayCell key={d.date} day={d} tabStop={d.date === focus} autoFocus={autoFocus} onPick={onPick} onHover={onHover} />
-          ))}
-        </div>
-      ))}
+      {weeks.map((week) => {
+        const on = week.map((d) => d.filled || d.band !== "none");
+        const from = on.indexOf(true);
+        const to = on.lastIndexOf(true);
+        return (
+          <div key={week[0]!.date} role="row" className={ROW + (device ? " relative" : "")}>
+            {device && from >= 0 && <device.Groove from={from} to={to} first={week[from]!.band === "start" || week[from]!.band === "none"} last={week[to]!.band === "end" || week[to]!.band === "none"} />}
+            {week.map((d) => {
+              /* Each end keeps its own key, so it slides when moved; a lone day is the start. */
+              const end = d.filled ? (ends.length > 1 && d.date === ends[ends.length - 1]!.date ? "end" : "start") : null;
+              return <DayCell key={d.date} day={d} tabStop={d.date === focus} autoFocus={autoFocus} onPick={onPick} onHover={onHover} keyId={end ? `${uid}-${month}-${end}` : undefined} held={!!end && (held === end || (!!held && ends.length === 1))} />;
+            })}
+          </div>
+        );
+      })}
     </motion.div>
   );
 }
@@ -707,7 +747,11 @@ function DayCell({
   autoFocus,
   onPick,
   onHover,
+  keyId,
+  held = false,
 }: {
+  keyId?: string;
+  held?: boolean;
   day: Day;
   tabStop: boolean;
   autoFocus: boolean;
@@ -716,6 +760,7 @@ function DayCell({
 }) {
   const number = FMT.day.format(asUtc(day.date));
   const heat = byWorld<{ chosen: string } | null>(useMaterial(), { press: null, heat: CALENDAR_HEAT });
+  const device = byWorld<typeof CALENDAR_DEVICE | null>(useMaterial(), { press: null, device: CALENDAR_DEVICE });
   if (!day.inMonth) {
     /* Another month's day: inactive here (aria-disabled), so its grey number is exempt from contrast, as a disabled
        control's is. Depth leaves the cell blank. */
@@ -727,16 +772,24 @@ function DayCell({
       </div>
     );
   }
-  const look = day.filled
+  const look = device
+    ? day.filled
+      ? "text-fg touch-none cursor-grab"
+      : day.disabled
+        ? "text-fg-disabled"
+        : "text-fg " + (day.band === "none" ? HOVER : "")
+    : day.filled
     ? heat ? heat.chosen : "bg-fg text-canvas in-[[data-material=flat],[data-material=matte]]:bg-fg in-[[data-material=flat],[data-material=matte]]:text-canvas forced-colors:in-[[data-material=flat],[data-material=matte]]:[forced-color-adjust:none] forced-colors:in-[[data-material=flat],[data-material=matte]]:bg-[Highlight] forced-colors:in-[[data-material=flat],[data-material=matte]]:text-[HighlightText]"
     : day.disabled
       ? "text-fg-disabled"
       : "text-fg " + HOVER;
   /* Today: Depth and Matte say it with weight in ink; the other worlds keep a hairline ring. */
-  const today = day.today && !day.filled ? "shadow-[inset_0_0_0_1px_var(--line-strong)] in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:font-label" : "";
+  const today = device
+    ? day.today && !day.filled ? "font-label after:absolute after:bottom-1.5 after:size-1 after:rounded-pill after:bg-current" : ""
+    : day.today && !day.filled ? "shadow-[inset_0_0_0_1px_var(--line-strong)] in-[[data-material=flat],[data-material=matte]]:shadow-none in-[[data-material=flat],[data-material=matte]]:font-label" : "";
   return (
     <div role="gridcell" aria-selected={day.selected} className={"relative " + CELL}>
-      {day.band !== "none" && (
+      {!device && day.band !== "none" && (
         <span aria-hidden="true" className={"absolute inset-0 bg-[color-mix(in_oklab,var(--fg)_8%,transparent)] in-[[data-material=flat],[data-material=matte]]:bg-surface-3 " + BAND[day.band]} />
       )}
       <button
@@ -749,9 +802,9 @@ function DayCell({
         aria-current={day.today ? "date" : undefined}
         onClick={() => onPick(day.date)}
         onPointerEnter={onHover && !day.disabled ? () => onHover(day.date) : undefined}
-        className={[dayBase, look, day.disabled ? "cursor-not-allowed" : "cursor-pointer", today].join(" ")}
+        className={[dayBase, look, day.disabled ? "cursor-not-allowed" : day.filled && device ? "" : "cursor-pointer", today].join(" ")}
       >
-        {number}
+        {device && keyId ? <device.DayKey id={keyId} number={number} held={held} /> : number}
       </button>
     </div>
   );
@@ -1349,7 +1402,7 @@ export function BookingCalendar({
                                   : press && open
                                     ? "cursor-pointer bg-block text-fg hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)] " + (isToday ? "font-label shadow-[var(--block-lift),inset_0_0_0_1px_var(--fg-muted)]" : "shadow-(--block-lift)")
                                     : chosen
-                                  ? "cursor-pointer bg-fg font-label text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                                  ? "cursor-pointer bg-fg font-label text-canvas in-[[data-material=device]]:shadow-[0_2px_0_color-mix(in_oklab,black_42%,var(--fg))] forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
                                   : open
                                     ? (isToday ? "cursor-pointer bg-block font-label text-fg " : "cursor-pointer text-fg hover:bg-block ")
                                     : "cursor-default text-fg-disabled" + (press && isToday ? " shadow-[inset_0_0_0_1px_var(--fg-muted)]" : ""))
@@ -1411,7 +1464,10 @@ export function BookingCalendar({
                                 ? picked
                                 : "bg-block text-fg shadow-(--block-lift) hover:bg-[color-mix(in_oklab,var(--block),var(--fg)_10%)]"
                               : chosen
-                              ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText]"
+                              ? "bg-fg text-canvas forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:[forced-color-adjust:none] forced-colors:**:text-[HighlightText] " +
+                                /* Device: the chosen key stays down with an ink bar; the ink key is the one that books. */
+                                "in-[[data-material=device]]:bg-[color-mix(in_oklab,var(--block),var(--tray)_55%)] in-[[data-material=device]]:text-fg in-[[data-material=device]]:translate-y-(--press-depth) in-[[data-material=device]]:shadow-(--block-press) " +
+                                "in-[[data-material=device]]:after:absolute in-[[data-material=device]]:after:bottom-1 in-[[data-material=device]]:after:left-1/2 in-[[data-material=device]]:after:h-0.5 in-[[data-material=device]]:after:w-3.5 in-[[data-material=device]]:after:-translate-x-1/2 in-[[data-material=device]]:after:rounded-pill in-[[data-material=device]]:after:bg-current"
                               : "bg-block text-fg hover:bg-(--block-hover) in-[[data-material=device]]:shadow-(--key-lift)")
                           }
                         >
