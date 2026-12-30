@@ -80,7 +80,7 @@ export function NumberFieldDeviceBody({ sz, invalid, disabled, unit, input, inpu
       className={frame + " " + sz.field}
       onClick={onFieldClick}
     >
-      <span className="flex min-w-0 flex-1 items-center self-stretch pl-2.75 has-[input:disabled]:text-fg-disabled">
+      <span className="flex min-w-0 flex-1 items-center self-stretch pl-1.5 has-[input:disabled]:text-fg-disabled">
         <input
           ref={inputRef}
           {...input}
@@ -97,7 +97,7 @@ export function NumberFieldDeviceBody({ sz, invalid, disabled, unit, input, inpu
             input.onBlur?.(e);
           }}
           style={{ ...input.style, width: `calc(${Math.max(1, chars)}ch + 2px)` }}
-          className={"h-full min-h-6 min-w-6 max-w-full bg-transparent text-h2 font-label tabular-nums text-fg outline-none disabled:cursor-not-allowed disabled:text-fg-disabled " + (chars && unit ? "" : "flex-1")}
+          className={"h-full min-h-6 min-w-6 max-w-full bg-transparent text-h2 font-label tabular-nums text-fg outline-none disabled:cursor-not-allowed disabled:text-fg-disabled " + (chars && unit ? "text-right" : "flex-1")}
         />
         {unit && (
           <span aria-hidden="true" className={"shrink-0 pl-1 pointer-coarse:text-(length:--control-text-lg) " + (disabled ? "text-fg-disabled " : "text-fg-muted ") + sz.type}>
