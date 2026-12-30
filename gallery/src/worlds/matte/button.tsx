@@ -12,8 +12,9 @@
  *   muted grey and --fg-disabled: paler than any enabled key's, and still read at 3:1 or better. A disabled ghost is
  *   still words alone, only quieter.
  * - Copy button: the command on a white sheet, and the white key that copies it. Once copied, the command moves up and
- *   "Ready to paste" comes from under it, then the command comes back the same way. In the key the two sheets of the mark
- *   become one, which opens and lies down as a green check, and the same line writes Copied over Copy (motion/copied.tsx).
+ *   "Ready to paste" comes from under it, then the command comes back the same way. In the key the mark and
+ *   its word do exactly that too, at the same moment: Copy moves up, and a green check and Copied come from under it. Two
+ *   things that change together change alike, so the one line of motion/copied.tsx stays for a copy button that stands alone.
  *   The sheet and the key keep their size. Reduced motion only swaps the words and the mark.
  * - The contract (props, aria-busy, aria-disabled, label, spinner) is button.tsx's. The lit fills are tokens.css's
  *   (.matter-lit, .matter-lit-soft under data-material="matte").
@@ -21,7 +22,7 @@
 import { useEffect, useRef } from "react";
 import type { ButtonBodyProps, ButtonSize, ButtonVariant, CopyButtonBodyProps } from "@/components/button";
 import { Roll } from "@/motion/change";
-import { CopyMark, CopyWord } from "@/motion/copied";
+import { CopyMark } from "@/motion/copied";
 
 const base =
   "matter-target relative inline-flex shrink-0 items-center justify-center gap-control whitespace-nowrap select-none font-title " +
@@ -68,6 +69,9 @@ export function ButtonMatteBody({ variant, size, iconOnly, className, fun, child
   );
 }
 
+/* The mark and the word in the copy key. */
+const keyWords = "col-start-1 row-start-1 flex items-center justify-center gap-control";
+
 export function CopyButtonMatteBody({ label, shown, state, onPress, className }: CopyButtonBodyProps) {
   const line = useRef<HTMLSpanElement>(null);
   const was = useRef(state);
@@ -89,8 +93,19 @@ export function CopyButtonMatteBody({ label, shown, state, onPress, className }:
           </span>
         </span>
         <button type="button" aria-label={label} onClick={onPress} className={`${base} ${sizes.md} rounded-[calc(var(--radius-surface)-8px)] ${variants.secondary}`}>
-          <CopyMark done={done} />
-          <CopyWord done={done}>Copy</CopyWord>
+          <span className="grid">
+            {/* Holds the room of the wider word, so the key keeps its size and Copy stands in its middle. */}
+            <span aria-hidden="true" className={`invisible ${keyWords}`}>
+              <CopyMark done />
+              Copied
+            </span>
+            <Roll id={done ? "copied" : "copy"} className="col-start-1 row-start-1 w-full">
+              <span className={keyWords}>
+                <CopyMark done={done} />
+                {done ? "Copied" : "Copy"}
+              </span>
+            </Roll>
+          </span>
         </button>
       </span>
     </span>

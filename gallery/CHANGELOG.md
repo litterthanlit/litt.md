@@ -4,10 +4,11 @@ Every change to the Matter UI registry at https://matterui.dev/r/, newest first.
 
 To update an item, read the entries since your version, then reinstall it with `--overwrite`. A **breaking** entry says what to change in your code.
 
-## 2027-03-24 · Matte, calmer
+## 2027-03-25 · Matte, calmer
 
 In Matte a state is an icon and a word, titles and large numbers grow with their space, and lists have no lines. The other worlds look the same, except where an entry says so.
 
+- **changed** `button`, `press-button`, `flat-button`, `device-button`, `plain-button`, `rack-button`, `heat-button`, `matte-button`: In Matte the copy button's mark and word move up with the command, at the same moment and the same speed, and Copy stands in the middle of its key.
 - **changed** `date-picker`, `press-date-picker`, `flat-date-picker`, `device-date-picker`, `plain-date-picker`, `rack-date-picker`, `heat-date-picker`, `matte-date-picker`: In Matte the chosen day is one disc that goes from day to day, today has a dot, and a weekday is one letter.
 - **changed** `color-picker`, `press-color-picker`, `flat-color-picker`, `device-color-picker`, `plain-color-picker`, `rack-color-picker`, `heat-color-picker`, `matte-color-picker`: In Matte a pressed swatch sends both handles to its color, one ring goes from swatch to swatch, and the hex field carries the color in place of a second square.
 - **changed** `table`, `press-table`, `flat-table`, `device-table`, `plain-table`, `rack-table`, `heat-table`, `matte-table`: In Matte no line is drawn between rows, the row under the pointer rests on a soft rounded bar, and the header keeps its line only while the rows are scrolled. A sort you make by hand walks every row to its new place.
@@ -69,6 +70,10 @@ In Matte a state is an icon and a word, titles and large numbers grow with their
 - **changed** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`, `matte-command-menu`: In Matte the row you are on has one ink bar, and its words and icon turn light exactly where the bar is. The other worlds look the same. Nothing to change in your code.
 - **changed** `matter`, `press-matter`, `flat-matter`, `device-matter`, `plain-matter`, `rack-matter`, `heat-matter`, `matte-matter`, `motion`, `press-motion`, `flat-motion`, `device-motion`, `plain-motion`, `rack-motion`, `heat-motion`, `matte-motion`, `menu`, `matte-menu`, `toast`, `matte-toast`, `tooltip`, `matte-tooltip`, `dialog`, `matte-dialog`: Matte moves on one curve, `cubic-bezier(0.2, 0.8, 0, 1)` over 400ms, with no bounce. Its springs follow the same curve. The other worlds move as before. Nothing to change in your code.
 - **added** `glide`, `press-glide`, `flat-glide`, `device-glide`, `plain-glide`, `rack-glide`, `heat-glide`, `matte-glide`: `lens`, the highlight as a fill with the list drawn again inside it, so words change color exactly at its edge. `highlight` is as before.
+
+## 2027-03-24 · Letters you typed, on the blue row
+
+- **fixed** `command-menu`, `press-command-menu`, `flat-command-menu`, `device-command-menu`, `plain-command-menu`, `rack-command-menu`, `heat-command-menu`: In Device by day, the letters you typed stay readable on the highlighted row. They were black on the blue, and are now white like the rest of the row. The other worlds look the same: only the shared file changed. Nothing to change in your code.
 
 ## 2027-03-23 · Enter closes a Select
 
