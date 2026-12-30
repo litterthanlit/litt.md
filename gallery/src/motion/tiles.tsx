@@ -109,13 +109,13 @@ const CORNERS = [[0, 0], [1, 0], [1, 1], [0, 1]] as const;
 const MOVE = "absolute top-0 left-0 size-1/2 transition-transform duration-150 ease-[steps(3,end)] motion-reduce:transition-none";
 
 /** One square that comes apart into four. Open, the four stand apart and change places on each beat; shut, they are one square. */
-export function TileQuad({ hue, open, beat = 0, className = "size-full" }: { hue: TileHue; open: boolean; beat?: number; className?: string }) {
+export function TileQuad({ hue, open, beat = 0, tones = [0, 1, 2, 1], tight = false, className = "size-full" }: { hue: TileHue; open: boolean; beat?: number; tones?: readonly [TileTone, TileTone, TileTone, TileTone]; tight?: boolean; className?: string }) {
   return (
-    <span aria-hidden="true" className={"relative block overflow-hidden forced-color-adjust-none " + className} style={{ backgroundColor: open ? undefined : tileFill(hue) }}>
+    <span aria-hidden="true" className={"relative block overflow-hidden forced-color-adjust-none " + className} style={{ backgroundColor: open && !tight ? undefined : tileFill(hue) }}>
       {open &&
-        ([0, 1, 2, 1] as const).map((tone, i) => {
+        tones.map((tone, i) => {
           const [x, y] = CORNERS[(i + beat) % 4]!;
-          return <span key={i} className={MOVE + " [clip-path:inset(5%)]"} style={{ backgroundColor: tileFill(hue, tone), transform: `translate(${x * 100}%, ${y * 100}%)` }} />;
+          return <span key={i} className={MOVE + (tight ? "" : " [clip-path:inset(5%)]")} style={{ backgroundColor: tileFill(hue, tone), transform: `translate(${x * 100}%, ${y * 100}%)` }} />;
         })}
     </span>
   );
@@ -176,6 +176,11 @@ const SHAPES = {
   pipe: "M9.500 3h5v18h-5z",
 } as const;
 export type TileShape = keyof typeof SHAPES;
+
+/** Words that stand on a tile, day or night: dark ink in every step of grey. Spread it in the style of what holds them. */
+export const ON_TILE = { "--fg": "var(--tile-ink)", "--fg-muted": "var(--tile-ink)", "--fg-subtle": "var(--tile-ink)" } as CSSProperties;
+/** Words and keys on the black panel, day or night. */
+export const ON_SCREEN = { "--fg": "var(--tile-pale)", "--fg-muted": "var(--tile-dim)", "--fg-subtle": "var(--tile-dim)", "--focus": "var(--tile-pale)" } as CSSProperties;
 
 /** What makes an agent itself: its hue, two more, and four shapes. The first shape is the one it keeps when its work is done. */
 export type TileSelf = { hues: readonly [TileHue, TileHue, TileHue]; shapes: readonly [TileShape, TileShape, TileShape, TileShape] };

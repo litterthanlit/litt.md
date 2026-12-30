@@ -25,6 +25,7 @@ import { byWorld, useMaterial } from "@/motion";
 import { inWords } from "@/motion/words";
 import { StepsDeviceBody } from "@/worlds/device/steps";
 import { StepsMatteBody } from "@/worlds/matte/steps";
+import { StepsRackBody } from "@/worlds/rack/steps";
 
 export type Step = {
   /** Unique, and the React key. */
@@ -153,6 +154,6 @@ export function Steps({ steps, current, onStepSelect, label, className = "" }: S
       }
     : undefined;
 
-  const Body = byWorld(useMaterial(), { press: PressBody, device: StepsDeviceBody, matte: StepsMatteBody });
+  const Body = byWorld(useMaterial(), { press: PressBody, device: StepsDeviceBody, matte: StepsMatteBody, rack: StepsRackBody });
   return <Body steps={steps} current={current} label={label} className={className} stateOf={stateOf} said={SAID} here={here} onBack={onBack} />;
 }

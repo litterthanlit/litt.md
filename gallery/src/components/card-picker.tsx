@@ -24,6 +24,7 @@
 import { useEffect, useId, useRef, useState, type AriaAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { AT_ONCE, byWorld, lastInput, useMaterial, useMotionDial, useTransition } from "@/motion";
+import { ON_TILE, TILE_ORDER, tileFill } from "@/motion/tiles";
 import { useSound } from "@/motion/sound";
 import { CardPickerPlainMark } from "@/worlds/plain/card-picker";
 
@@ -99,6 +100,7 @@ export function CardPicker<T extends string>({
   const name = nameProp ?? auto;
   const material = useMaterial();
   const device = material === "device";
+  const rack = material === "rack";
   const { play } = useSound();
   const [inner, setInner] = useState<T | null>(defaultValue ?? null);
   const value = valueProp !== undefined ? valueProp : inner;
@@ -128,12 +130,15 @@ export function CardPicker<T extends string>({
           return (
             <label
               key={o.value}
+              /* Rack's chosen card is one big tile, each place in the list with a hue of its own. */
+              style={rack && picked && !off ? { ...ON_TILE, backgroundColor: tileFill(TILE_ORDER[i % TILE_ORDER.length]!) } : undefined}
               data-hook="picker-card"
               data-part={device ? "key" : undefined}
               className={
                 "relative flex min-h-16 min-w-0 select-none items-center gap-3 p-3 text-left [-webkit-tap-highlight-color:transparent] " +
                 (device ? DEVICE_KEY : "rounded-surface bg-surface-1 transition-colors duration-(--dur-instant) ease-matter ") +
                 (off ? "cursor-not-allowed" : "cursor-pointer") +
+                (rack && picked && !off ? " forced-color-adjust-none" : "") +
                 (device ? " " + (picked ? DEVICE_DOWN : off ? DEVICE_OFF : DEVICE_UP) : off || picked ? "" : " " + HAND)
               }
             >
@@ -185,7 +190,7 @@ export function CardPicker<T extends string>({
                   aria-hidden="true"
                   className={
                     "grid size-10 shrink-0 self-start place-items-center " +
-                    (device ? "" : "rounded-[calc(var(--radius-surface)-12px)] " + (o.picture ? "bg-surface-2 " : "")) +
+                    (device ? "" : "rounded-[calc(var(--radius-surface)-12px)] " + (o.picture && !(rack && picked) ? "bg-surface-2 " : "")) +
                     (off ? "text-fg-disabled" : "text-fg-muted")
                   }
                 >

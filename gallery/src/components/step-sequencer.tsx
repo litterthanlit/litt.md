@@ -1,12 +1,12 @@
 /**
  * StepSequencer, a Rack and Flat part (proposals/rack.md; taste/matter-principles.md, Rack; the Flat studies, Step
- * sequencer). Under Rack, below, an Ableton-style colorful 8-step drum and bass pattern grid; under Flat
+ * sequencer). Under Rack, below, an 8-step drum and bass pattern in square tiles on a plain black panel; under Flat
  * (worlds/flat/step-sequencer.tsx), a monochrome grid of soft squares on white paper with the tempo as its figure.
  *
- * - Four color-coded instrument lanes (`Kick` amber/orange, `Snare` rose/green, `Hat` teal/cyan, `Bass` blue) across
- *   8 quantized steps grouped into two 4-step beats (`1`–`4`, `5`–`8`).
- * - Active steps light up in their lane's rich Rack clip tint (`bg-data-*-tint`) with a crisp mark border and 2px top
- *   bar (`bg-data-*`); inactive steps rest in `--tray` with subtle beat-group alternation.
+ * - Four lanes, each in one hue (`Kick` orange, `Snare` pink, `Hat` mint, `Bass` blue), across 8 steps in two beats of
+ *   four (`1` to `4`, `5` to `8`), the second beat's empty steps a shade lighter.
+ * - A step that is on is a full-strength tile, and swells while it is heard; an empty one is dark, and lights as the beat
+ *   passes over it. With reduced motion nothing swells.
  * - Under a finger (pointer: coarse) every step is 44 by 44, a finger's target, and the grid scrolls sideways inside
  *   its panel rather than shrink a step below that.
  * - Starts stopped (R2/R4: nothing animates on mount). Pressing `Play` steps the playhead column across the 8 beats at
@@ -21,6 +21,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 import { Button } from "@/components/button";
 import { byWorld, useMaterial } from "@/motion";
 import { StepSequencerFlatBody } from "@/worlds/flat/step-sequencer";
+import { ON_SCREEN, Tile, toneAt, type TileHue } from "@/motion/tiles";
 
 export type StepHue = "amber" | "blue" | "teal" | "violet" | "rose";
 
@@ -43,13 +44,7 @@ export type StepSequencerProps = {
   className?: string;
 };
 
-const HUE: Record<StepHue, { tint: string; text: string; bar: string; border: string }> = {
-  amber: { tint: "bg-data-amber-tint", text: "text-data-amber-text", bar: "bg-data-amber", border: "border-data-amber" },
-  blue: { tint: "bg-data-blue-tint", text: "text-data-blue-text", bar: "bg-data-blue", border: "border-data-blue" },
-  teal: { tint: "bg-data-teal-tint", text: "text-data-teal-text", bar: "bg-data-teal", border: "border-data-teal" },
-  violet: { tint: "bg-data-violet-tint", text: "text-data-violet-text", bar: "bg-data-violet", border: "border-data-violet" },
-  rose: { tint: "bg-data-rose-tint", text: "text-data-rose-text", bar: "bg-data-rose", border: "border-data-rose" },
-};
+const STEP_TILE = { amber: "orange", blue: "blue", teal: "mint", violet: "lilac", rose: "pink" } as const satisfies Record<StepLane["hue"], TileHue>;
 
 const PATTERNS: { name: string; grid: Record<string, boolean[]> }[] = [
   {
@@ -174,22 +169,18 @@ function RackBody({
   return (
     <div
       data-body="rack"
-      className={"grid w-full min-w-0 overflow-hidden rounded-surface border border-line-strong bg-surface-1 forced-colors:border " + className}
+      className={"grid w-full min-w-0 overflow-hidden rounded-surface bg-surface-1 forced-colors:border " + className}
     >
       {/* Header bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2 in-[[data-material=rack]]:max-sm:justify-start in-[[data-material=rack]]:max-sm:px-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 in-[[data-material=rack]]:max-sm:justify-start in-[[data-material=rack]]:max-sm:px-2">
         <div className="flex items-center gap-2 in-[[data-material=rack]]:max-sm:grow">
-          <span
-            aria-hidden="true"
-            className={"size-2 rounded-pill border border-line-strong " + (playing ? "bg-fg forced-colors:bg-[Highlight]" : "bg-transparent")}
-          />
           <span id={headingId} className="text-small font-title text-fg">
             {title}
           </span>
         </div>
         {/* On a phone the reading sits on the title's line, so the three keys keep one line whatever the pattern is called. */}
         <div className="flex flex-wrap items-center gap-1.5 in-[[data-material=rack]]:max-sm:contents">
-          <span className="rounded-control border border-line bg-canvas px-2 py-0.5 font-mono text-caption tabular-nums text-fg-muted in-[[data-material=rack]]:max-sm:px-1">
+          <span className="px-2 text-small tabular-nums text-fg-muted in-[[data-material=rack]]:max-sm:px-1">
             {bpm}
             <span className="in-[[data-material=rack]]:max-sm:sr-only"> BPM</span> · 1.{cursor + 1}
           </span>
@@ -215,7 +206,7 @@ function RackBody({
       </div>
 
       {/* Step grid */}
-      <div className="overflow-x-auto p-2">
+      <div className="overflow-x-auto bg-[var(--tile-screen)] p-3 text-fg" style={ON_SCREEN}>
         <div
           role="grid"
           aria-labelledby={headingId}
@@ -226,7 +217,7 @@ function RackBody({
           }}
           style={{ "--seq-steps": STEPS } as CSSProperties}
           className={
-            "grid min-w-[17rem] gap-1 sm:min-w-[22rem] sm:gap-1.5 " +
+            "grid min-w-[17rem] gap-1 sm:min-w-[22rem] " +
             /* The lane's name, then STEPS steps (`--seq-steps`, so the columns follow the constant). Under a finger each step
                keeps 44px, and the grid scrolls sideways inside its panel instead of shrinking them. */
             "grid-cols-[minmax(3.25rem,4.5rem)_repeat(var(--seq-steps),minmax(1.5rem,1fr))] pointer-coarse:grid-cols-[minmax(3.25rem,4.5rem)_repeat(var(--seq-steps),minmax(2.75rem,1fr))]"
@@ -234,15 +225,15 @@ function RackBody({
         >
           {/* Step index ruler, for the eye: each step's name says its number */}
           <div aria-hidden="true" className="contents">
-            <span className="self-center px-1 font-mono text-caption text-fg-subtle">Steps</span>
+            <span className="self-center text-small text-fg-subtle">Steps</span>
             {Array.from({ length: STEPS }, (_, i) => {
               const isNow = playing && cursor === i;
               return (
                 <span
                   key={i}
                   className={
-                    "flex h-5 items-center justify-center rounded-control font-mono text-caption tabular-nums " +
-                    (isNow ? "bg-fg font-title text-canvas" : i < 4 ? "bg-surface-2 text-fg-subtle" : "bg-canvas text-fg-subtle")
+                    "flex h-5 items-center justify-center text-small tabular-nums " +
+                    (isNow ? "bg-fg font-title text-[var(--tile-ink)]" : i % 4 === 0 ? "text-fg" : "text-fg-subtle")
                   }
                 >
                   {i + 1}
@@ -253,19 +244,11 @@ function RackBody({
 
           {/* Instrument rows */}
           {lanes.map((lane, laneIdx) => {
-            const tone = HUE[lane.hue];
             return (
               <div key={lane.id} role="row" className="contents">
                 <span
                   role="rowheader"
-                  className={
-                    "flex items-center truncate rounded-control border px-1.5 text-caption font-title sm:px-2 " +
-                    tone.tint +
-                    " " +
-                    tone.border +
-                    " " +
-                    tone.text
-                  }
+                  className="flex min-w-0 items-center truncate text-small font-title"
                 >
                   {lane.name}
                 </span>
@@ -286,21 +269,13 @@ function RackBody({
                         aria-label={`${lane.name}, step ${i + 1}${on ? ", active" : ""}`}
                         onClick={() => toggleStep(lane.id, i)}
                         className={
-                          "relative flex h-control-sm min-w-0 cursor-pointer items-center justify-center overflow-hidden rounded-control border matter-press pointer-coarse:h-control-md in-[[data-material=rack]]:transition-none " +
+                          "relative grid aspect-square min-w-0 cursor-pointer transition-transform duration-75 ease-[steps(2,end)] hover:outline-2 hover:-outline-offset-2 hover:outline-[var(--tile-pale)] motion-reduce:transition-none pointer-coarse:min-h-control-md " +
                           "focus-visible:outline-(length:--focus-width) focus-visible:-outline-offset-(--focus-width) focus-visible:outline-focus forced-colors:border " +
-                          (on
-                            ? isNow
-                              ? "border-fg bg-fg text-canvas forced-colors:bg-[Highlight]"
-                              : `${tone.tint} ${tone.border} hover:border-fg`
-                            : isNow
-                              ? "border-fg bg-surface-2"
-                              : i < 4
-                                ? "border-line bg-tray hover:border-line-strong"
-                                : "border-line bg-canvas hover:border-line-strong")
+                          /* The step being heard swells, and an empty one lights, so the beat walks across the grid. */
+                          (on ? (isNow ? "z-1 scale-[1.18] motion-reduce:scale-100" : "") : isNow ? "bg-[var(--tile-now)]" : i % 8 < 4 ? "bg-[var(--tile-off)]" : "bg-[var(--tile-off-2)]")
                         }
                       >
-                        {on && !isNow && <span aria-hidden="true" className={"absolute inset-x-0 top-0 h-1 " + tone.bar} />}
-                        {on && <span aria-hidden="true" className={"size-1.5 rounded-pill " + (isNow ? "bg-canvas" : tone.bar)} />}
+                        {on && <Tile hue={STEP_TILE[lane.hue]} tone={isNow ? 2 : toneAt(laneIdx * STEPS + i)} className="size-full forced-colors:bg-[Highlight]!" />}
                       </button>
                     </div>
                   );
