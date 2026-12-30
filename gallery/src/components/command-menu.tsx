@@ -457,7 +457,7 @@ function CommandPanelDefaultBody({
                   )}
                   {r.shortcut && !coarse && (
                     isDevice ? (
-                      <kbd className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-control bg-block px-1.5 font-sans text-caption font-title leading-none tabular-nums text-fg-muted shadow-(--plate-lift) group-data-[active]/opt:bg-block group-data-[active]/opt:text-fg forced-colors:border">
+                      <kbd className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-[calc(var(--radius-control)-4px)] bg-block px-1.5 font-sans text-caption font-title leading-none tabular-nums text-fg-muted shadow-(--plate-lift) group-data-[active]/opt:bg-block group-data-[active]/opt:text-fg forced-colors:border">
                         {r.shortcut}
                       </kbd>
                     ) : (

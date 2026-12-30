@@ -3343,7 +3343,10 @@
   --select: var(--device-select);
   --select-ink: var(--device-select-ink);
   /* Device's em radii (R9's exception, Nick, 2026-11-17: "all yes"): the reference's nesting, in em of the part's own
-     size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. */
+     size, so a part scales as one piece. Plate 1.25, well 1.05, key 0.7, chip 0.4. Its controls take the corner a
+     button's key already has, 10px, so a field, a well and a key beside a button read as one set. */
+  --radius-control: 10px;
+  --radius-surface: 14px;
   --radius-plate: 1.25em;
   --radius-well: 1.05em;
   --radius-pill: 999px;

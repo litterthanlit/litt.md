@@ -358,7 +358,7 @@ export default function TagPage() {
             demo: <TakeLabelsDemo />,
             code: "TakeLabelsDemo",
             caption:
-              "A take, its state, the kind of sound and the mic. A plain tag is the word engraved on a small plate, at the control radius. It names a kind and never asks to be pressed. Nothing moves.",
+              "A take, its state, the kind of sound and the mic. A plain tag is the word engraved on a small plate. It names a kind and never asks to be pressed. Nothing moves.",
           },
           matte: {
             demo: <MatteLabelsDemo />,
@@ -382,7 +382,7 @@ export default function TagPage() {
             demo: <TakeStatusDemo />,
             code: "TakeStatusDemo",
             caption:
-              "A take's state, as the chip says it: a glyph before the word, and a fault in red. The fill stays the tag's own, so a row of tags stays calm. Every tag says its state in words, and Scratch and Planned differ by theirs.",
+              "A take's state: a mark in its state's color before the word, straight on the body with no plate, the same mark a plan or a run wears. Every tag says its state in words, and Scratch and Planned differ by theirs.",
           },
         }}
       >

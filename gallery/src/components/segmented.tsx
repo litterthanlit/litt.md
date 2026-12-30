@@ -26,8 +26,8 @@
  *   --block-press, a drag past 4px follows the finger, and it lands on the nearer enabled option when let go (a drag
  *   that ends where it started changes nothing). A click and the arrow keys stay as they were. Flat
  *   (worlds/flat/segmented.tsx) is words alone with a grey pill bubble sized to the chosen word, and no tray. Device
- *   (worlds/device/segmented.tsx) is a row of keys in one well, the chosen one latched down with its lamp lit, and
- *   nothing glides. Rack (worlds/rack/segmented.tsx) is one outlined box divided by 1px rules, the chosen option a lit ink key,
+ *   (worlds/device/segmented.tsx) is a row of separate keys in one well, the chosen one held down with an ink bar under its word,
+ *   and the last one springs up. Rack (worlds/rack/segmented.tsx) is one outlined box divided by 1px rules, the chosen option a lit ink key,
  *   and nothing glides. Heat (worlds/heat/segmented.tsx) keeps the empty bays and the block's lit edge that Press had
  *   until 2026-11-16. The props, the radios and the arrow keys are the same in every world.
  * - No two words ever touch: the space beside them gives way first, and where they still do not fit on one line (a long

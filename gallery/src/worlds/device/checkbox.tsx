@@ -1,77 +1,54 @@
 /**
- * Checkbox and radio, the Device body (proposals/worlds.md, Bodies; material.md, 8): a square key that latches.
+ * Checkbox and radio, the Device body (proposals/worlds.md, Bodies; material.md, 8): a small key that latches, square
+ * with a check for one and round with a dot for the other, so the two are told apart before you read them.
  *
- * - A key (--block, --key-lift: its face, a dark rim and a 2px skirt) in a 24px well (--tray, --tray-shade). The key is
- *   20px and 2px in, so its corners are the well's less those 2px and the two stay concentric at every shape. The
- *   input itself is the key, so the role, Space, the arrow keys and the mixed state are the browser's.
- * - Latching: a checked key stays down, sunk the whole --press-depth (2px) onto its skirt with --block-press, and its
- *   lamp lit. A mixed key is down too, with its lamp half lit. Unchecked, the key stands and the lamp is a dim ring.
- *   The lamp is the body's ink (--fg), never the accent (R6): a form can hold many checked keys.
- * - A radio is the same key. A group of them is a row, interlocked: pressing one latches it and lets the last one up,
- *   because the browser unchecks the old one. No glide, no travel.
- * - The hand: press and the key sinks 2px (it ignores fun mode's pop and its tick); release and it latches or lets
- *   go. A change switches in place in three steps on the instant tier (100ms), never a spring; reduced motion zeroes
- *   the tier, so it happens at once.
- * - The lamp never says a state alone: the word is the label beside the key, and the input says it to a screen reader.
- * - Forced colors drops shadows and fills, so the well and the key get real borders, a lit lamp is a system
- *   highlight and an unlit one an outline.
+ * - A key (--block, --key-lift: its face, a dark rim and a 2px skirt) 22px across, standing straight on the body. A
+ *   checkbox takes the control's corner less 4px, a radio is round. The input itself is the key, so the role, Space, the
+ *   arrow keys and the mixed state are the browser's.
+ * - Latching: a checked key stays down, sunk the whole --press-depth (2px), its face the ink (--fg) with the check, the dot
+ *   or the dash cut in --canvas. Unchecked, the key stands and is blank. It never takes the accent (R6): a form can hold many
+ *   checked keys.
+ * - Radios are a row, interlocked: pressing one latches it and lets the last one up, because the browser unchecks the
+ *   old one. No glide, no travel.
+ * - The hand: press and the key sinks 2px; release and it latches or lets go. The mark arrives on the responsive tier,
+ *   from half its size, and reduced motion shows it at once.
+ * - The label beside the key is the word, and the input says the state to a screen reader.
+ * - Forced colors drops shadows and fills, so the key gets a real border and a checked one is a system highlight.
  */
-import type { CSSProperties } from "react";
 import type { ChoiceBodyProps } from "@/components/checkbox";
+import { CheckIcon } from "@/components/icons";
 import { useSound } from "@/motion/sound";
-
-/* The detent: the lamp lights in three even steps on the instant tier, as a display's segments do. The key and the lamp ride the shared press. */
-const STEPS = "steps(3, end)";
-const detent: CSSProperties = { transitionDuration: "var(--dur-instant)", transitionTimingFunction: `${STEPS}` };
 
 const focusRing = "focus-visible:outline-(length:--focus-width) focus-visible:outline-offset-(--focus-gap) focus-visible:outline-focus";
 
 /* The key is the input. It sits above the label's stretched click area (z-1), so a press on it still lands on the input.
    Latched (checked or mixed), it stays sunk. Under the hand it sinks the same 2px. */
 const key =
-  "peer matter-target relative z-1 col-start-1 row-start-1 m-0.5 size-5 shrink-0 cursor-pointer appearance-none self-start " +
-  "rounded-[calc(var(--radius-control)-2px)] bg-block shadow-(--key-lift) " +
+  "peer matter-target relative z-1 col-start-1 row-start-1 m-px size-5.5 shrink-0 cursor-pointer appearance-none self-start " +
+  "bg-block shadow-(--key-lift) " +
   "matter-press " +
+  "enabled:group-hover/choice:not-checked:not-indeterminate:bg-(--block-hover) " +
   "enabled:group-active/choice:translate-y-(--press-sink) enabled:group-active/choice:shadow-(--block-press) " +
-  "checked:translate-y-(--press-depth) checked:shadow-(--block-press) " +
+  "checked:translate-y-(--press-depth) checked:bg-fg checked:shadow-(--block-press) " +
+  "aria-invalid:shadow-[0_0_0_1px_var(--danger),var(--key-lift)] " +
   "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "disabled:checked:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "forced-colors:border " +
+  "disabled:checked:bg-surface-2 disabled:checked:shadow-[inset_0_0_0_1px_var(--line)] " +
+  "forced-colors:border forced-colors:checked:bg-[Highlight] " +
   focusRing;
 
 /* Only a checkbox has a mixed state. A radio matches :indeterminate whenever nothing in its group is picked. */
 const mixed =
-  " indeterminate:translate-y-(--press-depth) indeterminate:shadow-(--block-press)" +
-  " disabled:indeterminate:shadow-[inset_0_0_0_1px_var(--line)]";
+  " indeterminate:translate-y-(--press-depth) indeterminate:bg-fg indeterminate:shadow-(--block-press)" +
+  " disabled:indeterminate:bg-surface-2 disabled:indeterminate:shadow-[inset_0_0_0_1px_var(--line)] forced-colors:indeterminate:bg-[Highlight]";
 
-/* The well is cut into the body, under the key. An error swaps its floor's edge for --danger. */
-const well =
-  "pointer-events-none col-start-1 row-start-1 size-6 self-start rounded-control bg-tray shadow-(--tray-shade) " +
-  "peer-enabled:group-hover/choice:bg-[color-mix(in_oklab,var(--tray),var(--fg)_4%)] " +
-  "peer-aria-invalid:shadow-[inset_0_0_0_1px_var(--danger),var(--tray-shade)] " +
-  "peer-disabled:bg-surface-2 peer-disabled:shadow-[inset_0_0_0_1px_var(--line)] " +
-  "forced-colors:border";
+/* The mark sits on the key's face and sinks with it. */
+const mark =
+  "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-6 place-items-center self-start text-canvas " +
+  "translate-y-(--press-depth) scale-50 opacity-0 transition-[opacity,scale] duration-(--dur-responsive) ease-responsive " +
+  "peer-disabled:text-fg-disabled forced-colors:text-[HighlightText]";
+const checked = " peer-checked:scale-100 peer-checked:opacity-100";
 
-/* The lamp sits on the key's face and sinks with it. Unlit: a dim ring. Lit: the ink, with a little glow. */
-const lamp =
-  "pointer-events-none relative z-1 col-start-1 row-start-1 grid size-6 place-items-center self-start " +
-  "matter-press " +
-  "peer-enabled:group-active/choice:translate-y-(--press-sink) " +
-  "peer-checked:translate-y-(--press-depth) " +
-  "[&>span]:size-1.5 [&>span]:rounded-pill [&>span]:shadow-[inset_0_0_0_1px_var(--line-control)] " +
-  "[&>span]:transition-[background-color,box-shadow] [&>span]:duration-(--dur-instant) [&>span]:ease-matter " +
-  "peer-checked:[&>span]:bg-fg peer-checked:[&>span]:shadow-[0_0_6px_var(--fg)] " +
-  "peer-disabled:peer-checked:[&>span]:bg-fg-disabled peer-disabled:peer-checked:[&>span]:shadow-none " +
-  "forced-colors:[&>span]:border peer-checked:forced-colors:[&>span]:bg-[Highlight]";
-
-/* Half lit: the lower half of the lamp is the ink. */
-const lampMixed =
-  " peer-indeterminate:translate-y-(--press-depth)" +
-  " peer-indeterminate:[&>span]:bg-[linear-gradient(to_top,var(--fg)_50%,transparent_50%)]" +
-  " peer-disabled:peer-indeterminate:[&>span]:bg-[linear-gradient(to_top,var(--fg-disabled)_50%,transparent_50%)]" +
-  " peer-indeterminate:forced-colors:[&>span]:bg-[linear-gradient(to_top,Highlight_50%,transparent_50%)]";
-
-/** Device, the latching key: a square key in a well that stays down with its lamp lit when checked, half lit when mixed. */
+/** Device, the latching key: a square key with a check, or a round one with a dot, that stays down while it is chosen. */
 export function ChoiceDeviceBody({ kind, input }: ChoiceBodyProps) {
   const { play } = useSound();
   const { onChange, ...rest } = input;
@@ -85,12 +62,16 @@ export function ChoiceDeviceBody({ kind, input }: ChoiceBodyProps) {
           onChange?.(e);
         }}
         data-body="device"
-        className={key + (radio ? "" : mixed)}
+        className={key + (radio ? " rounded-pill" : " rounded-[calc(var(--radius-control)-4px)]" + mixed)}
       />
-      <span aria-hidden="true" className={well} />
-      <span aria-hidden="true" className={lamp + (radio ? "" : lampMixed)}>
-        <span style={detent} />
+      <span aria-hidden="true" className={mark + checked + (radio ? "" : " peer-indeterminate:opacity-0")}>
+        {radio ? <span className="size-2 rounded-pill bg-current" /> : <CheckIcon size={14} />}
       </span>
+      {!radio && (
+        <span aria-hidden="true" className={mark + " peer-indeterminate:scale-100 peer-indeterminate:opacity-100"}>
+          <span className="h-0.5 w-2.5 rounded-pill bg-current" />
+        </span>
+      )}
     </>
   );
 }

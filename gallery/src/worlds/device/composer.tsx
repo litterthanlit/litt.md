@@ -185,7 +185,7 @@ export function ThinkingDeviceRow({ levels, value, onValueChange }: ThinkingRowP
         >
           <span data-part="slot" className={DEVICE_WELL + " inset-x-0"}>
             <span className={DEVICE_FILL_TRAVEL + glide} style={travel}>
-              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.625rem)] " + DEVICE_FILL} />
+              <span className={"absolute inset-y-0 right-0 w-[calc(100%+0.5625rem)] " + DEVICE_FILL} />
             </span>
           </span>
           {levels.map((l, i) => (

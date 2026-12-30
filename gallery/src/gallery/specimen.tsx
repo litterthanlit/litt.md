@@ -11,7 +11,7 @@ import { lookAttributes, type Material } from "./look";
 /** What puts an element in a world of its own: that world's attributes, face, ink and corners. */
 export function worldScope(world: Material, dark: boolean) {
   /* Press and Device round their shared radii for the gallery; a specimen answers its own world's. */
-  const radii = world === "press" || world === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+  const radii = world === "press" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
   return { attributes: lookAttributes({ accent: "world", material: world }, dark), className: "font-sans text-fg" + radii };
 }
 

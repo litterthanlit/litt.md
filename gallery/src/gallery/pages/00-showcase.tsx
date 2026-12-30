@@ -66,7 +66,7 @@ export default function ShowcasePage() {
 
   const activeWorld = SHOWCASE_WORLDS.find((w) => w.id === selectedWorld) ?? SHOWCASE_WORLDS[0];
   const worldInfo = materialOf(selectedWorld as Material);
-  const resetRadii = selectedWorld === "press" || selectedWorld === "device" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
+  const resetRadii = selectedWorld === "press" ? " [--radius-control:4px] [--radius-surface:8px]" : "";
 
   return (
     <article aria-labelledby="page-showcase" className="@container grid gap-10 pb-24">

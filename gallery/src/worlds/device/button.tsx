@@ -13,8 +13,10 @@
  *   body's grey (--block). Danger is that key with its words in --danger; in a dialog's footer it is the confirm, the
  *   one red key. Ghost is a flat label with no key; pressed, it sinks into a well (--tray with --tray-shade), the
  *   label a half step down.
- * - A disabled button lies flat: no skirt, a hairline, --fg-disabled words. Loading keeps the label mounted at
- *   opacity 0 with the spinner over it, so the width holds.
+ * - A disabled button lies flat: no skirt, a hairline, --fg-disabled words.
+ * - Working (pending), the key stays down with a small orange light on under its words (`data-part="light"`), and comes
+ *   back up when the work ends. The words stay, so the width holds. The light breathes slowly, and holds still under
+ *   reduced motion. A ghost has no key to hold down, so only its light shows. Forced colors shows the spinner instead.
  * - Corners: the key's own em radius, --radius-key (0.7em of its label's size, R9's exception for Device). The face is `data-part="key"`.
  * - The contract (props, aria-busy, aria-disabled, sizes, label, spinner) is button.tsx's.
  */
@@ -33,6 +35,7 @@ const base =
 const edgeUp =
   "[--key-edge:var(--highlight),inset_0_-1px_0_color-mix(in_oklab,black_10%,transparent),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]";
 const edgeDown =
+  "data-loading:[--key-edge:inset_0_1px_2px_color-mix(in_oklab,black_14%,transparent),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)] " +
   "enabled:not-data-loading:active:[--key-edge:inset_0_1px_2px_color-mix(in_oklab,black_14%,transparent),0_0_0_1px_color-mix(in_oklab,black_18%,transparent)]";
 const edgeDisabled = "disabled:[--key-edge:inset_0_0_0_1px_var(--line)]";
 
@@ -60,7 +63,7 @@ const variants: Record<ButtonVariant, string> = {
     "enabled:not-data-loading:active:text-fg enabled:not-data-loading:active:[--key:var(--tray)] enabled:not-data-loading:active:[--key-edge:var(--tray-shade)]",
 };
 
-const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-sink)";
+const down = "group-[:enabled:not([data-loading]):active]:translate-y-(--press-sink) group-data-loading:translate-y-(--press-depth)";
 const downHalf = "group-[:enabled:not([data-loading]):active]:translate-y-[calc(var(--press-depth)/2)]";
 
 export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, children, loading, disabled, rootProps }: ButtonBodyProps) {
@@ -120,6 +123,17 @@ export function ButtonDeviceBody({ variant, sizeClass, shapeClass, className, ch
       >
         {children}
       </span>
+      {loading && (
+        <span
+          aria-hidden="true"
+          data-part="light"
+          className={
+            "pointer-events-none absolute bottom-1 left-1/2 h-0.75 w-3.5 -translate-x-1/2 rounded-pill bg-accent shadow-[0_0_0_1px_color-mix(in_oklab,var(--accent),black_40%),0_0_0.45em_var(--accent)] " +
+            "animate-pulse motion-reduce:animate-none forced-colors:hidden " /* matter-allow: a loading signal, as the spinner is */ +
+            (ghost ? "" : "translate-y-(--press-depth)")
+          }
+        />
+      )}
     </button>
   );
 }

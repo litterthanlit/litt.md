@@ -558,7 +558,7 @@ export default function TabsPage() {
             title: "A take's tabs",
             code: "TakeTabs",
             caption:
-              "A take's page in a recorder's app: its overview, its markers, its exports and its settings. Pick a tab. The lamp switches to it on the instant tier. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
+              "A take's page in a recorder's app: its overview, its markers, its exports and its settings. Pick a tab. The pointer slides along the groove to it. The new panel fades in from the side you chose, about half the travel distance, and the old one fades out the other way.",
           },
           heat: {
             demo: <GarageTabs />,

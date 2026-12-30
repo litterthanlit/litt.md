@@ -234,10 +234,7 @@ function SlideConfirm({ label, onConfirm, danger = false, disabled = false, clas
   const material = useMaterial();
   const confirmedLabel = (material === "press" && happened) || DONE;
   const Body = byWorld(material, { press: PressBody, flat: ConfirmFlatBody, device: ConfirmDeviceBody, rack: ConfirmRackBody, heat: ConfirmHeatBody, matte: ConfirmMatteBody, plain: ConfirmPlainBody });
-  const springHome = useTransition("responsive");
-  /* Device's key goes home in three steps on the instant tier, as the Switch's detent does: no spring. */
-  const instant = useTransition("instant");
-  const back = material === "device" ? { ...instant, ease: (t: number) => (t >= 1 ? 1 : Math.floor(t * 3) / 3) } : springHome;
+  const back = useTransition("responsive");
   const hintId = useId();
   const box = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLButtonElement>(null);

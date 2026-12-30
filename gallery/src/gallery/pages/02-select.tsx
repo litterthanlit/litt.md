@@ -708,7 +708,7 @@ export default function SelectPage() {
             title: "A sample rate",
             code: "SampleRateDemo",
             caption:
-              "Its label is engraved above and the value sits plain in one well, with two small keys at its end that step the rate without opening the list. Press the readout, or press Space, and the list switches on where it stands, a plate of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue.",
+              "Its label is engraved above and the value sits plain in one well, with a small ribbed wheel at its end. Scroll it, drag it or press its upper or lower half to step the rate without opening the list, and the value rolls with it. Press the readout, or press Space, and the list switches on where it stands, a plate of rows in the mono. The chosen row has a lamp lit at its start, and the row under the keyboard sits on the one blue.",
           },
           heat: {
             demo: <TrackDemo />,
